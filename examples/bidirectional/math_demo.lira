@@ -1,0 +1,4 @@
+module math_demo
+
+define function sum(x: number, y: number) -> number
+  return x + y
