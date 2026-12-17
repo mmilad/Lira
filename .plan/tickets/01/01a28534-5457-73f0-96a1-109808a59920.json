@@ -5,7 +5,7 @@
   "title": "Reject a string returned from a number function",
   "kind": "bug",
   "description": "Add a minimal Lira regression for a declared numeric function that returns text. Report the mismatch at the return expression before generating either target. Preserve source-analysis diagnostics for incomplete TypeScript inputs.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,15 +14,15 @@
   "acceptance": [
     {
       "text": "Both generators report the offending location and expected and actual types",
-      "met": false
+      "met": true
     },
     {
       "text": "No code is returned for the invalid Lira program",
-      "met": false
+      "met": true
     },
     {
       "text": "A numeric return still emits both targets and the input diagnostic baselines are unchanged",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -41,5 +41,11 @@
     "environment": "Node 24, TypeScript 5.9.3, main at e0f3854"
   },
   "createdAt": "2026-12-17T18:12:08.919Z",
-  "updatedAt": "2026-12-17T18:12:08.919Z"
+  "updatedAt": "2026-12-17T20:19:56.313Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reject definite Lira return mismatches before generation. See D043 for the supported checks.",
+    "verifiedBy": "Both CLI targets exited 1 with empty stdout and line 4, column 10. Regression tests passed with unchanged TS diagnostic baselines and 26 of 26 DSL examples."
+  },
+  "completedAt": "2026-12-17T20:19:56.313Z"
 }

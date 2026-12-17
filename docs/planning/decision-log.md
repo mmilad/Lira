@@ -383,3 +383,9 @@ Format:
 Accepted 2026-12-17 for LIRA-8. An untyped property without an initializer is a declaration. Python uses an annotation with object and TypeScript uses unknown for authored Lira. Python no longer reads an unbound name during class definition. Neither target needs an invented default. Access before assignment has no portable guarantee. TypeScript source imports retain omitted annotations and their original diagnostics.
 
 The mixed and user_service TS and Python goldens intentionally change. The original snapshots encoded a class-body name lookup in Python and implicit any in strict TypeScript. Typed fields and fields with initializers keep their existing mappings.
+
+## D043 — Check known Lira return types before generation
+
+Accepted 2026-12-17 for LIRA-9. A number function returning a string previously passed review and failed strict TypeScript compilation. Reject provable mismatches at the return expression with expected and actual type, one-based line and column and code `return-type-mismatch`. Check the enclosing callable through branches and loops. Preserve nullable results and the legacy void default.
+
+The check is deliberately partial. Unknown call results, member resolution, general scope validation and flow narrowing remain separate work. TS source analysis continues to report original diagnostics even when no valid DSL translation exists.

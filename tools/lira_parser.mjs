@@ -128,10 +128,10 @@ const MATRIX = {
   },
 };
 
-function issue(message, rules = [], line = null) {
-  const out = { legal: false, error: message, rules };
+function issue(message, rules = [], line = null, details = {}) {
+  const out = { legal: false, error: message, rules, ...details };
   if (line != null) out.line = line;
-  return { message, rules, line, toDict: () => out };
+  return { message, rules, line, ...details, toDict: () => out };
 }
 
 function indentWidth(line) {
@@ -788,6 +788,50 @@ function findCallableFrame(stack) {
   return null;
 }
 
+// Report only definite mismatches. Leave unresolved calls, member reads,
+// nullable flow narrowing and nominal subtyping to later semantic checks.
+function knownType(expr, stack) {
+  if (!expr) return undefined;
+  if (expr.kind === "literal") return expr.type;
+  if (expr.kind === "list" || expr.kind === "map") return expr.kind;
+  if (expr.kind === "ref") {
+    for (let i = stack.length - 1; i >= 0; i--) {
+      const frame = stack[i];
+      if (frame.types?.has(expr.name)) return frame.types.get(expr.name);
+      if (CALLABLE_KINDS.has(frame.scope)) break;
+    }
+  }
+  if (expr.kind === "unary") return expr.op === "not" ? "boolean" : "number";
+  if (expr.kind === "binary") {
+    if (COMPARE_OPS.has(expr.op)) return "boolean";
+    const left = knownType(expr.left, stack);
+    const right = knownType(expr.right, stack);
+    if (expr.op === "and" || expr.op === "or") return left === right ? left : undefined;
+    if (expr.op === "+" && (left === "string" || right === "string")) return "string";
+    if (left === "number" && right === "number") return "number";
+  }
+}
+
+function typeFamily(type) {
+  return typeof type === "string" ? type : type?.kind === "nullable" ? undefined : type?.kind;
+}
+
+function checkReturn(stack, value, raw, line) {
+  const fn = findCallableFrame(stack)?.node;
+  if (!fn) return;
+  const result = fn.returns ?? "void";
+  const nullable = result.kind === "nullable";
+  const expected = typeFamily(nullable ? result.inner : result);
+  const actual = value ? knownType(value, stack) : "void";
+  if (!actual || !expected || actual === expected || (nullable && actual === "null")) return;
+  const primitives = ["number", "string", "boolean", "null", "void"];
+  if (!primitives.includes(expected) && !primitives.includes(actual)) return;
+  const column = value ? indentWidth(raw) + raw.trimStart().match(/^return\s+/)[0].length + 1
+    : raw.indexOf("return") + 1;
+  return issue(`Return type mismatch in ${fn.name}. Expected ${expected}${nullable ? "?" : ""}, got ${actual}.`,
+    ["F1", "D043"], line, { code: "return-type-mismatch", column });
+}
+
 function attachNode(stack, body, node, indent, issues, lineNo) {
   const owner = stack.length ? stack[stack.length - 1].node : null;
   const ownerFrame = stack.length ? stack[stack.length - 1] : null;
@@ -800,6 +844,10 @@ function attachNode(stack, body, node, indent, issues, lineNo) {
   }
   const bodyOwner = findBodyOwner(stack);
   if (bodyOwner && indent > bodyOwner.indent && Array.isArray(bodyOwner.bodyRef)) {
+    if (node.kind === "constant" || node.kind === "variable") {
+      const type = node.type ? typeFamily(node.type) : knownType(node.init, stack);
+      (bodyOwner.types ??= new Map()).set(node.name, type);
+    }
     bodyOwner.bodyRef.push(node);
     if ((node.kind === "constant" || node.kind === "variable") && bodyOwner.bindings) {
       bodyOwner.bindings.set(node.name, node.kind);
@@ -891,6 +939,7 @@ function reviewSource(text) {
       frame.node.else = [];
       frame.scope = "if_else";
       frame.bodyRef = frame.node.else;
+      frame.types = new Map();
       continue;
     }
 
@@ -1046,6 +1095,8 @@ function reviewSource(text) {
           continue;
         }
       }
+      const mismatch = checkReturn(stack, value, raw, idx);
+      if (mismatch) issues.push(mismatch);
       attachStatement(
         stack,
         body,
@@ -1191,6 +1242,7 @@ function reviewSource(text) {
             indent,
             node: forNode,
             scope: "for_body",
+            types: new Map([[forNode.name, undefined]]),
             bodyRef: forNode.body,
           });
         }
@@ -1333,6 +1385,7 @@ function reviewSource(text) {
           scope: kind,
           bodyRef: node.body,
           bindings: new Map(),
+          types: new Map(params.map(p => [p.name, typeFamily(p.type)])),
         });
       }
       continue;

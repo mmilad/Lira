@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a285a9-532b-73cd-9c26-31e439cf5f1f",
+  "ticketId": "01a28534-5457-73f0-96a1-109808a59920",
+  "body": "Reject definite Lira return mismatches before generation. See D043 for the supported checks.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T20:19:56.331Z"
+}

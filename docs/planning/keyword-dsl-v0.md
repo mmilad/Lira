@@ -427,6 +427,8 @@ When converting DSL → IR:
 
 ### Signatures + return
 
+Reject definite mismatches at the return expression (D043). The check covers known primitive types, including parameters and local bindings. A nullable result accepts null. Omitted Lira results retain the void default. This check does not prove control-flow completeness or infer external call results.
+
 ```lira
 define export function greet(name: string) -> string
   return name

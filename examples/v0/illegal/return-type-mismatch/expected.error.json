@@ -1,0 +1,11 @@
+{
+  "legal": false,
+  "error": "Return type mismatch in bad. Expected number, got string.",
+  "rules": [
+    "F1",
+    "D043"
+  ],
+  "code": "return-type-mismatch",
+  "column": 10,
+  "line": 4
+}

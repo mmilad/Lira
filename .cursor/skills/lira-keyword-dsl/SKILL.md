@@ -30,6 +30,7 @@ description: >-
 10. Prefer explicit `call` / `construct` (no bare `foo()` sugar).
 11. Bindings use `variable` / `constant` (not `let`).
 12. `interface` methods have no bodies.
+13. Reject known return type mismatches (D043). An omitted DSL result defaults to void.
 
 ## Allowed operations
 

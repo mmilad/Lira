@@ -1,0 +1,4 @@
+module math
+
+define function bad(x: number) -> number
+  return "hello"
