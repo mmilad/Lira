@@ -16,7 +16,7 @@ Lira separates semantic program representation from target-language syntax.
 | Source map / node-ID traceability | — | planned |
 | Packaged `compile()` API + CLI | — | planned |
 
-The test pipeline runs two multi-module apps in both targets. [LIRA-001](planning/lira-001.md) proposes adding a TypeScript input adapter, a DSL printer and literal descriptions. The pipeline below describes the current implementation.
+The test pipeline runs two multi-module apps in both targets. [LIRA-001](bidirectional.md) adds an experimental TypeScript input adapter, DSL printer, scoped facts and literal descriptions. The pipeline below describes the current implementation.
 
 ## Pipeline
 

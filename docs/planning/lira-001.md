@@ -6,6 +6,8 @@ Keep one semantic representation. Add TypeScript as a second way to produce it. 
 
 The first input language for humans is the existing **Lira DSL**. The first output for humans is a deterministic English description. Free-form English input would need its own grammar and ambiguity policy. A description need not be reversible. No part of this experiment needs a model.
 
+[Implemented API and deviations](../bidirectional.md) · [Measured results](lira-001-results.md)
+
 ## What the repository establishes
 
 Audited [Lira 5da7806](https://github.com/mmilad/Lira/tree/5da7806d12ff4d7a478bc8504e99a96dfa148043) and read [Recognizer bbf4ad7](https://github.com/mmilad/recognizer/tree/bbf4ad7a273a1864d4f4904caf9e37d7a1528d8d) as an optional corpus.
@@ -86,7 +88,7 @@ Use **28 unchanged target rows** selected from the pinned catalog. Read [fixture
 | Explicitly blocked initially (4) | `canonical`, `shadow`, `branches`, `read-async` | Chained call receiver, standalone block scope, strict equality, await |
 | Explicitly blocked initially (4) | `current-user`, `deliver`, `capture`, `fail` | Optional chaining, try/catch, nested ordinary function with typed this, never and throw Error(message) |
 
-These are targets for the experiment. No round-trip pass rate has been measured. Add independent controls for typed returns and explicit void, a constructor and interface, a getter/setter pair, shadowed names, lexical this, a local function named print, malformed input, and unsupported syntax inside otherwise valid code. Include at least one successful shadowing check within supported nested arrows.
+These were the targets fixed before implementation. The results are recorded separately. Add independent controls for typed returns and explicit void, a constructor and interface, a getter/setter pair, shadowed names, lexical this, a local function named print, malformed input, and unsupported syntax inside otherwise valid code. Include at least one successful shadowing check within supported nested arrows.
 
 ## Implementation order
 

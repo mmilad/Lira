@@ -1,0 +1,75 @@
+# LIRA-001 — Using the local proof of concept
+
+[Measured results](planning/lira-001-results.md) · [Compiler settings and diagnostic policy](planning/compiler-environment.md) · [Design and acceptance checks](planning/lira-001.md)
+
+## Try it
+
+Use Node 24, npm and Python 3 (available as `python3`). From the repository root, install once with `npm ci`. The conversion pipeline needs no network, LLM, external project or running service. The examples below only read files and print results.
+
+```sh
+npm run demo
+node tools/lira.mjs check examples/bidirectional/box.ts
+node tools/lira.mjs describe examples/bidirectional/box.ts
+node tools/lira.mjs facts examples/bidirectional/box.ts
+node tools/lira.mjs ir examples/bidirectional/box.ts
+node tools/lira.mjs ts examples/bidirectional/math_demo.lira
+node tools/lira.mjs dsl examples/bidirectional/math_demo.ts math_demo
+node tools/lira.mjs py examples/bidirectional/math_demo.ts math_demo
+npm test
+```
+
+The optional last argument supplies the stable module name for TS inputs. Its default is `input`. The compiler sees an isolated virtual file named `input.ts`. Check mode compares a TS round trip and prints diagnostics. Conversion writes code to stdout, diagnostics to stderr and exits nonzero for unsupported conversions. A successful check can include pre-existing type errors. Check the diagnostics before relying on an incomplete example.
+
+## Edit the meaning
+
+Run this as an ES module in the repository root. The edit only has access to a JSON copy of the IR.
+
+```js
+import { importTypeScript, emit } from "./tools/bidirectional/index.mjs";
+
+const source = "function sum(x: number, y: number): number { return x + y }";
+const unit = importTypeScript(source, "math_demo");
+if (unit.errors.length) throw Error(JSON.stringify(unit.errors));
+const ir = JSON.parse(JSON.stringify(unit.ir));
+ir.body[0].body[0].value.op = "-";
+for (const target of ["ts", "dsl", "py"]) {
+  const output = emit(ir, target);
+  console.log(output.code ?? output.errors);
+}
+```
+
+The [execution control](../test/bidirectional/core.test.mjs) verifies that sum(8, 3) changes from 11 to 5. The [text controls](../test/bidirectional/text.test.mjs) verify the original typed example in Python and compare both frontends. Only trusted, fixed test programs run. Analysis never executes submitted source.
+
+## API and supported forms
+
+The experimental [entry point](../tools/bidirectional/index.mjs) exposes these functions.
+
+| Function | Contract |
+|---|---|
+| `importTypeScript(source, moduleName?)` | Returns original source, fileName, ir, diagnostics and errors. Success includes spans and links. On syntax errors or the first unsupported construct, ir is null and no partial program can be emitted. |
+| `importDSL(source)` | Uses the existing DSL parser and removes incidental IDs. The common profile derives module kind from imports and exports. The original parser retains its exact legacy shape. |
+| `emit(ir, target)` | Returns code or null plus errors. TS candidate code is checked by reimport. DSL candidates must reparse. Python support is deliberately limited to checked numeric functions. |
+| `roundTrip(source, moduleName?)` | Compares serialized and reimported TS structure, binding edges and diagnostic fingerprints. Returns ok, before, code, errors and after when available. |
+| `semanticView(unit)` | Extracts source IR and ordered reference edges for comparison. Spans, trivia and compiler identities are excluded. |
+| `operations(ir)` | Derives scoped structural events for reads, writes, calls, construction, branches and returns. Both branches can appear. This is a static traversal, not an execution trace. |
+| `describe(ir, links?)` | Renders deterministic English from structure. Supply the returned links to include capture names. Descriptions are summaries. Use the DSL for text input. |
+
+**TS source.** Supports named functions, classes with plain fields, methods and constructors, simple method-only interfaces, getters/setters, lexical arrows, basic signatures, omitted annotations, let/const, lists, indexing, direct and member calls, construction, simple assignments, if/else, return, selected operators and async declarations with inferred returns. Directly nested call arguments work. Calls on computed receivers, imports, inheritance, optional parameters, strict equality, explicit await, try/catch, arbitrary throw, standalone scoped blocks, generic syntax and nested ordinary functions are examples of explicit refusals. Whole-project type resolution and full-language equivalence are outside this experiment.
+
+**DSL.** All 28 existing IR goldens print and reparse. The imported subset preserves TS omission as explicit null. Legacy missing returns still mean the emitter default. DSL v0 cannot express that difference, accessors or lambdas. The checked source API intentionally accepts fewer conversions than the existing DSL pipeline. For the original multi-file apps use `npm run test:legacy`.
+
+**Python.** For imported units, support is compatible for plain functions with typed numeric parameters, an explicit number return and one return expression using parameters, numeric literals, addition, subtraction or multiplication. Python numeric behavior can differ. The legacy pipeline still exercises the broader DSL mappings. The legacy untyped field in the mixed golden is still unsafe to execute, as recorded in the audit.
+
+## Implementation choices and deviations
+
+- The compiler host reads the bundled ES2022 standard library once and serves it from memory. It never follows user imports. This keeps Math and Array usable while missing domain symbols remain visible. Legacy runtime tests compile the two apps with the same pinned TypeScript installation in temporary CommonJS directories. This removes the runtime download of tsx.
+- The source profile reuses v0 operation shapes and adds module.sourceKind, explicit null annotations, ordinary-call markers for reserved names, accessors and lexical lambdas. Source ranges and symbol edges live alongside the JSON IR. Their paths identify nodes within one tree. Reimport after edits to refresh them. IDs do not claim stability across edits.
+- The checked emitter uses a private candidate and structural reparse in place of a separate complete IR schema. This costs an extra parse. It detects unsupported fields that an emitter might ignore. Independent first-parse assertions and execution controls address losses that a round trip alone could miss.
+- Scope and capture facts come from the compiler checker. Descriptions and operations share expression rendering and independently traverse L1. No second stored operations model, role inference or architectural rules are needed.
+- Two emitter behaviors changed beyond the narrow source adapter. Invalid builtin arity and unknown node kinds now fail, and invalid Python namespace syntax is refused. See [D041](planning/decision-log.md#d041--refuse-incomplete-emitter-output). Existing goldens are unchanged.
+
+## Verification and next decision
+
+Run `npm run check:baseline` for the 28 original fixtures, `npm run test:source` for source tests, or `npm test` for all checks including the committed report. The evaluation passed twice offline on Node 24.24.0 with TypeScript 5.9.3. All 20 positive rows preserved their diagnostic fingerprints. Seven of those 20 have pre-existing diagnostics. Eight further rows were refused at the expected source ranges.
+
+The next useful DSL decision is how to express inferred annotations independently of the legacy void default. This would let ordinary functions such as numeric cross the DSL boundary without fabricating a result type. Accessor spelling, lambda syntax and wider Python mappings can follow separately.

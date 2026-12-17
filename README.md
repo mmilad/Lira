@@ -14,6 +14,18 @@ Natural language / AI / tooling
 TypeScript   Python     PHP   ...custom
 ```
 
+## Try bidirectional Lira
+
+The experimental TypeScript frontend imports a checked subset into the same representation used by the DSL. Inspect bindings, render English descriptions, edit the IR and generate code locally.
+
+```sh
+npm ci
+npm run demo
+npm test
+```
+
+Use Node 24 and Python 3. See the [usage guide](docs/bidirectional.md), [fixture results](docs/planning/lira-001-results.md) and [compiler settings](docs/planning/compiler-environment.md). The DSL is the structured text input. TypeScript, Python and DSL outputs have independent support limits.
+
 ## Why Lira?
 
 Direct AI code generation mixes two different jobs:
@@ -105,9 +117,9 @@ Start here:
 - [docs/planning/keyword-dsl-v0.md](docs/planning/keyword-dsl-v0.md) — DSL spelling + IR normalization (incl. executable surface)
 - [docs/planning/keyword-matrix-v0.md](docs/planning/keyword-matrix-v0.md) — allowed/invalid keyword combinations
 - [docs/planning/target-mapping.md](docs/planning/target-mapping.md) — Lira → TS/Python mapping contract
-- [docs/planning/decision-log.md](docs/planning/decision-log.md) — accepted decisions (D001–D033)
+- [docs/planning/decision-log.md](docs/planning/decision-log.md) — accepted decisions (D001–D041)
 - Checker: `node tools/lira_keyword_dsl.mjs check`
-- Test pipeline: `npm run generate` then `npm test` (see [test/README.md](test/README.md))
+- Test pipeline: `npm test`. Run `npm run generate` only for intentional golden changes (see [test/README.md](test/README.md))
 - Optional Cursor skill: `.cursor/skills/lira-keyword-dsl/`
 
 ## Status
