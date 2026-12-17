@@ -10,6 +10,7 @@
     "check:examples": "node tools/lira_keyword_dsl.mjs check",
     "check:registry": "node tools/lira_registry_check.mjs",
     "check:baseline": "node test/bidirectional/baseline.mjs",
+    "compare:paths": "node test/compare-paths.mjs",
     "test:legacy": "node tools/lira_registry_check.mjs && node tools/lira_pipeline.mjs test",
     "test:source": "node test/bidirectional/baseline.mjs && node --test test/bidirectional/*.test.mjs",
     "report": "node test/bidirectional/report.mjs",

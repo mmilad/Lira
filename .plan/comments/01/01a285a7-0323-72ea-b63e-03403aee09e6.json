@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a285a7-0323-72ea-b63e-03403aee09e6",
+  "ticketId": "01a28534-555a-70d1-92e3-bc32c6b145dd",
+  "body": "Captured all legacy, playground and checked results and classified the first divergence. See docs/planning/lira-10-baseline.md.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T20:17:24.771Z"
+}

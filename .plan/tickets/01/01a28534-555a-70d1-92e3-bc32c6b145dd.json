@@ -5,7 +5,7 @@
   "title": "Compare conversion paths on all 28 DSL fixtures",
   "kind": "task",
   "description": "Create a reproducible comparison of legacy emission, importDSL + emit and playground preview with the same target and entry settings. Record which failures come from source re-import restrictions, unsupported mappings or invalid generated code.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,15 +14,15 @@
   "acceptance": [
     {
       "text": "Report results per fixture, target and path",
-      "met": false
+      "met": true
     },
     {
       "text": "Explain the first divergence for each failure category",
-      "met": false
+      "met": true
     },
     {
       "text": "Include Shipping rates and List total as small controls and distinguish unsupported targets from invalid input",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -32,5 +32,11 @@
     "test/lira_scripts/shared"
   ],
   "createdAt": "2026-12-17T18:12:09.178Z",
-  "updatedAt": "2026-12-17T18:12:09.178Z"
+  "updatedAt": "2026-12-17T20:17:24.755Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Captured all legacy, playground and checked results and classified the first divergence. See docs/planning/lira-10-baseline.md.",
+    "verifiedBy": "Two identical runs of npm run compare:paths over 28 fixtures and three controls. Reproduced Account NameError and unchecked string return."
+  },
+  "completedAt": "2026-12-17T20:17:24.755Z"
 }
