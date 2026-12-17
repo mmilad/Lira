@@ -14,6 +14,19 @@ Natural language / AI / tooling
 TypeScript   Python     PHP   ...custom
 ```
 
+## Local playground
+
+Run `npm run serve` from the checkout using Node 24 and open [127.0.0.1:4173](http://127.0.0.1:4173/). Set `PORT` to choose another port. The playground needs no installation or build step. Run `npm ci` before using the TypeScript importer or running the full tests.
+
+Pick one of five examples or a blank module. Edit Lira on the left and switch the output between **JSON DSL**, **TypeScript** and **Python**. The preview updates as you type. Generate or Ctrl/⌘ + Enter refreshes it immediately. Reset restores the selected example. The editor keeps changes in memory until you reset, change examples or reload.
+
+- Use preferred Lira keywords, two-space indentation and double-quoted strings. The editor accepts keyword prefixes while typing. Unknown words and invalid pastes are blocked in keyword positions.
+- Supply your own declaration, parameter and member names. Expression references use names found in the document. The editor checks vocabulary, not lexical scope or types. The parser checks structure before generation.
+- JSON DSL is the normalized IR used by the existing golden tests. Both source views use the original DSL backends with entry bootstrapping disabled. Each output can report a separate error. This differs from the narrower [TypeScript import profile](docs/bidirectional.md).
+- All conversion runs in the browser. The server binds to loopback and serves only static files. Source is never submitted or executed. A valid Lira result does not guarantee that the target program type-checks or runs.
+
+Run `npm run test:playground` to check the input rules, examples, existing golden outputs and local server.
+
 ## Try bidirectional Lira
 
 The experimental TypeScript frontend imports a checked subset into the same representation used by the DSL. Inspect bindings, render English descriptions, edit the IR and generate code locally.

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lira Playground</title>
+  <link rel="stylesheet" href="/playground/style.css">
+  <script type="module" src="/playground/app.mjs"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.4 8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-10 5-2 2 2 2m4-4 2 2-2 2"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1z" stroke="none"/></symbol>
+  </svg>
+  <header><nav class="wrap">
+    <div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path fill="#6944f4" d="M4 3h10v21h18v9H4z"/><path fill="#a492ff" d="M18 3h10L18 20z"/><path fill="#4523c6" d="m4 33 10-9H4z"/></svg>Lira</div>
+    <span class="divider"></span><span class="crumb">Playground</span>
+    <div class="right"></div>
+    <button class="plain" id="guide"><svg><use href="#book"/></svg>Language guide</button>
+    <span class="divider"></span>
+    <a class="plain" href="https://github.com/mmilad/Lira" target="_blank" rel="noopener noreferrer" aria-label="Lira on GitHub">
+      <svg viewBox="0 0 24 24" class="github"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.56v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96a2.45 2.45 0 0 1 .73-1.54c-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1a4.17 4.17 0 0 1 .11-3.06s.97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18a4.2 4.2 0 0 1 .12 3.06 4.44 4.44 0 0 1 1.18 3.1c0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg>
+    </a>
+  </nav></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Code playground</h1><p>Write Lira and preview the generated code.</p></div>
+      <div class="controls">
+        <label class="picker"><svg><use href="#stack"/></svg><select id="example" aria-label="Load example"></select><svg><use href="#down"/></svg></label>
+        <button id="generate"><svg><use href="#play"/></svg>Generate<kbd id="shortcut">Ctrl ↵</kbd></button>
+      </div>
+    </div>
+    <div class="panes">
+      <section class="pane input" aria-label="Lira editor">
+        <div class="bar">
+          <h2><svg><use href="#file"/></svg>Lira input</h2>
+          <button id="reset" class="plain" title="Restore the selected example"><svg><use href="#reset"/></svg>Reset</button>
+        </div>
+        <div class="editor code">
+          <div class="gutter" aria-hidden="true"></div>
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea id="source" aria-label="Lira source" aria-describedby="hint" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+        </div>
+        <div class="foot">
+          <span id="validation" role="status"><svg><use href="#check"/></svg><span></span></span>
+          <span id="position"></span>
+        </div>
+      </section>
+      <section class="pane output" aria-label="Generated code">
+        <div class="bar">
+          <div role="radiogroup" aria-label="Output language">
+            <label><input type="radio" name="target" value="json"><span>JSON DSL</span></label>
+            <label><input type="radio" name="target" value="ts" checked><span>TypeScript</span></label>
+            <label><input type="radio" name="target" value="py"><span>Python</span></label>
+          </div>
+          <button id="copyButton" class="plain" aria-label="Copy output"><svg><use href="#copy"/></svg><span>Copy</span></button>
+        </div>
+        <div id="preview" class="code" tabindex="0" aria-label="Code preview">
+          <div class="gutter" aria-hidden="true"></div><pre id="generated"></pre>
+        </div>
+        <div class="foot"><span id="filename"></span><span id="lines"></span></div>
+      </section>
+    </div>
+    <div class="support">
+      <div class="insert"><span><svg><use href="#key"/></svg>Quick insert</span><div id="words"></div></div>
+      <div id="hint">Only Lira keywords, declared names and literals are accepted.</div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+  </main>
+  <dialog id="manual" aria-labelledby="guideTitle">
+    <div class="bar"><h2 id="guideTitle">Language guide</h2><button class="plain" id="dismiss" aria-label="Close guide"><svg><use href="#close"/></svg></button></div>
+    <article>
+      <h3>Start with a module</h3>
+      <p>Use a name of your choice. Indent a body with two spaces. Names can contain letters, digits and underscores and must start with a letter or underscore.</p>
+      <pre>module shop
+
+define function discount(price: number) -> number
+  if price >= 100
+    return price * 0.1
+  return 0</pre>
+      <h3>Choose a statement</h3>
+      <p>Begin a line with a Lira keyword. Type a prefix or use Quick insert. Declare names before using them. Put text in double quotes and comments on their own lines starting with #.</p>
+      <pre>define variable count = 0
+assign count = count + 1
+call print(count)</pre>
+      <h3>Vocabulary</h3>
+      <div id="vocabulary"></div>
+      <h3>Preview locally</h3>
+      <p>Generate refreshes the preview. Switch output language to inspect the same program. JSON DSL shows the normalized intermediate representation. Generated code is never executed or uploaded.</p>
+    </article>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,121 @@
+:root {
+  --ink:#191a29; --accent:#6546e9; --muted:#656979; --rule:#e2e3eb;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --pad:20px; --gutter:50px;
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:var(--ink); background:#f6f7fb;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,pre { margin:0 }
+button,select,textarea { font:inherit; color:inherit; background:none; border:none; padding:0 }
+button,select,label { cursor:pointer }
+button,a { -webkit-tap-highlight-color:transparent }
+button:disabled { cursor:default; opacity:.5 }
+button:focus-visible,select:focus-visible,a:focus-visible,#preview:focus-visible { outline:3px solid #a692fa; outline-offset:2px }
+svg { flex-shrink:0; width:17px; height:17px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round }
+.symbols { display:none }
+.wrap { width:min(1440px,93%); margin:auto }
+header { background:#fff; border-bottom:1px solid var(--rule) }
+nav,.brand,.intro,.controls,.picker,button,.plain,.bar,h2,.foot,#validation,.insert,.insert>span,#words { display:flex; align-items:center }
+nav { height:68px; gap:20px }
+.logo { width:32px; height:32px; stroke:none }
+.brand { gap:8px; font-size:25px; font-weight:740; letter-spacing:-1px }
+.crumb { color:var(--muted); font-weight:500; font-size:14px }
+.divider { width:1px; background:var(--rule); height:21px }
+.right { margin-left:auto }
+.plain { gap:7px; color:#55596c; font-size:13px; font-weight:550; padding:7px 3px; border-radius:5px; text-decoration:none }
+.plain:hover { color:var(--accent) }
+.github { width:21px; height:21px }
+.intro { justify-content:space-between; margin:clamp(24px,4.2vh,54px) 0 25px; gap:22px; flex-wrap:wrap }
+h1 { font-size:clamp(28px,2.4vw,36px); letter-spacing:-1.3px; line-height:1.22; font-weight:700 }
+.intro p { margin-top:7px; color:var(--muted) }
+.controls { gap:12px }
+.picker,#generate { font-size:14px; font-weight:550; height:44px; border-radius:9px; box-shadow:0 2px 3px #20233908 }
+.picker { position:relative; border:1px solid #dcdde7; background:white }
+.picker svg { position:absolute; pointer-events:none; left:14px; color:#5f6275 }
+.picker svg:last-child { left:auto; right:12px; width:15px }
+.picker:hover { border-color:#aba4d4 }
+select { appearance:none; padding:0 37px 0 40px; height:100%; border-radius:9px; width:195px }
+#generate { background:var(--accent); color:#fff; padding:0 14px; gap:8px; box-shadow:0 2px 4px #432ec229, inset 0 1px #ffffff38 }
+#generate:hover { background:#5130d6 }
+#generate:active { transform:translateY(1px) }
+kbd { border-radius:5px; background:#ffffff22; font-family:inherit; font-size:12px; font-weight:500; padding:2px 6px; margin-left:6px; color:#f0edff }
+.panes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.pane { display:grid; grid-template-rows:60px minmax(0,1fr) 43px; border-radius:14px; overflow:hidden; height:clamp(445px,calc(100dvh - 327px),790px); box-shadow:0 3px 8px #26254305,0 1px 2px #26254306; border:1px solid var(--rule) }
+.input { background:white }
+.input:focus-within { border-color:#ae9dfa; box-shadow:0 0 0 3px #6546e911 }
+.output { --rule:#353748; background:#1b1d2b; color:#e4e6f3 }
+.bar,.foot { justify-content:space-between; padding:0 var(--pad); gap:8px }
+.bar { border-bottom:1px solid var(--rule) }
+h2 { font-size:15px; letter-spacing:-.25px; gap:9px; font-weight:630 }
+h2 svg { color:var(--accent); width:19px; height:19px }
+.output .bar { background:#212332; padding-left:13px }
+.output .plain { color:#c8c9da }
+.output .plain:hover { color:white }
+[role=radiogroup] { display:flex; gap:3px }
+[role=radiogroup] input { position:absolute; width:1px; height:1px; opacity:0 }
+[role=radiogroup] span { display:block; font-size:13px; font-weight:550; color:#b6b8cd; border-radius:7px; padding:7px 13px }
+[role=radiogroup] span:hover { color:white }
+input:checked+span { color:#fff; background:#45405f; box-shadow:inset 0 0 0 1px #7869b4 }
+input:focus-visible+span { outline:2px solid #b09fff }
+.code { position:relative; font:14px/25px var(--mono); font-variant-ligatures:none; tab-size:2; scrollbar-width:thin }
+.code pre,textarea,.gutter { font:inherit; letter-spacing:0; white-space:pre; margin:0; padding:var(--pad) var(--pad) 30px 10px }
+.gutter { color:#9d9fb0; text-align:right; width:var(--gutter); flex:none; padding-left:0; padding-right:11px; user-select:none; pointer-events:none }
+.editor { overflow:hidden }
+.editor .gutter,#highlight,textarea { position:absolute; inset:0; height:100%; overflow:hidden }
+textarea,#highlight { padding-left:calc(var(--gutter) + 10px); width:100% }
+textarea { resize:none; outline:none; overflow:auto; color:transparent; caret-color:var(--ink); scrollbar-width:thin }
+textarea::selection { background:#7553f638; color:transparent }
+#highlight { pointer-events:none }
+#preview { display:flex; overflow:auto; align-items:flex-start; scrollbar-color:#53566b transparent }
+#preview .gutter { color:#70758f; background:#1b1d2b; position:sticky; left:0 }
+#generated { flex:none }
+#generated.message { white-space:pre-wrap; flex:1; color:#cdcbe3 }
+.foot { border-top:1px solid var(--rule); font:12px var(--mono); color:#75798c }
+.output .foot { color:#a0a4bc }
+#validation { color:#158760; gap:6px; font:500 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; min-width:0 }
+#validation span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#validation.error { color:#b43842 }
+#position { flex:none }
+#filename:before { content:""; display:inline-block; margin-right:8px; width:7px; height:7px; border-radius:50%; background:#aaa1ff }
+.kw { color:#7642cc } .type { color:#076798 } .num { color:#bd4d14 } .str { color:#0a8165 } .fn { color:#2357b7 } .comment { color:#85869a }
+.output .kw { color:#c6a2ff } .output .type { color:#69d7d1 } .output .num { color:#ffc180 } .output .str { color:#a9df95 } .output .fn { color:#8dbbff } .output .comment { color:#848ca9 }
+.support { margin:19px 0 26px; display:flex; align-items:center; justify-content:space-between; gap:15px; flex-wrap:wrap }
+.insert,.insert>span,#words { gap:8px; font-size:13px; flex-wrap:wrap }
+.insert>span { color:#575c70; margin-right:6px; font-weight:550 }
+.insert svg { width:18px; height:18px }
+#words button { font:13px/1 var(--mono); color:#5744b2; background:#eeecfb; padding:7px 10px; border-radius:6px }
+#words button:hover { background:#e2dcfd }
+#hint { font-size:12.5px; color:#6f7487 }
+#notice { position:fixed; z-index:5; bottom:25px; left:50%; transform:translateX(-50%); background:#252239; color:#fff; padding:12px 19px; max-width:90%; width:max-content; border-radius:9px; font-size:14px; box-shadow:0 5px 25px #2116442b }
+dialog { border:0; padding:0; width:min(94%,560px); max-height:85dvh; border-radius:16px; color:var(--ink) }
+dialog::backdrop { background:#19173562 }
+dialog .bar { height:58px; position:sticky; top:0; background:white }
+article { padding:18px 22px 24px; font-size:14px }
+article pre { background:#f5f4fb; padding:15px; border-radius:9px; overflow:auto; font:13px/1.7 var(--mono) }
+article p { color:var(--muted); margin:6px 0 12px }
+h3 { margin-top:20px; font-size:15px }
+h3:first-child { margin:0 }
+#vocabulary { word-spacing:6px; margin-top:8px; color:#5744b2; font:13px/2 var(--mono) }
+@media(max-width:1100px) { :root { --pad:15px; --gutter:37px } .code { font-size:13px; line-height:23px } }
+@media(max-width:860px) {
+  .panes { grid-template-columns:minmax(0,1fr); gap:15px }
+  .pane { height:460px; grid-template-rows:54px minmax(0,1fr) 40px }
+  .intro { margin:24px 0 17px; gap:16px }
+  .controls { flex:1; justify-content:flex-end }
+  nav { height:58px; gap:12px }
+}
+@media(max-width:560px) {
+  .wrap { width:94% }
+  .crumb,nav .divider:first-of-type,kbd,#copyButton span { display:none }
+  .controls { justify-content:space-between; gap:8px }
+  .picker { flex:1 }
+  select { width:100%; min-width:0 }
+  [role=radiogroup] span { padding:7px 9px }
+  .intro p { font-size:14px }
+  .insert>span { width:100% }
+  .code { font-size:12px }
+  #position { font-size:11px }
+  .brand { font-size:22px }
+  .logo { width:27px }
+}
