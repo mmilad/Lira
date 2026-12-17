@@ -351,3 +351,12 @@ Format:
 - **Rationale**: D001 already allows multiple frontends. In the surveyed corpus, 150 of 156 callable targets omit a return annotation. The existing void default cannot safely describe those inputs. Test the smallest extension before widening the portable language.
 - **Impact**: TypeScript, Python and DSL support may advance independently. D016, D018, D019, D026, D031 and D034–D037 remain in force. No new syntax, target mapping or v0 behavior approved here.
 - **Follow-up**: Use [the plan](lira-001.md) and [compiler environment](compiler-environment.md). Record the outcome and update affected contracts before introducing each new form.
+
+## D039 — Source annotations, bindings and safe emission
+
+- **Status**: accepted
+- **Date**: 2026-12-17
+- **Scope**: LIRA-001 experimental API
+- **Decision**: Reuse module/body IR with module.sourceKind (script or module), null for an omitted TS parameter type or return annotation, and explicit void for a declared void result. Missing returns in legacy IR retain their old default. Use structural paths for lexical reference edges and spans. The source frontend is strict about syntax it cannot represent.
+- **Rationale**: Omitted annotations are common and the old default loses meaning. Bindings must survive renumbering. Strict TS emission reparses candidate output and rejects mismatched structure before returning any code. Diagnostics for pre-existing type gaps are tracked separately.
+- **Follow-up**: Preserve v0 syntax and goldens. See [compiler configuration](compiler-environment.md).

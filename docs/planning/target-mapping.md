@@ -115,3 +115,15 @@ When adding a type feature:
 3. Add parser/IR + `test/lira_scripts/shared/features/...` (or `lira_scripts/<target>/…` if not portable)
 4. `npm run generate && npm test`
 5. Record the decision in [decision-log.md](decision-log.md)
+
+## Experimental import API (D039)
+
+These rules apply only to the source subset. Each output checks its own capabilities. No new v0 syntax is enabled.
+
+| Intent | TypeScript | Python | DSL |
+|---|---|---|---|
+| Omitted parameter or return annotation (explicit IR null) | Omit annotation | unsupported | unsupported |
+| Explicit void result | void | unsupported in import API | unsupported in import API |
+| Script or external module | Preserve detection via declarations, no bootstrap | only checked shared subset | only checked shared subset |
+| Ordinary bare call named print or append | Preserve spelling and all arguments with ordinary call marker | unsupported | unsupported |
+| Bound reference | Preserve local declaration, spelling and receiver | shared subset only | shared subset only |

@@ -3,6 +3,8 @@
  */
 
 import fs from "node:fs";
+import os from "node:os";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -14,16 +16,9 @@ const OUTPUT = path.join(repo, "test", "lira_output");
 /** Apps with a main.lira entry module */
 export const RUNNABLE_APPS = ["notes_app", "api_service"];
 
-function ensurePyPackage(appDir) {
-  const init = path.join(appDir, "__init__.py");
-  if (!fs.existsSync(init)) fs.writeFileSync(init, "", "utf8");
-}
-
 function runPythonApp(appName) {
-  const appDir = path.join(OUTPUT, "py", appName);
   const parent = path.join(OUTPUT, "py");
-  ensurePyPackage(appDir);
-  const result = spawnSync("python3", ["-m", `${appName}.main`], {
+  const result = spawnSync("python3", ["-B", "-m", `${appName}.main`], {
     cwd: parent,
     encoding: "utf8",
     env: { ...process.env, PYTHONPATH: parent },
@@ -38,15 +33,21 @@ function runPythonApp(appName) {
 function runTypeScriptApp(appName) {
   const appDir = path.join(OUTPUT, "ts", appName);
   const main = path.join(appDir, "main.ts");
-  const result = spawnSync("npx", ["--yes", "tsx", main], {
-    cwd: appDir,
-    encoding: "utf8",
-  });
-  return {
-    stdout: result.stdout || "",
-    stderr: result.stderr || "",
-    status: result.status,
-  };
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "lira-"));
+  try {
+    const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+    const build = spawnSync(process.execPath, [
+      tsc, "--strict", "--skipLibCheck", "--target", "es2022",
+      "--module", "commonjs", "--outDir", out, main,
+    ], { cwd: appDir, encoding: "utf8" });
+    if (build.status !== 0) return { ...build, stderr: build.stderr || build.stdout };
+    fs.writeFileSync(path.join(out, "package.json"), '{"type":"commonjs"}');
+    return spawnSync(process.execPath, [path.join(out, "main.js")], {
+      cwd: appDir, encoding: "utf8",
+    });
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
 }
 
 function normalizeStdout(text) {

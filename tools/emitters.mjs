@@ -165,7 +165,7 @@ function emitPyExpr(expr) {
 
 function emitTsParams(params) {
   return (params || [])
-    .map((p) => `${p.name}: ${emitTsType(p.type)}`)
+    .map((p) => p.type === null ? p.name : `${p.name}: ${emitTsType(p.type)}`)
     .join(", ");
 }
 
@@ -290,9 +290,10 @@ function emitTsVisibility(node) {
 }
 
 function emitTsCallableReturn(node) {
+  if (node.returns === null) return "";
   const ret = emitTsType(node.returns);
-  if (mod(node, "async")) return `Promise<${ret}>`;
-  return ret;
+  if (mod(node, "async")) return `: Promise<${ret}>`;
+  return `: ${ret}`;
 }
 
 function emitTsMember(member, indent) {
@@ -311,10 +312,10 @@ function emitTsMember(member, indent) {
   }
   if (member.kind === "method") {
     if (member.body === null) {
-      return `${pad}${vis}${abs}${st}${asy}${member.name}(${params}): ${ret};`;
+      return `${pad}${vis}${abs}${st}${asy}${member.name}(${params})${ret};`;
     }
     const body = emitTsBody(member.body, indent + 1);
-    return `${pad}${vis}${st}${asy}${member.name}(${params}): ${ret} {\n${body}${pad}}`;
+    return `${pad}${vis}${st}${asy}${member.name}(${params})${ret} {\n${body}${pad}}`;
   }
   if (member.kind === "property") {
     const type = member.type ? `: ${emitTsType(member.type)}` : "";
@@ -364,7 +365,7 @@ function emitTsDecl(node) {
     const params = emitTsParams(node.params);
     const ret = emitTsCallableReturn(node);
     const body = emitTsBody(node.body, 1);
-    return `${exp}${asy}function ${node.name}(${params}): ${ret} {\n${body}}\n`;
+    return `${exp}${asy}function ${node.name}(${params})${ret} {\n${body}}\n`;
   }
   if (node.kind === "variable") {
     const exp = mod(node, "export") ? "export " : "";
