@@ -122,3 +122,15 @@ test("nested unsupported syntax blocks the whole unit", () => {
     "function f() { const x = 1; return x++ }",
   ]) assert.equal(roundTrip(typed + "\n" + code).code, null, code);
 });
+
+test("raw backends cannot ignore arguments, unknown operations or unsupported imports", async () => {
+  const { emitTypeScript, emitPython } = await import("../../tools/emitters.mjs");
+  const invalidCall = reviewSource("module m\ndefine function f()\n  call append(items, x, y)").ir;
+  const namespace = reviewSource('module m\nimport all from "./models" as M').ir;
+  for (const backend of [emitTypeScript, emitPython]) {
+    assert.throws(() => backend(invalidCall), /append requires/);
+    assert.throws(() => backend({ module: {name: "m"}, body: [{op:"unknown"}] }), /Unsupported/);
+  }
+  assert.throws(() => emitPython(namespace), /namespace/);
+  assert.throws(() => emitPython(importTypeScript(typed).ir), /checked emission/);
+});

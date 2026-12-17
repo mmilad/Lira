@@ -13,7 +13,7 @@ function emitPyImportModule(source) {
   return source;
 }
 
-/** Lira `./foo` → TS sibling specifier (tsx resolves .ts without extension) */
+/** Lira `./foo` → TS sibling specifier (compiled with local TypeScript) */
 function emitTsImportSpecifier(source) {
   return source;
 }
@@ -87,10 +87,12 @@ function emitTsExpr(expr) {
       return `(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
     case "call": {
       if (isPrintCallee(expr.callee)) {
+        if (expr.args?.length !== 1) throw Error("print requires one argument");
         const args = (expr.args || []).map(emitTsExpr).join(", ");
         return `console.log(${args})`;
       }
       if (isAppendCallee(expr.callee)) {
+        if (expr.args?.length !== 2) throw Error("append requires two arguments");
         const [list, item] = expr.args || [];
         return `${emitTsExpr(list)}.push(${emitTsExpr(item)})`;
       }
@@ -112,7 +114,7 @@ function emitTsExpr(expr) {
     case "index":
       return `${emitTsExpr(expr.target)}[${emitTsExpr(expr.index)}]`;
     default:
-      return `/* expr:${expr.kind} */`;
+      throw Error("Unsupported TS expression " + expr.kind);
   }
 }
 
@@ -137,10 +139,12 @@ function emitPyExpr(expr) {
       return `(${emitPyExpr(expr.left)} ${expr.op} ${emitPyExpr(expr.right)})`;
     case "call": {
       if (isPrintCallee(expr.callee)) {
+        if (expr.args?.length !== 1) throw Error("print requires one argument");
         const args = (expr.args || []).map(emitPyExpr).join(", ");
         return `print(${args})`;
       }
       if (isAppendCallee(expr.callee)) {
+        if (expr.args?.length !== 2) throw Error("append requires two arguments");
         const [list, item] = expr.args || [];
         return `${emitPyExpr(list)}.append(${emitPyExpr(item)})`;
       }
@@ -164,7 +168,7 @@ function emitPyExpr(expr) {
     case "index":
       return `${emitPyExpr(expr.target)}[${emitPyExpr(expr.index)}]`;
     default:
-      return `None  # expr:${expr.kind}`;
+      throw Error("Unsupported Python expression " + expr.kind);
   }
 }
 
@@ -214,7 +218,7 @@ function emitTsStmt(stmt, indent) {
   if (stmt.op === "define") {
     return emitTsNestedDefine(stmt, indent);
   }
-  return `${pad}/* unsupported stmt ${stmt.op} */`;
+  throw Error("Unsupported TS statement " + stmt.op);
 }
 
 function emitPyStmt(stmt, indent) {
@@ -251,7 +255,7 @@ function emitPyStmt(stmt, indent) {
   if (stmt.op === "define") {
     return emitPyNestedDefine(stmt, indent);
   }
-  return `${pad}# unsupported stmt ${stmt.op}`;
+  throw Error("Unsupported Python statement " + stmt.op);
 }
 
 function emitTsBody(body, indent) {
@@ -275,7 +279,7 @@ function emitTsNestedDefine(node, indent) {
     const init = node.init ? ` = ${emitTsExpr(node.init)}` : "";
     return `${pad}const ${node.name}${type}${init};`;
   }
-  return `${pad}/* nested ${node.kind} */`;
+  throw Error("Unsupported nested TS declaration " + node.kind);
 }
 
 function emitPyNestedDefine(node, indent) {
@@ -284,7 +288,7 @@ function emitPyNestedDefine(node, indent) {
     const init = node.init ? emitPyExpr(node.init) : "None";
     return `${pad}${node.name} = ${init}`;
   }
-  return `${pad}# nested ${node.kind}`;
+  throw Error("Unsupported nested Python declaration " + node.kind);
 }
 
 function emitTsVisibility(node) {
@@ -333,7 +337,7 @@ function emitTsMember(member, indent) {
     const init = member.init ? ` = ${emitTsExpr(member.init)}` : "";
     return `${pad}${vis}${st}${ro}${member.name}${type}${init};`;
   }
-  return `${pad}// unsupported member kind: ${member.kind}`;
+  throw Error("Unsupported TS member " + member.kind);
 }
 
 function emitTsDecl(node) {
@@ -353,7 +357,7 @@ function emitTsDecl(node) {
     );
     return `export { ${parts.join(", ")} };`;
   }
-  if (node.op !== "define") return `// unsupported op: ${node.op}`;
+  if (node.op !== "define") throw Error("Unsupported TS operation " + node.op);
 
   if (node.kind === "interface") {
     const exp = mod(node, "export") ? "export " : "";
@@ -390,7 +394,7 @@ function emitTsDecl(node) {
     const init = node.init ? ` = ${emitTsExpr(node.init)}` : "";
     return `${exp}const ${node.name}${type}${init};`;
   }
-  return `// unsupported define kind: ${node.kind}`;
+  throw Error("Unsupported TS declaration " + node.kind);
 }
 
 function hasExportedMain(ir) {
@@ -410,7 +414,7 @@ export function emitTypeScript(ir, options = {}) {
     lines.push(emitTsDecl(node));
     lines.push("");
   }
-  if (options.entry && hasExportedMain(ir)) {
+  if (!ir.module.sourceKind && options.entry && hasExportedMain(ir)) {
     lines.push("main();");
     lines.push("");
   }
@@ -449,13 +453,13 @@ function emitPyMember(member, indent, { protocol = false } = {}) {
     }
     return `${pad}${member.name}${type}`;
   }
-  return `${pad}# unsupported member kind: ${member.kind}`;
+  throw Error("Unsupported Python member " + member.kind);
 }
 
 function emitPyDecl(node) {
   if (node.op === "import") {
     if (node.style === "namespace") {
-      return `import ${JSON.stringify(node.source)} as ${node.alias}  # lira-namespace`;
+      throw Error("Unsupported Python namespace import");
     }
     const moduleName = emitPyImportModule(node.source);
     const parts = node.items.map((it) =>
@@ -467,7 +471,7 @@ function emitPyDecl(node) {
     const names = node.items.map((it) => it.alias || it.name);
     return `# export: ${names.join(", ")}`;
   }
-  if (node.op !== "define") return `# unsupported op: ${node.op}`;
+  if (node.op !== "define") throw Error("Unsupported Python operation " + node.op);
 
   if (node.kind === "interface") {
     const members = node.members || [];
@@ -503,7 +507,7 @@ function emitPyDecl(node) {
     const init = node.init ? emitPyExpr(node.init) : "None";
     return `${node.name} = ${init}`;
   }
-  return `# unsupported define kind: ${node.kind}`;
+  throw Error("Unsupported Python declaration " + node.kind);
 }
 
 function needsTypingProtocol(ir) {
@@ -521,6 +525,7 @@ function needsAbc(ir) {
 }
 
 export function emitPython(ir, options = {}) {
+  if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   const lines = [];
   lines.push(`# module ${ir.module.name}`);
   lines.push("from __future__ import annotations");
@@ -533,7 +538,7 @@ export function emitPython(ir, options = {}) {
     lines.push(emitPyDecl(node));
     lines.push("");
   }
-  if (options.entry && hasExportedMain(ir)) {
+  if (!ir.module.sourceKind && options.entry && hasExportedMain(ir)) {
     lines.push("if __name__ == \"__main__\":");
     lines.push("    main()");
     lines.push("");

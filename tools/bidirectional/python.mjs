@@ -21,5 +21,5 @@ export function checkedPython(ir) {
         names.size !== f.params.length || f.body.length !== 1 || f.body[0].op !== "return" ||
         !supported(f.body[0].value, names)) throw Error("Python import support requires a typed numeric function");
   }
-  return emitPython(ir);
+  return emitPython({ module: { op: "module", name: ir.module.name }, body: ir.body });
 }

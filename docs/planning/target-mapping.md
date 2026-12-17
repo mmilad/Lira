@@ -93,7 +93,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `module name` | file/module comment + ESM file | file module | compatible | Lira `module` is the portable unit (D016) |
 | `import A from "x"` | `import { A } from "x"` | `from .x import A` when `./` | compatible | Lira `./foo` → Python relative `.foo` |
 | `import A as B from "x"` | `import { A as B } from "x"` | `from "x" import A as B` | exact | |
-| `import all from "x" as ns` | `import * as ns from "x"` | `import "x" as ns` (approx) | compatible | Python packaging differs |
+| `import all from "x" as ns` | `import * as ns from "x"` | unsupported | exact / unsupported | D041. No Python namespace package mapping yet. |
 | `export` on define | `export` keyword | comment / package export policy | compatible | Meaning: public module API |
 | `export Name` op | `export { Name }` | comment listing exports | compatible | |
 
