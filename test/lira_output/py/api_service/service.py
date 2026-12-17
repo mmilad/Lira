@@ -7,9 +7,8 @@ from .store import UserStore
 class UserApiService:
     store: UserStore
 
-    nextId: float = 1
-
     def __init__(self, store: UserStore) -> None:
+        self.nextId: float = 1
         self.store = store
 
 

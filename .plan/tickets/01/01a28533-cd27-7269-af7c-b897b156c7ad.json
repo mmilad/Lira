@@ -5,7 +5,7 @@
   "title": "Make Lira generation consistent and fix invalid output",
   "kind": "feature",
   "description": "Reconcile the original DSL pipeline with the checked API and playground. Preserve independent target support and explain every refusal. Keep the two runnable apps as regression tests.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Account imports safely in Python or generation fails with an actionable diagnostic",
-      "met": false
+      "met": true
     },
     {
       "text": "The 28 DSL fixtures have reviewed outcomes across entry points",
-      "met": false
+      "met": true
     },
     {
       "text": "Both apps retain runtime parity",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T18:11:34.311Z",
-  "updatedAt": "2026-12-17T18:11:34.311Z"
+  "updatedAt": "2026-12-17T23:16:10.174Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completed the path comparison, corrected field declarations and Python object isolation, aligned Lira generation and added output checks. Imported TS still has a separate checked profile.",
+    "verifiedBy": "npm test passed. Both sample applications agree. npm run compare:paths showed matching TS and Python for 28 scripts and three controls. See D042 through D045."
+  },
+  "completedAt": "2026-12-17T23:16:10.174Z"
 }

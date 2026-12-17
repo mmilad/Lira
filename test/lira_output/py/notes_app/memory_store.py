@@ -5,7 +5,9 @@ from .models import Note
 from .store import NoteStore
 
 class MemoryNoteStore(NoteStore):
-    notes: list[Note] = []
+    def __init__(self) -> None:
+        self.notes: list[Note] = []
+
 
     def get(self, id: str) -> Note | None:
         for note in self.notes:

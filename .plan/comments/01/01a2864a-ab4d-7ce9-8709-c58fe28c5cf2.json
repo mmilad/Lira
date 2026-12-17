@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2864a-ab4d-7ce9-8709-c58fe28c5cf2",
+  "ticketId": "01a28533-cd27-7269-af7c-b897b156c7ad",
+  "body": "Completed the path comparison, corrected field declarations and Python object isolation, aligned Lira generation and added output checks. Imported TS still has a separate checked profile.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T23:16:10.189Z"
+}

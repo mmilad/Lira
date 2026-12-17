@@ -5,7 +5,9 @@ from .models import User
 from .store import UserStore
 
 class InMemoryUserStore(UserStore):
-    users: list[User] = []
+    def __init__(self) -> None:
+        self.users: list[User] = []
+
 
     def get(self, id: str) -> User | None:
         for user in self.users:

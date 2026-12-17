@@ -64,7 +64,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `constant` | `const` | assignment | compatible | Python does not enforce immutability |
 | `assign` | `=` on `let` | `=` | compatible | Assign-to-constant should be invalid in Lira even if Python couldn’t enforce it |
 | Untyped property without initializer | field annotated `unknown` | annotation only, `name: object` | compatible | D042. No invented value. Reading before assignment is outside the portable contract. |
-| `property` default (`= expr`) | field initializer | class attribute default | compatible | |
+| `property` default (`= expr`) | field initializer | instance assignment in `__init__`, class attribute for static fields | compatible | D045. Python rejects derived instance defaults and accidental capture of constructor locals. |
 
 ## Callables and construction
 
@@ -78,10 +78,10 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `construct T(a)` | `new T(a)` | `T(a)` | exact | |
 | `set this.x = v` | `this.x = v` | `self.x = v` | exact | `this` → `self` in Python |
 | `async` function/method | `async` + `Promise<T>` return | `async def` | exact | TS wraps declared return type in `Promise<>` |
-| `+ - * /` | same | same | exact | |
-| `== != < <= > >=` | same | same | exact | |
-| `and` / `or` / `not` | `&&` / `\|\|` / `!` | `and` / `or` / `not` | exact | Lira keeps keyword forms |
-| `if` / `else` | `if` / `else` | `if` / `else` | exact | Indentation blocks in Lira |
+| `+ - * /` | native | native | compatible | Division by zero and large integers differ. |
+| `== != < <= > >=` | native | native | compatible | Avoid mixed types and collection equality for portable comparisons. |
+| `and` / `or` / `not` | `&&` / `\|\|` / `!` | `and` / `or` / `not` | compatible | Collection truthiness differs. |
+| `if` / `else` | `if` / `else` | `if` / `else` | compatible | Prefer boolean conditions. |
 | `for x in xs` | `for (const x of xs)` | `for x in xs` | exact | Indentation body; no `while`/`break`/`continue` yet |
 | `throw "msg"` | `throw new Error("msg")` | `raise Exception("msg")` | compatible | String messages only in v1; no `try`/`catch` yet |
 | `call print(expr)` | `console.log(expr)` | `print(expr)` | exact | Portable observable output (D034) |
@@ -137,3 +137,19 @@ These rules apply only to the source subset. Each output checks its own capabili
 | Setter, one parameter | set member | unsupported | unsupported |
 | Lexical lambda with expression or block body | arrow, preserving body form | unsupported | unsupported |
 | Outer binding reference in lambda | lexical capture | unsupported | unsupported |
+
+
+## Behavior measured by LIRA-16
+
+The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric and text results, errors, mutation and independent object instances. The language currently preserves the following native differences. Avoid relying on these behaviors in portable programs.
+
+| Case | TypeScript runtime | Python runtime |
+|---|---|---|
+| 1 / 0 | Infinity | ZeroDivisionError |
+| 9007199254740991 + 2 | 9007199254740992 | 9007199254740993 |
+| Two distinct lists containing 1 compared with == | false | true |
+| Empty list used as a condition | true | false |
+| Read an uninitialized instance field | undefined | missing attribute |
+| Negative remainder, such as -5 % 3 | Lira rejects % before generation on both targets | Same rejection |
+
+Use numbers within the safe range and nonzero divisors, compare like primitive types and supply explicit boolean conditions. The current validator does not prove those preconditions.

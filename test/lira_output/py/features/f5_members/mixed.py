@@ -1,7 +1,9 @@
 # module f5_members
 from __future__ import annotations
 class Account:
-    name = "anon"
+    def __init__(self) -> None:
+        self.name = "anon"
+
 
     secret: object
 

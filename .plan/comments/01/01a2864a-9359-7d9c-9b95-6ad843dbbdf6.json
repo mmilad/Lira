@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2864a-9359-7d9c-9b95-6ad843dbbdf6",
+  "ticketId": "01a28599-edd1-77fd-ab47-51b7e3dd1523",
+  "body": "Exercised cross-language values and exceptions. Fixed mutable defaults leaking between instances in both Python stores and documented numeric, truthiness and equality boundaries.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T23:16:04.057Z"
+}

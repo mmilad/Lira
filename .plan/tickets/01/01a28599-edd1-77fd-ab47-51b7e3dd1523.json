@@ -5,7 +5,7 @@
   "title": "Check cross-language behavior on small trusted programs",
   "kind": "task",
   "description": "Extend the parity tests beyond the two apps. Compare representative numeric operations, equality, string handling, collections, mutation and uninitialized properties. Include division by zero and negative remainders. Document compatibility limits in docs/planning/target-mapping.md.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Run trusted examples only and compare returned values, mutations and exceptions",
-      "met": false
+      "met": true
     },
     {
       "text": "Each observed mismatch has a regression and either a correction, an explicit refusal or a documented compatibility limit",
-      "met": false
+      "met": true
     },
     {
       "text": "Both runnable apps retain stdout parity and npm test passes",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.345Z",
-  "updatedAt": "2026-12-17T20:03:07.345Z"
+  "updatedAt": "2026-12-17T23:16:04.039Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exercised cross-language values and exceptions. Fixed mutable defaults leaking between instances in both Python stores and documented numeric, truthiness and equality boundaries.",
+    "verifiedBy": "A two-instance test failed before D045 and now passes. npm test passed including both application checks, 28 fixture comparisons and all parity controls."
+  },
+  "completedAt": "2026-12-17T23:16:04.039Z"
 }

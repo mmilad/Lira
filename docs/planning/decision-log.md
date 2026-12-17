@@ -397,3 +397,9 @@ Accepted 2026-12-17 for LIRA-11. The [path comparison](lira-10-baseline.md) show
 This refines the experimental importDSL result. It now matches normalized Lira JSON, with derived IDs and no synthesized TypeScript module marker. The frontend comparison test checks the same body after removing incidental IDs and separately checks TS module kind. Serialized results from the earlier experiment with sourceKind stay on the checked path. Reparse original Lira to obtain the portable profile. TypeScript's omitted annotations remain distinct from Lira defaults.
 
 An entry call requires an explicit option and an exported main in authored Lira. The fixture pipeline selects this option only for main.lira. The playground never selects it. Generated text alone is no guarantee of type safety or equivalent runtime behavior.
+
+## D045 — Initialize instance properties on each object
+
+Accepted 2026-12-18 for LIRA-16. A two-instance control exposed shared Python lists and maps. Move non-static field initializers into the constructor in declaration order before its statements. Synthesize a constructor if necessary. Static defaults remain class attributes and D042 still covers fields with no initializer.
+
+Reject Python generation when this would override a base initializer, conflict with an explicit __init__ member or capture a constructor-local name. Update the two memory stores, the API service and Account snapshots. Record native arithmetic, equality and truthiness limitations in [target mapping](target-mapping.md#behavior-measured-by-lira-16).

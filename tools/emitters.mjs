@@ -423,7 +423,30 @@ export function emitTypeScript(ir, options = {}) {
   return lines.join("\n").replace(/\n+$/, "\n");
 }
 
-function emitPyMember(member, indent, { protocol = false } = {}) {
+// Moving field initializers into __init__ must not capture a parameter
+// or a function-local binding that shadows a module name.
+function checkInitializerScope(ctor, defaults) {
+  const local = new Set(["self", ...(ctor.params || []).map(p => p.name)]);
+  function collect(body) {
+    for (const n of body || []) {
+      if (n.op === "define" || n.op === "for" || n.op === "assign") local.add(n.name);
+      collect(n.then);
+      collect(n.else);
+      collect(n.body);
+    }
+  }
+  collect(ctor.body);
+  function check(expr) {
+    if (!expr || typeof expr !== "object") return;
+    const name = expr.kind === "ref" ? expr.name : expr.kind === "member" ? expr.parts[0]
+      : expr.kind === "construct" ? expr.type : null;
+    if (local.has(name)) throw Error("Python field initializer would capture local " + name);
+    for (const child of Object.values(expr)) check(child);
+  }
+  for (const field of defaults) check(field.init);
+}
+
+function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) {
   const pad = "    ".repeat(indent);
   const st = mod(member, "static");
   const asy = mod(member, "async") ? "async " : "";
@@ -434,7 +457,13 @@ function emitPyMember(member, indent, { protocol = false } = {}) {
   const ret = emitPyType(member.returns);
 
   if (member.kind === "constructor") {
-    const body = emitPyBody(member.body, indent + 1);
+    if (defaults.length) checkInitializerScope(member, defaults);
+    const initializers = defaults.map(field => {
+      const type = field.type ? `: ${emitPyType(field.type)}` : "";
+      return `${pad}    self.${field.name}${type} = ${emitPyExpr(field.init)}\n`;
+    }).join("");
+    const statements = initializers && !member.body?.length ? "" : emitPyBody(member.body, indent + 1);
+    const body = initializers + statements;
     return `${pad}def __init__(${params}) -> None:\n${body}`;
   }
   if (member.kind === "method") {
@@ -494,7 +523,18 @@ function emitPyDecl(node) {
     if (!members.length) {
       return `class ${node.name}${baseList}:\n    pass`;
     }
-    const body = members.map((m) => emitPyMember(m, 1)).join("\n\n");
+    // Evaluate instance defaults in declaration order on every construction.
+    // Leaving even an empty list in the class body shares it across instances.
+    const defaults = members.filter(m => m.kind === "property" && m.init && !mod(m, "static"));
+    const declarations = members.filter(m => !defaults.includes(m));
+    if (defaults.length) {
+      if (node.extends) throw Error("Python field defaults in derived classes require a base constructor mapping");
+      if (members.some(m => m.name === "__init__")) throw Error("Python member conflicts with __init__");
+      if (!members.some(m => m.kind === "constructor")) {
+        declarations.unshift({ kind: "constructor", params: [], body: [], modifiers: {} });
+      }
+    }
+    const body = declarations.map(m => emitPyMember(m, 1, { defaults })).join("\n\n");
     return `class ${node.name}${baseList}:\n${body}`;
   }
   if (node.kind === "function") {

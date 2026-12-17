@@ -69,3 +69,17 @@ assert person("Ada").greet("Lin") == "Ada"
 assert run_path("features/f12_collections/lists.py")["demo"]() == "x"
 `);
 });
+
+test("generated memory stores do not leak records between instances", () => {
+  python(`
+import sys
+sys.path.insert(0, ".")
+from notes_app.memory_store import MemoryNoteStore
+from api_service.memory_store import InMemoryUserStore
+for Store in (MemoryNoteStore, InMemoryUserStore):
+    first, second = Store(), Store()
+    item = object()
+    first.save(item)
+    assert first.list() == [item] and second.list() == []
+`);
+});
