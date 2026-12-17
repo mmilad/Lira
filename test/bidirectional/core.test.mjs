@@ -41,3 +41,36 @@ test("syntax, unhandled constructs and unexpected IR fields cannot produce outpu
   ir.body[0].generator = true;
   assert.equal(emit(ir).code, null);
 });
+
+test("classes, interface signatures, constructor writes, indexing and local rebinding", () => {
+  const r = roundTrip(`
+    interface Reader { read(): string }
+    class A {
+      name: string;
+      constructor(name: string) { this.name = name }
+      read(): string { return this.name }
+    }
+    function first(xs: number[]) { let x = xs[0]; x = x + 1; return x }
+  `);
+  assert.ok(r.ok);
+  assert.deepEqual(r.before.diagnostics, []);
+  const [signature, a, first] = r.before.ir.body;
+  assert.equal(signature.members[0].body, null);
+  assert.equal(a.members[1].kind, "constructor");
+  assert.equal(a.members[1].body[0].op, "set");
+  assert.equal(first.body[0].init.kind, "index");
+  assert.equal(first.body[1].op, "assign");
+  assert.equal(r.before.links.at(-1).binding, "/body/2/body/0");
+});
+
+test("no accidental builtin dispatch or program bootstrap", () => {
+  const r = roundTrip(`
+    function print(n: number) { return n }
+    function append(a: number, b: number, c: number) { return a + b + c }
+    export function main() { print(1); return append(1,2,3) }
+  `, "main");
+  assert.ok(r.ok);
+  assert.match(r.code, /append\(1, 2, 3\)/);
+  assert.doesNotMatch(r.code, /console\.log|\.push|main\(\);/);
+  assert.equal(r.before.ir.module.sourceKind, "module");
+});

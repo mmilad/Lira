@@ -20,12 +20,14 @@ function reject(node, reason = "Outside the supported source subset") {
 }
 
 function identifier(n) {
-  if (!ts.isIdentifier(n)) reject(n, "Expected identifier");
+  if (!ts.isIdentifier(n) || n.getText() !== n.text) reject(n, "Expected identifier");
   return n.text;
 }
 
 function type(n) {
   if (!n) return null;
+  if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
+  if (ts.isArrayTypeNode(n)) return { kind: "list", element: type(n.elementType) };
   return primitive.get(n.kind) ?? reject(n, "Unsupported type");
 }
 
@@ -68,29 +70,144 @@ export function importTypeScript(source, moduleName = "input") {
     return declare(n, { name: identifier(n.name), type: type(n.type) });
   }
 
+  function access(n) {
+    const parts = [];
+    let root = n;
+    while (ts.isPropertyAccessExpression(root)) {
+      if (root.questionDotToken) reject(root.questionDotToken, "Optional access");
+      parts.unshift(identifier(root.name));
+      root = root.expression;
+    }
+    if (!ts.isIdentifier(root) && root.kind !== K.ThisKeyword) reject(root, "Expected a named receiver");
+    const name = root.kind === K.ThisKeyword ? "this" : identifier(root);
+    const value = parts.length ? { kind: "member", parts: [name, ...parts] } : { kind: "ref", name };
+    return mark(n, ref(root, value));
+  }
+
+  function call(n, standalone = false) {
+    if (n.questionDotToken || n.typeArguments) reject(n, "Optional or generic call");
+    const callee = access(n.expression);
+    if (["print", "append"].includes(callee.name)) callee.ordinary = true;
+    return mark(n, {
+      ...(standalone ? { op: "call" } : { kind: "call" }),
+      callee, args: n.arguments.map(expr),
+    });
+  }
+
   function expr(n) {
     if (ts.isParenthesizedExpression(n)) return expr(n.expression);
-    if (ts.isIdentifier(n)) return ref(n, { kind: "ref", name: identifier(n) });
-    if (ts.isBinaryExpression(n) && ["+", "-"].includes(n.operatorToken.getText())) {
-      return mark(n, { kind: "binary", op: n.operatorToken.getText(), left: expr(n.left), right: expr(n.right) });
+    if (ts.isIdentifier(n) || ts.isPropertyAccessExpression(n) || n.kind === K.ThisKeyword) return access(n);
+    if (ts.isCallExpression(n)) return call(n);
+    if (ts.isNewExpression(n) && !n.typeArguments) {
+      return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
+    }
+    if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
+    if (ts.isElementAccessExpression(n) && !n.questionDotToken) {
+      return mark(n, { kind: "index", target: access(n.expression), index: expr(n.argumentExpression) });
+    }
+    if (ts.isStringLiteral(n)) return mark(n, { kind: "literal", type: "string", value: n.text });
+    if (ts.isNumericLiteral(n) && Number.isFinite(Number(n.text)))
+      return mark(n, { kind: "literal", type: "number", value: Number(n.text) });
+    if ([K.TrueKeyword, K.FalseKeyword, K.NullKeyword].includes(n.kind)) {
+      const value = n.kind === K.NullKeyword ? null : n.kind === K.TrueKeyword;
+      return mark(n, { kind: "literal", type: value === null ? "null" : "boolean", value });
+    }
+    if (ts.isPrefixUnaryExpression(n) && [K.ExclamationToken, K.MinusToken].includes(n.operator))
+      return mark(n, { kind: "unary", op: n.operator === K.MinusToken ? "-" : "not", expr: expr(n.operand) });
+    if (ts.isBinaryExpression(n)) {
+      const op = n.operatorToken.getText();
+      if (!["+", "-", "*", "/", "<", ">", "<=", ">=", "==", "!=", "&&", "||"].includes(op))
+        reject(n.operatorToken, "Unsupported binary operator");
+      return mark(n, {
+        kind: "binary", op: op === "&&" ? "and" : op === "||" ? "or" : op,
+        left: expr(n.left), right: expr(n.right),
+      });
     }
     reject(n);
+  }
+
+  function variable(n) {
+    const list = n.declarationList;
+    const token = list.getFirstToken();
+    if (list.declarations.length !== 1 || ![K.LetKeyword, K.ConstKeyword].includes(token.kind))
+      reject(list, "Expected a single let or const");
+    const d = list.declarations[0];
+    if (d.exclamationToken || (token.kind === K.ConstKeyword && !d.initializer)) reject(d);
+    const value = declare(d, {
+      op: "define", kind: token.kind === K.ConstKeyword ? "constant" : "variable",
+      name: identifier(d.name), modifiers: flags(n, ["export"]),
+    });
+    if (d.type) value.type = type(d.type);
+    if (d.initializer) value.init = expr(d.initializer);
+    return mark(n, value);
+  }
+
+  function branch(n) {
+    return ts.isBlock(n) ? n.statements.map(statement) : [statement(n)];
   }
 
   function statement(n) {
     if (ts.isReturnStatement(n)) {
       return mark(n, { op: "return", value: n.expression ? expr(n.expression) : null });
     }
+    if (ts.isVariableStatement(n)) return variable(n);
+    if (ts.isIfStatement(n)) {
+      return mark(n, { op: "if", condition: expr(n.expression), then: branch(n.thenStatement),
+        else: n.elseStatement ? branch(n.elseStatement) : null });
+    }
+    if (ts.isExpressionStatement(n)) {
+      const e = n.expression;
+      if (ts.isCallExpression(e)) return mark(n, call(e, true));
+      if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
+        if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
+          { op: "assign", name: identifier(e.left), value: expr(e.right) }));
+        if (ts.isPropertyAccessExpression(e.left) || ts.isElementAccessExpression(e.left))
+          return mark(n, { op: "set", target: expr(e.left), value: expr(e.right) });
+      }
+    }
+    reject(n);
+  }
+
+  function callable(n, kind, allowed) {
+    const signature = ts.isMethodSignature(n);
+    if ((!signature && !n.body) || n.typeParameters || n.asteriskToken || n.questionToken) reject(n);
+    if (!n.name && kind !== "constructor") reject(n, "Anonymous declaration");
+    const modifiers = flags(n, allowed);
+    if (modifiers.async && n.type) reject(n.type, "Explicit async result");
+    const value = declare(n, {
+      op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
+      modifiers, params: n.parameters.map(parameter),
+    });
+    if (kind !== "constructor") value.returns = type(n.type);
+    value.body = signature ? null : n.body.statements.map(statement);
+    return value;
+  }
+
+  function member(n) {
+    const visibility = ["public", "private", "protected"];
+    if (ts.isConstructorDeclaration(n)) return callable(n, "constructor", visibility);
+    if (ts.isMethodSignature(n) || ts.isMethodDeclaration(n))
+      return callable(n, "method", [...visibility, "static", "async"]);
+    if (ts.isPropertyDeclaration(n) && !n.questionToken && !n.exclamationToken) {
+      const value = declare(n, { op: "define", kind: "property", name: identifier(n.name),
+        modifiers: flags(n, [...visibility, "static", "readonly"]) });
+      if (n.type) value.type = type(n.type);
+      if (n.initializer) value.init = expr(n.initializer);
+      return value;
+    }
     reject(n);
   }
 
   function declaration(n) {
-    if (!ts.isFunctionDeclaration(n) || !n.body || !n.name || n.typeParameters || n.asteriskToken) reject(n);
-    return declare(n, {
-      op: "define", kind: "function", name: identifier(n.name),
-      modifiers: flags(n, ["export"]), params: n.parameters.map(parameter),
-      returns: type(n.type), body: n.body.statements.map(statement),
-    });
+    if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
+    if (ts.isVariableStatement(n)) return variable(n);
+    if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
+      if (!n.name || n.typeParameters || n.heritageClauses) reject(n);
+      return declare(n, { op: "define", kind: ts.isClassDeclaration(n) ? "class" : "interface",
+        name: identifier(n.name), modifiers: flags(n, ["export"]),
+        extends: null, implements: [], members: n.members.map(member) });
+    }
+    reject(n);
   }
 
   try {
@@ -109,7 +226,8 @@ export function importTypeScript(source, moduleName = "input") {
     }
     index(ir, "");
     const links = references.map(({ value, token, symbol }) => {
-      const target = scopeNames.get(symbol?.valueDeclaration);
+      const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
+      const target = scopeNames.get(token.kind === K.ThisKeyword ? owner : symbol?.valueDeclaration);
       return {
         at: paths.get(value), name: token.getText(),
         binding: target ? paths.get(target) : symbol ? "external" : "unresolved",

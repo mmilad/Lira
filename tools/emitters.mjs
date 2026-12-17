@@ -19,11 +19,11 @@ function emitTsImportSpecifier(source) {
 }
 
 function isPrintCallee(callee) {
-  return callee?.kind === "ref" && callee.name === "print";
+  return callee?.kind === "ref" && !callee.ordinary && callee.name === "print";
 }
 
 function isAppendCallee(callee) {
-  return callee?.kind === "ref" && callee.name === "append";
+  return callee?.kind === "ref" && !callee.ordinary && callee.name === "append";
 }
 
 function emitTsType(t) {
