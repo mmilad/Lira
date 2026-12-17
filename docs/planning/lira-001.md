@@ -23,6 +23,8 @@ Node 24.24.0, TypeScript 5.9.3, Python 3. Run tests against committed expectatio
 |---|---|
 | `npm run check:examples` | 25/25 passed |
 | `npm test` with npm offline | Registry checks passed. All 28 scripts matched 28 IR, 28 TS and 28 Python goldens. Both runtime launches failed because `npx --yes tsx` lacked a cached package. |
+| Output syntax | All 28 TypeScript files parsed and all 28 Python files compiled. Syntax alone does not establish runtime correctness. |
+| Strict TypeScript baseline | Checking all outputs together with TypeScript 5.9.3, `--strict --noEmit --skipLibCheck --target es2022 --module commonjs` gave six diagnostics. TS2304 for Note in members, TS2307 for missing imports in calls, mixed_alias and user_service, TS7008 for secret in mixed and id in user_service. Track these separately from new conversion failures. |
 | Independent runtime check | Compiled each app with `tsc --strict --skipLibCheck --target es2022 --module commonjs` into a temporary CommonJS directory outside the package. Node and `python3 -m <app>.main` produced identical stdout for notes_app (3 lines) and api_service (8 lines). |
 | Catalog census | Parsed 48 fixture rows plus 108 role rows. Matched each target by callable name or its binding. 64 function declarations, 76 arrows, 12 methods, two getters, one setter and one function expression. **150 of 156** targets omit a return type. Counts describe selected callables. Multiple targets can share a file. |
 
