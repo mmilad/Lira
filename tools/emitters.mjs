@@ -570,8 +570,8 @@ function needsAbc(ir) {
 
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
-  checkBindings(ir.body, (_node, _path, code, message) => {
-    if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Error(message);
+  checkBindings(ir.body, (_node, path, code, message) => {
+    if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
   }, { python: true });
   const lines = [];
   lines.push(`# module ${ir.module.name}`);

@@ -5,7 +5,7 @@
   "title": "Return consistent diagnostics with source locations",
   "kind": "task",
   "description": "Implement the LIRA-14 diagnostic contract across parse, validation and emission. Preserve original source, node path, range and TS diagnostic code where known. Keep diagnostics for complete and incomplete units separate.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Invalid Lira, malformed JSON, unsupported TS and a target refusal have distinct stable codes",
-      "met": false
+      "met": true
     },
     {
       "text": "Tests verify line and UTF-16 ranges, including non-ASCII input",
-      "met": false
+      "met": true
     },
     {
       "text": "All 28 TS diagnostic baselines remain accounted for and a failure never leaks partial generated code",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.343Z",
-  "updatedAt": "2026-12-17T20:03:07.343Z"
+  "updatedAt": "2026-12-17T23:27:24.060Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Add consistent blocking and nonblocking issues, UTF-16 locations and IR paths across API, CLI and playground.",
+    "verifiedBy": "npm test passed and all 28 compiler baselines are unchanged. Chromium selected the optional access token and mismatched Lira value after emoji."
+  },
+  "completedAt": "2026-12-17T23:27:24.060Z"
 }

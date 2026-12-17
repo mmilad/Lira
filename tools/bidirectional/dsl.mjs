@@ -1,3 +1,4 @@
+import { liraIssues } from "./issues.mjs";
 import { TARGETS } from "../emitters.mjs";
 import { equalData } from "./equal.mjs";
 import { normalizeIr, reviewSource } from "../lira_parser.mjs";
@@ -90,7 +91,10 @@ function verifyDSL(ir) {
   write(ir.body, "");
   const code = lines.join("\n") + "\n";
   const parsed = reviewSource(code);
-  if (!parsed.legal) throw Error(parsed.issues[0].message);
+  if (!parsed.legal) {
+    const { message, path } = parsed.issues[0];
+    throw Object.assign(Error(message), { path });
+  }
   const expected = stripIds(ir, parsed.ir);
   // For the import subset, sourceKind is recoverable from the export flags.
   if ("sourceKind" in expected.module) {
@@ -110,8 +114,8 @@ export function printDSL(ir) {
 // Only the TypeScript frontend adds module.sourceKind.
 export function importDSL(source) {
   const result = reviewSource(source);
-  if (!result.legal) return { ir: null, errors: result.issues.map(i => i.toDict()) };
-  return { ir: normalizeIr(result.ir), errors: [] };
+  const errors = result.issues.map(i => i.toDict());
+  return { source, ir: result.legal ? normalizeIr(result.ir) : null, errors, issues: liraIssues(source, errors) };
 }
 
 function validateDSL(ir) {

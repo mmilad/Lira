@@ -14,12 +14,14 @@ export function checkedPython(ir) {
     return e?.kind === "binary" && ["+", "-", "*"].includes(e.op) &&
       supported(e.left, names) && supported(e.right, names);
   }
-  for (const f of ir.body) {
+  for (const [i, f] of ir.body.entries()) {
     const names = new Set(f.params?.map(p => p.name));
     if (f.kind !== "function" || Object.keys(f.modifiers).length || !validName(f.name) ||
         f.returns !== "number" || f.params.some(p => p.type !== "number" || !validName(p.name)) ||
         names.size !== f.params.length || f.body.length !== 1 || f.body[0].op !== "return" ||
-        !supported(f.body[0].value, names)) throw Error("Python import support requires a typed numeric function");
+        !supported(f.body[0].value, names)) {
+      throw Object.assign(Error("Python import support requires a typed numeric function"), { path: "/body/" + i });
+    }
   }
   return emitPython({ module: { op: "module", name: ir.module.name }, body: ir.body });
 }

@@ -1,3 +1,4 @@
+import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
@@ -14,8 +15,9 @@ export function semanticView(result) {
   return { ir: result.ir, links: result.links };
 }
 
-function blocked(target, message) {
-  return { code: null, errors: [{ code: "unsupported-output", target, message }] };
+function blocked(target, reason) {
+  const errors = [outputIssue(target, typeof reason === "string" ? Error(reason) : reason)];
+  return { code: null, errors, issues: errors };
 }
 
 // Candidate output stays private until every field survives the target check.
@@ -24,35 +26,36 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
   try {
     const imported = "sourceKind" in ir.module;
     if (entry && (imported || target === "dsl")) return blocked(target, "Entry calls require Lira input and a code target");
-    if (target === "dsl") return { code: printDSL(ir), errors: [] };
+    if (target === "dsl") return { code: printDSL(ir), errors: [], issues: [] };
     if (target !== "ts" && target !== "py") return blocked(target, "Unsupported output");
     if (!imported) {
       const code = emitDSL(ir, target, { entry });
-      return { code, errors: [], strength: "compatible" };
+      return { code, errors: [], issues: [], strength: "compatible" };
     }
     const code = emitTypeScript(ir);
     const check = importTypeScript(code, ir.module.name);
     if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
     if (target === "py") {
       if (check.diagnostics.length) return blocked(target, "Python requires a complete typed unit");
-      return { code: checkedPython(ir), errors: [], strength: "compatible" };
+      return { code: checkedPython(ir), errors: [], issues: [], strength: "compatible" };
     }
-    return { code, errors: [], diagnostics: check.diagnostics };
+    return { code, errors: [], diagnostics: check.diagnostics, issues: check.issues };
   } catch (error) {
-    return blocked(target, error.message);
+    return blocked(target, error);
   }
 }
 
 export function importJSON(source) {
   try {
-    return readJSON(source, ir => ({ ir, errors: [] }), ir => {
+    const unit = readJSON(source, ir => ({ ir, errors: [], issues: [] }), ir => {
       const result = emit(ir, "ts");
-      if (result.errors.length) return { ir: null, errors: result.errors };
+      if (result.errors.length) throw Error(result.errors[0].message);
       return importTypeScript(result.code, ir.module.name);
     });
+    return { ...unit, jsonSource: source };
   } catch (error) {
-    const code = error.code === "unsupported-ir-version" ? error.code : "invalid-json-ir";
-    return { ir: null, errors: [{ code, message: error.message }] };
+    const errors = [jsonIssue(error)];
+    return { ir: null, jsonSource: source, errors, issues: errors };
   }
 }
 
@@ -64,23 +67,26 @@ export function serializeIR(ir) {
     const text = JSON.stringify(ir);
     if (!equalData(ir, JSON.parse(text))) throw Error("IR contains non-JSON data");
     const result = importJSON(text);
-    if (!result.ir) return { code: null, errors: result.errors };
-    return { code: JSON.stringify({ version: IR_VERSION, ir: result.ir }, null, 2), errors: [] };
+    const code = result.ir ? JSON.stringify({ version: IR_VERSION, ir: result.ir }, null, 2) : null;
+    return { code, errors: result.errors, issues: result.issues };
   } catch (error) {
-    return { code: null, errors: [{ code: "invalid-json-ir", message: error.message }] };
+    const errors = [jsonIssue(error)];
+    return { code: null, errors, issues: errors };
   }
 }
 
 export function roundTrip(source, moduleName) {
   const before = importTypeScript(source, moduleName);
-  if (!before.ir) return { ok: false, before, code: null, errors: before.errors };
+  if (!before.ir) return { ok: false, before, code: null, errors: before.errors, issues: before.issues };
   const output = emit(JSON.parse(JSON.stringify(before.ir)));
   if (!output.code) return { ok: false, before, ...output };
   const after = importTypeScript(output.code, moduleName);
   const same = equalData(semanticView(before), semanticView(after));
   const stable = equalData(fingerprint(before.diagnostics), fingerprint(after.diagnostics));
   if (!same || !stable) {
-    return { ok: false, before, after, code: null, errors: [{ code: same ? "diagnostics-changed" : "structure-changed" }] };
+    const errors = [issue("emitter", same ? "diagnostics-changed" : "structure-changed",
+      "TypeScript round trip changed " + (same ? "diagnostics" : "structure"), { target: "ts" })];
+    return { ok: false, before, after, code: null, errors, issues: [...errors, ...before.issues] };
   }
-  return { ok: true, before, after, code: output.code, errors: [] };
+  return { ok: true, before, after, code: output.code, errors: [], issues: before.issues };
 }

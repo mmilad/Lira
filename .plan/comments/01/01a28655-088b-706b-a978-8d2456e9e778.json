@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28655-088b-706b-a978-8d2456e9e778",
+  "ticketId": "01a28533-cde3-775a-a8e8-8ed3f0498808",
+  "body": "Completed return, binding, versioning and diagnostics work in LIRA-9 and LIRA-13 through LIRA-15. Validation is conservative and partial.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T23:27:29.420Z"
+}

@@ -413,3 +413,9 @@ This replaces the streaming type table used for D043. The check is partial. Inhe
 ## D047 — Version the exchange document
 
 Accepted 2026-12-18 for LIRA-14. Wrap persisted IR in a versioned JSON document on explicit request. Keep the legacy payload, golden files, CLI ir output and playground preview compatible. Validate both input forms by the same profile-specific structural checks. Restrict replaceable IDs to derived string fields. Recompute compiler facts and keep source text separate. See the [v1 contract](../ir-contract.md) for migration and diagnostics.
+
+## D048 — Keep import diagnostics separate from output failures
+
+Accepted 2026-12-18 for LIRA-15. Add a common issues array alongside the parser errors and unchanged compiler baselines. Preserve original compiler codes, separate blocking failures from pre-existing diagnostics, and attach source ranges or IR paths when available. Keep JSON input alongside any reconstructed source. See the [diagnostic contract](../ir-contract.md#diagnostic-contract).
+
+The CLI now writes a single JSON issue list on stderr so a target refusal and input diagnostics can be read together. The playground selects known input ranges on explicit generation. Incomplete source can still be analyzed. A target that cannot preserve a program returns no partial code.

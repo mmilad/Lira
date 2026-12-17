@@ -48,3 +48,22 @@ Consumers should read issues on import and emission results. The legacy errors a
 | tsCode | Original numeric compiler diagnostic when available |
 
 Do not infer missing offsets from error text. A diagnostic from generated TypeScript can only locate text in that generated source. Never apply those offsets to the JSON document.
+
+### Reading issues
+
+The API keeps the exact input on source for Lira and TypeScript, and on jsonSource for JSON. A successful TypeScript JSON import also has source containing reconstructed code. Direct emission from IR has no original source ranges. A path can identify the offending node even when a text range is unavailable.
+
+| Code | Interpretation |
+| --- | --- |
+| invalid-lira | Syntax or structural error. Inspect rules for parser decisions. |
+| unresolved-name, uninitialized-name, duplicate-name | Lexical binding error |
+| immutable-binding, assignment-type-mismatch, return-type-mismatch | Invalid write or incompatible known value |
+| invalid-json, invalid-json-ir, unsupported-ir-version | JSON syntax, invalid payload or incompatible exchange version |
+| ts-syntax, unsupported-typescript | Source cannot be imported. See tsCode or kind and original range. |
+| ts-diagnostic | A pre-existing compiler diagnostic. Analysis can continue. |
+| unsupported-output | This target cannot preserve the requested input. No partial code is returned. |
+| structure-changed, diagnostics-changed | A round trip failed its verification step. |
+
+The CLI emits a single array of issues on stderr for conversions with diagnostics. The check command includes issues in its JSON report. Consumers that used the earlier unstructured CLI error output should switch to code and blocking. The playground separates blocking input issues, source diagnostics and per-target output issues. Generate selects the input range when known.
+
+The parser can locate a token, a return expression or the entire offending statement depending on the check. JSON validation reports a path when supplied by the semantic pass. It does not derive JSON offsets from generated code or depend on engine-specific JSON error strings.

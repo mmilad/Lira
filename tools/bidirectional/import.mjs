@@ -1,3 +1,4 @@
+import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
 
@@ -42,6 +43,11 @@ function flags(n, allowed) {
 }
 
 export function importTypeScript(source, moduleName) {
+  const unit = analyze(source, moduleName);
+  return { ...unit, issues: typeScriptIssues(unit) };
+}
+
+function analyze(source, moduleName) {
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
   moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";

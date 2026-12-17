@@ -6,7 +6,7 @@ const paths = new Set([
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
   "/playground/worker.mjs", "/playground/typescript.mjs",
-  ...["index", "compiler", "platform", "equal", "import", "inspect", "dsl", "python"]
+  ...["index", "compiler", "platform", "equal", "import", "inspect", "issues", "dsl", "python"]
     .map(name => "/tools/bidirectional/" + name + ".mjs"),
   "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/emitters.mjs",
   "/tools/lira_registry.mjs", "/tools/lira_registry_runtime.mjs",

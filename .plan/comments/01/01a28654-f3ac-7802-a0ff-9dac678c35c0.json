@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28654-f3ac-7802-a0ff-9dac678c35c0",
+  "ticketId": "01a28599-edcf-7115-baa4-aee74c47e171",
+  "body": "Add consistent blocking and nonblocking issues, UTF-16 locations and IR paths across API, CLI and playground.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T23:27:24.076Z"
+}

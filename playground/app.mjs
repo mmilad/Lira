@@ -71,15 +71,22 @@ function position() {
   $("#position").textContent = "Ln " + lines.length + ", Col " + (lines.at(-1).length + 1);
 }
 
+function diagnosticText(problem) {
+  if (!problem?.line) return problem?.message;
+  const source = mode === "json" && problem.origin === "typescript" ? "Generated TS line " : "Line ";
+  const column = problem.column ? ", column " + problem.column : "";
+  return source + problem.line + column + " · " + problem.message;
+}
+
 function showOutput() {
   const lang = target();
   const output = unit?.outputs?.[lang];
   const problem = unit?.issues[0];
-  const diagnostic = problem && (problem.line ? "Line " + problem.line + " · " : "") + problem.message;
+  const diagnostic = diagnosticText(problem);
   const message = diagnostic || output?.error;
   const code = output?.code;
   const warning = unit?.diagnostics?.[0];
-  const warningText = warning && (warning.line ? "Line " + warning.line + " · " : "") + warning.message;
+  const warningText = diagnosticText(warning);
   swap.hidden = !code || lang === mode || lang === "py";
   const terms = mode !== "lira" && unit?.outputs?.lira.code ? usedKeywords(unit.outputs.lira.code) : [];
   $("#used").hidden = !terms.length;
@@ -148,7 +155,10 @@ function finish(value) {
     const error = unit.issues[0] ?? unit.outputs?.[target()]?.error;
     if (error) {
       notify(error.message || error);
-      if (error.line) {
+      if (error.start != null && error.end != null && mode !== "json") {
+        editor.focus();
+        editor.setSelectionRange(error.start, error.end);
+      } else if (error.line && mode !== "json") {
         const lines = editor.value.split("\n");
         const offset = lines.slice(0, error.line - 1).reduce((n, l) => n + l.length + 1, 0);
         editor.focus();

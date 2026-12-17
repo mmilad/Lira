@@ -1324,7 +1324,8 @@ function reviewSource(text) {
       : (match?.index ?? indentWidth(raw)) + 1;
     const rules = code === "return-type-mismatch" ? ["F1", "D043"]
       : code === "immutable-binding" ? ["F2", "D020"] : ["D046"];
-    issues.push(issue(message, rules, line, { code, severity: "error", path, column }));
+    const endColumn = match ? column + token.length : raw.trimEnd().length + 1;
+    issues.push(issue(message, rules, line, { code, severity: "error", path, column, endColumn }));
   });
 
   if (issues.length) {

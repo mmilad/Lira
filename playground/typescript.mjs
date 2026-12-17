@@ -1,15 +1,16 @@
 import { importTypeScript, emit } from "../tools/bidirectional/index.mjs";
+import { jsonIssue } from "../tools/bidirectional/issues.mjs";
 import { failure, render } from "./preview.mjs";
 
 function checked(ir, target) {
   const output = emit(ir, target);
-  if (output.errors.length) throw Error(output.errors[0].message);
+  if (output.errors.length) throw Object.assign(Error(output.errors[0].message), { path: output.errors[0].path });
   return output;
 }
 
-function issue(source, d) {
-  const prefix = typeof d.code === "number" ? "TS" + d.code : d.kind;
-  return { line: source.slice(0, d.start).split("\n").length, message: prefix + " · " + d.message };
+function format(d) {
+  const prefix = d.tsCode ? "TS" + d.tsCode : d.kind;
+  return { ...d, message: prefix ? prefix + " · " + d.message : d.message };
 }
 
 export function previewTypeScript(source) {
@@ -18,9 +19,14 @@ export function previewTypeScript(source) {
     if (typeof source === "string") {
       if (source.length > 20000) return failure("TypeScript exceeds 20,000 characters.");
       const input = importTypeScript(source);
-      if (input.errors.length) return { issues: input.errors.map(d => issue(source, d)) };
+      if (input.errors.length) {
+        return {
+          issues: input.issues.filter(d => d.blocking).map(format),
+          diagnostics: input.issues.filter(d => !d.blocking).map(format),
+        };
+      }
       ir = input.ir;
-      diagnostics = input.diagnostics.map(d => issue(source, d));
+      diagnostics = input.issues.map(format);
     } else {
       ir = source;
     }
@@ -30,9 +36,9 @@ export function previewTypeScript(source) {
       ts: data => (verified ?? checked(data, "ts")).code,
       py: data => checked(data, "py").code,
     });
-    result.diagnostics = diagnostics ?? verified.diagnostics.map(d => ({ message: "TS" + d.code + " · " + d.message }));
+    result.diagnostics = diagnostics ?? verified.issues.map(format);
     return result;
   } catch (err) {
-    return failure(err.message);
+    return typeof source === "string" ? failure(err.message) : { issues: [jsonIssue(err)] };
   }
 }

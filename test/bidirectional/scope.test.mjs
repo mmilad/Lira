@@ -63,16 +63,16 @@ test("CLI and preview both stop at the out-of-scope reference", () => {
   const file = fileURLToPath(new URL("../../examples/v0/illegal/undeclared-binding/source.lira", import.meta.url));
   const cli = fileURLToPath(new URL("../../tools/lira.mjs", import.meta.url));
   const source = readFileSync(file, "utf8");
-  const { errors } = importDSL(source);
-  const { error, ...details } = errors[0];
-  assert.deepEqual(preview(source), { issues: [{ message: error, ...details }] });
+  const { issues } = importDSL(source);
+  const [details] = issues;
+  assert.deepEqual(preview(source), { issues });
   assert.equal(details.column, 10);
   assert.equal(details.path, "/body/0/body/1");
   for (const target of ["ts", "py"]) {
     const run = spawnSync(process.execPath, [cli, target, file], { encoding: "utf8" });
     assert.equal(run.status, 1);
     assert.equal(run.stdout, "");
-    assert.deepEqual(JSON.parse(run.stderr), errors);
+    assert.deepEqual(JSON.parse(run.stderr), issues);
   }
 });
 

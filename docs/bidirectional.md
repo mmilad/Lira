@@ -45,6 +45,7 @@ The [execution control](../test/bidirectional/core.test.mjs) verifies that sum(8
 ## API and supported forms
 
 The experimental [entry point](../tools/bidirectional/index.mjs) exposes these functions.
+See the [diagnostic contract](ir-contract.md#diagnostic-contract) for issues, blocking failures and source locations. Conversion commands write a single JSON array to stderr when issues occur.
 
 | Function | Contract |
 |---|---|

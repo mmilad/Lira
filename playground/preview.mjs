@@ -1,4 +1,5 @@
 import { emitDSL, importDSL, printDSL, readJSON } from "../tools/bidirectional/dsl.mjs";
+import { jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { wordIssues } from "./editor.mjs";
 
 export function failure(message) {
@@ -11,7 +12,10 @@ export function render(ir, emitters) {
     lira: printDSL, json: data => JSON.stringify(data, null, 2), ...emitters,
   })) {
     try { outputs[target] = { code: emit(ir).trimEnd() }; }
-    catch (err) { outputs[target] = { error: err.message }; }
+    catch (err) {
+      const issue = outputIssue(target === "lira" ? "dsl" : target, err);
+      outputs[target] = { error: issue.message, issues: [issue] };
+    }
   }
   return { name: ir.module.name, outputs, issues: [] };
 }
@@ -22,8 +26,8 @@ function renderDSL(ir) {
 
 export function preview(source) {
   try {
-    const { ir, errors } = importDSL(source);
-    if (!ir) return { issues: errors.map(({ error, ...rest }) => ({ message: error, ...rest })) };
+    const { ir, issues: problems } = importDSL(source);
+    if (!ir) return { issues: problems };
     const issues = wordIssues(source);
     if (issues.length) return { issues };
     return renderDSL(ir);
@@ -40,6 +44,6 @@ export function previewJSON(source, checked) {
     if (source.length > 1000000) return failure("JSON DSL exceeds 1,000,000 characters.");
     return readJSON(source, renderDSL, checked);
   } catch (err) {
-    return failure("Invalid JSON DSL. " + err.message);
+    return { issues: [jsonIssue(err)] };
   }
 }

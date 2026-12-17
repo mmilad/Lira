@@ -17,15 +17,15 @@ function main() {
   if (command === "check") {
     if (!file.endsWith(".ts")) throw Error("check expects a .ts source file");
     const result = roundTrip(source, moduleName);
-    console.log(json({ ok: result.ok, errors: result.errors, diagnostics: result.before.diagnostics }));
+    console.log(json({ ok: result.ok, issues: result.issues, errors: result.errors, diagnostics: result.before.diagnostics }));
     return result.ok ? 0 : 1;
   }
   if (!/\.(lira|ts|json)$/.test(file)) throw Error("Expected .ts, .lira or .json");
   const unit = file.endsWith(".lira") ? importDSL(source)
     : file.endsWith(".json") ? importJSON(source) : importTypeScript(source, moduleName);
-  if (unit.diagnostics?.length) console.error(json(unit.diagnostics));
+  const issues = [...unit.issues];
   if (unit.errors.length) {
-    console.error(json(unit.errors));
+    console.error(json(issues));
     return 1;
   }
   if (command === "ir") console.log(json(unit.ir));
@@ -36,12 +36,13 @@ function main() {
   else {
     const result = command === "json" ? serializeIR(unit.ir) : emit(unit.ir, command, { entry });
     if (result.errors.length) {
-      console.error(json(result.errors));
+      console.error(json([...issues, ...result.issues]));
       return 1;
     }
-    if (result.diagnostics?.length && !unit.diagnostics) console.error(json(result.diagnostics));
+    if (!unit.diagnostics) issues.push(...result.issues);
     process.stdout.write(result.code);
   }
+  if (issues.length) console.error(json(issues));
   return 0;
 }
 
