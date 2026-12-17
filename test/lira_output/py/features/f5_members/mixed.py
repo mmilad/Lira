@@ -3,7 +3,7 @@ from __future__ import annotations
 class Account:
     name = "anon"
 
-    secret
+    secret: object
 
     version = 1
 

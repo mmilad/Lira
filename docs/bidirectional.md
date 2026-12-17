@@ -58,7 +58,7 @@ The experimental [entry point](../tools/bidirectional/index.mjs) exposes these f
 
 **DSL.** All 28 existing IR goldens print and reparse. The imported subset preserves TS omission as explicit null. Legacy missing returns still mean the emitter default. DSL v0 cannot express that difference, accessors or lambdas. The checked source API intentionally accepts fewer conversions than the existing DSL pipeline. For the original multi-file apps use `npm run test:legacy`.
 
-**Python.** For imported units, support is compatible for plain functions with typed numeric parameters, an explicit number return and one return expression using parameters, numeric literals, addition, subtraction or multiplication. Python numeric behavior can differ. The legacy pipeline still exercises the broader DSL mappings. The legacy untyped field in the mixed golden is still unsafe to execute, as recorded in the audit.
+**Python.** For imported units, support is compatible for plain functions with typed numeric parameters, an explicit number return and one return expression using parameters, numeric literals, addition, subtraction or multiplication. Python numeric behavior can differ. The legacy pipeline still exercises the broader DSL mappings. The mixed golden now declares the uninitialized field without reading it. See [D042](planning/decision-log.md#d042--uninitialized-properties).
 
 ## Implementation choices and deviations
 

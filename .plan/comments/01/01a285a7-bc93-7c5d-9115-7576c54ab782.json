@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a285a7-bc93-7c5d-9115-7576c54ab782",
+  "ticketId": "01a28534-539c-76c1-88e8-dd39e8500ef9",
+  "body": "Uninitialized Lira properties use Python annotation-only object and TS unknown. Updated four outputs and documented D042.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T20:18:12.243Z"
+}

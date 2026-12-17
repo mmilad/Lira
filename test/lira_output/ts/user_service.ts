@@ -2,7 +2,7 @@
 import { User } from "./models";
 
 export class UserService {
-  private readonly id;
+  private readonly id: unknown;
   create(): void {
     
   }

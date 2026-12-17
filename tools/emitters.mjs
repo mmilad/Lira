@@ -305,7 +305,7 @@ function emitTsCallableReturn(node) {
   return `: ${ret}`;
 }
 
-function emitTsMember(member, indent) {
+function emitTsMember(member, indent, imported) {
   const pad = "  ".repeat(indent);
   const vis = emitTsVisibility(member);
   const abs = mod(member, "abstract") ? "abstract " : "";
@@ -333,14 +333,16 @@ function emitTsMember(member, indent) {
     return `${pad}${vis}${st}${asy}${member.name}(${params})${ret} {\n${body}${pad}}`;
   }
   if (member.kind === "property") {
-    const type = member.type ? `: ${emitTsType(member.type)}` : "";
+    // Only authored DSL gets the fallback. Preserve TS omission and its diagnostics.
+    const type = member.type ? `: ${emitTsType(member.type)}`
+      : member.init || imported ? "" : ": unknown";
     const init = member.init ? ` = ${emitTsExpr(member.init)}` : "";
     return `${pad}${vis}${st}${ro}${member.name}${type}${init};`;
   }
   throw Error("Unsupported TS member " + member.kind);
 }
 
-function emitTsDecl(node) {
+function emitTsDecl(node, imported) {
   if (node.op === "import") {
     const from = emitTsImportSpecifier(node.source);
     if (node.style === "namespace") {
@@ -361,7 +363,7 @@ function emitTsDecl(node) {
 
   if (node.kind === "interface") {
     const exp = mod(node, "export") ? "export " : "";
-    const members = (node.members || []).map((m) => emitTsMember(m, 1)).join("\n");
+    const members = (node.members || []).map((m) => emitTsMember(m, 1, imported)).join("\n");
     return `${exp}interface ${node.name} {\n${members}${members ? "\n" : ""}}`;
   }
   if (node.kind === "class") {
@@ -371,7 +373,7 @@ function emitTsDecl(node) {
     const impl = node.implements?.length
       ? ` implements ${node.implements.join(", ")}`
       : "";
-    const members = (node.members || []).map((m) => emitTsMember(m, 1)).join("\n");
+    const members = (node.members || []).map((m) => emitTsMember(m, 1, imported)).join("\n");
     return `${exp}${abs}class ${node.name}${ext}${impl} {\n${members}${members ? "\n" : ""}}`;
   }
   if (node.kind === "function") {
@@ -411,7 +413,7 @@ export function emitTypeScript(ir, options = {}) {
   const lines = [];
   lines.push(`// module ${ir.module.name}`);
   for (const node of ir.body || []) {
-    lines.push(emitTsDecl(node));
+    lines.push(emitTsDecl(node, !!ir.module.sourceKind));
     lines.push("");
   }
   if (!ir.module.sourceKind && options.entry && hasExportedMain(ir)) {
@@ -451,7 +453,8 @@ function emitPyMember(member, indent, { protocol = false } = {}) {
     if (member.init) {
       return `${pad}${member.name}${type} = ${emitPyExpr(member.init)}`;
     }
-    return `${pad}${member.name}${type}`;
+    // An annotation declares the field without reading it or assigning None.
+    return `${pad}${member.name}${type || ": object"}`;
   }
   throw Error("Unsupported Python member " + member.kind);
 }

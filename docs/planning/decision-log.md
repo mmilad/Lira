@@ -377,3 +377,9 @@ Format:
 - **Scope**: both internal backends and source API
 - **Decision**: Reject unhandled node kinds and invalid portable builtin arity. Reject raw Python namespace import output until there is a supported package mapping. Source units must go through the checked API for Python. No extra entry call for imported programs.
 - **Rationale**: An ignored argument can have side effects. A placeholder comment or invalid quoted Python module path cannot preserve a program. D034 and D035 specify one and two arguments respectively. This changes previously unsafe fallback behavior without revising any committed golden.
+
+## D042 — Uninitialized properties
+
+Accepted 2026-12-17 for LIRA-8. An untyped property without an initializer is a declaration. Python uses an annotation with object and TypeScript uses unknown for authored Lira. Python no longer reads an unbound name during class definition. Neither target needs an invented default. Access before assignment has no portable guarantee. TypeScript source imports retain omitted annotations and their original diagnostics.
+
+The mixed and user_service TS and Python goldens intentionally change. The original snapshots encoded a class-body name lookup in Python and implicit any in strict TypeScript. Typed fields and fields with initializers keep their existing mappings.

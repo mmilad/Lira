@@ -3,7 +3,7 @@ from __future__ import annotations
 from .models import User
 
 class UserService:
-    id
+    id: object
 
     def create(self) -> None:
         pass

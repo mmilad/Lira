@@ -5,7 +5,7 @@
   "title": "Fix the Python Account class import failure",
   "kind": "bug",
   "description": "The f5_members fixture emits a bare secret expression for an uninitialized field. Decide how to represent an uninitialized property or refuse the unsupported form explicitly. Do not silently initialize it to None.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,15 +14,15 @@
   "acceptance": [
     {
       "text": "A trusted regression test reproduces the failure before the fix",
-      "met": false
+      "met": true
     },
     {
       "text": "Importing the generated module succeeds with the documented semantics or emission returns no code and a clear diagnostic",
-      "met": false
+      "met": true
     },
     {
       "text": "Review the golden change and target mapping and rerun both apps",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -41,5 +41,11 @@
     "environment": "Python 3, main at e0f3854"
   },
   "createdAt": "2026-12-17T18:12:08.732Z",
-  "updatedAt": "2026-12-17T18:12:08.732Z"
+  "updatedAt": "2026-12-17T20:18:12.225Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Uninitialized Lira properties use Python annotation-only object and TS unknown. Updated four outputs and documented D042.",
+    "verifiedBy": "Reproduced NameError before the fix. Both field tests passed. All 28 legacy cases and both apps passed."
+  },
+  "completedAt": "2026-12-17T20:18:12.225Z"
 }

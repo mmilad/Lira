@@ -63,6 +63,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `variable` | `let` | assignment | compatible | Rebindable binding intent |
 | `constant` | `const` | assignment | compatible | Python does not enforce immutability |
 | `assign` | `=` on `let` | `=` | compatible | Assign-to-constant should be invalid in Lira even if Python couldn’t enforce it |
+| Untyped property without initializer | field annotated `unknown` | annotation only, `name: object` | compatible | D042. No invented value. Reading before assignment is outside the portable contract. |
 | `property` default (`= expr`) | field initializer | class attribute default | compatible | |
 
 ## Callables and construction
