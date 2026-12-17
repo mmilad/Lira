@@ -24,6 +24,14 @@ const checks = {
   opaque: f => f.params.every(p => p.type === null) && f.body[0].value.op === "+",
   unresolved: (f, links) => links[0].binding === "unresolved" && f.body[0].value.callee.parts[1] === "format",
   async: f => f.modifiers.async && f.returns === null,
+  getter: f => f.members[1].kind === "getter" && f.members[1].params.length === 0,
+  setter: f => f.members[1].kind === "setter" && f.members[1].body[0].target.parts[1] === "raw",
+  "make-adder": (f, links) => f.init.expression.receiver === "lexical" &&
+    links.filter(l => l.capture).map(l => l.binding).join() === "/body/0/init/params/0",
+  "to-names": (f, links) => f.init.expression.callee.parts[1] === "map" &&
+    links[1].binding === "/body/0/init/expression/args/0/params/0" && !links[1].capture,
+  clamp: f => f.init.expression.callee.parts[1] === "min" &&
+    f.init.expression.args[1].callee.parts[1] === "max",
 };
 
 for (const [id, check] of Object.entries(checks)) {
@@ -41,5 +49,33 @@ for (const [id, check] of Object.entries(checks)) {
       const span = before.spans[link.at];
       assert.ok(source.slice(span.start, span.end).includes(link.name));
     }
+  });
+}
+
+const refusals = {
+  canonical: ["CallExpression", "key.trim()"],
+  shadow: ["Block", '{ const x = "local"; log(x) }'],
+  branches: ["EqualsEqualsEqualsToken", "==="],
+  "read-async": ["AwaitExpression", "await store.read(key)"],
+  "current-user": ["Parameter", "s?: Session"],
+  deliver: ["TryStatement", "try {\n    await send(m)\n  } catch {\n    await queue(m)\n  }"],
+  capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],
+  fail: ["NeverKeyword", "never"],
+};
+
+assert.deepEqual([...Object.keys(checks), ...Object.keys(refusals)], cases.map(c => c.id));
+for (const [id, [kind, text]] of Object.entries(refusals)) {
+  test("preserve and diagnose " + id, () => {
+    const { source } = cases.find(c => c.id === id);
+    const r = roundTrip(source);
+    assert.equal(r.ok, false);
+    assert.equal(r.code, null);
+    assert.equal(r.before.ir, null);
+    assert.equal(r.before.source, source);
+    assert.deepEqual(r.before.diagnostics, baseline[id]);
+    const [error] = r.errors;
+    assert.equal(error.code, "unsupported");
+    assert.equal(error.kind, kind);
+    assert.equal(source.slice(error.start, error.end), text);
   });
 }

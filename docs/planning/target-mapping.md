@@ -127,3 +127,12 @@ These rules apply only to the source subset. Each output checks its own capabili
 | Script or external module | Preserve detection via declarations, no bootstrap | only checked shared subset | only checked shared subset |
 | Ordinary bare call named print or append | Preserve spelling and all arguments with ordinary call marker | unsupported | unsupported |
 | Bound reference | Preserve local declaration, spelling and receiver | shared subset only | shared subset only |
+
+### Experimental callable forms (D040)
+
+| Intent | TypeScript | Python | DSL v0 |
+|---|---|---|---|
+| Getter, zero parameters | get member | unsupported | unsupported |
+| Setter, one parameter | set member | unsupported | unsupported |
+| Lexical lambda with expression or block body | arrow, preserving body form | unsupported | unsupported |
+| Outer binding reference in lambda | lexical capture | unsupported | unsupported |

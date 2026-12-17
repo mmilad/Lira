@@ -67,6 +67,11 @@ function emitTsBinaryOp(op) {
 function emitTsExpr(expr) {
   if (!expr) return "undefined";
   switch (expr.kind) {
+    case "lambda": {
+      const signature = `(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
+      const body = expr.expression ? emitTsExpr(expr.expression) : `{\n${emitTsBody(expr.body, 1)}}`;
+      return `(${signature}${body})`;
+    }
     case "literal":
       if (expr.type === "string") return JSON.stringify(expr.value);
       if (expr.type === "null") return "null";
@@ -306,6 +311,12 @@ function emitTsMember(member, indent) {
   const params = emitTsParams(member.params);
   const ret = emitTsCallableReturn(member);
 
+  if (member.kind === "getter" || member.kind === "setter") {
+    const keyword = member.kind === "getter" ? "get" : "set";
+    const result = member.kind === "getter" ? ret : "";
+    const body = emitTsBody(member.body, indent + 1);
+    return `${pad}${vis}${st}${keyword} ${member.name}(${params})${result} {\n${body}${pad}}`;
+  }
   if (member.kind === "constructor") {
     const body = emitTsBody(member.body, indent + 1);
     return `${pad}${vis}constructor(${params}) {\n${body}${pad}}`;

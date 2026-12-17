@@ -74,3 +74,51 @@ test("no accidental builtin dispatch or program bootstrap", () => {
   assert.doesNotMatch(r.code, /console\.log|\.push|main\(\);/);
   assert.equal(r.before.ir.module.sourceKind, "module");
 });
+
+test("accessor pair and arrow receiver keep separate identity and execute", () => {
+  const r = roundTrip(`class Box {
+    raw = 1
+    get value(): number { return this.raw }
+    set value(v: number) { this.raw = v }
+    reader() { return () => this.value }
+  }`);
+  assert.ok(r.ok);
+  assert.deepEqual(r.before.diagnostics, []);
+  assert.deepEqual(r.before.ir.body[0].members.map(m => m.kind), ["property", "getter", "setter", "method"]);
+  assert.deepEqual(r.before.links.filter(l => l.capture).map(l => l.binding), ["/body/0/members/3"]);
+  assert.equal(executeControl(r.code + "\nconst b = new Box(); const get = b.reader(); b.value = 9; get()"), 9);
+  for (const body of ["get x(a: number) { return a }", "set x() {}"]) {
+    assert.equal(roundTrip("class C {" + body + "}").code, null);
+  }
+});
+
+test("inner binding, outer capture, and repeated member names resolve by scope", () => {
+  const r = roundTrip("const f = (x: number) => (x: number) => x");
+  assert.ok(r.ok);
+  assert.equal(r.before.links[0].binding, "/body/0/init/expression/params/0");
+  assert.equal(r.before.links[0].capture, false);
+  const c = roundTrip("const f = (x: number) => (y: number) => x + y");
+  assert.equal(executeControl(c.code + "\nf(3)(4)"), 7);
+  const pair = roundTrip("class A { get() { return this } } class B { get() { return this } }");
+  assert.deepEqual(pair.before.links.map(l => l.binding), ["/body/0/members/0", "/body/1/members/0"]);
+});
+
+test("formatting is incidental, unlike receiver, order, accessor and binding", () => {
+  const view = code => semanticView(importTypeScript(code));
+  assert.deepEqual(view(typed), view("/* comment */\nfunction sum(x:number,y:number):number{return (x+y);}"));
+  for (const [a,b] of [
+    ["function f() { a(); b() }", "function f() { b(); a() }"],
+    ["function f() { return a.x }", "function f() { return b.x }"],
+    ["class A { get m() { return 1 } }", "class A { m() { return 1 } }"],
+    ["const f = (x:number) => (y:number) => x", "const f = (x:number) => (y:number) => y"],
+  ]) assert.notDeepEqual(view(a), view(b));
+});
+
+test("nested unsupported syntax blocks the whole unit", () => {
+  for (const code of [
+    "function f(u: User) { return u?.name }", "function f() { throw 42 }",
+    "function f() { return [1, ...xs] }", "function f() { return a ?? b }",
+    "function f() { return x as number }", "function f() { doSomething<string>() }",
+    "function f() { const x = 1; return x++ }",
+  ]) assert.equal(roundTrip(typed + "\n" + code).code, null, code);
+});

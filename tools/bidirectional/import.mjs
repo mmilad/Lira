@@ -95,6 +95,15 @@ export function importTypeScript(source, moduleName = "input") {
   }
 
   function expr(n) {
+    if (ts.isArrowFunction(n)) {
+      if (n.typeParameters || n.modifiers) reject(n, "Generic or modified lambda");
+      const lambda = declare(n, {
+        kind: "lambda", receiver: "lexical", params: n.parameters.map(parameter), returns: type(n.type),
+      });
+      if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
+      else lambda.expression = expr(n.body);
+      return lambda;
+    }
     if (ts.isParenthesizedExpression(n)) return expr(n.expression);
     if (ts.isIdentifier(n) || ts.isPropertyAccessExpression(n) || n.kind === K.ThisKeyword) return access(n);
     if (ts.isCallExpression(n)) return call(n);
@@ -178,13 +187,19 @@ export function importTypeScript(source, moduleName = "input") {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
       modifiers, params: n.parameters.map(parameter),
     });
-    if (kind !== "constructor") value.returns = type(n.type);
+    if (kind !== "constructor" && kind !== "setter") value.returns = type(n.type);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
   }
 
   function member(n) {
     const visibility = ["public", "private", "protected"];
+    if (ts.isGetAccessorDeclaration(n) || ts.isSetAccessorDeclaration(n)) {
+      const getter = ts.isGetAccessorDeclaration(n);
+      if (n.parameters.length !== (getter ? 0 : 1) || (!getter && n.type))
+        reject(n, "Invalid accessor signature");
+      return callable(n, getter ? "getter" : "setter", [...visibility, "static"]);
+    }
     if (ts.isConstructorDeclaration(n)) return callable(n, "constructor", visibility);
     if (ts.isMethodSignature(n) || ts.isMethodDeclaration(n))
       return callable(n, "method", [...visibility, "static", "async"]);
@@ -226,12 +241,16 @@ export function importTypeScript(source, moduleName = "input") {
     }
     index(ir, "");
     const links = references.map(({ value, token, symbol }) => {
+      const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
-      const target = scopeNames.get(token.kind === K.ThisKeyword ? owner : symbol?.valueDeclaration);
-      return {
-        at: paths.get(value), name: token.getText(),
-        binding: target ? paths.get(target) : symbol ? "external" : "unresolved",
-      };
+      const origin = receiver
+        ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
+        : symbol?.valueDeclaration;
+      const target = scopeNames.get(origin);
+      const binding = target ? paths.get(target) : symbol ? "external" : "unresolved";
+      const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
+      const capture = !!(target && owner && ts.isArrowFunction(owner) && localOwner && owner !== localOwner);
+      return { at: paths.get(value), name: token.getText(), binding, capture };
     });
     return { ...base, ir, spans, links, errors: [] };
   } catch (error) {

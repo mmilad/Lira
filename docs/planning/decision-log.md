@@ -360,3 +360,12 @@ Format:
 - **Decision**: Reuse module/body IR with module.sourceKind (script or module), null for an omitted TS parameter type or return annotation, and explicit void for a declared void result. Missing returns in legacy IR retain their old default. Use structural paths for lexical reference edges and spans. The source frontend is strict about syntax it cannot represent.
 - **Rationale**: Omitted annotations are common and the old default loses meaning. Bindings must survive renumbering. Strict TS emission reparses candidate output and rejects mismatched structure before returning any code. Diagnostics for pre-existing type gaps are tracked separately.
 - **Follow-up**: Preserve v0 syntax and goldens. See [compiler configuration](compiler-environment.md).
+
+## D040 — Accessors and lexical functions in the source experiment
+
+- **Status**: accepted
+- **Date**: 2026-12-17
+- **Scope**: experimental IR only
+- **Decision**: Model getters and setters as separate callable members with the same property name allowed. A setter has exactly one plain parameter and no result annotation. A getter has zero parameters. Represent arrows as lambda expressions with lexical receiver and explicit expression or statement body. Bind free local references to declarations by structural path.
+- **Rationale**: Reading a getter can execute code. A method, field and getter have different invocation behavior. A nested arrow shares its outer receiver and has its own parameters. These distinctions are needed by both output and inspection.
+- **Follow-up**: No keyword or modifier additions to DSL v0. Python and DSL must report these forms as unsupported until separately mapped.
