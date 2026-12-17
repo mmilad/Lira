@@ -1,9 +1,19 @@
 import { examples } from "./examples.mjs";
-import { keywords, rejectedEdit } from "./editor.mjs";
-import { preview } from "./preview.mjs";
+import { keywords, rejectedEdit, usedKeywords, wordIssues } from "./editor.mjs";
+import { preview, previewJSON, failure } from "./preview.mjs";
 
 const $ = selector => document.querySelector(selector);
 const editor = $("#source");
+const language = $("#language");
+const swap = $("#swapButton");
+const names = { lira: "Lira", ts: "TypeScript", json: "JSON DSL" };
+const hints = {
+  lira: $("#hint").textContent,
+  ts: "Use typed functions for Lira output. Source stays in this tab.",
+  json: "Edit the module and body of a Lira JSON document.",
+};
+const drafts = new Map();
+let mode = "lira", revision = 0, worker, waiting, explicitRequest;
 const sample = $("#example");
 const manual = $("#manual");
 const result = $("#generated");
@@ -68,6 +78,16 @@ function showOutput() {
   const diagnostic = problem && (problem.line ? "Line " + problem.line + " · " : "") + problem.message;
   const message = diagnostic || output?.error;
   const code = output?.code;
+  const warning = unit?.diagnostics?.[0];
+  const warningText = warning && (warning.line ? "Line " + warning.line + " · " : "") + warning.message;
+  swap.hidden = !code || lang === mode || lang === "py";
+  const terms = mode !== "lira" && unit?.outputs?.lira.code ? usedKeywords(unit.outputs.lira.code) : [];
+  $("#used").hidden = !terms.length;
+  $("#terms").replaceChildren(...terms.map(word => {
+    const tag = document.createElement("code");
+    tag.textContent = word;
+    return tag;
+  }));
   copy.disabled = !code;
   $("#preview").scrollTo(0, 0);
   result.classList.toggle("message", !code);
@@ -81,15 +101,48 @@ function showOutput() {
   }
   $("#filename").textContent = code ? unit.name + "." + lang : message ? "Preview unavailable" : "Editing";
   status.classList.toggle("error", !!problem);
-  status.querySelector("use").setAttribute("href", problem ? "#alert" : "#check");
-  status.querySelector("span").textContent = diagnostic || (unit ? "Valid Lira" : "Checking…");
-  status.title = diagnostic || "";
+  status.classList.toggle("warning", !!warning);
+  status.querySelector("use").setAttribute("href", problem || warning ? "#alert" : "#check");
+  status.querySelector("span").textContent = diagnostic || warningText || (unit ? "Valid " + names[mode] : "Checking…");
+  status.title = diagnostic || unit?.diagnostics?.map(d => d.message).join("\n") || "";
   editor.setAttribute("aria-invalid", String(!!problem));
+}
+
+// Load TypeScript only for imported units. Ignore replies for older edits.
+function compile(input, id) {
+  if (!worker) {
+    worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+    worker.onmessage = ({ data }) => {
+      if (data.id === revision) finish(data.result);
+    };
+    worker.onerror = () => {
+      worker.terminate();
+      worker = null;
+      if (waiting === revision) finish(failure("Cannot load TypeScript. Run npm ci and restart the playground."));
+    };
+  }
+  worker.postMessage({ input, id });
+  waiting = id;
 }
 
 function generate(explicit = false) {
   clearTimeout(timeout);
-  unit = preview(editor.value);
+  const id = ++revision;
+  explicitRequest = explicit;
+  const source = editor.value;
+  const result = mode === "lira" ? preview(source)
+    : mode === "json" ? previewJSON(source, ir => compile(ir, id))
+    : compile(source, id);
+  if (result) finish(result);
+  else {
+    unit = null;
+    showOutput();
+  }
+}
+
+function finish(value) {
+  unit = value;
+  const explicit = explicitRequest;
   showOutput();
   if (explicit) {
     const error = unit.issues[0] ?? unit.outputs?.[target()]?.error;
@@ -110,21 +163,62 @@ function generate(explicit = false) {
 
 function redraw() {
   last = editor.value;
-  paint($("#highlight"), last, "lira");
+  paint($("#highlight"), last, mode);
   syncScroll();
   position();
 }
 
-function load() {
-  editor.value = examples[sample.value];
+function openDraft(text) {
+  $("#notice").hidden = true;
+  $("#quickInsert").hidden = mode !== "lira";
+  $("#hint").textContent = hints[mode];
+  editor.setAttribute("aria-label", names[mode] + " source");
+  editor.value = text;
   editor.setSelectionRange(0, 0);
   editor.scrollTo(0, 0);
   redraw();
   generate();
 }
 
+function exampleFor(lang) {
+  const source = examples[sample.value];
+  return lang === "lira" ? source : preview(source).outputs[lang].code;
+}
+
+function load() {
+  drafts.clear();
+  openDraft(exampleFor(mode));
+}
+
+function switchTo(next, useOutput = false) {
+  const previous = mode;
+  const converted = unit?.outputs?.[next]?.code;
+  const saved = drafts.get(next);
+  const restoring = !useOutput && saved !== undefined;
+  const text = restoring ? saved : converted;
+  // A saved draft can contain an unfinished prefix. Only check new conversions.
+  if (!restoring && next === "lira" && text !== undefined &&
+      (text.length > 20000 || wordIssues(text).length)) {
+    language.value = previous;
+    notify("This Lira output is outside the restricted editor vocabulary or size limit.");
+    return;
+  }
+  if (useOutput && saved !== undefined && saved !== converted && saved !== exampleFor(next) &&
+      !confirm("Replace your saved " + names[next] + " draft with this output?")) return;
+  drafts.set(previous, editor.value);
+  mode = language.value = next;
+  const reverse = useOutput ? previous : next === "lira" ? "ts" : "lira";
+  $('input[name="target"][value="' + reverse + '"]').checked = true;
+  openDraft(text ?? exampleFor(next));
+  if (text === undefined) notify("Conversion unavailable. Opened the example and kept your draft.");
+  else if (restoring && saved !== converted) notify("Restored your " + names[next] + " draft.");
+}
+
+language.addEventListener("change", () => switchTo(language.value));
+swap.addEventListener("click", () => switchTo(target(), true));
+
 function accept(partial) {
-  const rejected = rejectedEdit(last, editor.value, editor.selectionStart, partial);
+  const rejected = mode === "lira" && rejectedEdit(last, editor.value, editor.selectionStart, partial);
   if (rejected) {
     editor.value = last;
     editor.setSelectionRange(...selection);
@@ -134,6 +228,7 @@ function accept(partial) {
   }
   $("#notice").hidden = true;
   redraw();
+  ++revision;
   unit = null;
   showOutput();
   clearTimeout(timeout);
@@ -148,7 +243,7 @@ function replace(text, start = editor.selectionStart, end = editor.selectionEnd)
 }
 
 editor.addEventListener("beforeinput", e => {
-  if (e.isComposing) return;
+  if (e.isComposing || mode !== "lira") return;
   selection = [editor.selectionStart, editor.selectionEnd];
   if (!e.cancelable || e.inputType !== "insertText" || !e.data) return;
   const [a, b] = selection;
@@ -164,6 +259,7 @@ editor.addEventListener("input", e => {
 });
 editor.addEventListener("compositionend", () => accept(false));
 editor.addEventListener("paste", e => {
+  if (mode !== "lira") return;
   const text = e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n");
   const a = editor.selectionStart, b = editor.selectionEnd;
   const bad = rejectedEdit(last, last.slice(0, a) + text + last.slice(b), a + text.length);
@@ -179,7 +275,7 @@ editor.addEventListener("keydown", e => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
     generate(true);
-  } else if (e.key === "Enter") {
+  } else if (e.key === "Enter" && mode === "lira") {
     const line = editor.value.slice(0, editor.selectionStart).split("\n").at(-1);
     const indent = line.match(/^ */)[0];
     const opens = /^(if |for |else$|define (?:\w+ )*(?:function|method|class|interface|constructor)\b)/.test(line.trim());
@@ -222,10 +318,10 @@ for (const [label, snippet] of Object.entries(snippets)) {
 }
 for (const name of Object.keys(examples)) sample.add(new Option(name, name));
 sample.addEventListener("change", load);
-$("#reset").addEventListener("click", load);
+$("#reset").addEventListener("click", () => openDraft(exampleFor(mode)));
 $("#generate").addEventListener("click", () => generate(true));
 document.querySelectorAll("input[name=target]").forEach(radio =>
-  radio.addEventListener("change", () => unit ? showOutput() : generate()));
+  radio.addEventListener("change", showOutput));
 copy.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(result.textContent);

@@ -13,6 +13,10 @@ define function shippingCost(total: number) -> number
 
 define function isFree(total: number) -> boolean
   return shippingCost(total) == 0`,
+  "Addition": `module math
+
+define function sum(x: number, y: number) -> number
+  return x + y`,
   "Greeting": `module greetings
 
 define function greet(name: string) -> string

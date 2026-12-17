@@ -111,3 +111,12 @@ export function rejectedEdit(previous, next, caret, partial = false) {
   return wordIssues(next, partial ? caret : -1).find(issue =>
     issue.start < end && issue.start + issue.word.length >= start);
 }
+
+// Keep quoted text and comments out of the vocabulary strip.
+export function usedKeywords(source) {
+  const words = new Set();
+  for (const line of source.split("\n")) {
+    for (const [word] of tokens(line)) if (keywords.has(word)) words.add(word);
+  }
+  return [...words];
+}

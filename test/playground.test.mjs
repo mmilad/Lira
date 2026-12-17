@@ -5,7 +5,7 @@ import { once } from "node:events";
 import ts from "typescript";
 import { spawnSync } from "node:child_process";
 import { examples } from "../playground/examples.mjs";
-import { wordIssues, rejectedEdit } from "../playground/editor.mjs";
+import { wordIssues, rejectedEdit, usedKeywords } from "../playground/editor.mjs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -90,8 +90,12 @@ test("loopback server serves the application and only its static dependencies", 
   assert.equal(html.status, 200);
   assert.match(html.headers.get("content-security-policy"), /connect-src 'none'/);
   const markup = await html.text();
-  assert.equal(markup.match(/type="radio"/g).length, 3);
+  assert.equal(markup.match(/type="radio"/g).length, 4);
   assert.match(markup, /<textarea/);
+  const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const language of ["lira", "ts", "json"]) assert.ok(markup.includes('<option value="' + language + '">'));
+  assert.ok(markup.includes('name="target" value="lira"'));
   const dir = fs.mkdtempSync(join(tmpdir(), "lira-worker-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const seen = new Set();
@@ -153,7 +157,7 @@ test("input diagnostics and independent target limits are visible", () => {
   assert.ok(imported.outputs.py.error);
   const incomplete = previewTypeScript("function f() { return missing }");
   assert.match(incomplete.diagnostics[0].message, /TS2304/);
-  assert.ok(incomplete.outputs.lira.error);
+  assert.match(incomplete.outputs.lira.error, /explicit parameter and return types/);
   assert.ok(incomplete.outputs.ts.code);
   assert.ok(incomplete.outputs.json.code);
   assert.match(previewTypeScript("function {").issues[0].message, /TS\d+/);
@@ -161,4 +165,11 @@ test("input diagnostics and independent target limits are visible", () => {
   assert.equal(unsupported.issues[0].line, 4);
   assert.match(unsupported.issues[0].message, /ForOfStatement/);
   assert.equal(unsupported.outputs, undefined);
+});
+
+
+test("the vocabulary strip lists distinct Lira words in reading order", () => {
+  const text = 'module demo\n# throw\ndefine function greet() -> string\n  return "if else return"';
+  assert.deepEqual(usedKeywords(text), ["module", "define", "function", "string", "return"]);
+  assert.ok(usedKeywords(preview(examples["Shipping rates"]).outputs.lira.code).includes("call"));
 });

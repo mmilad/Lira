@@ -119,3 +119,23 @@ h3:first-child { margin:0 }
   .brand { font-size:22px }
   .logo { width:27px }
 }
+[hidden] { display:none !important }
+.language { height:36px; box-shadow:none; border-color:#e4e3ef; background:#f9f8ff }
+.language svg:first-child { color:var(--accent); left:10px }
+#language { width:182px; padding:0 28px 0 35px }
+#swapButton { font:550 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; color:#cec3ff; flex:none }
+#swapButton:hover { color:white }
+#filename { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+#lines { flex:none }
+#terms { display:flex; flex-wrap:wrap; gap:7px }
+#terms code { font:13px/1 var(--mono); color:#5744b2; background:#eeecfb; padding:7px 10px; border-radius:6px }
+#validation.warning { color:#986119 }
+@media(max-width:1000px) and (min-width:861px), (max-width:430px) {
+  #copyButton span { display:none }
+  .output .bar { padding:0 9px; gap:4px }
+  [role=radiogroup] span { padding:7px 7px; font-size:12px }
+}
+@media(max-width:350px) {
+  [role=radiogroup] span { padding:7px 4px }
+  #lines { display:none }
+}

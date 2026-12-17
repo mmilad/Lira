@@ -2,7 +2,8 @@ import { equalData } from "./equal.mjs";
 import { reviewSource } from "../lira_parser.mjs";
 
 function type(t) {
-  if (!t || t === "void") throw Error("DSL v0 requires a representable explicit type");
+  if (!t) throw Error("Lira needs explicit parameter and return types. Try function double(x: number): number { return x * 2; }");
+  if (t === "void") throw Error("Lira v0 cannot preserve an explicit void annotation.");
   if (typeof t === "string") return t;
   if (t.kind === "nullable") return type(t.inner) + "?";
   if (t.kind === "list") return `list[${type(t.element)}]`;

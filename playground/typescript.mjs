@@ -17,7 +17,7 @@ export function previewTypeScript(source) {
     let ir, diagnostics;
     if (typeof source === "string") {
       if (source.length > 20000) return failure("TypeScript exceeds 20,000 characters.");
-      const moduleName = /^\/\/ module ([A-Za-z_]\w*)\s*$/m.exec(source)?.[1];
+      const moduleName = /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1];
       const input = importTypeScript(source, moduleName);
       if (input.errors.length) return { issues: input.errors.map(d => issue(source, d)) };
       ir = input.ir;
@@ -26,9 +26,12 @@ export function previewTypeScript(source) {
       ir = source;
     }
     // A JSON edit must survive a complete re-import before any output is shown.
-    const ts = checked(ir, "ts");
-    const result = render(ir, { ts: () => ts.code, py: data => checked(data, "py").code });
-    result.diagnostics = diagnostics ?? ts.diagnostics.map(d => ({ message: "TS" + d.code + " · " + d.message }));
+    const verified = diagnostics ? null : checked(ir, "ts");
+    const result = render(ir, {
+      ts: data => (verified ?? checked(data, "ts")).code,
+      py: data => checked(data, "py").code,
+    });
+    result.diagnostics = diagnostics ?? verified.diagnostics.map(d => ({ message: "TS" + d.code + " · " + d.message }));
     return result;
   } catch (err) {
     return failure(err.message);
