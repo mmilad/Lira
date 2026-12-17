@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28648-b5ef-7c7c-997e-ed69f2def660",
+  "ticketId": "01a28535-0b4b-784f-bb94-6fbdb660b874",
+  "body": "Added strict TS diagnostic comparison, non-executing Python compilation and trusted Python load and behavior checks to npm test.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T23:14:01.839Z"
+}

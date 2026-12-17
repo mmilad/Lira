@@ -5,7 +5,7 @@
   "title": "Test generated code beyond text snapshots",
   "kind": "task",
   "description": "Add strict TS checks and Python compilation for self-contained fixtures. Run focused load or behavior tests for trusted fixtures, including class definitions. Document incomplete examples separately and compare both application outputs.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,15 +14,15 @@
   "acceptance": [
     {
       "text": "Invalid output fails the suite even if its snapshot matches",
-      "met": false
+      "met": true
     },
     {
       "text": "Missing dependencies have explicit expectations",
-      "met": false
+      "met": true
     },
     {
       "text": "The two apps pass on both targets and only trusted fixtures execute",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -31,5 +31,11 @@
     "test"
   ],
   "createdAt": "2026-12-17T18:12:55.755Z",
-  "updatedAt": "2026-12-17T18:12:55.755Z"
+  "updatedAt": "2026-12-17T23:14:01.821Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Added strict TS diagnostic comparison, non-executing Python compilation and trusted Python load and behavior checks to npm test.",
+    "verifiedBy": "All 28 fixtures and both applications passed. Three deliberate temporary mutations triggered TS2322, SyntaxError and NameError independently."
+  },
+  "completedAt": "2026-12-17T23:14:01.821Z"
 }

@@ -109,7 +109,7 @@ Most M1–M3 blockers are now addressed:
 4. ~~`async` return types in TS~~ — `Promise<T>` wrapping.
 5. ~~Emit only diffed as text~~ — `notes_app` and `api_service` run in `npm test`.
 
-Remaining gaps: packaged CLI, compile-only gate without run, HTTP/network primitives for real API servers.
+Generated output compilation is covered by `npm run test:outputs` (LIRA-12). The packaged CLI and network primitives remain separate work.
 
 ## Application milestones and remaining work
 
@@ -118,7 +118,7 @@ Ordered milestones. Each keeps the existing discipline: a decision-log entry, a 
 ### M1 — Emit valid, compilable modules
 - Decide and document `module` → file mapping per target (D016 follow-up): relative Python imports (`from .models import Note`), TypeScript specifiers (and whether `.js` extensions are emitted).
 - Fix `async` callables to emit `Promise<T>` in TypeScript.
-- Add a **compile gate** to the pipeline: type-check/parse the emitted output (e.g. `tsc --noEmit` for TS, `python -m py_compile` or `mypy` for Python) so "compiles" becomes a tested property, not an assumption.
+- LIRA-12 added strict TS and Python compilation with [explicit incomplete-fixture expectations](../../test/README.md#generated-output-checks).
 
 ### M2 — Program entry + observable output
 - Add a portable way to mark an entry point (e.g. a designated `main` function) and emit a runnable entry file per target.
