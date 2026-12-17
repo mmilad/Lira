@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
-import { describe, emit, importDSL, importJSON, importTypeScript, operations, roundTrip } from "./bidirectional/index.mjs";
+import { describe, emit, importDSL, importJSON, importTypeScript, operations, roundTrip, serializeIR } from "./bidirectional/index.mjs";
 
 const [command, file, ...args] = process.argv.slice(2);
 const entry = args.includes("--entry");
@@ -8,8 +8,8 @@ const [moduleName] = args.filter(arg => arg !== "--entry");
 const json = value => JSON.stringify(value, null, 2);
 
 function main() {
-  if (!file || !["ir", "ts", "py", "dsl", "describe", "facts", "check"].includes(command)) {
-    console.error("Usage: node tools/lira.mjs <ir|ts|py|dsl|describe|facts|check> file.ts|file.lira|file.json [moduleName] [--entry]");
+  if (!file || !["ir", "json", "ts", "py", "dsl", "describe", "facts", "check"].includes(command)) {
+    console.error("Usage: node tools/lira.mjs <ir|json|ts|py|dsl|describe|facts|check> file.ts|file.lira|file.json [moduleName] [--entry]");
     return 2;
   }
   if (entry && !["ts", "py"].includes(command)) throw Error("--entry requires a code target");
@@ -34,7 +34,7 @@ function main() {
     operations: operations(unit.ir), links: unit.links, spans: unit.spans,
   }));
   else {
-    const result = emit(unit.ir, command, { entry });
+    const result = command === "json" ? serializeIR(unit.ir) : emit(unit.ir, command, { entry });
     if (result.errors.length) {
       console.error(json(result.errors));
       return 1;

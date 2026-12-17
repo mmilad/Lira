@@ -51,6 +51,7 @@ The experimental [entry point](../tools/bidirectional/index.mjs) exposes these f
 | `importTypeScript(source, moduleName?)` | Returns original source, fileName, ir, diagnostics and errors. Success includes spans and links. On syntax errors or the first unsupported construct, ir is null and no partial program can be emitted. |
 | `importDSL(source)` | Returns normalized Lira IR including derived IDs. Only TS imports carry module.sourceKind. See [D044](planning/decision-log.md#d044--select-validation-by-input-language). |
 | `importJSON(text)` | Validates portable IR by Lira reparse and rebuilds IDs. TS units must survive checked re-import. |
+| `serializeIR(ir)` | Validates and writes a [versioned JSON document](ir-contract.md). The CLI equivalent is `json`. Both wrapped and legacy JSON can be read. |
 | `emit(ir, target, { entry }?)` | Returns code or null plus errors. Authored Lira uses the portable backends. Imported TS must survive structural re-import for code targets. Lira output must reparse. Entry defaults to false. |
 | `roundTrip(source, moduleName?)` | Compares serialized and reimported TS structure, binding edges and diagnostic fingerprints. Returns ok, before, code, errors and after when available. |
 | `semanticView(unit)` | Extracts source IR and ordered reference edges for comparison. Spans, trivia and compiler identities are excluded. |

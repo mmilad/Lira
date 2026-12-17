@@ -1,0 +1,50 @@
+# Lira IR exchange v1
+
+Use the versioned format to exchange validated program structure. A minimal document is shown below.
+
+```json
+{
+  "version": 1,
+  "ir": {
+    "module": { "op": "module", "name": "example", "id": "mod_example" },
+    "body": []
+  }
+}
+```
+
+The envelope accepts exactly the integer version 1 and one ir object. The version describes the exchange format independently of the keyword grammar or npm package. New readers must reject unknown versions explicitly. A change to field meaning requires a new version and a migration test. An older reader must refuse any unsupported semantic field.
+
+## Payload
+
+- The module has an identifier and op module. The ordered body holds declarations, imports and exports. A definition has op define, kind, name and modifiers. Source order, expression trees, names and modifiers matter. Statement blocks are ordered arrays. Types use named strings or nested descriptors such as list with element. See the [keyword grammar](planning/keyword-dsl-v0.md) and [fixture documents](../test/lira_dsl).
+- Portable Lira has no module.sourceKind. Missing callable result types use the legacy void default. Validation prints and reparses the IR, requiring structural equality except for derived string IDs on module, declaration and statement nodes. IDs can repeat across scopes. Use a node path within one revision.
+- TypeScript requires module.sourceKind set to script or module. Keep null annotations (omitted) distinct from explicit void. This profile also supports accessors, lexical arrows and ordinary-call markers. The checked TS printer and reimport must preserve every field. Name resolution rebuilds symbol links and capture facts. Changing or removing the marker changes the requested profile. It does not convert an imported program.
+- Neither profile stores diagnostics, source text, locations or compiler objects inside the payload. Keep the original text separately for exact reproduction. When loading TS JSON, regenerated source coordinates refer to the reconstructed TypeScript. Whitespace, comments and original source positions cannot be recovered.
+
+## Migration
+
+Run the following on an existing unversioned document. Inspect errors before replacing a stored file.
+
+```sh
+node tools/lira.mjs json test/lira_dsl/notes_app/main.json > main.v1.json
+node tools/lira.mjs ts main.v1.json
+```
+
+The API equivalent is importJSON(text) followed by serializeIR(unit.ir) on success. Its code field contains a complete versioned JSON string on success or null on failure. The CLI ir command and playground preview continue to produce unwrapped IR. Both input forms use the same validation. The [migration tests](../test/bidirectional/version.test.mjs) cover the portable golden set and all supported corpus rows.
+
+## Diagnostic contract
+
+Consumers should read issues on import and emission results. The legacy errors array and raw compiler diagnostics remain available. A blocking issue prevents generation on that path. Compiler semantic diagnostics on incomplete source remain visible with blocking false. Generation on another target can still be refused.
+
+| Field | Meaning |
+| --- | --- |
+| code, message | Stable string identifier and English explanation |
+| severity, blocking | Error severity and whether this operation must stop |
+| origin | lira, json, typescript or emitter |
+| target | Requested output when applicable |
+| path | JSON Pointer into the IR when available |
+| start, end | Zero-based UTF-16 offsets with an exclusive end when known |
+| line, column | One-based UTF-16 location when known |
+| tsCode | Original numeric compiler diagnostic when available |
+
+Do not infer missing offsets from error text. A diagnostic from generated TypeScript can only locate text in that generated source. Never apply those offsets to the JSON document.

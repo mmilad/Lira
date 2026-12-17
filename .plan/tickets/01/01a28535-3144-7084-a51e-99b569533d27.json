@@ -5,7 +5,7 @@
   "title": "Define a versioned IR and diagnostic contract",
   "kind": "task",
   "description": "Document the portable IR and source-specific metadata. Define JSON validation at the API boundary, version compatibility and a migration path for current goldens. Include diagnostic code, severity, target and source span when known.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Existing valid documents remain readable or have a tested migration",
-      "met": false
+      "met": true
     },
     {
       "text": "Unknown versions and unsupported semantic fields are rejected explicitly",
-      "met": false
+      "met": true
     },
     {
       "text": "Round trips preserve type omission, module kind and binding information where applicable",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T18:13:05.472Z",
-  "updatedAt": "2026-12-17T18:13:05.472Z"
+  "updatedAt": "2026-12-17T23:23:32.742Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Version JSON exchange documents and document profiles, migration and the diagnostic contract. Preserve legacy ir output.",
+    "verifiedBy": "npm test passed. Verified 28 golden migrations, 20 TS corpus rows and two module and annotation controls plus refusal cases."
+  },
+  "completedAt": "2026-12-17T23:23:32.742Z"
 }

@@ -67,11 +67,12 @@ function statement(n) {
   }
 }
 
-function stripIds(value) {
+function stripIds(value, parsed) {
   if (!value || typeof value !== "object") return value;
-  if (Array.isArray(value)) return value.map(stripIds);
-  return Object.fromEntries(Object.entries(value).filter(([k]) => k !== "id")
-    .map(([k, v]) => [k, stripIds(v)]));
+  if (Array.isArray(value)) return value.map((child, i) => stripIds(child, parsed?.[i]));
+  const derived = typeof value.id === "string" && typeof parsed?.id === "string";
+  return Object.fromEntries(Object.entries(value).filter(([k]) => k !== "id" || !derived)
+    .map(([k, v]) => [k, stripIds(v, parsed?.[k])]));
 }
 
 function verifyDSL(ir) {
@@ -90,14 +91,14 @@ function verifyDSL(ir) {
   const code = lines.join("\n") + "\n";
   const parsed = reviewSource(code);
   if (!parsed.legal) throw Error(parsed.issues[0].message);
-  const expected = stripIds(ir);
+  const expected = stripIds(ir, parsed.ir);
   // For the import subset, sourceKind is recoverable from the export flags.
   if ("sourceKind" in expected.module) {
     const external = parsed.ir.body.some(n => n.op === "import" || n.op === "export" || n.modifiers?.export);
     if (expected.module.sourceKind !== (external ? "module" : "script")) throw Error("Module kind mismatch");
     delete expected.module.sourceKind;
   }
-  if (!equalData(stripIds(parsed.ir), expected)) throw Error("DSL would change the IR");
+  if (!equalData(stripIds(parsed.ir, parsed.ir), expected)) throw Error("DSL would change the IR");
   return { code, ir: normalizeIr(parsed.ir) };
 }
 
@@ -126,10 +127,22 @@ export function emitDSL(ir, target, { entry = false } = {}) {
   return backend.emit(validateDSL(ir), { entry });
 }
 
+export const IR_VERSION = 1;
+
 // JSON may represent either frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
 export function readJSON(source, onDSL, onTypeScript) {
-  const ir = JSON.parse(source);
+  const document = JSON.parse(source);
+  let ir = document;
+  if (document && typeof document === "object" && Object.hasOwn(document, "version")) {
+    if (document.version !== IR_VERSION) {
+      throw Object.assign(Error("Unsupported IR version. Expected 1."), { code: "unsupported-ir-version" });
+    }
+    if (!Object.hasOwn(document, "ir") || Object.keys(document).length !== 2) {
+      throw Error("A versioned document must contain only version and ir.");
+    }
+    ir = document.ir;
+  }
   if (ir?.module?.op !== "module" || !Array.isArray(ir.body) ||
       typeof ir.module.name !== "string" || !/^[A-Za-z_]\w*$/.test(ir.module.name)) {
     throw Error("Expected a Lira module with a name and a body array.");

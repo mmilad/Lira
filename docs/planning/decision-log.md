@@ -409,3 +409,7 @@ Reject Python generation when this would override a base initializer, conflict w
 Accepted 2026-12-18 for LIRA-13. A branch declaration used to change the parser's knowledge of the surrounding function. Resolve bindings after structural parsing. Keep line metadata outside the IR. Resolve imports and module declarations together, then use a scope for each callable, branch and loop. Reject unresolved references, same-scope duplicates, premature local reads, invalid rebinding and known type mismatches before emission.
 
 This replaces the streaming type table used for D043. The check is partial. Inherited and external members, uninitialized fields, collection contents and control-flow narrowing still require separate analysis. TypeScript input continues to use its original compiler diagnostics. The Python backend refuses block shadowing and global rebinding until these have an explicit mapping. The append arity test now declares its arguments so it still reaches both backends.
+
+## D047 — Version the exchange document
+
+Accepted 2026-12-18 for LIRA-14. Wrap persisted IR in a versioned JSON document on explicit request. Keep the legacy payload, golden files, CLI ir output and playground preview compatible. Validate both input forms by the same profile-specific structural checks. Restrict replaceable IDs to derived string fields. Recompute compiler facts and keep source text separate. See the [v1 contract](../ir-contract.md) for migration and diagnostics.
