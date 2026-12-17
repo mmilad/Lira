@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28534-5457-73f0-96a1-109808a59920",
+  "number": 9,
+  "title": "Reject a string returned from a number function",
+  "kind": "bug",
+  "description": "Add a minimal Lira regression for a declared numeric function that returns text. Report the mismatch at the return expression before generating either target. Preserve source-analysis diagnostics for incomplete TypeScript inputs.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cde3-775a-a8e8-8ed3f0498808",
+  "why": "A successful Lira preview currently produces code rejected by the TypeScript compiler.",
+  "acceptance": [
+    {
+      "text": "Both generators report the offending location and expected and actual types",
+      "met": false
+    },
+    {
+      "text": "No code is returned for the invalid Lira program",
+      "met": false
+    },
+    {
+      "text": "A numeric return still emits both targets and the input diagnostic baselines are unchanged",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/lira_parser.mjs",
+    "playground/preview.mjs",
+    "test/playground.test.mjs"
+  ],
+  "repro": {
+    "steps": [
+      "Enter this in the Lira editor\nmodule math\n\ndefine function bad(x: number) -> number\n  return \"hello\"",
+      "Generate TypeScript and Python",
+      "Type-check the TypeScript result"
+    ],
+    "expected": "A type mismatch prevents generation.",
+    "actual": "The editor reports Valid Lira and emits both outputs. TypeScript reports TS2322.",
+    "environment": "Node 24, TypeScript 5.9.3, main at e0f3854"
+  },
+  "createdAt": "2026-12-17T18:12:08.919Z",
+  "updatedAt": "2026-12-17T18:12:08.919Z"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-d15c-72e1-9d29-7aea93f0777d",
+  "number": 7,
+  "title": "Explore controlled English as a text-to-code frontend",
+  "kind": "feature",
+  "description": "Prototype constrained phrases for typed functions and arithmetic, then compare the resulting IR with hand-written Lira. Keep unrestricted prose and any optional external intent provider separate from the deterministic core.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Other projects could accept readable instructions while sharing validation and code generation.",
+  "acceptance": [
+    {
+      "text": "A documented example converts from controlled English to the same IR as Lira and generates both targets",
+      "met": false
+    },
+    {
+      "text": "Ambiguous or unsupported instructions produce diagnostics without invented behavior",
+      "met": false
+    },
+    {
+      "text": "Core conversion runs offline without an LLM",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T18:11:35.388Z",
+  "updatedAt": "2026-12-17T18:11:35.388Z"
+}

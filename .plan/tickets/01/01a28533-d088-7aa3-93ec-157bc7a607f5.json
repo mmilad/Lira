@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "number": 6,
+  "title": "Expand bidirectional language coverage",
+  "kind": "feature",
+  "description": "Prioritize gaps using real programs and the frozen report. Track TS import, Lira spelling, and Python generation independently. Follow docs/planning/revision-protocol.md for syntax or mapping changes.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "20 of 28 selected TS inputs round-trip, yet none of those 20 currently cross the DSL or Python boundary.",
+  "acceptance": [
+    {
+      "text": "Each new supported form has a mapping and positive and negative tests",
+      "met": false
+    },
+    {
+      "text": "Update the coverage report without weakening existing checks",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T18:11:35.176Z",
+  "updatedAt": "2026-12-17T18:11:35.176Z"
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-5406-73ba-9a38-eaaafa3323b1",
+  "number": 1,
+  "title": "Prove bidirectional Lira conversion on a frozen TypeScript sample",
+  "kind": "feature",
+  "description": "LIRA-001 tested source import, structural round trips, descriptions and independent output limits. See docs/planning/lira-001-results.md and docs/bidirectional.md.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Establish a measured starting point for code generation and analysis.",
+  "acceptance": [
+    {
+      "text": "Record diagnostics and results for 28 TypeScript fixtures",
+      "met": true
+    },
+    {
+      "text": "Preserve the 28 original DSL goldens and two runnable apps",
+      "met": true
+    }
+  ],
+  "refs": [
+    "docs/planning/lira-001-results.md"
+  ],
+  "createdAt": "2026-12-17T18:11:03.302Z",
+  "updatedAt": "2026-12-17T18:11:09.413Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Recorded the completed LIRA-001 proof of concept on main at e0f3854. The selected TS corpus has 20 structural round trips and 8 explicit refusals.",
+    "verifiedBy": "npm test at e0f3854 passed 28 DSL goldens, both app parity tests, 42 source tests and 8 playground tests. This establishes the baseline only."
+  },
+  "completedAt": "2026-12-17T18:11:09.413Z"
+}

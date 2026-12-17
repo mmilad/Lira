@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-cd27-7269-af7c-b897b156c7ad",
+  "number": 2,
+  "title": "Make Lira generation consistent and fix invalid output",
+  "kind": "feature",
+  "description": "Reconcile the original DSL pipeline with the checked API and playground. Preserve independent target support and explain every refusal. Keep the two runnable apps as regression tests.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "A caller should get the same result for the same program, target and explicit options.",
+  "acceptance": [
+    {
+      "text": "Account imports safely in Python or generation fails with an actionable diagnostic",
+      "met": false
+    },
+    {
+      "text": "The 28 DSL fixtures have reviewed outcomes across entry points",
+      "met": false
+    },
+    {
+      "text": "Both apps retain runtime parity",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T18:11:34.311Z",
+  "updatedAt": "2026-12-17T18:11:34.311Z"
+}

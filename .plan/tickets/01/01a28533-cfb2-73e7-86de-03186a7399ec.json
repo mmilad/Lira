@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-cfb2-73e7-86de-03186a7399ec",
+  "number": 5,
+  "title": "Verify a packaged alpha in an independent consumer",
+  "kind": "feature",
+  "description": "Test a local npm tarball first. Review package contents, supported Node versions, license metadata, exports, declarations, CLI and setup documentation. A future registry release needs a separate publication decision.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "A checkout can hide missing files or undeclared dependencies.",
+  "acceptance": [
+    {
+      "text": "Install the tarball in a clean project and run success and rejection examples offline",
+      "met": false
+    },
+    {
+      "text": "Exclude tests, planning data and development assets from the package",
+      "met": false
+    },
+    {
+      "text": "Record the release decision and candidate version before any publication",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T18:11:34.962Z",
+  "updatedAt": "2026-12-17T18:11:34.962Z"
+}

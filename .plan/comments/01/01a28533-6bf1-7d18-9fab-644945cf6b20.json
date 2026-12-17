@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-6bf1-7d18-9fab-644945cf6b20",
+  "ticketId": "01a28533-5406-73ba-9a38-eaaafa3323b1",
+  "body": "Recorded the completed LIRA-001 proof of concept on main at e0f3854. The selected TS corpus has 20 structural round trips and 8 explicit refusals.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T18:11:09.425Z"
+}

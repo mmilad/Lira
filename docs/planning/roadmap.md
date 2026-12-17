@@ -2,6 +2,12 @@
 
 > **Settle semantics before locking in implementation.** The two runnable apps now provide a regression baseline. The next experiment tests whether existing source can also produce useful Lira IR.
 
+## Active work in Plantool
+
+The [Git-tracked plan](../../.plan/) records the completed LIRA-001 experiment as LIRA-1. LIRA-2 and LIRA-3 cover conversion correctness and validation. Packaging, wider language support and controlled English remain in planning. The design documents and decision log record the language contracts.
+
+From the checkout, run `plantool tree` for the backlog, `plantool next` for ready tasks or `plantool serve` for the local UI. The plan was created with `@mmilad/plantool@0.1.3`. Plantool is optional for building and testing Lira.
+
 ## Source import experiment
 
 [LIRA-001 — Bidirectional representation](lira-001.md) has a [working proof of concept](../bidirectional.md) and [measured results](lira-001-results.md) under [D038](decision-log.md#d038--evaluate-source-input-alongside-the-dsl). First compare one typed function from both frontends. Then test omitted annotations, bindings, accessors and closures on a fixed TypeScript sample. The experiment brings a small part of M6 forward for source diagnostics. It does not depend on M5 packaging, HTTP support or the registry migration.

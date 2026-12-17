@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28534-555a-70d1-92e3-bc32c6b145dd",
+  "number": 10,
+  "title": "Compare conversion paths on all 28 DSL fixtures",
+  "kind": "task",
+  "description": "Create a reproducible comparison of legacy emission, importDSL + emit and playground preview with the same target and entry settings. Record which failures come from source re-import restrictions, unsupported mappings or invalid generated code.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cd27-7269-af7c-b897b156c7ad",
+  "why": "At e0f3854 all 28 DSL goldens match their saved outputs but the checked API returns TS for 9 and Python for 0. Matching text alone does not establish correctness.",
+  "acceptance": [
+    {
+      "text": "Report results per fixture, target and path",
+      "met": false
+    },
+    {
+      "text": "Explain the first divergence for each failure category",
+      "met": false
+    },
+    {
+      "text": "Include Shipping rates and List total as small controls and distinguish unsupported targets from invalid input",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/lira_pipeline.mjs",
+    "tools/bidirectional/index.mjs",
+    "playground/preview.mjs",
+    "test/lira_scripts/shared"
+  ],
+  "createdAt": "2026-12-17T18:12:09.178Z",
+  "updatedAt": "2026-12-17T18:12:09.178Z"
+}

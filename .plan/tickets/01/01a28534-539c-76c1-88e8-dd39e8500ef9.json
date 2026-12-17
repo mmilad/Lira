@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28534-539c-76c1-88e8-dd39e8500ef9",
+  "number": 8,
+  "title": "Fix the Python Account class import failure",
+  "kind": "bug",
+  "description": "The f5_members fixture emits a bare secret expression for an uninitialized field. Decide how to represent an uninitialized property or refuse the unsupported form explicitly. Do not silently initialize it to None.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cd27-7269-af7c-b897b156c7ad",
+  "why": "Python accepts the syntax but raises an exception when the class is defined.",
+  "acceptance": [
+    {
+      "text": "A trusted regression test reproduces the failure before the fix",
+      "met": false
+    },
+    {
+      "text": "Importing the generated module succeeds with the documented semantics or emission returns no code and a clear diagnostic",
+      "met": false
+    },
+    {
+      "text": "Review the golden change and target mapping and rerun both apps",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/emitters.mjs",
+    "test/lira_scripts/shared/features/f5_members/mixed.lira",
+    "test/lira_output/py/features/f5_members/mixed.py",
+    "docs/planning/target-mapping.md"
+  ],
+  "repro": {
+    "steps": [
+      "Run npm run test:legacy",
+      "Run python3 -B test/lira_output/py/features/f5_members/mixed.py"
+    ],
+    "expected": "A generated class can be loaded.",
+    "actual": "NameError on the bare secret expression in the Account class body.",
+    "environment": "Python 3, main at e0f3854"
+  },
+  "createdAt": "2026-12-17T18:12:08.732Z",
+  "updatedAt": "2026-12-17T18:12:08.732Z"
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28534-5627-7113-a382-16cb80edc64f",
+  "number": 11,
+  "title": "Share conversion rules across CLI, API and playground",
+  "kind": "task",
+  "description": "Use the comparison to align Lira and JSON conversion across callers. Keep TypeScript source checks strict. Preserve the differences between missing annotations, explicit void and the legacy default. Make entry bootstrapping explicit.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cd27-7269-af7c-b897b156c7ad",
+  "why": "A restricted TS importer should not silently dictate the capabilities of unrelated output targets.",
+  "acceptance": [
+    {
+      "text": "Identical inputs and options yield matching results across entry points",
+      "met": false
+    },
+    {
+      "text": "A blocked output leaves other valid outputs available",
+      "met": false
+    },
+    {
+      "text": "No case bypasses safety checks or silently drops fields",
+      "met": false
+    },
+    {
+      "text": "Document intended differences and rerun npm test",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/index.mjs",
+    "tools/lira.mjs",
+    "tools/lira_pipeline.mjs",
+    "playground/preview.mjs",
+    "playground/typescript.mjs"
+  ],
+  "createdAt": "2026-12-17T18:12:09.383Z",
+  "updatedAt": "2026-12-17T18:12:09.383Z"
+}

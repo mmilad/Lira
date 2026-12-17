@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-cea1-798f-ad83-2e4416eed8ce",
+  "number": 4,
+  "title": "Offer one typed API and CLI for other projects",
+  "kind": "feature",
+  "description": "Design convert, parse and validate around the verified conversion logic. Explore a scoped ESM package such as @mmilad/lira. The CLI and playground should consume the same API. Keep source analysis optional for DSL-only clients.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Consumers should not need repository paths, a server, an LLM, Recognizer or Pointer.",
+  "acceptance": [
+    {
+      "text": "An external TypeScript project can convert Lira to TS and Python and handle diagnostics",
+      "met": false
+    },
+    {
+      "text": "The CLI returns code on stdout and diagnostics on stderr",
+      "met": false
+    },
+    {
+      "text": "The playground and API agree",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T18:11:34.689Z",
+  "updatedAt": "2026-12-17T18:11:34.689Z"
+}

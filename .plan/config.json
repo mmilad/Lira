@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "projectId": "01a28533-2d95-7019-bae4-3ef4503403e2",
+  "name": "Lira",
+  "key": "LIRA",
+  "statuses": [
+    "todo",
+    "in_planning",
+    "in_progress",
+    "done",
+    "cancelled"
+  ],
+  "properties": {},
+  "createdAt": "2026-12-17T18:10:53.464Z"
+}

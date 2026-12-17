@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28535-0b4b-784f-bb94-6fbdb660b874",
+  "number": 12,
+  "title": "Test generated code beyond text snapshots",
+  "kind": "task",
+  "description": "Add strict TS checks and Python compilation for self-contained fixtures. Run focused load or behavior tests for trusted fixtures, including class definitions. Document incomplete examples separately and compare both application outputs.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cd27-7269-af7c-b897b156c7ad",
+  "why": "Syntax checks alone miss the Account class failure. Text snapshots can preserve defects.",
+  "acceptance": [
+    {
+      "text": "Invalid output fails the suite even if its snapshot matches",
+      "met": false
+    },
+    {
+      "text": "Missing dependencies have explicit expectations",
+      "met": false
+    },
+    {
+      "text": "The two apps pass on both targets and only trusted fixtures execute",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/lira_runtime.mjs",
+    "tools/lira_pipeline.mjs",
+    "test"
+  ],
+  "createdAt": "2026-12-17T18:12:55.755Z",
+  "updatedAt": "2026-12-17T18:12:55.755Z"
+}

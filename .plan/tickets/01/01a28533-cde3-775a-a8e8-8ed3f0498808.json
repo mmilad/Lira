@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28533-cde3-775a-a8e8-8ed3f0498808",
+  "number": 3,
+  "title": "Validate program meaning and version the IR",
+  "kind": "feature",
+  "description": "Start with the incorrect return type accepted by the current parser. Cover bindings and assignments next. Define validation for JSON input and compatibility between legacy and source IR.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Syntax alone cannot tell downstream projects whether generated programs are usable.",
+  "acceptance": [
+    {
+      "text": "Invalid programs produce actionable diagnostics before code is returned",
+      "met": false
+    },
+    {
+      "text": "Valid programs keep their meaning across serialization",
+      "met": false
+    },
+    {
+      "text": "Omitted types and explicit void remain distinct",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T18:11:34.499Z",
+  "updatedAt": "2026-12-17T18:11:34.499Z"
+}

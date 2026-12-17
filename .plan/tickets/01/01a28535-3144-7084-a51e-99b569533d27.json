@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28535-3144-7084-a51e-99b569533d27",
+  "number": 14,
+  "title": "Define a versioned IR and diagnostic contract",
+  "kind": "task",
+  "description": "Document the portable IR and source-specific metadata. Define JSON validation at the API boundary, version compatibility and a migration path for current goldens. Include diagnostic code, severity, target and source span when known.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cde3-775a-a8e8-8ed3f0498808",
+  "why": "Consumers need to distinguish unsupported constructs, malformed data and pre-existing source diagnostics.",
+  "acceptance": [
+    {
+      "text": "Existing valid documents remain readable or have a tested migration",
+      "met": false
+    },
+    {
+      "text": "Unknown versions and unsupported semantic fields are rejected explicitly",
+      "met": false
+    },
+    {
+      "text": "Round trips preserve type omission, module kind and binding information where applicable",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T18:13:05.472Z",
+  "updatedAt": "2026-12-17T18:13:05.472Z"
+}
