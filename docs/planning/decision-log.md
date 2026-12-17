@@ -341,3 +341,13 @@ Format:
 - **Decision**: Lira `import X from "./module"` emits `from .module import X` in Python. All Python modules emit `from __future__ import annotations` for forward references (e.g. `createEmpty() -> Note`).
 - **Rationale**: Emitted multi-file apps must import and run as packages.
 - **Follow-up**: M1 compile/run gate; `api_service` runtime parity.
+
+## D038 — Evaluate source input alongside the DSL
+
+- **Status**: deferred
+- **Scope**: LIRA-001 proposal, separate from keyword v0
+- **Date**: 2026-12-17
+- **Decision**: Pending review. Evaluate a TypeScript frontend against the existing canonical IR, with explicit per-output support checks and source diagnostics. Keep role classification and architectural recommendations outside Lira.
+- **Rationale**: D001 already allows multiple frontends. In the surveyed corpus, 150 of 156 callable targets omit a return annotation. The existing void default cannot safely describe those inputs. Test the smallest extension before widening the portable language.
+- **Impact**: Experiment and backlog only. D016, D018, D019, D026, D031 and D034–D037 remain in force. No new syntax, target mapping or v0 behavior approved here.
+- **Follow-up**: Review [the plan and acceptance checks](lira-001.md). Record the outcome and update affected contracts before introducing each new form.

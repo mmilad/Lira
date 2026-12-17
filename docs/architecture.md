@@ -16,7 +16,7 @@ Lira separates semantic program representation from target-language syntax.
 | Source map / node-ID traceability | — | planned |
 | Packaged `compile()` API + CLI | — | planned |
 
-Emitted source is not yet a runnable program; see [planning/roadmap.md](planning/roadmap.md) for the path to a proof-of-concept app.
+The test pipeline runs two multi-module apps in both targets. [LIRA-001](planning/lira-001.md) proposes adding a TypeScript input adapter, a DSL printer and literal descriptions. The pipeline below describes the current implementation.
 
 ## Pipeline
 
@@ -100,7 +100,7 @@ The formal interface will be written as the emitters harden — capped at three 
 
 ## Open questions
 
-- How should Lira `module` / import / export map across ESM, Python packages, and PHP autoloading? *(now the top blocker for a runnable app — emitted imports are not yet valid target modules)*
+- How should Lira `module` / import / export map across ESM, Python packages, and PHP autoloading? The two sample apps exercise sibling imports only.
 - What is the minimal useful type system?
 - Which further control-flow constructs belong in the portable core? *(v0 has `if`/`else`, `for`-in, `throw`; `while`/`try`-`catch`/`match` still deferred)*
 - How should language-specific extensions / profiles work?

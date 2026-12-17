@@ -8,6 +8,10 @@
 
 If keyword roles, composition rules, and a scoped compatibility matrix are explicit, a producer (here: a Cursor agent using a project skill) can author and review Lira declaration/import forms without inventing extra language or silently accepting illegal combinations.
 
+## Separate proposed experiment
+
+[LIRA-001](lira-001.md) asks whether existing programs can produce the same representation as DSL authors. That requires binding, diagnostic and round-trip tests beyond the original keyword trial. Its results will be reported independently. The v0 scope and pass criteria below remain unchanged.
+
 ## In scope
 
 - declaration operations, kinds, modifiers

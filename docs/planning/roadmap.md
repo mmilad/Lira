@@ -1,12 +1,14 @@
 # Lira Roadmap
 
-> Original principle: **settle semantics before locking in implementation.** That still holds for *new* constructs — but the core parser, IR, validator, and two emitters now exist, so this roadmap tracks where we are and drives toward the next north star: a **minimal runnable proof-of-concept app**.
+> **Settle semantics before locking in implementation.** The two runnable apps now provide a regression baseline. The next proposed experiment tests whether existing source can also produce useful Lira IR.
 
-## North star
+## Proposed next experiment
 
-One Lira program, compiled by deterministic backends into **TypeScript and Python**, that actually **runs** and produces the **same observable output** in both targets. Reaching that proves the core thesis end-to-end (intent → IR → multiple runnable languages) and gives every future feature a concrete, runtime-verified home.
+[LIRA-001 — Bidirectional representation](lira-001.md) is awaiting review under [D038](decision-log.md#d038--evaluate-source-input-alongside-the-dsl). First compare one typed function from both frontends. Then test omitted annotations, bindings, accessors and closures on a fixed TypeScript sample. The experiment brings a small part of M6 forward for source diagnostics. It does not depend on M5 packaging, HTTP support or the registry migration.
 
-The app itself stays deliberately small (the existing `test/lira_scripts/shared/notes_app/` sketch is the natural candidate: create/list/get notes). Features are added only when the PoC app needs them.
+## Runnable application baseline
+
+The same Lira source produces TypeScript and Python for both `notes_app` and `api_service`. Keep their stdout parity checks as the regression gate for future changes. The app-driven milestones below remain the guide for growing the portable DSL.
 
 ## Where we are now
 
@@ -33,7 +35,7 @@ The semantics-first exploration (phases below) is largely done, and implementati
 | Packaged `compile()` API + CLI | not started | — |
 | SLM experiment | not started | — |
 
-### Known gaps that block a *runnable* app
+### Runnable app progress
 
 Most M1–M3 blockers are now addressed:
 
@@ -45,7 +47,7 @@ Most M1–M3 blockers are now addressed:
 
 Remaining gaps: packaged CLI, compile-only gate without run, HTTP/network primitives for real API servers.
 
-## Path to the proof-of-concept app
+## Application milestones and remaining work
 
 Ordered milestones. Each keeps the existing discipline: a decision-log entry, a [target-mapping.md](target-mapping.md) row when a construct is new, and golden tests.
 
