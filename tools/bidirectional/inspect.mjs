@@ -1,0 +1,119 @@
+// Facts describe syntax and lexical ownership, never a guess about a role.
+// Each nested callable gets its own scope, even when passed as an argument.
+export function operations(ir) {
+  const events = [];
+  function visit(n, at, scope) {
+    if (!n) return;
+    const event = (action, name) => events.push({ action, name, at, scope });
+    const child = key => visit(n[key], at + "/" + key, scope);
+    const list = key => n[key]?.forEach((item, i) => visit(item, at + "/" + key + "/" + i, scope));
+    switch (n.op === "define" ? "define" : n.kind ?? n.op) {
+      case "define":
+        event(n.kind, n.name);
+        if (n.params) scope = at;
+        child("init"); list("members"); list("body");
+        break;
+      case "lambda":
+        event("lambda", "lexical");
+        scope = at;
+        if (n.expression) {
+          child("expression");
+          event("return", "expression");
+        } else list("body");
+        break;
+      case "ref": case "member": event("read", value(n)); break;
+      case "literal": break;
+      case "call":
+        child("callee"); list("args"); event("call", value(n.callee)); break;
+      case "construct": list("args"); event("construct", n.type); break;
+      case "index": child("target"); child("index"); event("read", value(n)); break;
+      case "unary": child("expr"); break;
+      case "binary": child("left"); child("right"); break;
+      case "list": list("elements"); break;
+      case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
+      case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;
+      case "if": child("condition"); event("branch", value(n.condition)); list("then"); list("else"); break;
+      case "for": child("iterable"); event("for", n.name); list("body"); break;
+      case "assign": child("value"); event("write", n.name); break;
+      case "set":
+        if (n.target.kind === "index") {
+          visit(n.target.target, at + "/target/target", scope);
+          visit(n.target.index, at + "/target/index", scope);
+        } else if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
+        child("value"); event("write", value(n.target)); break;
+      case "import": case "export": event(n.op, n.source ?? n.items.map(i => i.name).join(", ")); break;
+      default: throw Error("Unknown operation " + (n.kind ?? n.op));
+    }
+  }
+  ir.body.forEach((n, i) => visit(n, "/body/" + i, ""));
+  return events;
+}
+
+function params(n) {
+  return "(" + n.params.map(p => p.name).join(", ") + ")";
+}
+
+function value(e) {
+  const args = a => a.map(value).join(", ");
+  switch (e.kind ?? e.op) {
+    case "literal": return JSON.stringify(e.value);
+    case "ref": return e.name;
+    case "member": return e.parts.join(".");
+    case "index": return value(e.target) + "[" + value(e.index) + "]";
+    case "call": return value(e.callee) + "(" + args(e.args) + ")";
+    case "construct": return "new " + e.type + "(" + args(e.args) + ")";
+    case "unary": return e.op + " (" + value(e.expr) + ")";
+    case "binary": return "(" + value(e.left) + " " + e.op + " " + value(e.right) + ")";
+    case "list": return "[" + args(e.elements) + "]";
+    case "map": return "{}";
+    case "lambda": return "a function " + params(e);
+    default: throw Error("Unknown expression " + e.kind);
+  }
+}
+
+// The description is intentionally a summary. Code generation never consumes it.
+export function describe(ir, links = []) {
+  const lines = [];
+  function visit(n, at, depth) {
+    if (!n) return;
+    const say = s => lines.push("  ".repeat(depth) + s + ".");
+    const many = (k, d) => n[k]?.forEach((item, i) => visit(item, at + "/" + k + "/" + i, d));
+    const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
+    if (n.op === "define") {
+      const flags = Object.keys(n.modifiers).sort().join(" ");
+      const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
+      say("Defines " + subject + (n.init ? " as " + value(n.init) : ""));
+      nested("init"); many("members", depth + 1); many("body", depth + 1);
+    } else if (n.kind === "lambda") {
+      const captures = links.filter(l => l.capture && l.at.startsWith(at + "/") &&
+        !l.binding.startsWith(at + "/")).map(l => l.name);
+      const unique = [...new Set(captures)];
+      if (unique.length) say("Captures " + unique.join(", "));
+      say("When called " + params(n) + (n.expression ? ", returns " + value(n.expression) : ", runs the following body"));
+      nested("expression"); many("body", depth + 1);
+    } else if (n.op === "set" || n.op === "assign") {
+      say("Writes " + value(n.value) + " to " + (n.name ?? value(n.target)));
+      nested("value");
+    } else if (n.op === "return" || n.op === "throw") {
+      say((n.op === "return" ? "Returns" : "Throws") + (n.value ? " " + value(n.value) : ""));
+      nested("value");
+    } else if (n.op === "if") {
+      say("Tests " + value(n.condition));
+      nested("condition");
+      say("If true"); many("then", depth + 1);
+      if (n.else) { say("Otherwise"); many("else", depth + 1); }
+    } else if (n.op === "for") {
+      say("Iterates over " + value(n.iterable) + " as " + n.name);
+      nested("iterable"); many("body", depth + 1);
+    } else if (n.op === "import" || n.op === "export") {
+      say(n.op === "import" ? "Imports from " + n.source : "Exports " + n.items.map(i => i.name).join(", "));
+    } else {
+      if (n.op === "call") say("Calls " + value(n));
+      if (n.op && n.op !== "call" && !n.kind) throw Error("Unknown statement " + n.op);
+      for (const k of ["left", "right", "expr", "index", "target"]) nested(k, depth);
+      many("args", depth); many("elements", depth);
+    }
+  }
+  ir.body.forEach((n, i) => visit(n, "/body/" + i, 0));
+  return lines.join("\n");
+}

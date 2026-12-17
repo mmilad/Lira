@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import cases from "./cases.json" with { type: "json" };
+import { describe, operations, importDSL, importTypeScript, emit } from "../../tools/bidirectional/index.mjs";
+
+const sample = id => importTypeScript(cases.find(c => c.id === id).source);
+const text = id => {
+  const unit = sample(id);
+  return describe(unit.ir, unit.links);
+};
+
+test("all legacy goldens print and reparse, including imports and control flow", () => {
+  const dir = fileURLToPath(new URL("../lira_dsl/", import.meta.url));
+  const files = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith(".json"));
+  assert.equal(files.length, 28);
+  for (const file of files) {
+    const ir = JSON.parse(fs.readFileSync(path.join(dir, file)));
+    const output = emit(ir, "dsl");
+    assert.ok(output.code, file + JSON.stringify(output.errors));
+    const again = importDSL(output.code);
+    assert.deepEqual(again.errors, []);
+    assert.equal(emit(again.ir, "dsl").code, output.code);
+    assert.ok(describe(again.ir));
+    assert.ok(operations(again.ir).length);
+  }
+});
+
+test("shared typed input can target TS, Lira and Python without stored source", () => {
+  const dsl = "module math_demo\ndefine function sum(x: number, y: number) -> number\n  return x + y";
+  const { ir } = importDSL(dsl);
+  const ts = emit(ir, "ts");
+  assert.deepEqual(ts.errors, []);
+  assert.deepEqual(importTypeScript(ts.code, "math_demo").ir, ir);
+  assert.deepEqual(importDSL(emit(ir, "dsl").code).ir, ir);
+  const py = emit(ir, "py");
+  assert.equal(py.strength, "compatible");
+  const run = spawnSync("python3", ["-c", py.code + "\nprint(sum(8,3))"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout.trim(), "11");
+  assert.ok(importDSL("define class Broken").errors.length);
+  assert.ok(emit(ir, "unknown").errors.length);
+});
+
+test("summaries preserve ambiguity and describe nested code separately", () => {
+  assert.equal(text("opaque"), "Defines function combine(a, b).\n  Returns (a + b).");
+  assert.equal(text("reset-and-read"), "Defines function resetAndRead(s).\n  Writes false to s.dirty.\n  Returns s.id.");
+  assert.match(text("getter"), /Defines getter caption\(\)/);
+  assert.match(text("make-adder"), /Captures n\.\n    When called \(x\), returns \(x \+ n\)/);
+  const facts = operations(sample("to-names").ir);
+  assert.deepEqual(facts.filter(f => f.action === "call").map(f => f.name), ["people.map"]);
+  const read = facts.find(f => f.name === "p.name" && f.action === "read");
+  assert.equal(read.scope, "/body/0/init/expression/args/0");
+  assert.deepEqual(operations(sample("clamp").ir).filter(f => f.action === "call").map(f => f.name),
+    ["Math.max", "Math.min"]);
+});
+
+test("target support is independent and unsupported input never silently degrades", () => {
+  for (const { id } of cases.slice(0,20)) {
+    const { ir, links } = sample(id);
+    assert.ok(describe(ir, links));
+    assert.ok(operations(ir).length);
+    for (const target of ["dsl", "py"]) {
+      const result = emit(ir, target);
+      assert.equal(result.code, null, id);
+      assert.equal(result.errors[0].target, target);
+    }
+  }
+  const { ir } = importTypeScript("function hello(name: string): string {return name}");
+  assert.ok(emit(ir, "dsl").code);
+  assert.equal(emit(ir, "py").code, null);
+});

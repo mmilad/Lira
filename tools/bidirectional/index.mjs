@@ -3,7 +3,11 @@ import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { fingerprint } from "./compiler.mjs";
 
+import { printDSL } from "./dsl.mjs";
+import { checkedPython } from "./python.mjs";
+export { describe, operations } from "./inspect.mjs";
 export { importTypeScript };
+export { importDSL } from "./dsl.mjs";
 
 export function semanticView(result) {
   if (!result.ir) throw new Error("Cannot compare an incomplete unit");
@@ -17,11 +21,16 @@ function blocked(target, message) {
 // Candidate output stays private until every field survives the target check.
 export function emit(ir, target = "ts") {
   if (!ir?.module || !Array.isArray(ir.body)) return blocked(target, "Expected a complete IR unit");
-  if (target !== "ts") return blocked(target, "Unsupported output");
   try {
+    if (target === "dsl") return { code: printDSL(ir), errors: [] };
+    if (target !== "ts" && target !== "py") return blocked(target, "Unsupported output");
     const code = emitTypeScript(ir);
     const check = importTypeScript(code, ir.module.name);
     if (!isDeepStrictEqual(ir, check.ir)) return blocked(target, "Output would change the IR");
+    if (target === "py") {
+      if (check.diagnostics.length) return blocked(target, "Python requires a complete typed unit");
+      return { code: checkedPython(ir), errors: [], strength: "compatible" };
+    }
     return { code, errors: [], diagnostics: check.diagnostics };
   } catch (error) {
     return blocked(target, error.message);
