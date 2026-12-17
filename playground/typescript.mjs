@@ -17,8 +17,7 @@ export function previewTypeScript(source) {
     let ir, diagnostics;
     if (typeof source === "string") {
       if (source.length > 20000) return failure("TypeScript exceeds 20,000 characters.");
-      const moduleName = /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1];
-      const input = importTypeScript(source, moduleName);
+      const input = importTypeScript(source);
       if (input.errors.length) return { issues: input.errors.map(d => issue(source, d)) };
       ir = input.ir;
       diagnostics = input.diagnostics.map(d => issue(source, d));

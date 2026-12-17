@@ -41,7 +41,10 @@ function flags(n, allowed) {
   return result;
 }
 
-export function importTypeScript(source, moduleName = "input") {
+export function importTypeScript(source, moduleName) {
+  // Honor the exact first-line marker written by the TS backend. An explicit
+  // caller-provided name always wins.
+  moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
   const base = { source, fileName: file.fileName, diagnostics };

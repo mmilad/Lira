@@ -5,7 +5,7 @@
   "title": "Share conversion rules across CLI, API and playground",
   "kind": "task",
   "description": "Use the comparison to align Lira and JSON conversion across callers. Keep TypeScript source checks strict. Preserve the differences between missing annotations, explicit void and the legacy default. Make entry bootstrapping explicit.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,19 +14,19 @@
   "acceptance": [
     {
       "text": "Identical inputs and options yield matching results across entry points",
-      "met": false
+      "met": true
     },
     {
       "text": "A blocked output leaves other valid outputs available",
-      "met": false
+      "met": true
     },
     {
       "text": "No case bypasses safety checks or silently drops fields",
-      "met": false
+      "met": true
     },
     {
       "text": "Document intended differences and rerun npm test",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -37,5 +37,11 @@
     "playground/typescript.mjs"
   ],
   "createdAt": "2026-12-17T18:12:09.383Z",
-  "updatedAt": "2026-12-17T18:12:09.383Z"
+  "updatedAt": "2026-12-17T20:22:21.377Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Separated authored Lira and imported TypeScript validation, aligned normalized JSON and supported explicit entry calls. See D044.",
+    "verifiedBy": "npm test passed. The direct backends, UI and API agree on TS and Python for all 28 DSL fixtures plus three controls. CLI and JSON tests passed."
+  },
+  "completedAt": "2026-12-17T20:22:21.377Z"
 }

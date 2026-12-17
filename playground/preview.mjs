@@ -1,6 +1,4 @@
-import { reviewSource, normalizeIr } from "../tools/lira_parser.mjs";
-import { emitTypeScript, emitPython } from "../tools/emitters.mjs";
-import { printDSL } from "../tools/bidirectional/dsl.mjs";
+import { emitDSL, importDSL, printDSL, readJSON } from "../tools/bidirectional/dsl.mjs";
 import { wordIssues } from "./editor.mjs";
 
 export function failure(message) {
@@ -18,13 +16,17 @@ export function render(ir, emitters) {
   return { name: ir.module.name, outputs, issues: [] };
 }
 
+function renderDSL(ir) {
+  return render(ir, { ts: data => emitDSL(data, "ts"), py: data => emitDSL(data, "py") });
+}
+
 export function preview(source) {
   try {
     const issues = wordIssues(source);
     if (issues.length) return { issues };
-    const parsed = reviewSource(source);
-    if (!parsed.legal) return { issues: parsed.issues };
-    return render(normalizeIr(parsed.ir), { ts: emitTypeScript, py: emitPython });
+    const { ir, errors } = importDSL(source);
+    if (!ir) return { issues: errors.map(({ error, ...rest }) => ({ message: error, ...rest })) };
+    return renderDSL(ir);
   } catch (err) {
     return failure(err.message);
   }
@@ -36,14 +38,7 @@ export function preview(source) {
 export function previewJSON(source, checked) {
   try {
     if (source.length > 1000000) return failure("JSON DSL exceeds 1,000,000 characters.");
-    const ir = JSON.parse(source);
-    if (ir?.module?.op !== "module" || !Array.isArray(ir.body) ||
-        typeof ir.module.name !== "string" || !/^[A-Za-z_]\w*$/.test(ir.module.name)) {
-      return failure("Expected a Lira module with a name and a body array.");
-    }
-    if ("sourceKind" in ir.module) return checked(ir);
-    const parsed = reviewSource(printDSL(ir));
-    return render(normalizeIr(parsed.ir), { ts: emitTypeScript, py: emitPython });
+    return readJSON(source, renderDSL, checked);
   } catch (err) {
     return failure("Invalid JSON DSL. " + err.message);
   }

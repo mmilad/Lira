@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a285ab-89d1-7874-83a2-9a0bfc9ca282",
+  "ticketId": "01a28534-5627-7113-a382-16cb80edc64f",
+  "body": "Separated authored Lira and imported TypeScript validation, aligned normalized JSON and supported explicit entry calls. See D044.",
+  "author": "Codex",
+  "createdAt": "2026-12-17T20:22:21.393Z"
+}

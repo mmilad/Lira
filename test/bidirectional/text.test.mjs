@@ -34,7 +34,12 @@ test("shared typed input can target TS, Lira and Python without stored source", 
   const { ir } = importDSL(dsl);
   const ts = emit(ir, "ts");
   assert.deepEqual(ts.errors, []);
-  assert.deepEqual(importTypeScript(ts.code, "math_demo").ir, ir);
+  const imported = importTypeScript(ts.code, "math_demo").ir;
+  assert.equal(imported.module.sourceKind, "script");
+  // Compare structure independently of DSL IDs and TS-only module metadata.
+  const portable = JSON.parse(JSON.stringify(ir, (k, v) => k === "id" ? undefined : v));
+  assert.deepEqual(imported.body, portable.body);
+  assert.equal(imported.module.name, portable.module.name);
   assert.deepEqual(importDSL(emit(ir, "dsl").code).ir, ir);
   const py = emit(ir, "py");
   assert.equal(py.strength, "compatible");

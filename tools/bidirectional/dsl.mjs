@@ -1,5 +1,6 @@
+import { TARGETS } from "../emitters.mjs";
 import { equalData } from "./equal.mjs";
-import { reviewSource } from "../lira_parser.mjs";
+import { normalizeIr, reviewSource } from "../lira_parser.mjs";
 
 function type(t) {
   if (!t) throw Error("Lira needs explicit parameter and return types. Try function double(x: number): number { return x * 2; }");
@@ -73,7 +74,7 @@ function stripIds(value) {
     .map(([k, v]) => [k, stripIds(v)]));
 }
 
-export function printDSL(ir) {
+function verifyDSL(ir) {
   const lines = ["module " + ir.module.name];
   function write(nodes, pad) {
     for (const n of nodes) {
@@ -97,16 +98,42 @@ export function printDSL(ir) {
     delete expected.module.sourceKind;
   }
   if (!equalData(stripIds(parsed.ir), expected)) throw Error("DSL would change the IR");
-  return code;
+  return { code, ir: normalizeIr(parsed.ir) };
 }
 
-// In the common subset, export flags determine TS module detection. Preserve
-// the existing parser's ID scheme on its public API. The new API uses paths.
+export function printDSL(ir) {
+  return verifyDSL(ir).code;
+}
+
+// Authored Lira uses the parser's normalized IR, including derived IDs.
+// Only the TypeScript frontend adds module.sourceKind.
 export function importDSL(source) {
   const result = reviewSource(source);
   if (!result.legal) return { ir: null, errors: result.issues.map(i => i.toDict()) };
-  const ir = stripIds(result.ir);
-  ir.module.sourceKind = ir.body.some(n => n.op === "import" || n.op === "export" || n.modifiers?.export)
-    ? "module" : "script";
-  return { ir, errors: [] };
+  return { ir: normalizeIr(result.ir), errors: [] };
+}
+
+function validateDSL(ir) {
+  if ("sourceKind" in ir.module) throw Error("Imported units require checked TypeScript emission");
+  return verifyDSL(ir).ir;
+}
+
+// Share the same reparse check across edited IR, CLI and browser output.
+// The raw backends remain available for the trusted fixture pipeline.
+export function emitDSL(ir, target, { entry = false } = {}) {
+  const backend = TARGETS.find(t => t.namespace === target);
+  if (!backend) throw Error("Unsupported output");
+  return backend.emit(validateDSL(ir), { entry });
+}
+
+// JSON may represent either frontend. Always dispatch source units to the
+// checked path before exposing any result. Rebuild derived IDs after DSL edits.
+export function readJSON(source, onDSL, onTypeScript) {
+  const ir = JSON.parse(source);
+  if (ir?.module?.op !== "module" || !Array.isArray(ir.body) ||
+      typeof ir.module.name !== "string" || !/^[A-Za-z_]\w*$/.test(ir.module.name)) {
+    throw Error("Expected a Lira module with a name and a body array.");
+  }
+  if ("sourceKind" in ir.module) return onTypeScript(ir);
+  return onDSL(validateDSL(ir));
 }

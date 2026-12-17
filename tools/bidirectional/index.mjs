@@ -3,7 +3,7 @@ import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { fingerprint } from "./compiler.mjs";
 
-import { printDSL } from "./dsl.mjs";
+import { emitDSL, printDSL, readJSON } from "./dsl.mjs";
 import { checkedPython } from "./python.mjs";
 export { describe, operations } from "./inspect.mjs";
 export { importTypeScript };
@@ -19,11 +19,17 @@ function blocked(target, message) {
 }
 
 // Candidate output stays private until every field survives the target check.
-export function emit(ir, target = "ts") {
+export function emit(ir, target = "ts", { entry = false } = {}) {
   if (!ir?.module || !Array.isArray(ir.body)) return blocked(target, "Expected a complete IR unit");
   try {
+    const imported = "sourceKind" in ir.module;
+    if (entry && (imported || target === "dsl")) return blocked(target, "Entry calls require Lira input and a code target");
     if (target === "dsl") return { code: printDSL(ir), errors: [] };
     if (target !== "ts" && target !== "py") return blocked(target, "Unsupported output");
+    if (!imported) {
+      const code = emitDSL(ir, target, { entry });
+      return { code, errors: [], strength: "compatible" };
+    }
     const code = emitTypeScript(ir);
     const check = importTypeScript(code, ir.module.name);
     if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
@@ -34,6 +40,18 @@ export function emit(ir, target = "ts") {
     return { code, errors: [], diagnostics: check.diagnostics };
   } catch (error) {
     return blocked(target, error.message);
+  }
+}
+
+export function importJSON(source) {
+  try {
+    return readJSON(source, ir => ({ ir, errors: [] }), ir => {
+      const result = emit(ir, "ts");
+      if (result.errors.length) return { ir: null, errors: result.errors };
+      return importTypeScript(result.code, ir.module.name);
+    });
+  } catch (error) {
+    return { ir: null, errors: [{ code: "invalid-json-ir", message: error.message }] };
   }
 }
 

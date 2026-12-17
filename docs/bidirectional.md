@@ -8,6 +8,8 @@ Use Node 24, npm and Python 3 (available as `python3`). From the repository root
 
 ```sh
 npm run demo
+npm run compare:paths
+node tools/lira.mjs py test/lira_dsl/notes_app/main.json --entry
 node tools/lira.mjs check examples/bidirectional/box.ts
 node tools/lira.mjs describe examples/bidirectional/box.ts
 node tools/lira.mjs facts examples/bidirectional/box.ts
@@ -18,7 +20,7 @@ node tools/lira.mjs py examples/bidirectional/math_demo.ts math_demo
 npm test
 ```
 
-The optional last argument supplies the stable module name for TS inputs. Its default is `input`. The compiler sees an isolated virtual file named `input.ts`. Check mode compares a TS round trip and prints diagnostics. Conversion writes code to stdout, diagnostics to stderr and exits nonzero for unsupported conversions. A successful check can include pre-existing type errors. Check the diagnostics before relying on an incomplete example.
+The optional last argument supplies the stable module name for TS inputs. Otherwise the exact first-line `// module name` marker supplies the name, falling back to `input`. Use `--entry` for an exported main in authored Lira or its JSON when generating TS or Python. The compiler sees an isolated virtual file named `input.ts`. Check mode compares a TS round trip and prints diagnostics. Conversion writes code to stdout, diagnostics to stderr and exits nonzero for unsupported conversions. A successful check can include pre-existing type errors. Check the diagnostics before relying on an incomplete example.
 
 ## Edit the meaning
 
@@ -47,8 +49,9 @@ The experimental [entry point](../tools/bidirectional/index.mjs) exposes these f
 | Function | Contract |
 |---|---|
 | `importTypeScript(source, moduleName?)` | Returns original source, fileName, ir, diagnostics and errors. Success includes spans and links. On syntax errors or the first unsupported construct, ir is null and no partial program can be emitted. |
-| `importDSL(source)` | Uses the existing DSL parser and removes incidental IDs. The common profile derives module kind from imports and exports. The original parser retains its exact legacy shape. |
-| `emit(ir, target)` | Returns code or null plus errors. TS candidate code is checked by reimport. DSL candidates must reparse. Python support is deliberately limited to checked numeric functions. |
+| `importDSL(source)` | Returns normalized Lira IR including derived IDs. Only TS imports carry module.sourceKind. See [D044](planning/decision-log.md#d044--select-validation-by-input-language). |
+| `importJSON(text)` | Validates portable IR by Lira reparse and rebuilds IDs. TS units must survive checked re-import. |
+| `emit(ir, target, { entry }?)` | Returns code or null plus errors. Authored Lira uses the portable backends. Imported TS must survive structural re-import for code targets. Lira output must reparse. Entry defaults to false. |
 | `roundTrip(source, moduleName?)` | Compares serialized and reimported TS structure, binding edges and diagnostic fingerprints. Returns ok, before, code, errors and after when available. |
 | `semanticView(unit)` | Extracts source IR and ordered reference edges for comparison. Spans, trivia and compiler identities are excluded. |
 | `operations(ir)` | Derives scoped structural events for reads, writes, calls, construction, branches and returns. Both branches can appear. This is a static traversal, not an execution trace. |
@@ -56,7 +59,7 @@ The experimental [entry point](../tools/bidirectional/index.mjs) exposes these f
 
 **TS source.** Supports named functions, classes with plain fields, methods and constructors, simple method-only interfaces, getters/setters, lexical arrows, basic signatures, omitted annotations, let/const, lists, indexing, direct and member calls, construction, simple assignments, if/else, return, selected operators and async declarations with inferred returns. Directly nested call arguments work. Calls on computed receivers, imports, inheritance, optional parameters, strict equality, explicit await, try/catch, arbitrary throw, standalone scoped blocks, generic syntax and nested ordinary functions are examples of explicit refusals. Whole-project type resolution and full-language equivalence are outside this experiment.
 
-**DSL.** All 28 existing IR goldens print and reparse. The imported subset preserves TS omission as explicit null. Legacy missing returns still mean the emitter default. DSL v0 cannot express that difference, accessors or lambdas. The checked source API intentionally accepts fewer conversions than the existing DSL pipeline. For the original multi-file apps use `npm run test:legacy`.
+**DSL.** All 28 existing IR goldens print and reparse. Lira and JSON now agree with the direct backends and playground on both code targets for those 28 scripts. Compare the [original results](planning/lira-10-baseline.md). The imported subset preserves TS omission as explicit null. Legacy missing returns still mean the emitter default. DSL v0 cannot express that difference, accessors or lambdas. The checked source API intentionally accepts fewer conversions than the existing DSL pipeline. For the original multi-file apps use `npm run test:legacy`.
 
 **Python.** For imported units, support is compatible for plain functions with typed numeric parameters, an explicit number return and one return expression using parameters, numeric literals, addition, subtraction or multiplication. Python numeric behavior can differ. The legacy pipeline still exercises the broader DSL mappings. The mixed golden now declares the uninitialized field without reading it. See [D042](planning/decision-log.md#d042--uninitialized-properties).
 

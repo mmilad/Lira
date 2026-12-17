@@ -389,3 +389,11 @@ The mixed and user_service TS and Python goldens intentionally change. The origi
 Accepted 2026-12-17 for LIRA-9. A number function returning a string previously passed review and failed strict TypeScript compilation. Reject provable mismatches at the return expression with expected and actual type, one-based line and column and code `return-type-mismatch`. Check the enclosing callable through branches and loops. Preserve nullable results and the legacy void default.
 
 The check is deliberately partial. Unknown call results, member resolution, general scope validation and flow narrowing remain separate work. TS source analysis continues to report original diagnostics even when no valid DSL translation exists.
+
+## D044 — Select validation by input language
+
+Accepted 2026-12-17 for LIRA-11. The [path comparison](lira-10-baseline.md) showed that requiring a TypeScript round trip for authored Lira rejected supported programs on both backends. Validate portable IR by printing and reparsing Lira before target generation. A backend can still refuse a particular mapping. Preserve the checked TS re-import and narrow Python policy for units with module.sourceKind, including serialized units.
+
+This refines the experimental importDSL result. It now matches normalized Lira JSON, with derived IDs and no synthesized TypeScript module marker. The frontend comparison test checks the same body after removing incidental IDs and separately checks TS module kind. Serialized results from the earlier experiment with sourceKind stay on the checked path. Reparse original Lira to obtain the portable profile. TypeScript's omitted annotations remain distinct from Lira defaults.
+
+An entry call requires an explicit option and an exported main in authored Lira. The fixture pipeline selects this option only for main.lira. The playground never selects it. Generated text alone is no guarantee of type safety or equivalent runtime behavior.
