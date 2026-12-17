@@ -1,4 +1,4 @@
-import { isDeepStrictEqual } from "node:util";
+import { equalData } from "./equal.mjs";
 import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { fingerprint } from "./compiler.mjs";
@@ -26,7 +26,7 @@ export function emit(ir, target = "ts") {
     if (target !== "ts" && target !== "py") return blocked(target, "Unsupported output");
     const code = emitTypeScript(ir);
     const check = importTypeScript(code, ir.module.name);
-    if (!isDeepStrictEqual(ir, check.ir)) return blocked(target, "Output would change the IR");
+    if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
     if (target === "py") {
       if (check.diagnostics.length) return blocked(target, "Python requires a complete typed unit");
       return { code: checkedPython(ir), errors: [], strength: "compatible" };
@@ -43,8 +43,8 @@ export function roundTrip(source, moduleName) {
   const output = emit(JSON.parse(JSON.stringify(before.ir)));
   if (!output.code) return { ok: false, before, ...output };
   const after = importTypeScript(output.code, moduleName);
-  const same = isDeepStrictEqual(semanticView(before), semanticView(after));
-  const stable = isDeepStrictEqual(fingerprint(before.diagnostics), fingerprint(after.diagnostics));
+  const same = equalData(semanticView(before), semanticView(after));
+  const stable = equalData(fingerprint(before.diagnostics), fingerprint(after.diagnostics));
   if (!same || !stable) {
     return { ok: false, before, after, code: null, errors: [{ code: same ? "diagnostics-changed" : "structure-changed" }] };
   }

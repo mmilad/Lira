@@ -5,12 +5,25 @@ import { pathToFileURL } from "node:url";
 const paths = new Set([
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
+  "/playground/worker.mjs", "/playground/typescript.mjs",
+  ...["index", "compiler", "platform", "equal", "import", "inspect", "dsl", "python"]
+    .map(name => "/tools/bidirectional/" + name + ".mjs"),
   "/tools/lira_parser.mjs", "/tools/emitters.mjs",
   "/tools/lira_registry.mjs", "/tools/lira_registry_runtime.mjs",
 ]);
 const types = { html: "text/html", css: "text/css", mjs: "text/javascript" };
 
+// Wrap the installed compiler as an ES module for the browser worker.
+// Only the same transitive ES2022 library files as the CLI are available.
+async function browserPlatform() {
+  const { librarySources } = await import("./bidirectional/compiler.mjs");
+  const compiler = await readFile(new URL(import.meta.resolve("typescript")), "utf8");
+  return compiler + "\nexport { ts };\nconst libs = " + JSON.stringify(librarySources()) +
+    ";\nexport const readLib = name => libs[name];\n";
+}
+
 export function playgroundServer() {
+  let platform;
   return http.createServer(async (req, res) => {
     const route = req.url.split("?")[0];
     const file = route === "/" ? "/playground/index.html" : route;
@@ -19,7 +32,9 @@ export function playgroundServer() {
       return;
     }
     try {
-      const body = await readFile(new URL(".." + file, import.meta.url));
+      const body = file === "/tools/bidirectional/platform.mjs"
+        ? await (platform ??= browserPlatform())
+        : await readFile(new URL(".." + file, import.meta.url));
       res.writeHead(200, {
         "Content-Type": types[file.split(".").pop()] + "; charset=utf-8",
         "Content-Security-Policy": "default-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",

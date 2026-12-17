@@ -1,5 +1,5 @@
-import { isDeepStrictEqual } from "node:util";
-import { reviewSource } from "../lira_keyword_dsl.mjs";
+import { equalData } from "./equal.mjs";
+import { reviewSource } from "../lira_parser.mjs";
 
 function type(t) {
   if (!t || t === "void") throw Error("DSL v0 requires a representable explicit type");
@@ -95,7 +95,7 @@ export function printDSL(ir) {
     if (expected.module.sourceKind !== (external ? "module" : "script")) throw Error("Module kind mismatch");
     delete expected.module.sourceKind;
   }
-  if (!isDeepStrictEqual(stripIds(parsed.ir), expected)) throw Error("DSL would change the IR");
+  if (!equalData(stripIds(parsed.ir), expected)) throw Error("DSL would change the IR");
   return code;
 }
 

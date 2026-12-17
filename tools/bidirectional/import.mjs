@@ -1,4 +1,4 @@
-import ts from "typescript";
+import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
 
 const K = ts.SyntaxKind;

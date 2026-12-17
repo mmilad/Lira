@@ -1,6 +1,4 @@
-import ts from "typescript";
-import fs from "node:fs";
-import path from "node:path";
+import { ts, readLib } from "./platform.mjs";
 
 const options = {
   target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
@@ -9,18 +7,21 @@ const options = {
   types: [], lib: ["lib.es2022.d.ts"],
 };
 const input = "input.ts";
-const libDir = path.dirname(ts.getDefaultLibFilePath(options));
 const libs = new Map();
 
 // Follow only references originating in the installed standard library.
 function loadLib(name) {
   if (libs.has(name)) return;
-  const text = fs.readFileSync(path.join(libDir, name), "utf8");
+  const text = readLib(name);
   const file = ts.createSourceFile(name, text, options.target, true);
   libs.set(name, file);
   for (const ref of file.libReferenceDirectives) loadLib("lib." + ref.fileName + ".d.ts");
 }
 loadLib("lib.es2022.d.ts");
+
+export function librarySources() {
+  return Object.fromEntries([...libs].map(([name, file]) => [name, file.text]));
+}
 
 export function diagnostic(d) {
   const start = d.start ?? 0;
