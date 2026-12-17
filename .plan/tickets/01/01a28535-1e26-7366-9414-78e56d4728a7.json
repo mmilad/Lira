@@ -5,7 +5,7 @@
   "title": "Check scope, assignments and references consistently",
   "kind": "task",
   "description": "Define checks for undeclared names, shadowing, duplicate declarations, constant mutation and incompatible assignments. Distinguish invalid Lira from incomplete external source and attach locations and stable diagnostic codes.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Valid shadowing and captures have tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Invalid writes and unresolved local references identify the offending node",
-      "met": false
+      "met": true
     },
     {
       "text": "CLI and playground agree on severity and whether generation is allowed",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T18:13:00.582Z",
-  "updatedAt": "2026-12-17T18:13:00.582Z"
+  "updatedAt": "2026-12-17T23:21:35.007Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Resolve authored names by lexical scope and reject invalid writes. Guard Python shadowing and global rebinding.",
+    "verifiedBy": "npm test passed including 27 review examples, both CLI targets, playground, TypeScript captures and all fixture baselines."
+  },
+  "completedAt": "2026-12-17T23:21:35.007Z"
 }

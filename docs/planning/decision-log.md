@@ -403,3 +403,9 @@ An entry call requires an explicit option and an exported main in authored Lira.
 Accepted 2026-12-18 for LIRA-16. A two-instance control exposed shared Python lists and maps. Move non-static field initializers into the constructor in declaration order before its statements. Synthesize a constructor if necessary. Static defaults remain class attributes and D042 still covers fields with no initializer.
 
 Reject Python generation when this would override a base initializer, conflict with an explicit __init__ member or capture a constructor-local name. Update the two memory stores, the API service and Account snapshots. Record native arithmetic, equality and truthiness limitations in [target mapping](target-mapping.md#behavior-measured-by-lira-16).
+
+## D046 — Resolve authored names by lexical scope
+
+Accepted 2026-12-18 for LIRA-13. A branch declaration used to change the parser's knowledge of the surrounding function. Resolve bindings after structural parsing. Keep line metadata outside the IR. Resolve imports and module declarations together, then use a scope for each callable, branch and loop. Reject unresolved references, same-scope duplicates, premature local reads, invalid rebinding and known type mismatches before emission.
+
+This replaces the streaming type table used for D043. The check is partial. Inherited and external members, uninitialized fields, collection contents and control-flow narrowing still require separate analysis. TypeScript input continues to use its original compiler diagnostics. The Python backend refuses block shadowing and global rebinding until these have an explicit mapping. The append arity test now declares its arguments so it still reaches both backends.

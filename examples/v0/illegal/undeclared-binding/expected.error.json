@@ -1,0 +1,12 @@
+{
+  "legal": false,
+  "error": "Undeclared name local",
+  "rules": [
+    "D046"
+  ],
+  "code": "unresolved-name",
+  "severity": "error",
+  "path": "/body/0/body/1",
+  "column": 10,
+  "line": 6
+}

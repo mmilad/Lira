@@ -1,3 +1,4 @@
+import { checkBindings } from "./lira_semantics.mjs";
 // Pure DSL parser and validator shared by the CLI and the local playground.
 const KINDS = new Set([
   "class",
@@ -781,57 +782,6 @@ function findBodyOwner(stack) {
   return null;
 }
 
-function findCallableFrame(stack) {
-  for (let i = stack.length - 1; i >= 0; i -= 1) {
-    if (CALLABLE_KINDS.has(stack[i].scope)) return stack[i];
-  }
-  return null;
-}
-
-// Report only definite mismatches. Leave unresolved calls, member reads,
-// nullable flow narrowing and nominal subtyping to later semantic checks.
-function knownType(expr, stack) {
-  if (!expr) return undefined;
-  if (expr.kind === "literal") return expr.type;
-  if (expr.kind === "list" || expr.kind === "map") return expr.kind;
-  if (expr.kind === "ref") {
-    for (let i = stack.length - 1; i >= 0; i--) {
-      const frame = stack[i];
-      if (frame.types?.has(expr.name)) return frame.types.get(expr.name);
-      if (CALLABLE_KINDS.has(frame.scope)) break;
-    }
-  }
-  if (expr.kind === "unary") return expr.op === "not" ? "boolean" : "number";
-  if (expr.kind === "binary") {
-    if (COMPARE_OPS.has(expr.op)) return "boolean";
-    const left = knownType(expr.left, stack);
-    const right = knownType(expr.right, stack);
-    if (expr.op === "and" || expr.op === "or") return left === right ? left : undefined;
-    if (expr.op === "+" && (left === "string" || right === "string")) return "string";
-    if (left === "number" && right === "number") return "number";
-  }
-}
-
-function typeFamily(type) {
-  return typeof type === "string" ? type : type?.kind === "nullable" ? undefined : type?.kind;
-}
-
-function checkReturn(stack, value, raw, line) {
-  const fn = findCallableFrame(stack)?.node;
-  if (!fn) return;
-  const result = fn.returns ?? "void";
-  const nullable = result.kind === "nullable";
-  const expected = typeFamily(nullable ? result.inner : result);
-  const actual = value ? knownType(value, stack) : "void";
-  if (!actual || !expected || actual === expected || (nullable && actual === "null")) return;
-  const primitives = ["number", "string", "boolean", "null", "void"];
-  if (!primitives.includes(expected) && !primitives.includes(actual)) return;
-  const column = value ? indentWidth(raw) + raw.trimStart().match(/^return\s+/)[0].length + 1
-    : raw.indexOf("return") + 1;
-  return issue(`Return type mismatch in ${fn.name}. Expected ${expected}${nullable ? "?" : ""}, got ${actual}.`,
-    ["F1", "D043"], line, { code: "return-type-mismatch", column });
-}
-
 function attachNode(stack, body, node, indent, issues, lineNo) {
   const owner = stack.length ? stack[stack.length - 1].node : null;
   const ownerFrame = stack.length ? stack[stack.length - 1] : null;
@@ -844,18 +794,7 @@ function attachNode(stack, body, node, indent, issues, lineNo) {
   }
   const bodyOwner = findBodyOwner(stack);
   if (bodyOwner && indent > bodyOwner.indent && Array.isArray(bodyOwner.bodyRef)) {
-    if (node.kind === "constant" || node.kind === "variable") {
-      const type = node.type ? typeFamily(node.type) : knownType(node.init, stack);
-      (bodyOwner.types ??= new Map()).set(node.name, type);
-    }
     bodyOwner.bodyRef.push(node);
-    if ((node.kind === "constant" || node.kind === "variable") && bodyOwner.bindings) {
-      bodyOwner.bindings.set(node.name, node.kind);
-    }
-    const callable = findCallableFrame(stack);
-    if (callable?.bindings && (node.kind === "constant" || node.kind === "variable")) {
-      callable.bindings.set(node.name, node.kind);
-    }
     return;
   }
   body.push(node);
@@ -881,16 +820,6 @@ function attachStatement(stack, body, stmt, indent, issues, lineNo) {
     );
     return;
   }
-  if (stmt.op === "assign") {
-    const callable = findCallableFrame(stack);
-    const kind = callable?.bindings?.get(stmt.name);
-    if (kind === "constant") {
-      issues.push(
-        issue("cannot assign to constant", ["F2", "D020"], lineNo),
-      );
-      return;
-    }
-  }
   bodyOwner.bodyRef.push(stmt);
 }
 
@@ -902,6 +831,7 @@ function reviewSource(text) {
   const body = [];
   /** @type {{indent: number, node: any, scope: string}[]} */
   const stack = [];
+  const locations = new WeakMap();
   const counters = { imp: 0, exp: 0, stmt: 0 };
 
   const lines = text.split(/\r?\n/);
@@ -916,6 +846,11 @@ function reviewSource(text) {
     const indent = indentWidth(raw);
     const line = raw.trim();
     const isElse = line === "else";
+    const addModuleItem = node => { locations.set(node, idx); body.push(node); };
+    const addStatement = stmt => {
+      locations.set(stmt, idx);
+      attachStatement(stack, body, stmt, indent, issues, idx);
+    };
 
     if (isElse) {
       while (stack.length && stack[stack.length - 1].indent > indent) stack.pop();
@@ -939,7 +874,6 @@ function reviewSource(text) {
       frame.node.else = [];
       frame.scope = "if_else";
       frame.bodyRef = frame.node.else;
-      frame.types = new Map();
       continue;
     }
 
@@ -959,7 +893,7 @@ function reviewSource(text) {
         then: [],
         else: null,
       };
-      attachStatement(stack, body, ifNode, indent, issues, idx);
+      addStatement(ifNode);
       // Only push if attach succeeded (node present in some body)
       const bodyOwner = findBodyOwner(stack);
       if (bodyOwner && Array.isArray(bodyOwner.bodyRef) && bodyOwner.bodyRef.includes(ifNode)) {
@@ -998,7 +932,7 @@ function reviewSource(text) {
       let m = line.match(/^import\s+all\s+from\s+"([^"]+)"\s+as\s+([A-Za-z_][\w]*)$/);
       if (m) {
         counters.imp += 1;
-        body.push({
+        addModuleItem({
           id: `imp_${counters.imp}`,
           op: "import",
           source: m[1],
@@ -1037,7 +971,7 @@ function reviewSource(text) {
       try {
         const items = parseImportItems(head);
         counters.imp += 1;
-        body.push({
+        addModuleItem({
           id: `imp_${counters.imp}`,
           op: "import",
           source,
@@ -1073,7 +1007,7 @@ function reviewSource(text) {
       try {
         const items = parseImportItems(rest);
         counters.exp += 1;
-        body.push({ id: `exp_${counters.exp}`, op: "export", items });
+        addModuleItem({ id: `exp_${counters.exp}`, op: "export", items });
       } catch (err) {
         issues.push(issue(err.message, ["D008"], idx));
       }
@@ -1095,16 +1029,7 @@ function reviewSource(text) {
           continue;
         }
       }
-      const mismatch = checkReturn(stack, value, raw, idx);
-      if (mismatch) issues.push(mismatch);
-      attachStatement(
-        stack,
-        body,
-        { id: `stmt_${counters.stmt}`, op: "return", value },
-        indent,
-        issues,
-        idx,
-      );
+      addStatement({ id: `stmt_${counters.stmt}`, op: "return", value });
       continue;
     }
 
@@ -1119,14 +1044,7 @@ function reviewSource(text) {
           throw new Error("throw requires a string message in v1");
         }
         counters.stmt += 1;
-        attachStatement(
-          stack,
-          body,
-          { id: `stmt_${counters.stmt}`, op: "throw", value },
-          indent,
-          issues,
-          idx,
-        );
+        addStatement({ id: `stmt_${counters.stmt}`, op: "throw", value });
       } catch (err) {
         issues.push(issue(err.message, ["F15"], idx));
       }
@@ -1142,14 +1060,7 @@ function reviewSource(text) {
       try {
         const value = parseExpression(m[2]);
         counters.stmt += 1;
-        attachStatement(
-          stack,
-          body,
-          { id: `stmt_${counters.stmt}`, op: "assign", name: m[1], value },
-          indent,
-          issues,
-          idx,
-        );
+        addStatement({ id: `stmt_${counters.stmt}`, op: "assign", name: m[1], value });
       } catch (err) {
         issues.push(issue(err.message, ["F2", "F3"], idx));
       }
@@ -1200,19 +1111,12 @@ function reviewSource(text) {
         }
         const value = parseExpression(rest.slice(eq + 1));
         counters.stmt += 1;
-        attachStatement(
-          stack,
-          body,
-          {
-            id: `stmt_${counters.stmt}`,
-            op: "set",
-            target,
-            value,
-          },
-          indent,
-          issues,
-          idx,
-        );
+        addStatement({
+          id: `stmt_${counters.stmt}`,
+          op: "set",
+          target,
+          value,
+        });
       } catch (err) {
         issues.push(issue(err.message, ["F6", "F12"], idx));
       }
@@ -1235,14 +1139,13 @@ function reviewSource(text) {
           iterable,
           body: [],
         };
-        attachStatement(stack, body, forNode, indent, issues, idx);
+        addStatement(forNode);
         const bodyOwner = findBodyOwner(stack);
         if (bodyOwner && Array.isArray(bodyOwner.bodyRef) && bodyOwner.bodyRef.includes(forNode)) {
           stack.push({
             indent,
             node: forNode,
             scope: "for_body",
-            types: new Map([[forNode.name, undefined]]),
             bodyRef: forNode.body,
           });
         }
@@ -1256,14 +1159,7 @@ function reviewSource(text) {
       try {
         const expr = parseCallExpr(line.slice("call ".length).trim());
         counters.stmt += 1;
-        attachStatement(
-          stack,
-          body,
-          { id: `stmt_${counters.stmt}`, op: "call", callee: expr.callee, args: expr.args },
-          indent,
-          issues,
-          idx,
-        );
+        addStatement({ id: `stmt_${counters.stmt}`, op: "call", callee: expr.callee, args: expr.args });
       } catch (err) {
         issues.push(issue(err.message, ["F4"], idx));
       }
@@ -1374,6 +1270,7 @@ function reviewSource(text) {
 
       // interface method with body statements later will fail when attaching
 
+      locations.set(node, idx);
       attachNode(stack, body, node, indent, issues, idx);
 
       if (kind === "class") stack.push({ indent, node, scope: "class" });
@@ -1384,8 +1281,6 @@ function reviewSource(text) {
           node,
           scope: kind,
           bodyRef: node.body,
-          bindings: new Map(),
-          types: new Map(params.map(p => [p.name, typeFamily(p.type)])),
         });
       }
       continue;
@@ -1396,7 +1291,7 @@ function reviewSource(text) {
 
   if (!module) issues.push(issue("missing module header", ["keyword-dsl-v0"]));
 
-  // post-validate: interface members must not have bodies; assign tracking is emit-time soft
+  // Check structural errors before resolving names.
   function walk(nodes, inInterface = false) {
     for (const n of nodes || []) {
       if (n.op === "define" && n.kind === "interface") {
@@ -1419,6 +1314,18 @@ function reviewSource(text) {
     }
   }
   walk(body);
+  if (!issues.length) checkBindings(body, (node, path, code, message, token) => {
+    const line = locations.get(node);
+    const raw = lines[line - 1];
+    const words = raw.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*/g);
+    const match = token && Array.from(words).find(m => m[0] === token || m[0].startsWith(token + "."));
+    const column = code === "return-type-mismatch" && node.value
+      ? raw.match(/^\s*return\s+/)[0].length + 1
+      : (match?.index ?? indentWidth(raw)) + 1;
+    const rules = code === "return-type-mismatch" ? ["F1", "D043"]
+      : code === "immutable-binding" ? ["F2", "D020"] : ["D046"];
+    issues.push(issue(message, rules, line, { code, severity: "error", path, column }));
+  });
 
   if (issues.length) {
     return {

@@ -153,3 +153,7 @@ The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric
 | Negative remainder, such as -5 % 3 | Lira rejects % before generation on both targets | Same rejection |
 
 Use numbers within the safe range and nonzero divisors, compare like primitive types and supply explicit boolean conditions. The current validator does not prove those preconditions.
+
+### Lexical scopes (D046)
+
+TypeScript can retain shadowed branch and loop bindings using block scope. Python function locals can overwrite or hide the surrounding binding. Reject that output and writes to module bindings from inside functions until the backend can preserve their meaning. Ordinary local assignment and mutation of a referenced collection are distinct from rebinding a module variable.

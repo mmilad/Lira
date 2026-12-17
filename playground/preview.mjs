@@ -22,10 +22,10 @@ function renderDSL(ir) {
 
 export function preview(source) {
   try {
-    const issues = wordIssues(source);
-    if (issues.length) return { issues };
     const { ir, errors } = importDSL(source);
     if (!ir) return { issues: errors.map(({ error, ...rest }) => ({ message: error, ...rest })) };
+    const issues = wordIssues(source);
+    if (issues.length) return { issues };
     return renderDSL(ir);
   } catch (err) {
     return failure(err.message);

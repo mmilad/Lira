@@ -1,0 +1,6 @@
+module example
+
+define function value() -> number
+  if true
+    define constant local = 1
+  return local

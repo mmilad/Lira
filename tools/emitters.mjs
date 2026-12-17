@@ -1,3 +1,4 @@
+import { checkBindings } from "./lira_semantics.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
  */
@@ -569,6 +570,9 @@ function needsAbc(ir) {
 
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
+  checkBindings(ir.body, (_node, _path, code, message) => {
+    if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Error(message);
+  }, { python: true });
   const lines = [];
   lines.push(`# module ${ir.module.name}`);
   lines.push("from __future__ import annotations");

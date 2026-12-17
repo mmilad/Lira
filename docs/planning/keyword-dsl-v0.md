@@ -541,3 +541,9 @@ return found
 - bitwise ops, `===`
 
 Do not invent spellings for out-of-scope forms; extend via revision protocol + feature tests.
+
+## Name resolution (D046)
+
+Declare values before local use. Parameters and top-level locals in a callable share a scope. Each branch and loop introduces its own scope. Repeated declarations in a single scope fail. A nested declaration hides its outer namesake throughout the block. Forward references to module functions are allowed. Imports introduce their local aliases. The built-in calls are print and append.
+
+Both assign and set respect immutable bindings. A readonly instance field can be initialized inside its constructor. Rebinding a constant differs from mutating a referenced collection. A known mismatch between a value and a binding type prevents generation. Consult [target mapping](target-mapping.md) for Python scope limitations.
