@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c946-7d29-9c8c-6afd2f467bc2",
+  "number": 27,
+  "title": "Preserve lambdas, callbacks and captures across conversions",
+  "kind": "task",
+  "description": "Use make-adder, to-names and capture. Design forms for callbacks, function references, nested functions and lexical capture. Test shadowed names, mutated outer variables and explicit receiver parameters.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "Arrows and nested functions bind this differently. Captures must survive edits and printing.",
+  "acceptance": [
+    {
+      "text": "Verify binding edges and captured names after re-import",
+      "met": false
+    },
+    {
+      "text": "Compare lexical this with an ordinary function receiver and check trusted callback results",
+      "met": false
+    },
+    {
+      "text": "Reject any form whose scope or receiver would change",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.526Z",
+  "updatedAt": "2026-12-17T20:04:03.526Z"
+}

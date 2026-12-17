@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c95a-7745-b4d8-9178819f47b9",
+  "number": 39,
+  "title": "Prototype controlled English to IR to code",
+  "kind": "task",
+  "description": "Parse the agreed phrases locally. Compare the IR to hand-written Lira, expose the prototype to a standalone consumer and reuse the supported TypeScript and Python backends.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d15c-72e1-9d29-7aea93f0777d",
+  "why": "A second text frontend should use the existing validator and emitters.",
+  "acceptance": [
+    {
+      "text": "The same input yields identical IR and diagnostics on repeated offline runs",
+      "met": false
+    },
+    {
+      "text": "Trusted examples generate both targets with the expected results",
+      "met": false
+    },
+    {
+      "text": "Invalid phrases yield no code and no hidden fallback to a model",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.546Z",
+  "updatedAt": "2026-12-17T20:04:03.546Z"
+}

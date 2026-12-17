@@ -1,12 +1,70 @@
 # Lira Roadmap
 
-> **Settle semantics before locking in implementation.** The two runnable apps now provide a regression baseline. The next experiment tests whether existing source can also produce useful Lira IR.
+> **Settle semantics before locking in implementation.** Use both runnable apps and the frozen TypeScript sample as regression tests. Close the measured correctness gaps before packaging.
 
 ## Active work in Plantool
 
 The [Git-tracked plan](../../.plan/) records the completed LIRA-001 experiment as LIRA-1. LIRA-2 and LIRA-3 cover conversion correctness and validation. Packaging, wider language support and controlled English remain in planning. The design documents and decision log record the language contracts.
 
 From the checkout, run `plantool tree` for the backlog, `plantool next` for ready tasks or `plantool serve` for the local UI. The plan was created with `@mmilad/plantool@0.1.3`. Plantool is optional for building and testing Lira.
+
+## Next steps
+
+Start with **LIRA-10** to capture the differences between conversion paths at `e0f3854`. Reproduce the Python class failure in **LIRA-8** and the invalid return type in **LIRA-9** independently. The [Plantool plan](../../.plan/plans/01/01a28535-7e4d-700d-8c5f-6e41f8c43ead.md) records the sequence. Each ticket lists its acceptance criteria. Use Plantool for current status and dependencies.
+
+Once LIRA-2 and LIRA-3 are complete, the library and language work can proceed independently. A clean consumer trial and the controlled English experiment both need the public API. Neither requires publishing a package. Later experiments are proposals, subject to the [revision protocol](revision-protocol.md).
+
+### [LIRA-2](../../.plan/tickets/01/01a28533-cd27-7269-af7c-b897b156c7ad.json) · Make Lira generation consistent and fix invalid output
+
+- [LIRA-10](../../.plan/tickets/01/01a28534-555a-70d1-92e3-bc32c6b145dd.json) Compare conversion paths on all 28 DSL fixtures
+- [LIRA-8](../../.plan/tickets/01/01a28534-539c-76c1-88e8-dd39e8500ef9.json) Fix the Python Account class import failure
+- [LIRA-11](../../.plan/tickets/01/01a28534-5627-7113-a382-16cb80edc64f.json) Share conversion rules across CLI, API and playground
+- [LIRA-12](../../.plan/tickets/01/01a28535-0b4b-784f-bb94-6fbdb660b874.json) Test generated code beyond text snapshots
+- [LIRA-16](../../.plan/tickets/01/01a28599-edd1-77fd-ab47-51b7e3dd1523.json) Check cross-language behavior on small trusted programs
+
+### [LIRA-3](../../.plan/tickets/01/01a28533-cde3-775a-a8e8-8ed3f0498808.json) · Validate program meaning and version the IR
+
+- [LIRA-9](../../.plan/tickets/01/01a28534-5457-73f0-96a1-109808a59920.json) Reject a string returned from a number function
+- [LIRA-13](../../.plan/tickets/01/01a28535-1e26-7366-9414-78e56d4728a7.json) Check scope, assignments and references consistently
+- [LIRA-14](../../.plan/tickets/01/01a28535-3144-7084-a51e-99b569533d27.json) Define a versioned IR and diagnostic contract
+- [LIRA-15](../../.plan/tickets/01/01a28599-edcf-7115-baa4-aee74c47e171.json) Return consistent diagnostics with source locations
+
+### [LIRA-4](../../.plan/tickets/01/01a28533-cea1-798f-ad83-2e4416eed8ce.json) · Offer one typed API and CLI for other projects
+
+- [LIRA-17](../../.plan/tickets/01/01a28599-edd3-7697-ad0b-f8efbc62ada0.json) Define the typed conversion API and support matrix
+- [LIRA-18](../../.plan/tickets/01/01a28599-edd3-7acf-8510-066087c54cd6.json) Evaluate a staged JavaScript to TypeScript migration
+- [LIRA-19](../../.plan/tickets/01/01a28599-edd4-7761-bf6e-fb0c8a9ef6fc.json) Expose the conversion library and optional source analysis
+- [LIRA-20](../../.plan/tickets/01/01a28599-edd6-7970-9009-93d855fa9d61.json) Make the CLI a thin client of the library
+- [LIRA-21](../../.plan/tickets/01/01a28599-edd7-70a4-a257-f6ab9da7a49b.json) Use the shared conversion API in the playground
+
+### [LIRA-5](../../.plan/tickets/01/01a28533-cfb2-73e7-86de-03186a7399ec.json) · Verify a packaged alpha in an independent consumer
+
+- [LIRA-22](../../.plan/tickets/01/01a28599-edd9-7c6e-bd6e-de5f326ee7de.json) Prepare a minimal npm tarball and usage guide
+- [LIRA-23](../../.plan/tickets/01/01a28599-edd9-74ed-9f57-2bb4469c214e.json) Test the tarball from a clean external project
+- [LIRA-24](../../.plan/tickets/01/01a28599-edda-7470-bbad-e6ee76f1fd29.json) Review alpha readiness and record a publication decision
+
+### [LIRA-6](../../.plan/tickets/01/01a28533-d088-7aa3-93ec-157bc7a607f5.json) · Expand bidirectional language coverage
+
+- [LIRA-25](../../.plan/tickets/01/01a2859a-c945-7a29-b7ad-8ea8807cb197.json) Represent inferred annotations separately from explicit void
+- [LIRA-26](../../.plan/tickets/01/01a2859a-c946-7599-9273-c9d09717436d.json) Preserve getters, setters and class member semantics
+- [LIRA-27](../../.plan/tickets/01/01a2859a-c946-7d29-9c8c-6afd2f467bc2.json) Preserve lambdas, callbacks and captures across conversions
+- [LIRA-28](../../.plan/tickets/01/01a2859a-c948-7c65-a94d-8625896effed.json) Resolve local modules and imports with explicit inputs
+- [LIRA-29](../../.plan/tickets/01/01a2859a-c949-7dfa-bdc6-9ff139828acf.json) Support chained calls, strict equality and optional access safely
+- [LIRA-30](../../.plan/tickets/01/01a2859a-c94a-7ab0-b598-ed740a243656.json) Cover scoped blocks, loops and collection behavior
+- [LIRA-31](../../.plan/tickets/01/01a2859a-c94b-7a7b-a69e-4b619118aa8b.json) Model await and asynchronous return behavior
+- [LIRA-32](../../.plan/tickets/01/01a2859a-c94c-78ed-bd0e-9b3946f5b41f.json) Represent throw, try, catch and finally without losing control flow
+- [LIRA-33](../../.plan/tickets/01/01a2859a-c94d-7f03-9738-28d2b0b1e744.json) Evaluate richer types and generics against actual consumers
+- [LIRA-34](../../.plan/tickets/01/01a2859a-c94e-779d-875c-eb94c6526114.json) Widen checked Python generation incrementally
+- [LIRA-35](../../.plan/tickets/01/01a2859a-c94f-7e5d-9e9b-31ce0178a259.json) Evaluate Python as an optional input language
+- [LIRA-36](../../.plan/tickets/01/01a2859a-c950-7219-9e0f-9ca66f224e34.json) Map generated code back to IR nodes and original ranges
+- [LIRA-37](../../.plan/tickets/01/01a2859a-c950-790f-b45c-09a9c2bbb6ef.json) Reassess the eight blocked imports and publish a coverage report
+
+### [LIRA-7](../../.plan/tickets/01/01a28533-d15c-72e1-9d29-7aea93f0777d.json) · Explore controlled English as a text-to-code frontend
+
+- [LIRA-38](../../.plan/tickets/01/01a2859a-c959-7a42-a369-609544b68006.json) Define a controlled English grammar and refusal cases
+- [LIRA-39](../../.plan/tickets/01/01a2859a-c95a-7745-b4d8-9178819f47b9.json) Prototype controlled English to IR to code
+- [LIRA-40](../../.plan/tickets/01/01a2859a-c95b-7fbd-bd65-52b8c95ceee1.json) Decide whether free-form intent interpretation is useful
+- [LIRA-41](../../.plan/tickets/01/01a2859a-c95d-7284-a0fd-ffc71d68e482.json) Design the optional small-model comparison from the roadmap
 
 ## Source import experiment
 
@@ -37,8 +95,8 @@ The semantics-first exploration (phases below) is largely done, and implementati
 | Portable `print` / `append` / `main` entry | done | D034–D036 |
 | Module/import resolution (relative Python) | done | D037 |
 | Portability policy (strengths, fail-closed) | partial | validator rejects; emitters don't yet emit diagnostics |
-| Traceability (node IDs, source maps) | not started | — |
-| Packaged `compile()` API + CLI | not started | — |
+| Traceability (node IDs, source maps) | partial | TS source spans and structural paths exist. Generated ranges are planned in LIRA-36. |
+| Packaged compiler API + CLI | partial | Experimental `tools/lira.mjs` and `tools/bidirectional/index.mjs` exist. Public exports and packaging are planned in LIRA-4 and LIRA-5. |
 | SLM experiment | not started | — |
 
 ### Runnable app progress

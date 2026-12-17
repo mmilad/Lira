@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c94d-7f03-9738-28d2b0b1e744",
+  "number": 33,
+  "title": "Evaluate richer types and generics against actual consumers",
+  "kind": "task",
+  "description": "Collect concrete use cases for generics, type parameters, unions, nullability and named types. Rank by consumer demand and document what can be represented, retained as source metadata or explicitly refused.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "Type erasure can lose constraints even when emitted code parses.",
+  "acceptance": [
+    {
+      "text": "Each proposed form has a motivating example, a mapping decision and a refusal case",
+      "met": false
+    },
+    {
+      "text": "Round-trip tests protect constraints and type arguments for accepted forms",
+      "met": false
+    },
+    {
+      "text": "Defer speculative features with a recorded reason",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.533Z",
+  "updatedAt": "2026-12-17T20:04:03.533Z"
+}

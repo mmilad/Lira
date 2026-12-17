@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c950-7219-9e0f-9ca66f224e34",
+  "number": 36,
+  "title": "Map generated code back to IR nodes and original ranges",
+  "kind": "task",
+  "description": "Follow the roadmap M6 traceability goal. Define identity across a parse, an edit and a regeneration, then pilot generated ranges on TS and Python. Keep provenance separate from semantic equality.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "Current paths identify a node within one tree. Diagnostics and future repair need an explicit way to relate output ranges to input.",
+  "acceptance": [
+    {
+      "text": "Map declarations and nested expressions back to original input where available",
+      "met": false
+    },
+    {
+      "text": "Test unicode offsets, synthetic output and edits that invalidate previous IDs",
+      "met": false
+    },
+    {
+      "text": "Document stability limits and ensure formatting changes do not affect semantic comparisons",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.536Z",
+  "updatedAt": "2026-12-17T20:04:03.536Z"
+}

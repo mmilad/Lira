@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c95b-7fbd-bd65-52b8c95ceee1",
+  "number": 40,
+  "title": "Decide whether free-form intent interpretation is useful",
+  "kind": "task",
+  "description": "Evaluate ambiguous requests against the controlled grammar. Document how an optional external producer could submit validated IR, identify unresolved choices or request clarification. Keep providers outside Lira and postpone integration until justified.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d15c-72e1-9d29-7aea93f0777d",
+  "why": "Unrestricted prose can omit decisions about types, data and side effects.",
+  "acceptance": [
+    {
+      "text": "Record representative requests and which details are unknowable",
+      "met": false
+    },
+    {
+      "text": "Document a decision to defer, reject or independently prototype the idea",
+      "met": false
+    },
+    {
+      "text": "No provider, credentials, network or model dependency is added to Lira",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.547Z",
+  "updatedAt": "2026-12-17T20:04:03.547Z"
+}

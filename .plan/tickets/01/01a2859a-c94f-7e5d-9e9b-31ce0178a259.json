@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c94f-7e5d-9e9b-31ce0178a259",
+  "number": 35,
+  "title": "Evaluate Python as an optional input language",
+  "kind": "task",
+  "description": "Compare local parser options and define a small Python version and fixture baseline. Pilot typed arithmetic and a branch, followed by explicit refusals for unsupported dynamic behavior. Document how callers opt in.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "Python currently has an output backend only. Import needs its own semantic and dependency assessment.",
+  "acceptance": [
+    {
+      "text": "Compare Python to IR to Python structurally without running submitted code",
+      "met": false
+    },
+    {
+      "text": "Check locations and bindings against equivalent typed Lira examples",
+      "met": false
+    },
+    {
+      "text": "Record dependency and portability costs before expanding the frontend",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.535Z",
+  "updatedAt": "2026-12-17T20:04:03.535Z"
+}

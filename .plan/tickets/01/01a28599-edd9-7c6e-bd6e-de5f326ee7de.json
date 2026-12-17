@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28599-edd9-7c6e-bd6e-de5f326ee7de",
+  "number": 22,
+  "title": "Prepare a minimal npm tarball and usage guide",
+  "kind": "task",
+  "description": "Review a scoped name such as @mmilad/lira. Set the supported Node range, version policy, MIT metadata, ESM exports, type declarations, CLI entry and explicit files allowlist. Keep distribution local.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cfb2-73e7-86de-03186a7399ec",
+  "why": "The current private package has no consumable root export and a dry run includes test and planning assets.",
+  "acceptance": [
+    {
+      "text": "Inspect npm pack --dry-run and the actual tarball for missing runtime files and unwanted .plan, test or development files",
+      "met": false
+    },
+    {
+      "text": "Document installation, offline operation, API and CLI examples and per-target limits",
+      "met": false
+    },
+    {
+      "text": "No registry publication or credentials are required",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:03:07.353Z",
+  "updatedAt": "2026-12-17T20:03:07.353Z"
+}

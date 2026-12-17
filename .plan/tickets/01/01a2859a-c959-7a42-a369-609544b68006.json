@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c959-7a42-a369-609544b68006",
+  "number": 38,
+  "title": "Define a controlled English grammar and refusal cases",
+  "kind": "task",
+  "description": "Specify a small deterministic grammar for named functions, typed parameters and arithmetic. Use the add example in the plan. Pair each supported phrase with canonical Lira. Distinguish English descriptions from reversible input.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d15c-72e1-9d29-7aea93f0777d",
+  "why": "Readable input should resolve to exactly one meaning before generating code.",
+  "acceptance": [
+    {
+      "text": "A reviewed corpus covers addition, subtraction and parameter order",
+      "met": false
+    },
+    {
+      "text": "Missing types, conflicting names and ambiguous operand order get actionable diagnostics",
+      "met": false
+    },
+    {
+      "text": "Document the grammar, limits and examples without assuming unrestricted English",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.545Z",
+  "updatedAt": "2026-12-17T20:04:03.545Z"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28599-edcf-7115-baa4-aee74c47e171",
+  "number": 15,
+  "title": "Return consistent diagnostics with source locations",
+  "kind": "task",
+  "description": "Implement the LIRA-14 diagnostic contract across parse, validation and emission. Preserve original source, node path, range and TS diagnostic code where known. Keep diagnostics for complete and incomplete units separate.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cde3-775a-a8e8-8ed3f0498808",
+  "why": "Consumers need to distinguish invalid input from an unsupported target and an incomplete source example.",
+  "acceptance": [
+    {
+      "text": "Invalid Lira, malformed JSON, unsupported TS and a target refusal have distinct stable codes",
+      "met": false
+    },
+    {
+      "text": "Tests verify line and UTF-16 ranges, including non-ASCII input",
+      "met": false
+    },
+    {
+      "text": "All 28 TS diagnostic baselines remain accounted for and a failure never leaks partial generated code",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:03:07.343Z",
+  "updatedAt": "2026-12-17T20:03:07.343Z"
+}

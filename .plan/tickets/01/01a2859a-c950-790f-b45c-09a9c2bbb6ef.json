@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c950-790f-b45c-09a9c2bbb6ef",
+  "number": 37,
+  "title": "Reassess the eight blocked imports and publish a coverage report",
+  "kind": "task",
+  "description": "Re-run the 28 TS examples, 28 legacy scripts, typed addition control and both runnable apps. Review canonical, shadow, branches, read-async, current-user, deliver, capture and fail. Add separate checks for English descriptions and normalized operations.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "A higher pass count is meaningful only if the original diagnostics, scopes and behavior remain protected.",
+  "acceptance": [
+    {
+      "text": "Each prior refusal is either still precise or backed by first-parse assertions and round-trip tests",
+      "met": false
+    },
+    {
+      "text": "Report TS, Lira, Python, descriptions and operations independently, including diagnostic changes",
+      "met": false
+    },
+    {
+      "text": "Preserve the original baselines and record justified updates in the decision log",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.536Z",
+  "updatedAt": "2026-12-17T20:04:03.536Z"
+}

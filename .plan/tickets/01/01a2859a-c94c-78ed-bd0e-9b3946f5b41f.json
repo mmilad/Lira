@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c94c-78ed-bd0e-9b3946f5b41f",
+  "number": 32,
+  "title": "Represent throw, try, catch and finally without losing control flow",
+  "kind": "task",
+  "description": "Start with throw and never. Specify catch binding, cleanup order, thrown values and rethrow behavior. Combine with await on deliver once both forms are supported. Keep separate outcomes for each target.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "The Input validation example cannot be re-imported. The fail and deliver fixtures also involve never and asynchronous recovery.",
+  "acceptance": [
+    {
+      "text": "Track Input validation, fail and deliver independently",
+      "met": false
+    },
+    {
+      "text": "Verify cleanup on return and failure with trusted programs",
+      "met": false
+    },
+    {
+      "text": "No silent conversion of thrown values or loss of catch scope, never or asynchronous effects",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.532Z",
+  "updatedAt": "2026-12-17T20:04:03.532Z"
+}

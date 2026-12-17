@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28599-edd9-74ed-9f57-2bb4469c214e",
+  "number": 23,
+  "title": "Test the tarball from a clean external project",
+  "kind": "task",
+  "description": "Install the tarball in a temporary JS and TS consumer outside the source tree. Exercise library and CLI from packaged files. Verify setup on the documented Node range and run conversions offline after dependencies are installed.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cfb2-73e7-86de-03186a7399ec",
+  "why": "A repository checkout can mask broken imports or missing dependencies.",
+  "acceptance": [
+    {
+      "text": "A strict TypeScript consumer builds against the shipped declarations",
+      "met": false
+    },
+    {
+      "text": "Both clients generate and verify trusted TS and Python examples and report malformed input consistently",
+      "met": false
+    },
+    {
+      "text": "Record the exact tarball, versions and repeatable commands without changing Recognizer or Pointer",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:03:07.353Z",
+  "updatedAt": "2026-12-17T20:03:07.353Z"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28599-edd1-77fd-ab47-51b7e3dd1523",
+  "number": 16,
+  "title": "Check cross-language behavior on small trusted programs",
+  "kind": "task",
+  "description": "Extend the parity tests beyond the two apps. Compare representative numeric operations, equality, string handling, collections, mutation and uninitialized properties. Include division by zero and negative remainders. Document compatibility limits in docs/planning/target-mapping.md.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cd27-7269-af7c-b897b156c7ad",
+  "why": "Both backends can produce valid syntax while computing different results.",
+  "acceptance": [
+    {
+      "text": "Run trusted examples only and compare returned values, mutations and exceptions",
+      "met": false
+    },
+    {
+      "text": "Each observed mismatch has a regression and either a correction, an explicit refusal or a documented compatibility limit",
+      "met": false
+    },
+    {
+      "text": "Both runnable apps retain stdout parity and npm test passes",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:03:07.345Z",
+  "updatedAt": "2026-12-17T20:03:07.345Z"
+}

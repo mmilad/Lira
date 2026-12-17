@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28599-edd4-7761-bf6e-fb0c8a9ef6fc",
+  "number": 19,
+  "title": "Expose the conversion library and optional source analysis",
+  "kind": "task",
+  "description": "Implement the reviewed API with explicit package exports and typings. Keep the TS importer behind a separate entry or lazy loading. Reuse shared validation and the independent target rules.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cea1-798f-ad83-2e4416eed8ce",
+  "why": "A consumer should be able to run the DSL compiler without initializing the TypeScript compiler.",
+  "acceptance": [
+    {
+      "text": "A minimal ESM consumer type-checks and gets the same results as Lira fixtures",
+      "met": false
+    },
+    {
+      "text": "A DSL-only import does not initialize TypeScript or require a server, LLM, Recognizer or Pointer",
+      "met": false
+    },
+    {
+      "text": "The optional TS path retains the pinned compiler environment, diagnostics and descriptions",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:03:07.348Z",
+  "updatedAt": "2026-12-17T20:03:07.348Z"
+}

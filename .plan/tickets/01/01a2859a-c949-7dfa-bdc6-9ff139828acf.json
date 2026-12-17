@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c949-7dfa-bdc6-9ff139828acf",
+  "number": 29,
+  "title": "Support chained calls, strict equality and optional access safely",
+  "kind": "task",
+  "description": "Treat receiver expressions, === and !==, optional parameters and optional chaining as separately testable additions. Specify evaluation order and null versus undefined behavior before widening the DSL or Python mappings.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "The canonical, branches and current-user fixtures expose different gaps in expression handling.",
+  "acceptance": [
+    {
+      "text": "Record the outcome and first unsupported range for each named fixture",
+      "met": false
+    },
+    {
+      "text": "Test side effects exactly once, short-circuiting and mixed-type comparisons",
+      "met": false
+    },
+    {
+      "text": "Never rewrite strict equality as coercive equality or erase optionality",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.529Z",
+  "updatedAt": "2026-12-17T20:04:03.529Z"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28599-edd3-7697-ad0b-f8efbc62ada0",
+  "number": 17,
+  "title": "Define the typed conversion API and support matrix",
+  "kind": "task",
+  "description": "Specify parse, validate and convert, how to emit one or more files, and how to inspect IR, links, spans, operations and descriptions. Reconcile this with the earlier M5 compile proposal. Document source and target names, module options and result types.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cea1-798f-ad83-2e4416eed8ce",
+  "why": "Integrators should be able to generate code without importing internal files.",
+  "acceptance": [
+    {
+      "text": "Typed usage examples cover Lira to TS and Python, TS to Lira, and JSON input",
+      "met": false
+    },
+    {
+      "text": "Capability table distinguishes generation, re-import, analysis and execution checks",
+      "met": false
+    },
+    {
+      "text": "Invalid input and unsupported output examples show how to read diagnostics without catching internal exceptions",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:03:07.347Z",
+  "updatedAt": "2026-12-17T20:03:07.347Z"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c948-7c65-a94d-8625896effed",
+  "number": 28,
+  "title": "Resolve local modules and imports with explicit inputs",
+  "kind": "task",
+  "description": "Design an opt-in project input with an explicit file map and entry point. Cover relative imports, exports, aliases, namespace handling, module identity and Python package paths. Keep the existing single-file compiler host isolated.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "The two example apps span files while the isolated importer intentionally has no project resolution.",
+  "acceptance": [
+    {
+      "text": "Resolve both trusted applications or report unsupported edges per module",
+      "met": false
+    },
+    {
+      "text": "Test missing files, cycles, duplicate exports and attempts to leave the provided file map",
+      "met": false
+    },
+    {
+      "text": "No implicit disk or network lookup and no change to the original diagnostic baselines",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.528Z",
+  "updatedAt": "2026-12-17T20:04:03.528Z"
+}

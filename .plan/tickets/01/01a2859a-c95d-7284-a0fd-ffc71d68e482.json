@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c95d-7284-a0fd-ffc71d68e482",
+  "number": 41,
+  "title": "Design the optional small-model comparison from the roadmap",
+  "kind": "task",
+  "description": "Plan a separate opt-in benchmark using the same tasks and trusted tests across direct code, Lira-mediated generation and the controlled grammar where applicable. Keep this experiment outside the production conversion pipeline.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d15c-72e1-9d29-7aea93f0777d",
+  "why": "The original research question concerns whether structured intent improves code generation over direct generation.",
+  "acceptance": [
+    {
+      "text": "Specify task set, model versions, generation settings and evaluation protocol",
+      "met": false
+    },
+    {
+      "text": "Measure valid output, semantic success, error stage, repairs, tokens and latency by model size",
+      "met": false
+    },
+    {
+      "text": "Record whether the experiment is justified before any model runs",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.549Z",
+  "updatedAt": "2026-12-17T20:04:03.549Z"
+}

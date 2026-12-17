@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28599-edda-7470-bbad-e6ee76f1fd29",
+  "number": 24,
+  "title": "Review alpha readiness and record a publication decision",
+  "kind": "task",
+  "description": "Collect clean-consumer evidence, quality checks, remaining limitations, package ownership and release notes. Propose a version and dist-tag for owner review. Keep any registry action separate.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-cfb2-73e7-86de-03186a7399ec",
+  "why": "An installable artifact and a public release are separate milestones.",
+  "acceptance": [
+    {
+      "text": "The readiness report lists test results, compatibility limits and remaining blockers",
+      "met": false
+    },
+    {
+      "text": "Record a go, defer or revise decision with the owner before any release",
+      "met": false
+    },
+    {
+      "text": "This task does not publish to npm",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:03:07.354Z",
+  "updatedAt": "2026-12-17T20:03:07.354Z"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2859a-c94e-779d-875c-eb94c6526114",
+  "number": 34,
+  "title": "Widen checked Python generation incrementally",
+  "kind": "task",
+  "description": "Use the LIRA-10 comparison and LIRA-16 behavior tests to rank conditions, strings, calls, local variables, classes and collections. Add one verified subset at a time. Make numeric precision, truthiness and exception differences visible.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "why": "The checked Python route currently covers little beyond typed numeric arithmetic.",
+  "acceptance": [
+    {
+      "text": "For each supported addition, exercise a positive and a rejected input and execute trusted examples",
+      "met": false
+    },
+    {
+      "text": "Publish per-target results for the DSL and TS corpora separately",
+      "met": false
+    },
+    {
+      "text": "Retain independent limits and block unsupported output without dropping semantics",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-17T20:04:03.534Z",
+  "updatedAt": "2026-12-17T20:04:03.534Z"
+}
