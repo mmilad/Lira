@@ -1,6 +1,6 @@
 # LIRA-001 — Can Lira describe and regenerate the same program?
 
-**Proposal for review · 2026-12-17** · [Roadmap](roadmap.md) · [Decision log](decision-log.md#d038--evaluate-source-input-alongside-the-dsl)
+**Approved · 2026-12-17** · [Roadmap](roadmap.md) · [Decision log](decision-log.md#d038--evaluate-source-input-alongside-the-dsl)
 
 Keep one semantic representation. Add TypeScript as a second way to produce it. Test that a consumer can inspect a program, change one operation in the IR and regenerate working source without consulting the original file. A successful replay of saved TypeScript would tell us nothing about that question.
 
@@ -69,6 +69,8 @@ For `function combine(a, b) { return a + b }`, describe the expression as “Ret
 4. On invalid syntax or unsupported semantics retain L0, report a stable code, syntax kind, reason and exact range, and block emission of the unit. Do not silently drop siblings, modifiers, type syntax, directives or operators. Unknown external references can survive as references with a diagnostic. Report them separately from syntax failures. Only discard ordinary trivia for comparison.
 5. For the shared subset print canonical DSL, parse it through `reviewSource` and compare semantic structure. Use existing syntax and preferred spellings. Refuse unrepresentable fields. Distinguish an explicitly authored DSL default from TS inference. Test equivalent typed inputs from both frontends to guard against a TS-only model.
 
+See [the frozen compiler environment and per-case baselines](compiler-environment.md).
+
 ## Evaluation set
 
 Use **28 unchanged target rows** selected from the pinned catalog. Read [fixtures](https://github.com/mmilad/recognizer/blob/bbf4ad7a273a1864d4f4904caf9e37d7a1528d8d/catalog/fixtures.mjs) and [roles](https://github.com/mmilad/recognizer/blob/bbf4ad7a273a1864d4f4904caf9e37d7a1528d8d/catalog/roles.json) for source, ID and target only. Freeze local test inputs with provenance or use an optional local checkout for evaluation. Core tests must run without that checkout. Preserve whole snippets, including surrounding declarations. Never use role labels as translation expectations.
@@ -86,7 +88,7 @@ Use **28 unchanged target rows** selected from the pinned catalog. Read [fixture
 
 These are targets for the experiment. No round-trip pass rate has been measured. Add independent controls for typed returns and explicit void, a constructor and interface, a getter/setter pair, shadowed names, lexical this, a local function named print, malformed input, and unsupported syntax inside otherwise valid code. Include at least one successful shadowing check within supported nested arrows.
 
-## Implementation order after agreement
+## Implementation order
 
 1. **First end-to-end test.** Pin local tooling and make runtime tests reproducible offline after install. Add the strict validation boundary and one typed addition example shared by the DSL and TS. Then test `numeric` with its omitted annotation. Check expected IR, mutate addition to subtraction, regenerate from JSON alone and verify changed output. Stop to revisit the model if these require a parallel AST.
 2. **Existing structure.** Add the first 15 positive rows, one construct at a time. Use scope-aware references, spans and explicit diagnostics from day one. Add unsupported cases alongside supported ones. Keep old goldens intact.
@@ -102,4 +104,4 @@ These are targets for the experiment. No round-trip pass rate has been measured.
 - All eight negative cases retain their input and produce specific diagnostics with no generated program. A new success requires explicit positive assertions and a documented change to expectations. Neither refusal nor raw-source replay counts as a conversion.
 - Run the existing registry, examples, all golden comparisons and both runtime apps. Require no unexplained diffs. Record DSL and description coverage separately from TypeScript coverage.
 
-**Decision requested.** Allow a source construct to round-trip through Lira and TypeScript while DSL or Python explicitly reports it as unsupported. Requiring all three outputs from day one would postpone accessors and closures and test a much narrower hypothesis.
+**Approved under D038.** Allow a source construct to round-trip through Lira and TypeScript while DSL or Python explicitly reports it as unsupported. Requiring all three outputs from day one would postpone accessors and closures and test a much narrower hypothesis.

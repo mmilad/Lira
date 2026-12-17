@@ -1,0 +1,142 @@
+[
+  {
+    "id": "numeric",
+    "target": "sum",
+    "source": "function sum(x: number, y: number) { return x + y }"
+  },
+  {
+    "id": "predicate",
+    "target": "isAdult",
+    "source": "function isAdult(age: number) {\n  return age >= 18\n}"
+  },
+  {
+    "id": "discount",
+    "target": "discount",
+    "source": "function discount(price: number, rate: number) {\n  return price * (1 - rate)\n}"
+  },
+  {
+    "id": "within",
+    "target": "within",
+    "source": "function within(n: number, min: number, max: number) {\n  return n >= min && n <= max\n}"
+  },
+  {
+    "id": "currency",
+    "target": "price",
+    "source": "function price(n: number) {\n  return n.toFixed(2) + \" €\"\n}"
+  },
+  {
+    "id": "reader",
+    "target": "getName",
+    "source": "class User {\n  name = \"Alex\"\n  getName() { return this.name }\n}"
+  },
+  {
+    "id": "balance",
+    "target": "balance",
+    "source": "class Wallet {\n  credit = 0\n  debit = 0\n  balance() {\n    return this.credit - this.debit\n  }\n}"
+  },
+  {
+    "id": "default-user",
+    "target": "defaultUser",
+    "source": "class Account {\n  static defaultUser() {\n    return new Account()\n  }\n}"
+  },
+  {
+    "id": "mutation",
+    "target": "rename",
+    "source": "function rename(user: User, name: string) {\n  user.name = name\n}"
+  },
+  {
+    "id": "reset-and-read",
+    "target": "resetAndRead",
+    "source": "function resetAndRead(s: State) {\n  s.dirty = false\n  return s.id\n}"
+  },
+  {
+    "id": "publish",
+    "target": "publish",
+    "source": "function publish(post: Post) {\n  save(post)\n  notify(post.id)\n}"
+  },
+  {
+    "id": "route",
+    "target": "route",
+    "source": "function route(e: Event) {\n  if (e.local) return handleLocal(e)\n  return handleRemote(e)\n}"
+  },
+  {
+    "id": "opaque",
+    "target": "combine",
+    "source": "function combine(a, b) { return a + b }"
+  },
+  {
+    "id": "unresolved",
+    "target": "f",
+    "source": "function f(x: string) { return externalLibrary.format(x) }"
+  },
+  {
+    "id": "async",
+    "target": "welcome",
+    "source": "async function welcome(name: string) {\n  return \"Hello \" + name\n}"
+  },
+  {
+    "id": "getter",
+    "target": "caption",
+    "source": "class Item {\n  id = 42\n  get caption() { return \"#\" + this.id }\n}"
+  },
+  {
+    "id": "setter",
+    "target": "value",
+    "source": "class Box {\n  raw = \"\"\n  set value(v: string) { this.raw = v }\n}"
+  },
+  {
+    "id": "make-adder",
+    "target": "makeAdder",
+    "source": "const makeAdder = (n: number) => (x: number) => x + n"
+  },
+  {
+    "id": "to-names",
+    "target": "toNames",
+    "source": "const toNames = (people: Person[]) => people.map((p) => p.name)"
+  },
+  {
+    "id": "clamp",
+    "target": "clamp",
+    "source": "const clamp = (x: number, min: number, max: number) =>\n  Math.min(max, Math.max(min, x))"
+  },
+  {
+    "id": "canonical",
+    "target": "canonical",
+    "source": "const canonical = (key: string) => key.trim().toLowerCase()"
+  },
+  {
+    "id": "shadow",
+    "target": "show",
+    "source": "function show(x: string) {\n  { const x = \"local\"; log(x) }\n  return x\n}"
+  },
+  {
+    "id": "branches",
+    "target": "countLabel",
+    "source": "function countLabel(n: number) {\n  if (n === 1) return n + \" file\"\n  return n + \" files\"\n}"
+  },
+  {
+    "id": "read-async",
+    "target": "readAsync",
+    "source": "async function readAsync(key: string) {\n  return await store.read(key)\n}"
+  },
+  {
+    "id": "current-user",
+    "target": "currentUser",
+    "source": "const currentUser = (s?: Session) => s?.user"
+  },
+  {
+    "id": "deliver",
+    "target": "deliver",
+    "source": "async function deliver(m: Mail) {\n  try {\n    await send(m)\n  } catch {\n    await queue(m)\n  }\n}"
+  },
+  {
+    "id": "capture",
+    "target": "outer",
+    "source": "\nclass Labels {\n  prefix = '>'\n  outer() {\n    const lexical = (x: string) => this.prefix + x\n    function own(this: Labels, x: string) { return this.prefix + x }\n    return [lexical, own]\n  }\n}"
+  },
+  {
+    "id": "fail",
+    "target": "fail",
+    "source": "function fail(message: string): never {\n  throw Error(message)\n}"
+  }
+]

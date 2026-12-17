@@ -1,10 +1,10 @@
 # Lira Roadmap
 
-> **Settle semantics before locking in implementation.** The two runnable apps now provide a regression baseline. The next proposed experiment tests whether existing source can also produce useful Lira IR.
+> **Settle semantics before locking in implementation.** The two runnable apps now provide a regression baseline. The next experiment tests whether existing source can also produce useful Lira IR.
 
-## Proposed next experiment
+## Source import experiment
 
-[LIRA-001 — Bidirectional representation](lira-001.md) is awaiting review under [D038](decision-log.md#d038--evaluate-source-input-alongside-the-dsl). First compare one typed function from both frontends. Then test omitted annotations, bindings, accessors and closures on a fixed TypeScript sample. The experiment brings a small part of M6 forward for source diagnostics. It does not depend on M5 packaging, HTTP support or the registry migration.
+[LIRA-001 — Bidirectional representation](lira-001.md) is approved under [D038](decision-log.md#d038--evaluate-source-input-alongside-the-dsl). First compare one typed function from both frontends. Then test omitted annotations, bindings, accessors and closures on a fixed TypeScript sample. The experiment brings a small part of M6 forward for source diagnostics. It does not depend on M5 packaging, HTTP support or the registry migration.
 
 ## Runnable application baseline
 

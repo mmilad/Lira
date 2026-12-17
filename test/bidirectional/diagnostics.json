@@ -1,0 +1,167 @@
+{
+  "numeric": [],
+  "predicate": [],
+  "discount": [],
+  "within": [],
+  "currency": [],
+  "reader": [],
+  "balance": [],
+  "default-user": [],
+  "mutation": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'User'.",
+      "text": "User",
+      "start": 22,
+      "end": 26
+    }
+  ],
+  "reset-and-read": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'State'.",
+      "text": "State",
+      "start": 25,
+      "end": 30
+    }
+  ],
+  "publish": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'Post'.",
+      "text": "Post",
+      "start": 23,
+      "end": 27
+    },
+    {
+      "code": 2304,
+      "message": "Cannot find name 'save'.",
+      "text": "save",
+      "start": 33,
+      "end": 37
+    },
+    {
+      "code": 2304,
+      "message": "Cannot find name 'notify'.",
+      "text": "notify",
+      "start": 46,
+      "end": 52
+    }
+  ],
+  "route": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'Event'.",
+      "text": "Event",
+      "start": 18,
+      "end": 23
+    },
+    {
+      "code": 2304,
+      "message": "Cannot find name 'handleLocal'.",
+      "text": "handleLocal",
+      "start": 49,
+      "end": 60
+    },
+    {
+      "code": 2304,
+      "message": "Cannot find name 'handleRemote'.",
+      "text": "handleRemote",
+      "start": 73,
+      "end": 85
+    }
+  ],
+  "opaque": [
+    {
+      "code": 7006,
+      "message": "Parameter 'a' implicitly has an 'any' type.",
+      "text": "a",
+      "start": 17,
+      "end": 18
+    },
+    {
+      "code": 7006,
+      "message": "Parameter 'b' implicitly has an 'any' type.",
+      "text": "b",
+      "start": 20,
+      "end": 21
+    }
+  ],
+  "unresolved": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'externalLibrary'.",
+      "text": "externalLibrary",
+      "start": 31,
+      "end": 46
+    }
+  ],
+  "async": [],
+  "getter": [],
+  "setter": [],
+  "make-adder": [],
+  "to-names": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'Person'.",
+      "text": "Person",
+      "start": 25,
+      "end": 31
+    }
+  ],
+  "clamp": [],
+  "canonical": [],
+  "shadow": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'log'.",
+      "text": "log",
+      "start": 50,
+      "end": 53
+    }
+  ],
+  "branches": [],
+  "read-async": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'store'.",
+      "text": "store",
+      "start": 55,
+      "end": 60
+    }
+  ],
+  "current-user": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'Session'.",
+      "text": "Session",
+      "start": 25,
+      "end": 32
+    }
+  ],
+  "deliver": [
+    {
+      "code": 2304,
+      "message": "Cannot find name 'Mail'.",
+      "text": "Mail",
+      "start": 26,
+      "end": 30
+    },
+    {
+      "code": 2304,
+      "message": "Cannot find name 'send'.",
+      "text": "send",
+      "start": 52,
+      "end": 56
+    },
+    {
+      "code": 2304,
+      "message": "Cannot find name 'queue'.",
+      "text": "queue",
+      "start": 82,
+      "end": 87
+    }
+  ],
+  "capture": [],
+  "fail": []
+}
