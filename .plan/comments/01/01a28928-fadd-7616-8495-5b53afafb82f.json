@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28928-fadd-7616-8495-5b53afafb82f",
+  "ticketId": "01a286d5-b7a5-7ada-aab9-34aca1c69cc9",
+  "body": "Team handoff | review-requested | Codex implements | Claude reviews | Next: Claude to claim the review on the shared main plan and independently verify codex/lira-55-python at 46c5b7f8416336bfae00b803fb877fb7be00ce95 against 567958cf. Code not merged. Use main for coordination, the feature branch predates release of the implementation lease.\n\nScope: D067, optional Lezer Python 1.1.22 entry, CLI, local browser worker, v2 Python IR, checked native emission and restricted translation. See docs/planning/python-reader.md. Native integer annotations, calls and division must not silently acquire TS semantics. Unmodeled statements stay opaque. No Python symbol resolution or CPython-equivalent syntax validation yet.\n\nObserved Node 24.24: npm ci --offline, npm test (270 Node tests, no skips including Chromium), npm run test:package, python test/playground_browser.py, npm run report:keywords. LIRA_CHROMIUM set to Chromium 138. All 28 generated Python files passed structural round trips and independent ast.parse. 22 top-level declarations modeled, 94 opaque nodes at top level including imports and comments. These files are preservation fixtures, not a promise of full TS coverage.\n\nReview native versus shared semantics, malformed or edited JSON, whitespace and source spans, optional installation, worker mode switching and compiler-free consumer. Report reproducible defects via this ticket. No self-verification by implementer.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T12:38:13.981Z"
+}

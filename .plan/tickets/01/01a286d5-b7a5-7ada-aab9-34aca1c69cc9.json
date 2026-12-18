@@ -5,32 +5,30 @@
   "title": "Phase 3: Python reader plugin",
   "kind": "task",
   "description": "Phase 3 of D056: read Python source into Lira IR with a Python profile. Modeled constructs use shared keywords where Python's meaning matches, Python-only meaning gets py.* keywords, everything else becomes opaque py.syntax.* nodes with exact text. Parser: @lezer/python as an optional dependency (owner decision 2026-12-18), working in Node and browsers. Design: docs/planning/python-reader.md.",
-  "status": "in_progress",
+  "status": "todo",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "review-requested"
+  ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
   "why": "Python is the second language in the owner's plugin order.",
   "acceptance": [
     {
       "text": "Choose a local parser that works without network or an LLM",
-      "met": false
+      "met": true
     },
     {
       "text": "py.* language keywords and opaque nodes like the TS reader",
-      "met": false
+      "met": true
     },
     {
       "text": "Round trip Python -> IR -> Python for the shared subset",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:48:02.854Z",
-  "updatedAt": "2026-12-18T12:28:38.411Z",
-  "assignee": {
-    "agent": "Codex",
-    "claimedAt": "2026-12-18T12:28:38.313Z",
-    "expiresAt": "2026-12-18T13:28:38.313Z"
-  }
+  "updatedAt": "2026-12-18T12:38:14.150Z",
+  "assignee": null
 }
