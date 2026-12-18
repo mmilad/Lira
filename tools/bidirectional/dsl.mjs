@@ -12,6 +12,7 @@ function type(t) {
   if (t.kind === "list") return `list[${type(t.element)}]`;
   if (t.kind === "map") return `map[${type(t.key)}, ${type(t.value)}]`;
   if (t.kind === "function") return `function(${t.params.map(type).join(", ")}) -> ${type(t.returns)}`;
+  if (t.kind === "record") return `record[${t.fields.map(f => f.name + ": " + type(f.type)).join(", ")}]`;
   throw Error("Unsupported DSL type");
 }
 
@@ -32,6 +33,8 @@ function expression(e) {
     case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
     // LIRA-83: always parenthesized, because the else branch extends as far as possible.
     case "template": return "template" + args(e.parts);
+    // LIRA-84: a bare name is a shorthand field.
+    case "record": return "record(" + e.fields.map(f => f.shorthand ? f.name : f.name + ": " + expression(f.value)).join(", ") + ")";
     case "conditional": return `(if ${expression(e.condition)} then ${expression(e.then)} else ${expression(e.else)})`;
     case "lambda":
       // D071: always parenthesized, because the body extends as far as possible.

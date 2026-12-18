@@ -24,6 +24,7 @@ export function value(e) {
     case "binary": return "(" + value(e.left) + " " + e.op + " " + value(e.right) + ")";
     case "list": return "[" + args(e.elements) + "]";
     case "map": return "{}";
+    case "record": return "{" + e.fields.map(f => f.name + ": " + value(f.value)).join(", ") + "}";
     case "template": return "template(" + args(e.parts) + ")";
     case "conditional": return "(if " + value(e.condition) + " then " + value(e.then) + " else " + value(e.else) + ")";
     case "lambda": return "a function " + params(e);

@@ -638,3 +638,14 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Only string, number and boolean parts are accepted. null, nullable values, collections and objects format differently (`None`, `[1.0]`, object reprs) and are refused. Tagged templates stay TypeScript-only.
 - `toFixed` and other number members belong to the portable library (LIRA-86). JavaScript rounds exact ties up where Python's format rounds half to even, so it needs its own helper.
 
+## D075 — Records are TypeScript objects and Python dicts (LIRA-84)
+
+2026-12-18, milestone 3. Object literals block 14 Recognizer catalog snippets, nearly all returned from functions without a declared type (`return { id: row.id, handle: row.username }`), so records need structural, inferable types rather than a named type first.
+
+- Expression `{ kind: "record", fields: [{ name, value, shorthand? }] }`, type `{ kind: "record", fields: [{ name, type }] }`. Lira spells them `record(x: 1, y)` and `record[x: number, y: number]` (brackets, like list and map, so existing splitters keep working).
+- TypeScript: object literals with plain or shorthand fields and type literals with plain required fields. Spread, computed or quoted keys, methods, accessors, optional and readonly fields stay TypeScript-only. A record body of an arrow is printed in parentheses.
+- Python: a dict with string keys, matching Lira maps (already TypeScript `Record` objects and Python dicts). The checker records which member path parts are record fields, and the emitter writes them as `p["x"]`; other parts stay attributes. Python annotations say `dict[str, object]`.
+- Matching is exact and invariant: same field names, field types matching both ways, never a class or interface. This is stricter than TypeScript, which accepts extra fields on non-literal values.
+- Refused because the targets differ: `==` (identity vs contents), records as conditions, calling a function stored in a field (`p.run()` is a method call in Python), and record or other non-primitive map keys (also invalid TypeScript `Record` keys).
+- Named record types (`type User = { ... }`) follow separately.
+

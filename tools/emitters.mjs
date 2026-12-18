@@ -51,6 +51,7 @@ function emitTsType(t) {
     }
     if (t.kind === "named") return t.name;
     if (t.kind === "function") return `((${t.params.map((p, k) => `p${k}: ${emitTsType(p)}`).join(", ")}) => ${emitTsType(t.returns)})`;
+    if (t.kind === "record") return `{ ${t.fields.map(f => `${f.name}: ${emitTsType(f.type)}`).join("; ")} }`;
   }
   if (t === "string" || t === "number" || t === "boolean") return t;
   if (t === "null") return "null";
@@ -66,6 +67,8 @@ function emitPyType(t) {
       return `dict[${emitPyType(t.key)}, ${emitPyType(t.value)}]`;
     }
     if (t.kind === "named") return t.name;
+    // LIRA-84: records are dicts with string keys; field types are checked by Lira.
+    if (t.kind === "record") return "dict[str, object]";
     if (t.kind === "function") {
       if (pyContext) pyContext.callable = true;
       return `Callable[[${t.params.map(emitPyType).join(", ")}], ${emitPyType(t.returns)}]`;
@@ -95,7 +98,8 @@ function emitTsExprRaw(expr) {
       return ["SpreadElement", "OmittedExpression"].includes(expr.syntax) ? expr.text : `(${expr.text})`;
     case "lambda": {
       const signature = `(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
-      const body = expr.expression ? emitTsExpr(expr.expression) : `{\n${emitTsBody(expr.body, 1)}}`;
+      // LIRA-84: an object literal body needs parentheses, or it reads as a block.
+      const body = expr.expression ? (expr.expression.kind === "record" ? `(${emitTsExpr(expr.expression)})` : emitTsExpr(expr.expression)) : `{\n${emitTsBody(expr.body, 1)}}`;
       return `(${signature}${body})`;
     }
     case "literal":
@@ -113,6 +117,8 @@ function emitTsExprRaw(expr) {
       return `(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
     case "conditional":
       return `(${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)})`;
+    case "record":
+      return `{ ${expr.fields.map(f => f.shorthand ? f.name : `${f.name}: ${emitTsExpr(f.value)}`).join(", ")} }`;
     case "template":
       // LIRA-83: text parts are escaped for a template literal; a raw CR would read back as LF.
       return "`" + expr.parts.map(part => part.kind === "literal" && part.type === "string"
@@ -209,6 +215,13 @@ const PY_HELPERS = {
     return str(v)`,
 };
 
+// LIRA-84: record fields are dict entries in Python; other parts are attributes.
+function pyMember(expr) {
+  const record = pyContext?.recordParts?.get(expr);
+  return expr.parts.map((p, k) => k === 0 ? (p === "this" ? "self" : p)
+    : record?.has(k) ? `[${JSON.stringify(p)}]` : "." + p).join("");
+}
+
 // LIRA-83, D074: a number or boolean joined to text is formatted like String(v).
 function pyText(expr) {
   if (!pyContext?.textTypes?.has(expr)) return emitPyExpr(expr);
@@ -234,10 +247,10 @@ function emitPyExprRaw(expr) {
       return pyFloat(expr.value);
     case "ref":
       return expr.name === "this" ? "self" : expr.name;
-    case "member": {
-      const parts = expr.parts.map((p) => (p === "this" ? "self" : p));
-      return parts.join(".");
-    }
+    case "member":
+      return pyMember(expr);
+    case "record":
+      return `{${expr.fields.map(f => `${JSON.stringify(f.name)}: ${emitPyExpr(f.value)}`).join(", ")}}`;
     case "lambda":
       // D071: an expression lambda; captures bind late in both targets.
       if (!expr.expression) throw Error("Python output supports expression lambdas only");
@@ -280,7 +293,7 @@ function emitPyExprRaw(expr) {
       }
       let callee;
       if (expr.callee.kind === "member") {
-        callee = expr.callee.parts.map((p) => (p === "this" ? "self" : p)).join(".");
+        callee = pyMember(expr.callee);
       } else {
         callee = expr.callee.name === "this" ? "self" : expr.callee.name;
       }
@@ -803,11 +816,11 @@ function needsAbc(ir) {
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes, indexTypes, orderTypes, textTypes });
-  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, runtime: runtimeNames(ir), typeChecking: false };
+  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);

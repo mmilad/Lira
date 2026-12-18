@@ -41,6 +41,16 @@ function mismatch(expected, actual) {
     if (expected.params.some((p, k) => mismatch(p, actual.params[k]) || mismatch(actual.params[k], p))) return true;
     return mismatch(expected.returns, actual.returns);
   }
+  // LIRA-84: records match when they have the same field names and each
+  // field type matches both ways (fields are mutable).
+  if (a === "record" && b === "record") {
+    if (expected.fields.length !== actual.fields.length) return true;
+    return expected.fields.some(f => {
+      const other = actual.fields.find(g => g.name === f.name);
+      return !other || mismatch(f.type, other.type) || mismatch(other.type, f.type);
+    });
+  }
+  if (a !== b && (a === "record" || b === "record")) return known(expected) && known(actual);
   if (a !== b && (a === "function" || b === "function")) return known(expected) && known(actual) && (primitive.has(a) || primitive.has(b) || ["list", "map", "function"].includes(a) && ["list", "map", "function"].includes(b));
   if (a === b && (a === "list" || a === "map")) {
     if (a === "list") return !!(expected.element && actual.element) && mismatch(expected.element, actual.element);
@@ -55,6 +65,7 @@ function display(type) {
   if (type.kind === "list") return type.element ? `list[${display(type.element)}]` : "list";
   if (type.kind === "map") return type.value ? `map[${display(type.key)}, ${display(type.value)}]` : "map";
   if (type.kind === "function") return `function(${type.params.map(display).join(", ")}) -> ${display(type.returns)}`;
+  if (type.kind === "record") return `record[${type.fields.map(f => f.name + ": " + display(f.type)).join(", ")}]`;
   return family(type);
 }
 
@@ -72,7 +83,8 @@ const sameType = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const complete = t => typeof t === "string" ||
   (t.kind === "nullable" ? complete(t.inner) : t.kind === "list" ? !!t.element && complete(t.element)
     : t.kind === "map" ? !!t.value && complete(t.key) && complete(t.value)
-    : t.kind === "function" ? t.params.every(complete) && !!t.returns && complete(t.returns) : false);
+    : t.kind === "function" ? t.params.every(complete) && !!t.returns && complete(t.returns)
+    : t.kind === "record" ? t.fields.every(f => known(f.type) && complete(f.type)) : false);
 
 export function checkBindings(body, report, options = {}) {
   checkInitOrder(body, report);
@@ -81,13 +93,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null, recordParts: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -173,6 +185,16 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     checkTypeNames(type.key, node, path);
     checkTypeNames(type.value, node, path);
     for (const p of type.params ?? []) checkTypeNames(p, node, path);
+    // LIRA-84: TypeScript Record keys are strings or numbers; Python dict keys must hash.
+    if (type.kind === "map" && known(type.key) && !["string", "number"].includes(type.key)) {
+      report(node, path, "map-key-type", `A map key must be a string or a number, got ${display(type.key)}.`);
+    }
+    if (type.kind === "record") {
+      const names = type.fields.map(f => f.name);
+      if (new Set(names).size !== names.length) report(node, path, "duplicate-field", "A record type names each field once.");
+      if (names.includes("__proto__")) report(node, path, "reserved-name", "__proto__ sets the prototype in TypeScript and cannot be a field.");
+      for (const f of type.fields) checkTypeNames(f.type, node, path);
+    }
     checkTypeNames(type.returns, node, path);
     if (type.kind === "named") checkTypeNames(type.name, node, path);
   }
@@ -365,7 +387,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         return true;
       };
       // Resolve a.b.c. Returns { type, member, holder, static } for the last part.
-      function memberPath(parts, write = false) {
+      function memberPath(parts, write = false, node = null) {
         const root = lookup(parts[0]);
         if (!root) return {};
         if (root.kind === "receiver" && inConstructor) {
@@ -387,6 +409,21 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           if (isNullable(type) || type === "null") {
             error("nullable-access", `${parts.slice(0, k).join(".")} can be null. Check it with != null before reading ${parts[k]}.`, text);
             return {};
+          }
+          // LIRA-84: a record field. Python reads it with ["name"] (recordParts).
+          if (type?.kind === "record") {
+            const field = type.fields.find(f => f.name === parts[k]);
+            if (!field) {
+              error("unresolved-member", `${display(type)} has no field ${parts[k]}.`, text);
+              return {};
+            }
+            if (node && recordParts) {
+              if (!recordParts.has(node)) recordParts.set(node, new Set());
+              recordParts.get(node).add(k);
+            }
+            type = field.type;
+            last = { record: true };
+            continue;
           }
           if (typeof type !== "string" || !types.has(type)) {
             if (known(type) && (primitive.has(family(type)) || ["list", "map"].includes(family(type)))) {
@@ -450,6 +487,9 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       }
       function condition(e, where) {
         const type = expression(e);
+        if (family(nonNull(type)) === "record") {
+          error("condition-type-mismatch", `${where} uses a ${display(type)} as a condition. Lira only tests booleans; compare it with null explicitly.`);
+        }
         if (["list", "map"].includes(family(nonNull(type)))) {
           error("condition-type-mismatch", `${where} uses a ${display(type)} as a condition. Empty collections are true in TypeScript and false in Python. Compare explicitly.`);
         }
@@ -496,7 +536,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             return bindingType(b);
           }
           case "member": {
-            const { member, type } = memberPath(e.parts);
+            const { member, type } = memberPath(e.parts, false, e);
             if (member?.kind === "method") {
               error("unsupported-member-value", `${e.parts.join(".")} is a method. Call it with call.`, e.parts.join("."));
               return;
@@ -556,6 +596,13 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             if (known(t) && t !== "number") error("operand-type-mismatch", `Unary - expects a number, got ${display(t)}.`);
             return "number";
           }
+          case "record": {
+            // LIRA-84: a record literal; TypeScript object, Python dict.
+            const names = e.fields.map(f => f.name);
+            if (new Set(names).size !== names.length) error("duplicate-field", "A record literal names each field once.");
+            if (names.includes("__proto__")) error("reserved-name", "__proto__ sets the prototype in TypeScript and cannot be a field.");
+            return { kind: "record", fields: e.fields.map(f => ({ name: f.name, type: expression(f.value) })) };
+          }
           case "template": {
             // LIRA-83, D074: text parts and String(v) of numbers and booleans.
             let previous = false;
@@ -614,8 +661,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
                 error("legacy-equality", `${e.op} meant loose equality in IR version 1 and its operand types are unknown here. Re-save the document as version 2 after checking the comparison.`);
               }
               // A null check on a nullable collection is the same in both targets.
-              if (left !== "null" && right !== "null" && (["list", "map"].includes(family(l)) || ["list", "map"].includes(family(r)))) {
-                error("comparison-type-mismatch", `${e.op} on collections compares identity in TypeScript and contents in Python.`);
+              if (left !== "null" && right !== "null" && (["list", "map", "record"].includes(family(l)) || ["list", "map", "record"].includes(family(r)))) {
+                error("comparison-type-mismatch", `${e.op} on collections and records compares identity in TypeScript and contents in Python.`);
               } else if (both && left !== "null" && right !== "null" && l && r && family(l) !== family(r) &&
                   (primitive.has(family(l)) || primitive.has(family(r)))) {
                 error("comparison-type-mismatch", `Cannot compare ${display(left)} with ${display(right)}.`);
@@ -725,8 +772,13 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               e.args.forEach(expression);
               return;
             }
-            const { member } = memberPath(e.callee.parts);
+            const { member, record } = memberPath(e.callee.parts, false, e.callee);
             const what = e.callee.parts.join(".");
+            if (record) {
+              error("invalid-call", `${what} is a record field. Read it into a local function first.`, what);
+              e.args.forEach(expression);
+              return;
+            }
             if (!member) { e.args.forEach(expression); return; }
             if (member.kind !== "method") {
               error("invalid-call", `${what} is a ${member.kind}, not a method.`, what);
@@ -822,7 +874,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         const name = target.name ?? target.parts?.join(".") ?? "index";
         let expected;
         if (target.kind === "member") {
-          const { member, type } = memberPath(target.parts, true);
+          const { member, type } = memberPath(target.parts, true, target);
           expected = type;
           if (member && member.kind !== "property") {
             error("immutable-binding", `Cannot assign to ${member.kind} ${name}`, name);

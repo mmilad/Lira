@@ -1,0 +1,6 @@
+# expect: condition-type-mismatch
+module rc
+define function f(a: record[x: number]?) -> number
+  if a
+    return 1
+  return 0

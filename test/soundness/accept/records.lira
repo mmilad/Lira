@@ -1,0 +1,32 @@
+module rec
+define class Account
+  define property id: number = 7
+  define property username: string = "ada"
+define function toPublic(row: Account) -> inferred
+  return record(id: row.id, handle: row.username)
+define function newPoint(x: number, y: number) -> record[x: number, y: number]
+  return record(x, y)
+define function emptyCart() -> record[items: list[string], total: number]
+  return record(items: list(), total: 0)
+define function label(p: record[x: number, y: number]) -> string
+  return template("(", p.x, ", ", p.y, ")")
+define export function main()
+  define constant pub = call toPublic(construct Account())
+  call print(pub.handle)
+  call print(pub.id)
+  define constant p = call newPoint(1, 2)
+  set p.x += 10
+  set p.y = p.x * 2
+  call print(call label(p))
+  define constant alias = p
+  set alias.x = 0
+  call print(p.x)
+  define constant cart = call emptyCart()
+  call append(cart.items, "pen")
+  call print(cart.items[0])
+  define constant nested = record(owner: construct Account(), at: p)
+  call print(nested.owner.username)
+  call print(nested.at.y)
+  define constant points: list[record[x: number, y: number]] = list(p, call newPoint(3, 4))
+  define constant second = points[1]
+  call print(second.y)

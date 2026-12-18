@@ -73,6 +73,14 @@ function modeledType(n) {
     return { kind: "nullable", inner };
   }
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
+  // LIRA-84: { a: T; b: U } with plain required fields is a record type.
+  if (ts.isTypeLiteralNode(n) && n.members.length) {
+    return { kind: "record", fields: n.members.map(m => {
+      if (!ts.isPropertySignature(m) || m.questionToken || m.modifiers?.length || !m.type || !ts.isIdentifier(m.name))
+        reject(m, "Record type fields are required, plain and typed");
+      return { name: identifier(m.name), type: type(m.type) };
+    }) };
+  }
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);
   // D071: (a: number) => number. Parameter names in a type carry no meaning.
   if (ts.isFunctionTypeNode(n)) {
@@ -219,8 +227,17 @@ function analyze(source, moduleName) {
     }
     if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
     if (ts.isObjectLiteralExpression(n)) {
-      if (n.properties.length) reject(n, "Only an empty object literal (a Lira map) is supported");
-      return mark(n, { kind: "map", entries: [] });
+      if (!n.properties.length) return mark(n, { kind: "map", entries: [] });
+      // LIRA-84: plain named fields form a record; methods, spread, computed
+      // and quoted keys stay TypeScript-only.
+      const fields = n.properties.map(p => {
+        if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer)
+          return { name: identifier(p.name), value: access(p.name), shorthand: true };
+        if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name))
+          return { name: identifier(p.name), value: expr(p.initializer) };
+        reject(p, "Record fields are name: value or a shorthand name");
+      });
+      return mark(n, { kind: "record", fields });
     }
     if (ts.isElementAccessExpression(n) && !n.questionDotToken) {
       return mark(n, { kind: "index", target: access(n.expression), index: expr(n.argumentExpression) });

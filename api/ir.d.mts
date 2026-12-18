@@ -11,7 +11,9 @@ export type OpaqueType = Opaque & { kind: "opaque" };
 export type OpaqueExpression = Opaque & { kind: "opaque" };
 export type OpaqueStatement = Opaque & { id?: string; op: "opaque" };
 export type TypeRef = string | { kind: "list"; element: TypeRef }
-  | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef } | OpaqueType;
+  | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef }
+  | { kind: "function"; params: TypeRef[]; returns: TypeRef }
+  | { kind: "record"; fields: { name: string; type: TypeRef }[] } | OpaqueType;
 export type Parameter = { name: string; type: TypeRef | null } | (Opaque & { kind: "opaque" });
 export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
 export type Index = { kind: "index"; target: Expression; index: Expression };
@@ -29,6 +31,7 @@ export type Expression =
   | { kind: "binary"; op: Operator; left: Expression; right: Expression }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
   | { kind: "template"; parts: Expression[] }
+  | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: Expression[] }
   | { kind: "map"; entries: [] }
   | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null }

@@ -1,0 +1,6 @@
+# expect: argument-type-mismatch
+module ref
+define function g(p: record[x: number]) -> number
+  return p.x
+define function f() -> number
+  return call g(record(x: 1, y: 2))

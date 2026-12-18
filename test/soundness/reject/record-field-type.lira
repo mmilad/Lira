@@ -1,0 +1,5 @@
+# expect: assignment-type-mismatch
+module rft
+define function f() -> number
+  define constant p: record[x: number] = record(x: "one")
+  return 1

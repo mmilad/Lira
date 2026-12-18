@@ -1,0 +1,4 @@
+# expect: comparison-type-mismatch
+module req
+define function same(a: record[x: number], b: record[x: number]) -> boolean
+  return a == b

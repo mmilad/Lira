@@ -1,0 +1,4 @@
+# expect: return-type-mismatch
+module rmf
+define function f() -> record[x: number, y: number]
+  return record(x: 1)
