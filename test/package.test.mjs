@@ -32,7 +32,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const tarball = join(out, actual.filename);
   assert.deepEqual(actual.files, dry.files);
   for (const { path } of actual.files) {
-    assert.match(path, /^(LICENSE|README\.md|package\.json|api\/[\w-]+\.(mjs|d\.mts)|tools\/(bidirectional\/[\w-]+|semantics\/[\w-]+|emitters|keywords|lira|lira_parser|lira_semantics|project)\.mjs|docs\/(ir-contract|conversion-api)\.md)$/);
+    assert.match(path, /^(LICENSE|README\.md|package\.json|api\/[\w-]+\.(mjs|d\.mts)|tools\/(bidirectional\/[\w-]+|semantics\/[\w-]+|emitters|keywords|lira|lira_parser|lira_semantics|project|symbols)\.mjs|docs\/(ir-contract|conversion-api)\.md)$/);
   }
   t.diagnostic([process.version, actual.filename, actual.entryCount, actual.integrity].join(" "));
 

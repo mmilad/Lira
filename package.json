@@ -57,6 +57,7 @@
     "tools/semantics/*.mjs",
     "tools/keywords.mjs",
     "tools/project.mjs",
+    "tools/symbols.mjs",
     "tools/bidirectional/*.mjs",
     "docs/conversion-api.md",
     "docs/ir-contract.md"

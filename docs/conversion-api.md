@@ -54,6 +54,10 @@ console.log(result.files, result.issues);
 
 Typed functions with simple returns, branching and arithmetic can cross the portable boundary. Use `2.0` for a float. Python integer literals, division, imports and comments block portable targets. When one target fails, inspect the issues and the other returned files. Native output reprints the IR and checks structural equality after re-import. Source formatting may change. Lezer recovery errors produce `py-syntax`. Lezer accepts some invalid Python and does not resolve names or enforce annotations. Never execute untrusted output.
 
+## Symbol ids (LIRA-75)
+
+`symbolsOf(ir)` (every entry) lists declarations with an id that survives unrelated edits: `<module>:<container>.<name>`, for example `input:Box.size` or `m:C.go.y`, with `#2`, `#3` for later declarations of the same name in the same container. Blocks are not containers, so locals belong to their callable. Each entry also has `kind`, `name`, the current IR `path` (look up its range in `spans`) and its `container` id. An id changes when the symbol or a container is renamed, or when a same-named sibling is inserted before it; inserting other code does not change it. Names declared inside opaque text are not listed. The module name comes from the input as for `parse`; TypeScript input without one is named `input`.
+
 ## Projects (LIRA-28)
 
 `resolveProject({ files, entry? })` from `@mmilad/lira` (`.lira` files) or `@mmilad/lira/typescript` (also `.ts` and `.mts`) resolves imports between the files of an explicit map. Keys are project-relative POSIX paths. Nothing is read from disk or the network, and each file is parsed alone, as by `parse`.
