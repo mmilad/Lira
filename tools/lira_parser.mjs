@@ -176,7 +176,9 @@ function tokenizeExpr(input) {
     if (/[0-9]/.test(ch) || (ch === "-" && /[0-9]/.test(src[i + 1] || ""))) {
       let j = i + 1;
       while (j < src.length && /[0-9.]/.test(src[j])) j += 1;
-      tokens.push({ type: "number", value: Number(src.slice(i, j)) });
+      const value = Number(src.slice(i, j));
+      if (!Number.isFinite(value) || Object.is(value, -0)) throw Error("Expected a finite number representable in JSON");
+      tokens.push({ type: "number", value });
       i = j;
       continue;
     }

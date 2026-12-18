@@ -5,7 +5,7 @@
   "title": "Expose the conversion library and optional source analysis",
   "kind": "task",
   "description": "Implement the reviewed API with explicit package exports and typings. Keep the TS importer behind a separate entry or lazy loading. Reuse shared validation and the independent target rules.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "A minimal ESM consumer type-checks and gets the same results as Lira fixtures",
-      "met": false
+      "met": true
     },
     {
       "text": "A DSL-only import does not initialize TypeScript or require a server, LLM, Recognizer or Pointer",
-      "met": false
+      "met": true
     },
     {
       "text": "The optional TS path retains the pinned compiler environment, diagnostics and descriptions",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.348Z",
-  "updatedAt": "2026-12-17T20:03:07.348Z"
+  "updatedAt": "2026-12-18T00:29:04.054Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Expose parse, validate, convert and compile with checked source analysis behind an optional ESM entry.",
+    "verifiedBy": "npm run test:api passed, including strict usage, resolver interception, 28 goldens, 28 compiler samples and invalid request cases."
+  },
+  "completedAt": "2026-12-18T00:29:04.054Z"
 }

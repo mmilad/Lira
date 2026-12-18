@@ -1,12 +1,12 @@
 {
-  "name": "lira",
+  "name": "@mmilad/lira",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "description": "Language Independent Representation API",
   "scripts": {
     "generate": "node tools/lira_pipeline.mjs generate",
-    "test": "npm run check:examples && npm run test:outputs && npm run test:legacy && npm run test:source && npm run report && npm run test:playground",
+    "test": "npm run check:examples && npm run test:outputs && npm run test:legacy && npm run test:source && npm run report && npm run test:playground && npm run test:api",
     "check:examples": "node tools/lira_keyword_dsl.mjs check",
     "check:registry": "node tools/lira_registry_check.mjs",
     "check:baseline": "node test/bidirectional/baseline.mjs",
@@ -17,9 +17,20 @@
     "report": "node test/bidirectional/report.mjs",
     "demo": "node tools/lira.mjs describe examples/bidirectional/box.ts && node tools/lira.mjs ts examples/bidirectional/math_demo.lira && node tools/lira.mjs dsl examples/bidirectional/math_demo.ts math_demo && node tools/lira.mjs py examples/bidirectional/math_demo.ts math_demo",
     "serve": "node tools/serve.mjs",
-    "test:playground": "node --test test/playground.test.mjs"
+    "test:playground": "node --test test/playground.test.mjs",
+    "test:api": "node --test test/api/*.test.mjs"
   },
-  "dependencies": {
+  "optionalDependencies": {
     "typescript": "5.9.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./api/index.d.mts",
+      "import": "./api/index.mjs"
+    },
+    "./typescript": {
+      "types": "./api/typescript.d.mts",
+      "import": "./api/typescript.mjs"
+    }
   }
 }

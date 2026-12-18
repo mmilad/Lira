@@ -431,3 +431,9 @@ Accepted 2026-12-18 for LIRA-18. Maintain discriminated IR unions in api/ir.d.mt
 Declaration files alone can drift away from runtime behavior. The pilot checks the real visitor while preserving direct ESM execution in Node and the browser worker. A full TypeScript source migration would require JS emission for browsers, generated package assets and either a build or a second authoring path. These costs can wait. Ship declarations next to the JS modules and verify the installed consumer.
 
 Extend checking in order to the operations visitor, statement emitters, source adapter and parser. Keep negative type controls alongside runtime goldens. Revisit emitting JS from TypeScript when several modules need the same annotations or the package needs a build for another reason.
+
+## D051 — Validate data at the public boundary
+
+Accepted 2026-12-18 for LIRA-19. Use one synchronous conversion implementation with an optional checked source adapter. TypeScript 5.9.3 is an exact optional package dependency. The source entry checks its version so an unrelated compiler cannot silently change the baseline. The portable entry accepts only authored Lira and portable JSON.
+
+Testing the exchange boundary exposed malformed decimals that became NaN and signed zero literals that JSON.stringify changed to zero. Reject these numeric tokens at parse time. Direct IR validation also rejects lossy JSON representations. This deliberately tightens input validation without changing the existing fixture outputs.

@@ -1,5 +1,7 @@
 import { ts, readLib } from "./platform.mjs";
 
+if (ts.version !== "5.9.3") throw Error("Lira source analysis requires TypeScript 5.9.3");
+
 const options = {
   target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
   moduleDetection: ts.ModuleDetectionKind.Legacy,

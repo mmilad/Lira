@@ -1,0 +1,101 @@
+import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION } from "../tools/bidirectional/dsl.mjs";
+import { equalData } from "../tools/bidirectional/equal.mjs";
+import { describe, operations } from "../tools/bidirectional/inspect.mjs";
+import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
+
+const extensions = {
+  ts: "ts", py: "py", lira: "lira", ir: "ir.json", json: "json", description: "txt", facts: "facts.json",
+};
+const json = value => JSON.stringify(value, null, 2);
+const invalid = message => issue("api", "invalid-request", message);
+const needsCompiler = () => issue("api", "requires-typescript", "Use @mmilad/lira/typescript for TypeScript source or its JSON.");
+const failed = (problem, context = {}) => ({ ...context, ok: false, ir: null, issues: [problem], links: [], spans: {} });
+
+function parsed(unit) {
+  const { ir, issues, links = [], spans = {}, source, jsonSource } = unit;
+  return { ok: ir !== null, ir, issues, links, spans, source, jsonSource };
+}
+
+// The portable entry has no import edge to the compiler or to Node builtins.
+export function createAPI(analysis) {
+  function parse(input) {
+    if (typeof input?.source !== "string") return failed(invalid("Expected a text source."));
+    const { from, source, moduleName } = input;
+    if (moduleName !== undefined && (from !== "ts" || typeof moduleName !== "string" || !/^[A-Za-z_]\w*$/.test(moduleName))) {
+      return failed(invalid("Only TypeScript input accepts a moduleName identifier."), { source });
+    }
+    try {
+      switch (from) {
+        case "lira": return parsed(importDSL(source));
+        case "ts": return analysis ? parsed(analysis.importTypeScript(source, moduleName)) : failed(needsCompiler(), { source });
+        case "json":
+          if (analysis) return parsed(analysis.importJSON(source));
+          return readJSON(source,
+            ir => parsed({ ir, issues: [], jsonSource: source }),
+            () => failed(needsCompiler(), { jsonSource: source }));
+        default: return failed(invalid("Expected lira, json or ts input."), { source });
+      }
+    } catch (error) {
+      return from === "json" ? failed(jsonIssue(error), { jsonSource: source })
+        : failed(issue("api", "analysis-failed", error.message), { source });
+    }
+  }
+
+  function validate(ir) {
+    try {
+      if (!ir?.module) throw Error("Expected an unwrapped IR module.");
+      const source = JSON.stringify(ir);
+      if (!equalData(ir, JSON.parse(source))) throw Error("IR contains non-JSON data");
+      return parse({ from: "json", source });
+    } catch (error) {
+      return failed(jsonIssue(error));
+    }
+  }
+
+  function render(unit, target, entry) {
+    const { ir, spans, links } = unit;
+    if (entry && target !== "ts" && target !== "py") throw Error("Entry calls require a code target");
+    switch (target) {
+      case "ir": return json(ir);
+      case "json": return json({ version: IR_VERSION, ir });
+      case "description": return describe(ir, links);
+      case "facts": return json({ operations: operations(ir), links, spans });
+      case "lira": return printDSL(ir);
+      case "ts": case "py": {
+        if (!ir.module.sourceKind) return emitDSL(ir, target, { entry });
+        const output = analysis.emit(ir, target, { entry });
+        if (output.errors.length) throw Object.assign(Error(output.errors[0].message), { path: output.errors[0].path });
+        return output.code;
+      }
+    }
+  }
+
+  function generate(unit, options) {
+    const files = [];
+    if (!unit.ok) return { ...unit, files };
+    const issues = [...unit.issues];
+    const target = options?.target;
+    const targets = Array.isArray(target) ? Array.from(target) : [target];
+    const entry = options?.entry === undefined ? false : options.entry;
+    if (!targets.length || new Set(targets).size !== targets.length || typeof entry !== "boolean" ||
+        targets.some(t => typeof t !== "string" || !Object.hasOwn(extensions, t))) {
+      issues.push(invalid("Specify distinct supported targets and a boolean entry option."));
+    } else {
+      for (const t of targets) {
+        try {
+          const code = render(unit, t, entry);
+          files.push({ name: unit.ir.module.name + "." + extensions[t], target: t, code });
+        } catch (error) {
+          issues.push(outputIssue(t, error));
+        }
+      }
+    }
+    return { ...unit, ok: !issues.some(d => d.blocking), files, issues };
+  }
+
+  return {
+    parse, validate,
+    convert: (input, options) => generate(parse(input), options),
+    compile: (ir, options) => generate(validate(ir), options),
+  };
+}

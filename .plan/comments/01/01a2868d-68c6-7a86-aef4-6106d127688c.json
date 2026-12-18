@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2868d-68c6-7a86-aef4-6106d127688c",
+  "ticketId": "01a28599-edd4-7761-bf6e-fb0c8a9ef6fc",
+  "body": "Expose parse, validate, convert and compile with checked source analysis behind an optional ESM entry.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T00:29:04.070Z"
+}
