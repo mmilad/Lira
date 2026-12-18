@@ -629,3 +629,12 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Evaluation order matches: both targets read the target (evaluating the receiver once), then the value, then write. Python `/=` becomes `x = _lira_div(x, v)` for IEEE division, which reads the receiver twice, so it is refused on nested properties. Index targets and `%=`, `**=` and increments inside expressions stay TypeScript-only.
 - A Python function that updates a module variable would make it local, so this is refused like an assignment (`unsupported-global-write`).
 
+## D074 — Templates and number-to-text (LIRA-83)
+
+2026-12-18, milestone 3. Template literals block 14 Recognizer catalog snippets, and `n + " files"` 3 more.
+
+- `{ kind: "template", parts }`, spelled `template(...)`. String literal parts are text; every other part is converted like `String(v)`. TypeScript prints a template literal, escaping `` ` ``, `${`, `\` and CR (a raw CR would read back as LF). Python joins with `+`.
+- Number-to-text has one contract: ECMAScript `Number::toString` (shortest round-trip digits, plain notation for exponents from -7 to 20, else `1e+21` style, `NaN`, `Infinity`, `-0` as `0`). Python reproduces it with the existing `_lira_str` helper, checked against Node on edge values and 2,500 random doubles. Booleans are `true`/`false`.
+- Only string, number and boolean parts are accepted. null, nullable values, collections and objects format differently (`None`, `[1.0]`, object reprs) and are refused. Tagged templates stay TypeScript-only.
+- `toFixed` and other number members belong to the portable library (LIRA-86). JavaScript rounds exact ties up where Python's format rounds half to even, so it needs its own helper.
+

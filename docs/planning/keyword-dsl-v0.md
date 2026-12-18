@@ -537,6 +537,16 @@ set this.count -= 1
 - `if c then a else b` evaluates `c`, then exactly one branch. The condition follows the rules of an `if` statement (no numbers or collections). Both branches need the same type; `null` in one branch makes the result nullable. The else branch extends as far as possible, so the printer always wraps the expression in parentheses. `then` is only a keyword inside this form.
 - `assign name op= value` and `set a.b op= value` update a variable or property with `+`, `-`, `*` or `/`. The update is checked like `name = name op value`: the target is read first (so it must be assigned), then the value. Indexes cannot be updated yet. `/=` on a nested property (`this.a.b /= 2`) is refused because Python would read the receiver twice.
 
+### Templates and text conversion (D074, LIRA-83)
+
+```lira
+return template(this.first, " ", this.last)
+return n + " files"
+```
+
+- `template(parts...)` joins its parts into one string. String parts are kept as they are; number and boolean parts are formatted as TypeScript's `String(v)` does (`1` not `1.0`, `1e+21`, `NaN`, `true`). Other part types, including nullable ones, are refused (`template-part-type`). Text parts are never empty or adjacent (`template-form`), so the TypeScript template reads back the same.
+- `+` with a string on one side and a number or boolean on the other gives a string with the same formatting. Mixed `+` with any other type is refused.
+
 ### for-in (F13)
 
 ```lira

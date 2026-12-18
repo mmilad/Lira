@@ -21,6 +21,8 @@ define export function main()
   call print(zero)
   define variable s: string = "a"
   assign s += "b"
+  assign s += 3
+  assign s += false
   call print(s)
   define constant c = construct Counter()
   call c.bump(3)

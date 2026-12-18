@@ -81,13 +81,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -556,6 +556,22 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             if (known(t) && t !== "number") error("operand-type-mismatch", `Unary - expects a number, got ${display(t)}.`);
             return "number";
           }
+          case "template": {
+            // LIRA-83, D074: text parts and String(v) of numbers and booleans.
+            let previous = false;
+            e.parts.forEach(part => {
+              const t = expression(part);
+              const literal = part?.kind === "literal" && part.type === "string";
+              if (literal && (part.value === "" || previous)) {
+                error("template-form", "A template has no empty or adjacent text parts. Join them into one string.");
+              }
+              previous = literal;
+              if (!["string", "number", "boolean"].includes(t)) {
+                error("template-part-type", `A template part must be a string, number or boolean, got ${known(t) ? display(t) : "an unknown type"}. TypeScript and Python format other values differently.`);
+              } else if (t !== "string") textTypes?.set(part, t);
+            });
+            return "string";
+          }
           case "conditional": {
             // LIRA-83: both targets evaluate the condition, then one branch.
             condition(e.condition, "if ... then ... else");
@@ -620,6 +636,12 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             if (e.op === "+") {
               if (l === "string" && r === "string") return "string";
               if (l === "number" && r === "number") return "number";
+              // LIRA-83, D074: text plus a number or boolean formats it as String(v) does.
+              const text = t => ["string", "number", "boolean"].includes(t);
+              if (both && (l === "string") !== (r === "string") && text(l) && text(r)) {
+                textTypes?.set(l === "string" ? e.right : e.left, l === "string" ? r : l);
+                return "string";
+              }
               if ((known(l) && l !== "string" && l !== "number") || (known(r) && r !== "string" && r !== "number") ||
                   (both && l !== r)) {
                 error("operand-type-mismatch", `+ expects two numbers or two strings, got ${display(left)} and ${display(right)}. Python cannot add them.`);

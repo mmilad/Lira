@@ -56,6 +56,7 @@ export function operations(ir) {
       case "unary": child("expr"); break;
       case "binary": child("left"); child("right"); break;
       case "conditional": child("condition"); child("then"); child("else"); break;
+      case "template": list("parts"); break;
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;

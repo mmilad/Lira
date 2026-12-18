@@ -1,0 +1,4 @@
+# expect: template-form
+module tat
+define function f() -> string
+  return template("a", "b")

@@ -30,11 +30,11 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | clamp | clean | pass | — | yes | blocked | blocked |
 | canonical | clean | pass | CallExpression | yes | blocked | blocked |
 | shadow | TS2304 | pass | Block | yes | blocked | blocked |
-| branches | clean | pass | — | yes | blocked | blocked |
+| branches | clean | pass | — | yes | yes | yes |
 | read-async | TS2304 | pass | AwaitExpression | yes | blocked | blocked |
 | current-user | TS2304 | pass | Parameter, PropertyAccessExpression.QuestionDotToken | yes | blocked | blocked |
 | deliver | TS2304, TS2304, TS2304 | pass | TryStatement | yes | blocked | blocked |
 | capture | clean | pass | FunctionDeclaration | yes | blocked | blocked |
 | fail | clean | pass | NeverKeyword, ThrowStatement | yes | blocked | blocked |
 
-The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. 9 of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, lambdas or omitted parameter types, or the checker refuses them (unresolved names, number methods, mixed + operands). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.
+The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. 9 of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, block-bodied lambdas or omitted parameter types, or the checker refuses them (unresolved names, number methods). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.

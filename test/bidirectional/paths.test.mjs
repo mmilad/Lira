@@ -42,7 +42,7 @@ test("JSON edits cannot insert unknown semantics or disable imported checks", ()
   assert.equal(importJSON(JSON.stringify(ir)).ir, null);
   // LIRA-51: a typed TS unit reaches Python through the Lira checks.
   assert.match(emit(ts, "py").code, /def f\(\) -> str:/);
-  assert.equal(emit(importTypeScript('function f(): string { return 1 + "x"; }').ir, "py").code, null);
+  assert.equal(emit(importTypeScript('function f(): string { return "x" + [1]; }').ir, "py").code, null);
   assert.equal(emit(ts, "ts", { entry: true }).code, null);
   ts.module.sourceKind = null;
   assert.equal(emit(ts, "ts").code, null);

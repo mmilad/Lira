@@ -262,7 +262,8 @@ function tokenizeExpr(input) {
         word === "construct" ||
         word === "call" ||
         word === "list" ||
-        word === "map"
+        word === "map" ||
+        word === "template"
       ) {
         tokens.push({ type: "keyword", value: word });
       } else {
@@ -410,6 +411,15 @@ function parsePostfix(p) {
     const elements = parseArgListFromTokens(p);
     if (!p.match(")")) throw new Error("expected ) after list elements");
     return { kind: "list", elements };
+  }
+
+  // LIRA-83: template(parts...) joins text and String(v) of the other parts.
+  if (p.peek()?.type === "keyword" && p.peek().value === "template") {
+    p.take();
+    if (!p.match("(")) throw new Error("template requires ()");
+    const parts = parseArgListFromTokens(p);
+    if (!p.match(")")) throw new Error("expected ) after template parts");
+    return { kind: "template", parts };
   }
 
   if (p.peek()?.type === "keyword" && p.peek().value === "map") {

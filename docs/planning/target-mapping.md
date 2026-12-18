@@ -31,6 +31,8 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `lambda(x: number) -> inferred: e` | `((x: number) => e)` | `(lambda x: e)` | compatible | D071: expression bodies only; captures bind late in both; loop-scoped captures refused |
 | `if c then a else b` | `(c ? a : b)` | `(a if c else b)` | exact | D073: condition first, then one branch, in both |
 | `assign x += v`, `set o.p -= v` | `x += v;`, `o.p -= v;` (`x++` reads as `x += 1`) | `x += v`, `o.p -= v`; `x = _lira_div(x, v)` for `/=` | exact | D073: statements only; one read and one write of the target in both |
+| `template(a, " ", n)` | `` `${a} ${n}` `` | `(a + " " + _lira_str(n))` | exact | D074: numbers and booleans formatted like `String(v)`; other part types refused |
+| `"n=" + n` (number or boolean) | `("n=" + n)` | `("n=" + _lira_str(n))` | exact | D074 |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
 | `abstract` class | `abstract class` | `abc.ABC` | compatible | |
