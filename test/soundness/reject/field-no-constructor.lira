@@ -1,0 +1,4 @@
+# expect: uninitialized-field
+module m
+define class A
+  define public property n: number

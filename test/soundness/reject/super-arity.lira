@@ -1,0 +1,9 @@
+# expect: argument-count-mismatch
+module m
+define class Base
+  define public property x: number
+  define constructor(x: number)
+    set this.x = x
+define class Child extends Base
+  define constructor()
+    call super()

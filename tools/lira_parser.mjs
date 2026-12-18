@@ -31,6 +31,7 @@ const BODY_OWNER_SCOPES = new Set([
   "if_then",
   "if_else",
   "for_body",
+  "while_body",
 ]);
 
 const COMPARE_OPS = new Set(["==", "!=", "<=", ">=", "<", ">"]);
@@ -156,30 +157,30 @@ function tokenizeExpr(input) {
       continue;
     }
     if (ch === '"') {
+      // Lira string literals use JSON escapes, so printed IR strings reparse
+      // to the same value. Never drop a backslash silently.
       let j = i + 1;
-      let value = "";
-      while (j < src.length) {
-        if (src[j] === "\\" && j + 1 < src.length) {
-          value += src[j + 1];
-          j += 2;
-          continue;
-        }
-        if (src[j] === '"') break;
-        value += src[j];
-        j += 1;
-      }
+      while (j < src.length && src[j] !== '"') j += src[j] === "\\" ? 2 : 1;
       if (j >= src.length) throw new Error("unterminated string");
+      let value;
+      try {
+        value = JSON.parse(src.slice(i, j + 1));
+      } catch {
+        throw new Error("invalid string escape; use JSON escapes such as \\n, \\t, \\\", \\\\ or \\u00e9");
+      }
       tokens.push({ type: "string", value });
       i = j + 1;
       continue;
     }
     if (/[0-9]/.test(ch) || (ch === "-" && /[0-9]/.test(src[i + 1] || ""))) {
-      let j = i + 1;
-      while (j < src.length && /[0-9.]/.test(src[j])) j += 1;
-      const value = Number(src.slice(i, j));
+      const text = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(src.slice(i))[0];
+      if (/[0-9.A-Za-z_]/.test(src[i + text.length] ?? "")) {
+        throw Error("Expected a finite number representable in JSON");
+      }
+      const value = Number(text);
       if (!Number.isFinite(value) || Object.is(value, -0)) throw Error("Expected a finite number representable in JSON");
       tokens.push({ type: "number", value });
-      i = j;
+      i += text.length;
       continue;
     }
     if ("(),.[]".includes(ch)) {
@@ -494,6 +495,13 @@ function splitTopLevel(text, sep) {
   return parts.filter((p) => p.length);
 }
 
+// D060: `-> inferred` asks the checker to infer the result type from the
+// return statements, like an omitted TypeScript annotation. IR: returns null.
+const INFERRED = Symbol("inferred");
+function parseReturnType(text) {
+  return text.trim() === "inferred" ? INFERRED : parseType(text);
+}
+
 function parseType(text) {
   const s = text.trim();
   if (!s) throw new Error("empty type");
@@ -632,14 +640,14 @@ function parseDefineHeader(rest) {
     header = split.before;
     params = parseParams(split.paramsText);
     if (split.after.startsWith("->")) {
-      returnType = parseType(split.after.slice(2).trim());
+      returnType = parseReturnType(split.after.slice(2));
     } else if (split.after) {
       throw new Error(`unexpected tokens after parameters: ${JSON.stringify(split.after)}`);
     }
   } else {
     const arrowAt = header.indexOf("->");
     if (arrowAt !== -1) {
-      returnType = parseType(header.slice(arrowAt + 2).trim());
+      returnType = parseReturnType(header.slice(arrowAt + 2));
       header = header.slice(0, arrowAt).trim();
     }
   }
@@ -737,6 +745,11 @@ function validateModifiers(kind, modifiers, scope, lineNo) {
         issue("visibility modifiers are only valid on type members", ["D007"], lineNo),
       );
     }
+    if (VISIBILITY.has(mod) && scope === "interface") {
+      issues.push(
+        issue("interface members are always public; remove the visibility modifier", ["D007", "D053"], lineNo),
+      );
+    }
   }
 
   if (MODULE_ONLY_KINDS.has(kind) && scope !== "module") {
@@ -808,7 +821,7 @@ function attachStatement(stack, body, stmt, indent, issues, lineNo) {
     const rule =
       stmt.op === "if"
         ? "F10"
-        : stmt.op === "for"
+        : stmt.op === "for" || stmt.op === "while"
           ? "F13"
           : stmt.op === "throw"
             ? "F15"
@@ -1016,6 +1029,23 @@ function reviewSource(text) {
       continue;
     }
 
+    // LIRA-30: break and continue act on the nearest enclosing loop of the
+    // same callable.
+    if (line === "break" || line === "continue") {
+      let inLoop = false;
+      for (let i = stack.length - 1; i >= 0; i -= 1) {
+        if (["for_body", "while_body"].includes(stack[i].scope)) { inLoop = true; break; }
+        if (CALLABLE_KINDS.has(stack[i].scope)) break;
+      }
+      if (!inLoop) {
+        issues.push(issue(`${line} is only valid inside a for or while body`, ["F13"], idx));
+        continue;
+      }
+      counters.stmt += 1;
+      addStatement({ id: `stmt_${counters.stmt}`, op: line });
+      continue;
+    }
+
     if (line.startsWith("return")) {
       if (line !== "return" && !line.startsWith("return ")) {
         issues.push(issue(`invalid return statement: ${line}`, ["F1"], idx));
@@ -1104,12 +1134,13 @@ function reviewSource(text) {
       }
       try {
         const target = parseExpression(rest.slice(0, eq));
-        if (
-          target.kind !== "ref" &&
-          target.kind !== "member" &&
-          target.kind !== "index"
-        ) {
-          throw new Error("set target must be a name, member, or index");
+        // One spelling per meaning: a plain name is rebound with assign, so
+        // TypeScript round trips cannot turn set into assign (LIRA-50).
+        if (target.kind === "ref") {
+          throw new Error(`set changes a member or an index; rebind a variable with assign ${target.name} = value`);
+        }
+        if (target.kind !== "member" && target.kind !== "index") {
+          throw new Error("set target must be a member or an index");
         }
         const value = parseExpression(rest.slice(eq + 1));
         counters.stmt += 1;
@@ -1121,6 +1152,25 @@ function reviewSource(text) {
         });
       } catch (err) {
         issues.push(issue(err.message, ["F6", "F12"], idx));
+      }
+      continue;
+    }
+
+    // LIRA-30: while repeats its body as long as the condition holds.
+    if (line.startsWith("while ")) {
+      let condition;
+      try {
+        condition = parseExpression(line.slice("while ".length));
+      } catch (err) {
+        issues.push(issue(err.message, ["F13", "F9"], idx));
+        continue;
+      }
+      counters.stmt += 1;
+      const whileNode = { id: `stmt_${counters.stmt}`, op: "while", condition, body: [] };
+      addStatement(whileNode);
+      const bodyOwner = findBodyOwner(stack);
+      if (bodyOwner && Array.isArray(bodyOwner.bodyRef) && bodyOwner.bodyRef.includes(whileNode)) {
+        stack.push({ indent, node: whileNode, scope: "while_body", bodyRef: whileNode.body });
       }
       continue;
     }
@@ -1161,7 +1211,12 @@ function reviewSource(text) {
       try {
         const expr = parseCallExpr(line.slice("call ".length).trim());
         counters.stmt += 1;
-        addStatement({ id: `stmt_${counters.stmt}`, op: "call", callee: expr.callee, args: expr.args });
+        // `call super(...)` runs the base constructor (D057).
+        if (expr.callee.kind === "ref" && expr.callee.name === "super") {
+          addStatement({ id: `stmt_${counters.stmt}`, op: "super", args: expr.args });
+        } else {
+          addStatement({ id: `stmt_${counters.stmt}`, op: "call", callee: expr.callee, args: expr.args });
+        }
       } catch (err) {
         issues.push(issue(err.message, ["F4"], idx));
       }
@@ -1248,7 +1303,8 @@ function reviewSource(text) {
         node.members = [];
       } else if (CALLABLE_KINDS.has(kind)) {
         node.params = params;
-        if (returnType) node.returns = returnType;
+        if (returnType === INFERRED) node.returns = null;
+        else if (returnType) node.returns = returnType;
         const abstractLike =
           modifiers.has("abstract") || (scope === "interface" && kind === "method");
         node.body = abstractLike ? null : [];
@@ -1325,7 +1381,9 @@ function reviewSource(text) {
       ? raw.match(/^\s*return\s+/)[0].length + 1
       : (match?.index ?? indentWidth(raw)) + 1;
     const rules = code === "return-type-mismatch" ? ["F1", "D043"]
-      : code === "immutable-binding" ? ["F2", "D020"] : ["D046"];
+      : code === "immutable-binding" ? ["F2", "D020"]
+      : ["unresolved-name", "uninitialized-name", "duplicate-name", "unsupported-shadow", "unsupported-global-write"].includes(code)
+        ? ["D046"] : ["D053"];
     const endColumn = match ? column + token.length : raw.trimEnd().length + 1;
     issues.push(issue(message, rules, line, { code, severity: "error", path, column, endColumn }));
   });
@@ -1337,7 +1395,28 @@ function reviewSource(text) {
       toDict: () => ({ legal: false, issues: issues.map((i) => i.toDict()) }),
     };
   }
-  return { legal: true, ir: { module, body }, issues: [], toDict: () => ({ legal: true, ir: { module, body } }) };
+  return { legal: true, ir: { module, body }, issues: [], spans: lineSpans(text, body, locations),
+    toDict: () => ({ legal: true, ir: { module, body } }) };
+}
+
+// LIRA-36: the source range of each declaration and statement, keyed by IR
+// path: its line without indentation and trailing spaces, in UTF-16 offsets.
+function lineSpans(text, body, locations) {
+  const starts = [0];
+  for (const match of text.matchAll(/\r?\n/g)) starts.push(match.index + match[0].length);
+  const spans = {};
+  (function walk(value, path) {
+    if (!value || typeof value !== "object") return;
+    const line = locations.get(value);
+    if (line) {
+      const start = starts[line - 1];
+      const raw = text.slice(start, starts[line] ?? text.length).replace(/\r?\n$/, "");
+      const indent = raw.length - raw.trimStart().length;
+      spans[path] = { start: start + indent, end: start + raw.trimEnd().length };
+    }
+    for (const [k, child] of Object.entries(value)) walk(child, path + "/" + k);
+  })(body, "/body");
+  return spans;
 }
 
 function normalizeIr(node) {

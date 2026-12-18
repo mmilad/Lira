@@ -6,10 +6,10 @@
   },
   "body": [
     {
-      "id": "decl_export",
+      "id": "decl_method",
       "op": "define",
       "kind": "class",
-      "name": "export",
+      "name": "method",
       "modifiers": {},
       "extends": null,
       "implements": [],

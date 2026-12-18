@@ -1,0 +1,4 @@
+# expect: unresolved-type
+module m
+define function f(p: Phantom) -> number
+  return 1

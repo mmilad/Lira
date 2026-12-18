@@ -1,0 +1,177 @@
+// Keyword sets for language plugins (D056, docs/planning/language-plugins.md).
+// Every IR node and modifier maps to exactly one keyword. Shared keywords have
+// no prefix; language keywords carry the plugin id (ts.*, py.*).
+
+const PRIMITIVES = new Set(["number", "string", "boolean", "null", "void"]);
+
+const opaqueKeyword = n => `${n.language}.syntax.${n.syntax}`;
+export const isOpaqueKeyword = k => /^[a-z]+\.syntax\.[A-Za-z]+(\.[A-Za-z]+)?$/.test(k);
+
+function typeKeywords(type, path, out) {
+  // D060: an omitted result type is the shared inferred result; an omitted
+  // parameter or field type has no portable meaning (TypeScript any).
+  if (type === null) return out.push({ keyword: path.endsWith("/returns") ? "type.inferred" : "ts.annotation.omitted", path });
+  if (type === undefined) return;
+  if (type.kind === "opaque") return out.push({ keyword: opaqueKeyword(type), path });
+  if (typeof type === "string") {
+    out.push({ keyword: PRIMITIVES.has(type) ? "type." + type : "type.named", path });
+    return;
+  }
+  out.push({ keyword: "type." + type.kind, path });
+  typeKeywords(type.inner, path + "/inner", out);
+  typeKeywords(type.element, path + "/element", out);
+  typeKeywords(type.key, path + "/key", out);
+  typeKeywords(type.value, path + "/value", out);
+}
+
+function expressionKeyword(e) {
+  switch (e.kind) {
+    case "opaque": return opaqueKeyword(e);
+    case "literal": return "expr.literal." + e.type;
+    case "unary": return "expr.unary." + e.op;
+    case "binary": return "expr.binary." + e.op;
+    case "lambda": return "ts.lambda";
+    case "call":
+      if (e.callee.kind === "ref" && ["print", "append"].includes(e.callee.name)) {
+        return e.callee.ordinary ? "ts.call.ordinary" : "builtin." + e.callee.name;
+      }
+      return "expr.call";
+    default: return "expr." + e.kind;
+  }
+}
+
+const DECL = { getter: "ts.getter", setter: "ts.setter" };
+
+/** List { keyword, path } for every node and modifier in document order. */
+export function keywordsOf(ir) {
+  const out = [];
+  function expression(e, path) {
+    if (!e || typeof e !== "object") return;
+    out.push({ keyword: expressionKeyword(e), path });
+    if (e.kind === "opaque") return;
+    if (e.kind === "lambda") {
+      for (const [i, p] of (e.params ?? []).entries()) param(p, `${path}/params/${i}`);
+      typeKeywords(e.returns, path + "/returns", out);
+      if (e.expression) expression(e.expression, path + "/expression");
+      else statements(e.body, path + "/body");
+      return;
+    }
+    if (e.kind === "call" && e.callee.kind === "member") out.push({ keyword: "expr.member", path: path + "/callee" });
+    for (const key of ["expr", "left", "right", "target", "index"]) expression(e[key], path + "/" + key);
+    for (const key of ["args", "elements"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
+  }
+  function param(p, path) {
+    if (p.kind === "opaque") out.push({ keyword: opaqueKeyword(p), path });
+    else typeKeywords(p.type, path + "/type", out);
+  }
+  function define(n, path) {
+    if (n.op === "opaque") return out.push({ keyword: opaqueKeyword(n), path });
+    out.push({ keyword: Object.hasOwn(DECL, n.kind) ? DECL[n.kind] : "decl." + n.kind, path });
+    for (const m of Object.keys(n.modifiers ?? {}).sort()) out.push({ keyword: "mod." + m, path });
+    if (n.extends) out.push({ keyword: "rel.extends", path });
+    if (n.implements?.length) out.push({ keyword: "rel.implements", path });
+    for (const [i, p] of (n.params ?? []).entries()) param(p, `${path}/params/${i}`);
+    if ("returns" in n) typeKeywords(n.returns, path + "/returns", out);
+    if ("type" in n) typeKeywords(n.type, path + "/type", out);
+    expression(n.init, path + "/init");
+    (n.members ?? []).forEach((m, i) => define(m, `${path}/members/${i}`));
+    if (n.body) statements(n.body, path + "/body");
+  }
+  function statements(list, base) {
+    (list ?? []).forEach((n, i) => statement(n, `${base}/${i}`));
+  }
+  function statement(n, path) {
+    switch (n.op) {
+      case "opaque": return out.push({ keyword: opaqueKeyword(n), path });
+      case "define": return define(n, path);
+      case "import":
+        return out.push({ keyword: n.style === "namespace" ? "decl.import.namespace" : "decl.import", path });
+      case "export": return out.push({ keyword: "decl.export", path });
+      case "for": out.push({ keyword: "stmt.for_each", path }); break;
+      case "call":
+        out.push({ keyword: "stmt.call", path });
+        return expression({ ...n, kind: "call" }, path);
+      default: out.push({ keyword: "stmt." + n.op, path });
+    }
+    if (n.op === "set") expression(n.target, path + "/target");
+    for (const key of ["value", "condition", "iterable"]) expression(n[key], path + "/" + key);
+    (n.args ?? []).forEach((x, i) => expression(x, `${path}/args/${i}`));
+    for (const key of ["then", "else", "body"]) statements(n[key], path + "/" + key);
+  }
+  statements(ir.body, "/body");
+  return out;
+}
+
+// The shared set. Each writer declares which keywords it can emit.
+export const SHARED = new Set([
+  "decl.class", "decl.interface", "decl.function", "decl.method", "decl.constructor", "decl.property",
+  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export",
+  "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
+  "rel.extends", "rel.implements",
+  "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
+  "type.list", "type.map", "type.nullable", "type.inferred",
+  "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
+  "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
+  "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
+  "expr.unary.-", "expr.unary.not",
+  ...["+", "-", "*", "/", "==", "!=", "<", ">", "<=", ">=", "and", "or"].map(op => "expr.binary." + op),
+  "builtin.print", "builtin.append",
+]);
+
+export const LANGUAGE_KEYWORDS = [
+  { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
+  { id: "ts.getter", description: "A get accessor" },
+  { id: "ts.setter", description: "A set accessor" },
+  { id: "ts.lambda", description: "An arrow function with a lexical receiver" },
+  { id: "ts.call.ordinary", description: "An ordinary call to a function named like a Lira builtin" },
+];
+
+const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
+
+// The TS writer reprints opaque TypeScript text verbatim.
+export const WRITERS = {
+  ts: { supports: new Set([...SHARED, ...LANGUAGE_KEYWORDS.map(k => k.id)]), opaque: "ts" },
+  // D041: no Python package mapping for namespace imports yet.
+  py: { supports: without(SHARED, "decl.import.namespace") },
+  lira: { supports: SHARED },
+};
+
+const HINTS = {
+  "ts.annotation.omitted": "Lira needs explicit parameter and field types. Try function double(x: number) { return x * 2; }",
+  "ts.getter": "Lira has no accessors yet (LIRA-26).",
+  "ts.setter": "Lira has no accessors yet (LIRA-26).",
+  "ts.lambda": "Lira has no lambdas yet (LIRA-27).",
+  "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
+  "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
+  "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
+  "ts.syntax.BinaryExpression.ExclamationEqualsToken": "Loose inequality coerces its operands; write !== instead (D054).",
+};
+const hint = k => Object.hasOwn(HINTS, k) ? HINTS[k]
+  : isOpaqueKeyword(k) ? "Lira recognizes this construct but has no shared keyword for it yet (D059)." : "";
+
+/** Every keyword the target cannot write, with its first path. */
+export function blockers(ir, target) {
+  const writer = WRITERS[target];
+  if (!writer) return [];
+  const seen = new Map();
+  for (const { keyword, path } of keywordsOf(ir)) {
+    const supported = writer.supports.has(keyword) || (isOpaqueKeyword(keyword) && keyword.startsWith(writer.opaque + "."));
+    if (!supported && !seen.has(keyword + " " + path)) seen.set(keyword + " " + path, { keyword, path });
+  }
+  return [...seen.values()].map(b => ({ ...b, message: `${target} cannot express ${b.keyword}. ${hint(b.keyword)}`.trim() }));
+}
+
+/** Issues for every blocker, shared by the API and the experimental emit entry. */
+export function blockerIssues(ir, target, outputIssue, label = target) {
+  return blockers(ir, target).map(b =>
+    outputIssue(label, Object.assign(Error(b.message), { path: b.path }), { keyword: b.keyword }));
+}
+
+/** Per-target analysis used by the keywords target and the coverage report. */
+export function keywordReport(ir) {
+  const found = keywordsOf(ir);
+  return {
+    keywords: [...new Set(found.map(k => k.keyword))].sort(),
+    targets: Object.fromEntries(Object.keys(WRITERS).map(t => [t, blockers(ir, t).map(({ keyword, path }) => ({ keyword, path }))])),
+  };
+}

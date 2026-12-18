@@ -1,0 +1,5 @@
+# expect: comparison-type-mismatch
+module m
+define export function main()
+  if 1 == "1"
+    call print("x")

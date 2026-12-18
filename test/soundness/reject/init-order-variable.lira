@@ -1,0 +1,6 @@
+# expect: init-order
+module m
+define constant a: number = b
+define constant b: number = 1
+define export function main()
+  call print(a)

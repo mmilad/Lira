@@ -1,0 +1,5 @@
+# expect: reserved-name
+module m
+define class Box
+  define public method put(self: number) -> number
+    return self

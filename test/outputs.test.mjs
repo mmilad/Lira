@@ -17,13 +17,12 @@ function outputs(language) {
 // These examples intentionally omit their context. Compare the entire multiset,
 // so a new error in an incomplete module or a vanished expectation also fails.
 const incomplete = [
-  ["features/f3_expressions/members.ts", 2304, "Note"],
   ["features/f4_call_construct/calls.ts", 2307, '"./user"'],
   ["imports/mixed_alias.ts", 2307, '"pkg"'],
   ["user_service.ts", 2307, '"./models"'],
 ];
 
-test("all generated TS modules type-check except the four documented missing references", () => {
+test("all generated TS modules type-check except the three documented missing modules", () => {
   const dir = path.join(root, "ts");
   const files = outputs("ts");
   assert.ok(files.length >= 28);

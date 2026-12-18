@@ -1,0 +1,6 @@
+# expect: mixed-list
+module m
+define function f(xs: list[number]) -> number
+  return xs[0]
+define function g() -> number
+  return call f(list("a", 1))

@@ -1,0 +1,8 @@
+# expect: argument-count-mismatch
+module m
+define class P
+  define public property x: number
+  define constructor(x: number)
+    set this.x = x
+define export function main()
+  define constant p: P = construct P()

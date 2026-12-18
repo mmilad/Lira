@@ -1,0 +1,12 @@
+module m
+define function label(name: string?) -> string
+  return name or "anonymous"
+define function both(a: boolean, b: boolean) -> boolean
+  return a and b
+define function pick(a: string, b: string) -> string
+  return a or b
+define export function main()
+  call print(call label(null))
+  call print(call label("ada"))
+  call print(call both(true, false))
+  call print(call pick("", "fallback"))

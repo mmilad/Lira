@@ -25,6 +25,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `boolean` | `boolean` | `bool` | exact | |
 | `null` | `null` | `None` | compatible | Nullability models differ |
 | `T?` | `T \| null` | `T \| None` | compatible | Nullable only — not general unions |
+| `-> inferred` | no result annotation | no result annotation | exact | D060: the checker infers one type from agreeing returns; unions and recursion are refused |
 | named type (`Note`) | `Note` | `Note` | exact | Same identifier; module/import rules still apply |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
@@ -73,18 +74,22 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `function` | `function` | `def` | exact | |
 | `method` | method | method | exact | |
 | `constructor` | `constructor` | `__init__` | exact | |
+| `call super(args)` | `super(args)` | `super().__init__(args)` | exact | D057. First statement of a derived constructor only. An implicit derived constructor forwards its arguments in both targets. |
 | `return` | `return` | `return` | exact | |
 | `call x.y(a)` | `x.y(a)` | `x.y(a)` | exact | Explicit `call` in Lira source only |
 | `construct T(a)` | `new T(a)` | `T(a)` | exact | |
 | `set this.x = v` | `this.x = v` | `self.x = v` | exact | `this` → `self` in Python |
 | `async` function/method | `async` + `Promise<T>` return | `async def` | exact | TS wraps declared return type in `Promise<>` |
-| `+ - * /` | native | native | compatible | Division by zero and large integers differ. |
-| `== != < <= > >=` | native | native | compatible | Avoid mixed types and collection equality for portable comparisons. |
+| `+ - * /` | native | native; `/` via `_lira_div` | compatible | D058. Exact division yields an int as in TS. Division by zero and integers beyond 2^53 differ. |
+| `== !=` | `=== !==` | `== !=` | compatible | D054. Never coercive. Mixed primitive types and collections are rejected (D053). |
+| `< <= > >=` | native | native | compatible | Two numbers or two strings only (D053). String order can differ for characters outside the BMP. |
 | `and` / `or` / `not` | `&&` / `\|\|` / `!` | `and` / `or` / `not` | compatible | Collection truthiness differs. |
 | `if` / `else` | `if` / `else` | `if` / `else` | compatible | Prefer boolean conditions. |
-| `for x in xs` | `for (const x of xs)` | `for x in xs` | exact | Indentation body; no `while`/`break`/`continue` yet |
+| `for x in xs` | `for (const x of xs)` | `for x in xs` | exact | Indentation body |
+| `while c` | `while (c) { … }` | `while c:` | exact | D063: condition rules as for `if` |
+| `break`, `continue` | `break;`, `continue;` | `break`, `continue` | exact | D063: nearest loop only; no labels |
 | `throw "msg"` | `throw new Error("msg")` | `raise Exception("msg")` | compatible | String messages only in v1; no `try`/`catch` yet |
-| `call print(expr)` | `console.log(expr)` | `print(expr)` | exact | Portable observable output (D034) |
+| `call print(expr)` | `console.log(expr)` | `print(expr)`, or `print(_lira_str(expr))` unless the argument is known to be a string | exact | D034, D058. Strings, numbers and booleans print identically. |
 | `call append(list, item)` | `list.push(item)` | `list.append(item)` | exact | Portable list growth (D035) |
 
 ## Modules and exports
@@ -143,16 +148,26 @@ These rules apply only to the source subset. Each output checks its own capabili
 
 The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric and text results, errors, mutation and independent object instances. The language currently preserves the following native differences. Avoid relying on these behaviors in portable programs.
 
-| Case | TypeScript runtime | Python runtime |
-|---|---|---|
-| 1 / 0 | Infinity | ZeroDivisionError |
-| 9007199254740991 + 2 | 9007199254740992 | 9007199254740993 |
-| Two distinct lists containing 1 compared with == | false | true |
-| Empty list used as a condition | true | false |
-| Read an uninitialized instance field | undefined | missing attribute |
-| Negative remainder, such as -5 % 3 | Lira rejects % before generation on both targets | Same rejection |
+| Case | TypeScript runtime | Python runtime | Lira today |
+|---|---|---|---|
+| 1 / 0 | Infinity | ZeroDivisionError | runtime divergence |
+| 9007199254740991 + 2 | 9007199254740992 | 9007199254740993 | runtime divergence |
+| print(10 / 2), print(true), print(1e16) | 5, true, 10000000000000000 | same | D058 helpers `_lira_div` and `_lira_str` |
+| xs[4 / 2] | element | element | D058: exact division yields an int |
+| xs[7 / 2] | undefined | TypeError | runtime divergence, both invalid |
+| xs[i] with computed negative or out-of-range i | undefined | wraps or IndexError | runtime divergence |
+| Two lists compared with == | identity | contents | rejected: comparison-type-mismatch (D053) |
+| List or map used as a condition | always true | false when empty | rejected: condition-type-mismatch (D053) |
+| "a" + 1 | "a1" | TypeError | rejected: operand-type-mismatch (D053) |
+| Literal negative index xs[-1] | undefined | last element | rejected: invalid-index (D053) |
+| Call to an async function | runs | coroutine never runs | rejected: unsupported-async-call (D053) |
+| print of null, a list or an object | JS formatting | Python formatting | rejected: unsupported-print (D053) |
+| Read an uninitialized instance field | undefined | missing attribute | rejected: uninitialized-field, unassigned-read, untyped-field-read (D061) |
+| Read a local or module variable before it has a value | undefined | None or TypeError | rejected: unassigned-read, missing-initializer (D061) |
+| Constructor calls a method before its typed fields are assigned | method sees undefined | AttributeError | rejected: unassigned-read (D061) |
+| Negative remainder, such as -5 % 3 | — | — | % rejected on both targets |
 
-Use numbers within the safe range and nonzero divisors, compare like primitive types and supply explicit boolean conditions. The current validator does not prove those preconditions.
+Use numbers within the safe range and nonzero divisors and keep indexes integral and in range. The validator does not prove those preconditions.
 
 ### Lexical scopes (D046)
 

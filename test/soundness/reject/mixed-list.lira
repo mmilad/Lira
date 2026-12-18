@@ -1,0 +1,4 @@
+# expect: mixed-list
+module m
+define function f()
+  define variable xs: list[number] = list(1, "b")

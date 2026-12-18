@@ -1,0 +1,8 @@
+# expect: unresolved-member
+module m
+define class A
+  define public method ok() -> number
+    return 1
+define export function main()
+  define constant a: A = construct A()
+  call a.nope()

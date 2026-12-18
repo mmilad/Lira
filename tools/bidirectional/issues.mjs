@@ -5,14 +5,14 @@ export function issue(origin, code, message, details = {}) {
 }
 
 export function jsonIssue(error) {
-  const code = error.code === "unsupported-ir-version" ? error.code
+  const code = ["unsupported-ir-version", "legacy-equality"].includes(error.code) ? error.code
     : error instanceof SyntaxError ? "invalid-json" : "invalid-json-ir";
   return issue("json", code, error.message, error.path ? { path: error.path } : {});
 }
 
-export function outputIssue(target, error) {
+export function outputIssue(target, error, details = {}) {
   return issue("emitter", "unsupported-output", error.message,
-    { target, ...(error.path ? { path: error.path } : {}) });
+    { target, ...(error.path ? { path: error.path } : {}), ...details });
 }
 
 export function liraIssues(source, errors) {

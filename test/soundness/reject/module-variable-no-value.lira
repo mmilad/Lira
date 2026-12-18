@@ -1,0 +1,5 @@
+# expect: missing-initializer
+module m
+define variable count: number
+define function f() -> number
+  return count

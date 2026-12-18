@@ -18,14 +18,15 @@ if (saved.ok) {
   if (checked.ok) console.log(compile(checked.ir, { target: "ts" }).files);
 }
 
-const ts = { from: "ts", source: "function greet(s: string): string { return s }" } as const;
+const ts = { from: "ts", source: "function greet(s) { return s }" } as const;
 const mixed = fromSource(ts, { target: ["lira", "py"] });
 const invalid = parse({ from: "lira", source: "module bad\nreturn 1" });
 for (const result of [invalid, mixed]) {
   const errors: Issue[] = result.issues.filter(d => d.blocking);
   for (const d of errors) console.log(d.code, d.target, d.line, d.message);
 }
-// mixed.ok is false. The Lira file is available. Python refuses this signature.
+// mixed.ok is false. Lira and Python need an explicit parameter type, so both refuse.
+// An omitted result type alone is fine: Lira spells it -> inferred (D060).
 ```
 
 ## Contract
@@ -34,14 +35,16 @@ for (const result of [invalid, mixed]) {
 - `validate(ir)` checks an unwrapped IR value, including data received from other processes, and refreshes derived IDs or compiler facts. Treat the result as a new revision. For versioned JSON documents use parse.
 - `compile(ir, {target, entry?})` implements M5. It validates IR before emitting. `convert(input, options)` combines parsing and generation. Both return the parsed data with files and issues. M5 diagnostics are the shared issues array. No disk writes. File names are suggestions. Each request covers one module and one target or a nonempty array of distinct targets.
 - `ok` means no blocking issue. A failed parse has null ir and no conversion files. A refused target has no file. Other requested targets can succeed, in request order. Check issues even after success for pre-existing compiler diagnostics. The optional entry flag requests application startup only for authored code targets. Omit it for library output.
-- Targets are ts, py, lira (keyword text), json (v1), ir (unwrapped JSON), description (English summary) and facts (JSON operations, links and spans). IR paths are local to the current revision. Only the TS profile derives compiler links and spans. Use `roundTrip(source, moduleName?)` on the TypeScript entry for structural re-import checks.
+- Targets are ts, py, lira (keyword text), json (v1), ir (unwrapped JSON), description (English summary), facts (JSON operations, links and spans) and keywords (the keywords the program uses and, per code target, every blocking keyword with its IR path; see [language plugins](planning/language-plugins.md)).
+- `sourceMap: true` adds `map` to each ts and py file (LIRA-36): sorted entries `{start, end, path, source?}`. `start` and `end` are half-open UTF-16 offsets into the file's code, trimmed of whitespace; `path` is the IR node that produced the range (the innermost entry wins). `source` is the input range of that node or of its nearest ancestor with a recorded range, with that ancestor's `path`. Lira input records declarations and statements by line; TypeScript input also records expressions. Output without an entry is synthetic, such as Python helpers and headers. Python moves field defaults into `__init__`, so their entries sit inside the constructor's range. Paths are valid for one revision only; regenerate the map after any edit. Maps never affect semantic comparison. If a string contains the private-use characters U+E000 to U+E002, the file is generated without a map and a non-blocking `source-map-unavailable` issue is added. The lira target has no map yet.
+- A code target that cannot write a keyword the program uses is disabled with one `unsupported-output` issue per use, carrying `keyword` and `path`. Look up the source range in the result's spans. IR paths are local to the current revision. Only the TS profile derives compiler links and expression spans; Lira input has declaration and statement spans. Use `roundTrip(source, moduleName?)` on the TypeScript entry for structural re-import checks.
 
 ## Support matrix
 
 | Input | Generation | Re-import verification | Analysis | Execution checks |
 | --- | --- | --- | --- | --- |
 | Lira or portable JSON | TS and Python subject to backend limits, Lira, JSON | Canonical Lira reparse, no required TS re-import | Partial binding and type checks, facts and summaries | Trusted test fixtures only |
-| TypeScript or TS-profile JSON | TS subset, explicit-type Lira subset, narrow numeric Python, JSON | Checked TS re-import. roundTrip also compares bindings and compiler diagnostics | Isolated TS compiler, links, captures, spans, facts and summaries | Trusted test fixtures only |
+| TypeScript or TS-profile JSON | TS subset, explicit-type Lira subset, Python for any unit that is valid portable Lira (LIRA-51), JSON | Checked TS re-import. roundTrip also compares bindings and compiler diagnostics | Isolated TS compiler, links, captures, spans, facts and summaries | Trusted test fixtures only |
 | Python | Output only | None | None | Trusted generated files only |
 
 The two entry points use the same target rules. See the [measured limitations](bidirectional.md) and [mapping decisions](planning/target-mapping.md). Descriptions are read-only summaries. Structured Lira is the editable text format.

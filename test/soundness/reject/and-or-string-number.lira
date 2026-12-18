@@ -1,0 +1,4 @@
+# expect: operand-type-mismatch
+module m
+define function f(a: string, b: number) -> string
+  return a or b

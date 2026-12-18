@@ -1,0 +1,8 @@
+# expect: assignment-type-mismatch
+module m
+define function find(n: number) -> string?
+  if n > 0
+    return "found"
+  return null
+define function f()
+  define variable s: string = call find(1)

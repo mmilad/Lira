@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { convert } from "@mmilad/lira";
 
 const usage = [
-  "lira convert <file|-> [--from lira|json|ts] --target ts|py|lira|json|ir|description|facts",
+  "lira convert <file|-> [--from lira|json|ts] --target ts|py|lira|json|ir|description|facts|keywords",
   "lira compile <file|-> --target ts|py",
   "lira <ts|py|dsl|json|ir|describe|facts|check> <file|-> [moduleName]",
   "Use --from for stdin, --module for TypeScript input and --entry for an authored application.",

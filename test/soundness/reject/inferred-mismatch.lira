@@ -1,0 +1,6 @@
+# expect: assignment-type-mismatch
+module m
+define function name() -> inferred
+  return "lira"
+define function f()
+  define variable n: number = call name()

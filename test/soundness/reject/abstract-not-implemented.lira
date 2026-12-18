@@ -1,0 +1,7 @@
+# expect: missing-implementation
+module m
+define abstract class Shape
+  define public abstract method area() -> number
+define class Sq extends Shape
+  define public method side() -> number
+    return 1

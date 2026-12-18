@@ -74,11 +74,14 @@ test("TS units retain diagnostics, analysis and independent target outcomes", ()
     assert.equal(api.validate(r.ir).issues[0].code, "requires-typescript");
     assert.deepEqual(full.validate(r.ir).links, r.links);
   }
-  const input = { from: "ts", moduleName: "custom", source: "function greet(s: string): string {return s}" };
+  // Lira can spell a namespace import; Python has no mapping for it yet (D041).
+  const input = { from: "ts", moduleName: "custom", source: 'import * as M from "./m";\nexport function greet(s: string): string {return s}' };
   const r = full.convert(input, { target: ["lira", "py"] });
   assert.equal(r.ok, false);
   assert.deepEqual(r.files.map(f => f.name), ["custom.lira"]);
-  assert.equal(r.issues[0].target, "py");
+  const refusal = r.issues.find(i => i.blocking);
+  assert.equal(refusal.target, "py");
+  assert.match(refusal.message, /namespace/);
   assert.equal(api.parse(input).issues[0].code, "requires-typescript");
   assert.ok(full.roundTrip(input.source).ok);
 });

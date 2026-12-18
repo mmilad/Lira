@@ -1,3 +1,5 @@
 module demo
 
+import User, Auditable, Persistable from "./domain"
+
 define class Admin extends User implements Auditable, Persistable

@@ -1,0 +1,4 @@
+# expect: reserved-name
+module m
+define export function main()
+  define variable lambda: number = 1

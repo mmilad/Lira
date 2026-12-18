@@ -1,0 +1,5 @@
+# expect: condition-type-mismatch
+module m
+define function f(xs: list[number])
+  while xs
+    call print("again")

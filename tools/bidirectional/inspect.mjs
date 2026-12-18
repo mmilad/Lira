@@ -25,8 +25,11 @@ export function operations(ir) {
         break;
       case "ref": case "member": event("read", value(n)); break;
       case "literal": break;
+      // D059: opaque text is not analyzed, so it reports no reads or writes.
+      case "opaque": event("opaque", n.language + "." + n.syntax); break;
       case "call":
         child("callee"); list("args"); event("call", value(n.callee)); break;
+      case "super": list("args"); event("call", "super"); break;
       case "construct": list("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
       case "unary": child("expr"); break;
@@ -36,6 +39,8 @@ export function operations(ir) {
       case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;
       case "if": child("condition"); event("branch", value(n.condition)); list("then"); list("else"); break;
       case "for": child("iterable"); event("for", n.name); list("body"); break;
+      case "break": case "continue": event(n.op, ""); break;
+      case "while": child("condition"); event("loop", value(n.condition)); list("body"); break;
       case "assign": child("value"); event("write", n.name); break;
       case "set":
         if (n.target.kind === "index") {
@@ -59,7 +64,9 @@ export function describe(ir, links = []) {
     const say = s => lines.push("  ".repeat(depth) + s + ".");
     const many = (k, d) => n[k]?.forEach((item, i) => visit(item, at + "/" + k + "/" + i, d));
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
-    if (n.op === "define") {
+    if (n.op === "opaque" || n.kind === "opaque") {
+      if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if (n.op === "define") {
       const flags = Object.keys(n.modifiers).sort().join(" ");
       const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
       say("Defines " + subject + (n.init ? " as " + value(n.init) : ""));
@@ -82,6 +89,11 @@ export function describe(ir, links = []) {
       nested("condition");
       say("If true"); many("then", depth + 1);
       if (n.else) { say("Otherwise"); many("else", depth + 1); }
+    } else if (n.op === "break" || n.op === "continue") {
+      say(n.op === "break" ? "Leaves the loop" : "Continues with the next iteration");
+    } else if (n.op === "while") {
+      say("Repeats while " + value(n.condition));
+      nested("condition"); many("body", depth + 1);
     } else if (n.op === "for") {
       say("Iterates over " + value(n.iterable) + " as " + n.name);
       nested("iterable"); many("body", depth + 1);
@@ -89,7 +101,8 @@ export function describe(ir, links = []) {
       say(n.op === "import" ? "Imports from " + n.source : "Exports " + n.items.map(i => i.name).join(", "));
     } else {
       if (n.op === "call") say("Calls " + value({ ...n, kind: "call" }));
-      if (n.op && n.op !== "call" && !n.kind) throw Error("Unknown statement " + n.op);
+      if (n.op === "super") say("Runs the base constructor with " + (n.args.length ? n.args.map(value).join(", ") : "no arguments"));
+      if (n.op && n.op !== "call" && n.op !== "super" && !n.kind) throw Error("Unknown statement " + n.op);
       for (const k of ["left", "right", "expr", "index", "target"]) nested(k, depth);
       many("args", depth); many("elements", depth);
     }

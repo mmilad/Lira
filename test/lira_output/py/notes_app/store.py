@@ -1,8 +1,9 @@
 # module notes_store
 from __future__ import annotations
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
-from .models import Note
+if TYPE_CHECKING:
+    from .models import Note
 
 class NoteStore(Protocol):
     def get(self, id: str) -> Note | None:

@@ -1,0 +1,5 @@
+# expect: reserved-name
+module m
+define function f() -> number
+  define constant _lira_div: number = 1
+  return _lira_div

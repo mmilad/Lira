@@ -10,7 +10,7 @@ export class NoteService {
   }
   public create(title: string): Note {
     let safeTitle: string = title;
-    if ((title == "")) {
+    if ((title === "")) {
       safeTitle = "untitled";
     }
     let note: Note = new Note("1", safeTitle);
@@ -19,7 +19,7 @@ export class NoteService {
   }
   public async load(id: string): Promise<Note> {
     let note: Note | null = this.store.get(id);
-    if ((note == null)) {
+    if ((note === null)) {
       throw new Error("missing note");
     }
     return note;
@@ -31,7 +31,7 @@ export class NoteService {
     let notes: Note[] = this.store.list();
     let result: string = "";
     for (const note of notes) {
-      if ((result == "")) {
+      if ((result === "")) {
         result = note.title;
       }
     }

@@ -1,0 +1,7 @@
+# expect: missing-implementation
+module m
+define interface Named
+  define method name() -> string
+define class Dog implements Named
+  define public method bark() -> string
+    return "woof"

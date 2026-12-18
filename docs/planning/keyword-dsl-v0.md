@@ -427,11 +427,18 @@ When converting DSL → IR:
 
 ### Signatures + return
 
-Reject definite mismatches at the return expression (D043). The check covers known primitive types, including parameters and local bindings. A nullable result accepts null. Omitted Lira results retain the void default. This check does not prove control-flow completeness or infer external call results.
+Reject definite mismatches at the return expression (D043). The check covers known primitive types, including parameters and local bindings. A nullable result accepts null. Omitted Lira results retain the void default. Missing returns on some path are reported as `missing-return`; results of imported calls stay unknown.
 
 ```lira
 define export function greet(name: string) -> string
   return name
+```
+
+`-> inferred` (D060) asks the checker for the result type, like an omitted TypeScript annotation. All returns must agree on one type; `null` alongside a type `T` gives `T?`. No returns gives void. The checker refuses mixed types, a mix of value and bare returns, a value result that can fall off the end, an empty collection literal, and a result that depends on itself (recursion), each with `uninferable-result`. Abstract and interface methods and constructors cannot use it. IR: `returns: null`. TypeScript and Python output omit the annotation.
+
+```lira
+define function area(w: number, h: number) -> inferred
+  return w * h
 ```
 
 ### Bindings
@@ -527,6 +534,23 @@ return found
 - Trailing `?` → `{ kind: "nullable", inner }`. Allows `Note?`, `list[Note]?`, `list[Note?]`.
 - `throw` takes a string message in v1. IR: `{ op: "throw", value }`. Same body scope as `return` / `if` / `for`.
 - Not general unions; not `try` / `catch`.
+
+### while (D063)
+
+`while condition` repeats its indented body while the condition holds. The condition follows the same rules as `if` (no collections). The body may not run, so assignments inside it do not count as definite afterwards. `break` leaves the nearest `for` or `while` loop and `continue` starts its next iteration; both are refused outside a loop body.
+
+```lira
+define function countdown(n: number) -> string
+  define variable out: string = ""
+  while n > 0
+    assign out = out + "x"
+    assign n = n - 1
+  return out
+```
+
+### Definite assignment (D061)
+
+A local `define variable x: T` without a value must be assigned on every path before it is read. A typed field without a value must be assigned by the class's own constructor on every path, and the constructor may not call methods on `this` before that. Module variables need a value. An empty `list()` or `map()` needs an explicit type when it initializes an untyped declaration.
 
 ## Intentionally still out of scope
 

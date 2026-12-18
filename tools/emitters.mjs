@@ -7,11 +7,19 @@ function mod(node, name) {
   return Boolean(node.modifiers && node.modifiers[name]);
 }
 
-/** Lira `./foo` → Python relative module `.foo` */
+// Lira `./a/b` → `.a.b`, `../a` → `..a`, `pkg/sub` → `pkg.sub`. Refuse any
+// specifier that has no valid Python module spelling instead of emitting it raw.
+const PY_KEYWORDS = new Set(("False None True and as assert async await break class continue def del elif else " +
+  "except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield").split(" "));
 function emitPyImportModule(source) {
-  if (source.startsWith("./")) return `.${source.slice(2)}`;
-  if (source.startsWith("../")) return source;
-  return source;
+  let rest = source, dots = "";
+  if (rest.startsWith("./")) { dots = "."; rest = rest.slice(2); }
+  else while (rest.startsWith("../")) { dots = dots ? dots + "." : ".."; rest = rest.slice(3); }
+  const segments = rest.split("/");
+  if (!segments.every(s => /^[A-Za-z_]\w*$/.test(s) && !PY_KEYWORDS.has(s))) {
+    throw Error(`Python has no module name for import specifier ${JSON.stringify(source)}`);
+  }
+  return dots + segments.join(".");
 }
 
 /** Lira `./foo` → TS sibling specifier (compiled with local TypeScript) */
@@ -27,11 +35,17 @@ function isAppendCallee(callee) {
   return callee?.kind === "ref" && !callee.ordinary && callee.name === "append";
 }
 
+// Opaque TypeScript keeps its exact text (D059). Parenthesize it where an
+// operator could bind into it; the reader removes the parentheses again.
+const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
+
 function emitTsType(t) {
   if (!t) return "void";
   if (typeof t === "object" && t) {
-    if (t.kind === "nullable") return `${emitTsType(t.inner)} | null`;
-    if (t.kind === "list") return `${emitTsType(t.element)}[]`;
+    if (t.kind === "opaque") return t.text;
+    if (t.kind === "nullable") return `${wrapOpaque(t.inner)} | null`;
+    // `T | null[]` would mean a union with an array of null (LIRA-64).
+    if (t.kind === "list") return t.element?.kind === "nullable" ? `(${emitTsType(t.element)})[]` : `${wrapOpaque(t.element)}[]`;
     if (t.kind === "map") {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }
@@ -59,15 +73,21 @@ function emitPyType(t) {
   return t;
 }
 
+// Lira equality never coerces (D054). TypeScript loose equality would.
 function emitTsBinaryOp(op) {
+  if (op === "==") return "===";
+  if (op === "!=") return "!==";
   if (op === "and") return "&&";
   if (op === "or") return "||";
   return op;
 }
 
-function emitTsExpr(expr) {
+function emitTsExprRaw(expr) {
   if (!expr) return "undefined";
   switch (expr.kind) {
+    case "opaque":
+      // Spread and holes are list syntax, not expressions: never wrap them.
+      return ["SpreadElement", "OmittedExpression"].includes(expr.syntax) ? expr.text : `(${expr.text})`;
     case "lambda": {
       const signature = `(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
       const body = expr.expression ? emitTsExpr(expr.expression) : `{\n${emitTsBody(expr.body, 1)}}`;
@@ -119,14 +139,73 @@ function emitTsExpr(expr) {
   }
 }
 
-function emitPyExpr(expr) {
+// D058: Python helpers that give numbers and printed values TypeScript's meaning.
+let pyContext = null;
+const PY_HELPERS = {
+  div: `def _lira_div(a: float, b: float) -> float:
+    # IEEE division as in TypeScript: a zero divisor gives Infinity or NaN
+    # with the sign of both operands, including a negative zero.
+    a, b = float(a), float(b)
+    if b == 0:
+        import math
+        if a == 0 or a != a:
+            return math.nan
+        return math.copysign(math.inf, a) * math.copysign(1.0, b)
+    return a / b`,
+  index: `def _lira_index(i: float) -> int:
+    # Lira numbers are floats; a list or string index must be integral.
+    if not float(i).is_integer():
+        raise IndexError("index " + repr(i) + " is not an integer")
+    return int(i)`,
+  str: `def _lira_str(v: object) -> str:
+    # Format like TypeScript's String(v) for booleans and numbers.
+    if v is True or v is False:
+        return "true" if v else "false"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        if v != v:
+            return "NaN"
+        if v in (float("inf"), float("-inf")):
+            return "Infinity" if v > 0 else "-Infinity"
+        if v == 0:
+            return "0"
+        sign = "-" if v < 0 else ""
+        mantissa, _, exp = repr(abs(v)).partition("e")
+        whole, _, frac = mantissa.partition(".")
+        digits = (whole + frac.rstrip("0")).lstrip("0") or "0"
+        point = len(whole) + (int(exp) if exp else 0)
+        if whole == "0":
+            point = (int(exp) if exp else 0) - (len(frac) - len(frac.lstrip("0")))
+        k, n = len(digits), point
+        if k <= n <= 21:
+            return sign + digits + "0" * (n - k)
+        if 0 < n <= 21:
+            return sign + digits[:n] + "." + digits[n:]
+        if -6 < n <= 0:
+            return sign + "0." + "0" * -n + digits
+        e = n - 1
+        tail = ("." + digits[1:]) if k > 1 else ""
+        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + str(abs(e))
+    return str(v)`,
+};
+
+// D066: every Lira number is a Python float, as in TypeScript. Integer
+// arithmetic would lose the sign of zero (0 * -1) and precision past 2^53.
+function pyFloat(value) {
+  const text = String(value);
+  if (/^-?\d+$/.test(text)) return text + ".0";
+  return text; // 1.5, 1e+21 and 1e-7 are Python float literals too
+}
+
+function emitPyExprRaw(expr) {
   if (!expr) return "None";
   switch (expr.kind) {
     case "literal":
       if (expr.type === "string") return JSON.stringify(expr.value);
       if (expr.type === "null") return "None";
       if (expr.type === "boolean") return expr.value ? "True" : "False";
-      return String(expr.value);
+      return pyFloat(expr.value);
     case "ref":
       return expr.name === "this" ? "self" : expr.name;
     case "member": {
@@ -137,12 +216,20 @@ function emitPyExpr(expr) {
       if (expr.op === "not") return `(not ${emitPyExpr(expr.expr)})`;
       return `(${expr.op}${emitPyExpr(expr.expr)})`;
     case "binary":
+      if (expr.op === "/" && pyContext) {
+        pyContext.helpers.add("div");
+        return `_lira_div(${emitPyExpr(expr.left)}, ${emitPyExpr(expr.right)})`;
+      }
       return `(${emitPyExpr(expr.left)} ${expr.op} ${emitPyExpr(expr.right)})`;
     case "call": {
       if (isPrintCallee(expr.callee)) {
         if (expr.args?.length !== 1) throw Error("print requires one argument");
-        const args = (expr.args || []).map(emitPyExpr).join(", ");
-        return `print(${args})`;
+        const [arg] = expr.args;
+        if (pyContext && pyContext.printTypes.get(arg) !== "string") {
+          pyContext.helpers.add("str");
+          return `print(_lira_str(${emitPyExpr(arg)}))`;
+        }
+        return `print(${emitPyExpr(arg)})`;
       }
       if (isAppendCallee(expr.callee)) {
         if (expr.args?.length !== 2) throw Error("append requires two arguments");
@@ -166,8 +253,17 @@ function emitPyExpr(expr) {
       return `[${(expr.elements || []).map(emitPyExpr).join(", ")}]`;
     case "map":
       return "{}";
-    case "index":
+    case "index": {
+      // A literal index is a checked non-negative integer. Any other number
+      // is a float in Python and goes through _lira_index.
+      const literal = expr.index.kind === "literal" && expr.index.type === "number";
+      if (literal) return `${emitPyExpr(expr.target)}[${String(expr.index.value)}]`;
+      if (pyContext?.indexTypes.get(expr) === "number") {
+        pyContext.helpers.add("index");
+        return `${emitPyExpr(expr.target)}[_lira_index(${emitPyExpr(expr.index)})]`;
+      }
       return `${emitPyExpr(expr.target)}[${emitPyExpr(expr.index)}]`;
+    }
     default:
       throw Error("Unsupported Python expression " + expr.kind);
   }
@@ -175,7 +271,7 @@ function emitPyExpr(expr) {
 
 function emitTsParams(params) {
   return (params || [])
-    .map((p) => p.type === null ? p.name : `${p.name}: ${emitTsType(p.type)}`)
+    .map((p) => p.kind === "opaque" ? p.text : p.type === null ? p.name : `${p.name}: ${emitTsType(p.type)}`)
     .join(", ");
 }
 
@@ -185,8 +281,9 @@ function emitPyParams(params, { staticMethod = false, isCtor = false } = {}) {
   return ["self", ...ps].join(", ");
 }
 
-function emitTsStmt(stmt, indent) {
+function emitTsStmtRaw(stmt, indent) {
   const pad = "  ".repeat(indent);
+  if (stmt.op === "opaque") return pad + stmt.text;
   if (stmt.op === "return") {
     if (stmt.value == null) return `${pad}return;`;
     return `${pad}return ${emitTsExpr(stmt.value)};`;
@@ -203,6 +300,9 @@ function emitTsStmt(stmt, indent) {
   if (stmt.op === "call") {
     return `${pad}${emitTsExpr({ kind: "call", callee: stmt.callee, args: stmt.args })};`;
   }
+  if (stmt.op === "super") {
+    return `${pad}super(${(stmt.args || []).map(emitTsExpr).join(", ")});`;
+  }
   if (stmt.op === "if") {
     const thenBody = emitTsBody(stmt.then, indent + 1);
     let out = `${pad}if (${emitTsExpr(stmt.condition)}) {\n${thenBody}${pad}}`;
@@ -216,13 +316,18 @@ function emitTsStmt(stmt, indent) {
     const body = emitTsBody(stmt.body, indent + 1);
     return `${pad}for (const ${stmt.name} of ${emitTsExpr(stmt.iterable)}) {\n${body}${pad}}`;
   }
+  if (stmt.op === "break" || stmt.op === "continue") return `${pad}${stmt.op};`;
+  if (stmt.op === "while") {
+    const body = emitTsBody(stmt.body, indent + 1);
+    return `${pad}while (${emitTsExpr(stmt.condition)}) {\n${body}${pad}}`;
+  }
   if (stmt.op === "define") {
     return emitTsNestedDefine(stmt, indent);
   }
   throw Error("Unsupported TS statement " + stmt.op);
 }
 
-function emitPyStmt(stmt, indent) {
+function emitPyStmtRaw(stmt, indent) {
   const pad = "    ".repeat(indent);
   if (stmt.op === "return") {
     if (stmt.value == null) return `${pad}return`;
@@ -240,6 +345,9 @@ function emitPyStmt(stmt, indent) {
   if (stmt.op === "call") {
     return `${pad}${emitPyExpr({ kind: "call", callee: stmt.callee, args: stmt.args })}`;
   }
+  if (stmt.op === "super") {
+    return `${pad}super().__init__(${(stmt.args || []).map(emitPyExpr).join(", ")})`;
+  }
   if (stmt.op === "if") {
     const thenBody = emitPyBody(stmt.then, indent + 1);
     let out = `${pad}if ${emitPyExpr(stmt.condition)}:\n${thenBody}`;
@@ -252,6 +360,11 @@ function emitPyStmt(stmt, indent) {
   if (stmt.op === "for") {
     const body = emitPyBody(stmt.body, indent + 1);
     return `${pad}for ${stmt.name} in ${emitPyExpr(stmt.iterable)}:\n${body}`.replace(/\n$/, "");
+  }
+  if (stmt.op === "break" || stmt.op === "continue") return `${pad}${stmt.op}`;
+  if (stmt.op === "while") {
+    const body = emitPyBody(stmt.body, indent + 1);
+    return `${pad}while ${emitPyExpr(stmt.condition)}:\n${body}`.replace(/\n$/, "");
   }
   if (stmt.op === "define") {
     return emitPyNestedDefine(stmt, indent);
@@ -306,8 +419,9 @@ function emitTsCallableReturn(node) {
   return `: ${ret}`;
 }
 
-function emitTsMember(member, indent, imported) {
+function emitTsMemberRaw(member, indent, imported) {
   const pad = "  ".repeat(indent);
+  if (member.op === "opaque") return pad + member.text;
   const vis = emitTsVisibility(member);
   const abs = mod(member, "abstract") ? "abstract " : "";
   const st = mod(member, "static") ? "static " : "";
@@ -334,16 +448,18 @@ function emitTsMember(member, indent, imported) {
     return `${pad}${vis}${st}${asy}${member.name}(${params})${ret} {\n${body}${pad}}`;
   }
   if (member.kind === "property") {
-    // Only authored DSL gets the fallback. Preserve TS omission and its diagnostics.
+    // A field with neither type nor value is declared unknown in both profiles (D042).
+    // TS implicit any (null) keeps its omission and diagnostic.
     const type = member.type ? `: ${emitTsType(member.type)}`
-      : member.init || imported ? "" : ": unknown";
+      : member.init || member.type === null ? "" : ": unknown";
     const init = member.init ? ` = ${emitTsExpr(member.init)}` : "";
     return `${pad}${vis}${st}${ro}${member.name}${type}${init};`;
   }
   throw Error("Unsupported TS member " + member.kind);
 }
 
-function emitTsDecl(node, imported) {
+function emitTsDeclRaw(node, imported) {
+  if (node.op === "opaque") return node.text;
   if (node.op === "import") {
     const from = emitTsImportSpecifier(node.source);
     if (node.style === "namespace") {
@@ -411,6 +527,7 @@ function hasExportedMain(ir) {
 }
 
 export function emitTypeScript(ir, options = {}) {
+  if (trace) trace.paths = indexPaths(ir);
   const lines = [];
   lines.push(`// module ${ir.module.name}`);
   for (const node of ir.body || []) {
@@ -447,7 +564,7 @@ function checkInitializerScope(ctor, defaults) {
   for (const field of defaults) check(field.init);
 }
 
-function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) {
+function emitPyMemberRaw(member, indent, { protocol = false, defaults = [] } = {}) {
   const pad = "    ".repeat(indent);
   const st = mod(member, "static");
   const asy = mod(member, "async") ? "async " : "";
@@ -455,28 +572,33 @@ function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) 
     staticMethod: st,
     isCtor: member.kind === "constructor",
   });
-  const ret = emitPyType(member.returns);
+  // D060: an inferred result has no Python annotation.
+  const ret = member.returns === null ? "" : ` -> ${emitPyType(member.returns)}`;
 
   if (member.kind === "constructor") {
     if (defaults.length) checkInitializerScope(member, defaults);
+    // TypeScript order: base constructor, then field initializers, then the body.
     const initializers = defaults.map(field => {
       const type = field.type ? `: ${emitPyType(field.type)}` : "";
       return `${pad}    self.${field.name}${type} = ${emitPyExpr(field.init)}\n`;
     }).join("");
-    const statements = initializers && !member.body?.length ? "" : emitPyBody(member.body, indent + 1);
-    const body = initializers + statements;
-    return `${pad}def __init__(${params}) -> None:\n${body}`;
+    const body = member.body ?? [];
+    const head = body[0]?.op === "super" ? emitPyStmt(body[0], indent + 1) + "\n" : "";
+    const rest = head ? body.slice(1) : body;
+    const statements = (initializers || head) && !rest.length ? "" : emitPyBody(rest, indent + 1);
+    const signature = member.forward ? "self, *args: object, **kwargs: object" : params;
+    return `${pad}def __init__(${signature}) -> None:\n${head}${initializers}${statements}`;
   }
   if (member.kind === "method") {
     if (member.body === null) {
       if (protocol) {
-        return `${pad}${asy}def ${member.name}(${params}) -> ${ret}:\n${pad}    ...`;
+        return `${pad}${asy}def ${member.name}(${params})${ret}:\n${pad}    ...`;
       }
-      return `${pad}@abstractmethod\n${pad}${asy}def ${member.name}(${params}) -> ${ret}:\n${pad}    ...`;
+      return `${pad}@abstractmethod\n${pad}${asy}def ${member.name}(${params})${ret}:\n${pad}    ...`;
     }
     const deco = st ? `${pad}@staticmethod\n` : "";
     const body = emitPyBody(member.body, indent + 1);
-    return `${deco}${pad}${asy}def ${member.name}(${params}) -> ${ret}:\n${body}`;
+    return `${deco}${pad}${asy}def ${member.name}(${params})${ret}:\n${body}`;
   }
   if (member.kind === "property") {
     const type = member.type ? `: ${emitPyType(member.type)}` : "";
@@ -489,20 +611,29 @@ function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) 
   throw Error("Unsupported Python member " + member.kind);
 }
 
-function emitPyDecl(node) {
+function emitPyDeclRaw(node) {
   if (node.op === "import") {
     if (node.style === "namespace") {
       throw Error("Unsupported Python namespace import");
     }
     const moduleName = emitPyImportModule(node.source);
-    const parts = node.items.map((it) =>
-      it.alias ? `${it.name} as ${it.alias}` : it.name,
-    );
-    return `from ${moduleName} import ${parts.join(", ")}`;
+    const spell = (it) => it.alias ? `${it.name} as ${it.alias}` : it.name;
+    const runtime = node.items.filter(it => pyContext.runtime.has(it.alias || it.name));
+    const typeOnly = node.items.filter(it => !runtime.includes(it));
+    const lines = [];
+    if (runtime.length) lines.push(`from ${moduleName} import ${runtime.map(spell).join(", ")}`);
+    if (typeOnly.length) {
+      pyContext.typeChecking = true;
+      lines.push(`if TYPE_CHECKING:\n    from ${moduleName} import ${typeOnly.map(spell).join(", ")}`);
+    }
+    return lines.join("\n");
   }
   if (node.op === "export") {
     const names = node.items.map((it) => it.alias || it.name);
-    return `# export: ${names.join(", ")}`;
+    // Python has no export list. Bind each alias so the public name exists.
+    const aliases = node.items.filter(it => it.alias && it.alias !== it.name)
+      .map(it => `\n${it.alias} = ${it.name}`).join("");
+    return `# export: ${names.join(", ")}${aliases}`;
   }
   if (node.op !== "define") throw Error("Unsupported Python operation " + node.op);
 
@@ -529,10 +660,13 @@ function emitPyDecl(node) {
     const defaults = members.filter(m => m.kind === "property" && m.init && !mod(m, "static"));
     const declarations = members.filter(m => !defaults.includes(m));
     if (defaults.length) {
-      if (node.extends) throw Error("Python field defaults in derived classes require a base constructor mapping");
       if (members.some(m => m.name === "__init__")) throw Error("Python member conflicts with __init__");
       if (!members.some(m => m.kind === "constructor")) {
-        declarations.unshift({ kind: "constructor", params: [], body: [], modifiers: {} });
+        // An implicit derived constructor forwards its arguments, as in TypeScript.
+        declarations.unshift(node.extends
+          ? { kind: "constructor", params: [], forward: true, modifiers: {},
+              body: [{ op: "super", args: [{ kind: "ref", name: "*args" }, { kind: "ref", name: "**kwargs" }] }] }
+          : { kind: "constructor", params: [], body: [], modifiers: {} });
       }
     }
     const body = declarations.map(m => emitPyMember(m, 1, { defaults })).join("\n\n");
@@ -543,15 +677,60 @@ function emitPyDecl(node) {
     const params = (node.params || [])
       .map((p) => `${p.name}: ${emitPyType(p.type)}`)
       .join(", ");
-    const ret = emitPyType(node.returns);
+    const ret = node.returns === null ? "" : ` -> ${emitPyType(node.returns)}`;
     const body = emitPyBody(node.body, 1);
-    return `${asy}def ${node.name}(${params}) -> ${ret}:\n${body}`;
+    return `${asy}def ${node.name}(${params})${ret}:\n${body}`;
   }
   if (node.kind === "variable" || node.kind === "constant") {
     const init = node.init ? emitPyExpr(node.init) : "None";
     return `${node.name} = ${init}`;
   }
   throw Error("Unsupported Python declaration " + node.kind);
+}
+
+// TypeScript hoists function declarations; Python binds a def when it runs.
+// Move later functions above the first statement that executes code while
+// the module loads, so a module initializer may call them (LIRA-63). A def
+// has no side effects in the subset: no decorators, defaults or eager
+// annotations. The checker refuses reads of later classes and variables.
+function hoistFunctions(body) {
+  const runs = n => n.op === "define" && (n.kind === "variable" || n.kind === "constant") && n.init ||
+    n.op === "define" && n.kind === "class" && (n.extends || (n.members ?? []).some(m => m.kind === "property" && m.modifiers?.static && m.init)) ||
+    n.op === "export" && n.items.some(it => it.alias && it.alias !== it.name);
+  const first = body.findIndex(runs);
+  if (first < 0) return body;
+  const late = body.slice(first).filter(n => n.op === "define" && n.kind === "function");
+  if (!late.length) return body;
+  return [...body.slice(0, first), ...late, ...body.slice(first).filter(n => !late.includes(n))];
+}
+
+// Names that Python evaluates when the module runs. Annotations are lazy
+// (`from __future__ import annotations`), so an import used only in type
+// positions must not become an eager runtime import (LIRA-58).
+function runtimeNames(ir) {
+  const names = new Set(), typeNames = new Set();
+  const typeWalk = t => {
+    if (typeof t === "string") typeNames.add(t);
+    else if (t && typeof t === "object" && t.kind !== "opaque") [t.inner, t.element, t.key, t.value].forEach(typeWalk);
+  };
+  (function walk(value, key) {
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value)) { value.forEach(v => walk(v, key)); return; }
+    if (value.kind === "ref") names.add(value.name);
+    if (value.kind === "member") names.add(value.parts[0]);
+    if (value.kind === "construct") names.add(value.type);
+    if (value.op === "define" && value.kind === "class") {
+      if (value.extends) names.add(value.extends);
+      for (const name of value.implements ?? []) names.add(name);
+    }
+    if (value.op === "export") for (const it of value.items) names.add(it.name);
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "type" || k === "returns") { if (value.kind !== "literal") typeWalk(v); continue; }
+      walk(v, k);
+    }
+  })(ir.body);
+  // Unused imports stay eager: their only effect is loading the module.
+  return { has: name => names.has(name) || !typeNames.has(name) };
 }
 
 function needsTypingProtocol(ir) {
@@ -570,27 +749,108 @@ function needsAbc(ir) {
 
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
+  if (trace) trace.paths = indexPaths(ir);
+  const printTypes = new WeakMap(), indexTypes = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true });
+  }, { python: true, printTypes, indexTypes });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, runtime: runtimeNames(ir), typeChecking: false };
+  let declarations;
+  try {
+    declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
+  } finally {
+    var helpers = pyContext.helpers;
+    var typeChecking = pyContext.typeChecking;
+    pyContext = null;
+  }
   const lines = [];
   lines.push(`# module ${ir.module.name}`);
   lines.push("from __future__ import annotations");
   const imports = [];
   if (needsAbc(ir)) imports.push("from abc import ABC, abstractmethod");
-  if (needsTypingProtocol(ir)) imports.push("from typing import Protocol");
+  const typing = [typeChecking && "TYPE_CHECKING", needsTypingProtocol(ir) && "Protocol"].filter(Boolean);
+  if (typing.length) imports.push(`from typing import ${typing.join(", ")}`);
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
-  for (const node of ir.body || []) {
-    lines.push(emitPyDecl(node));
+  if (helpers.size && !imports.length) lines.push("");
+  for (const name of ["div", "index", "str"]) {
+    if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
+  }
+  for (const code of declarations) {
+    lines.push(code);
     lines.push("");
   }
   if (!ir.module.sourceKind && options.entry && hasExportedMain(ir)) {
     lines.push("if __name__ == \"__main__\":");
-    lines.push("    main()");
+    const main = ir.body.find(n => n.op === "define" && n.kind === "function" && n.name === "main");
+    // An async main returns a coroutine; calling it alone runs nothing (LIRA-62).
+    if (mod(main, "async")) lines.push("    import asyncio as _lira_asyncio", "    _lira_asyncio.run(main())");
+    else lines.push("    main()");
     lines.push("");
   }
   return lines.join("\n").replace(/\n+$/, "\n");
+}
+
+
+// LIRA-36: source maps. While `trace` is set, each traced emitter wraps its
+// output in private-use markers that carry the IR path of its node. The
+// markers are removed afterwards and their offsets become the map. Output
+// without tracing is never touched; callers compare both texts.
+const OPEN = "\uE000", MID = "\uE001", CLOSE = "\uE002";
+const MARKERS = /[\uE000-\uE002]/;
+let trace = null;
+function indexPaths(ir) {
+  const paths = new WeakMap();
+  (function index(value, path) {
+    if (!value || typeof value !== "object") return;
+    paths.set(value, path);
+    for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
+  })(ir, "");
+  return paths;
+}
+const traced = emit => (node, ...rest) => {
+  const out = emit(node, ...rest);
+  const path = trace?.paths?.get(node);
+  if (path === undefined) return out;
+  // Keep surrounding whitespace outside the markers, so code that trims or
+  // tests line ends behaves exactly as without tracing.
+  const lead = /^\s*/.exec(out)[0], tail = /\s*$/.exec(out.slice(lead.length))[0];
+  return lead + OPEN + path + MID + out.slice(lead.length, out.length - tail.length) + CLOSE + tail;
+};
+const emitTsExpr = traced(emitTsExprRaw), emitPyExpr = traced(emitPyExprRaw);
+const emitTsStmt = traced(emitTsStmtRaw), emitPyStmt = traced(emitPyStmtRaw);
+const emitTsMember = traced(emitTsMemberRaw), emitPyMember = traced(emitPyMemberRaw);
+const emitTsDecl = traced(emitTsDeclRaw), emitPyDecl = traced(emitPyDeclRaw);
+
+/**
+ * Run an emission with tracing and return { code, map }. Each map entry is a
+ * half-open UTF-16 range of the output, trimmed of surrounding whitespace,
+ * with the IR path of the innermost node that produced it. Returns null when
+ * the IR itself contains marker characters.
+ */
+export function traceEmission(ir, run) {
+  if (MARKERS.test(JSON.stringify(ir))) return null;
+  trace = { paths: null };
+  let raw;
+  try { raw = run(); } finally { trace = null; }
+  let code = "";
+  const stack = [], map = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === OPEN) {
+      const mid = raw.indexOf(MID, i);
+      stack.push({ path: raw.slice(i + 1, mid), start: code.length });
+      i = mid;
+    } else if (ch === CLOSE) {
+      const { path, start } = stack.pop();
+      let a = start, b = code.length;
+      while (a < b && /\s/.test(code[a])) a++;
+      while (b > a && /\s/.test(code[b - 1])) b--;
+      if (a < b) map.push({ start: a, end: b, path });
+    } else code += ch;
+  }
+  map.sort((x, y) => x.start - y.start || y.end - x.end);
+  return { code, map };
 }
 
 export const TARGETS = [

@@ -1,0 +1,12 @@
+{
+  "legal": false,
+  "error": "export is reserved in a target language. Choose another name.",
+  "rules": [
+    "D053"
+  ],
+  "code": "reserved-name",
+  "severity": "error",
+  "path": "/body/0",
+  "column": 14,
+  "line": 3
+}

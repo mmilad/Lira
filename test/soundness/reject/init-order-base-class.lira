@@ -1,0 +1,6 @@
+# expect: init-order
+module m
+define class B extends A
+  define public property m: number = 2
+define class A
+  define public property n: number = 1

@@ -1,4 +1,4 @@
-# Lira IR exchange v1
+# Lira IR exchange (versions 1 and 2)
 
 Use the versioned format to exchange validated program structure. A minimal document is shown below.
 
@@ -12,14 +12,15 @@ Use the versioned format to exchange validated program structure. A minimal docu
 }
 ```
 
-The envelope accepts exactly the integer version 1 and one ir object. The version describes the exchange format independently of the keyword grammar or npm package. New readers must reject unknown versions explicitly. A change to field meaning requires a new version and a migration test. An older reader must refuse any unsupported semantic field.
+The envelope accepts the integer version 1 or 2 and exactly one ir object. Version 2 adds opaque nodes (D059) and fixes `==` and `!=` as strict equality (D054, D064). It is written only when the IR contains an opaque node or an equality; every other document is still written as version 1, so existing readers keep working. A version 1 document that contains an opaque node is refused. In a version 1 document `==` and `!=` meant loose TypeScript equality: a portable version 1 document is accepted only where both operand types are known, because then nothing can coerce and loose equals strict; otherwise it is refused with `legacy-equality`. A version 1 TypeScript-profile document with equality is always refused; re-import its TypeScript source. Unwrapped IR has no version and is read with current semantics, because the playground and the CLI ir command produce it; a document saved with serializeIR always carries a version. The version describes the exchange format independently of the keyword grammar or npm package. New readers must reject unknown versions explicitly. A change to field meaning requires a new version and a migration test. An older reader must refuse any unsupported semantic field.
 
 ## Payload
 
 - The module has an identifier and op module. The ordered body holds declarations, imports and exports. A definition has op define, kind, name and modifiers. Source order, expression trees, names and modifiers matter. Statement blocks are ordered arrays. Types use named strings or nested descriptors such as list with element. See the [keyword grammar](planning/keyword-dsl-v0.md) and [fixture documents](../test/lira_dsl).
 - Portable Lira has no module.sourceKind. Missing callable result types use the legacy void default. Validation prints and reparses the IR, requiring structural equality except for derived string IDs on module, declaration and statement nodes. IDs can repeat across scopes. Use a node path within one revision.
 - TypeScript requires module.sourceKind set to script or module. Keep null annotations (omitted) distinct from explicit void. This profile also supports accessors, lexical arrows and ordinary-call markers. The checked TS printer and reimport must preserve every field. Name resolution rebuilds symbol links and capture facts. Changing or removing the marker changes the requested profile. It does not convert an imported program.
-- Neither profile stores diagnostics, source text, locations or compiler objects inside the payload. Keep the original text separately for exact reproduction. When loading TS JSON, regenerated source coordinates refer to the reconstructed TypeScript. Whitespace, comments and original source positions cannot be recovered.
+- Opaque nodes (version 2, TypeScript profile only) keep a construct the reader recognizes but does not model: `{ "kind": "opaque" }` for a type, parameter or expression and `{ "op": "opaque" }` for a statement, member or module item, each with `language` ("ts"), `syntax` (the reader's syntax kind, refined by the operator for binary, unary and optional-chain forms, for example `BinaryExpression.QuestionQuestionToken`) and `text` (the exact source text). The TypeScript writer prints the text verbatim (an opaque expression in parentheses), and the reimport must reproduce the same syntax and text, so forged or modelable text is refused. Every other target is refused with keyword `ts.syntax.<syntax>`. Names declared inside opaque text are linked with binding `opaque`; references inside opaque text are not linked.
+- Neither profile stores diagnostics, locations or compiler objects inside the payload, and only opaque nodes store source text. Keep the original text separately for exact reproduction. When loading TS JSON, regenerated source coordinates refer to the reconstructed TypeScript. Whitespace, comments and original source positions cannot be recovered.
 
 ## Migration
 
@@ -57,11 +58,15 @@ The API keeps the exact input on source for Lira and TypeScript, and on jsonSour
 | --- | --- |
 | invalid-lira | Syntax or structural error. Inspect rules for parser decisions. |
 | unresolved-name, uninitialized-name, duplicate-name | Lexical binding error |
+| unresolved-type, unresolved-member, inaccessible-member, reserved-name | Unknown type or member, access level, or a name reserved by a target (D053) |
+| argument-count-mismatch, argument-type-mismatch, missing-return, missing-implementation, abstract-instantiation, invalid-construct, invalid-call, invalid-inheritance | Provable strict TypeScript failure in authored Lira (D053) |
+| nullable-access, operand-type-mismatch, comparison-type-mismatch, condition-type-mismatch, index-type-mismatch, invalid-index, throw-type-mismatch | Operand or value whose TS and Python meaning differs or cannot compile (D053) |
+| unsupported-iteration, unsupported-async-call, unsupported-print, unsupported-member-value, missing-super-call, invalid-super-call | Construct with no portable mapping yet (D053) |
 | immutable-binding, assignment-type-mismatch, return-type-mismatch | Invalid write or incompatible known value |
-| invalid-json, invalid-json-ir, unsupported-ir-version | JSON syntax, invalid payload or incompatible exchange version |
-| ts-syntax, unsupported-typescript | Source cannot be imported. See tsCode or kind and original range. |
+| invalid-json, invalid-json-ir, unsupported-ir-version, legacy-equality | JSON syntax, invalid payload or incompatible exchange version |
+| ts-syntax, unsupported-typescript | Source cannot be imported (syntax errors or source directives). See tsCode or kind and original range. |
 | ts-diagnostic | A pre-existing compiler diagnostic. Analysis can continue. |
-| unsupported-output | This target cannot preserve the requested input. No partial code is returned. |
+| unsupported-output | This target cannot preserve the requested input. No partial code is returned. When the cause is a keyword the target's writer lacks, `keyword` names it and there is one issue per use (D056). |
 | structure-changed, diagnostics-changed | A round trip failed its verification step. |
 
 The CLI emits a single array of issues on stderr for conversions with diagnostics. The check command includes issues in its JSON report. Consumers that used the earlier unstructured CLI error output should switch to code and blocking. The playground separates blocking input issues, source diagnostics and per-target output issues. Generate selects the input range when known.

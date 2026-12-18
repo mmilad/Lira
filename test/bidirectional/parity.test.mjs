@@ -90,46 +90,68 @@ print(json.dumps([scale(-2), greet("Zoë"), message, update(xs), xs]))
   parity(result, [-2.5, "Hello, Zoë", "empty", 5, [5, 8]]);
 });
 
-test("document numeric, equality and truthiness boundaries instead of asserting false parity", () => {
+test("document numeric boundaries and reject collection equality and truthiness", () => {
   const source = `module limits
 define function divide(x: number) -> number
   return 1 / x
-define function equal(xs: list[number], ys: list[number]) -> boolean
-  return xs == ys
-define function truth(xs: list[number]) -> boolean
-  if xs
-    return true
-  return false
 define function large() -> number
   return 9007199254740991 + 2`;
   const result = observe(source, `
-    console.log(JSON.stringify([String(divide(0)), equal([1], [1]), truth([]), String(large())]));
+    console.log(JSON.stringify([String(divide(0)), String(large())]));
   `, `
 try:
     division = str(divide(0))
 except ZeroDivisionError:
     division = "ZeroDivisionError"
-print(json.dumps([division, equal([1], [1]), truth([]), str(large())]))
+print(json.dumps([division, str(large())]))
 `);
-  assert.deepEqual(result.ts, ["Infinity", false, true, "9007199254740992"]);
-  assert.deepEqual(result.py, ["ZeroDivisionError", true, false, "9007199254740993"]);
+  assert.deepEqual(result.ts, ["Infinity", "9007199254740992"]);
+  // D064, D066: division by zero is IEEE Infinity in both and numbers are
+  // floats in both, so 2^53 + 1 rounds alike (Python's str spells them
+  // inf and 9007199254740992.0; print formats them as TypeScript does).
+  assert.deepEqual(result.py, ["inf", "9007199254740992.0"]);
+  // These used to generate code whose behavior differed (D053). They are now rejected.
+  const equal = importDSL(`module limits
+define function equal(xs: list[number], ys: list[number]) -> boolean
+  return xs == ys`);
+  assert.equal(equal.ir, null);
+  assert.equal(equal.errors[0].code, "comparison-type-mismatch");
+  const truth = importDSL(`module limits
+define function truth(xs: list[number]) -> boolean
+  if xs
+    return true
+  return false`);
+  assert.equal(truth.ir, null);
+  assert.equal(truth.errors[0].code, "condition-type-mismatch");
+  // NaN is falsy in TypeScript and truthy in Python (D064).
+  for (const body of ["  if x\n    return true\n  return false", "  return not x", "  return x and true"]) {
+    const nan = importDSL(`module limits\ndefine function f(x: number) -> boolean\n${body}`);
+    assert.equal(nan.errors[0].code, "condition-type-mismatch", body);
+  }
   const remainder = importDSL("module limits\ndefine function remainder() -> number\n  return -5 % 3");
   assert.equal(remainder.ir, null);
   assert.match(remainder.errors[0].error, /%/);
 });
 
-test("do not synthesize a Python initializer over an inherited constructor", () => {
-  const { ir, errors } = importDSL(`module records
+test("an implicit derived constructor forwards arguments before field defaults (D057)", () => {
+  const source = `module records
 define class Base
+  define public property x: number
   define constructor(x: number)
-    return
+    set this.x = x
 define class Child extends Base
-  define property items: list[number] = list()`);
-  assert.deepEqual(errors, []);
-  assert.ok(emit(ir, "ts").code);
-  const py = emit(ir, "py");
-  assert.equal(py.code, null);
-  assert.match(py.errors[0].message, /base constructor/);
+  define public property items: list[number] = list()`;
+  const result = observe(source, `
+    const a = new Child(3), b = new Child(4);
+    a.items.push(1);
+    console.log(JSON.stringify([a.x, b.x, a.items.length, b.items.length]));
+  `, `
+a, b = Child(3), Child(4)
+a.items.append(1)
+print(json.dumps([a.x, b.x, len(a.items), len(b.items)]))
+`);
+  assert.deepEqual(result.ts, [3, 4, 1, 0]);
+  assert.deepEqual(result.py, result.ts);
 });
 
 test("do not capture a constructor parameter in a Python field initializer", () => {

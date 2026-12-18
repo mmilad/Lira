@@ -1,0 +1,6 @@
+# expect: uninferable-result
+module m
+define function f(n: number) -> inferred
+  if n > 0
+    return "positive"
+  return 0

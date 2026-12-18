@@ -6,6 +6,27 @@
   },
   "body": [
     {
+      "id": "decl_Note",
+      "op": "define",
+      "kind": "interface",
+      "name": "Note",
+      "modifiers": {
+        "export": true
+      },
+      "extends": null,
+      "implements": [],
+      "members": [
+        {
+          "id": "decl_title",
+          "op": "define",
+          "kind": "property",
+          "name": "title",
+          "modifiers": {},
+          "type": "string"
+        }
+      ]
+    },
+    {
       "id": "decl_readTitle",
       "op": "define",
       "kind": "function",

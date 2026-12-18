@@ -1,0 +1,7 @@
+# expect: abstract-instantiation
+module m
+define abstract class Shape
+  define public method area() -> number
+    return 0
+define export function main()
+  define constant s: Shape = construct Shape()

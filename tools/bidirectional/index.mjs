@@ -3,9 +3,9 @@ import { equalData } from "./equal.mjs";
 import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { fingerprint } from "./compiler.mjs";
+import { blockerIssues } from "../keywords.mjs";
 
-import { emitDSL, printDSL, readJSON, IR_VERSION } from "./dsl.mjs";
-import { checkedPython } from "./python.mjs";
+import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mjs";
 export { describe, operations } from "./inspect.mjs";
 export { importTypeScript, IR_VERSION };
 export { importDSL } from "./dsl.mjs";
@@ -26,6 +26,8 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
   try {
     const imported = "sourceKind" in ir.module;
     if (entry && (imported || target === "dsl")) return blocked(target, "Entry calls require Lira input and a code target");
+    const keywordIssues = blockerIssues(ir, target === "dsl" ? "lira" : target, outputIssue, target);
+    if (keywordIssues.length) return { code: null, errors: keywordIssues, issues: keywordIssues };
     if (target === "dsl") return { code: printDSL(ir), errors: [], issues: [] };
     if (target !== "ts" && target !== "py") return blocked(target, "Unsupported output");
     if (!imported) {
@@ -36,8 +38,14 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
     const check = importTypeScript(code, ir.module.name);
     if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
     if (target === "py") {
-      if (check.diagnostics.length) return blocked(target, "Python requires a complete typed unit");
-      return { code: checkedPython(ir), errors: [], issues: [], strength: "compatible" };
+      // LIRA-51: a TS unit reaches Python only through the authored-Lira
+      // checks. Only diagnostics about unavailable modules or the console
+      // global may remain, because those are outside a single isolated file.
+      const blocking = check.diagnostics.find(d => !([2307, 2792].includes(d.code) || ([2304, 2584].includes(d.code) && d.text === "console")));
+      if (blocking) return blocked(target, `Python requires a type-correct unit. TS${blocking.code}: ${blocking.message}`);
+      const portable = importDSL(printDSL(ir)); // throws with the offending IR path
+      if (!portable.ir) return blocked(target, portable.errors[0].error);
+      return { code: emitDSL(portable.ir, "py"), errors: [], issues: [], strength: "compatible" };
     }
     return { code, errors: [], diagnostics: check.diagnostics, issues: check.issues };
   } catch (error) {
@@ -66,8 +74,9 @@ export function serializeIR(ir) {
     if (!ir?.module) throw Error("Expected IR with a module");
     const text = JSON.stringify(ir);
     if (!equalData(ir, JSON.parse(text))) throw Error("IR contains non-JSON data");
-    const result = importJSON(text);
-    const code = result.ir ? JSON.stringify({ version: IR_VERSION, ir: result.ir }, null, 2) : null;
+    // In-memory IR has current semantics, so read it at its exchange version.
+    const result = importJSON(JSON.stringify({ version: exchangeVersion(ir), ir }));
+    const code = result.ir ? JSON.stringify({ version: exchangeVersion(result.ir), ir: result.ir }, null, 2) : null;
     return { code, errors: result.errors, issues: result.issues };
   } catch (error) {
     const errors = [jsonIssue(error)];

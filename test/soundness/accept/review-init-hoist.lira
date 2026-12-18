@@ -1,0 +1,9 @@
+module m
+define constant base: number = call twice(10)
+define constant total: number = call addBase(1)
+define function addBase(n: number) -> number
+  return call twice(n) + base
+define function twice(x: number) -> number
+  return x * 2
+define export function main()
+  call print(total)

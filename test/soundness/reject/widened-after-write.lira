@@ -1,0 +1,10 @@
+# expect: nullable-access
+module m
+define class N
+  define public property v: number = 1
+define function read(n: N?, reset: boolean) -> number
+  if n == null
+    return 0
+  if reset
+    assign n = null
+  return n.v

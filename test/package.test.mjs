@@ -32,7 +32,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const tarball = join(out, actual.filename);
   assert.deepEqual(actual.files, dry.files);
   for (const { path } of actual.files) {
-    assert.match(path, /^(LICENSE|README\.md|package\.json|api\/[\w-]+\.(mjs|d\.mts)|tools\/(bidirectional\/[\w-]+|emitters|lira|lira_parser|lira_semantics)\.mjs|docs\/(ir-contract|conversion-api)\.md)$/);
+    assert.match(path, /^(LICENSE|README\.md|package\.json|api\/[\w-]+\.(mjs|d\.mts)|tools\/(bidirectional\/[\w-]+|semantics\/[\w-]+|emitters|keywords|lira|lira_parser|lira_semantics)\.mjs|docs\/(ir-contract|conversion-api)\.md)$/);
   }
   t.diagnostic([process.version, actual.filename, actual.entryCount, actual.integrity].join(" "));
 
@@ -89,5 +89,5 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   tsc("math.ts");
   assert.equal(node(full, "--input-type=module", "-e", 'import {twice} from "./math.js"; console.log(twice(21))').trim(), "42");
   assert.equal(run(full, "python3", ["-I", "-B", "-c",
-    'exec(open("math.py", encoding="utf-8").read()); print(twice(21))']).trim(), "42");
+    'exec(open("math.py", encoding="utf-8").read()); print(twice(21))']).trim(), "42.0"); // D066: floats
 });

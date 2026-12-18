@@ -1,0 +1,10 @@
+# expect: operand-type-mismatch
+module m
+define function f(start: number?, xs: list[number]) -> number
+  define variable x: number? = start
+  if x == null
+    return 0
+  for n in xs
+    assign x = x + n
+    assign x = null
+  return 0

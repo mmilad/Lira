@@ -13,7 +13,7 @@ export function main(): void {
   let bob = api.createUser("bob");
   console.log(bob.name);
   let found = api.getUser(alice.id);
-  if ((found == null)) {
+  if ((found === null)) {
     console.log("missing");
   } else {
     console.log(found.name);

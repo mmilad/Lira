@@ -441,3 +441,139 @@ Testing the exchange boundary exposed malformed decimals that became NaN and sig
 ## D052 — Verify a local scoped alpha before release
 
 Accepted 2026-12-18 for LIRA-22. Use @mmilad/lira 0.1.0-alpha.0 as a local ESM candidate. Node 24.x is the initial tested line. Use pre-release increments for incompatible experiments. The exchange version remains independent. Retain private true and ship only runtime modules, declarations, the CLI, license and usage documents. No registry ownership or publication is implied.
+
+## D053 — Accepted programs must be sound where the module can prove it
+
+Accepted 2026-12-18 for LIRA-42 after the [December review](review-2026-12.md). Supersedes the "deliberately partial" scope of D043 and D046 for everything provable from one module.
+
+Reject a program when its own declarations prove that strict TypeScript would fail, or that TypeScript and Python would behave differently. Declarations from imports stay unknown and are never guessed. New issue codes: `unresolved-type`, `unresolved-member`, `inaccessible-member`, `argument-count-mismatch`, `argument-type-mismatch`, `missing-return`, `missing-implementation`, `abstract-instantiation`, `invalid-construct`, `invalid-call`, `invalid-inheritance`, `nullable-access`, `operand-type-mismatch`, `comparison-type-mismatch`, `condition-type-mismatch`, `index-type-mismatch`, `invalid-index`, `unsupported-iteration`, `unsupported-async-call`, `unsupported-print`, `unsupported-member-value`, `missing-super-call`, `invalid-super-call`, `throw-type-mismatch`, `reserved-name`.
+
+- Lira string literals use JSON escapes. A backslash is never dropped. Number literals accept JSON exponents.
+- Names reserved by either target, or used by the emitters (`self`, `print`, `console`, `Error`, …), cannot be declared. Member names only avoid Python keywords.
+- Conditions and `and`/`or`/`not` operands cannot be lists or maps. `==` cannot compare collections or different primitive types. `+` needs two numbers or two strings.
+- `x != null` narrows `x` in the then branch. `x == null` narrows the else branch and, when the then branch always exits, the rest of the block. Any possibly-null write widens again. Member paths are not narrowed; copy them into a local first.
+- A call to an async callable is rejected until Lira has `await` (LIRA-31), because Python would never run it.
+- A constructor in a derived class must start with `call super(...)` (D057, LIRA-48).
+- Interface members cannot carry visibility modifiers.
+- `this.missing` now reports `unresolved-member` instead of `unresolved-name`. This is an intentional change of a documented code.
+- Python output maps `../a/b` to `..a.b` and `pkg/sub` to `pkg.sub`, refuses other specifiers for Python only, and binds export aliases.
+
+The fixture `f3_expressions/members` declared no `Note` type and relied on a documented TS2304. It now declares a local interface. The v0 corpus case `keyword-shaped-class-name` now uses `method`; the `export` spelling moved to `illegal/reserved-class-name`. `test/soundness` holds accepted programs that must compile strictly and print the same in both runtimes, and rejected programs with their expected codes.
+
+## D054 — Lira equality is strict equality
+
+Accepted 2026-12-18 for LIRA-47. Emit Lira `==` and `!=` as TypeScript `===` and `!==`. The TypeScript frontend maps `===` and `!==` to Lira equality and refuses loose `==` and `!=` at the operator, because coercion has no portable meaning. Python keeps `==` and `!=`. This changes every TypeScript golden that compares values and the `branches` corpus row, which now round-trips. It is an intentional breaking change of generated text; programs whose operands had the same type behave as before.
+
+## D055 — Close the TypeScript round trip and route TS to Python through Lira
+
+Accepted 2026-12-18 for LIRA-51. Before this change only 8 of 28 fixtures survived Lira → TypeScript → Lira, because the frontend refused the backend's own output.
+
+- The frontend accepts named and namespace imports, `export { … }`, `T | null`, `Record<K, V>`, `{}`, `for (const x of xs)`, `throw new Error("literal")`, `extends`, `implements`, `abstract`, interface property signatures and `Promise<T>` on async callables.
+- `console.log(x)` with one argument maps to the print builtin when `console` is not declared in the file. `xs.push(x)` as a statement maps to append when the checker proves `xs` is an array. Look-alikes stay ordinary calls.
+- A field with neither type nor value is `name: unknown` in TypeScript in both profiles. A TypeScript implicit-any field keeps `type: null`, like an omitted parameter type (D039), so its omission and diagnostic survive.
+- The Lira printer spells an explicit void result by omitting the arrow, which is the Lira default and means the same thing.
+- TypeScript units reach Python by printing Lira and running the authored-Lira checks. This replaces the narrow numeric allow list from D039 (tools/bidirectional/python.mjs is removed). Python output for a TS unit is identical to Python output for the equivalent Lira.
+- Refusals name the construct in the message, not only in the kind field.
+
+All 28 fixtures and the soundness corpus now round-trip with equal IR, and their Python output through TypeScript equals direct Python output ([closure tests](../../test/bidirectional/closure.test.mjs)). The 20 positive TS catalog rows remain blocked for Lira and Python because they use omitted annotations (LIRA-25).
+
+## D056 — Recognize every language feature through language plugins
+
+Accepted 2026-12-18 by the owner, replacing the earlier choice between a strictly portable IR and partial trees. Lira should recognize all features of each supported language, starting with TypeScript, then Python. Each language plugin declares which shared Lira keywords it reads and writes and which language-specific keywords it adds. Constructs a plugin does not model yet are kept as opaque nodes with their original text and range, never dropped. Converting to a target is disabled with a precise error when the program uses a keyword the target's plugin lacks; the error names the keyword, node and location. A report of blocked keywords per target guides new shared keywords. Generated output keeps the D053 guarantee. Design and IR versioning follow in a new milestone; it does not need to be complete at once.
+
+## D057 — Base constructor call
+
+Accepted 2026-12-18 for LIRA-48. `call super(args)` is a statement with IR `{ op: "super", args }`. It is required as the first statement of a constructor in a class that extends another class, and allowed nowhere else (`missing-super-call`, `invalid-super-call`). Arguments are checked against a local base constructor. TypeScript emits `super(args);`. Python emits `super().__init__(args)`, then the field defaults, then the rest of the body, which is TypeScript's order. A derived class without its own constructor gets a Python `__init__(self, *args, **kwargs)` that forwards to the base, matching TypeScript's implicit constructor. This lifts the D045 refusal of field defaults in derived classes. The TypeScript frontend reads `super(...)` statements.
+
+## D058 — TypeScript number meaning in Python
+
+Accepted 2026-12-18 for LIRA-49. Python output defines two small helpers only when used. `_lira_div(a, b)` returns an int when the quotient is integral and within 2^53, so `10 / 2` prints `5` and `xs[4 / 2]` indexes as in TypeScript. `_lira_str(v)` formats booleans as `true`/`false` and numbers with ECMAScript Number-to-String rules (integral floats without `.0`, exponent thresholds 1e21 and 1e-7). `print` uses it unless the checker proves the argument is a string, so prints of imported values are wrapped. The alternative of rejecting `print` of numbers was rejected because printing numbers is basic portable behavior. The two app goldens change by the helper. Division by zero, integers beyond 2^53 and non-integral indexes remain documented divergences.
+
+Phase 1 landed 2026-12-18: [tools/keywords.mjs](../../tools/keywords.mjs) maps every IR node and modifier to a keyword, declares the shared set, the first TypeScript language keywords and each writer's supported set, and the API disables a target with one issue per blocking keyword. `npm run report:keywords` writes [keyword-coverage.md](keyword-coverage.md). The unused vocabulary registry stays until phase 2 decides whether it becomes the keyword table.
+
+## D059 — Opaque nodes keep unmodeled source text
+
+Accepted 2026-12-18 for LIRA-54, implementing phase 2 of D056. The TypeScript reader no longer refuses a file because of one unmodeled construct. The smallest enclosing type, parameter, expression, statement, member or module item it cannot model becomes an opaque node `{ kind|op: "opaque", language: "ts", syntax, text }`. `syntax` is the TypeScript syntax kind, named by its real member rather than range markers such as `FirstStatement`, and refined by the operator for binary, unary and optional-chain forms. Facts recorded while trying to model the node are rolled back, so no link points into discarded IR; a name declared inside opaque text is linked as `opaque`, never as `external`.
+
+- The TypeScript writer prints opaque text verbatim, wrapping an expression in parentheses (spread and holes excepted). The checked TS emitter still reparses its output and requires equal IR, so forged, modelable or position-dependent text is refused rather than emitted.
+- Every other writer lacks `ts.syntax.*` keywords, so Lira and Python are refused with one located issue per opaque node (D056). Loose equality keeps the D054 hint.
+- Exchange version 2 is written only when the IR contains an opaque node; version 1 documents keep their meaning and reject opaque nodes.
+- Source directives and syntax errors still fail the whole read.
+
+Breaking changes: TS inputs that used to fail with `unsupported-typescript` now import, round-trip to TypeScript and report target refusals instead. All 28 corpus rows import; the seven former refusals are kept as opaque nodes at the same source ranges. Opaque text hides references from analysis; consumers that rename must treat it as a possible use.
+
+## D060 — Inferred result types
+
+Accepted 2026-12-18 for LIRA-25, revising the D039 note that omitted annotations have no Lira spelling. TypeScript code usually leaves result types to inference; 15 of the 28 corpus rows were blocked for Lira and Python by that alone.
+
+- Lira spells an inferred result `-> inferred`. The IR uses `returns: null` in both profiles, so an omitted TypeScript result and a Lira `-> inferred` are the same node and TS → Lira → TS keeps the omission. The keyword is the shared `type.inferred`. An omitted parameter or field type stays `ts.annotation.omitted`, because TypeScript reads it as `any`, which has no portable meaning.
+- The checker infers the type from the return statements, never from guesses: every return must have the same type (`null` next to `T` gives `T?`), no returns gives void, and anything else is refused with `uninferable-result` (different types, value and bare returns mixed, falling off the end, empty collection literals). Results of imported calls stay unknown, as everywhere else (D053).
+- Inference runs in silent passes until nothing new is learned, so a call may come before the callee. A result that depends on a callable still being inferred, including direct or mutual recursion, is refused, like TypeScript's TS7023. This over-approximates: it also refuses some cycles TypeScript accepts.
+- Constructors, abstract methods and interface methods cannot use `-> inferred` (`invalid-inferred-result`). `inferred` is reserved as a declaration name.
+- TypeScript and Python output omit the annotation.
+
+The same change fixes a soundness gap found while testing: a nullable value could be assigned, passed or returned where a non-null type was expected, which strict TypeScript rejects. The checker now reports it.
+
+Result: 8 of the 20 positive corpus rows now reach Lira and Python with equal IR after TS → Lira → TS. The soundness corpus adds one accepted program (strict TypeScript, same output in both targets) and eight rejected ones.
+
+## D061 — Definite assignment and typed empty collections
+
+Accepted 2026-12-18 for LIRA-50. Probes found programs the checker accepted although strict TypeScript rejects them or the targets disagree at run time (TypeScript reads `undefined`, Python raises or reads `None`). The checker now reports:
+
+- `unassigned-read` — a local variable without a value read before it is assigned on every path. Branches intersect, a branch that always exits does not count, and loop bodies may not run. Inside a constructor the same applies to `this.field` for typed fields without a value, and the constructor may not call a method on `this` or use `this` as a value before those fields are assigned (TypeScript allows this, but the targets would then disagree).
+- `uninitialized-field` — a typed field without a value that the class's own constructor does not assign on every path (TypeScript TS2564), or a typed static field without a value.
+- `untyped-field-read` — reading a field that has neither type nor value. Such a field stays a bare declaration (D045), so writing it is still allowed.
+- `missing-initializer` — a module variable without a value.
+- `untyped-empty-collection` — `list()` or `map()` as the value of an untyped variable, constant or property, whose element type TypeScript cannot know (TS7053, TS7005, never[]).
+
+Breaking: `set name = value` with a plain name is now refused with a pointer to `assign name = value`. Both spelled the same meaning, and the TypeScript reader always produced `assign`, so a TS round trip changed the IR. `set` keeps member and index targets.
+
+Not changed, by design: narrowing through a member path (`if a.b != null`) is still refused as `nullable-access`; copy the member into a local first. Method values remain `unsupported-member-value`. Statements after `return` are allowed, because TypeScript only reports them as suggestions and neither target runs them.
+
+## D062 — Source maps from emitter tracing
+
+Accepted 2026-12-18 for LIRA-36. `convert(…, { sourceMap: true })` adds a map to each TypeScript and Python file. Each entry is an output range, the IR path that produced it and, where the input recorded one, the source range of that node or its nearest ancestor.
+
+- The emitters stay string builders. While tracing, each expression, statement, member and declaration emitter wraps its text (without surrounding whitespace) in private-use markers that carry the node's IR path; the markers are then removed and their offsets become the map. The API generates the plain file as before and returns a map only if the traced text, with markers removed, equals it exactly, so tracing can never change output. Input containing the marker characters gets no map and a non-blocking `source-map-unavailable` issue.
+- Lira input now records the source range of each declaration and statement (its line without indentation). TypeScript input already recorded every modeled node, so TS → Python maps point into the original TypeScript.
+- Identity is the IR path within one revision. Edits renumber paths; regenerate the map. Provenance is kept out of the IR and out of semantic comparison, so formatting changes move source ranges but never change IR, links, output or output ranges.
+- Not yet: maps for the lira target and the description, and a standard Source Map v3 encoding. Both can be derived from these entries.
+
+## D063 — while loops
+
+Accepted 2026-12-18 for LIRA-30, the first shared keyword chosen from the keyword coverage report. `while condition` with an indented body; IR `{ op: "while", condition, body }`; keyword `stmt.while`. TypeScript writes `while (c) { … }` and Python `while c:`. The checker applies the `if` condition rules (collections are refused because their truthiness differs) and treats the body as possibly not running for definite assignment. The TypeScript reader models `while` statements inside functions; a module-level `while`, `do … while` and classic `for` loops stay opaque. `break` and `continue` (without labels) leave or restart the nearest loop of the same callable; they are refused outside a loop body. Labeled statements stay opaque.
+
+## D064 — Fixes from the independent review of December 2026
+
+Accepted 2026-12-18 for LIRA-56. Codex reviewed 351ff36 and its test file (test/review/lira-review.test.mjs) is part of the suite. Every finding reproduced; none is disputed. Each fix was widened to the class of the finding, with cases in the soundness corpus and test/bidirectional/review.test.mjs.
+
+- **Module syntax that changes loading** (LIRA-57, LIRA-58). `export { type A }`, `import defer` and `import { type T }` stay opaque, so TypeScript output keeps them and other targets are refused. Python puts imports used only in annotations under `if TYPE_CHECKING:`, matching TypeScript's elision of type-only imports; annotations are lazy there. Imports used at runtime (calls, `construct`, bases, exports) and unused imports stay eager.
+- **Optional receivers** (LIRA-59). `console?.log(x)` and `xs?.push(x)`, and any call whose receiver is inside an optional chain, are never lowered to print or append.
+- **Equality in version 1 documents** (LIRA-60, revises D054 and D059). Equality now makes the exchange version 2; see the [IR contract](../ir-contract.md). Deviation: unwrapped IR is read with current semantics, so unwrapped IR saved before D054 is not detected.
+- **Helper names** (LIRA-61). Module names starting with `_lira_` and `TYPE_CHECKING` are reserved.
+- **Async entry** (LIRA-62). Python runs an async `main` with `asyncio.run`, imported as `_lira_asyncio` inside the entry block.
+- **Module initialization order** (LIRA-63). Python hoists function definitions above the first statement that runs code at load time, like TypeScript. Reading a later class, variable or constant while the module initializes, directly or through calls, is refused with `init-order` (tools/semantics/init_order.mjs). The search follows local calls, every member of a named local class and lambda bodies, so it can refuse a program whose later read never actually runs.
+- **Nullable elements** (LIRA-64). TypeScript writes `(T | null)[]`.
+- **Narrowing after writes** (LIRA-65). The rest of a block after `if x == null` with an exiting then branch stays narrowed only if the else branch kept `x` non-null. A loop widens every name it may assign a possibly-null value before the condition and body; a literal, construct, list, map, unary or binary value keeps the narrowing.
+- **String index writes** (LIRA-66) are refused with `immutable-binding`.
+- **List literals** (LIRA-67). Items must share a base type (`mixed-list`); null items make the element nullable.
+- **and/or** (LIRA-68). Both return an operand, so both operands need one base type. `a or b` is nullable only if `b` is; `a and b` if either is.
+- **Null checks on collections**. `xs != null` on a nullable list or map is allowed; it was refused as a collection comparison, though it is the same in both targets.
+- **Number truthiness and division by zero** (found while widening the review, revises D058). A number as a condition or as an operand of `and`, `or` or `not` is refused, because NaN is false in TypeScript and true in Python. `_lira_div` returns IEEE Infinity or NaN for a zero divisor instead of raising ZeroDivisionError.
+- **Browser test** (LIRA-69). test/browser runs the served playground in Chromium through Playwright and fails on any missing module route. It is skipped where Playwright is not installed.
+
+Breaking changes: Python output for modules with type-only imports changes (six goldens), saved documents with equality are now version 2, and programs using the refused forms above no longer convert.
+
+## D066 — Lira numbers are Python floats
+
+Accepted 2026-12-18 for LIRA-56 after Codex's recheck, revising D058. Python integer arithmetic lost the sign of zero (`0 * -1`, and `_lira_div` turned `-0.0` into `0`), so `1 / (0 * (0 - 1))` printed Infinity in Python and -Infinity in TypeScript.
+
+- Every Lira number literal is a Python float (`1.0`), so arithmetic is IEEE double arithmetic as in TypeScript, including signed zero and rounding past 2^53.
+- `_lira_div` is plain IEEE division with TypeScript's results for a zero divisor.
+- A list or string index that is not a literal goes through `_lira_index`, which raises for a non-integral number; a literal index is a checked non-negative integer and prints as one.
+- `_lira_str` keeps TypeScript formatting, so printed output is unchanged.
+
+Breaking changes: Python output prints number literals with `.0`, and Python callers of generated functions get floats back (`twice(21)` returns `42.0`). Values imported from other Python modules may still be ints; their sign of zero is not tracked (D053 treats imports as unknown).
+
+Also in the recheck: `init-order` (LIRA-63) follows lexical block and loop scopes instead of collecting every local of a function, and the playground's Generate selects the source range of a target refusal (LIRA-69).
+

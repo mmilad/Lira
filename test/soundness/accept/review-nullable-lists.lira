@@ -1,0 +1,18 @@
+module m
+define function first(xs: list[number?]) -> number
+  define constant x: number? = xs[0]
+  if x == null
+    return 0
+  return x
+define function count(rows: list[list[string?]?]) -> number
+  define variable n: number = 0
+  for row in rows
+    if row != null
+      assign n = n + 1
+  return n
+define export function main()
+  define constant xs: list[number?] = list(null, 2)
+  define constant ys: list[number?] = list(3, null)
+  call print(call first(xs))
+  call print(call first(ys))
+  call print(call count(list(null, list("a", null))))

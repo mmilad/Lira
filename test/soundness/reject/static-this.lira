@@ -1,0 +1,6 @@
+# expect: unresolved-name
+module m
+define class C
+  define public static property n: number = 0
+  define public static method get() -> number
+    return this.n

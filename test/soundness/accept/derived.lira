@@ -1,0 +1,28 @@
+module derived
+
+define class Animal
+  define public property name: string
+  define public property sounds: list[string] = list()
+  define constructor(name: string)
+    set this.name = name
+
+define class Dog extends Animal
+  define public property tricks: list[string] = list()
+  define constructor(name: string)
+    call super(name + " the dog")
+    call append(this.tricks, "sit")
+
+define class Puppy extends Dog
+  define public property age: number = 1
+
+define export function main()
+  define constant a: Dog = construct Dog("Rex")
+  define constant b: Dog = construct Dog("Fido")
+  call append(a.sounds, "woof")
+  call print(a.name)
+  call print(b.name)
+  for s in b.sounds
+    call print("shared " + s)
+  define constant p: Puppy = construct Puppy("Bit")
+  call print(p.name)
+  call print(p.tricks[0])

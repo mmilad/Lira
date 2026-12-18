@@ -1,0 +1,4 @@
+# expect: unsupported-print
+module m
+define export function main()
+  call print(list(1, 2))

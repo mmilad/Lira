@@ -1,0 +1,13 @@
+module m
+define function negate(x: number) -> number
+  return -x
+define export function main()
+  define constant zero: number = 0
+  call print(1 / (0 / (0 - 1)))
+  call print(1 / (0 * (0 - 1)))
+  call print(1 / call negate(zero))
+  call print(1 / (zero - 0))
+  call print(9007199254740991 + 2)
+  define constant xs: list[string] = list("a", "b", "c")
+  call print(xs[4 / 2])
+  call print(7 / 2)

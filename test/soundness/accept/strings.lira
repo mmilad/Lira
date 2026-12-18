@@ -1,0 +1,11 @@
+module strings
+
+define function greet(name: string, polite: boolean) -> string
+  if polite and name != ""
+    return "Dear " + name
+  return name or "nobody"
+
+define export function main()
+  call print(greet("Ada", true))
+  call print(greet("", true))
+  call print(greet("Bob", false))

@@ -1,0 +1,7 @@
+# expect: init-order
+module m
+define constant a: A = construct A()
+define class A
+  define public property n: number = 1
+define export function main()
+  call print(a.n)

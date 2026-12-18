@@ -48,6 +48,8 @@ test("restricted words allow active prefixes, quoted text and names but reject f
     assert.ok(preview(start + text).issues.length, text);
   }
   assert.deepEqual(wordIssues(start + 'define function f(order: Order) -> string\n  return "not a keyword" + order.id'), []);
+  // D060 and LIRA-30: inferred results and while loops are Lira words.
+  assert.deepEqual(wordIssues(start + "define function f(n: number) -> inferred\n  while n > 0\n    assign n = n - 1\n  return n"), []);
   assert.ok(!rejectedEdit(start, "", 0));
   assert.ok(rejectedEdit("", "a".repeat(20001), 20001));
 });
@@ -154,17 +156,31 @@ test("input diagnostics and independent target limits are visible", () => {
   const imported = previewTypeScript(shipping.outputs.ts.code);
   assert.equal(imported.outputs.lira.code, shipping.outputs.lira.code);
   assert.match(imported.outputs.lira.code, /call shippingCost/);
-  assert.ok(imported.outputs.py.error);
+  // Shipping rates is typed Lira, so its TS also reaches Python via Lira (LIRA-51).
+  assert.equal(imported.outputs.py.code, shipping.outputs.py.code);
   const incomplete = previewTypeScript("function f() { return missing }");
   assert.match(incomplete.diagnostics[0].message, /TS2304/);
-  assert.match(incomplete.outputs.lira.error, /explicit parameter and return types/);
+  assert.match(incomplete.outputs.lira.error, /Undeclared name missing/);
+  assert.match(previewTypeScript("function f(x) { return x }").outputs.lira.error, /explicit parameter and field types/);
   assert.ok(incomplete.outputs.ts.code);
   assert.ok(incomplete.outputs.json.code);
   assert.match(previewTypeScript("function {").issues[0].message, /TS\d+/);
-  const unsupported = previewTypeScript(preview(examples["List total"]).outputs.ts.code);
-  assert.equal(unsupported.issues[0].line, 4);
-  assert.match(unsupported.issues[0].message, /ForOfStatement/);
-  assert.equal(unsupported.outputs, undefined);
+  // LIRA-51: the TS backend's own for-of and throw now read back as the same Lira.
+  for (const name of ["List total", "Input validation"]) {
+    const lira = preview(examples[name]).outputs;
+    assert.equal(previewTypeScript(lira.ts.code).outputs.lira.code, lira.lira.code);
+  }
+  const unsupported = previewTypeScript("function f(xs: number[]): number {\n  let total = 0\n  do total = total + 1; while (total < 3)\n  return total\n}");
+  // D059: the loop stays opaque. TypeScript keeps it; Lira and Python are
+  // refused at the loop's own source range.
+  assert.deepEqual(unsupported.issues, []);
+  assert.match(unsupported.outputs.ts.code, /\n  do total = total \+ 1; while \(total < 3\)\n/);
+  for (const target of ["lira", "py"]) {
+    const refusal = unsupported.outputs[target].issues.find(i => i.keyword === "ts.syntax.DoStatement");
+    assert.equal(refusal.line, 3);
+    assert.equal(refusal.column, 3);
+    assert.equal(refusal.path, "/body/0/body/1");
+  }
 });
 
 
@@ -177,17 +193,24 @@ test("the vocabulary strip lists distinct Lira words in reading order", () => {
 test("playground summaries, generated files and target issues match CLI output", () => {
   const cases = [
     ["lira", examples.Addition, "ts"],
-    ["ts", "function greet(s: string): string {return s}", "py"],
+    ["ts", "function greet(s) {return s}", "py"],
+    ["ts", "function greet(s: string): string {return s}", "py-ok"],
+    ["ts", "function greet(s: string) {return s}", "py-ok"],
     ["json", preview(examples.Addition).outputs.json.code, "description"],
   ];
   for (const [from, input, target] of cases) {
     const ui = from === "ts" ? previewTypeScript(input)
       : from === "json" ? previewJSON(input, previewTypeScript) : preview(input);
-    const run = spawnSync(process.execPath, ["tools/lira.mjs", "convert", "-", "--from", from, "--target", target],
+    const run = spawnSync(process.execPath, ["tools/lira.mjs", "convert", "-", "--from", from, "--target", target.slice(0, 2) === "py" ? "py" : target],
       { input, encoding: "utf8" });
-    if (target === "py") {
+    if (target === "py-ok") {
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(run.stdout.trimEnd(), ui.outputs.py.code.trimEnd());
+    } else if (target === "py") {
       assert.equal(run.status, 1);
-      assert.deepEqual(JSON.parse(run.stderr), ui.outputs.py.issues);
+      const reported = JSON.parse(run.stderr);
+      assert.deepEqual(reported.filter(i => i.blocking), ui.outputs.py.issues);
+      assert.deepEqual(reported.filter(i => !i.blocking).map(i => i.tsCode), [7006]);
       assert.equal(run.stdout, "");
     } else {
       assert.equal(run.status, 0, run.stderr);

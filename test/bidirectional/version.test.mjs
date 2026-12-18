@@ -18,7 +18,8 @@ test("migrate and reopen every portable golden without changing its IR", () => {
     const { ir } = importJSON(text);
     assert.deepEqual(ir, JSON.parse(text), file);
     const { code } = serializeIR(ir);
-    assert.deepEqual(JSON.parse(code), { version: 1, ir });
+    // LIRA-60: equality fixes the document at version 2 (strict, D054).
+    assert.deepEqual(JSON.parse(code), { version: text.includes('"op": "=="') || text.includes('"op": "!="') ? 2 : 1, ir });
     assert.deepEqual(importJSON(code).ir, ir);
     assert.deepEqual(previewJSON(code, previewTypeScript), previewJSON(text, previewTypeScript));
   }
@@ -35,14 +36,56 @@ test("source IR restores type omission, module kind, lexical links and captures"
     const restored = importJSON(saved.code);
     assert.deepEqual(semanticView(restored), semanticView(original));
     assert.equal(serializeIR(restored.ir).code, saved.code);
+    // D059: opaque nodes need exchange version 2, and so does equality
+    // (LIRA-60); everything else stays 1.
+    const flat = JSON.stringify(original.ir);
+    assert.equal(JSON.parse(saved.code).version, /"opaque"|"op":"[=!]="/.test(flat) ? 2 : 1, source);
     count++;
   }
-  assert.equal(count, 22);
+  assert.equal(count, inputs.length);
+});
+
+test("opaque nodes are refused in version 1 and in portable Lira IR", () => {
+  const { ir } = importTypeScript("export function f(): void { do {} while (true) }");
+  assert.equal(ir.body[0].body[0].op, "opaque");
+  assert.ok(importJSON(JSON.stringify({ version: 2, ir })).ir);
+  assert.ok(importJSON(JSON.stringify(ir)).ir);
+  assert.equal(importJSON(JSON.stringify({ version: 1, ir })).errors[0].code, "unsupported-ir-version");
+  const portable = importDSL("module m\ndefine function f()\n  return").ir;
+  portable.body[0].body[0] = ir.body[0].body[0];
+  assert.equal(importJSON(JSON.stringify({ version: 2, ir: portable })).ir, null);
+  // A forged opaque text must reparse to the same syntax and text.
+  for (const forged of [{ text: "return;" }, { syntax: "ForStatement" }, { text: "do {} while (false)" }]) {
+    const edited = structuredClone(ir);
+    Object.assign(edited.body[0].body[0], forged);
+    const back = importJSON(JSON.stringify({ version: 2, ir: edited }));
+    if (forged.text === "do {} while (false)") assert.equal(back.ir.body[0].body[0].text, "do {} while (false)");
+    else assert.equal(back.ir, null, JSON.stringify(forged));
+  }
+});
+
+test("version 1 equality keeps its loose meaning or is refused", () => {
+  // Saved on main (113996c) from `function same(x: Number) { return x == 0 }`.
+  const legacy = { version: 1, ir: { module: { op: "module", name: "input", sourceKind: "script" }, body: [
+    { op: "define", kind: "function", name: "same", modifiers: {}, params: [{ name: "x", type: "Number" }], returns: null,
+      body: [{ op: "return", value: { kind: "binary", op: "==", left: { kind: "ref", name: "x" }, right: { kind: "literal", type: "number", value: 0 } } }] }] } };
+  assert.equal(importJSON(JSON.stringify(legacy)).errors[0].code, "legacy-equality");
+  // The same TS IR at version 2 is strict equality and reads fine.
+  assert.ok(importJSON(JSON.stringify({ ...legacy, version: 2 })).ir);
+  // Portable v1: known operand types cannot coerce, so loose equals strict.
+  const known = importDSL("module m\ndefine function f(a: number, b: number) -> boolean\n  return a == b").ir;
+  assert.ok(importJSON(JSON.stringify({ version: 1, ir: known })).ir);
+  assert.equal(JSON.parse(serializeIR(known).code).version, 2);
+  // Portable v1 with an operand of unknown (imported) type is refused.
+  const unknown = importDSL('module m\nimport g from "./g"\ndefine function f(a: number) -> boolean\n  return call g() == a').ir;
+  assert.equal(importJSON(JSON.stringify({ version: 1, ir: unknown })).errors[0].code, "legacy-equality");
+  assert.ok(importJSON(JSON.stringify({ version: 2, ir: unknown })).ir);
+  assert.ok(importJSON(JSON.stringify(unknown)).ir, "bare in-memory IR has current semantics");
 });
 
 test("reject unknown versions, extra semantics and lossy serialization", () => {
   const { ir } = importDSL("module m\ndefine function f() -> number\n  return 42");
-  for (const version of [null, 0, "1", 2]) {
+  for (const version of [null, 0, "1", "2", 3]) {
     const text = JSON.stringify({ version, ir });
     assert.equal(importJSON(text).errors[0].code, "unsupported-ir-version");
     assert.equal(previewJSON(text, previewTypeScript).outputs, undefined);

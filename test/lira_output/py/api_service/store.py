@@ -1,8 +1,9 @@
 # module api_store
 from __future__ import annotations
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
-from .models import User
+if TYPE_CHECKING:
+    from .models import User
 
 class UserStore(Protocol):
     def get(self, id: str) -> User | None:

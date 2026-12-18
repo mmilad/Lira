@@ -1,0 +1,4 @@
+# expect: invalid-inferred-result
+module m
+define interface Shape
+  define method area() -> inferred

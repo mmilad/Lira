@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { preview, previewJSON } from "../../playground/preview.mjs";
-import { importDSL, importTypeScript, roundTrip } from "../../tools/bidirectional/index.mjs";
+import { emit, importDSL, importTypeScript, roundTrip } from "../../tools/bidirectional/index.mjs";
+import { printDSL } from "../../tools/bidirectional/dsl.mjs";
 
 const unit = expression => 'module math\n\ndefine function f(x: number) -> number\n  return ' + expression;
 
@@ -55,4 +56,30 @@ test("invalid imported TS remains analyzable with its existing diagnostics", () 
   const source = 'function f(): number { return "hello" }';
   assert.equal(importTypeScript(source).diagnostics[0].code, 2322);
   assert.ok(roundTrip(source).ok);
+});
+
+test("inferred, explicit void, typed and legacy missing results stay distinct (D060)", () => {
+  const forms = {
+    inferred: ["function f(x: number) { return x }", "-> inferred", null],
+    typed: ["function f(x: number): number { return x }", "-> number", "number"],
+    void: ["function f(x: number): void { }", "", "void"],
+  };
+  for (const [name, [ts, spelling, returns]] of Object.entries(forms)) {
+    const { ir } = importTypeScript(ts);
+    assert.equal(ir.body[0].returns, returns, name);
+    const lira = printDSL(ir);
+    if (spelling) assert.match(lira, new RegExp("define function f\\(x: number\\) " + spelling.replace(/[>-]/g, "\\$&")), name);
+    else assert.doesNotMatch(lira, /->/, name);
+    // Lira -> TypeScript keeps the inferred form as an omitted annotation.
+    const back = importTypeScript(emit(importDSL(lira).ir, "ts").code).ir.body[0];
+    if (name === "void") assert.ok(back.returns === "void" || !("returns" in back), name);
+    else assert.equal(back.returns, returns, name);
+  }
+  // The legacy portable default (no arrow, no returns field) still means void
+  // and stays different from an inferred result in the IR.
+  const legacy = importDSL("module m\ndefine function f(x: number)\n  call print(x)").ir.body[0];
+  assert.equal("returns" in legacy, false);
+  const inferred = importDSL("module m\ndefine function f(x: number) -> inferred\n  call print(x)").ir.body[0];
+  assert.equal(inferred.returns, null);
+  assert.ok(importDSL("module m\ndefine function f(x: number) -> inferred\n  return x\ndefine function g() -> string\n  return call f(1)").errors.some(e => e.code === "return-type-mismatch"));
 });

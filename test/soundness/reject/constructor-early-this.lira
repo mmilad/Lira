@@ -1,0 +1,9 @@
+# expect: unassigned-read
+module m
+define class A
+  define public property n: number
+  define constructor(k: number)
+    call this.show()
+    set this.n = k
+  define public method show()
+    call print(this.n)

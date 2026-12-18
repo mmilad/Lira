@@ -1,0 +1,6 @@
+# expect: invalid-construct
+module m
+define interface I
+  define method f() -> number
+define export function main()
+  define constant i: I = construct I()

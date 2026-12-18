@@ -1,0 +1,11 @@
+module m
+define constant a: number = call read(2)
+define function read(n: number) -> number
+  define constant later = n * 2
+  for item in list(1, 2)
+    call print(item)
+  return later
+define constant later2: number = 1
+define export function main()
+  call print(a)
+  call print(later2)

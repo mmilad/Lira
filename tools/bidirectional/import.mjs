@@ -3,6 +3,23 @@ import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
 
 const K = ts.SyntaxKind;
+// ts.SyntaxKind maps some values to range markers such as FirstStatement.
+// Name each kind by its first real member instead.
+const KIND_NAMES = new Map();
+for (const [name, value] of Object.entries(K)) {
+  if (typeof value === "number" && !/^(First|Last)[A-Z]/.test(name) && !KIND_NAMES.has(value)) KIND_NAMES.set(value, name);
+}
+const kindName = kind => KIND_NAMES.get(kind) ?? String(kind);
+// D059: the syntax of an opaque node names its kind, refined by the operator
+// where one kind covers many constructs, so refusal reports stay precise.
+function syntaxOf(n) {
+  if (ts.isBinaryExpression(n)) return `BinaryExpression.${kindName(n.operatorToken.kind)}`;
+  if (ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) return `${kindName(n.kind)}.${kindName(n.operator)}`;
+  if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isCallExpression(n)) && n.questionDotToken)
+    return `${kindName(n.kind)}.QuestionDotToken`;
+  return kindName(n.kind);
+}
+const opaque = (n, key) => ({ [key]: "opaque", language: "ts", syntax: syntaxOf(n), text: n.getText() });
 const range = n => ({ start: n.getStart(), end: n.end });
 const primitive = new Map([
   [K.NumberKeyword, "number"], [K.StringKeyword, "string"],
@@ -12,12 +29,13 @@ const primitive = new Map([
 class Unsupported extends Error {
   constructor(node, message) {
     super(message);
-    this.diagnostic = { code: "unsupported", kind: K[node.kind], message, ...range(node) };
+    this.diagnostic = { code: "unsupported", kind: kindName(node.kind), message, ...range(node) };
   }
 }
 
-function reject(node, reason = "Outside the supported source subset") {
-  throw new Unsupported(node, reason);
+// Name the construct so a reader need not look up the kind field.
+function reject(node, reason) {
+  throw new Unsupported(node, reason ?? `${kindName(node.kind)} is outside the supported TypeScript subset`);
 }
 
 function identifier(n) {
@@ -25,11 +43,38 @@ function identifier(n) {
   return n.text;
 }
 
+// D059: an unmodeled type is kept as an opaque type with its original text.
+// The analysis that is running records its source range (synchronous only).
+let typeOrigins = null;
 function type(n) {
   if (!n) return null;
+  try {
+    return modeledType(n);
+  } catch (error) {
+    if (!(error instanceof Unsupported)) throw error;
+    const value = opaque(n, "kind");
+    typeOrigins?.set(value, n);
+    return value;
+  }
+}
+
+function modeledType(n) {
   if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
+  if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName) && n.typeName.text === "Record" &&
+      n.typeArguments?.length === 2) {
+    return { kind: "map", key: type(n.typeArguments[0]), value: type(n.typeArguments[1]) };
+  }
   if (ts.isArrayTypeNode(n)) return { kind: "list", element: type(n.elementType) };
-  return primitive.get(n.kind) ?? reject(n, "Unsupported type");
+  // T | null is the only union with a portable meaning (nullable).
+  if (ts.isUnionTypeNode(n) && n.types.length === 2 && ts.isLiteralTypeNode(n.types[1]) &&
+      n.types[1].literal.kind === K.NullKeyword && !ts.isUnionTypeNode(n.types[0])) {
+    const inner = type(n.types[0]);
+    if (inner === "void") reject(n, "Unsupported type void | null");
+    return { kind: "nullable", inner };
+  }
+  if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
+  if (ts.isParenthesizedTypeNode(n)) return type(n.type);
+  return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
 
 function flags(n, allowed) {
@@ -54,10 +99,19 @@ function analyze(source, moduleName) {
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
   const base = { source, fileName: file.fileName, diagnostics };
+  // True when an identifier resolves to the standard library, not to user code.
+  const isGlobal = (n, name) => {
+    if (!ts.isIdentifier(n) || n.text !== name) return false;
+    const symbol = checker.getSymbolAtLocation(n);
+    // An unresolved name is also accepted: the isolated environment has no DOM
+    // or Node typings, so console is undeclared unless the file declares it.
+    return !symbol || symbol.declarations?.every(d => d.getSourceFile() !== file);
+  };
   if (syntax.length) return { ...base, ir: null, errors: syntax.map(d => ({ ...d, kind: "syntax" })) };
 
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
+  typeOrigins = origins;
   const scopeNames = new Map();
   const references = [];
   function mark(n, value) {
@@ -66,14 +120,36 @@ function analyze(source, moduleName) {
   }
   function declare(n, value) {
     scopeNames.set(n, value);
+    declaredNodes.push(n);
     return mark(n, value);
   }
   function ref(n, value) {
     references.push({ value, token: n, symbol: checker.getSymbolAtLocation(n) });
     return mark(n, value);
   }
+  // D059: a construct the reader cannot model becomes an opaque node that
+  // keeps its syntax kind and exact text. Facts recorded while trying to
+  // model it are rolled back, so links never point into a discarded tree.
+  const declaredNodes = [];
+  const opaqueNodes = new Set();
+  const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
+  function guard(model, key) {
+    return n => {
+      const refs = references.length, decls = declaredNodes.length;
+      try {
+        return model(n);
+      } catch (error) {
+        if (!(error instanceof Unsupported)) throw error;
+        references.length = refs;
+        for (const d of declaredNodes.splice(decls)) scopeNames.delete(d);
+        opaqueNodes.add(n);
+        return mark(n, opaque(n, key));
+      }
+    };
+  }
 
-  function parameter(n) {
+  const parameter = guard(modelParameter, "kind");
+  function modelParameter(n) {
     if (n.modifiers || n.dotDotDotToken || n.questionToken || n.initializer || n.name.getText() === "this")
       reject(n, "Expected a plain parameter");
     return declare(n, { name: identifier(n.name), type: type(n.type) });
@@ -95,6 +171,21 @@ function analyze(source, moduleName) {
 
   function call(n, standalone = false) {
     if (n.questionDotToken || n.typeArguments) reject(n, "Optional or generic call");
+    const target = n.expression;
+    // console.log(x) and list.push(x) are the TS spellings of the Lira builtins.
+    // Optional access (console?.log, xs?.push) is never lowered: the builtin
+    // would run unconditionally and drop the short-circuit.
+    const chained = ts.isOptionalChain(target);
+    if (!chained && ts.isPropertyAccessExpression(target) && target.name.text === "log" &&
+        isGlobal(target.expression, "console") && n.arguments.length === 1) {
+      return mark(n, { ...(standalone ? { op: "call" } : { kind: "call" }),
+        callee: { kind: "ref", name: "print" }, args: n.arguments.map(expr) });
+    }
+    if (!chained && standalone && ts.isPropertyAccessExpression(target) && target.name.text === "push" &&
+        n.arguments.length === 1 && checker.isArrayType(checker.getTypeAtLocation(target.expression))) {
+      return mark(n, { op: "call", callee: { kind: "ref", name: "append" },
+        args: [access(target.expression), expr(n.arguments[0])] });
+    }
     const callee = access(n.expression);
     if (["print", "append"].includes(callee.name)) callee.ordinary = true;
     return mark(n, {
@@ -103,7 +194,8 @@ function analyze(source, moduleName) {
     });
   }
 
-  function expr(n) {
+  const expr = guard(modelExpr, "kind");
+  function modelExpr(n) {
     if (ts.isArrowFunction(n)) {
       if (n.typeParameters || n.modifiers) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
@@ -120,6 +212,10 @@ function analyze(source, moduleName) {
       return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
     }
     if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
+    if (ts.isObjectLiteralExpression(n)) {
+      if (n.properties.length) reject(n, "Only an empty object literal (a Lira map) is supported");
+      return mark(n, { kind: "map", entries: [] });
+    }
     if (ts.isElementAccessExpression(n) && !n.questionDotToken) {
       return mark(n, { kind: "index", target: access(n.expression), index: expr(n.argumentExpression) });
     }
@@ -134,10 +230,13 @@ function analyze(source, moduleName) {
       return mark(n, { kind: "unary", op: n.operator === K.MinusToken ? "-" : "not", expr: expr(n.operand) });
     if (ts.isBinaryExpression(n)) {
       const op = n.operatorToken.getText();
-      if (!["+", "-", "*", "/", "<", ">", "<=", ">=", "==", "!=", "&&", "||"].includes(op))
-        reject(n.operatorToken, "Unsupported binary operator");
+      if (op === "==" || op === "!=")
+        reject(n.operatorToken, `Loose ${op} coerces its operands. Use ${op}= for Lira equality.`);
+      if (!["+", "-", "*", "/", "<", ">", "<=", ">=", "===", "!==", "&&", "||"].includes(op))
+        reject(n.operatorToken, `Unsupported binary operator ${op}`);
+      const names = { "&&": "and", "||": "or", "===": "==", "!==": "!=" };
       return mark(n, {
-        kind: "binary", op: op === "&&" ? "and" : op === "||" ? "or" : op,
+        kind: "binary", op: names[op] ?? op,
         left: expr(n.left), right: expr(n.right),
       });
     }
@@ -164,17 +263,44 @@ function analyze(source, moduleName) {
     return ts.isBlock(n) ? n.statements.map(statement) : [statement(n)];
   }
 
-  function statement(n) {
+  const statement = guard(modelStatement, "op");
+  function modelStatement(n) {
     if (ts.isReturnStatement(n)) {
       return mark(n, { op: "return", value: n.expression ? expr(n.expression) : null });
     }
     if (ts.isVariableStatement(n)) return variable(n);
+    if (ts.isForOfStatement(n) && !n.awaitModifier && ts.isVariableDeclarationList(n.initializer)) {
+      const list = n.initializer;
+      const d = list.declarations[0];
+      if (list.getFirstToken().kind !== K.ConstKeyword || list.declarations.length !== 1 || d.type || d.initializer)
+        reject(list, "Expected for (const name of items)");
+      const loop = declare(d, { op: "for", name: identifier(d.name) });
+      loop.iterable = expr(n.expression);
+      loop.body = branch(n.statement);
+      return mark(n, loop);
+    }
+    if ((ts.isBreakStatement(n) || ts.isContinueStatement(n)) && !n.label) {
+      return mark(n, { op: ts.isBreakStatement(n) ? "break" : "continue" });
+    }
+    if (ts.isWhileStatement(n)) {
+      return mark(n, { op: "while", condition: expr(n.expression), body: branch(n.statement) });
+    }
+    if (ts.isThrowStatement(n)) {
+      const e = n.expression;
+      if (ts.isNewExpression(e) && isGlobal(e.expression, "Error") && e.arguments?.length === 1 &&
+          ts.isStringLiteral(e.arguments[0])) {
+        return mark(n, { op: "throw", value: expr(e.arguments[0]) });
+      }
+      reject(n, "Only throw new Error(\"message\") is supported");
+    }
     if (ts.isIfStatement(n)) {
       return mark(n, { op: "if", condition: expr(n.expression), then: branch(n.thenStatement),
         else: n.elseStatement ? branch(n.elseStatement) : null });
     }
     if (ts.isExpressionStatement(n)) {
       const e = n.expression;
+      if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
+        return mark(n, { op: "super", args: e.arguments.map(expr) });
       if (ts.isCallExpression(e)) return mark(n, call(e, true));
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
@@ -187,21 +313,30 @@ function analyze(source, moduleName) {
   }
 
   function callable(n, kind, allowed) {
-    const signature = ts.isMethodSignature(n);
+    const modifiers = flags(n, allowed);
+    const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
     if ((!signature && !n.body) || n.typeParameters || n.asteriskToken || n.questionToken) reject(n);
     if (!n.name && kind !== "constructor") reject(n, "Anonymous declaration");
-    const modifiers = flags(n, allowed);
-    if (modifiers.async && n.type) reject(n.type, "Explicit async result");
+    let result = n.type;
+    if (modifiers.async && result) {
+      // Lira async callables declare their resolved type. TS spells it Promise<T>.
+      if (!ts.isTypeReferenceNode(result) || !ts.isIdentifier(result.typeName) ||
+          result.typeName.text !== "Promise" || result.typeArguments?.length !== 1) {
+        reject(result, "An async result must be Promise<T>");
+      }
+      result = result.typeArguments[0];
+    }
     const value = declare(n, {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
       modifiers, params: n.parameters.map(parameter),
     });
-    if (kind !== "constructor" && kind !== "setter") value.returns = type(n.type);
+    if (kind !== "constructor" && kind !== "setter") value.returns = type(result);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
   }
 
-  function member(n) {
+  const member = guard(modelMember, "op");
+  function modelMember(n) {
     const visibility = ["public", "private", "protected"];
     if (ts.isGetAccessorDeclaration(n) || ts.isSetAccessorDeclaration(n)) {
       const getter = ts.isGetAccessorDeclaration(n);
@@ -210,26 +345,79 @@ function analyze(source, moduleName) {
       return callable(n, getter ? "getter" : "setter", [...visibility, "static"]);
     }
     if (ts.isConstructorDeclaration(n)) return callable(n, "constructor", visibility);
-    if (ts.isMethodSignature(n) || ts.isMethodDeclaration(n))
-      return callable(n, "method", [...visibility, "static", "async"]);
+    if (ts.isMethodSignature(n)) return callable(n, "method", []);
+    if (ts.isMethodDeclaration(n)) return callable(n, "method", [...visibility, "static", "async", "abstract"]);
+    if (ts.isPropertySignature(n) && !n.questionToken && n.type) {
+      return declare(n, { op: "define", kind: "property", name: identifier(n.name), modifiers: flags(n, []), type: type(n.type) });
+    }
     if (ts.isPropertyDeclaration(n) && !n.questionToken && !n.exclamationToken) {
+      // Lira declares an untyped field without a value as `name: unknown` (D042).
+      // An implicit-any field keeps an explicit null annotation, like parameters (D039).
+      const untyped = n.type?.kind === K.UnknownKeyword;
+      if (untyped && n.initializer) reject(n.type, "unknown has no Lira type. Give the property a type.");
       const value = declare(n, { op: "define", kind: "property", name: identifier(n.name),
         modifiers: flags(n, [...visibility, "static", "readonly"]) });
-      if (n.type) value.type = type(n.type);
+      if (n.type && !untyped) value.type = type(n.type);
+      if (!n.type && !n.initializer) value.type = null;
       if (n.initializer) value.init = expr(n.initializer);
       return value;
     }
     reject(n);
   }
 
-  function declaration(n) {
+  const declaration = guard(modelDeclaration, "op");
+  function modelDeclaration(n) {
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
-      if (!n.name || n.typeParameters || n.heritageClauses) reject(n);
-      return declare(n, { op: "define", kind: ts.isClassDeclaration(n) ? "class" : "interface",
-        name: identifier(n.name), modifiers: flags(n, ["export"]),
-        extends: null, implements: [], members: n.members.map(member) });
+      const isClass = ts.isClassDeclaration(n);
+      if (!n.name || n.typeParameters) reject(n);
+      let base = null;
+      const implemented = [];
+      for (const clause of n.heritageClauses ?? []) {
+        for (const h of clause.types) {
+          if (h.typeArguments || !ts.isIdentifier(h.expression)) reject(h, "Expected a named base type");
+          const name = identifier(h.expression);
+          if (clause.token === K.ExtendsKeyword && isClass && clause.types.length === 1) base = name;
+          else if (clause.token === K.ImplementsKeyword && isClass) implemented.push(name);
+          else reject(h, "Interfaces cannot extend in Lira yet");
+        }
+      }
+      return declare(n, { op: "define", kind: isClass ? "class" : "interface",
+        name: identifier(n.name), modifiers: flags(n, isClass ? ["export", "abstract"] : ["export"]),
+        extends: base, implements: implemented, members: n.members.map(member) });
+    }
+    if (ts.isImportDeclaration(n)) {
+      const clause = n.importClause;
+      // `import defer` and `import type` change when or whether the module
+      // loads; a plain import would make it eager (LIRA-58).
+      if (!clause || clause.isTypeOnly || clause.phaseModifier || clause.name || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
+        reject(n, "Only named or namespace imports are supported");
+      const source = n.moduleSpecifier.text;
+      const bindings = clause.namedBindings;
+      if (ts.isNamespaceImport(bindings)) {
+        return declare(bindings, { op: "import", source, style: "namespace", alias: identifier(bindings.name) });
+      }
+      const items = bindings.elements.map(e => {
+        if (e.isTypeOnly) reject(e, "Type-only imports are outside the subset");
+        const item = { name: identifier(e.propertyName ?? e.name), alias: e.propertyName ? identifier(e.name) : null };
+        return declare(e, item);
+      });
+      if (!items.length) reject(n, "Empty import");
+      return mark(n, { op: "import", source, style: "named", items });
+    }
+    if (ts.isExportDeclaration(n)) {
+      if (n.isTypeOnly || n.moduleSpecifier || !n.exportClause || !ts.isNamedExports(n.exportClause))
+        reject(n, "Only export { name } lists are supported");
+      return mark(n, { op: "export", items: n.exportClause.elements.map(e => {
+        // export { type A } erases A at runtime; a plain export item would
+        // make it a value export in every target.
+        if (e.isTypeOnly) reject(e, "Type-only export specifiers are outside the subset");
+        return mark(e, {
+        name: identifier(e.propertyName ?? e.name),
+        alias: e.propertyName ? identifier(e.name) : null,
+      });
+      }) });
     }
     reject(n);
   }
@@ -254,9 +442,11 @@ function analyze(source, moduleName) {
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
       const origin = receiver
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
-        : symbol?.valueDeclaration;
+        : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
       const target = scopeNames.get(origin);
-      const binding = target ? paths.get(target) : symbol ? "external" : "unresolved";
+      // A name declared inside opaque text is "opaque", never "external".
+      const binding = target ? paths.get(target) ?? "opaque"
+        : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
       const capture = !!(target && owner && ts.isArrowFunction(owner) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };

@@ -1,0 +1,7 @@
+# expect: unassigned-read
+module m
+define function f(xs: list[number]) -> number
+  define variable total: number
+  for x in xs
+    assign total = x
+  return total

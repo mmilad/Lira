@@ -6,7 +6,7 @@
   "description": "Language Independent Representation API",
   "scripts": {
     "generate": "node tools/lira_pipeline.mjs generate",
-    "test": "npm run check:examples && npm run test:outputs && npm run test:legacy && npm run test:source && npm run report && npm run test:playground && npm run test:api",
+    "test": "npm run check:examples && npm run test:outputs && npm run test:soundness && npm run test:keywords && npm run test:legacy && npm run test:source && npm run report && npm run test:playground && npm run test:api && npm run test:review && npm run test:browser",
     "check:examples": "node tools/lira_keyword_dsl.mjs check",
     "check:registry": "node tools/lira_registry_check.mjs",
     "check:baseline": "node test/bidirectional/baseline.mjs",
@@ -19,7 +19,12 @@
     "serve": "node tools/serve.mjs",
     "test:playground": "node --test test/playground.test.mjs",
     "test:api": "node --test test/api/*.test.mjs",
-    "test:package": "node --test test/package.test.mjs"
+    "test:review": "node --test test/review/*.test.mjs",
+    "test:browser": "node --test test/browser/*.test.mjs",
+    "test:package": "node --test test/package.test.mjs",
+    "test:soundness": "node --test test/soundness.test.mjs",
+    "test:keywords": "node --test test/keywords.test.mjs",
+    "report:keywords": "node tools/keyword_report.mjs --write"
   },
   "optionalDependencies": {
     "typescript": "5.9.3"
@@ -44,6 +49,8 @@
     "tools/emitters.mjs",
     "tools/lira_parser.mjs",
     "tools/lira_semantics.mjs",
+    "tools/semantics/*.mjs",
+    "tools/keywords.mjs",
     "tools/bidirectional/*.mjs",
     "docs/conversion-api.md",
     "docs/ir-contract.md"

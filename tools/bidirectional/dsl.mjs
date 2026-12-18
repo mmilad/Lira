@@ -1,3 +1,4 @@
+import { checkBindings } from "../lira_semantics.mjs";
 import { liraIssues } from "./issues.mjs";
 import { TARGETS } from "../emitters.mjs";
 import { equalData } from "./equal.mjs";
@@ -44,7 +45,10 @@ function header(n) {
   if (n.extends) s += " extends " + n.extends;
   if (n.implements?.length) s += " implements " + n.implements.join(", ");
   if (n.params) s += "(" + n.params.map(p => p.name + ": " + type(p.type)).join(", ") + ")";
-  if ("returns" in n) s += " -> " + type(n.returns);
+  // Lira spells a void result by omitting the arrow (legacy default, D039).
+  // An inferred result (D060) is spelled -> inferred.
+  if (n.returns === null) s += " -> inferred";
+  else if ("returns" in n && n.returns !== "void") s += " -> " + type(n.returns);
   if (n.type) s += ": " + type(n.type);
   if (n.init) s += " = " + expression(n.init);
   return s;
@@ -60,10 +64,13 @@ function statement(n) {
     case "assign": return "assign " + n.name + " = " + expression(n.value);
     case "set": return "set " + expression(n.target) + " = " + expression(n.value);
     case "call": return expression(n);
+    case "super": return "call super(" + n.args.map(expression).join(", ") + ")";
     case "return": return n.value ? "return " + expression(n.value) : "return";
     case "throw": return "throw " + expression(n.value);
     case "if": return "if " + expression(n.condition);
     case "for": return "for " + n.name + " in " + expression(n.iterable);
+    case "while": return "while " + expression(n.condition);
+    case "break": case "continue": return n.op;
     default: throw Error("Unsupported DSL statement " + n.op);
   }
 }
@@ -76,26 +83,42 @@ function stripIds(value, parsed) {
     .map(([k, v]) => [k, stripIds(v, parsed?.[k])]));
 }
 
+// An explicit void result and the Lira default mean the same thing.
+function voidAsDefault(value) {
+  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map(voidAsDefault);
+  return Object.fromEntries(Object.entries(value)
+    .filter(([k, v]) => !(k === "returns" && v === "void" && Array.isArray(value.params)))
+    .map(([k, v]) => [k, voidAsDefault(v)]));
+}
+
 function verifyDSL(ir) {
   const lines = ["module " + ir.module.name];
-  function write(nodes, pad) {
-    for (const n of nodes) {
-      lines.push(pad + statement(n));
-      write(n.members ?? n.body ?? n.then ?? [], pad + "  ");
+  // Attach the IR path of the node that cannot be printed.
+  function write(nodes, pad, base) {
+    nodes.forEach((n, i) => {
+      const path = base + "/" + i;
+      try {
+        lines.push(pad + statement(n));
+      } catch (error) {
+        throw Object.assign(error, { path: error.path ?? path });
+      }
+      const key = n.members ? "members" : n.body ? "body" : "then";
+      write(n[key] ?? [], pad + "  ", path + "/" + key);
       if (n.else) {
         lines.push(pad + "else");
-        write(n.else, pad + "  ");
+        write(n.else, pad + "  ", path + "/else");
       }
-    }
+    });
   }
-  write(ir.body, "");
+  write(ir.body, "", "/body");
   const code = lines.join("\n") + "\n";
   const parsed = reviewSource(code);
   if (!parsed.legal) {
     const { message, path } = parsed.issues[0];
     throw Object.assign(Error(message), { path });
   }
-  const expected = stripIds(ir, parsed.ir);
+  const expected = voidAsDefault(stripIds(ir, parsed.ir));
   // For the import subset, sourceKind is recoverable from the export flags.
   if ("sourceKind" in expected.module) {
     const external = parsed.ir.body.some(n => n.op === "import" || n.op === "export" || n.modifiers?.export);
@@ -115,7 +138,8 @@ export function printDSL(ir) {
 export function importDSL(source) {
   const result = reviewSource(source);
   const errors = result.issues.map(i => i.toDict());
-  return { source, ir: result.legal ? normalizeIr(result.ir) : null, errors, issues: liraIssues(source, errors) };
+  return { source, ir: result.legal ? normalizeIr(result.ir) : null, errors, issues: liraIssues(source, errors),
+    ...(result.legal ? { spans: result.spans } : {}) };
 }
 
 function validateDSL(ir) {
@@ -132,6 +156,22 @@ export function emitDSL(ir, target, { entry = false } = {}) {
 }
 
 export const IR_VERSION = 1;
+// D059: exchange version 2 adds opaque nodes. A document without them is
+// still written as version 1, so existing readers keep working.
+export const IR_VERSIONS = [1, 2];
+export function hasOpaque(value) {
+  if (!value || typeof value !== "object") return false;
+  if (value.kind === "opaque" || value.op === "opaque") return true;
+  return Object.values(value).some(hasOpaque);
+}
+// LIRA-60: version 2 also fixes the meaning of == and != as strict equality
+// (D054). Version 1 wrote them as loose TypeScript equality.
+export function hasEquality(value) {
+  if (!value || typeof value !== "object") return false;
+  if (value.kind === "binary" && (value.op === "==" || value.op === "!=")) return true;
+  return Object.values(value).some(hasEquality);
+}
+export const exchangeVersion = ir => hasOpaque(ir) || hasEquality(ir) ? 2 : IR_VERSION;
 
 // JSON may represent either frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
@@ -139,8 +179,11 @@ export function readJSON(source, onDSL, onTypeScript) {
   const document = JSON.parse(source);
   let ir = document;
   if (document && typeof document === "object" && Object.hasOwn(document, "version")) {
-    if (document.version !== IR_VERSION) {
-      throw Object.assign(Error("Unsupported IR version. Expected 1."), { code: "unsupported-ir-version" });
+    if (!IR_VERSIONS.includes(document.version)) {
+      throw Object.assign(Error("Unsupported IR version. Expected 1 or 2."), { code: "unsupported-ir-version" });
+    }
+    if (document.version === 1 && hasOpaque(document.ir)) {
+      throw Object.assign(Error("Opaque nodes require IR version 2."), { code: "unsupported-ir-version" });
     }
     if (!Object.hasOwn(document, "ir") || Object.keys(document).length !== 2) {
       throw Error("A versioned document must contain only version and ir.");
@@ -151,6 +194,20 @@ export function readJSON(source, onDSL, onTypeScript) {
       typeof ir.module.name !== "string" || !/^[A-Za-z_]\w*$/.test(ir.module.name)) {
     throw Error("Expected a Lira module with a name and a body array.");
   }
-  if ("sourceKind" in ir.module) return onTypeScript(ir);
-  return onDSL(validateDSL(ir));
+  // Only saved exchange documents (always versioned) carry version 1
+  // semantics. Bare IR is the in-memory form and has current semantics.
+  const legacy = document?.version === 1 && hasEquality(ir);
+  if ("sourceKind" in ir.module) {
+    if (legacy) throw Object.assign(Error("This version 1 TypeScript-profile document uses == or !=, which then meant loose equality. Re-import the TypeScript source."), { code: "legacy-equality" });
+    return onTypeScript(ir);
+  }
+  const checked = validateDSL(ir);
+  if (legacy) {
+    const issues = [];
+    checkBindings(structuredClone(checked.body), (_node, path, code, message) => {
+      if (code === "legacy-equality") issues.push({ path, message });
+    }, { legacyEquality: true });
+    if (issues.length) throw Object.assign(Error(`${issues[0].message} (at ${issues[0].path})`), { code: "legacy-equality", path: issues[0].path });
+  }
+  return onDSL(checked);
 }

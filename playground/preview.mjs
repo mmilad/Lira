@@ -26,8 +26,11 @@ export function render(result) {
     if (target === "description") state.description = code;
     else outputs[view(target)] = { code: code.trimEnd() };
   }
+  // A target can have several blockers (one per unsupported keyword). Show the first, keep all.
   for (const problem of result.issues.filter(d => d.blocking && d.target)) {
-    outputs[view(problem.target)] = { error: problem.message, issues: [problem] };
+    const out = outputs[view(problem.target)];
+    if (out?.issues) out.issues.push(problem);
+    else outputs[view(problem.target)] = { error: problem.message, issues: [problem] };
   }
   return { ...state, name: result.ir.module.name, outputs };
 }

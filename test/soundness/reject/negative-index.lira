@@ -1,0 +1,4 @@
+# expect: invalid-index
+module m
+define function last(xs: list[number]) -> number
+  return xs[-1]

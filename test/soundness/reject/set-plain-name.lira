@@ -1,0 +1,6 @@
+# expect: invalid-lira
+module m
+define function f() -> number
+  define variable n: number = 1
+  set n = 2
+  return n

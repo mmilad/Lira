@@ -1,0 +1,4 @@
+# expect: reserved-name
+module m
+define class inferred
+  define public property n: number = 0
