@@ -69,6 +69,7 @@ function statement(n) {
     case "if": return "if " + expression(n.condition);
     case "for": return "for " + n.name + " in " + expression(n.iterable);
     case "while": return "while " + expression(n.condition);
+    case "break": case "continue": return n.op;
     default: throw Error("Unsupported DSL statement " + n.op);
   }
 }

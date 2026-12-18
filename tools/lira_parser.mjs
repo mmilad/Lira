@@ -1029,6 +1029,23 @@ function reviewSource(text) {
       continue;
     }
 
+    // LIRA-30: break and continue act on the nearest enclosing loop of the
+    // same callable.
+    if (line === "break" || line === "continue") {
+      let inLoop = false;
+      for (let i = stack.length - 1; i >= 0; i -= 1) {
+        if (["for_body", "while_body"].includes(stack[i].scope)) { inLoop = true; break; }
+        if (CALLABLE_KINDS.has(stack[i].scope)) break;
+      }
+      if (!inLoop) {
+        issues.push(issue(`${line} is only valid inside a for or while body`, ["F13"], idx));
+        continue;
+      }
+      counters.stmt += 1;
+      addStatement({ id: `stmt_${counters.stmt}`, op: line });
+      continue;
+    }
+
     if (line.startsWith("return")) {
       if (line !== "return" && !line.startsWith("return ")) {
         issues.push(issue(`invalid return statement: ${line}`, ["F1"], idx));

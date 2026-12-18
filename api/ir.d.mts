@@ -58,6 +58,7 @@ export type Statement = { id?: string } & (
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
   | { op: "while"; condition: Expression; body: Statement[] }
+  | { op: "break" } | { op: "continue" }
 ) | OpaqueStatement;
 export interface NamedItem { name: string; alias: string | null }
 export type ModuleItem = Binding | (Callable & { kind: "function" })

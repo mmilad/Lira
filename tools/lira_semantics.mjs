@@ -52,9 +52,11 @@ const nonNull = type => type?.kind === "nullable" ? type.inner : type === "null"
 const isNullable = type => type?.kind === "nullable";
 const known = type => type !== undefined && type !== null;
 
-// A statement list exits when control can never fall off its end.
+// A statement list exits when control can never fall off its end. break and
+// continue only occur inside loop bodies, which this never descends into, so
+// they cannot make a function body count as returning.
 function exits(stmts) {
-  return (stmts || []).some(s => s.op === "return" || s.op === "throw" ||
+  return (stmts || []).some(s => s.op === "return" || s.op === "throw" || s.op === "break" || s.op === "continue" ||
     (s.op === "if" && s.else && exits(s.then) && exits(s.else)));
 }
 

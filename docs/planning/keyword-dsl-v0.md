@@ -537,7 +537,7 @@ return found
 
 ### while (D063)
 
-`while condition` repeats its indented body while the condition holds. The condition follows the same rules as `if` (no collections). The body may not run, so assignments inside it do not count as definite afterwards. There is no `break` or `continue` yet; leave a loop with `return`.
+`while condition` repeats its indented body while the condition holds. The condition follows the same rules as `if` (no collections). The body may not run, so assignments inside it do not count as definite afterwards. `break` leaves the nearest `for` or `while` loop and `continue` starts its next iteration; both are refused outside a loop body.
 
 ```lira
 define function countdown(n: number) -> string

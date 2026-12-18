@@ -226,6 +226,8 @@ export const VOCABULARY = Object.freeze([
     "else",
     "for",
     "while",
+    "break",
+    "continue",
   ].map((word) => ({
     id: `operation.${word}`,
     semantic: word,

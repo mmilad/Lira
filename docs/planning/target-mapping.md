@@ -85,8 +85,9 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `< <= > >=` | native | native | compatible | Two numbers or two strings only (D053). String order can differ for characters outside the BMP. |
 | `and` / `or` / `not` | `&&` / `\|\|` / `!` | `and` / `or` / `not` | compatible | Collection truthiness differs. |
 | `if` / `else` | `if` / `else` | `if` / `else` | compatible | Prefer boolean conditions. |
-| `for x in xs` | `for (const x of xs)` | `for x in xs` | exact | Indentation body; no `break`/`continue` yet |
-| `while c` | `while (c) { … }` | `while c:` | exact | D063: condition rules as for `if`; no `break`/`continue` yet |
+| `for x in xs` | `for (const x of xs)` | `for x in xs` | exact | Indentation body |
+| `while c` | `while (c) { … }` | `while c:` | exact | D063: condition rules as for `if` |
+| `break`, `continue` | `break;`, `continue;` | `break`, `continue` | exact | D063: nearest loop only; no labels |
 | `throw "msg"` | `throw new Error("msg")` | `raise Exception("msg")` | compatible | String messages only in v1; no `try`/`catch` yet |
 | `call print(expr)` | `console.log(expr)` | `print(expr)`, or `print(_lira_str(expr))` unless the argument is known to be a string | exact | D034, D058. Strings, numbers and booleans print identically. |
 | `call append(list, item)` | `list.push(item)` | `list.append(item)` | exact | Portable list growth (D035) |

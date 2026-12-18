@@ -1,0 +1,5 @@
+# expect: invalid-lira
+module m
+define function f(n: number)
+  if n > 0
+    break

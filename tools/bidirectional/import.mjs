@@ -276,6 +276,9 @@ function analyze(source, moduleName) {
       loop.body = branch(n.statement);
       return mark(n, loop);
     }
+    if ((ts.isBreakStatement(n) || ts.isContinueStatement(n)) && !n.label) {
+      return mark(n, { op: ts.isBreakStatement(n) ? "break" : "continue" });
+    }
     if (ts.isWhileStatement(n)) {
       return mark(n, { op: "while", condition: expr(n.expression), body: branch(n.statement) });
     }
