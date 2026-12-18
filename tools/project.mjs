@@ -40,6 +40,109 @@ function exportsOf(ir) {
   return out;
 }
 
+// Tokens of opaque TypeScript text, read lazily and only as far as needed.
+// Whitespace and comments are skipped. A token the reader cannot classify
+// safely (template, escape, unterminated comment) yields null, which callers
+// treat as "any name may come from here".
+const SPACE = /\s+|\/\/[^\n\r\u2028\u2029]*|\/\*[\s\S]*?\*\//y;
+const NAME = /[\p{ID_Start}$_][\p{ID_Continue}$\u200c\u200d]*/uy;
+const STRING = /(["'])((?:(?!\1)[^\\\n\r])*)\1/y;
+function tokens(text) {
+  let i = 0;
+  const at = re => { re.lastIndex = i; const m = re.exec(text); if (m) i = re.lastIndex; return m; };
+  return () => {
+    while (at(SPACE));
+    if (i >= text.length) return { type: "end" };
+    if (text.startsWith("/*", i)) return null;
+    let m;
+    if ((m = at(NAME))) return { type: "name", value: m[0] };
+    if ((m = at(STRING))) return { type: "string", value: m[2] };
+    if (/[\\`"']/.test(text[i])) return null;
+    return { type: "punct", value: text[i++] };
+  };
+}
+const isPunct = (t, value) => t?.type === "punct" && t.value === value;
+const isWord = (t, value) => t?.type === "name" && t.value === value;
+
+// Names one top-level opaque statement may export: undefined when it is not
+// an export, { names: [...] } for a finite list, { names: null } when any
+// name may come from it and { names: null, default: false } for `export *`,
+// which never re-exports `default`.
+const ANY = { names: null };
+function exportedNames(text) {
+  const next = tokens(text);
+  let t = next();
+  // Decorators may precede `export` on a class: `@a.b(...)` or `@(...)`.
+  // A decorator this reader cannot skip leaves the statement uncertain.
+  const skipCall = () => {
+    for (let depth = 1; depth;) {
+      t = next();
+      if (!t || t.type === "end") return false;
+      if (isPunct(t, "(")) depth++;
+      if (isPunct(t, ")")) depth--;
+    }
+    t = next();
+    return true;
+  };
+  const decorated = isPunct(t, "@");
+  while (isPunct(t, "@")) {
+    t = next();
+    if (isPunct(t, "(")) { if (!skipCall()) return ANY; continue; }
+    for (;;) {
+      if (t?.type !== "name") return ANY;
+      t = next();
+      if (!isPunct(t, ".")) break;
+      t = next();
+    }
+    if (isPunct(t, "(") && !skipCall()) return ANY;
+  }
+  if (!t) return decorated ? ANY : undefined;
+  if (!isWord(t, "export")) return;
+  t = next();
+  if (isWord(t, "default")) return { names: ["default"] };
+  // `export type { T }` and `export type * from` list names like their value forms.
+  if (isWord(t, "type")) { t = next(); if (!isPunct(t, "{") && !isPunct(t, "*")) return ANY; }
+  if (isPunct(t, "*")) {
+    t = next();
+    if (isWord(t, "from")) return { names: null, default: false };
+    if (!isWord(t, "as")) return ANY;
+    t = next();
+    return t?.type === "name" || t?.type === "string" ? { names: [t.value] } : ANY;
+  }
+  if (!isPunct(t, "{")) return ANY;
+  // `{ [type] local [as exported], ... }`; the exported name is always last.
+  const names = [];
+  for (;;) {
+    const parts = [];
+    for (t = next(); t?.type === "name" || t?.type === "string"; t = next()) parts.push(t);
+    if (!isPunct(t, ",") && !isPunct(t, "}")) return ANY;
+    const word = k => parts[k].type === "name" ? parts[k].value : null;
+    if (parts.length) {
+      const shaped = parts.length === 1 || (parts.length === 2 && word(0) === "type") ||
+        (parts.length === 3 && word(1) === "as") || (parts.length === 4 && word(0) === "type" && word(2) === "as");
+      if (!shaped) return ANY;
+      names.push(parts.at(-1).value);
+    } else if (isPunct(t, ",")) return ANY;
+    if (isPunct(t, "}")) return { names };
+  }
+}
+
+// Top-level opaque text that may add exports the IR does not list, such as
+// `export { f as g } from "./a"`, `export * from`, `export =` or an exported
+// declaration the reader could not model.
+function opaqueExportsOf(ir) {
+  const out = [];
+  ir.body.forEach((n, i) => {
+    if (n.op !== "opaque") return;
+    const declared = /^(ExportDeclaration|ExportAssignment)$/.test(n.syntax);
+    const found = exportedNames(typeof n.text === "string" ? n.text : "") ?? (declared ? ANY : undefined);
+    if (found) out.push({ path: "/body/" + i, ...found });
+  });
+  return out;
+}
+
+const mayProvide = (o, name) => o.names ? o.names.includes(name) : !(o.default === false && name === "default");
+
 /**
  * parsers: { lira?, ts? } single-file parse functions of the public API.
  * input: { files: Record<string, string>, entry?: string }
@@ -65,7 +168,8 @@ export function resolveProject(parsers, input) {
       continue;
     }
     const unit = parse({ from: language, source });
-    modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [] });
+    modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [],
+      opaqueExports: unit.ir ? opaqueExportsOf(unit.ir) : [] });
     if (!unit.ir) issues.push(problem(file, "unreadable-module", unit.issues[0]?.message ?? "The file could not be read."));
   }
   for (const m of modules.values()) {
@@ -111,7 +215,15 @@ export function resolveProject(parsers, input) {
         const at = `${path}/items/${k}`;
         const exported = target.exports.find(e => e.name === item.name);
         if (!exported) {
-          issues.push(problem(m.file, "import-not-exported", `${r.to} does not export ${item.name}.`, { path: at }));
+          // An export kept as opaque text may provide the name; that is not
+          // a proven absence, so it is reported without blocking.
+          const opaque = target.opaqueExports.filter(o => mayProvide(o, item.name)).map(o => o.path);
+          if (opaque.length) {
+            issues.push(problem(m.file, "import-unverified", `${r.to} does not declare ${item.name}, but exports kept as opaque text may provide it; the import is not verified.`,
+              { path: at, blocking: false, to: r.to, opaque }));
+          } else {
+            issues.push(problem(m.file, "import-not-exported", `${r.to} does not export ${item.name}.`, { path: at }));
+          }
           return;
         }
         links.push({ from: m.file, at, name: item.alias ?? item.name, to: r.to, binding: "export",

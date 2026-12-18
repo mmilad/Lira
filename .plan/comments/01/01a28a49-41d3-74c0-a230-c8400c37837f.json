@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a49-41d3-74c0-a230-c8400c37837f",
+  "ticketId": "01a28a15-b450-72e9-b753-0b63b79b4bab",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth b42afa8), D075. Records: `record(x: 1, y)` / `record[x: number, y: number]`; TS object literals with plain or shorthand fields and type literals with required plain fields; Python dicts with `p[\"x\"]` field access (checker records which member parts are record fields). Exact, invariant structural matching; never matches a class. Refused: ==/!=, records as conditions, calling a field, non-primitive map keys (new map-key-type check), spread/computed/quoted keys/methods/optional/readonly. Open: named record types (type User = {...}), acceptance item 1. Tests: test/api/records.test.mjs, soundness accept records.lira + 11 rejects. closure.test opaque object example now uses a quoted key. Catalog 27 -> 30/156. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T17:53:06.517Z"
+}

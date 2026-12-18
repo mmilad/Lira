@@ -5,10 +5,10 @@
   "title": "Declare the existing optional Issue.keyword diagnostic field",
   "kind": "bug",
   "description": "Expose the existing runtime keyword on the public TypeScript Issue declaration without changing diagnostic production or JSON format. It is optional because other issues may not have a keyword.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [
-    "review-requested"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
@@ -35,5 +35,14 @@
     "actual": "Runtime provides keyword for an unsupported-output refusal, but the public Issue declaration omits it; consumers currently need a property-existence guard"
   },
   "createdAt": "2026-12-18T15:13:45.148Z",
-  "updatedAt": "2026-12-18T15:43:36.597Z"
+  "updatedAt": "2026-12-18T18:15:27.913Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Claude implemented; independently approved by Codex. Milestone branch integrated into main.",
+    "verifiedBy": "Codex Linux 284/284; Pixel Windows 284/284 including Chromium and package checks. Combined Windows tree and catalog checked before merge.",
+    "commits": [
+      "742a9f42567daeae892db00baa184d7fa1da5dd8"
+    ]
+  },
+  "completedAt": "2026-12-18T18:15:27.913Z"
 }

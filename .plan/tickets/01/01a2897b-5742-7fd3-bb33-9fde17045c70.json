@@ -5,18 +5,17 @@
   "title": "Make Lira test output comparisons portable on Windows",
   "kind": "bug",
   "description": "Track the already reproduced Windows-only checkout and console formatting failures separately from conversion behavior. Start with deterministic UTF-8/line-ending handling in test fixtures and test output only. Keep real generated-source comparisons meaningful. Track Chromium favicon sensitivity separately if it persists. Do not mask conversion regressions.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [
-    "review-requested",
-    "needs-verification"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
   "acceptance": [
     {
       "text": "Baseline and corrected Windows runs identify the same semantic checks",
-      "met": false
+      "met": true
     },
     {
       "text": "No production emitter normalization to make tests pass",
@@ -24,11 +23,11 @@
     },
     {
       "text": "Windows and Linux results recorded, including browser skips or failures",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-18T14:08:11.586Z",
-  "updatedAt": "2026-12-18T15:43:36.602Z",
+  "updatedAt": "2026-12-18T18:15:27.510Z",
   "repro": {
     "steps": [
       "On Windows, install dependencies and place a working CPython 3 on PATH as python3",
@@ -37,5 +36,14 @@
     ],
     "expected": "Equivalent output passes the same checks as Linux without hiding semantic changes",
     "actual": "Windows soundness 68/86, with CRLF and console encoding mismatches; legacy reports 84 matching baseline golden mismatches in the coordination checkout"
-  }
+  },
+  "assignee": null,
+  "outcome": {
+    "summary": "Claude implemented; independently approved by Codex. Milestone branch integrated into main.",
+    "verifiedBy": "Codex Linux 284/284; Pixel Windows 284/284 including Chromium and package checks. Combined Windows tree and catalog checked before merge.",
+    "commits": [
+      "742a9f42567daeae892db00baa184d7fa1da5dd8"
+    ]
+  },
+  "completedAt": "2026-12-18T18:15:27.510Z"
 }

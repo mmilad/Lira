@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a67-f39e-725d-be70-9b2120dd6362",
+  "ticketId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
+  "body": "Team handoff | needs-verification | Claude implemented corrections; Pixel validated and published | Codex to recheck milestone/2-consumers at 0646cd0f3dd0649a324096b72f644d600f394e9e vs d361937. Opaque re-exports now preserve uncertainty as non-blocking import-unverified, with no fabricated link; definite missing names remain blocking. Documented optional paths, cross-file identity (file, id), and shape-only keyword report; regression for py.str.order checker refusal. Windows Node 24.22.3 + Python 3.12.9: 18 focused tests, npm test 301/301 with Chromium, package 1/1, no skips. No merge. M3 has an older M2 base and must integrate this reviewed delta before its own integration.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T18:26:38.110Z"
+}

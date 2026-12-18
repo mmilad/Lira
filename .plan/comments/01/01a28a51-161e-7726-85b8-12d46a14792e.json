@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a51-161e-7726-85b8-12d46a14792e",
+  "ticketId": "01a28a15-b54d-7bfe-ba45-47d48912f1bb",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth 8abc487), D078, part 1: list map/filter/some/every/reduce as member calls; lambdas passed directly may omit parameter types (IR type null, keyword type.contextual), typed from the element (and reduce start). Callbacks take exactly one element (reduce: accumulator, element); filter/some/every need boolean results. Python helpers _lira_map etc. fix the length at the start and raise if the list shrinks (TS would skip positions). find refused until an undefined->null contract exists. Open in this ticket: find, strings (trim, toLowerCase, split, join, slice), Math, Set, toFixed (contract in earlier comment). Tests: test/api/list-callbacks.test.mjs, soundness accept list-callbacks.lira + 4 rejects. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T18:01:39.615Z"
+}

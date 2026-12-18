@@ -5,7 +5,7 @@
   "title": "Name external functions and types without defining them",
   "kind": "feature",
   "description": "14 Recognizer snippets refer to something defined elsewhere: Unknown type User, Order, Row, Event, Post, State, Message (12) and Undeclared name repository, externalLibrary, parse (3). Snippets and real modules both call code Lira cannot see. Proposal: an explicit external declaration (for example extern function or extern type, or an import with a declared signature) so analysis, facts and target output can proceed. Unknown members of an external type stay unknown, never invented.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [
     "consumer-recognizer"
@@ -16,22 +16,22 @@
   "acceptance": [
     {
       "text": "External names and types are declared explicitly in Lira and survive round trips",
-      "met": false
+      "met": true
     },
     {
       "text": "The checker treats an external value as unknown instead of guessing its type or effects",
-      "met": false
+      "met": true
     },
     {
       "text": "Facts mark calls to external names as unresolved",
-      "met": false
+      "met": true
     },
     {
       "text": "TypeScript import adds the declarations only when the user opts in, never silently",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:48.075Z",
-  "updatedAt": "2026-12-18T16:56:48.075Z"
+  "updatedAt": "2026-12-18T17:53:06.518Z"
 }

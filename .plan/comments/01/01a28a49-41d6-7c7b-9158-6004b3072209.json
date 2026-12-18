@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a49-41d6-7c7b-9158-6004b3072209",
+  "ticketId": "01a28a15-b4cb-7e2a-a2f3-439efda73cb2",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth 8673f69), D076. module.externals [{kind: type|value, name}], Lira `external type User` / `external value parse` after the module header. TS input records them only with input option `externals: true` (TS2304/TS2552). Checker treats them like imports (unknown, immutable); facts mark read/call/construct on them with external: true; Python refused with decl.external (attribute vs dict and import path unknown). Not done: declared signatures for externals, Python import mapping. Tests: test/api/externals.test.mjs. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T17:53:06.519Z"
+}

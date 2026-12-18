@@ -18,7 +18,7 @@
     },
     {
       "text": "npm test passes on Linux and Windows, browser checks included",
-      "met": false
+      "met": true
     },
     {
       "text": "No accepted program behaves differently in TypeScript and Python for string ordering or computed indexes",
@@ -31,6 +31,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.340Z",
-  "updatedAt": "2026-12-18T15:36:15.091Z",
+  "updatedAt": "2026-12-18T18:15:27.110Z",
   "assignee": null
 }

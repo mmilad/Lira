@@ -5,7 +5,7 @@
   "title": "Record literals and structural object types",
   "kind": "feature",
   "description": "17 Recognizer snippets construct or accept plain records: object literals (14, e.g. to-options, repo-span), inline object types and type aliases such as type User = { firstName: string, lastName: string } (method, dependent). Python mapping options: TypedDict or dataclass for named types, dict for literals. Coordinate with LIRA-33 for named types.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [
     "consumer-recognizer"
@@ -16,22 +16,22 @@
   "acceptance": [
     {
       "text": "Object literals with known keys have a Lira spelling and a decided Python mapping",
-      "met": false
+      "met": true
     },
     {
       "text": "Named record types (type alias with an object type) can be declared and referenced",
-      "met": false
+      "met": true
     },
     {
       "text": "Field reads and writes on records keep their type through the checker",
-      "met": false
+      "met": true
     },
     {
       "text": "Shorthand, computed keys and spread are refused precisely unless separately designed",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:47.952Z",
-  "updatedAt": "2026-12-18T16:56:47.952Z"
+  "updatedAt": "2026-12-18T18:01:39.605Z"
 }

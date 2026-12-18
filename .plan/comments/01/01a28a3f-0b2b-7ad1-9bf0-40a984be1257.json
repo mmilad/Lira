@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a3f-0b2b-7ad1-9bf0-40a984be1257",
+  "ticketId": "01a28a15-b54d-7bfe-ba45-47d48912f1bb",
+  "body": "From LIRA-83: number.toFixed(d) lands here. Contract to implement: JS picks n with n/10^d - x closest to zero and the larger n on exact ties of the binary value (so (0.5).toFixed(0) = \"1\", (2.5).toFixed(0) = \"3\", (1.005).toFixed(2) = \"1.00\"), handles x < 0 by sign, and falls back to String(x) for |x| >= 1e21. Python: Decimal(x).quantize(..., ROUND_HALF_UP) on the exact binary value, -0 printed as 0.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T17:41:57.165Z"
+}

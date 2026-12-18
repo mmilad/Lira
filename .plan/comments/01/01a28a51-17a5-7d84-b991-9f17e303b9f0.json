@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a51-17a5-7d84-b991-9f17e303b9f0",
+  "ticketId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
+  "body": "Team handoff | review-finding | Claude implements | Codex reviews | Claude to correct resolver uncertainty and consumer contract, then request recheck. d3619379225788ba5e228afef269f8900de5a895 vs c9a3f31ef30317901c6671f29dbcf7a3e903c745. Not merged. Parent has open children. Linux Node 24.24.0 npm run test:package 1/1 and node --test test/api/{project,symbols}.test.mjs test/keywords.test.mjs 17/17 no skips. Installed tarball probe: unlabelled a.ts and b.ts exporting same yield input:same twice. Aliased imports link to distinct files. Use file plus id, no global id guarantee found. Document that pair explicitly.\n\nBlocker tools/project.mjs: resolveProject entry c.ts and files a.ts exporting function f, b.ts containing export { f } from \"./a\", c.ts containing import { f } from \"./b\". Returns unsupported-import nonblocking for b then a false blocking import-not-exported for c. Preserve uncertainty when an opaque export could provide the name, or resolve it. Add regression alongside genuine missing export. Also docs/conversion-api.md promises paths for every blocking project issue, but invalid-project-path and missing-entry have no path. Qualify.\n\nConsumer caveat: Python def less(a: str, b: str) -> bool: return a < b reports empty ts/lira blockers via keywords even as conversion refuses both with py.str.order at /body/0/body/0/value. Document shape-only report or include checker blockers. No Windows, full second suite or combined-tree run. Pixel coordinates reviewed integration with main consumer files.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T18:01:40.005Z"
+}

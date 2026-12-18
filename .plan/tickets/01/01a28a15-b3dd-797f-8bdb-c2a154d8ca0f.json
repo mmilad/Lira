@@ -5,7 +5,7 @@
   "title": "Template strings, conditional expressions, increments and number-to-text",
   "kind": "feature",
   "description": "From the Recognizer catalog (test/consumers/recognizer-catalog.json): 23 snippets need at least one of these. Template strings (13, e.g. full-name, method), ?: (5), statement increments like count++ and += (3: side-effect, global-counter, register), number-to-text in concatenation such as n + \" files\" (branches) and n.toFixed(2) (currency, price-label). Also spread, typeof, ** and in (1-2 each). Formatter is Recognizer's first role and nearly every formatter snippet uses a template or number-to-text.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [
     "consumer-recognizer"
@@ -16,22 +16,22 @@
   "acceptance": [
     {
       "text": "Template strings get a Lira spelling or lower to explicit concatenation with a documented text conversion per target",
-      "met": false
+      "met": true
     },
     {
       "text": "Number-to-text has one portable contract (D-entry) covering integers, fractions and fixed decimals in TS and Python",
-      "met": false
+      "met": true
     },
     {
       "text": "Conditional expressions and statement increments round-trip with evaluation order checked",
-      "met": false
+      "met": true
     },
     {
       "text": "Each new form has a trusted cross-language behavior test and a refusal case",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:47.837Z",
-  "updatedAt": "2026-12-18T16:56:47.837Z"
+  "updatedAt": "2026-12-18T17:41:57.162Z"
 }

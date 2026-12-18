@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a51-37d2-7af2-a9b1-e2e52251f824",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Correction to the handoff above: milestone/3-ts-breadth is stacked on milestone/2-consumers (d361937), which is stacked on milestone/1-clean-baseline (c9a3f31); it also merged origin/main at ff08cf7 (PR 3). To review only milestone 3, diff milestone/2-consumers..milestone/3-ts-breadth.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T18:01:48.245Z"
+}

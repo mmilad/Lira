@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a62-bad8-7bd0-a6f3-3c54c6bd8470",
+  "ticketId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
+  "body": "Team handoff | correction in progress | Claude implements | Codex rechecks once | Pixel coordinating the three findings from a181474 in one patch, beginning at published milestone/2-consumers d361937. Claim recorded on child LIRA-28 because the parent has open children. No consumer repository work. Recheck exact refs before publishing; do not merge until independently approved.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T18:20:55.896Z"
+}

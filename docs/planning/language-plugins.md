@@ -36,7 +36,7 @@ interface LanguagePlugin {
 
 - **Keywords read.** A reader produces only shared keywords, its own keywords and its own opaque `<id>.syntax.<Kind>` nodes. The tests read every Lira fixture, the TypeScript corpus and the 28 generated Python files and check this for every node.
 - **Keywords written.** `writes` holds only shared keywords and the plugin's own keywords. A plugin never writes another language's keywords.
-- **Language keywords.** Each has a unique id with its plugin's prefix and a description. `py.str.order` is the one keyword found by the type checker instead of by node shape (D068).
+- **Language keywords.** Each has a unique id with its plugin's prefix and a description. `py.str.order` is the one keyword found by the type checker instead of by node shape (D068). `keywordsOf`, `blockers` and the keywords report are shape-only by design, so they never list it; it appears only as an `unsupported-output` issue of the ts and lira targets (test/keywords.test.mjs and test/api/string-order.test.mjs check both sides).
 - **Refusal reasons.** Every unsupported keyword disables the target with one blocking `unsupported-output` issue per use, carrying `target`, `keyword`, `path` and the source range when known. The message is `<target> cannot express <keyword>. <reason>`; the reason is a specific hint, the keyword's description, or the generic opaque-syntax reason.
 
 A reader must never drop meaning: a construct it cannot model becomes an opaque node, or the read fails with a located issue when even that is impossible (syntax errors).
