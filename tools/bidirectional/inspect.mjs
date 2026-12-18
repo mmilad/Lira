@@ -25,6 +25,8 @@ export function operations(ir) {
         break;
       case "ref": case "member": event("read", value(n)); break;
       case "literal": break;
+      // D059: opaque text is not analyzed, so it reports no reads or writes.
+      case "opaque": event("opaque", n.language + "." + n.syntax); break;
       case "call":
         child("callee"); list("args"); event("call", value(n.callee)); break;
       case "super": list("args"); event("call", "super"); break;
@@ -60,7 +62,9 @@ export function describe(ir, links = []) {
     const say = s => lines.push("  ".repeat(depth) + s + ".");
     const many = (k, d) => n[k]?.forEach((item, i) => visit(item, at + "/" + k + "/" + i, d));
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
-    if (n.op === "define") {
+    if (n.op === "opaque" || n.kind === "opaque") {
+      if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if (n.op === "define") {
       const flags = Object.keys(n.modifiers).sort().join(" ");
       const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
       say("Defines " + subject + (n.init ? " as " + value(n.init) : ""));

@@ -35,11 +35,16 @@ function isAppendCallee(callee) {
   return callee?.kind === "ref" && !callee.ordinary && callee.name === "append";
 }
 
+// Opaque TypeScript keeps its exact text (D059). Parenthesize it where an
+// operator could bind into it; the reader removes the parentheses again.
+const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
+
 function emitTsType(t) {
   if (!t) return "void";
   if (typeof t === "object" && t) {
-    if (t.kind === "nullable") return `${emitTsType(t.inner)} | null`;
-    if (t.kind === "list") return `${emitTsType(t.element)}[]`;
+    if (t.kind === "opaque") return t.text;
+    if (t.kind === "nullable") return `${wrapOpaque(t.inner)} | null`;
+    if (t.kind === "list") return `${wrapOpaque(t.element)}[]`;
     if (t.kind === "map") {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }
@@ -79,6 +84,9 @@ function emitTsBinaryOp(op) {
 function emitTsExpr(expr) {
   if (!expr) return "undefined";
   switch (expr.kind) {
+    case "opaque":
+      // Spread and holes are list syntax, not expressions: never wrap them.
+      return ["SpreadElement", "OmittedExpression"].includes(expr.syntax) ? expr.text : `(${expr.text})`;
     case "lambda": {
       const signature = `(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
       const body = expr.expression ? emitTsExpr(expr.expression) : `{\n${emitTsBody(expr.body, 1)}}`;
@@ -234,7 +242,7 @@ function emitPyExpr(expr) {
 
 function emitTsParams(params) {
   return (params || [])
-    .map((p) => p.type === null ? p.name : `${p.name}: ${emitTsType(p.type)}`)
+    .map((p) => p.kind === "opaque" ? p.text : p.type === null ? p.name : `${p.name}: ${emitTsType(p.type)}`)
     .join(", ");
 }
 
@@ -246,6 +254,7 @@ function emitPyParams(params, { staticMethod = false, isCtor = false } = {}) {
 
 function emitTsStmt(stmt, indent) {
   const pad = "  ".repeat(indent);
+  if (stmt.op === "opaque") return pad + stmt.text;
   if (stmt.op === "return") {
     if (stmt.value == null) return `${pad}return;`;
     return `${pad}return ${emitTsExpr(stmt.value)};`;
@@ -373,6 +382,7 @@ function emitTsCallableReturn(node) {
 
 function emitTsMember(member, indent, imported) {
   const pad = "  ".repeat(indent);
+  if (member.op === "opaque") return pad + member.text;
   const vis = emitTsVisibility(member);
   const abs = mod(member, "abstract") ? "abstract " : "";
   const st = mod(member, "static") ? "static " : "";
@@ -410,6 +420,7 @@ function emitTsMember(member, indent, imported) {
 }
 
 function emitTsDecl(node, imported) {
+  if (node.op === "opaque") return node.text;
   if (node.op === "import") {
     const from = emitTsImportSpecifier(node.source);
     if (node.style === "namespace") {

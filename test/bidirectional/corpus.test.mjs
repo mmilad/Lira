@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { roundTrip } from "../../tools/bidirectional/index.mjs";
+import { roundTrip, emit } from "../../tools/bidirectional/index.mjs";
 import { fingerprint } from "../../tools/bidirectional/compiler.mjs";
 import cases from "./cases.json" with { type: "json" };
 import baseline from "./diagnostics.json" with { type: "json" };
@@ -54,8 +54,11 @@ for (const [id, check] of Object.entries(checks)) {
   });
 }
 
-const refusals = {
-  canonical: ["CallExpression", "key.trim()"],
+// D059: rows with constructs outside the modeled subset still round-trip to
+// TypeScript. The smallest unmodeled node is kept as opaque text, and every
+// other target is refused with its ts.syntax keyword at that path.
+const opaque = {
+  canonical: ["CallExpression", "key.trim().toLowerCase()"],
   shadow: ["Block", '{ const x = "local"; log(x) }'],
   "read-async": ["AwaitExpression", "await store.read(key)"],
   "current-user": ["Parameter", "s?: Session"],
@@ -64,32 +67,44 @@ const refusals = {
   fail: ["NeverKeyword", "never"],
 };
 
-assert.deepEqual([...Object.keys(checks), ...Object.keys(refusals)].sort(), cases.map(c => c.id).sort());
+assert.deepEqual([...Object.keys(checks), ...Object.keys(opaque)].sort(), cases.map(c => c.id).sort());
 
-test("strict equality round trips as === and loose equality is refused at its operator", () => {
+function opaqueNodes(value, path = "", out = []) {
+  if (!value || typeof value !== "object") return out;
+  if (value.kind === "opaque" || value.op === "opaque") out.push({ path, node: value });
+  else for (const [key, child] of Object.entries(value)) opaqueNodes(child, path + "/" + key, out);
+  return out;
+}
+
+test("strict equality round trips as === and loose equality stays opaque at its operator", () => {
   const strict = roundTrip(cases.find(c => c.id === "branches").source);
   assert.match(strict.code, /n === 1/);
-  for (const op of ["==", "!="]) {
-    const source = `function f(n: number) { return n ${op} 1 }`;
+  for (const [op, token] of [["==", "EqualsEqualsToken"], ["!=", "ExclamationEqualsToken"]]) {
+    const source = `function f(n: number): boolean { return n ${op} 1 }`;
     const r = roundTrip(source);
-    assert.equal(r.ok, false);
-    assert.equal(r.errors[0].kind, op === "==" ? "EqualsEqualsToken" : "ExclamationEqualsToken");
-    assert.equal(source.slice(r.errors[0].start, r.errors[0].end), op);
-    assert.match(r.errors[0].message, /coerces/);
+    assert.ok(r.ok);
+    assert.match(r.code, new RegExp(`n ${op} 1`));
+    const [{ path, node }] = opaqueNodes(r.before.ir);
+    assert.deepEqual([path, node.syntax, node.text], ["/body/0/body/0/value", "BinaryExpression." + token, `n ${op} 1`]);
+    const refusal = emit(r.before.ir, "py").errors.find(e => e.path === path);
+    assert.match(refusal.message, /coerces/);
   }
 });
-for (const [id, [kind, text]] of Object.entries(refusals)) {
-  test("preserve and diagnose " + id, () => {
+for (const [id, [syntax, text]] of Object.entries(opaque)) {
+  test("preserve opaque " + id, () => {
     const { source } = cases.find(c => c.id === id);
     const r = roundTrip(source);
-    assert.equal(r.ok, false);
-    assert.equal(r.code, null);
-    assert.equal(r.before.ir, null);
-    assert.equal(r.before.source, source);
+    assert.ok(r.ok, JSON.stringify(r.errors));
     assert.deepEqual(r.before.diagnostics, baseline[id]);
-    const [error] = r.errors;
-    assert.equal(error.code, "unsupported");
-    assert.equal(error.kind, kind);
-    assert.equal(source.slice(error.start, error.end), text);
+    const found = opaqueNodes(r.before.ir).filter(o => o.node.syntax === syntax && o.node.text === text);
+    assert.equal(found.length, 1, JSON.stringify(opaqueNodes(r.before.ir)));
+    const [{ path }] = found;
+    const span = r.before.spans[path];
+    assert.equal(source.slice(span.start, span.end), text);
+    for (const target of ["dsl", "py"]) {
+      const refused = emit(r.before.ir, target);
+      assert.equal(refused.code, null);
+      assert.ok(refused.errors.some(e => e.keyword === "ts.syntax." + syntax && e.path === path));
+    }
   });
 }

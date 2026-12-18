@@ -1,7 +1,18 @@
 /** Structural types for portable and checked TypeScript units. Use validate for runtime checks. */
+/**
+ * D059: a construct a language reader recognizes but cannot model with a
+ * keyword. It keeps the source language, the reader's syntax kind and the
+ * exact source text. Only a writer for the same language can print it; every
+ * other target is refused with the keyword `<language>.syntax.<syntax>`.
+ * Opaque nodes occur only in imported units and need exchange version 2.
+ */
+export interface Opaque { language: "ts"; syntax: string; text: string }
+export type OpaqueType = Opaque & { kind: "opaque" };
+export type OpaqueExpression = Opaque & { kind: "opaque" };
+export type OpaqueStatement = Opaque & { id?: string; op: "opaque" };
 export type TypeRef = string | { kind: "list"; element: TypeRef }
-  | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef };
-export interface Parameter { name: string; type: TypeRef | null }
+  | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef } | OpaqueType;
+export type Parameter = { name: string; type: TypeRef | null } | (Opaque & { kind: "opaque" });
 export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
 export type Index = { kind: "index"; target: Expression; index: Expression };
 export type Operator = "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "and" | "or";
@@ -11,7 +22,7 @@ export type Expression =
   | { kind: "literal"; type: "number"; value: number }
   | { kind: "literal"; type: "boolean"; value: boolean }
   | { kind: "literal"; type: "null"; value: null }
-  | Reference | Index
+  | Reference | Index | OpaqueExpression
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Expression[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression }
@@ -36,7 +47,7 @@ export type Callable = Declaration & {
   body: Statement[] | null;
 };
 export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })
-  | (Declaration & { kind: "property"; type?: TypeRef | null; init?: Expression });
+  | (Declaration & { kind: "property"; type?: TypeRef | null; init?: Expression }) | OpaqueStatement;
 export type Statement = { id?: string } & (
   | Binding | ({ op: "call" } & Call)
   | { op: "return"; value: Expression | null }
@@ -46,13 +57,13 @@ export type Statement = { id?: string } & (
   | { op: "set"; target: Reference | Index; value: Expression }
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
-);
+) | OpaqueStatement;
 export interface NamedItem { name: string; alias: string | null }
 export type ModuleItem = Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "class" | "interface"; extends: string | null; implements: string[]; members: Member[] })
   | { id?: string; op: "import"; source: string; style: "namespace"; alias: string }
   | { id?: string; op: "import"; source: string; style: "named"; items: NamedItem[] }
-  | { id?: string; op: "export"; items: NamedItem[] };
+  | { id?: string; op: "export"; items: NamedItem[] } | OpaqueStatement;
 export interface IR {
   module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" };
   body: ModuleItem[];

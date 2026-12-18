@@ -168,9 +168,16 @@ test("input diagnostics and independent target limits are visible", () => {
     assert.equal(previewTypeScript(lira.ts.code).outputs.lira.code, lira.lira.code);
   }
   const unsupported = previewTypeScript("function f(xs: number[]): number {\n  let total = 0\n  while (total < 3) total = total + 1\n  return total\n}");
-  assert.equal(unsupported.issues[0].line, 3);
-  assert.match(unsupported.issues[0].message, /WhileStatement/);
-  assert.equal(unsupported.outputs, undefined);
+  // D059: the loop stays opaque. TypeScript keeps it; Lira and Python are
+  // refused at the loop's own source range.
+  assert.deepEqual(unsupported.issues, []);
+  assert.match(unsupported.outputs.ts.code, /\n  while \(total < 3\) total = total \+ 1\n/);
+  for (const target of ["lira", "py"]) {
+    const refusal = unsupported.outputs[target].issues.find(i => i.keyword === "ts.syntax.WhileStatement");
+    assert.equal(refusal.line, 3);
+    assert.equal(refusal.column, 3);
+    assert.equal(refusal.path, "/body/0/body/1");
+  }
 });
 
 

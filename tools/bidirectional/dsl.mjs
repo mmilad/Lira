@@ -150,6 +150,15 @@ export function emitDSL(ir, target, { entry = false } = {}) {
 }
 
 export const IR_VERSION = 1;
+// D059: exchange version 2 adds opaque nodes. A document without them is
+// still written as version 1, so existing readers keep working.
+export const IR_VERSIONS = [1, 2];
+export function hasOpaque(value) {
+  if (!value || typeof value !== "object") return false;
+  if (value.kind === "opaque" || value.op === "opaque") return true;
+  return Object.values(value).some(hasOpaque);
+}
+export const exchangeVersion = ir => hasOpaque(ir) ? 2 : IR_VERSION;
 
 // JSON may represent either frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
@@ -157,8 +166,11 @@ export function readJSON(source, onDSL, onTypeScript) {
   const document = JSON.parse(source);
   let ir = document;
   if (document && typeof document === "object" && Object.hasOwn(document, "version")) {
-    if (document.version !== IR_VERSION) {
-      throw Object.assign(Error("Unsupported IR version. Expected 1."), { code: "unsupported-ir-version" });
+    if (!IR_VERSIONS.includes(document.version)) {
+      throw Object.assign(Error("Unsupported IR version. Expected 1 or 2."), { code: "unsupported-ir-version" });
+    }
+    if (document.version === 1 && hasOpaque(document.ir)) {
+      throw Object.assign(Error("Opaque nodes require IR version 2."), { code: "unsupported-ir-version" });
     }
     if (!Object.hasOwn(document, "ir") || Object.keys(document).length !== 2) {
       throw Error("A versioned document must contain only version and ir.");

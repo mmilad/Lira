@@ -3,6 +3,23 @@ import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
 
 const K = ts.SyntaxKind;
+// ts.SyntaxKind maps some values to range markers such as FirstStatement.
+// Name each kind by its first real member instead.
+const KIND_NAMES = new Map();
+for (const [name, value] of Object.entries(K)) {
+  if (typeof value === "number" && !/^(First|Last)[A-Z]/.test(name) && !KIND_NAMES.has(value)) KIND_NAMES.set(value, name);
+}
+const kindName = kind => KIND_NAMES.get(kind) ?? String(kind);
+// D059: the syntax of an opaque node names its kind, refined by the operator
+// where one kind covers many constructs, so refusal reports stay precise.
+function syntaxOf(n) {
+  if (ts.isBinaryExpression(n)) return `BinaryExpression.${kindName(n.operatorToken.kind)}`;
+  if (ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) return `${kindName(n.kind)}.${kindName(n.operator)}`;
+  if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isCallExpression(n)) && n.questionDotToken)
+    return `${kindName(n.kind)}.QuestionDotToken`;
+  return kindName(n.kind);
+}
+const opaque = (n, key) => ({ [key]: "opaque", language: "ts", syntax: syntaxOf(n), text: n.getText() });
 const range = n => ({ start: n.getStart(), end: n.end });
 const primitive = new Map([
   [K.NumberKeyword, "number"], [K.StringKeyword, "string"],
@@ -12,13 +29,13 @@ const primitive = new Map([
 class Unsupported extends Error {
   constructor(node, message) {
     super(message);
-    this.diagnostic = { code: "unsupported", kind: K[node.kind], message, ...range(node) };
+    this.diagnostic = { code: "unsupported", kind: kindName(node.kind), message, ...range(node) };
   }
 }
 
 // Name the construct so a reader need not look up the kind field.
 function reject(node, reason) {
-  throw new Unsupported(node, reason ?? `${K[node.kind]} is outside the supported TypeScript subset`);
+  throw new Unsupported(node, reason ?? `${kindName(node.kind)} is outside the supported TypeScript subset`);
 }
 
 function identifier(n) {
@@ -26,8 +43,22 @@ function identifier(n) {
   return n.text;
 }
 
+// D059: an unmodeled type is kept as an opaque type with its original text.
+// The analysis that is running records its source range (synchronous only).
+let typeOrigins = null;
 function type(n) {
   if (!n) return null;
+  try {
+    return modeledType(n);
+  } catch (error) {
+    if (!(error instanceof Unsupported)) throw error;
+    const value = opaque(n, "kind");
+    typeOrigins?.set(value, n);
+    return value;
+  }
+}
+
+function modeledType(n) {
   if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
   if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName) && n.typeName.text === "Record" &&
       n.typeArguments?.length === 2) {
@@ -42,8 +73,8 @@ function type(n) {
     return { kind: "nullable", inner };
   }
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
-  if (ts.isParenthesizedTypeNode(n)) reject(n, "Parenthesized types are outside the supported subset");
-  return primitive.get(n.kind) ?? reject(n, `Unsupported type ${K[n.kind]}`);
+  if (ts.isParenthesizedTypeNode(n)) return type(n.type);
+  return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
 
 function flags(n, allowed) {
@@ -80,6 +111,7 @@ function analyze(source, moduleName) {
 
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
+  typeOrigins = origins;
   const scopeNames = new Map();
   const references = [];
   function mark(n, value) {
@@ -88,14 +120,36 @@ function analyze(source, moduleName) {
   }
   function declare(n, value) {
     scopeNames.set(n, value);
+    declaredNodes.push(n);
     return mark(n, value);
   }
   function ref(n, value) {
     references.push({ value, token: n, symbol: checker.getSymbolAtLocation(n) });
     return mark(n, value);
   }
+  // D059: a construct the reader cannot model becomes an opaque node that
+  // keeps its syntax kind and exact text. Facts recorded while trying to
+  // model it are rolled back, so links never point into a discarded tree.
+  const declaredNodes = [];
+  const opaqueNodes = new Set();
+  const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
+  function guard(model, key) {
+    return n => {
+      const refs = references.length, decls = declaredNodes.length;
+      try {
+        return model(n);
+      } catch (error) {
+        if (!(error instanceof Unsupported)) throw error;
+        references.length = refs;
+        for (const d of declaredNodes.splice(decls)) scopeNames.delete(d);
+        opaqueNodes.add(n);
+        return mark(n, opaque(n, key));
+      }
+    };
+  }
 
-  function parameter(n) {
+  const parameter = guard(modelParameter, "kind");
+  function modelParameter(n) {
     if (n.modifiers || n.dotDotDotToken || n.questionToken || n.initializer || n.name.getText() === "this")
       reject(n, "Expected a plain parameter");
     return declare(n, { name: identifier(n.name), type: type(n.type) });
@@ -137,7 +191,8 @@ function analyze(source, moduleName) {
     });
   }
 
-  function expr(n) {
+  const expr = guard(modelExpr, "kind");
+  function modelExpr(n) {
     if (ts.isArrowFunction(n)) {
       if (n.typeParameters || n.modifiers) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
@@ -205,7 +260,8 @@ function analyze(source, moduleName) {
     return ts.isBlock(n) ? n.statements.map(statement) : [statement(n)];
   }
 
-  function statement(n) {
+  const statement = guard(modelStatement, "op");
+  function modelStatement(n) {
     if (ts.isReturnStatement(n)) {
       return mark(n, { op: "return", value: n.expression ? expr(n.expression) : null });
     }
@@ -270,7 +326,8 @@ function analyze(source, moduleName) {
     return value;
   }
 
-  function member(n) {
+  const member = guard(modelMember, "op");
+  function modelMember(n) {
     const visibility = ["public", "private", "protected"];
     if (ts.isGetAccessorDeclaration(n) || ts.isSetAccessorDeclaration(n)) {
       const getter = ts.isGetAccessorDeclaration(n);
@@ -299,7 +356,8 @@ function analyze(source, moduleName) {
     reject(n);
   }
 
-  function declaration(n) {
+  const declaration = guard(modelDeclaration, "op");
+  function modelDeclaration(n) {
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
@@ -370,7 +428,9 @@ function analyze(source, moduleName) {
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
         : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
       const target = scopeNames.get(origin);
-      const binding = target ? paths.get(target) : symbol ? "external" : "unresolved";
+      // A name declared inside opaque text is "opaque", never "external".
+      const binding = target ? paths.get(target) ?? "opaque"
+        : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
       const capture = !!(target && owner && ts.isArrowFunction(owner) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };

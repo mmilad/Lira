@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { describe, emit, operations, roundTrip } from "../../tools/bidirectional/index.mjs";
+import { keywordsOf, isOpaqueKeyword } from "../../tools/keywords.mjs";
 import cases from "./cases.json" with { type: "json" };
 import baseline from "./diagnostics.json" with { type: "json" };
 
@@ -10,19 +11,20 @@ for (const { id, source } of cases) {
   const { ok, before, errors } = roundTrip(source);
   assert.deepEqual(before.diagnostics, baseline[id]);
   const codes = baseline[id].map(d => "TS" + d.code).join(", ") || "clean";
-  let outcome, text = "—", dsl = "—", py = "—";
+  let outcome, text = "—", dsl = "—", py = "—", kept = "—";
   if (ok) {
     passed++;
     outcome = "pass";
     text = describe(before.ir, before.links) && operations(before.ir).length ? "yes" : "no";
     dsl = emit(before.ir, "dsl").code ? "yes" : "blocked";
     py = emit(before.ir, "py").code ? "yes" : "blocked";
+    kept = keywordsOf(before.ir).filter(k => isOpaqueKeyword(k.keyword)).map(k => k.keyword.slice("ts.syntax.".length)).join(", ") || "—";
   } else {
     const e = errors[0];
     assert.equal(e.code, "unsupported");
     outcome = `blocked · ${e.kind} [${e.start}, ${e.end})`;
   }
-  rows.push(`| ${id} | ${codes} | ${outcome} | ${text} | ${dsl} | ${py} |`);
+  rows.push(`| ${id} | ${codes} | ${outcome} | ${kept} | ${text} | ${dsl} | ${py} |`);
 }
 const report = `# LIRA-001 evaluation
 
@@ -30,11 +32,13 @@ This report covers [28 frozen inputs](../../test/bidirectional/cases.json) under
 
 **${passed} of ${cases.length}** TypeScript inputs round-trip with the same IR, binding edges and diagnostic fingerprints. The remaining ${cases.length - passed} retain the original input and report the first unsupported construct without emitting code. This deliberately selected sample does not estimate whole-language coverage.
 
-| Input | Original diagnostics | TS round trip | English and facts | DSL v0 | Python |
-|---|---|---|---|---|---|
+Since D059, syntax outside the modeled subset is kept as an opaque node with its exact text. The Opaque column lists those nodes. Only the TypeScript writer can print them; DSL v0 and Python are refused with the matching \`ts.syntax.*\` keyword. The [keyword coverage report](keyword-coverage.md) lists every blocker.
+
+| Input | Original diagnostics | TS round trip | Opaque | English and facts | DSL v0 | Python |
+|---|---|---|---|---|---|---|
 ${rows.join("\n")}
 
-The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. All 20 positive catalog rows require forms outside the current shared subset. The current-user and fail rows stop at the optional parameter and never annotation respectively. Separate negative controls cover optional access and arbitrary throw.
+The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. All 20 positive catalog rows require forms outside the current shared subset. The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.
 `;
 if (process.argv[2] === "--write") {
   fs.writeFileSync(new URL("../../docs/planning/lira-001-results.md", import.meta.url), report);

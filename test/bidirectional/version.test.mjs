@@ -35,14 +35,35 @@ test("source IR restores type omission, module kind, lexical links and captures"
     const restored = importJSON(saved.code);
     assert.deepEqual(semanticView(restored), semanticView(original));
     assert.equal(serializeIR(restored.ir).code, saved.code);
+    // D059: opaque nodes need exchange version 2; everything else stays 1.
+    assert.equal(JSON.parse(saved.code).version, JSON.stringify(original.ir).includes('"opaque"') ? 2 : 1, source);
     count++;
   }
-  assert.equal(count, 23);
+  assert.equal(count, inputs.length);
+});
+
+test("opaque nodes are refused in version 1 and in portable Lira IR", () => {
+  const { ir } = importTypeScript("export function f(): void { while (true) {} }");
+  assert.equal(ir.body[0].body[0].op, "opaque");
+  assert.ok(importJSON(JSON.stringify({ version: 2, ir })).ir);
+  assert.ok(importJSON(JSON.stringify(ir)).ir);
+  assert.equal(importJSON(JSON.stringify({ version: 1, ir })).errors[0].code, "unsupported-ir-version");
+  const portable = importDSL("module m\ndefine function f()\n  return").ir;
+  portable.body[0].body[0] = ir.body[0].body[0];
+  assert.equal(importJSON(JSON.stringify({ version: 2, ir: portable })).ir, null);
+  // A forged opaque text must reparse to the same syntax and text.
+  for (const forged of [{ text: "return;" }, { syntax: "ForStatement" }, { text: "while (false) {}" }]) {
+    const edited = structuredClone(ir);
+    Object.assign(edited.body[0].body[0], forged);
+    const back = importJSON(JSON.stringify({ version: 2, ir: edited }));
+    if (forged.text === "while (false) {}") assert.equal(back.ir.body[0].body[0].text, "while (false) {}");
+    else assert.equal(back.ir, null, JSON.stringify(forged));
+  }
 });
 
 test("reject unknown versions, extra semantics and lossy serialization", () => {
   const { ir } = importDSL("module m\ndefine function f() -> number\n  return 42");
-  for (const version of [null, 0, "1", 2]) {
+  for (const version of [null, 0, "1", "2", 3]) {
     const text = JSON.stringify({ version, ir });
     assert.equal(importJSON(text).errors[0].code, "unsupported-ir-version");
     assert.equal(previewJSON(text, previewTypeScript).outputs, undefined);

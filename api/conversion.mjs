@@ -1,4 +1,4 @@
-import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION } from "../tools/bidirectional/dsl.mjs";
+import { emitDSL, importDSL, printDSL, readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { describe, operations } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
@@ -54,17 +54,24 @@ export function createAPI(analysis) {
     }
   }
 
+  function locate(problem, { source, spans = {} }) {
+    const span = spans[problem.path];
+    if (!span || typeof source !== "string") return problem;
+    const prefix = source.slice(0, span.start).split(/\r\n|[\n\r\u2028\u2029]/);
+    return { ...problem, start: span.start, end: span.end, line: prefix.length, column: prefix.at(-1).length + 1 };
+  }
+
   function render(unit, target, entry) {
     const { ir, spans, links } = unit;
     if (entry && target !== "ts" && target !== "py") throw Error("Entry calls require a code target");
     // D056: a target is disabled when it cannot write a keyword the program uses.
-    // Source ranges for a path are in the result's spans.
-    const blocked = blockerIssues(ir, target, outputIssue);
+    // A refusal whose node came from source text also carries its range.
+    const blocked = blockerIssues(ir, target, outputIssue).map(i => locate(i, unit));
     if (blocked.length) throw Object.assign(Error(blocked[0].message), { issues: blocked });
     switch (target) {
       case "keywords": return json(keywordReport(ir));
       case "ir": return json(ir);
-      case "json": return json({ version: IR_VERSION, ir });
+      case "json": return json({ version: exchangeVersion(ir), ir });
       case "description": return describe(ir, links);
       case "facts": return json({ operations: operations(ir), links, spans });
       case "lira": return printDSL(ir);

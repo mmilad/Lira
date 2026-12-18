@@ -18,7 +18,7 @@ test("separate invalid input, unsupported syntax and target refusal", () => {
     [importJSON("{}"), "invalid-json-ir", "json"],
     [importJSON('{"version":99}'), "unsupported-ir-version", "json"],
     [importTypeScript("function {"), "ts-syntax", "typescript"],
-    [importTypeScript("function f() { return obj?.x }"), "unsupported-typescript", "typescript"],
+    [importTypeScript("// @ts-nocheck\nfunction f() {}"), "unsupported-typescript", "typescript"],
   ];
   for (const [result, code, origin] of cases) {
     assert.equal(result.ir, null);
@@ -58,13 +58,17 @@ test("UTF-16 spans survive astral characters, CRLF and non-ASCII text", () => {
     assert.ok(d.path.startsWith("/body/0/body/0"));
   }
   assert.deepEqual(preview(lira).issues, importDSL(lira).issues);
-  const bad = 'function f() {\n  return "🙂" + x?.name\n}';
+  // D059: unmodeled syntax is kept as opaque text; its span locates the
+  // target refusal in the original source.
+  const bad = 'function f(): string {\n  return "🙂" + x?.name\n}';
   const result = roundTrip(bad);
-  assert.equal(result.code, null);
-  assert.equal(result.issues[0].column, bad.split("\n")[1].indexOf("?.") + 1);
-  assert.equal(bad.slice(result.issues[0].start, result.issues[0].end), "?.");
-  assert.deepEqual(result.issues.map(i => i.blocking), [true, false]);
-  assert.equal(result.issues[1].tsCode, 2304);
+  assert.ok(result.ok);
+  assert.deepEqual(result.issues.map(i => [i.blocking, i.tsCode]), [[false, 2304]]);
+  const [refusal] = emit(result.before.ir, "py").issues;
+  assert.equal(refusal.keyword, "ts.syntax.PropertyAccessExpression.QuestionDotToken");
+  const span = result.before.spans[refusal.path];
+  assert.equal(span.start, bad.indexOf("x?."));
+  assert.equal(bad.slice(span.start, span.end), "x?.name");
 });
 
 test("JSON errors retain the document and IR path without inventing JSON offsets", () => {
@@ -99,7 +103,8 @@ test("CLI failures produce a single JSON issue list on stderr and no partial sou
   const cli = fileURLToPath(new URL("../../tools/lira.mjs", import.meta.url));
   for (const [name, source, codes] of [
     ["input.json", "{", ["invalid-json"]],
-    ["input.ts", "function f(){ return x?.name }", ["unsupported-typescript", "ts-diagnostic"]],
+    ["input.ts", "// @ts-nocheck\nfunction f(){ return x }", ["unsupported-typescript"]],
+    ["input.ts", "function f(): number { return x?.name }", ["ts-diagnostic", "unsupported-output"]],
     ["input.ts", "function f(){ return missing }", ["ts-diagnostic", "unsupported-output"]],
   ]) {
     const file = join(dir, name);

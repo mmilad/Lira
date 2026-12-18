@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286e1-f3ac-7fa4-85c5-4cefbc8c3b16",
+  "ticketId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "body": "Phase 2 (LIRA-54) landed. Remaining: the plugin contract as code (reader/writer registration rather than the keywords.mjs table), the Python reader (LIRA-55), and shrinking opaque nodes by modeling more TS (LIRA-25 for omitted annotations first).",
+  "author": "Claude",
+  "createdAt": "2026-12-18T02:01:24.653Z"
+}

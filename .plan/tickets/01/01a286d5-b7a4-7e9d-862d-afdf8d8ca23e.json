@@ -5,7 +5,7 @@
   "title": "Phase 2: opaque nodes in the TypeScript reader and exchange v2",
   "kind": "task",
   "description": "",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,23 +14,24 @@
   "acceptance": [
     {
       "text": "Any syntactically valid TS file reads into IR; unmodeled constructs become ts.syntax.<Kind> nodes with text and range",
-      "met": false
+      "met": true
     },
     {
       "text": "TS -> IR -> TS reproduces opaque text exactly",
-      "met": false
+      "met": true
     },
     {
       "text": "Other targets report each opaque node as a blocking keyword",
-      "met": false
+      "met": true
     },
     {
       "text": "Exchange v2 with a tested v1 migration",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:48:02.852Z",
-  "updatedAt": "2026-12-18T01:48:02.852Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T02:01:24.648Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T02:01:24.646Z"
 }

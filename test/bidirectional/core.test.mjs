@@ -5,6 +5,21 @@ import ts from "typescript";
 const executeControl = code => runInNewContext(ts.transpile(code, { target: ts.ScriptTarget.ES2022 }));
 import { reviewSource } from "../../tools/lira_keyword_dsl.mjs";
 import { importTypeScript, roundTrip, emit, semanticView } from "../../tools/bidirectional/index.mjs";
+import { keywordsOf, isOpaqueKeyword } from "../../tools/keywords.mjs";
+
+// D059: unmodeled syntax round-trips to TypeScript as exact text and blocks
+// every other target with its ts.syntax keyword.
+function assertOpaque(source, keyword, path) {
+  const r = roundTrip(source);
+  assert.ok(r.ok, source);
+  assert.deepEqual(keywordsOf(r.before.ir).filter(k => isOpaqueKeyword(k.keyword)), [{ keyword, path }], source);
+  for (const target of ["dsl", "py"]) {
+    const out = emit(r.before.ir, target);
+    assert.equal(out.code, null, source);
+    assert.ok(out.errors.some(e => e.message.includes(keyword) && e.path === path), source);
+  }
+  return r;
+}
 
 const typed = "function sum(x: number, y: number): number { return x + y }";
 
@@ -30,8 +45,8 @@ test("inference and explicit void survive independently", () => {
   assert.deepEqual(omitted.before.links.map(l => l.binding), ["/body/0/params/0", "/body/0/params/1"]);
 });
 
-test("syntax, unhandled constructs and unexpected IR fields cannot produce output", () => {
-  for (const source of ["function (", typed + "\nwhile (true) {}", "// @ts-ignore\n" + typed]) {
+test("syntax errors, directives and unexpected IR fields cannot produce output", () => {
+  for (const source of ["function (", "// @ts-ignore\n" + typed]) {
     const r = roundTrip(source);
     assert.equal(r.code, null);
     assert.equal(r.before.source, source);
@@ -40,6 +55,8 @@ test("syntax, unhandled constructs and unexpected IR fields cannot produce outpu
   const { ir } = importTypeScript(typed);
   ir.body[0].generator = true;
   assert.equal(emit(ir).code, null);
+  const loop = assertOpaque(typed + "\nwhile (true) {}", "ts.syntax.WhileStatement", "/body/1");
+  assert.match(loop.code, /\nwhile \(true\) \{\}\n/);
 });
 
 test("classes, interface signatures, constructor writes, indexing and local rebinding", () => {
@@ -87,8 +104,10 @@ test("accessor pair and arrow receiver keep separate identity and execute", () =
   assert.deepEqual(r.before.ir.body[0].members.map(m => m.kind), ["property", "getter", "setter", "method"]);
   assert.deepEqual(r.before.links.filter(l => l.capture).map(l => l.binding), ["/body/0/members/3"]);
   assert.equal(executeControl(r.code + "\nconst b = new Box(); const get = b.reader(); b.value = 9; get()"), 9);
-  for (const body of ["get x(a: number) { return a }", "set x() {}"]) {
-    assert.equal(roundTrip("class C {" + body + "}").code, null);
+  // Invalid accessors are never modeled as accessors: they stay opaque text.
+  for (const [body, syntax] of [["get x(a: number) { return a }", "GetAccessor"], ["set x() {}", "SetAccessor"]]) {
+    const r = assertOpaque("class C {" + body + "}", "ts.syntax." + syntax, "/body/0/members/0");
+    assert.equal(r.before.ir.body[0].members[0].text, body);
   }
 });
 
@@ -114,13 +133,27 @@ test("formatting is incidental, unlike receiver, order, accessor and binding", (
   ]) assert.notDeepEqual(view(a), view(b));
 });
 
-test("nested unsupported syntax blocks the whole unit", () => {
-  for (const code of [
-    "function f(u: User) { return u?.name }", "function f() { throw 42 }",
-    "function f() { return [1, ...xs] }", "function f() { return a ?? b }",
-    "function f() { return x as number }", "function f() { doSomething<string>() }",
-    "function f() { const x = 1; return x++ }",
-  ]) assert.equal(roundTrip(typed + "\n" + code).code, null, code);
+test("nested unmodeled syntax stays opaque at the smallest enclosing node", () => {
+  for (const [code, syntax, path] of [
+    ["function f(u: User) { return u?.name }", "PropertyAccessExpression.QuestionDotToken", "/body/1/body/0/value"],
+    ["function f() { throw 42 }", "ThrowStatement", "/body/1/body/0"],
+    ["function f() { return [1, ...xs] }", "SpreadElement", "/body/1/body/0/value/elements/1"],
+    ["function f() { return a ?? b }", "BinaryExpression.QuestionQuestionToken", "/body/1/body/0/value"],
+    ["function f() { return x as number }", "AsExpression", "/body/1/body/0/value"],
+    ["function f(): void { doSomething<string>() }", "ExpressionStatement", "/body/1/body/0"],
+    ["function f(): number { const x = 1; return x++ }", "PostfixUnaryExpression.PlusPlusToken", "/body/1/body/1/value"],
+  ]) {
+    const r = roundTrip(typed + "\n" + code);
+    assert.ok(r.ok, code);
+    assert.deepEqual(keywordsOf(r.before.ir).filter(k => isOpaqueKeyword(k.keyword)), [{ keyword: "ts.syntax." + syntax, path }], code);
+    assert.equal(emit(r.before.ir, "py").code, null, code);
+  }
+});
+
+test("a reference into opaque text is bound as opaque, never as external", () => {
+  const r = assertOpaque("export function f(): number { let [a, b] = [1, 2]; return a + b }",
+    "ts.syntax.VariableStatement", "/body/0/body/0");
+  assert.deepEqual(r.before.links.map(l => [l.name, l.binding]), [["a", "opaque"], ["b", "opaque"]]);
 });
 
 test("raw backends cannot ignore arguments, unknown operations or unsupported imports", async () => {

@@ -6,7 +6,7 @@ function unhandled(expression) {
 
 /** @param {{params: import("../../api/ir.mjs").Parameter[]}} n */
 export function params(n) {
-  return "(" + n.params.map(p => p.name).join(", ") + ")";
+  return "(" + n.params.map(p => "name" in p ? p.name : p.text).join(", ") + ")";
 }
 
 /** @param {import("../../api/ir.mjs").Expression} e @returns {string} */
@@ -25,6 +25,7 @@ export function value(e) {
     case "list": return "[" + args(e.elements) + "]";
     case "map": return "{}";
     case "lambda": return "a function " + params(e);
+    case "opaque": return e.text;
     default: return unhandled(e);
   }
 }

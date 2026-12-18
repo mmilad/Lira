@@ -5,7 +5,7 @@ import { importTypeScript } from "./import.mjs";
 import { fingerprint } from "./compiler.mjs";
 import { blockerIssues } from "../keywords.mjs";
 
-import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION } from "./dsl.mjs";
+import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mjs";
 export { describe, operations } from "./inspect.mjs";
 export { importTypeScript, IR_VERSION };
 export { importDSL } from "./dsl.mjs";
@@ -75,7 +75,7 @@ export function serializeIR(ir) {
     const text = JSON.stringify(ir);
     if (!equalData(ir, JSON.parse(text))) throw Error("IR contains non-JSON data");
     const result = importJSON(text);
-    const code = result.ir ? JSON.stringify({ version: IR_VERSION, ir: result.ir }, null, 2) : null;
+    const code = result.ir ? JSON.stringify({ version: exchangeVersion(result.ir), ir: result.ir }, null, 2) : null;
     return { code, errors: result.errors, issues: result.issues };
   } catch (error) {
     const errors = [jsonIssue(error)];

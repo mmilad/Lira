@@ -58,12 +58,14 @@ The same function feeds a **coverage report**: for a corpus, count blocked keywo
 ## Phases
 
 1. **Keyword table and checks (no IR change).** Define keyword ids for every node of the current IR, `keywordsOf(ir)`, writer `supports` sets for ts, py and lira, and the `unsupported-keyword` issue listing all blockers. Keep existing issue codes as `cause` where they add information. Add `lira report keywords <files>`.
-2. **Opaque nodes in the TS reader (exchange v2).** Unsupported TypeScript becomes opaque statements, expressions, members, types and module items with text and range. The TS writer supports `ts.syntax.*` by reprinting the original text, so TS → IR → TS is lossless for any syntactically valid file. Bindings inside opaque text are reported as unresolved for analysis, never guessed. Version the exchange document and migrate v1 (a subset).
+2. **Opaque nodes in the TS reader (exchange v2).** Done 2026-12-18 (LIRA-54, D059). Unsupported TypeScript becomes opaque statements, expressions, parameters, members, types and module items with syntax kind, text and range. The TS writer supports `ts.syntax.*` by reprinting the original text, and the reparse must reproduce it. Names declared inside opaque text are linked as `opaque`, never as external. Exchange version 2 is written only when an opaque node is present; version 1 stays a subset.
 3. **Python reader.** A second reader plugin with its own `py.*` keywords, refusing nothing syntactically valid.
 4. **Source maps (LIRA-36).** Writers return a map from output ranges to IR paths; issues from generated code point back to IR nodes and original ranges.
 5. **New shared keywords** chosen from the coverage report, each with a target-mapping row, tests and soundness cases (revision protocol).
 
 ## Open questions for later phases
 
-- Opaque expression nodes inside otherwise modeled code make types unknown. The D053 checker must treat them as unknown and never accept a target that contains them.
+- Opaque expression nodes inside otherwise modeled code make types unknown. Today no writer other than TypeScript accepts them, so the D053 checker never sees one. A future shared keyword must come with its own checker rule.
+- Opaque nodes hide references inside their text. Renaming tools (Recognizer, Pointer) must treat an opaque node as a possible use of any name until the construct is modeled.
+- An opaque node is as large as the smallest enclosing node the reader models. Some constructs (for example a call on a computed receiver) make a whole call opaque; finer modeling will shrink them.
 - Python reading needs a parser that runs locally without Python installed in browsers. Candidates must be checked before Phase 3.

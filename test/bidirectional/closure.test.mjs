@@ -77,35 +77,42 @@ export { Box as Crate };`;
   assert.deepEqual(exp.items, [{ name: "Box", alias: "Crate" }]);
 });
 
-test("look-alikes of the backend vocabulary stay ordinary or are refused", () => {
-  const ordinary = parse({ from: "ts", source: `const console = { log(x: string) {} };` });
-  assert.equal(ordinary.ok, false);
-  const local = parse({ from: "ts", source: `class Log { log(x: number) {} }
-function f(console: Log, q: Log) { console.log(1); q.push; }` });
-  assert.equal(local.ok, false);
+test("look-alikes of the backend vocabulary stay ordinary or stay opaque", () => {
   const shadow = parse({ from: "ts", source: `class Log { log(x: number): void {} }
 function f(console: Log): void { console.log(1) }` });
   assert.deepEqual(shadow.ir.body[1].body[0].callee, { kind: "member", parts: ["console", "log"] });
   const stack = parse({ from: "ts", source: `class Stack { push(x: number): void {} }
 function f(s: Stack): void { s.push(1) }` });
   assert.deepEqual(stack.ir.body[1].body[0].callee, { kind: "member", parts: ["s", "push"] });
-  const refusals = {
-    'import d from "x";': "ImportDeclaration",
-    'import type { T } from "x";': "ImportDeclaration",
-    'export { a } from "x";': "ExportDeclaration",
-    'function f(): void { throw "x" }': "ThrowStatement",
-    'function f(m: string): void { throw new Error(m) }': "ThrowStatement",
-    "function f(xs: number[]): void { for (let x of xs) {} }": "VariableDeclarationList",
-    "function f(): void { const m = { a: 1 } }": "ObjectLiteralExpression",
-    "function f(x: string | number): void {}": "UnionType",
-    "class C { x: unknown = 1 }": "UnknownKeyword",
-    "async function f(): Note { return null }": "TypeReference",
-    "function f(x: number): boolean { return x == 1 }": "EqualsEqualsToken",
+  // D059: what the reader cannot model is kept as opaque TypeScript text at
+  // the smallest enclosing node. It is never mistaken for a Lira word.
+  const opaque = {
+    "const console = { log(x: string) {} };": ["ObjectLiteralExpression", "/body/0/init"],
+    "class Log { log(x: number) {} }\nfunction f(console: Log, q: Log) { console.log(1); q.push; }":
+      ["ExpressionStatement", "/body/1/body/1"],
+    'import d from "x";': ["ImportDeclaration", "/body/0"],
+    'import type { T } from "x";': ["ImportDeclaration", "/body/0"],
+    'export { a } from "x";': ["ExportDeclaration", "/body/0"],
+    'function f(): void { throw "x" }': ["ThrowStatement", "/body/0/body/0"],
+    'function f(m: string): void { throw new Error(m) }': ["ThrowStatement", "/body/0/body/0"],
+    "function f(xs: number[]): void { for (let x of xs) {} }": ["ForOfStatement", "/body/0/body/0"],
+    "function f(): void { const m = { a: 1 } }": ["ObjectLiteralExpression", "/body/0/body/0/init"],
+    "function f(x: string | number): void {}": ["UnionType", "/body/0/params/0/type"],
+    "class C { x: unknown = 1 }": ["PropertyDeclaration", "/body/0/members/0"],
+    "async function f(): Note { return null }": ["FunctionDeclaration", "/body/0"],
+    "function f(x: number): boolean { return x == 1 }": ["BinaryExpression.EqualsEqualsToken", "/body/0/body/0/value"],
   };
-  for (const [source, kind] of Object.entries(refusals)) {
-    const result = parse({ from: "ts", source });
-    assert.equal(result.ok, false, source);
-    assert.equal(result.issues[0].kind, kind, source);
-    assert.ok(result.issues[0].message.length > 10);
+  for (const [source, [syntax, path]] of Object.entries(opaque)) {
+    const result = convert({ from: "ts", source }, { target: ["ts", "lira"] });
+    const lira = result.issues.filter(i => i.blocking && i.target === "lira");
+    assert.ok(lira.some(i => i.keyword === "ts.syntax." + syntax && i.path === path), source);
+    assert.ok(lira.every(i => i.message.length > 10), source);
+    const ts = result.files.find(f => f.target === "ts");
+    assert.ok(ts, source);
+    const node = path.split("/").slice(1).reduce((value, key) => value[key], parse({ from: "ts", source }).ir);
+    assert.equal(node.syntax, syntax);
+    assert.ok(source.includes(node.text) && ts.code.includes(node.text), source);
   }
+  const loose = convert({ from: "ts", source: "function f(x: number): boolean { return x == 1 }" }, { target: "py" });
+  assert.match(loose.issues.find(i => i.keyword).message, /coerces/);
 });

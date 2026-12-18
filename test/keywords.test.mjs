@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { convert, parse } from "@mmilad/lira/typescript";
-import { keywordsOf, SHARED, LANGUAGE_KEYWORDS, WRITERS } from "../tools/keywords.mjs";
+import { keywordsOf, isOpaqueKeyword, SHARED, LANGUAGE_KEYWORDS, WRITERS } from "../tools/keywords.mjs";
 import cases from "./bidirectional/cases.json" with { type: "json" };
 
 const known = new Set([...SHARED, ...LANGUAGE_KEYWORDS.map(k => k.id)]);
@@ -19,13 +19,13 @@ test("every node of every fixture and TS corpus row has a declared keyword", () 
       units.push(parse({ from: "lira", source: readFileSync(path.join(root, dir, String(f)), "utf8") }).ir);
     }
   }
-  for (const c of cases) {
-    const r = parse({ from: "ts", source: c.source });
-    if (r.ir) units.push(r.ir);
-  }
-  assert.ok(units.length >= 55);
+  // D059: every corpus row now imports; unmodeled syntax is opaque.
+  for (const c of cases) units.push(parse({ from: "ts", source: c.source }).ir);
+  assert.ok(units.length >= 55 && units.every(Boolean));
   for (const ir of units) {
-    for (const { keyword, path: at } of keywordsOf(ir)) assert.ok(known.has(keyword), `${keyword} at ${at}`);
+    for (const { keyword, path: at } of keywordsOf(ir)) {
+      assert.ok(known.has(keyword) || keyword.startsWith("ts.syntax.") && isOpaqueKeyword(keyword), `${keyword} at ${at}`);
+    }
   }
   for (const writer of Object.values(WRITERS)) for (const k of writer.supports) assert.ok(known.has(k), k);
 });
@@ -67,4 +67,20 @@ test("a portable program blocks no target and Python alone refuses namespace imp
   const ns = convert({ from: "lira", source: 'module m\nimport all from "./x" as X' }, { target: ["ts", "py", "lira"] });
   assert.deepEqual(ns.files.map(f => f.target), ["ts", "lira"]);
   assert.equal(ns.issues[0].keyword, "decl.import.namespace");
+});
+
+test("opaque TypeScript is written only by the TypeScript writer", () => {
+  const source = "export function f(xs: number[]): number {\n  return xs.reduce((a, b) => a + b, 0) ?? 0\n}";
+  const result = convert({ from: "ts", source }, { target: ["ts", "py", "lira", "keywords"] });
+  assert.deepEqual(result.files.map(f => f.target), ["ts", "keywords"]);
+  assert.match(result.files[0].code, /xs\.reduce\(\(a, b\) => a \+ b, 0\) \?\? 0/);
+  const report = JSON.parse(result.files[1].code);
+  assert.deepEqual(report.targets.ts, []);
+  for (const target of ["py", "lira"]) {
+    const [issue] = result.issues.filter(i => i.target === target);
+    assert.deepEqual([issue.keyword, issue.path, issue.line], ["ts.syntax.BinaryExpression.QuestionQuestionToken", "/body/0/body/0/value", 2]);
+    assert.match(issue.message, /no shared keyword/);
+  }
+  assert.equal(isOpaqueKeyword("ts.syntax.WhileStatement"), true);
+  assert.equal(isOpaqueKeyword("ts.getter"), false);
 });

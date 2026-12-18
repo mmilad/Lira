@@ -18,25 +18,25 @@
     },
     {
       "text": "TypeScript plugin reads any syntactically valid file into IR with no silent loss",
-      "met": false
+      "met": true
     },
     {
       "text": "Conversion to each target reports every blocking keyword with node path and range",
-      "met": false
+      "met": true
     },
     {
       "text": "Report of blocked keywords per target over a corpus",
-      "met": false
+      "met": true
     },
     {
       "text": "IR exchange version and migration documented",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "docs/planning/decision-log.md"
   ],
   "createdAt": "2026-12-18T01:39:01.916Z",
-  "updatedAt": "2026-12-18T01:48:02.844Z",
+  "updatedAt": "2026-12-18T02:01:24.652Z",
   "assignee": null
 }

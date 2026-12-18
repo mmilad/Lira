@@ -4,9 +4,13 @@
 
 const PRIMITIVES = new Set(["number", "string", "boolean", "null", "void"]);
 
+const opaqueKeyword = n => `${n.language}.syntax.${n.syntax}`;
+export const isOpaqueKeyword = k => /^[a-z]+\.syntax\.[A-Za-z]+(\.[A-Za-z]+)?$/.test(k);
+
 function typeKeywords(type, path, out) {
   if (type === null) return out.push({ keyword: "ts.annotation.omitted", path });
   if (type === undefined) return;
+  if (type.kind === "opaque") return out.push({ keyword: opaqueKeyword(type), path });
   if (typeof type === "string") {
     out.push({ keyword: PRIMITIVES.has(type) ? "type." + type : "type.named", path });
     return;
@@ -20,6 +24,7 @@ function typeKeywords(type, path, out) {
 
 function expressionKeyword(e) {
   switch (e.kind) {
+    case "opaque": return opaqueKeyword(e);
     case "literal": return "expr.literal." + e.type;
     case "unary": return "expr.unary." + e.op;
     case "binary": return "expr.binary." + e.op;
@@ -41,8 +46,9 @@ export function keywordsOf(ir) {
   function expression(e, path) {
     if (!e || typeof e !== "object") return;
     out.push({ keyword: expressionKeyword(e), path });
+    if (e.kind === "opaque") return;
     if (e.kind === "lambda") {
-      for (const [i, p] of (e.params ?? []).entries()) typeKeywords(p.type, `${path}/params/${i}/type`, out);
+      for (const [i, p] of (e.params ?? []).entries()) param(p, `${path}/params/${i}`);
       typeKeywords(e.returns, path + "/returns", out);
       if (e.expression) expression(e.expression, path + "/expression");
       else statements(e.body, path + "/body");
@@ -52,12 +58,17 @@ export function keywordsOf(ir) {
     for (const key of ["expr", "left", "right", "target", "index"]) expression(e[key], path + "/" + key);
     for (const key of ["args", "elements"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
   }
+  function param(p, path) {
+    if (p.kind === "opaque") out.push({ keyword: opaqueKeyword(p), path });
+    else typeKeywords(p.type, path + "/type", out);
+  }
   function define(n, path) {
+    if (n.op === "opaque") return out.push({ keyword: opaqueKeyword(n), path });
     out.push({ keyword: Object.hasOwn(DECL, n.kind) ? DECL[n.kind] : "decl." + n.kind, path });
     for (const m of Object.keys(n.modifiers ?? {}).sort()) out.push({ keyword: "mod." + m, path });
     if (n.extends) out.push({ keyword: "rel.extends", path });
     if (n.implements?.length) out.push({ keyword: "rel.implements", path });
-    for (const [i, p] of (n.params ?? []).entries()) typeKeywords(p.type, `${path}/params/${i}/type`, out);
+    for (const [i, p] of (n.params ?? []).entries()) param(p, `${path}/params/${i}`);
     if ("returns" in n) typeKeywords(n.returns, path + "/returns", out);
     if ("type" in n) typeKeywords(n.type, path + "/type", out);
     expression(n.init, path + "/init");
@@ -69,6 +80,7 @@ export function keywordsOf(ir) {
   }
   function statement(n, path) {
     switch (n.op) {
+      case "opaque": return out.push({ keyword: opaqueKeyword(n), path });
       case "define": return define(n, path);
       case "import":
         return out.push({ keyword: n.style === "namespace" ? "decl.import.namespace" : "decl.import", path });
@@ -114,8 +126,9 @@ export const LANGUAGE_KEYWORDS = [
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
 
+// The TS writer reprints opaque TypeScript text verbatim.
 export const WRITERS = {
-  ts: { supports: new Set([...SHARED, ...LANGUAGE_KEYWORDS.map(k => k.id)]) },
+  ts: { supports: new Set([...SHARED, ...LANGUAGE_KEYWORDS.map(k => k.id)]), opaque: "ts" },
   // D041: no Python package mapping for namespace imports yet.
   py: { supports: without(SHARED, "decl.import.namespace") },
   lira: { supports: SHARED },
@@ -128,7 +141,11 @@ const HINTS = {
   "ts.lambda": "Lira has no lambdas yet (LIRA-27).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
+  "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
+  "ts.syntax.BinaryExpression.ExclamationEqualsToken": "Loose inequality coerces its operands; write !== instead (D054).",
 };
+const hint = k => Object.hasOwn(HINTS, k) ? HINTS[k]
+  : isOpaqueKeyword(k) ? "Lira recognizes this construct but has no shared keyword for it yet (D059)." : "";
 
 /** Every keyword the target cannot write, with its first path. */
 export function blockers(ir, target) {
@@ -136,9 +153,10 @@ export function blockers(ir, target) {
   if (!writer) return [];
   const seen = new Map();
   for (const { keyword, path } of keywordsOf(ir)) {
-    if (!writer.supports.has(keyword) && !seen.has(keyword + " " + path)) seen.set(keyword + " " + path, { keyword, path });
+    const supported = writer.supports.has(keyword) || (isOpaqueKeyword(keyword) && keyword.startsWith(writer.opaque + "."));
+    if (!supported && !seen.has(keyword + " " + path)) seen.set(keyword + " " + path, { keyword, path });
   }
-  return [...seen.values()].map(b => ({ ...b, message: `${target} cannot express ${b.keyword}. ${Object.hasOwn(HINTS, b.keyword) ? HINTS[b.keyword] : ""}`.trim() }));
+  return [...seen.values()].map(b => ({ ...b, message: `${target} cannot express ${b.keyword}. ${hint(b.keyword)}`.trim() }));
 }
 
 /** Issues for every blocker, shared by the API and the experimental emit entry. */
