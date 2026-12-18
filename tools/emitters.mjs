@@ -158,12 +158,19 @@ function emitTsExprRaw(expr) {
 }
 
 // D058: Python helpers that give numbers and printed values TypeScript's meaning.
+// LIRA-83: helpers reach Python builtins only through _lira_builtins, bound
+// before any user declaration. A user function named all, abs, len, ... is
+// valid Lira and must not change a helper. Lira reserves every `_lira_` name.
+// Annotations stay bare: `from __future__ import annotations` never evaluates them.
+// `import builtins` resolves through sys.modules, so no global or local file
+// named builtins can replace the module itself.
+const PY_BUILTINS_IMPORT = "import builtins as _lira_builtins";
 let pyContext = null;
 const PY_HELPERS = {
   div: `def _lira_div(a: float, b: float) -> float:
     # IEEE division as in TypeScript: a zero divisor gives Infinity or NaN
     # with the sign of both operands, including a negative zero.
-    a, b = float(a), float(b)
+    a, b = _lira_builtins.float(a), _lira_builtins.float(b)
     if b == 0:
         import math
         if a == 0 or a != a:
@@ -173,32 +180,32 @@ const PY_HELPERS = {
   index: `def _lira_index(i: float) -> int:
     # Lira numbers are floats; a list or string position must be a
     # non-negative integer. Python would count a negative one from the end.
-    if not float(i).is_integer() or i < 0:
-        raise IndexError("index " + repr(i) + " is not a non-negative integer")
-    return int(i)`,
+    if not _lira_builtins.float(i).is_integer() or i < 0:
+        raise _lira_builtins.IndexError("index " + _lira_builtins.repr(i) + " is not a non-negative integer")
+    return _lira_builtins.int(i)`,
   utf16: `def _lira_utf16(v: object) -> object:
     # Order strings by UTF-16 code units as TypeScript does. Big-endian
     # UTF-16 bytes compare in the same order as the code units.
-    if isinstance(v, str):
+    if _lira_builtins.isinstance(v, _lira_builtins.str):
         return v.encode("utf-16-be", "surrogatepass")
     return v`,
   // LIRA-86: list callbacks see the elements present when the call starts,
   // like TypeScript; a list that shrinks meanwhile raises instead of
   // silently differing (TypeScript would skip the missing positions).
   list: `def _lira_items(xs: list) -> object:
-    n = len(xs)
-    for i in range(n):
-        if i >= len(xs):
-            raise RuntimeError("list shrank during a callback")
+    n = _lira_builtins.len(xs)
+    for i in _lira_builtins.range(n):
+        if i >= _lira_builtins.len(xs):
+            raise _lira_builtins.RuntimeError("list shrank during a callback")
         yield xs[i]`,
   map: `def _lira_map(xs: list, f: object) -> list:
     return [f(x) for x in _lira_items(xs)]`,
   filter: `def _lira_filter(xs: list, f: object) -> list:
     return [x for x in _lira_items(xs) if f(x)]`,
   some: `def _lira_some(xs: list, f: object) -> bool:
-    return any(f(x) for x in _lira_items(xs))`,
+    return _lira_builtins.any(f(x) for x in _lira_items(xs))`,
   every: `def _lira_every(xs: list, f: object) -> bool:
-    return all(f(x) for x in _lira_items(xs))`,
+    return _lira_builtins.all(f(x) for x in _lira_items(xs))`,
   reduce: `def _lira_reduce(xs: list, f: object, start: object) -> object:
     acc = start
     for x in _lira_items(xs):
@@ -208,23 +215,23 @@ const PY_HELPERS = {
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
         return "true" if v else "false"
-    if isinstance(v, int):
-        return str(v)
-    if isinstance(v, float):
+    if _lira_builtins.isinstance(v, _lira_builtins.int):
+        return _lira_builtins.str(v)
+    if _lira_builtins.isinstance(v, _lira_builtins.float):
         if v != v:
             return "NaN"
-        if v in (float("inf"), float("-inf")):
+        if v in (_lira_builtins.float("inf"), _lira_builtins.float("-inf")):
             return "Infinity" if v > 0 else "-Infinity"
         if v == 0:
             return "0"
         sign = "-" if v < 0 else ""
-        mantissa, _, exp = repr(abs(v)).partition("e")
+        mantissa, _, exp = _lira_builtins.repr(_lira_builtins.abs(v)).partition("e")
         whole, _, frac = mantissa.partition(".")
         digits = (whole + frac.rstrip("0")).lstrip("0") or "0"
-        point = len(whole) + (int(exp) if exp else 0)
+        point = _lira_builtins.len(whole) + (_lira_builtins.int(exp) if exp else 0)
         if whole == "0":
-            point = (int(exp) if exp else 0) - (len(frac) - len(frac.lstrip("0")))
-        k, n = len(digits), point
+            point = (_lira_builtins.int(exp) if exp else 0) - (_lira_builtins.len(frac) - _lira_builtins.len(frac.lstrip("0")))
+        k, n = _lira_builtins.len(digits), point
         if k <= n <= 21:
             return sign + digits + "0" * (n - k)
         if 0 < n <= 21:
@@ -233,8 +240,8 @@ const PY_HELPERS = {
             return sign + "0." + "0" * -n + digits
         e = n - 1
         tail = ("." + digits[1:]) if k > 1 else ""
-        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + str(abs(e))
-    return str(v)`,
+        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + _lira_builtins.str(_lira_builtins.abs(e))
+    return _lira_builtins.str(v)`,
 };
 
 // LIRA-84: record fields are dict entries in Python; other parts are attributes.
@@ -709,7 +716,7 @@ function emitPyMemberRaw(member, indent, { protocol = false, defaults = [] } = {
 
 function emitPyDeclRaw(node) {
   // LIRA-84: a named record type is a dict alias; Lira checks its fields.
-  if (node.op === "define" && node.kind === "type") return `${node.name} = ${emitPyType(node.type)}`;
+  if (node.op === "define" && node.kind === "type") return `${node.name} = _lira_builtins.dict[_lira_builtins.str, _lira_builtins.object]`;
   if (node.op === "import") {
     if (node.style === "namespace") {
       throw Error("Unsupported Python namespace import");
@@ -874,7 +881,11 @@ export function emitPython(ir, options = {}) {
   if (typing.length) imports.push(`from typing import ${typing.join(", ")}`);
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
-  if (helpers.size && !imports.length) lines.push("");
+  if (helpers.size || ir.body.some(n => n.op === "define" && n.kind === "type")) {
+    if (!imports.length) lines.push("");
+    // Helpers and runtime type aliases need builtins before user declarations.
+    lines.push(PY_BUILTINS_IMPORT, "", "");
+  }
   for (const name of ["div", "index", "utf16", "str", "list", "map", "filter", "some", "every", "reduce"]) {
     if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
   }

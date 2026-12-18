@@ -1,27 +1,30 @@
 # module notes_main
 from __future__ import annotations
 
+import builtins as _lira_builtins
+
+
 def _lira_str(v: object) -> str:
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
         return "true" if v else "false"
-    if isinstance(v, int):
-        return str(v)
-    if isinstance(v, float):
+    if _lira_builtins.isinstance(v, _lira_builtins.int):
+        return _lira_builtins.str(v)
+    if _lira_builtins.isinstance(v, _lira_builtins.float):
         if v != v:
             return "NaN"
-        if v in (float("inf"), float("-inf")):
+        if v in (_lira_builtins.float("inf"), _lira_builtins.float("-inf")):
             return "Infinity" if v > 0 else "-Infinity"
         if v == 0:
             return "0"
         sign = "-" if v < 0 else ""
-        mantissa, _, exp = repr(abs(v)).partition("e")
+        mantissa, _, exp = _lira_builtins.repr(_lira_builtins.abs(v)).partition("e")
         whole, _, frac = mantissa.partition(".")
         digits = (whole + frac.rstrip("0")).lstrip("0") or "0"
-        point = len(whole) + (int(exp) if exp else 0)
+        point = _lira_builtins.len(whole) + (_lira_builtins.int(exp) if exp else 0)
         if whole == "0":
-            point = (int(exp) if exp else 0) - (len(frac) - len(frac.lstrip("0")))
-        k, n = len(digits), point
+            point = (_lira_builtins.int(exp) if exp else 0) - (_lira_builtins.len(frac) - _lira_builtins.len(frac.lstrip("0")))
+        k, n = _lira_builtins.len(digits), point
         if k <= n <= 21:
             return sign + digits + "0" * (n - k)
         if 0 < n <= 21:
@@ -30,8 +33,8 @@ def _lira_str(v: object) -> str:
             return sign + "0." + "0" * -n + digits
         e = n - 1
         tail = ("." + digits[1:]) if k > 1 else ""
-        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + str(abs(e))
-    return str(v)
+        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + _lira_builtins.str(_lira_builtins.abs(e))
+    return _lira_builtins.str(v)
 
 
 from .service import NoteService

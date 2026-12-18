@@ -58,7 +58,7 @@ test("named record types read from TypeScript, print in every target and stay st
   assert.deepEqual(r.ir.body[0], { op: "define", kind: "type", name: "User", modifiers: { export: true },
     type: { kind: "record", fields: [{ name: "firstName", type: "string" }, { name: "lastName", type: "string" }] } });
   assert.match(code(r, "lira"), /^define export type User = record\[firstName: string, lastName: string\]$/m);
-  assert.match(code(r, "py"), /^User = dict\[str, object\]$/m);
+  assert.match(code(r, "py"), /^User = _lira_builtins\.dict\[_lira_builtins\.str, _lira_builtins\.object\]$/m);
   assert.match(code(r, "py"), /user\["firstName"\]/);
   const again = fromLira({ from: "lira", source: code(r, "lira") }, { target: "ts" });
   assert.deepEqual(convert({ from: "ts", source: code(again, "ts") }, { target: "ir" }).ir.body, r.ir.body);
@@ -69,4 +69,21 @@ test("named record types read from TypeScript, print in every target and stay st
   const lira = text => fromLira({ from: "lira", source: text }, { target: ["ts"] }).issues.filter(i => i.blocking).length;
   assert.equal(lira("module m\ndefine type Id = string\n"), 1);
   assert.equal(lira("module m\ndefine class User\ndefine type User = record[a: number]\n"), 1);
+});
+
+test("record aliases use builtins even when user code defines those names", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const source = [
+    "function dict(): number { return 7 }",
+    "function str(): number { return 8 }",
+    "function object(): number { return 9 }",
+    "type User = { score: number }",
+    "function score(u: User): number { return u.score + dict() + str() + object() }",
+  ].join("\n");
+  const r = convert({ from: "ts", source }, { target: ["ts", "py"] });
+  assert.deepEqual(r.issues, []);
+  const emitted = code(r, "py");
+  assert.match(emitted, /^import builtins as _lira_builtins$/m);
+  execFileSync("python3", ["-I", "-B", "-X", "utf8", "-c",
+    emitted + "\nassert score({\"score\": 1}) == 25\n"]);
 });

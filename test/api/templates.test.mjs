@@ -46,7 +46,7 @@ test("facts see template parts and type the result as string", () => {
 test("the Python number-to-text helper matches String(v) on edge and random doubles", async () => {
   const { execFileSync } = await import("node:child_process");
   const r = fromLira({ from: "lira", source: "module m\ndefine function f(n: number) -> string\n  return n + \"\"\n" }, { target: "py" });
-  const helper = /def _lira_str[\s\S]*?\n    return str\(v\)\n/.exec(code(r, "py"))[0];
+  const helper = "import builtins as _lira_builtins\n" + /def _lira_str[\s\S]*?\n    return _lira_builtins\.str\(v\)\n/.exec(code(r, "py"))[0];
   const values = [0, -0, 1, -1, 0.1, 1 / 3, 2 ** 53, 2 ** 53 + 2, 1e21, 1e21 - 65536, 123456789012345680000, 1e-6, 1e-7, 1.5e-7,
     5e-324, Number.MAX_VALUE, Number.MIN_VALUE, Infinity, -Infinity, NaN, 100, 1e20, 0.000001234, 4.35, 0.1 + 0.2];
   let seed = 42;
@@ -62,4 +62,35 @@ test("the Python number-to-text helper matches String(v) on edge and random doub
   const lines = execFileSync("python3", ["-I", "-X", "utf8", "-c", script], { input: hex.join("\n"), encoding: "utf8" }).replace(/\r\n/g, "\n").trimEnd().split("\n");
   assert.equal(lines.length, values.length);
   values.forEach((v, i) => assert.equal(lines[i], String(v), `value ${hex[i]}`));
+});
+
+// LIRA-83: abs, repr, len, isinstance, str, int and float are ordinary Lira
+// names. A user function with one of them must not change how a template
+// formats a number in Python.
+test("user functions named like Python builtins do not change template text", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { default: ts } = await import("typescript");
+  const shadows = {
+    abs: "define function abs(x: number) -> number\n  return 7",
+    repr: "define function repr(x: number) -> string\n  return \"9\"",
+    len: "define function len(x: string) -> number\n  return 0",
+    isinstance: "define function isinstance(a: number, b: number) -> boolean\n  return false",
+    str: "define function str(x: number) -> string\n  return \"s\"",
+    int: "define function int(x: string) -> number\n  return 0",
+    float: "define function float(x: string) -> number\n  return 2",
+  };
+  for (const [name, shadow] of Object.entries(shadows)) {
+    const source = ["module m", shadow,
+      "define function show(n: number) -> string\n  return template(\"n=\", n, \"!\")",
+      "define export function main()\n  call print(show(2))\n  call print(show(-0.5))\n  call print(show(0))",
+    ].join("\n") + "\n";
+    const r = fromLira({ from: "lira", source }, { target: ["ts", "py"], entry: true });
+    assert.deepEqual(r.issues.filter(i => i.blocking), [], name);
+    assert.match(code(r, "py"), new RegExp(`\ndef ${name}\\(`), name);
+    // Python's text stdout writes CRLF on Windows (LIRA-72).
+    const run = (bin, args) => execFileSync(bin, args, { encoding: "utf8" }).replace(/\r\n/g, "\n");
+    const js = ts.transpile(code(r, "ts"), { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext });
+    assert.equal(run(process.execPath, ["--input-type=module", "-e", js]), "n=2!\nn=-0.5!\nn=0!\n", name + " ts");
+    assert.equal(run("python3", ["-I", "-B", "-X", "utf8", "-c", code(r, "py")]), "n=2!\nn=-0.5!\nn=0!\n", name + " py");
+  }
 });

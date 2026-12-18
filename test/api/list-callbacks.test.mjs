@@ -51,3 +51,32 @@ test("the Python helpers see the elements present at the start of the call", asy
   ].join("\n") + "\n";
   assert.equal(execFileSync("python3", ["-I", "-c", script], { encoding: "utf8" }).replace(/\r\n/g, "\n"), "[1.0, 2.0]\nlist shrank during a callback\n");
 });
+
+// LIRA-83: all, any, len and range are ordinary Lira names. A user function
+// with one of them must not change what a generated helper computes.
+test("user functions named like Python builtins do not change the list helpers", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { default: ts } = await import("typescript");
+  const shadows = {
+    all: "define function all(x: number) -> boolean\n  return false",
+    any: "define function any(x: number) -> boolean\n  return true",
+    len: "define function len(x: number) -> number\n  return 0",
+    range: "define function range(x: number) -> number\n  return 0",
+  };
+  for (const [name, shadow] of Object.entries(shadows)) {
+    const source = ["module m", shadow,
+      "define function check(xs: list[number]) -> boolean\n  return call xs.every(lambda(x) -> inferred: x > 0)",
+      "define function found(xs: list[number]) -> boolean\n  return call xs.some(lambda(x) -> inferred: x < 0)",
+      "define function total(xs: list[number]) -> number\n  return call xs.reduce(lambda(s, x) -> inferred: s + x, 0)",
+      "define export function main()\n  call print(check(list(1, 2)))\n  call print(found(list(1, 2)))\n  call print(total(list(1, 2)))",
+    ].join("\n") + "\n";
+    const r = fromLira({ from: "lira", source }, { target: ["ts", "py"], entry: true });
+    assert.deepEqual(r.issues.filter(i => i.blocking), [], name);
+    assert.match(code(r, "py"), new RegExp(`\ndef ${name}\\(`), name);
+    // Python's text stdout writes CRLF on Windows (LIRA-72).
+    const run = (bin, args) => execFileSync(bin, args, { encoding: "utf8" }).replace(/\r\n/g, "\n");
+    const js = ts.transpile(code(r, "ts"), { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext });
+    assert.equal(run(process.execPath, ["--input-type=module", "-e", js]), "true\nfalse\n3\n", name + " ts");
+    assert.equal(run("python3", ["-I", "-B", "-X", "utf8", "-c", code(r, "py")]), "true\nfalse\n3\n", name + " py");
+  }
+});
