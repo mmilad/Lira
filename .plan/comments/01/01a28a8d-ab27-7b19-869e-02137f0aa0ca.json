@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a8d-ab27-7b19-869e-02137f0aa0ca",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Pixel whole-file battle test, read-only on GitHub main 178cfb94393aec653583ff2eed2e0803f77b251e and M3 candidate beb4bc76ec1d529a498ee0b06bd57f274dde89ca under Windows Node 24.22.3/CPython 3.12.9. Sample sorted by SHA256 of seed 7419 + colon + path: first 20 tracked TS files (Lira examples/output fixtures), first 32 top-level non-underscore CPython stdlib .py files. Both refs: TS 20/20 native output, Lira and Python output, and TS round-trip ok. Python 30/32 native output with identical ast.dump, zero portable outputs and zero exceptions; CPython accepts the two refused inputs (types.py at bare yield in an async generator and ast.py at two bare yield statements), Lira emits blocking py-syntax. Both bundled TS examples resolve with five files and report three import-missing errors when models.ts is removed. No input or emitted code was executed. This is coverage/AST evidence, not proof of semantic parity and does not clear the M3 Python builtin-shadowing finding. Earlier snippet baseline 9/156 strict portable against candidate 35/156 is a separate measurement.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T19:07:49.927Z"
+}
