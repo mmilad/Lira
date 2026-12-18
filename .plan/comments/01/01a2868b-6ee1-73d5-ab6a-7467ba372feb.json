@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2868b-6ee1-73d5-ab6a-7467ba372feb",
+  "ticketId": "01a28599-edd3-7acf-8510-066087c54cd6",
+  "body": "Define discriminated IR types and pilot strict checking on the expression renderer. Document adoption order in D050.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T00:26:54.561Z"
+}

@@ -1,0 +1,58 @@
+/** Structural types for portable and checked TypeScript units. Use validate for runtime checks. */
+export type TypeRef = string | { kind: "list"; element: TypeRef }
+  | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef };
+export interface Parameter { name: string; type: TypeRef | null }
+export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
+export type Index = { kind: "index"; target: Expression; index: Expression };
+export type Operator = "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "and" | "or";
+export interface Call { callee: Reference; args: Expression[] }
+export type Expression =
+  | { kind: "literal"; type: "string"; value: string }
+  | { kind: "literal"; type: "number"; value: number }
+  | { kind: "literal"; type: "boolean"; value: boolean }
+  | { kind: "literal"; type: "null"; value: null }
+  | Reference | Index
+  | ({ kind: "call" } & Call)
+  | { kind: "construct"; type: string; args: Expression[] }
+  | { kind: "unary"; op: "-" | "not"; expr: Expression }
+  | { kind: "binary"; op: Operator; left: Expression; right: Expression }
+  | { kind: "list"; elements: Expression[] }
+  | { kind: "map"; entries: [] }
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null }
+      & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never }));
+
+export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
+interface Declaration {
+  id?: string;
+  op: "define";
+  name: string;
+  modifiers: Partial<Record<Modifier, true>>;
+}
+export type Binding = Declaration & { kind: "variable" | "constant"; type?: TypeRef; init?: Expression };
+export type Callable = Declaration & {
+  kind: "function" | "method" | "constructor" | "getter" | "setter";
+  params: Parameter[];
+  returns?: TypeRef | null;
+  body: Statement[] | null;
+};
+export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })
+  | (Declaration & { kind: "property"; type?: TypeRef; init?: Expression });
+export type Statement = { id?: string } & (
+  | Binding | ({ op: "call" } & Call)
+  | { op: "return"; value: Expression | null }
+  | { op: "throw"; value: Expression }
+  | { op: "assign"; name: string; value: Expression }
+  | { op: "set"; target: Reference | Index; value: Expression }
+  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
+  | { op: "for"; name: string; iterable: Expression; body: Statement[] }
+);
+export interface NamedItem { name: string; alias: string | null }
+export type ModuleItem = Binding | (Callable & { kind: "function" })
+  | (Declaration & { kind: "class" | "interface"; extends: string | null; implements: string[]; members: Member[] })
+  | { id?: string; op: "import"; source: string; style: "namespace"; alias: string }
+  | { id?: string; op: "import"; source: string; style: "named"; items: NamedItem[] }
+  | { id?: string; op: "export"; items: NamedItem[] };
+export interface IR {
+  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" };
+  body: ModuleItem[];
+}

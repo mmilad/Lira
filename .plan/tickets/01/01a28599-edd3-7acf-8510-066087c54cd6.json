@@ -5,7 +5,7 @@
   "title": "Evaluate a staged JavaScript to TypeScript migration",
   "kind": "task",
   "description": "Compare declaration files with an incremental TypeScript migration. Pilot discriminated unions and exhaustive handling on one IR visitor. Document the decision, migration order and build impact.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "A missing variant fails a type test",
-      "met": false
+      "met": true
     },
     {
       "text": "Record the trade-offs for Node, the browser worker and package output",
-      "met": false
+      "met": true
     },
     {
       "text": "Keep existing golden outputs and identify any follow-up migration tasks",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.347Z",
-  "updatedAt": "2026-12-17T20:03:07.347Z"
+  "updatedAt": "2026-12-18T00:26:54.544Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Define discriminated IR types and pilot strict checking on the expression renderer. Document adoption order in D050.",
+    "verifiedBy": "13 checks passed. Inserting a future expression in memory yielded TS2345 at the exhaustive branch."
+  },
+  "completedAt": "2026-12-18T00:26:54.544Z"
 }

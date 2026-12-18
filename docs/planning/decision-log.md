@@ -419,3 +419,15 @@ Accepted 2026-12-18 for LIRA-14. Wrap persisted IR in a versioned JSON document 
 Accepted 2026-12-18 for LIRA-15. Add a common issues array alongside the parser errors and unchanged compiler baselines. Preserve original compiler codes, separate blocking failures from pre-existing diagnostics, and attach source ranges or IR paths when available. Keep JSON input alongside any reconstructed source. See the [diagnostic contract](../ir-contract.md#diagnostic-contract).
 
 The CLI now writes a single JSON issue list on stderr so a target refusal and input diagnostics can be read together. The playground selects known input ranges on explicit generation. Incomplete source can still be analyzed. A target that cannot preserve a program returns no partial code.
+
+## D049 — Synchronous conversion API with optional source analysis
+
+Accepted 2026-12-18 for LIRA-17. Use the [conversion contract](../conversion-api.md) for a portable root entry and a TypeScript-enabled entry. Retain the M5 compile call, return the existing issues contract, and define convert as parse followed by generation. One module can produce several independent files. Failed targets never return partial code. The library does no file I/O for input or output. The CLI owns those operations.
+
+## D050 — Check the runtime incrementally
+
+Accepted 2026-12-18 for LIRA-18. Maintain discriminated IR unions in api/ir.d.mts. Use strict TypeScript checking on selected JavaScript modules. The expression renderer uses an exhaustive switch. A test extends the union in memory and requires a compile error at the missing branch. No fixture output changes.
+
+Declaration files alone can drift away from runtime behavior. The pilot checks the real visitor while preserving direct ESM execution in Node and the browser worker. A full TypeScript source migration would require JS emission for browsers, generated package assets and either a build or a second authoring path. These costs can wait. Ship declarations next to the JS modules and verify the installed consumer.
+
+Extend checking in order to the operations visitor, statement emitters, source adapter and parser. Keep negative type controls alongside runtime goldens. Revisit emitting JS from TypeScript when several modules need the same annotations or the package needs a build for another reason.

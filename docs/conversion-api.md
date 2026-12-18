@@ -1,0 +1,47 @@
+# Conversion API
+
+Use the ESM entry `@mmilad/lira` for Lira and portable JSON. It can generate TypeScript without loading a compiler. Use `@mmilad/lira/typescript` for the same calls with TypeScript input and source-profile JSON enabled. The latter requires the pinned TypeScript environment. The local alpha runs synchronously. No conversion executes a submitted program.
+
+```ts
+import { parse, convert, validate, compile, type Issue } from "@mmilad/lira";
+import { convert as fromSource } from "@mmilad/lira/typescript";
+
+const source = "module math\ndefine function twice(x: number) -> number\n  return x * 2";
+const input = { from: "lira", source } as const;
+const generated = convert(input, { target: ["ts", "py"] });
+for (const file of generated.files) console.log(file.name, file.code);
+
+const saved = convert(input, { target: "json" });
+if (saved.ok) {
+  const reopened = parse({ from: "json", source: saved.files[0].code });
+  const checked = validate(reopened.ir);
+  if (checked.ok) console.log(compile(checked.ir, { target: "ts" }).files);
+}
+
+const ts = { from: "ts", source: "function greet(s: string): string { return s }" } as const;
+const mixed = fromSource(ts, { target: ["lira", "py"] });
+const invalid = parse({ from: "lira", source: "module bad\nreturn 1" });
+for (const result of [invalid, mixed]) {
+  const errors: Issue[] = result.issues.filter(d => d.blocking);
+  for (const d of errors) console.log(d.code, d.target, d.line, d.message);
+}
+// mixed.ok is false. The Lira file is available. Python refuses this signature.
+```
+
+## Contract
+
+- `parse({from, source, moduleName?})` validates one text input and returns ok, ir, issues, links and spans. Only TS input accepts an explicit moduleName. Otherwise the first-line module comment or input supplies the TS name. Lira and JSON carry their own names. Source text stays on source, with JSON text on jsonSource for JSON inputs. See [diagnostics](ir-contract.md).
+- `validate(ir)` checks an unwrapped IR value, including data received from other processes, and refreshes derived IDs or compiler facts. Treat the result as a new revision. For versioned JSON documents use parse.
+- `compile(ir, {target, entry?})` implements M5. It validates IR before emitting. `convert(input, options)` combines parsing and generation. Both return the parsed data with files and issues. M5 diagnostics are the shared issues array. No disk writes. File names are suggestions. Each request covers one module and one target or a nonempty array of distinct targets.
+- `ok` means no blocking issue. A failed parse has null ir and no conversion files. A refused target has no file. Other requested targets can succeed, in request order. Check issues even after success for pre-existing compiler diagnostics. The optional entry flag requests application startup only for authored code targets. Omit it for library output.
+- Targets are ts, py, lira (keyword text), json (v1), ir (unwrapped JSON), description (English summary) and facts (JSON operations, links and spans). IR paths are local to the current revision. Only the TS profile derives compiler links and spans. Use `roundTrip(source, moduleName?)` on the TypeScript entry for structural re-import checks.
+
+## Support matrix
+
+| Input | Generation | Re-import verification | Analysis | Execution checks |
+| --- | --- | --- | --- | --- |
+| Lira or portable JSON | TS and Python subject to backend limits, Lira, JSON | Canonical Lira reparse, no required TS re-import | Partial binding and type checks, facts and summaries | Trusted test fixtures only |
+| TypeScript or TS-profile JSON | TS subset, explicit-type Lira subset, narrow numeric Python, JSON | Checked TS re-import. roundTrip also compares bindings and compiler diagnostics | Isolated TS compiler, links, captures, spans, facts and summaries | Trusted test fixtures only |
+| Python | Output only | None | None | Trusted generated files only |
+
+The two entry points use the same target rules. See the [measured limitations](bidirectional.md) and [mapping decisions](planning/target-mapping.md). Descriptions are read-only summaries. Structured Lira is the editable text format.

@@ -5,7 +5,7 @@
   "title": "Define the typed conversion API and support matrix",
   "kind": "task",
   "description": "Specify parse, validate and convert, how to emit one or more files, and how to inspect IR, links, spans, operations and descriptions. Reconcile this with the earlier M5 compile proposal. Document source and target names, module options and result types.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Typed usage examples cover Lira to TS and Python, TS to Lira, and JSON input",
-      "met": false
+      "met": true
     },
     {
       "text": "Capability table distinguishes generation, re-import, analysis and execution checks",
-      "met": false
+      "met": true
     },
     {
       "text": "Invalid input and unsupported output examples show how to read diagnostics without catching internal exceptions",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.347Z",
-  "updatedAt": "2026-12-17T20:03:07.347Z"
+  "updatedAt": "2026-12-18T00:25:48.929Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Define both synchronous ESM entries, diagnostics, M5 compile and independent files.",
+    "verifiedBy": "Reviewed examples against the supported Lira and TS subsets. Type-check and execution coverage follow with LIRA-19."
+  },
+  "completedAt": "2026-12-18T00:25:48.929Z"
 }

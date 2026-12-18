@@ -1,3 +1,5 @@
+import { params, value } from "./value.mjs";
+
 // Facts describe syntax and lexical ownership, never a guess about a role.
 // Each nested callable gets its own scope, even when passed as an argument.
 export function operations(ir) {
@@ -49,28 +51,6 @@ export function operations(ir) {
   return events;
 }
 
-function params(n) {
-  return "(" + n.params.map(p => p.name).join(", ") + ")";
-}
-
-function value(e) {
-  const args = a => a.map(value).join(", ");
-  switch (e.kind ?? e.op) {
-    case "literal": return JSON.stringify(e.value);
-    case "ref": return e.name;
-    case "member": return e.parts.join(".");
-    case "index": return value(e.target) + "[" + value(e.index) + "]";
-    case "call": return value(e.callee) + "(" + args(e.args) + ")";
-    case "construct": return "new " + e.type + "(" + args(e.args) + ")";
-    case "unary": return e.op + " (" + value(e.expr) + ")";
-    case "binary": return "(" + value(e.left) + " " + e.op + " " + value(e.right) + ")";
-    case "list": return "[" + args(e.elements) + "]";
-    case "map": return "{}";
-    case "lambda": return "a function " + params(e);
-    default: throw Error("Unknown expression " + e.kind);
-  }
-}
-
 // The description is intentionally a summary. Code generation never consumes it.
 export function describe(ir, links = []) {
   const lines = [];
@@ -108,7 +88,7 @@ export function describe(ir, links = []) {
     } else if (n.op === "import" || n.op === "export") {
       say(n.op === "import" ? "Imports from " + n.source : "Exports " + n.items.map(i => i.name).join(", "));
     } else {
-      if (n.op === "call") say("Calls " + value(n));
+      if (n.op === "call") say("Calls " + value({ ...n, kind: "call" }));
       if (n.op && n.op !== "call" && !n.kind) throw Error("Unknown statement " + n.op);
       for (const k of ["left", "right", "expr", "index", "target"]) nested(k, depth);
       many("args", depth); many("elements", depth);
