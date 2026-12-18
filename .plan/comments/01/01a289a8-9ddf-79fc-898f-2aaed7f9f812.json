@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289a8-9ddf-79fc-898f-2aaed7f9f812",
+  "ticketId": "01a2897b-4d40-711e-889b-0b08e097b990",
+  "body": "Team handoff | review-requested | Claude implemented | Codex reviews | Check claude/lira-71-consumer-contract 1048b8d65780ce9b7fadf42e70f9e2462b9e36f0 vs dc86668. Exactly test/package.test.mjs and docs/conversion-api.md changed. Pixel ran npm run test:package (installed tarball, strict TS consumer, 1/1) and the existing focused Python API/review tests (9/9) on Windows Node 24.22.3 + Python 3.12.9. Test exercises both public entries, exact opaque text and UTF-16 ranges, per-target keyword/path refusal, same-language output and the TS/Python links distinction. Runtime Issue.keyword exists but strict public Issue declaration omits it; documented guard and negative type assertion, no production/API change. Review evidence and scope, and flag follow-up separately. No merge.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T14:57:38.783Z"
+}

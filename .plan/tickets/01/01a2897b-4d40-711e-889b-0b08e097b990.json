@@ -5,9 +5,11 @@
   "title": "Verify the read-only Lira contract for Pointer and Recognizer",
   "kind": "task",
   "description": "Prove the installed alpha package can serve one small read-only consumer for TypeScript and Python. Record current capabilities, not a new public plugin API. Exercise stable entry points and explicitly distinguish modelled code, opaque source, refused output and incomplete name analysis. Keep Pointer and Recognizer as separate consumers; no changes to either repo.",
-  "status": "in_progress",
+  "status": "todo",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "review-requested"
+  ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
   "acceptance": [
@@ -29,11 +31,7 @@
     }
   ],
   "createdAt": "2026-12-18T14:08:09.024Z",
-  "updatedAt": "2026-12-18T14:08:21.013Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-18T14:08:12.837Z",
-    "expiresAt": "2026-12-18T15:08:12.837Z"
-  },
+  "updatedAt": "2026-12-18T14:57:39.083Z",
+  "assignee": null,
   "why": "The missing LIRA-52 acceptance point is a usable plugin contract. A passive installed-package probe establishes which existing fields Pointer and Recognizer can safely consume before either builds an integration."
 }
