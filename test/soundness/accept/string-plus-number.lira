@@ -1,4 +1,3 @@
-# expect: operand-type-mismatch
 module m
 define export function main()
   define constant n: number = 3

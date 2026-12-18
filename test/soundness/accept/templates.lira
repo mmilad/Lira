@@ -1,0 +1,35 @@
+module tpl
+define class Person
+  define property first: string = "Ada"
+  define property last: string = "Lovelace"
+  define method full() -> string
+    return template(this.first, " ", this.last)
+define function files(n: number) -> string
+  return n + " files"
+define function price(cents: number) -> string
+  return template("$", cents / 100, " (", cents, " cents) ok=", cents > 0)
+define export function main()
+  call print(call files(3))
+  call print(call files(0.1 + 0.2))
+  call print(call files(1 / 3))
+  call print(call files(1e21))
+  call print(call files(0.000001))
+  call print(call files(0.0000001))
+  call print(call files(0 * (0 - 1)))
+  call print(call files(123456789012345680000))
+  call print(call files(1.5e-10))
+  call print(call files(0 - 2.5e30))
+  call print(call files(100))
+  call print(call files(1 / 0))
+  call print(call files(0 / 0))
+  call print("x" + true)
+  call print(1 + 2 + " three")
+  call print("one " + 2 + 3)
+  call print(call price(1999))
+  call print(call price(0 - 5))
+  define constant p = construct Person()
+  call print(call p.full())
+  call print(template())
+  call print(template("plain"))
+  call print(template("back`tick ${not} \\ end", 7))
+  call print(template("cr\r\nlf"))

@@ -1,0 +1,4 @@
+# expect: operand-type-mismatch
+module tpn
+define function f(n: number?) -> string
+  return "n=" + n

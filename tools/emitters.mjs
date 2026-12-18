@@ -113,6 +113,11 @@ function emitTsExprRaw(expr) {
       return `(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
     case "conditional":
       return `(${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)})`;
+    case "template":
+      // LIRA-83: text parts are escaped for a template literal; a raw CR would read back as LF.
+      return "`" + expr.parts.map(part => part.kind === "literal" && part.type === "string"
+        ? part.value.replace(/[\\`]|\$\{|\r/g, m => m === "\r" ? "\\r" : "\\" + m)
+        : "${" + emitTsExpr(part) + "}").join("") + "`";
     case "call": {
       if (isPrintCallee(expr.callee)) {
         if (expr.args?.length !== 1) throw Error("print requires one argument");
@@ -204,6 +209,13 @@ const PY_HELPERS = {
     return str(v)`,
 };
 
+// LIRA-83, D074: a number or boolean joined to text is formatted like String(v).
+function pyText(expr) {
+  if (!pyContext?.textTypes?.has(expr)) return emitPyExpr(expr);
+  pyContext.helpers.add("str");
+  return `_lira_str(${emitPyExpr(expr)})`;
+}
+
 // D066: every Lira number is a Python float, as in TypeScript. Integer
 // arithmetic would lose the sign of zero (0 * -1) and precision past 2^53.
 function pyFloat(value) {
@@ -235,6 +247,9 @@ function emitPyExprRaw(expr) {
       return `(${expr.op}${emitPyExpr(expr.expr)})`;
     case "conditional":
       return `(${emitPyExpr(expr.then)} if ${emitPyExpr(expr.condition)} else ${emitPyExpr(expr.else)})`;
+    case "template":
+      if (!expr.parts.length) return '""';
+      return expr.parts.length === 1 ? pyText(expr.parts[0]) : `(${expr.parts.map(pyText).join(" + ")})`;
     case "binary":
       if (expr.op === "/" && pyContext) {
         pyContext.helpers.add("div");
@@ -246,6 +261,7 @@ function emitPyExprRaw(expr) {
         pyContext.helpers.add("utf16");
         return `(_lira_utf16(${emitPyExpr(expr.left)}) ${expr.op} _lira_utf16(${emitPyExpr(expr.right)}))`;
       }
+      if (expr.op === "+") return `(${pyText(expr.left)} + ${pyText(expr.right)})`;
       return `(${emitPyExpr(expr.left)} ${expr.op} ${emitPyExpr(expr.right)})`;
     case "call": {
       if (isPrintCallee(expr.callee)) {
@@ -376,7 +392,7 @@ function emitPyStmtRaw(stmt, indent) {
     if (stmt.operator === "/") {
       return `${pad}${emitPyExpr(stmt.target)} = ${emitPyExpr({ kind: "binary", op: "/", left: stmt.target, right: stmt.value })}`;
     }
-    return `${pad}${emitPyExpr(stmt.target)} ${stmt.operator}= ${emitPyExpr(stmt.value)}`;
+    return `${pad}${emitPyExpr(stmt.target)} ${stmt.operator}= ${pyText(stmt.value)}`;
   }
   if (stmt.op === "call") {
     return `${pad}${emitPyExpr({ kind: "call", callee: stmt.callee, args: stmt.args })}`;
@@ -787,11 +803,11 @@ function needsAbc(ir) {
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes, indexTypes, orderTypes });
-  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, runtime: runtimeNames(ir), typeChecking: false };
+  }, { python: true, printTypes, indexTypes, orderTypes, textTypes });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);

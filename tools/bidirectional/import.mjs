@@ -234,6 +234,16 @@ function analyze(source, moduleName) {
     }
     if (ts.isPrefixUnaryExpression(n) && [K.ExclamationToken, K.MinusToken].includes(n.operator))
       return mark(n, { kind: "unary", op: n.operator === K.MinusToken ? "-" : "not", expr: expr(n.operand) });
+    // LIRA-83: untagged template literals keep their cooked text parts.
+    if (ts.isNoSubstitutionTemplateLiteral(n)) {
+      return mark(n, { kind: "template", parts: n.text ? [{ kind: "literal", type: "string", value: n.text }] : [] });
+    }
+    if (ts.isTemplateExpression(n)) {
+      const text = value => value ? [{ kind: "literal", type: "string", value }] : [];
+      const parts = [...text(n.head.text)];
+      for (const span of n.templateSpans) parts.push(expr(span.expression), ...text(span.literal.text));
+      return mark(n, { kind: "template", parts });
+    }
     // LIRA-83: c ? a : b evaluates c, then exactly one branch, in both targets.
     if (ts.isConditionalExpression(n)) {
       return mark(n, { kind: "conditional", condition: expr(n.condition), then: expr(n.whenTrue), else: expr(n.whenFalse) });

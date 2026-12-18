@@ -31,6 +31,7 @@ function expression(e) {
     case "unary": return e.op + " (" + expression(e.expr) + ")";
     case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
     // LIRA-83: always parenthesized, because the else branch extends as far as possible.
+    case "template": return "template" + args(e.parts);
     case "conditional": return `(if ${expression(e.condition)} then ${expression(e.then)} else ${expression(e.else)})`;
     case "lambda":
       // D071: always parenthesized, because the body extends as far as possible.

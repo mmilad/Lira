@@ -1,0 +1,4 @@
+# expect: template-part-type
+module tnp
+define function f(name: string?) -> string
+  return template("hi ", name)

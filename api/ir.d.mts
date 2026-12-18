@@ -28,6 +28,7 @@ export type Expression =
   | { kind: "unary"; op: "-" | "not"; expr: Expression }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
+  | { kind: "template"; parts: Expression[] }
   | { kind: "list"; elements: Expression[] }
   | { kind: "map"; entries: [] }
   | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null }
