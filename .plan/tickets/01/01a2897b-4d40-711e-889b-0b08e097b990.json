@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2897b-4d40-711e-889b-0b08e097b990",
+  "number": 71,
+  "title": "Verify the read-only Lira contract for Pointer and Recognizer",
+  "kind": "task",
+  "description": "Prove the installed alpha package can serve one small read-only consumer for TypeScript and Python. Record current capabilities, not a new public plugin API. Exercise stable entry points and explicitly distinguish modelled code, opaque source, refused output and incomplete name analysis. Keep Pointer and Recognizer as separate consumers; no changes to either repo.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "acceptance": [
+    {
+      "text": "An installed-package smoke test reads a typed TS fixture and a typed Python fixture via current public ESM exports",
+      "met": false
+    },
+    {
+      "text": "It checks at least one opaque node with original text and a source range plus one target refusal with keyword and IR path while same-language output remains usable",
+      "met": false
+    },
+    {
+      "text": "A short consumer note records entry points, UTF-16 revision-local ranges, conservative treatment of opaque regions and the limits of Python analysis",
+      "met": false
+    },
+    {
+      "text": "No source execution, public API changes or cross-repo dependencies",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-18T14:08:09.024Z",
+  "updatedAt": "2026-12-18T14:08:21.013Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-18T14:08:12.837Z",
+    "expiresAt": "2026-12-18T15:08:12.837Z"
+  },
+  "why": "The missing LIRA-52 acceptance point is a usable plugin contract. A passive installed-package probe establishes which existing fields Pointer and Recognizer can safely consume before either builds an integration."
+}

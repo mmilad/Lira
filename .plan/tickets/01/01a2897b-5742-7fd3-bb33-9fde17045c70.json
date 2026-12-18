@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2897b-5742-7fd3-bb33-9fde17045c70",
+  "number": 72,
+  "title": "Make Lira test output comparisons portable on Windows",
+  "kind": "bug",
+  "description": "Track the already reproduced Windows-only checkout and console formatting failures separately from conversion behavior. Start with deterministic UTF-8/line-ending handling in test fixtures and test output only. Keep real generated-source comparisons meaningful. Track Chromium favicon sensitivity separately if it persists. Do not mask conversion regressions.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "acceptance": [
+    {
+      "text": "Baseline and corrected Windows runs identify the same semantic checks",
+      "met": false
+    },
+    {
+      "text": "No production emitter normalization to make tests pass",
+      "met": false
+    },
+    {
+      "text": "Windows and Linux results recorded, including browser skips or failures",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-18T14:08:11.586Z",
+  "updatedAt": "2026-12-18T14:08:21.153Z",
+  "repro": {
+    "steps": [
+      "On Windows, install dependencies and place a working CPython 3 on PATH as python3",
+      "Run npm run test:soundness and npm run test:legacy on 5573ceb",
+      "Compare Python stdout to expected LF fixtures and check checkout EOL settings"
+    ],
+    "expected": "Equivalent output passes the same checks as Linux without hiding semantic changes",
+    "actual": "Windows soundness 68/86, with CRLF and console encoding mismatches; legacy reports 84 matching baseline golden mismatches in the coordination checkout"
+  }
+}
