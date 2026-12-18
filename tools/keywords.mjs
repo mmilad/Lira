@@ -159,8 +159,28 @@ const HINTS = {
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
   "ts.syntax.BinaryExpression.ExclamationEqualsToken": "Loose inequality coerces its operands; write !== instead (D054).",
 };
+const described = new Map(LANGUAGE_KEYWORDS.map(k => [k.id, k.description]));
+// Every refusal names a reason: a specific hint, the language keyword's
+// description, or the generic reason for opaque syntax (LIRA-52).
 const hint = k => Object.hasOwn(HINTS, k) ? HINTS[k]
-  : isOpaqueKeyword(k) ? "Lira recognizes this construct but has no shared keyword for it yet (D059)." : "";
+  : isOpaqueKeyword(k) ? "Lira recognizes this construct but has no shared keyword for it yet (D059)."
+  : described.has(k) ? `${described.get(k)} has no shared keyword.` : "";
+
+/**
+ * The language plugin contract (D056, LIRA-52). A plugin owns the keywords
+ * with its id as prefix. Its reader turns source into IR using shared
+ * keywords, its own keywords and opaque `<id>.syntax.<Kind>` nodes. Its
+ * writer emits exactly the keywords in `writes`; any other keyword disables
+ * the target with one located refusal per use. Bump `version` when what a
+ * plugin reads or writes changes, so reports stay comparable.
+ */
+export const PLUGINS = Object.freeze({
+  lira: { id: "lira", version: "1", entry: "@mmilad/lira", keywords: [], writes: WRITERS.lira.supports, opaque: false },
+  ts: { id: "ts", version: "1", entry: "@mmilad/lira/typescript", optional: "typescript",
+    keywords: LANGUAGE_KEYWORDS.filter(k => k.id.startsWith("ts.")), writes: WRITERS.ts.supports, opaque: true },
+  py: { id: "py", version: "1", entry: "@mmilad/lira/python", optional: "@lezer/python",
+    keywords: LANGUAGE_KEYWORDS.filter(k => k.id.startsWith("py.")), writes: WRITERS.py.supports, opaque: true },
+});
 
 /** Every keyword the target cannot write, with its first path. */
 export function blockers(ir, target) {
