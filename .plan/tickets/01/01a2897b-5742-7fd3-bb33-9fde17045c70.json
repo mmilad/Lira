@@ -5,9 +5,12 @@
   "title": "Make Lira test output comparisons portable on Windows",
   "kind": "bug",
   "description": "Track the already reproduced Windows-only checkout and console formatting failures separately from conversion behavior. Start with deterministic UTF-8/line-ending handling in test fixtures and test output only. Keep real generated-source comparisons meaningful. Track Chromium favicon sensitivity separately if it persists. Do not mask conversion regressions.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "review-requested",
+    "needs-verification"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
   "acceptance": [
@@ -17,7 +20,7 @@
     },
     {
       "text": "No production emitter normalization to make tests pass",
-      "met": false
+      "met": true
     },
     {
       "text": "Windows and Linux results recorded, including browser skips or failures",
@@ -25,7 +28,7 @@
     }
   ],
   "createdAt": "2026-12-18T14:08:11.586Z",
-  "updatedAt": "2026-12-18T15:36:15.078Z",
+  "updatedAt": "2026-12-18T15:43:36.602Z",
   "repro": {
     "steps": [
       "On Windows, install dependencies and place a working CPython 3 on PATH as python3",

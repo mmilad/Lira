@@ -5,23 +5,25 @@
   "title": "Declare the existing optional Issue.keyword diagnostic field",
   "kind": "bug",
   "description": "Expose the existing runtime keyword on the public TypeScript Issue declaration without changing diagnostic production or JSON format. It is optional because other issues may not have a keyword.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "review-requested"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
   "acceptance": [
     {
       "text": "Strict installed TypeScript consumer can read keyword as string or undefined",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing keyword/path runtime assertions and package tests stay green",
-      "met": false
+      "met": true
     },
     {
       "text": "Update the temporary workaround note without changing behavior",
-      "met": false
+      "met": true
     }
   ],
   "repro": {
@@ -33,5 +35,5 @@
     "actual": "Runtime provides keyword for an unsupported-output refusal, but the public Issue declaration omits it; consumers currently need a property-existence guard"
   },
   "createdAt": "2026-12-18T15:13:45.148Z",
-  "updatedAt": "2026-12-18T15:36:15.078Z"
+  "updatedAt": "2026-12-18T15:43:36.597Z"
 }
