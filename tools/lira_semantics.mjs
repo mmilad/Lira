@@ -1,4 +1,5 @@
 import { checkInitOrder } from "./semantics/init_order.mjs";
+import { exits, widenLoopWrites } from "./semantics/flow.mjs";
 // Resolve and type-check authored Lira after parsing. TS source analysis uses
 // the compiler checker and its own diagnostics.
 //
@@ -52,14 +53,6 @@ function display(type) {
 const nonNull = type => type?.kind === "nullable" ? type.inner : type === "null" ? undefined : type;
 const isNullable = type => type?.kind === "nullable";
 const known = type => type !== undefined && type !== null;
-
-// A statement list exits when control can never fall off its end. break and
-// continue only occur inside loop bodies, which this never descends into, so
-// they cannot make a function body count as returning.
-function exits(stmts) {
-  return (stmts || []).some(s => s.op === "return" || s.op === "throw" || s.op === "break" || s.op === "continue" ||
-    (s.op === "if" && s.else && exits(s.then) && exits(s.else)));
-}
 
 // D060: a callable with `-> inferred` (IR returns null) gets the result type
 // its return statements agree on. Inference runs as silent passes until no new
@@ -303,28 +296,6 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     const resolve = name => {
       for (let i = scopes.length - 1; i >= 0; i--) {
         if (scopes[i].has(name)) return scopes[i].get(name);
-      }
-    };
-    // LIRA-65: a loop body runs again after its own writes. A name it may set
-    // to null is not narrowed at loop entry, including in the condition.
-    // Values that cannot be null by their form keep the narrowing.
-    const widenLoopWrites = statements => {
-      const cannotBeNull = v => v && (v.kind === "literal" ? v.type !== "null"
-        : ["construct", "list", "map", "binary", "unary"].includes(v.kind));
-      const written = new Set();
-      (function collect(value) {
-        if (!value || typeof value !== "object") return;
-        if (Array.isArray(value)) return value.forEach(collect);
-        if (value.op === "assign" && !cannotBeNull(value.value)) written.add(value.name);
-        Object.values(value).forEach(collect);
-      })(statements);
-      for (const name of written) for (const scope of scopes) {
-        const entry = scope.get(name);
-        if (entry?.narrowed !== undefined) {
-          const wide = { ...entry };
-          delete wide.narrowed;
-          scope.set(name, wide);
-        }
       }
     };
     // A block-local declaration hides its outer namesake throughout the
@@ -842,7 +813,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           current.set(narrowName, narrowed());
         }
       } else if (node.op === "while") {
-        widenLoopWrites(node.body);
+        widenLoopWrites(node.body, scopes);
         condition(node.condition, "while");
         const before = flow.assigned;
         flow.assigned = new Set(before);
@@ -850,7 +821,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         flow.assigned = before; // the body may not run
       } else if (node.op === "for") {
         const iterable = expression(node.iterable);
-        widenLoopWrites(node.body);
+        widenLoopWrites(node.body, scopes);
         const f = family(iterable);
         if (isNullable(iterable)) error("nullable-access", "The loop collection can be null. Check it with != null first.");
         else if (f === "map") error("unsupported-iteration", "Iterating a map is not portable. TypeScript records are not iterable.");

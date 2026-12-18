@@ -20,7 +20,7 @@ const paths = new Set([
   "/playground/worker.mjs", "/playground/typescript.mjs",
   ...["index", "compiler", "platform", "equal", "import", "inspect", "value", "issues", "dsl", "python"]
     .map(name => "/tools/bidirectional/" + name + ".mjs"),
-  "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs",
+  "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs",
   "/tools/lira_registry.mjs", "/tools/lira_registry_runtime.mjs",
 ]);
 const types = { html: "text/html", css: "text/css", mjs: "text/javascript" };
