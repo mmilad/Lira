@@ -15,7 +15,7 @@ async function pythonModule(file) {
 const paths = new Set([
   ...lezer.keys(), "/api/python.mjs",
   "/api/index.mjs", "/api/typescript.mjs", "/api/conversion.mjs",
-  "/playground/index.html", "/playground/app.mjs", "/playground/style.css",
+  "/playground/index.html", "/playground/app.mjs", "/playground/style.css", "/playground/favicon.svg",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
   "/playground/worker.mjs", "/playground/typescript.mjs",
   ...["index", "compiler", "platform", "equal", "import", "inspect", "value", "issues", "dsl", "python"]
@@ -23,7 +23,7 @@ const paths = new Set([
   "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs",
   "/tools/lira_registry.mjs", "/tools/lira_registry_runtime.mjs",
 ]);
-const types = { html: "text/html", css: "text/css", mjs: "text/javascript" };
+const types = { html: "text/html", css: "text/css", mjs: "text/javascript", svg: "image/svg+xml" };
 
 // Wrap the installed compiler as an ES module for the browser worker.
 // Only the same transitive ES2022 library files as the CLI are available.
