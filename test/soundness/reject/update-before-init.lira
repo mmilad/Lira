@@ -1,0 +1,6 @@
+# expect: unassigned-read
+module ubi
+define function f() -> number
+  define variable n: number
+  assign n += 1
+  return n

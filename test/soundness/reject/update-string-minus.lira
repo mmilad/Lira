@@ -1,0 +1,6 @@
+# expect: operand-type-mismatch
+module usm
+define function f() -> string
+  define variable s: string = "ab"
+  assign s -= "b"
+  return s

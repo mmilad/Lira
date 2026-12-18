@@ -526,6 +526,17 @@ call print(call apply(lambda(x: number) -> number: x + 1, 4))
 - A value of function type is called with `call name(...)`. Function-typed properties cannot be called yet.
 - A lambda may read names around it, including `this`, but not a name declared inside an enclosing loop (`unsupported-capture`).
 
+### Conditional expressions and updates (D073, LIRA-83)
+
+```lira
+return if x < 0 then "negative" else if x == 0 then "zero" else "positive"
+assign total += 5
+set this.count -= 1
+```
+
+- `if c then a else b` evaluates `c`, then exactly one branch. The condition follows the rules of an `if` statement (no numbers or collections). Both branches need the same type; `null` in one branch makes the result nullable. The else branch extends as far as possible, so the printer always wraps the expression in parentheses. `then` is only a keyword inside this form.
+- `assign name op= value` and `set a.b op= value` update a variable or property with `+`, `-`, `*` or `/`. The update is checked like `name = name op value`: the target is read first (so it must be assigned), then the value. Indexes cannot be updated yet. `/=` on a nested property (`this.a.b /= 2`) is refused because Python would read the receiver twice.
+
 ### for-in (F13)
 
 ```lira

@@ -29,6 +29,8 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | named type (`Note`) | `Note` | `Note` | exact | Same identifier; module/import rules still apply |
 | `function(number) -> string` | `((p0: number) => string)` | `Callable[[float], str]` | exact | D071: parameter names in function types carry no meaning |
 | `lambda(x: number) -> inferred: e` | `((x: number) => e)` | `(lambda x: e)` | compatible | D071: expression bodies only; captures bind late in both; loop-scoped captures refused |
+| `if c then a else b` | `(c ? a : b)` | `(a if c else b)` | exact | D073: condition first, then one branch, in both |
+| `assign x += v`, `set o.p -= v` | `x += v;`, `o.p -= v;` (`x++` reads as `x += 1`) | `x += v`, `o.p -= v`; `x = _lira_div(x, v)` for `/=` | exact | D073: statements only; one read and one write of the target in both |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
 | `abstract` class | `abstract class` | `abc.ABC` | compatible | |
