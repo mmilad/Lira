@@ -56,6 +56,7 @@
     "tools/lira_semantics.mjs",
     "tools/semantics/*.mjs",
     "tools/keywords.mjs",
+    "tools/project.mjs",
     "tools/bidirectional/*.mjs",
     "docs/conversion-api.md",
     "docs/ir-contract.md"

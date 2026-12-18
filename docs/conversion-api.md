@@ -54,6 +54,16 @@ console.log(result.files, result.issues);
 
 Typed functions with simple returns, branching and arithmetic can cross the portable boundary. Use `2.0` for a float. Python integer literals, division, imports and comments block portable targets. When one target fails, inspect the issues and the other returned files. Native output reprints the IR and checks structural equality after re-import. Source formatting may change. Lezer recovery errors produce `py-syntax`. Lezer accepts some invalid Python and does not resolve names or enforce annotations. Never execute untrusted output.
 
+## Projects (LIRA-28)
+
+`resolveProject({ files, entry? })` from `@mmilad/lira` (`.lira` files) or `@mmilad/lira/typescript` (also `.ts` and `.mts`) resolves imports between the files of an explicit map. Keys are project-relative POSIX paths. Nothing is read from disk or the network, and each file is parsed alone, as by `parse`.
+
+- `./` and `../` imports resolve to a file of the map, trying the written path, then `.lira`, `.ts` and `.mts`. Other sources are `external` edges and are not resolved.
+- Blocking issues, each with `file` and IR `path`: `import-missing`, `import-outside-project`, `import-not-exported`, `duplicate-export`, `unresolved-export`, `unreadable-module`, `invalid-project-path` and `missing-entry`.
+- Non-blocking: `import-cycle` (with `cycle`), `unsupported-import` for an import or export kept as opaque text (for example `import type` or `export { x } from`), and `unsupported-project-file`.
+- `links` connect each imported name to the exporting module and the IR path of its declaration. A re-export points at the import item, so follow the next link. `reachable` lists the files reachable from `entry`.
+- Conversion still works per file. Project resolution does not change single-file results or diagnostics.
+
 ## Read-only consumers
 
 Lira has no plugin API. Separate tools such as Pointer and Recognizer read results from the ESM entries `@mmilad/lira/typescript` and `@mmilad/lira/python` (with their optional dependencies installed), or `@mmilad/lira` for Lira and JSON. The installed package test checks this contract with strict TypeScript (LIRA-71).
