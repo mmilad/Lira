@@ -7,14 +7,16 @@
   "description": "Shared keyword set plus language-specific keyword sets per plugin (TypeScript first, then Python). Unmodeled constructs become opaque nodes with original text and range. A target is disabled with a precise error when a used keyword is unsupported by its plugin. A blocked-keyword report guides new shared keywords. Needs a versioned IR change (exchange v2).",
   "status": "in_progress",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "review-requested"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
   "why": "Owner decision D056: Recognizer and Pointer should use Lira as the single source of truth for code, so Lira must read whole real files, not only the portable subset.",
   "acceptance": [
     {
       "text": "Plugin contract: keywords read, keywords written, language-specific keywords, refusal reasons",
-      "met": false
+      "met": true
     },
     {
       "text": "TypeScript plugin reads any syntactically valid file into IR with no silent loss",
@@ -37,6 +39,6 @@
     "docs/planning/decision-log.md"
   ],
   "createdAt": "2026-12-18T01:39:01.916Z",
-  "updatedAt": "2026-12-18T15:36:15.079Z",
+  "updatedAt": "2026-12-18T15:52:19.377Z",
   "assignee": null
 }

@@ -5,24 +5,26 @@
   "title": "Milestone 2: Recognizer and Pointer can consume Lira",
   "kind": "feature",
   "description": "Proposed by Claude 2026-12-18, awaiting milad's approval. Builds on the LIRA-71 read-only consumer contract. Members: the remaining LIRA-52 criterion (written plugin contract), LIRA-28 (local modules and imports), stable symbol identity across edits, and a read-only pilot that reads real Recognizer and Pointer sources as a corpus without modifying those projects. Output: a coverage report of what stays opaque in them, which ranks milestone 3.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "review-requested"
+  ],
   "properties": {},
   "parentId": null,
   "why": "milad wants Lira as the single source of truth for code in Recognizer and Pointer.",
   "acceptance": [
     {
       "text": "Plugin contract documented and tested (keywords read, written, language-specific, refusal reasons)",
-      "met": false
+      "met": true
     },
     {
       "text": "Multi-file modules and imports resolve with explicit inputs",
-      "met": false
+      "met": true
     },
     {
       "text": "Symbols keep stable ids and source ranges across re-reads",
-      "met": false
+      "met": true
     },
     {
       "text": "Pilot report over Recognizer and Pointer sources lists modeled versus opaque constructs, without changing those projects",
@@ -31,6 +33,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.344Z",
-  "updatedAt": "2026-12-18T15:36:15.091Z",
+  "updatedAt": "2026-12-18T15:52:19.382Z",
   "assignee": null
 }
