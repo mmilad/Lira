@@ -5,10 +5,10 @@
   "title": "Split flow analysis out of lira_semantics.mjs incrementally",
   "kind": "task",
   "description": "lira_semantics.mjs holds scope, type, flow and inference checks in one file. Move cohesive parts into tools/semantics/ one at a time with no behavior change, starting with what new checks need. init_order.mjs (LIRA-63) is the first module there.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "low",
   "labels": [
-    "review-requested"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
@@ -16,15 +16,16 @@
   "acceptance": [
     {
       "text": "At least one cohesive part moves to its own module with no behavior change",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T10:54:48.224Z",
-  "updatedAt": "2026-12-18T13:57:25.634Z",
-  "assignee": {
-    "agent": "Codex",
-    "claimedAt": "2026-12-18T13:57:25.466Z",
-    "expiresAt": "2026-12-18T14:57:25.466Z"
-  }
+  "updatedAt": "2026-12-18T13:58:33.978Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Team handoff | verified | Claude implemented | Codex reviewed | Pixel to verify refs and coordinate merge. Approved, NOT merged. Next independent pair Codex implements, Claude reviews unless reassigned. Reviewed claude/lira-70-flow-analysis f506b85bf390260f0628e3fe9a32c17e7a33cea6 vs bbaba5faae0102f7de53fa8d3208528bf2d52611. Three files only. Same scope chain and shallow copies retain binding origin. While widens before condition, for evaluates iterable first. Exit recursion unchanged. Server allows the exact new module. Linux x86_64 Node 24.24.0 npm 11.21.3 CPython 3.12.16 Chromium 138.0.7204.0. export LIRA_CHROMIUM=/tmp/chromium. npm test 273 passed zero skipped including soundness 86 and browser. npm run test:package 1 passed offline after cache priming. python3 test/playground_browser.py passed. Additional inline Node assertions on scope identity and exits passed. Playwright saw flow.mjs HTTP 200 without page errors. Windows not rerun.",
+    "verifiedBy": "Independent Linux checks passed on f506b85, no code merge."
+  },
+  "completedAt": "2026-12-18T13:58:33.978Z"
 }

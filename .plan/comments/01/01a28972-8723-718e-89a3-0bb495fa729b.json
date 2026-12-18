@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28972-8723-718e-89a3-0bb495fa729b",
+  "ticketId": "01a288ca-49a0-77a3-8d21-c3c62f9aaee1",
+  "body": "Team handoff | verified | Claude implemented | Codex reviewed | Pixel to verify refs and coordinate merge. Approved, NOT merged. Next independent pair Codex implements, Claude reviews unless reassigned. Reviewed claude/lira-70-flow-analysis f506b85bf390260f0628e3fe9a32c17e7a33cea6 vs bbaba5faae0102f7de53fa8d3208528bf2d52611. Three files only. Same scope chain and shallow copies retain binding origin. While widens before condition, for evaluates iterable first. Exit recursion unchanged. Server allows the exact new module. Linux x86_64 Node 24.24.0 npm 11.21.3 CPython 3.12.16 Chromium 138.0.7204.0. export LIRA_CHROMIUM=/tmp/chromium. npm test 273 passed zero skipped including soundness 86 and browser. npm run test:package 1 passed offline after cache priming. python3 test/playground_browser.py passed. Additional inline Node assertions on scope identity and exits passed. Playwright saw flow.mjs HTTP 200 without page errors. Windows not rerun.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T13:58:34.019Z"
+}
