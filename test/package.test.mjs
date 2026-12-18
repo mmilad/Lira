@@ -72,6 +72,70 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   tsc("example.mts");
   assert.deepEqual(JSON.parse(node(full, "example.mjs")), expected);
 
+  // LIRA-71: a strict, read-only consumer (such as Pointer or Recognizer) of
+  // the public TS and Python ESM entries. It only reads results; nothing it
+  // converts is executed. The astral character before each opaque region
+  // makes UTF-16 offsets differ from code points and UTF-8 bytes.
+  const astral = "\u{1F600}";
+  const tsSource = `function label(): string { return "${astral}" }\n` +
+    "function loose(x: number): boolean { return x == 1 }\n" +
+    "function twice(x: number): number { return x * 2 }\n";
+  const pySource = `def label() -> str:\n    return "${astral}"\n\n` +
+    "def clean(x: str) -> str:\n    tag = x.strip()\n    return tag\n";
+  writeFileSync(join(full, "consumer.mts"), [
+    'import { convert as fromTs, type Issue, type Opaque, type Result } from "@mmilad/lira/typescript";',
+    'import { convert as fromPy } from "@mmilad/lira/python";',
+    "// Issue does not declare the runtime keyword field yet; remove this when it does.",
+    "// @ts-expect-error LIRA-71 contract gap",
+    "export const declared = (i: Issue) => i.keyword;",
+    'const keyword = (i: Issue) => "keyword" in i ? i.keyword : undefined;',
+    "const at = (value: unknown, path: string) => path.split(\"/\").slice(1)",
+    "  .reduce((v: unknown, k) => (v as Record<string, unknown>)[k], value);",
+    "function read(r: Result, refused: \"ts\" | \"py\") {",
+    '  const issue = r.issues.find(i => i.target === refused && i.code === "unsupported-output");',
+    '  if (!issue?.path || !r.ir) throw Error("Expected a located refusal");',
+    "  const node = at(r.ir, issue.path) as Opaque;",
+    "  return { ok: r.ok, source: r.source, targets: r.files.map(f => f.target), code: r.files[0]?.code,",
+    "    refusal: { code: issue.code, target: issue.target, blocking: issue.blocking, keyword: keyword(issue),",
+    "      path: issue.path, start: issue.start, end: issue.end, line: issue.line },",
+    "    opaque: { language: node.language, syntax: node.syntax, text: node.text },",
+    "    span: r.spans[issue.path], links: r.links };",
+    "}",
+    "console.log(JSON.stringify({",
+    "  ts: read(fromTs({ from: \"ts\", source: " + JSON.stringify(tsSource) + " }, { target: [\"ts\", \"py\"] }), \"py\"),",
+    "  py: read(fromPy({ from: \"py\", source: " + JSON.stringify(pySource) + " }, { target: [\"py\", \"ts\"] }), \"ts\"),",
+    "}));",
+  ].join("\n"));
+  tsc("consumer.mts");
+  const consumer = JSON.parse(node(full, "consumer.mjs"));
+  const contract = {
+    ts: { source: tsSource, path: "/body/1/body/0/value", line: 2, text: "x == 1",
+      syntax: "BinaryExpression.EqualsEqualsToken", refused: "py" },
+    py: { source: pySource, path: "/body/1/body/0", line: 5, text: "tag = x.strip()",
+      syntax: "AssignStatement", refused: "ts" },
+  };
+  for (const [language, c] of Object.entries(contract)) {
+    const r = consumer[language];
+    // Same-language output is still returned; the other target is refused.
+    assert.equal(r.ok, false, language);
+    assert.equal(r.source, c.source, language);
+    assert.deepEqual(r.targets, [language], language);
+    assert.ok(r.code.includes(c.text), language);
+    assert.deepEqual(r.opaque, { language, syntax: c.syntax, text: c.text });
+    assert.deepEqual(r.refusal, { code: "unsupported-output", target: c.refused, blocking: true,
+      keyword: `${language}.syntax.${c.syntax}`, path: c.path, start: r.span.start, end: r.span.end, line: c.line });
+    // Revision-local UTF-16 range into the original source.
+    assert.equal(c.source.slice(r.span.start, r.span.end), c.text, language);
+    assert.notEqual(r.span.start, [...c.source.slice(0, r.span.start)].length, language);
+    // Conservative: no name link points into opaque text.
+    assert.ok(!r.links.some(l => l.at.startsWith(c.path)), language);
+  }
+  assert.equal(consumer.py.code, pySource);
+  // TS names are resolved; Python input currently reports no links at all.
+  assert.deepEqual(consumer.ts.links.filter(l => l.at.startsWith("/body/2/")),
+    [{ at: "/body/2/body/0/value/left", name: "x", binding: "/body/2/params/0", capture: false }]);
+  assert.deepEqual(consumer.py.links, []);
+
   for (const cwd of [portable, full]) {
     const bin = join(cwd, "node_modules/.bin/lira");
     const windows = process.platform === "win32";
