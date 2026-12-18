@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a4e-fe90-7eeb-896c-b8857a5d0206",
+  "ticketId": "01a2897b-5742-7fd3-bb33-9fde17045c70",
+  "body": "Pixel verified on real Windows, clean detached milestone/1-clean-baseline at c9a3f31ef30317901c6671f29dbcf7a3e903c745. Node 24.22.3, CPython 3.12.9 (python3 launcher), Chrome through Playwright; git ls-files --eol confirmed LF checkout for sampled golden/test files. npm ci --ignore-scripts passed; npm test 284/284, zero failures or skips including Chromium; npm run test:package 1/1 after priming offline dependency cache. This is native Windows evidence for LIRA-72, not a milestone approval or a test of a future merged tree.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T17:59:22.512Z"
+}
