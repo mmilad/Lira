@@ -46,3 +46,25 @@ export function parse(input: Input): Parsed;
 export function validate(ir: unknown): Parsed;
 export function convert(input: Input, options: Options): Result;
 export function compile(ir: IR, options: Options): Result;
+
+/** LIRA-28: an explicit file map. Paths are project-relative POSIX paths; nothing else is read. */
+export interface ProjectInput { files: Record<string, string>; entry?: string }
+export interface ProjectIssue extends Issue { file: string; cycle?: string[] }
+export interface ProjectModule {
+  file: string; language: "lira" | "ts"; ok: boolean; ir: IR | null;
+  issues: Issue[]; links: Link[]; spans: Record<string, Span>;
+  exports: { name: string; path: string | null }[];
+}
+export interface ProjectEdge {
+  from: string; path: string; source: string | null; to?: string;
+  status: "resolved" | "external" | "missing" | "outside" | "opaque"; syntax?: string;
+}
+export interface ProjectLink {
+  from: string; at: string; name: string; to: string; binding: "export" | "namespace";
+  imported?: string; declaration?: string;
+}
+export interface Project {
+  ok: boolean; issues: ProjectIssue[]; modules: ProjectModule[]; edges: ProjectEdge[]; links: ProjectLink[];
+  reachable?: string[];
+}
+export function resolveProject(input: ProjectInput): Project;

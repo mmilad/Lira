@@ -598,3 +598,8 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - A computed list or string position must be an integer in `[0, length)`. This stays a documented precondition, as in [target mapping](target-mapping.md#behavior-measured-by-lira-16), because the checker cannot prove runtime values.
 - Python output never gives a wrong element: `_lira_index` raises `IndexError` for negative as well as fractional positions, on reads and writes. TypeScript still returns `undefined` or writes a property. Making TypeScript fail too needs runtime checks in TypeScript output that the TypeScript reader understands; that is left for a later milestone.
 - Number map keys are values, not positions, so they no longer go through `_lira_index` (D066 refused fractional map keys in Python by mistake).
+
+## D070 — Projects are explicit file maps (LIRA-28)
+
+2026-12-18, milestone 2. A project is a map from project-relative POSIX paths to sources plus an optional entry. `resolveProject` resolves relative imports inside the map only and never reads disk or network, so results are deterministic and safe for consumers such as Recognizer and Pointer. Files are parsed one at a time with the existing single-file parsers, so the isolated TypeScript compiler host and all diagnostic baselines are unchanged. Cycles are reported without blocking, because ES modules allow them. Python files are reported as unsupported until the Python reader models imports.
+

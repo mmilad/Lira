@@ -1,6 +1,7 @@
 import type { Input as PortableInput, Options, Parsed, Result, Issue, Span, Link, IR } from "./index.mjs";
 export type * from "./index.mjs";
 export { validate, compile } from "./index.mjs";
+export function resolveProject(input: import("./index.mjs").ProjectInput): import("./index.mjs").Project;
 export type Input = PortableInput | { from: "ts"; source: string; moduleName?: string };
 export function parse(input: Input): Parsed;
 export function convert(input: Input, options: Options): Result;

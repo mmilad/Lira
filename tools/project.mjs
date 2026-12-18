@@ -1,0 +1,158 @@
+// Project input (LIRA-28). Resolves imports between the files of an explicit
+// file map. Nothing is read from disk or the network: a path outside the map
+// is reported, never looked up. Each file is parsed on its own by the
+// caller's single-file parsers, so the isolated compiler host is unchanged.
+
+const EXTENSIONS = { ".lira": "lira", ".ts": "ts", ".mts": "ts", ".py": "py" };
+const languageOf = file => Object.entries(EXTENSIONS).find(([ext]) => file.endsWith(ext))?.[1];
+
+function problem(file, code, message, extra = {}) {
+  return { origin: "api", code, severity: "error", blocking: extra.blocking ?? true, message, file,
+    ...Object.fromEntries(Object.entries(extra).filter(([k]) => k !== "blocking")) };
+}
+
+// POSIX-normalize a project-relative path; null if it leaves the project.
+function normalize(path) {
+  const parts = [];
+  for (const part of path.split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") { if (!parts.length) return null; parts.pop(); } else parts.push(part);
+  }
+  return parts.join("/");
+}
+
+const dirname = file => file.includes("/") ? file.slice(0, file.lastIndexOf("/")) : "";
+
+function exportsOf(ir) {
+  const declared = new Map();
+  ir.body.forEach((n, i) => {
+    if (n.op === "define" && n.name) declared.set(n.name, "/body/" + i);
+    // A re-exported import points at its import item; follow the import edge from there.
+    if (n.op === "import" && n.style === "named") n.items.forEach((item, k) => declared.set(item.alias ?? item.name, `/body/${i}/items/${k}`));
+    if (n.op === "import" && n.style === "namespace") declared.set(n.alias, "/body/" + i);
+  });
+  const out = [];
+  ir.body.forEach((n, i) => {
+    if (n.op === "define" && n.modifiers?.export) out.push({ name: n.name, local: n.name, path: "/body/" + i });
+    if (n.op === "export") n.items.forEach((item, k) =>
+      out.push({ name: item.alias ?? item.name, local: item.name, path: declared.get(item.name) ?? null, at: `/body/${i}/items/${k}` }));
+  });
+  return out;
+}
+
+/**
+ * parsers: { lira?, ts? } single-file parse functions of the public API.
+ * input: { files: Record<string, string>, entry?: string }
+ */
+export function resolveProject(parsers, input) {
+  if (!input || typeof input !== "object" || !input.files || typeof input.files !== "object" || Array.isArray(input.files)) {
+    throw TypeError("Expected { files: { [path]: source }, entry? }");
+  }
+  const issues = [];
+  const names = Object.keys(input.files).sort();
+  const modules = new Map();
+  for (const file of names) {
+    const source = input.files[file];
+    const normal = normalize(file);
+    if (typeof source !== "string" || normal !== file) {
+      issues.push(problem(file, "invalid-project-path", "Use project-relative POSIX paths such as src/a.ts with string sources."));
+      continue;
+    }
+    const language = languageOf(file);
+    const parse = language && parsers[language];
+    if (!parse) {
+      issues.push(problem(file, "unsupported-project-file", `No reader for ${file} in this entry. Use .lira${parsers.ts ? ", .ts or .mts" : ""} files.`, { blocking: false }));
+      continue;
+    }
+    const unit = parse({ from: language, source });
+    modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [] });
+    if (!unit.ir) issues.push(problem(file, "unreadable-module", unit.issues[0]?.message ?? "The file could not be read."));
+  }
+  for (const m of modules.values()) {
+    const seen = new Map();
+    for (const e of m.exports) {
+      if (seen.has(e.name)) issues.push(problem(m.file, "duplicate-export", `${e.name} is exported twice.`, { path: e.at ?? e.path }));
+      seen.set(e.name, e);
+      if (e.path === null) issues.push(problem(m.file, "unresolved-export", `${e.local} is exported but not declared in this module.`, { path: e.at }));
+    }
+  }
+
+  const edges = [], links = [];
+  const resolveSource = (from, source) => {
+    if (!source.startsWith("./") && !source.startsWith("../")) return { status: "external" };
+    const base = normalize((dirname(from) ? dirname(from) + "/" : "") + source);
+    if (base === null) return { status: "outside" };
+    const candidates = languageOf(base) ? [base] : [".lira", ".ts", ".mts"].map(ext => base + ext);
+    const to = candidates.find(c => modules.has(c));
+    return to ? { status: "resolved", to } : { status: "missing", tried: candidates };
+  };
+  for (const m of modules.values()) {
+    if (!m.unit.ir) continue;
+    m.unit.ir.body.forEach((n, i) => {
+      const path = "/body/" + i;
+      if (n.op === "opaque" && /^(ImportDeclaration|ExportDeclaration|ImportEqualsDeclaration|ExportAssignment)$/.test(n.syntax)) {
+        edges.push({ from: m.file, path, source: null, status: "opaque", syntax: n.syntax });
+        issues.push(problem(m.file, "unsupported-import", `${n.language}.syntax.${n.syntax} is kept as text; its edge is not resolved.`, { path, blocking: false }));
+        return;
+      }
+      if (n.op !== "import") return;
+      const r = resolveSource(m.file, n.source);
+      edges.push({ from: m.file, path, source: n.source, status: r.status, ...(r.to ? { to: r.to } : {}) });
+      if (r.status === "outside") issues.push(problem(m.file, "import-outside-project", `${n.source} leaves the project root.`, { path }));
+      if (r.status === "missing") issues.push(problem(m.file, "import-missing", `${n.source} is not in the file map (tried ${r.tried.join(", ")}).`, { path }));
+      if (r.status !== "resolved") return;
+      const target = modules.get(r.to);
+      if (!target.unit.ir) return;
+      if (n.style === "namespace") {
+        links.push({ from: m.file, at: path, name: n.alias, to: r.to, binding: "namespace" });
+        return;
+      }
+      n.items.forEach((item, k) => {
+        const at = `${path}/items/${k}`;
+        const exported = target.exports.find(e => e.name === item.name);
+        if (!exported) {
+          issues.push(problem(m.file, "import-not-exported", `${r.to} does not export ${item.name}.`, { path: at }));
+          return;
+        }
+        links.push({ from: m.file, at, name: item.alias ?? item.name, to: r.to, binding: "export",
+          imported: item.name, ...(exported.path ? { declaration: exported.path } : {}) });
+      });
+    });
+  }
+
+  // Cycles are legal ES modules but initialize partially; report each once.
+  const graph = new Map([...modules.keys()].map(f => [f, edges.filter(e => e.from === f && e.to).map(e => e.to)]));
+  const state = new Map(), stack = [], cycles = [];
+  const visit = f => {
+    state.set(f, 1); stack.push(f);
+    for (const next of [...new Set(graph.get(f))].sort()) {
+      if (state.get(next) === 1) cycles.push(stack.slice(stack.indexOf(next)));
+      else if (!state.has(next)) visit(next);
+    }
+    stack.pop(); state.set(f, 2);
+  };
+  for (const f of graph.keys()) if (!state.has(f)) visit(f);
+  for (const cycle of cycles) {
+    issues.push(problem(cycle[0], "import-cycle", `Import cycle: ${[...cycle, cycle[0]].join(" -> ")}. Modules in a cycle can observe each other before initialization.`, { blocking: false, cycle }));
+  }
+
+  let reachable = null;
+  if (input.entry !== undefined) {
+    if (!modules.has(input.entry)) issues.push(problem(input.entry, "missing-entry", "The entry is not a readable file of the project."));
+    else {
+      reachable = new Set();
+      const walk = f => { if (reachable.has(f)) return; reachable.add(f); for (const n of graph.get(f)) walk(n); };
+      walk(input.entry);
+      reachable = [...reachable].sort();
+    }
+  }
+  const sortedIssues = issues.sort((a, b) => a.file.localeCompare(b.file) || (a.path ?? "").localeCompare(b.path ?? "") || a.code.localeCompare(b.code));
+  return {
+    ok: !sortedIssues.some(i => i.blocking),
+    issues: sortedIssues,
+    modules: [...modules.values()].map(m => ({ file: m.file, language: m.language, ok: m.unit.ok, ir: m.unit.ir,
+      issues: m.unit.issues, links: m.unit.links, spans: m.unit.spans,
+      exports: m.exports.map(({ name, path }) => ({ name, path })) })),
+    edges, links, ...(reachable ? { reachable } : {}),
+  };
+}
