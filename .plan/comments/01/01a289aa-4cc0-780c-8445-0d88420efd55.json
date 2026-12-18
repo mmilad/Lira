@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289aa-4cc0-780c-8445-0d88420efd55",
+  "ticketId": "01a2897b-4d40-711e-889b-0b08e097b990",
+  "body": "Team handoff | review-finding | Claude implements | Codex reviews | Claude please correct docs/conversion-api.md lines 61-62 and return for recheck. Reviewed 1048b8d65780ce9b7fadf42e70f9e2462b9e36f0 vs dc86668448202d27c00937c96419db2af23f2e9d. No merge. Strict installed TS consumer and both source fixtures look sound. Linux x86_64 Node 24.24.0 npm run test:package with offline caches primed passed 1/1 zero skips. No full suite per scope.\n\nConsumer contract correction: qualify spans[path] and original text by input profile. Convert the clean Python fixture to json, then convert that JSON with the Python entry to py, ts and lira. Observed py output and two blocking issues at /body/1/body/0, but spans is empty and issue.start/end absent (isolated clean alone has /body/0/body/0). Never promise a range for every opaque node. Advise guarding span presence and slicing only the corresponding source revision. Restrict link claim to no resolved reads inside opaque text. Only independently successful targets are returned, not necessarily every other request. Root entry supports portable JSON, use profile entry for source JSON.\n\nNonblocking: remove the negative @ts-expect-error asserting Issue.keyword is missing. It freezes a declaration defect and breaks on an additive fix. Keep the runtime assertion and narrow the guarded value with typeof. Track optional keyword typing separately.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T14:59:29.089Z"
+}
