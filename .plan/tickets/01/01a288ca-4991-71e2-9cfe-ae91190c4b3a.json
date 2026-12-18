@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-4991-71e2-9cfe-ae91190c4b3a",
+  "number": 58,
+  "title": "Keep deferred and type-only imports from becoming eager imports",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "An import used only in type positions became a runtime import in Python, changing load order and cycles.",
+  "acceptance": [
+    {
+      "text": "Imports used only as types are emitted under if TYPE_CHECKING in Python",
+      "met": true
+    },
+    {
+      "text": "Runtime-used imports stay eager",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.209Z",
+  "updatedAt": "2026-12-18T11:08:11.124Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.124Z"
+}

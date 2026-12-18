@@ -6,7 +6,7 @@
   "kind": "task",
   "description": "Handle the supported for-of and list subset first. Add explicit block boundaries where needed for shadowing. Check map access, indexing, nullable lookups and mutation. Evaluate while, break and continue only with a motivating example.",
   "status": "in_planning",
-  "priority": "normal",
+  "priority": "low",
   "labels": [],
   "properties": {},
   "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.530Z",
-  "updatedAt": "2026-12-17T20:04:03.530Z"
+  "updatedAt": "2026-12-18T01:29:38.750Z"
 }

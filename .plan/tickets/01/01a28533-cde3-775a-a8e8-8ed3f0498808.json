@@ -5,7 +5,7 @@
   "title": "Validate program meaning and version the IR",
   "kind": "feature",
   "description": "Start with the incorrect return type accepted by the current parser. Cover bindings and assignments next. Define validation for JSON input and compatibility between legacy and source IR.",
-  "status": "done",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -26,11 +26,10 @@
     }
   ],
   "createdAt": "2026-12-17T18:11:34.499Z",
-  "updatedAt": "2026-12-17T23:27:29.405Z",
+  "updatedAt": "2026-12-18T01:27:02.241Z",
   "assignee": null,
   "outcome": {
     "summary": "Completed return, binding, versioning and diagnostics work in LIRA-9 and LIRA-13 through LIRA-15. Validation is conservative and partial.",
     "verifiedBy": "npm test, 31 conversion comparisons, migration coverage and browser selection checks passed."
-  },
-  "completedAt": "2026-12-17T23:27:29.405Z"
+  }
 }

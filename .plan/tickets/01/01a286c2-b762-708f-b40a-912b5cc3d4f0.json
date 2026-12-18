@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b762-708f-b40a-912b5cc3d4f0",
+  "number": 45,
+  "title": "Reject constructs whose TypeScript and Python behavior differs",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "Truthiness of collections, collection equality, mixed-type equality, string plus number, negative literal indexes, async calls and print of non-primitive values behaved differently.",
+  "acceptance": [
+    {
+      "text": "Each case has a reject test in test/soundness",
+      "met": true
+    },
+    {
+      "text": "target-mapping.md lists the divergences that remain at runtime",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.602Z",
+  "updatedAt": "2026-12-18T01:27:47.355Z",
+  "assignee": null
+}

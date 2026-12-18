@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b767-7815-bf1c-2c4eef123ccd",
+  "number": 49,
+  "title": "Define portable number formatting and integer semantics for Python",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "print(10 / 2) prints 5 in TS and 5.0 in Python; 4 / 2 used as an index fails in Python; true and null print differently.",
+  "acceptance": [
+    {
+      "text": "Choose between a small emitted helper and a validation rule, recorded in the decision log",
+      "met": true
+    },
+    {
+      "text": "print and indexing agree on both targets for the soundness corpus",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.607Z",
+  "updatedAt": "2026-12-18T01:43:06.966Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Emitted helpers _lira_div and _lira_str give TypeScript number meaning and formatting in Python (D058).",
+    "verifiedBy": "soundness accept/numbers.lira: 20 prints identical in Node and Python incl. 0.1+0.2, 1e16, 1e-7, 5e-324, 4/2 index."
+  },
+  "completedAt": "2026-12-18T01:43:06.963Z"
+}

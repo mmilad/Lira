@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b763-7b68-a709-624265bcd153",
+  "number": 46,
+  "title": "Reject names reserved in any target and map Python module specifiers",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "lambda, None and a self parameter produced Python SyntaxError; ../ and package specifiers were emitted raw; export aliases vanished in Python.",
+  "acceptance": [
+    {
+      "text": "Reserved names fail validation with reserved-name",
+      "met": true
+    },
+    {
+      "text": "../x maps to ..x and invalid specifiers refuse Python output only",
+      "met": true
+    },
+    {
+      "text": "Python binds export aliases",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.603Z",
+  "updatedAt": "2026-12-18T01:27:17.603Z",
+  "assignee": null
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-49a1-774c-91a7-035516eb1d25",
+  "ticketId": "01a286c2-b767-7815-bf1c-2c4eef123ccd",
+  "body": "Review: helper names could collide with user functions. Follow-up in LIRA-61.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T10:54:48.226Z"
+}

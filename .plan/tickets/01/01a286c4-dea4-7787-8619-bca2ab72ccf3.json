@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c4-dea4-7787-8619-bca2ab72ccf3",
+  "number": 50,
+  "title": "Complete the scope and type checker for the portable subset",
+  "kind": "task",
+  "description": "Remaining gaps after LIRA-44: reading an uninitialized local or field, member-path narrowing, method values, generic list/map element inference for empty literals, unreachable code after return. Each gap is either checked or documented as a runtime precondition.",
+  "status": "done",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "Most review findings came from missing checks. D053 covers what one module proves; flow-sensitive gaps remain.",
+  "acceptance": [
+    {
+      "text": "Every remaining gap has a reject test or a documented precondition",
+      "met": true
+    },
+    {
+      "text": "No accepted soundness-corpus program produces a strict TypeScript diagnostic",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:29:38.724Z",
+  "updatedAt": "2026-12-18T02:15:23.204Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T02:15:23.202Z"
+}

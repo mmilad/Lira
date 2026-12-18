@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286d5-b7a4-7e9d-862d-afdf8d8ca23e",
+  "number": 54,
+  "title": "Phase 2: opaque nodes in the TypeScript reader and exchange v2",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "why": "Recognizer and Pointer need whole files. Today 7 of 28 corpus rows are refused at the first unsupported construct.",
+  "acceptance": [
+    {
+      "text": "Any syntactically valid TS file reads into IR; unmodeled constructs become ts.syntax.<Kind> nodes with text and range",
+      "met": true
+    },
+    {
+      "text": "TS -> IR -> TS reproduces opaque text exactly",
+      "met": true
+    },
+    {
+      "text": "Other targets report each opaque node as a blocking keyword",
+      "met": true
+    },
+    {
+      "text": "Exchange v2 with a tested v1 migration",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:48:02.852Z",
+  "updatedAt": "2026-12-18T02:01:24.648Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T02:01:24.646Z"
+}

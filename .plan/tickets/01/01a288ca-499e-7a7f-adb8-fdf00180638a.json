@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-499e-7a7f-adb8-fdf00180638a",
+  "number": 68,
+  "title": "Type and/or by a shared operand type",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "Mixed-type and/or produced results incompatible with the declared return type.",
+  "acceptance": [
+    {
+      "text": "and/or operands must share a base type",
+      "met": true
+    },
+    {
+      "text": "Result nullability follows the target semantics",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.222Z",
+  "updatedAt": "2026-12-18T11:08:11.133Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.133Z"
+}

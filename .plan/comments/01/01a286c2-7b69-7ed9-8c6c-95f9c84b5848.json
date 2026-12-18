@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-7b69-7ed9-8c6c-95f9c84b5848",
+  "ticketId": "01a28599-edda-7470-bbad-e6ee76f1fd29",
+  "body": "Review recommendation: defer publication until LIRA-42 is done. The readiness report predates the soundness findings in docs/planning/review-2026-12.md.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T01:27:02.249Z"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b75d-70e9-99ca-2c6e1110c21f",
+  "number": 43,
+  "title": "Preserve string escapes exactly",
+  "kind": "task",
+  "description": "Lira string literals use JSON escape syntax. Invalid escapes are rejected. Numbers accept JSON exponents.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "\\n became n in the IR and both outputs.",
+  "acceptance": [
+    {
+      "text": "Escapes survive Lira -> IR -> Lira, TS and Python",
+      "met": true
+    },
+    {
+      "text": "Invalid escapes are rejected with a located diagnostic",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.599Z",
+  "updatedAt": "2026-12-18T01:27:17.599Z",
+  "assignee": null
+}

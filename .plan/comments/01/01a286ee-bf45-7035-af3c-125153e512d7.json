@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286ee-bf45-7035-af3c-125153e512d7",
+  "ticketId": "01a286c4-dea4-7787-8619-bca2ab72ccf3",
+  "body": "Done (D061). New checks: unassigned-read (locals, constructor field reads, early this use in constructors), uninitialized-field (TS2564 and typed statics), untyped-field-read, missing-initializer (module variables), untyped-empty-collection. Documented as intended: member-path narrowing stays refused, method values stay unsupported-member-value, statements after return are allowed (TS suggestion only, never run). Soundness corpus: accept/definite.lira plus 9 reject cases; every accepted program compiles in strict TS with identical output in Node and Python.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T02:15:23.207Z"
+}

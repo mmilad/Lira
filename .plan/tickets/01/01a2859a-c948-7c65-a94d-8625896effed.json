@@ -6,7 +6,7 @@
   "kind": "task",
   "description": "Design an opt-in project input with an explicit file map and entry point. Cover relative imports, exports, aliases, namespace handling, module identity and Python package paths. Keep the existing single-file compiler host isolated.",
   "status": "in_planning",
-  "priority": "normal",
+  "priority": "low",
   "labels": [],
   "properties": {},
   "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.528Z",
-  "updatedAt": "2026-12-17T20:04:03.528Z"
+  "updatedAt": "2026-12-18T01:29:38.749Z"
 }

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-4993-77a5-aaf3-9b58f67e55f0",
+  "number": 60,
+  "title": "Keep equality semantics stable for version 1 IR documents",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "D054 changed == from loose to strict for existing v1 documents without a version bump.",
+  "acceptance": [
+    {
+      "text": "Documents written with strict equality carry version 2",
+      "met": true
+    },
+    {
+      "text": "Version 1 documents only keep equality where loose and strict agree, otherwise refused with a clear issue",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.212Z",
+  "updatedAt": "2026-12-18T11:08:11.126Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.126Z"
+}

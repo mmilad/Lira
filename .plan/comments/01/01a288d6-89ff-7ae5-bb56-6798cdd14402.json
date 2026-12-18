@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288d6-89ff-7ae5-bb56-6798cdd14402",
+  "ticketId": "01a288ca-4991-71e2-9cfe-ae91190c4b3a",
+  "body": "Covers import defer (phaseModifier) and import type (opaque), and Python TYPE_CHECKING for imports used only in annotations.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T11:08:11.135Z"
+}

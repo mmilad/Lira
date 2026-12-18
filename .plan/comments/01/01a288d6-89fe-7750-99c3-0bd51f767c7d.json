@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288d6-89fe-7750-99c3-0bd51f767c7d",
+  "ticketId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "body": "D064. Codex's test file (codex/lira-review-tests) is test/review/lira-review.test.mjs and passes 16/16. Reproduced the baseline on 351ff36: 13 failures, 3 passes. The deferred-import finding was about import defer, not type-only imports; both are now covered. Also fixed: NaN truthiness and Python division by zero. Deviation: unwrapped IR is read with current equality semantics. LIRA-70 remains open.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T11:08:11.135Z"
+}

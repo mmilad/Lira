@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-4995-72c1-858e-00367ff8dfb6",
+  "number": 61,
+  "title": "Reserve the generated Python helper names",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "A user function named _lira_str silently replaced the generated helper.",
+  "acceptance": [
+    {
+      "text": "Names starting with _lira_ are refused as user names",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.213Z",
+  "updatedAt": "2026-12-18T11:08:11.127Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.127Z"
+}

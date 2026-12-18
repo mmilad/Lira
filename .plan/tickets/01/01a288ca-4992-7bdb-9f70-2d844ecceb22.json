@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-4992-7bdb-9f70-2d844ecceb22",
+  "number": 59,
+  "title": "Never lower optional calls to builtins",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "console?.log and xs?.push were lowered to print/append and lost the optional access.",
+  "acceptance": [
+    {
+      "text": "Optional calls on console.log and push stay opaque or are refused",
+      "met": true
+    },
+    {
+      "text": "Plain calls keep their lowering",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.210Z",
+  "updatedAt": "2026-12-18T11:08:11.125Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.125Z"
+}

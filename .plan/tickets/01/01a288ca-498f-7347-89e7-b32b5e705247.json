@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-498f-7347-89e7-b32b5e705247",
+  "number": 57,
+  "title": "Keep type-only export specifiers type-only",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "export { type A } became a runtime export in TS and Python output.",
+  "acceptance": [
+    {
+      "text": "export { type A } is never emitted as a value export",
+      "met": true
+    },
+    {
+      "text": "Mixed export { type A, b } keeps the distinction or is opaque",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.208Z",
+  "updatedAt": "2026-12-18T11:08:11.122Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.122Z"
+}

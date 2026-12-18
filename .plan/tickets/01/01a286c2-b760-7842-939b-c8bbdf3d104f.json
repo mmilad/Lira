@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b760-7842-939b-c8bbdf3d104f",
+  "number": 44,
+  "title": "Type-check calls, members, operators and returns provable from one module",
+  "kind": "task",
+  "description": "Extend lira_semantics.mjs: call and constructor arity and argument types, member resolution with access levels, abstract and interface implementation, missing returns, nullable access with simple narrowing, operator operand types, annotation type names, map iteration. Imported declarations stay unknown. See D053.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "Accepted programs failed strict TypeScript compilation (TS2554, TS2339, TS2341, TS2366, TS2511, TS2515, TS2420, TS2488, TS18047).",
+  "acceptance": [
+    {
+      "text": "Each probe from the review is rejected with a specific code",
+      "met": true
+    },
+    {
+      "text": "All 28 fixtures and both apps still pass",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.601Z",
+  "updatedAt": "2026-12-18T01:27:17.601Z",
+  "assignee": null
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286e1-f3a9-7204-b6bf-f923956a1ff1",
+  "ticketId": "01a286d5-b7a4-7e9d-862d-afdf8d8ca23e",
+  "body": "Done (D059). The TS reader keeps the smallest unmodeled type, parameter, expression, statement, member or module item as an opaque node {kind|op: \"opaque\", language: \"ts\", syntax, text}. Syntax names avoid ts.SyntaxKind range markers and are refined by operator (e.g. BinaryExpression.QuestionQuestionToken). Facts recorded during a failed attempt are rolled back; names declared inside opaque text link as \"opaque\". The TS writer reprints text verbatim and the checked emitter's reparse refuses forged or modelable text. Lira and Python are refused with one ts.syntax.* issue per node, now with source line/column in the API. Exchange v2 is written only when an opaque node exists; v1 rejects opaque nodes. All 28 corpus rows import. Exception kept on purpose: syntax errors and source directives (@ts-*, triple-slash, shebang, sourceMappingURL) still fail the whole read, because comments are not preserved. npm test and test:package pass.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T02:01:24.651Z"
+}

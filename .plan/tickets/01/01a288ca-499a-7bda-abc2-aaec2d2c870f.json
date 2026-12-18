@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-499a-7bda-abc2-aaec2d2c870f",
+  "number": 65,
+  "title": "Invalidate nullable narrowing written inside loops",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "A name narrowed before a loop and reassigned to null inside it kept its narrowed type.",
+  "acceptance": [
+    {
+      "text": "Names assigned in a loop body lose narrowing at loop entry",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.218Z",
+  "updatedAt": "2026-12-18T11:08:11.130Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.130Z"
+}

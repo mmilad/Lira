@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-7b65-778c-a247-384bad981d94",
+  "ticketId": "01a28533-cde3-775a-a8e8-8ed3f0498808",
+  "body": "Reopened by the December 2026 review (docs/planning/review-2026-12.md). None of the acceptance criteria were met when this was closed: invalid programs still produced code for about 13 program kinds, and omitted versus explicit void is still open in LIRA-25. Continued by LIRA-42.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T01:27:02.247Z"
+}

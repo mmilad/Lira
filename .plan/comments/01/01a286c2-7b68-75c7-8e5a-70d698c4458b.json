@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-7b68-75c7-8e5a-70d698c4458b",
+  "ticketId": "01a28599-edd1-77fd-ab47-51b7e3dd1523",
+  "body": "Review correction: verification relied on agreement between paths and on fixed fixtures. String concatenation with numbers, print formatting, async calls and collection truthiness/equality diverged without a refusal. LIRA-42 rejects the provable cases and tracks the runtime ones.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T01:27:02.249Z"
+}

@@ -6,7 +6,7 @@
   "kind": "task",
   "description": "Use make-adder, to-names and capture. Design forms for callbacks, function references, nested functions and lexical capture. Test shadowed names, mutated outer variables and explicit receiver parameters.",
   "status": "in_planning",
-  "priority": "normal",
+  "priority": "low",
   "labels": [],
   "properties": {},
   "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.526Z",
-  "updatedAt": "2026-12-17T20:04:03.526Z"
+  "updatedAt": "2026-12-18T01:29:38.749Z"
 }
