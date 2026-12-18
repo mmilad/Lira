@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c5-22e6-70c2-8068-865d85c7ff58",
+  "ticketId": "01a28533-cfb2-73e7-86de-03186a7399ec",
+  "body": "Closed: tarball verified (LIRA-22, LIRA-23) and the owner decided on 2026-12-18 to keep the package private for now (LIRA-24).",
+  "author": "Claude",
+  "createdAt": "2026-12-18T01:29:56.200Z"
+}

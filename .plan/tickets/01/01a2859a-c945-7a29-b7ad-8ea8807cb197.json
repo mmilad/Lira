@@ -5,7 +5,7 @@
   "title": "Represent inferred annotations separately from explicit void",
   "kind": "task",
   "description": "Compare spellings for omitted parameter and result types. Follow D039 and the revision protocol before choosing a form. Start with numeric, predicate and discount from the frozen sample.",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.525Z",
-  "updatedAt": "2026-12-17T20:04:03.525Z"
+  "updatedAt": "2026-12-18T01:29:38.749Z"
 }

@@ -5,7 +5,7 @@
   "title": "Review alpha readiness and record a publication decision",
   "kind": "task",
   "description": "Collect clean-consumer evidence, quality checks, remaining limitations, package ownership and release notes. Propose a version and dist-tag for owner review. Keep any registry action separate.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -18,7 +18,7 @@
     },
     {
       "text": "Record a go, defer or revise decision with the owner before any release",
-      "met": false
+      "met": true
     },
     {
       "text": "This task does not publish to npm",
@@ -26,6 +26,11 @@
     }
   ],
   "createdAt": "2026-12-17T20:03:07.354Z",
-  "updatedAt": "2026-12-18T00:34:55.149Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T01:29:38.721Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Owner decision 2026-12-18: keep the package private for now. Revisit after lossless round trips for the portable subset hold (LIRA-50).",
+    "verifiedBy": "Owner message in the project thread, 2026-12-18."
+  },
+  "completedAt": "2026-12-18T01:29:38.721Z"
 }

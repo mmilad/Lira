@@ -5,8 +5,8 @@
   "title": "Expand bidirectional language coverage",
   "kind": "feature",
   "description": "Prioritize gaps using real programs and the frozen report. Track TS import, Lira spelling, and Python generation independently. Follow docs/planning/revision-protocol.md for syntax or mapping changes.",
-  "status": "in_planning",
-  "priority": "normal",
+  "status": "in_progress",
+  "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": null,
@@ -22,5 +22,5 @@
     }
   ],
   "createdAt": "2026-12-17T18:11:35.176Z",
-  "updatedAt": "2026-12-17T18:11:35.176Z"
+  "updatedAt": "2026-12-18T01:29:38.748Z"
 }
