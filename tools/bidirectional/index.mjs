@@ -3,6 +3,7 @@ import { equalData } from "./equal.mjs";
 import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { fingerprint } from "./compiler.mjs";
+import { blockerIssues } from "../keywords.mjs";
 
 import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION } from "./dsl.mjs";
 export { describe, operations } from "./inspect.mjs";
@@ -25,6 +26,8 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
   try {
     const imported = "sourceKind" in ir.module;
     if (entry && (imported || target === "dsl")) return blocked(target, "Entry calls require Lira input and a code target");
+    const keywordIssues = blockerIssues(ir, target === "dsl" ? "lira" : target, outputIssue, target);
+    if (keywordIssues.length) return { code: null, errors: keywordIssues, issues: keywordIssues };
     if (target === "dsl") return { code: printDSL(ir), errors: [], issues: [] };
     if (target !== "ts" && target !== "py") return blocked(target, "Unsupported output");
     if (!imported) {

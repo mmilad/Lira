@@ -10,9 +10,9 @@ export function jsonIssue(error) {
   return issue("json", code, error.message, error.path ? { path: error.path } : {});
 }
 
-export function outputIssue(target, error) {
+export function outputIssue(target, error, details = {}) {
   return issue("emitter", "unsupported-output", error.message,
-    { target, ...(error.path ? { path: error.path } : {}) });
+    { target, ...(error.path ? { path: error.path } : {}), ...details });
 }
 
 export function liraIssues(source, errors) {

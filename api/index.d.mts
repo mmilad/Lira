@@ -2,7 +2,7 @@ import type { IR } from "./ir.mjs";
 export type * from "./ir.mjs";
 
 export interface Input { from: "lira" | "json"; source: string; moduleName?: never }
-export type Target = "ts" | "py" | "lira" | "ir" | "json" | "description" | "facts";
+export type Target = "ts" | "py" | "lira" | "ir" | "json" | "description" | "facts" | "keywords";
 export interface Options { target: Target | readonly [Target, ...Target[]]; entry?: boolean }
 export interface Span { start: number; end: number }
 export interface Issue extends Partial<Span> {

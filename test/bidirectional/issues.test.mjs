@@ -38,7 +38,8 @@ test("separate invalid input, unsupported syntax and target refusal", () => {
   const [refusal] = output.issues;
   assert.equal(refusal.code, "unsupported-output");
   assert.equal(refusal.target, "py");
-  assert.equal(refusal.path, "/body/0");
+  assert.equal(refusal.path, "/body/0/returns");
+  assert.equal(refusal.keyword, "ts.annotation.omitted");
   assert.equal(refusal.blocking, true);
   assert.deepEqual(previewTypeScript(source).outputs.py.issues, output.issues);
   assert.deepEqual(emit(unit.ir, "ts").issues, []);

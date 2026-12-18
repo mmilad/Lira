@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286d5-b7a2-78fa-9716-2817a9b693e1",
+  "number": 53,
+  "title": "Phase 1: keyword table, writer support sets and per-keyword target refusals",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "why": "Make the plugin model concrete without changing the IR.",
+  "acceptance": [
+    {
+      "text": "Every IR node of all fixtures and corpus rows maps to a declared keyword",
+      "met": true
+    },
+    {
+      "text": "A target reports every blocking keyword with its IR path",
+      "met": true
+    },
+    {
+      "text": "A coverage report lists blocking keywords per target",
+      "met": true
+    }
+  ],
+  "refs": [
+    "docs/planning/language-plugins.md",
+    "docs/planning/keyword-coverage.md"
+  ],
+  "createdAt": "2026-12-18T01:48:02.850Z",
+  "updatedAt": "2026-12-18T01:48:02.850Z",
+  "assignee": null
+}

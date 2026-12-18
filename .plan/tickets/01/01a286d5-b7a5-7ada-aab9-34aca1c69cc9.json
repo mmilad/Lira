@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286d5-b7a5-7ada-aab9-34aca1c69cc9",
+  "number": 55,
+  "title": "Phase 3: Python reader plugin",
+  "kind": "task",
+  "description": "",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "why": "Python is the second language in the owner's plugin order.",
+  "acceptance": [
+    {
+      "text": "Choose a local parser that works without network or an LLM",
+      "met": false
+    },
+    {
+      "text": "py.* language keywords and opaque nodes like the TS reader",
+      "met": false
+    },
+    {
+      "text": "Round trip Python -> IR -> Python for the shared subset",
+      "met": false
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:48:02.854Z",
+  "updatedAt": "2026-12-18T01:48:02.854Z",
+  "assignee": null
+}

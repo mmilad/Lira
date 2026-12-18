@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286d5-b7a6-729a-b195-f9e49f7edbb9",
+  "ticketId": "01a2859a-c945-7a29-b7ad-8ea8807cb197",
+  "body": "Keyword coverage (docs/planning/keyword-coverage.md) shows ts.annotation.omitted blocks Lira and Python for 20 of 28 TS corpus rows, by far the largest blocker.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T01:48:02.855Z"
+}

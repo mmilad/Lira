@@ -5,7 +5,7 @@
   "title": "Recognize every language feature through language plugins",
   "kind": "feature",
   "description": "Shared keyword set plus language-specific keyword sets per plugin (TypeScript first, then Python). Unmodeled constructs become opaque nodes with original text and range. A target is disabled with a precise error when a used keyword is unsupported by its plugin. A blocked-keyword report guides new shared keywords. Needs a versioned IR change (exchange v2).",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -37,6 +37,6 @@
     "docs/planning/decision-log.md"
   ],
   "createdAt": "2026-12-18T01:39:01.916Z",
-  "updatedAt": "2026-12-18T01:39:01.916Z",
+  "updatedAt": "2026-12-18T01:48:02.844Z",
   "assignee": null
 }

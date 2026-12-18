@@ -1,0 +1,69 @@
+# Language plugins and keyword sets (LIRA-52)
+
+Status: design, accepted direction D056. Owner goal: Recognizer and Pointer use Lira as their single source of truth for code. Lira therefore has to *recognize* every feature of a supported language, while it still only *generates* code it can guarantee (D053).
+
+## Terms
+
+- **Keyword** — one semantic concept with a stable id. Every IR node maps to exactly one keyword; every modifier is a keyword too. Examples: `decl.class`, `stmt.for_each`, `expr.binary.+`, `type.nullable`, `mod.static`.
+- **Shared keyword set** — keywords without a language prefix. Their meaning is language independent and fixed by the IR contract and [target-mapping.md](target-mapping.md).
+- **Language keyword set** — keywords prefixed by a plugin id, such as `ts.getter`, `ts.lambda`, `ts.annotation.omitted`, `py.with`. They describe constructs that exist in one language.
+- **Opaque node** — a node for a construct the plugin recognizes syntactically but does not model yet. Keyword `<lang>.syntax.<Kind>` (for example `ts.syntax.WhileStatement`). It keeps the original text and range, so nothing is lost.
+- **Plugin** — a language adapter with a reader, a writer, or both.
+
+```text
+           reads                     writes
+TS file ──► TS plugin ──► Lira IR ──► TS plugin ──► TS
+                            │    └──► Python plugin ──► Python
+                            │    └──► Lira text plugin ──► .lira
+                            └──► keywordsOf(ir) ──► per-target check / coverage report
+```
+
+## Plugin contract
+
+```ts
+interface LanguagePlugin {
+  id: "ts" | "py" | "lira" | string;        // also the keyword prefix
+  version: string;                            // plugin behavior version, recorded in reports
+  keywords: KeywordInfo[];                    // language keywords this plugin introduces
+  read?(source: string, options): { ir: IR | null; issues: Issue[]; spans: Spans };
+  write?: {
+    supports: ReadonlySet<string>;            // shared + language keywords it can emit
+    emit(ir: IR, options): string;            // only called when every keyword is supported
+  };
+}
+```
+
+A reader must never drop meaning: a construct it cannot model becomes an opaque node, or the read fails with a located issue when even that is impossible (syntax errors).
+
+## Conversion rule
+
+1. `keywordsOf(ir)` lists `{ keyword, path }` for every node and modifier, in document order.
+2. For a target, every keyword not in `write.supports` produces one blocking issue `unsupported-keyword` with `keyword`, `path`, the source range when known, and the target. **All** blockers are reported, not only the first.
+3. If any blocker exists the target is disabled and returns no code. Other targets are independent.
+4. If none exists, the writer emits; the D053 validator and the soundness corpus guarantee the result.
+
+The same function feeds a **coverage report**: for a corpus, count blocked keywords per target. That report is the input for deciding new shared keywords.
+
+## How today's code maps onto this
+
+| Today | Plugin model |
+|---|---|
+| `module.sourceKind` profile switch | IR carries `ts.*` keywords; Lira and Python writers do not support them |
+| Omitted annotation (`type: null`) | `ts.annotation.omitted` |
+| Getter, setter, lambda, ordinary-call marker | `ts.getter`, `ts.setter`, `ts.lambda`, `ts.call.ordinary` |
+| TS frontend refusal (`unsupported-typescript`) | opaque node `ts.syntax.<Kind>` (IR v2) |
+| Emitter refusals (namespace import in Python, …) | missing keyword in the Python writer, for example `decl.import.namespace` |
+| `tools/lira_registry.mjs` (unused) | becomes the shared keyword table; target columns move into the writers' `supports` |
+
+## Phases
+
+1. **Keyword table and checks (no IR change).** Define keyword ids for every node of the current IR, `keywordsOf(ir)`, writer `supports` sets for ts, py and lira, and the `unsupported-keyword` issue listing all blockers. Keep existing issue codes as `cause` where they add information. Add `lira report keywords <files>`.
+2. **Opaque nodes in the TS reader (exchange v2).** Unsupported TypeScript becomes opaque statements, expressions, members, types and module items with text and range. The TS writer supports `ts.syntax.*` by reprinting the original text, so TS → IR → TS is lossless for any syntactically valid file. Bindings inside opaque text are reported as unresolved for analysis, never guessed. Version the exchange document and migrate v1 (a subset).
+3. **Python reader.** A second reader plugin with its own `py.*` keywords, refusing nothing syntactically valid.
+4. **Source maps (LIRA-36).** Writers return a map from output ranges to IR paths; issues from generated code point back to IR nodes and original ranges.
+5. **New shared keywords** chosen from the coverage report, each with a target-mapping row, tests and soundness cases (revision protocol).
+
+## Open questions for later phases
+
+- Opaque expression nodes inside otherwise modeled code make types unknown. The D053 checker must treat them as unknown and never accept a target that contains them.
+- Python reading needs a parser that runs locally without Python installed in browsers. Candidates must be checked before Phase 3.

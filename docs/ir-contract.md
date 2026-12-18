@@ -65,7 +65,7 @@ The API keeps the exact input on source for Lira and TypeScript, and on jsonSour
 | invalid-json, invalid-json-ir, unsupported-ir-version | JSON syntax, invalid payload or incompatible exchange version |
 | ts-syntax, unsupported-typescript | Source cannot be imported. See tsCode or kind and original range. |
 | ts-diagnostic | A pre-existing compiler diagnostic. Analysis can continue. |
-| unsupported-output | This target cannot preserve the requested input. No partial code is returned. |
+| unsupported-output | This target cannot preserve the requested input. No partial code is returned. When the cause is a keyword the target's writer lacks, `keyword` names it and there is one issue per use (D056). |
 | structure-changed, diagnostics-changed | A round trip failed its verification step. |
 
 The CLI emits a single array of issues on stderr for conversions with diagnostics. The check command includes issues in its JSON report. Consumers that used the earlier unstructured CLI error output should switch to code and blocking. The playground separates blocking input issues, source diagnostics and per-target output issues. Generate selects the input range when known.

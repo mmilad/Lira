@@ -2,9 +2,11 @@ import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION } from "../tools/bid
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { describe, operations } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
+import { blockerIssues, keywordReport } from "../tools/keywords.mjs";
 
 const extensions = {
   ts: "ts", py: "py", lira: "lira", ir: "ir.json", json: "json", description: "txt", facts: "facts.json",
+  keywords: "keywords.json",
 };
 const json = value => JSON.stringify(value, null, 2);
 const invalid = message => issue("api", "invalid-request", message);
@@ -55,7 +57,12 @@ export function createAPI(analysis) {
   function render(unit, target, entry) {
     const { ir, spans, links } = unit;
     if (entry && target !== "ts" && target !== "py") throw Error("Entry calls require a code target");
+    // D056: a target is disabled when it cannot write a keyword the program uses.
+    // Source ranges for a path are in the result's spans.
+    const blocked = blockerIssues(ir, target, outputIssue);
+    if (blocked.length) throw Object.assign(Error(blocked[0].message), { issues: blocked });
     switch (target) {
+      case "keywords": return json(keywordReport(ir));
       case "ir": return json(ir);
       case "json": return json({ version: IR_VERSION, ir });
       case "description": return describe(ir, links);
@@ -86,7 +93,7 @@ export function createAPI(analysis) {
           const code = render(unit, t, entry);
           files.push({ name: unit.ir.module.name + "." + extensions[t], target: t, code });
         } catch (error) {
-          issues.push(outputIssue(t, error));
+          issues.push(...(error.issues ?? [outputIssue(t, error)]));
         }
       }
     }
