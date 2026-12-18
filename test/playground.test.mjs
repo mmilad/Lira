@@ -154,16 +154,22 @@ test("input diagnostics and independent target limits are visible", () => {
   const imported = previewTypeScript(shipping.outputs.ts.code);
   assert.equal(imported.outputs.lira.code, shipping.outputs.lira.code);
   assert.match(imported.outputs.lira.code, /call shippingCost/);
-  assert.ok(imported.outputs.py.error);
+  // Shipping rates is typed Lira, so its TS also reaches Python via Lira (LIRA-51).
+  assert.equal(imported.outputs.py.code, shipping.outputs.py.code);
   const incomplete = previewTypeScript("function f() { return missing }");
   assert.match(incomplete.diagnostics[0].message, /TS2304/);
   assert.match(incomplete.outputs.lira.error, /explicit parameter and return types/);
   assert.ok(incomplete.outputs.ts.code);
   assert.ok(incomplete.outputs.json.code);
   assert.match(previewTypeScript("function {").issues[0].message, /TS\d+/);
-  const unsupported = previewTypeScript(preview(examples["List total"]).outputs.ts.code);
-  assert.equal(unsupported.issues[0].line, 4);
-  assert.match(unsupported.issues[0].message, /ForOfStatement/);
+  // LIRA-51: the TS backend's own for-of and throw now read back as the same Lira.
+  for (const name of ["List total", "Input validation"]) {
+    const lira = preview(examples[name]).outputs;
+    assert.equal(previewTypeScript(lira.ts.code).outputs.lira.code, lira.lira.code);
+  }
+  const unsupported = previewTypeScript("function f(xs: number[]): number {\n  let total = 0\n  while (total < 3) total = total + 1\n  return total\n}");
+  assert.equal(unsupported.issues[0].line, 3);
+  assert.match(unsupported.issues[0].message, /WhileStatement/);
   assert.equal(unsupported.outputs, undefined);
 });
 
@@ -177,15 +183,19 @@ test("the vocabulary strip lists distinct Lira words in reading order", () => {
 test("playground summaries, generated files and target issues match CLI output", () => {
   const cases = [
     ["lira", examples.Addition, "ts"],
-    ["ts", "function greet(s: string): string {return s}", "py"],
+    ["ts", "function greet(s: string) {return s}", "py"],
+    ["ts", "function greet(s: string): string {return s}", "py-ok"],
     ["json", preview(examples.Addition).outputs.json.code, "description"],
   ];
   for (const [from, input, target] of cases) {
     const ui = from === "ts" ? previewTypeScript(input)
       : from === "json" ? previewJSON(input, previewTypeScript) : preview(input);
-    const run = spawnSync(process.execPath, ["tools/lira.mjs", "convert", "-", "--from", from, "--target", target],
+    const run = spawnSync(process.execPath, ["tools/lira.mjs", "convert", "-", "--from", from, "--target", target.slice(0, 2) === "py" ? "py" : target],
       { input, encoding: "utf8" });
-    if (target === "py") {
+    if (target === "py-ok") {
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(run.stdout.trimEnd(), ui.outputs.py.code.trimEnd());
+    } else if (target === "py") {
       assert.equal(run.status, 1);
       assert.deepEqual(JSON.parse(run.stderr), ui.outputs.py.issues);
       assert.equal(run.stdout, "");

@@ -345,9 +345,10 @@ function emitTsMember(member, indent, imported) {
     return `${pad}${vis}${st}${asy}${member.name}(${params})${ret} {\n${body}${pad}}`;
   }
   if (member.kind === "property") {
-    // Only authored DSL gets the fallback. Preserve TS omission and its diagnostics.
+    // A field with neither type nor value is declared unknown in both profiles (D042).
+    // TS implicit any (null) keeps its omission and diagnostic.
     const type = member.type ? `: ${emitTsType(member.type)}`
-      : member.init || imported ? "" : ": unknown";
+      : member.init || member.type === null ? "" : ": unknown";
     const init = member.init ? ` = ${emitTsExpr(member.init)}` : "";
     return `${pad}${vis}${st}${ro}${member.name}${type}${init};`;
   }

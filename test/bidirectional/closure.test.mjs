@@ -1,0 +1,111 @@
+// LIRA-51: the TypeScript frontend must read everything the TypeScript
+// backend emits for authored Lira, and the Lira printed from it must parse to
+// the same IR. Agreement alone is not enough, so the new forms also have
+// first-parse assertions and negative controls.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { convert, parse } from "@mmilad/lira/typescript";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const sources = [];
+for (const dir of ["lira_scripts/shared", "soundness/accept"]) {
+  for (const file of readdirSync(path.join(root, dir), { recursive: true })) {
+    if (String(file).endsWith(".lira")) sources.push(path.join(dir, String(file)).replaceAll("\\", "/"));
+  }
+}
+const withoutIds = value => JSON.parse(JSON.stringify(value, (k, v) => k === "id" ? undefined : v));
+
+for (const file of sources.sort()) {
+  test(`Lira -> TypeScript -> Lira keeps the IR of ${file}`, () => {
+    const lira = parse({ from: "lira", source: readFileSync(path.join(root, file), "utf8") });
+    assert.ok(lira.ok, JSON.stringify(lira.issues));
+    const ts = convert({ from: "lira", source: lira.source }, { target: "ts" });
+    const back = convert({ from: "ts", source: ts.files[0].code }, { target: "lira" });
+    assert.ok(back.ok, JSON.stringify(back.issues.filter(i => i.blocking)));
+    const again = parse({ from: "lira", source: back.files[0].code });
+    assert.deepEqual(withoutIds(again.ir.body), withoutIds(lira.ir.body));
+    // The same program reaches Python through TypeScript with identical code.
+    const direct = convert({ from: "lira", source: lira.source }, { target: "py" });
+    const viaTs = convert({ from: "ts", source: ts.files[0].code }, { target: "py" });
+    assert.equal(viaTs.files[0]?.code.replace(/^# module \w+/, ""), direct.files[0]?.code.replace(/^# module \w+/, ""),
+      JSON.stringify(viaTs.issues.filter(i => i.blocking)));
+  });
+}
+
+test("first parse of the backend vocabulary", () => {
+  const source = `import { Note, Store as S } from "./models";
+import * as util from "pkg";
+export abstract class Base implements S {
+  abstract area(): number;
+}
+export class Box extends Base {
+  private items: Note[] = [];
+  private index: Record<string, Note> = {};
+  private secret: unknown;
+  public area(): number {
+    return 1;
+  }
+  public async load(id: string): Promise<Note | null> {
+    for (const item of this.items) {
+      console.log(id);
+    }
+    this.items.push(this.items[0]);
+    throw new Error("missing");
+  }
+}
+export { Box as Crate };`;
+  const { ir, issues } = parse({ from: "ts", source });
+  assert.deepEqual(issues.filter(i => i.blocking), []);
+  const [imp, ns, base, box, exp] = ir.body;
+  assert.deepEqual(imp.items, [{ name: "Note", alias: null }, { name: "Store", alias: "S" }]);
+  assert.deepEqual([ns.style, ns.alias, ns.source], ["namespace", "util", "pkg"]);
+  assert.deepEqual([base.modifiers, base.implements, base.members[0].body, base.members[0].modifiers],
+    [{ export: true, abstract: true }, ["S"], null, { abstract: true }]);
+  assert.equal(box.extends, "Base");
+  const [items, index, secret, , load] = box.members;
+  assert.deepEqual(items.type, { kind: "list", element: "Note" });
+  assert.deepEqual([index.type, index.init], [{ kind: "map", key: "string", value: "Note" }, { kind: "map", entries: [] }]);
+  assert.equal("type" in secret, false);
+  assert.deepEqual(load.returns, { kind: "nullable", inner: "Note" });
+  const [loop, push, thrown] = load.body;
+  assert.deepEqual([loop.op, loop.name, loop.body[0].callee], ["for", "item", { kind: "ref", name: "print" }]);
+  assert.deepEqual([push.callee, push.args[0].parts], [{ kind: "ref", name: "append" }, ["this", "items"]]);
+  assert.deepEqual(thrown, { op: "throw", value: { kind: "literal", type: "string", value: "missing" } });
+  assert.deepEqual(exp.items, [{ name: "Box", alias: "Crate" }]);
+});
+
+test("look-alikes of the backend vocabulary stay ordinary or are refused", () => {
+  const ordinary = parse({ from: "ts", source: `const console = { log(x: string) {} };` });
+  assert.equal(ordinary.ok, false);
+  const local = parse({ from: "ts", source: `class Log { log(x: number) {} }
+function f(console: Log, q: Log) { console.log(1); q.push; }` });
+  assert.equal(local.ok, false);
+  const shadow = parse({ from: "ts", source: `class Log { log(x: number): void {} }
+function f(console: Log): void { console.log(1) }` });
+  assert.deepEqual(shadow.ir.body[1].body[0].callee, { kind: "member", parts: ["console", "log"] });
+  const stack = parse({ from: "ts", source: `class Stack { push(x: number): void {} }
+function f(s: Stack): void { s.push(1) }` });
+  assert.deepEqual(stack.ir.body[1].body[0].callee, { kind: "member", parts: ["s", "push"] });
+  const refusals = {
+    'import d from "x";': "ImportDeclaration",
+    'import type { T } from "x";': "ImportDeclaration",
+    'export { a } from "x";': "ExportDeclaration",
+    'function f(): void { throw "x" }': "ThrowStatement",
+    'function f(m: string): void { throw new Error(m) }': "ThrowStatement",
+    "function f(xs: number[]): void { for (let x of xs) {} }": "VariableDeclarationList",
+    "function f(): void { const m = { a: 1 } }": "ObjectLiteralExpression",
+    "function f(x: string | number): void {}": "UnionType",
+    "class C { x: unknown = 1 }": "UnknownKeyword",
+    "async function f(): Note { return null }": "TypeReference",
+    "function f(x: number): boolean { return x == 1 }": "EqualsEqualsToken",
+  };
+  for (const [source, kind] of Object.entries(refusals)) {
+    const result = parse({ from: "ts", source });
+    assert.equal(result.ok, false, source);
+    assert.equal(result.issues[0].kind, kind, source);
+    assert.ok(result.issues[0].message.length > 10);
+  }
+});

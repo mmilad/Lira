@@ -4,8 +4,7 @@ import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { fingerprint } from "./compiler.mjs";
 
-import { emitDSL, printDSL, readJSON, IR_VERSION } from "./dsl.mjs";
-import { checkedPython } from "./python.mjs";
+import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION } from "./dsl.mjs";
 export { describe, operations } from "./inspect.mjs";
 export { importTypeScript, IR_VERSION };
 export { importDSL } from "./dsl.mjs";
@@ -36,8 +35,14 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
     const check = importTypeScript(code, ir.module.name);
     if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
     if (target === "py") {
-      if (check.diagnostics.length) return blocked(target, "Python requires a complete typed unit");
-      return { code: checkedPython(ir), errors: [], issues: [], strength: "compatible" };
+      // LIRA-51: a TS unit reaches Python only through the authored-Lira
+      // checks. Only diagnostics about unavailable modules or the console
+      // global may remain, because those are outside a single isolated file.
+      const blocking = check.diagnostics.find(d => !([2307, 2792].includes(d.code) || ([2304, 2584].includes(d.code) && d.text === "console")));
+      if (blocking) return blocked(target, `Python requires a type-correct unit. TS${blocking.code}: ${blocking.message}`);
+      const portable = importDSL(printDSL(ir)); // throws with the offending IR path
+      if (!portable.ir) return blocked(target, portable.errors[0].error);
+      return { code: emitDSL(portable.ir, "py"), errors: [], issues: [], strength: "compatible" };
     }
     return { code, errors: [], diagnostics: check.diagnostics, issues: check.issues };
   } catch (error) {

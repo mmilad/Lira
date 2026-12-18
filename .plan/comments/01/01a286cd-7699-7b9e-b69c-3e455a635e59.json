@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286cd-7699-7b9e-b69c-3e455a635e59",
+  "ticketId": "01a2859a-c94e-779d-875c-eb94c6526114",
+  "body": "LIRA-51 replaced the narrow numeric allow list: any TS unit that is valid portable Lira now reaches Python through the authored-Lira checks. Remaining work: omitted annotations (LIRA-25), accessors, lambdas.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T01:39:01.915Z"
+}

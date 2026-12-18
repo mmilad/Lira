@@ -76,5 +76,7 @@ test("target support is independent and unsupported input never silently degrade
   }
   const { ir } = importTypeScript("function hello(name: string): string {return name}");
   assert.ok(emit(ir, "dsl").code);
-  assert.equal(emit(ir, "py").code, null);
+  assert.match(emit(ir, "py").code, /def hello\(name: str\) -> str:/);
+  const untyped = importTypeScript("function hello(name) {return name}").ir;
+  assert.equal(emit(untyped, "py").code, null);
 });

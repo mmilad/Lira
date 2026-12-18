@@ -30,7 +30,8 @@ test("separate invalid input, unsupported syntax and target refusal", () => {
     assert.ok(issue.message);
   }
   assert.equal(previewJSON("{").issues[0].code, "invalid-json");
-  const source = 'function f(): string { return "hello" }';
+  // Omitted annotations have no Lira spelling, so Python (via Lira) refuses.
+  const source = 'function f() { return "hello" }';
   const unit = importTypeScript(source);
   const output = emit(unit.ir, "py");
   assert.equal(output.code, null);

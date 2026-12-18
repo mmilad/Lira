@@ -44,7 +44,8 @@ function header(n) {
   if (n.extends) s += " extends " + n.extends;
   if (n.implements?.length) s += " implements " + n.implements.join(", ");
   if (n.params) s += "(" + n.params.map(p => p.name + ": " + type(p.type)).join(", ") + ")";
-  if ("returns" in n) s += " -> " + type(n.returns);
+  // Lira spells a void result by omitting the arrow (legacy default, D039).
+  if ("returns" in n && n.returns !== "void") s += " -> " + type(n.returns);
   if (n.type) s += ": " + type(n.type);
   if (n.init) s += " = " + expression(n.init);
   return s;
@@ -76,26 +77,42 @@ function stripIds(value, parsed) {
     .map(([k, v]) => [k, stripIds(v, parsed?.[k])]));
 }
 
+// An explicit void result and the Lira default mean the same thing.
+function voidAsDefault(value) {
+  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map(voidAsDefault);
+  return Object.fromEntries(Object.entries(value)
+    .filter(([k, v]) => !(k === "returns" && v === "void" && Array.isArray(value.params)))
+    .map(([k, v]) => [k, voidAsDefault(v)]));
+}
+
 function verifyDSL(ir) {
   const lines = ["module " + ir.module.name];
-  function write(nodes, pad) {
-    for (const n of nodes) {
-      lines.push(pad + statement(n));
-      write(n.members ?? n.body ?? n.then ?? [], pad + "  ");
+  // Attach the IR path of the node that cannot be printed.
+  function write(nodes, pad, base) {
+    nodes.forEach((n, i) => {
+      const path = base + "/" + i;
+      try {
+        lines.push(pad + statement(n));
+      } catch (error) {
+        throw Object.assign(error, { path: error.path ?? path });
+      }
+      const key = n.members ? "members" : n.body ? "body" : "then";
+      write(n[key] ?? [], pad + "  ", path + "/" + key);
       if (n.else) {
         lines.push(pad + "else");
-        write(n.else, pad + "  ");
+        write(n.else, pad + "  ", path + "/else");
       }
-    }
+    });
   }
-  write(ir.body, "");
+  write(ir.body, "", "/body");
   const code = lines.join("\n") + "\n";
   const parsed = reviewSource(code);
   if (!parsed.legal) {
     const { message, path } = parsed.issues[0];
     throw Object.assign(Error(message), { path });
   }
-  const expected = stripIds(ir, parsed.ir);
+  const expected = voidAsDefault(stripIds(ir, parsed.ir));
   // For the import subset, sourceKind is recoverable from the export flags.
   if ("sourceKind" in expected.module) {
     const external = parsed.ir.body.some(n => n.op === "import" || n.op === "export" || n.modifiers?.export);

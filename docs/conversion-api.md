@@ -18,14 +18,14 @@ if (saved.ok) {
   if (checked.ok) console.log(compile(checked.ir, { target: "ts" }).files);
 }
 
-const ts = { from: "ts", source: "function greet(s: string): string { return s }" } as const;
+const ts = { from: "ts", source: "function greet(s: string) { return s }" } as const;
 const mixed = fromSource(ts, { target: ["lira", "py"] });
 const invalid = parse({ from: "lira", source: "module bad\nreturn 1" });
 for (const result of [invalid, mixed]) {
   const errors: Issue[] = result.issues.filter(d => d.blocking);
   for (const d of errors) console.log(d.code, d.target, d.line, d.message);
 }
-// mixed.ok is false. The Lira file is available. Python refuses this signature.
+// mixed.ok is false. Lira and Python need an explicit return type, so both refuse.
 ```
 
 ## Contract
@@ -41,7 +41,7 @@ for (const result of [invalid, mixed]) {
 | Input | Generation | Re-import verification | Analysis | Execution checks |
 | --- | --- | --- | --- | --- |
 | Lira or portable JSON | TS and Python subject to backend limits, Lira, JSON | Canonical Lira reparse, no required TS re-import | Partial binding and type checks, facts and summaries | Trusted test fixtures only |
-| TypeScript or TS-profile JSON | TS subset, explicit-type Lira subset, narrow numeric Python, JSON | Checked TS re-import. roundTrip also compares bindings and compiler diagnostics | Isolated TS compiler, links, captures, spans, facts and summaries | Trusted test fixtures only |
+| TypeScript or TS-profile JSON | TS subset, explicit-type Lira subset, Python for any unit that is valid portable Lira (LIRA-51), JSON | Checked TS re-import. roundTrip also compares bindings and compiler diagnostics | Isolated TS compiler, links, captures, spans, facts and summaries | Trusted test fixtures only |
 | Python | Output only | None | None | Trusted generated files only |
 
 The two entry points use the same target rules. See the [measured limitations](bidirectional.md) and [mapping decisions](planning/target-mapping.md). Descriptions are read-only summaries. Structured Lira is the editable text format.

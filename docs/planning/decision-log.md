@@ -463,3 +463,20 @@ The fixture `f3_expressions/members` declared no `Note` type and relied on a doc
 ## D054 — Lira equality is strict equality
 
 Accepted 2026-12-18 for LIRA-47. Emit Lira `==` and `!=` as TypeScript `===` and `!==`. The TypeScript frontend maps `===` and `!==` to Lira equality and refuses loose `==` and `!=` at the operator, because coercion has no portable meaning. Python keeps `==` and `!=`. This changes every TypeScript golden that compares values and the `branches` corpus row, which now round-trips. It is an intentional breaking change of generated text; programs whose operands had the same type behave as before.
+
+## D055 — Close the TypeScript round trip and route TS to Python through Lira
+
+Accepted 2026-12-18 for LIRA-51. Before this change only 8 of 28 fixtures survived Lira → TypeScript → Lira, because the frontend refused the backend's own output.
+
+- The frontend accepts named and namespace imports, `export { … }`, `T | null`, `Record<K, V>`, `{}`, `for (const x of xs)`, `throw new Error("literal")`, `extends`, `implements`, `abstract`, interface property signatures and `Promise<T>` on async callables.
+- `console.log(x)` with one argument maps to the print builtin when `console` is not declared in the file. `xs.push(x)` as a statement maps to append when the checker proves `xs` is an array. Look-alikes stay ordinary calls.
+- A field with neither type nor value is `name: unknown` in TypeScript in both profiles. A TypeScript implicit-any field keeps `type: null`, like an omitted parameter type (D039), so its omission and diagnostic survive.
+- The Lira printer spells an explicit void result by omitting the arrow, which is the Lira default and means the same thing.
+- TypeScript units reach Python by printing Lira and running the authored-Lira checks. This replaces the narrow numeric allow list from D039 (tools/bidirectional/python.mjs is removed). Python output for a TS unit is identical to Python output for the equivalent Lira.
+- Refusals name the construct in the message, not only in the kind field.
+
+All 28 fixtures and the soundness corpus now round-trip with equal IR, and their Python output through TypeScript equals direct Python output ([closure tests](../../test/bidirectional/closure.test.mjs)). The 20 positive TS catalog rows remain blocked for Lira and Python because they use omitted annotations (LIRA-25).
+
+## D056 — Recognize every language feature through language plugins
+
+Accepted 2026-12-18 by the owner, replacing the earlier choice between a strictly portable IR and partial trees. Lira should recognize all features of each supported language, starting with TypeScript, then Python. Each language plugin declares which shared Lira keywords it reads and writes and which language-specific keywords it adds. Constructs a plugin does not model yet are kept as opaque nodes with their original text and range, never dropped. Converting to a target is disabled with a precise error when the program uses a keyword the target's plugin lacks; the error names the keyword, node and location. A report of blocked keywords per target guides new shared keywords. Generated output keeps the D053 guarantee. Design and IR versioning follow in a new milestone; it does not need to be complete at once.

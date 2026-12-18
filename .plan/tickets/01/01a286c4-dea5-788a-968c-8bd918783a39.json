@@ -5,7 +5,7 @@
   "title": "Close Lira to TypeScript to Lira for the portable subset",
   "kind": "task",
   "description": "Accept every TypeScript form the TypeScript backend emits for authored Lira: imports and exports, T | null, Record<K, V>, for-of, throw new Error, console.log and array push builtins, extends, implements, abstract, explicit void. Compare IR after the round trip.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,19 +14,24 @@
   "acceptance": [
     {
       "text": "All 28 fixtures and the soundness corpus round-trip Lira -> TS -> Lira with equal IR",
-      "met": false
+      "met": true
     },
     {
       "text": "Each newly accepted TS form has a first-parse assertion and a negative control",
-      "met": false
+      "met": true
     },
     {
       "text": "Portable-expressible TS imports reach Python through the authored-Lira checks",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:29:38.726Z",
-  "updatedAt": "2026-12-18T01:29:38.726Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T01:39:01.912Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "All 28 fixtures and the soundness corpus round-trip Lira -> TS -> Lira with equal IR; TS units reach Python via the Lira checks with identical output (D055).",
+    "verifiedBy": "npm test incl. test/bidirectional/closure.test.mjs (36 tests), npm run test:package."
+  },
+  "completedAt": "2026-12-18T01:39:01.910Z"
 }
