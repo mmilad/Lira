@@ -8,21 +8,21 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 
 | Input | Original diagnostics | TS round trip | Opaque | English and facts | DSL v0 | Python |
 |---|---|---|---|---|---|---|
-| numeric | clean | pass | — | yes | blocked | blocked |
-| predicate | clean | pass | — | yes | blocked | blocked |
-| discount | clean | pass | — | yes | blocked | blocked |
-| within | clean | pass | — | yes | blocked | blocked |
+| numeric | clean | pass | — | yes | yes | yes |
+| predicate | clean | pass | — | yes | yes | yes |
+| discount | clean | pass | — | yes | yes | yes |
+| within | clean | pass | — | yes | yes | yes |
 | currency | clean | pass | — | yes | blocked | blocked |
-| reader | clean | pass | — | yes | blocked | blocked |
-| balance | clean | pass | — | yes | blocked | blocked |
-| default-user | clean | pass | — | yes | blocked | blocked |
+| reader | clean | pass | — | yes | yes | yes |
+| balance | clean | pass | — | yes | yes | yes |
+| default-user | clean | pass | — | yes | yes | yes |
 | mutation | TS2304 | pass | — | yes | blocked | blocked |
 | reset-and-read | TS2304 | pass | — | yes | blocked | blocked |
 | publish | TS2304, TS2304, TS2304 | pass | — | yes | blocked | blocked |
 | route | TS2304, TS2304, TS2304 | pass | — | yes | blocked | blocked |
 | opaque | TS7006, TS7006 | pass | — | yes | blocked | blocked |
 | unresolved | TS2304 | pass | — | yes | blocked | blocked |
-| async | clean | pass | — | yes | blocked | blocked |
+| async | clean | pass | — | yes | yes | yes |
 | getter | clean | pass | — | yes | blocked | blocked |
 | setter | clean | pass | — | yes | blocked | blocked |
 | make-adder | clean | pass | — | yes | blocked | blocked |
@@ -37,4 +37,4 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | capture | clean | pass | FunctionDeclaration | yes | blocked | blocked |
 | fail | clean | pass | NeverKeyword, ThrowStatement | yes | blocked | blocked |
 
-The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. All 20 positive catalog rows require forms outside the current shared subset. The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.
+The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. 8 of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, lambdas or omitted parameter types, or the checker refuses them (unresolved names, number methods, mixed + operands). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.

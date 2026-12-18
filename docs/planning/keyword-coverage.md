@@ -18,8 +18,8 @@ A row is disabled for py while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.annotation.omitted | 26 | numeric, predicate, discount, within, currency, reader, balance, default-user, mutation, reset-and-read, publish, route, opaque, unresolved, async, getter, make-adder, to-names, clamp, canonical, shadow, branches, read-async, current-user, deliver, capture |
 | ts.lambda | 6 | make-adder, to-names, clamp, canonical, current-user, capture |
+| ts.annotation.omitted | 2 | opaque, to-names |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.AwaitExpression | 1 | read-async |
@@ -38,8 +38,8 @@ A row is disabled for lira while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.annotation.omitted | 26 | numeric, predicate, discount, within, currency, reader, balance, default-user, mutation, reset-and-read, publish, route, opaque, unresolved, async, getter, make-adder, to-names, clamp, canonical, shadow, branches, read-async, current-user, deliver, capture |
 | ts.lambda | 6 | make-adder, to-names, clamp, canonical, current-user, capture |
+| ts.annotation.omitted | 2 | opaque, to-names |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.AwaitExpression | 1 | read-async |

@@ -18,14 +18,15 @@ if (saved.ok) {
   if (checked.ok) console.log(compile(checked.ir, { target: "ts" }).files);
 }
 
-const ts = { from: "ts", source: "function greet(s: string) { return s }" } as const;
+const ts = { from: "ts", source: "function greet(s) { return s }" } as const;
 const mixed = fromSource(ts, { target: ["lira", "py"] });
 const invalid = parse({ from: "lira", source: "module bad\nreturn 1" });
 for (const result of [invalid, mixed]) {
   const errors: Issue[] = result.issues.filter(d => d.blocking);
   for (const d of errors) console.log(d.code, d.target, d.line, d.message);
 }
-// mixed.ok is false. Lira and Python need an explicit return type, so both refuse.
+// mixed.ok is false. Lira and Python need an explicit parameter type, so both refuse.
+// An omitted result type alone is fine: Lira spells it -> inferred (D060).
 ```
 
 ## Contract

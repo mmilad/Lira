@@ -6,7 +6,7 @@ import cases from "./cases.json" with { type: "json" };
 import baseline from "./diagnostics.json" with { type: "json" };
 
 const rows = [];
-let passed = 0;
+let passed = 0, portable = 0;
 for (const { id, source } of cases) {
   const { ok, before, errors } = roundTrip(source);
   assert.deepEqual(before.diagnostics, baseline[id]);
@@ -18,6 +18,7 @@ for (const { id, source } of cases) {
     text = describe(before.ir, before.links) && operations(before.ir).length ? "yes" : "no";
     dsl = emit(before.ir, "dsl").code ? "yes" : "blocked";
     py = emit(before.ir, "py").code ? "yes" : "blocked";
+    if (dsl === "yes" && py === "yes" && rows.length < 20) portable++;
     kept = keywordsOf(before.ir).filter(k => isOpaqueKeyword(k.keyword)).map(k => k.keyword.slice("ts.syntax.".length)).join(", ") || "—";
   } else {
     const e = errors[0];
@@ -38,7 +39,7 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 |---|---|---|---|---|---|---|
 ${rows.join("\n")}
 
-The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. All 20 positive catalog rows require forms outside the current shared subset. The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.
+The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. ${portable} of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, lambdas or omitted parameter types, or the checker refuses them (unresolved names, number methods, mixed + operands). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.
 `;
 if (process.argv[2] === "--write") {
   fs.writeFileSync(new URL("../../docs/planning/lira-001-results.md", import.meta.url), report);

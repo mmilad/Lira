@@ -8,7 +8,9 @@ const opaqueKeyword = n => `${n.language}.syntax.${n.syntax}`;
 export const isOpaqueKeyword = k => /^[a-z]+\.syntax\.[A-Za-z]+(\.[A-Za-z]+)?$/.test(k);
 
 function typeKeywords(type, path, out) {
-  if (type === null) return out.push({ keyword: "ts.annotation.omitted", path });
+  // D060: an omitted result type is the shared inferred result; an omitted
+  // parameter or field type has no portable meaning (TypeScript any).
+  if (type === null) return out.push({ keyword: path.endsWith("/returns") ? "type.inferred" : "ts.annotation.omitted", path });
   if (type === undefined) return;
   if (type.kind === "opaque") return out.push({ keyword: opaqueKeyword(type), path });
   if (typeof type === "string") {
@@ -107,7 +109,7 @@ export const SHARED = new Set([
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
-  "type.list", "type.map", "type.nullable",
+  "type.list", "type.map", "type.nullable", "type.inferred",
   "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.call", "stmt.if", "stmt.for_each", "stmt.super",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
@@ -117,7 +119,7 @@ export const SHARED = new Set([
 ]);
 
 export const LANGUAGE_KEYWORDS = [
-  { id: "ts.annotation.omitted", description: "A parameter, result or field type left to TypeScript inference" },
+  { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
   { id: "ts.getter", description: "A get accessor" },
   { id: "ts.setter", description: "A set accessor" },
   { id: "ts.lambda", description: "An arrow function with a lexical receiver" },
@@ -135,7 +137,7 @@ export const WRITERS = {
 };
 
 const HINTS = {
-  "ts.annotation.omitted": "Lira needs explicit parameter and return types. Try function double(x: number): number { return x * 2; }",
+  "ts.annotation.omitted": "Lira needs explicit parameter and field types. Try function double(x: number) { return x * 2; }",
   "ts.getter": "Lira has no accessors yet (LIRA-26).",
   "ts.setter": "Lira has no accessors yet (LIRA-26).",
   "ts.lambda": "Lira has no lambdas yet (LIRA-27).",

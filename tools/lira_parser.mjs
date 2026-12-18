@@ -494,6 +494,13 @@ function splitTopLevel(text, sep) {
   return parts.filter((p) => p.length);
 }
 
+// D060: `-> inferred` asks the checker to infer the result type from the
+// return statements, like an omitted TypeScript annotation. IR: returns null.
+const INFERRED = Symbol("inferred");
+function parseReturnType(text) {
+  return text.trim() === "inferred" ? INFERRED : parseType(text);
+}
+
 function parseType(text) {
   const s = text.trim();
   if (!s) throw new Error("empty type");
@@ -632,14 +639,14 @@ function parseDefineHeader(rest) {
     header = split.before;
     params = parseParams(split.paramsText);
     if (split.after.startsWith("->")) {
-      returnType = parseType(split.after.slice(2).trim());
+      returnType = parseReturnType(split.after.slice(2));
     } else if (split.after) {
       throw new Error(`unexpected tokens after parameters: ${JSON.stringify(split.after)}`);
     }
   } else {
     const arrowAt = header.indexOf("->");
     if (arrowAt !== -1) {
-      returnType = parseType(header.slice(arrowAt + 2).trim());
+      returnType = parseReturnType(header.slice(arrowAt + 2));
       header = header.slice(0, arrowAt).trim();
     }
   }
@@ -1258,7 +1265,8 @@ function reviewSource(text) {
         node.members = [];
       } else if (CALLABLE_KINDS.has(kind)) {
         node.params = params;
-        if (returnType) node.returns = returnType;
+        if (returnType === INFERRED) node.returns = null;
+        else if (returnType) node.returns = returnType;
         const abstractLike =
           modifiers.has("abstract") || (scope === "interface" && kind === "method");
         node.body = abstractLike ? null : [];

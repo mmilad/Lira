@@ -25,6 +25,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `boolean` | `boolean` | `bool` | exact | |
 | `null` | `null` | `None` | compatible | Nullability models differ |
 | `T?` | `T \| null` | `T \| None` | compatible | Nullable only — not general unions |
+| `-> inferred` | no result annotation | no result annotation | exact | D060: the checker infers one type from agreeing returns; unions and recursion are refused |
 | named type (`Note`) | `Note` | `Note` | exact | Same identifier; module/import rules still apply |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |

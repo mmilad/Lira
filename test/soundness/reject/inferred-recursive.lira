@@ -1,0 +1,6 @@
+# expect: uninferable-result
+module m
+define function countdown(n: number) -> inferred
+  if n > 0
+    return call countdown(n - 1)
+  return 0

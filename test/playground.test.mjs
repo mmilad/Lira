@@ -158,7 +158,8 @@ test("input diagnostics and independent target limits are visible", () => {
   assert.equal(imported.outputs.py.code, shipping.outputs.py.code);
   const incomplete = previewTypeScript("function f() { return missing }");
   assert.match(incomplete.diagnostics[0].message, /TS2304/);
-  assert.match(incomplete.outputs.lira.error, /explicit parameter and return types/);
+  assert.match(incomplete.outputs.lira.error, /Undeclared name missing/);
+  assert.match(previewTypeScript("function f(x) { return x }").outputs.lira.error, /explicit parameter and field types/);
   assert.ok(incomplete.outputs.ts.code);
   assert.ok(incomplete.outputs.json.code);
   assert.match(previewTypeScript("function {").issues[0].message, /TS\d+/);
@@ -190,8 +191,9 @@ test("the vocabulary strip lists distinct Lira words in reading order", () => {
 test("playground summaries, generated files and target issues match CLI output", () => {
   const cases = [
     ["lira", examples.Addition, "ts"],
-    ["ts", "function greet(s: string) {return s}", "py"],
+    ["ts", "function greet(s) {return s}", "py"],
     ["ts", "function greet(s: string): string {return s}", "py-ok"],
+    ["ts", "function greet(s: string) {return s}", "py-ok"],
     ["json", preview(examples.Addition).outputs.json.code, "description"],
   ];
   for (const [from, input, target] of cases) {
@@ -204,7 +206,9 @@ test("playground summaries, generated files and target issues match CLI output",
       assert.equal(run.stdout.trimEnd(), ui.outputs.py.code.trimEnd());
     } else if (target === "py") {
       assert.equal(run.status, 1);
-      assert.deepEqual(JSON.parse(run.stderr), ui.outputs.py.issues);
+      const reported = JSON.parse(run.stderr);
+      assert.deepEqual(reported.filter(i => i.blocking), ui.outputs.py.issues);
+      assert.deepEqual(reported.filter(i => !i.blocking).map(i => i.tsCode), [7006]);
       assert.equal(run.stdout, "");
     } else {
       assert.equal(run.status, 0, run.stderr);

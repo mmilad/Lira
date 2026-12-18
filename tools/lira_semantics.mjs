@@ -20,7 +20,8 @@ const tsReserved = ("break case catch class const continue debugger default dele
   "var void while with implements interface let package private protected public static yield await arguments eval").split(" ");
 const emitterNames = ["self", "print", "append", "console", "Error", "Exception", "Promise", "Record",
   "ABC", "abstractmethod", "Protocol", "annotations", "undefined"];
-const RESERVED = new Set([...pythonKeywords, ...tsReserved, ...emitterNames]);
+// D060: `inferred` is the Lira spelling of an inferred result type.
+const RESERVED = new Set([...pythonKeywords, ...tsReserved, ...emitterNames, "inferred"]);
 const RESERVED_MEMBER = new Set([...pythonKeywords, "constructor", "__init__"]);
 
 // Only reject a known mismatch. Do not guess nominal subtyping or the
@@ -28,7 +29,7 @@ const RESERVED_MEMBER = new Set([...pythonKeywords, "constructor", "__init__"]);
 function mismatch(expected, actual) {
   if (!expected || !actual || actual === "void" && expected === "void") return false;
   if (actual.kind === "nullable") {
-    return expected.kind === "nullable" ? mismatch(expected.inner, actual.inner) : false;
+    return expected.kind === "nullable" ? mismatch(expected.inner, actual.inner) : true;
   }
   if (expected.kind === "nullable") return actual !== "null" && mismatch(expected.inner, actual);
   const a = family(expected), b = family(actual);
@@ -57,7 +58,30 @@ function exits(stmts) {
     (s.op === "if" && s.else && exits(s.then) && exits(s.else)));
 }
 
-export function checkBindings(body, report, { python = false, printTypes = null } = {}) {
+// D060: a callable with `-> inferred` (IR returns null) gets the result type
+// its return statements agree on. Inference runs as silent passes until no new
+// result is learned, so a call may precede the callee's definition. A result
+// that depends on a callable still being inferred (recursion) never settles
+// and is reported, like TypeScript's TS7023.
+const UNKNOWN = Symbol("unknown result");
+const sameType = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const complete = t => typeof t === "string" ||
+  (t.kind === "nullable" ? complete(t.inner) : t.kind === "list" ? !!t.element && complete(t.element)
+    : t.kind === "map" ? !!t.value && complete(t.key) && complete(t.value) : false);
+
+export function checkBindings(body, report, options = {}) {
+  const inferredCallables = body.flatMap(n => [n, ...(n.members ?? [])]).filter(n => n.returns === null && n.params);
+  if (!inferredCallables.length) return checkPass(body, report, options, null);
+  const results = new Map();
+  for (let k = 0; k <= inferredCallables.length; k++) {
+    const learned = results.size;
+    checkPass(body, () => {}, { ...options, printTypes: null }, { results, final: false });
+    if (results.size === learned) break;
+  }
+  checkPass(body, report, options, { results, final: true });
+}
+
+function checkPass(body, report, { python = false, printTypes = null } = {}, inference) {
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
   const imported = new Set();
@@ -80,7 +104,7 @@ export function checkBindings(body, report, { python = false, printTypes = null 
     };
     if (node.op === "define") {
       reserved(node.name, node, path);
-      declare(globals, node.name, { ...node }, node, path);
+      declare(globals, node.name, { ...node, decl: node }, node, path);
       if (node.kind === "class" || node.kind === "interface") types.set(node.name, node);
     }
     if (node.op === "import") {
@@ -143,12 +167,21 @@ export function checkBindings(body, report, { python = false, printTypes = null 
     if (type.kind === "named") checkTypeNames(type.name, node, path);
   }
 
+  function inferable(n, path) {
+    if (n.returns !== null || !n.params) return;
+    if (n.kind === "constructor") report(n, path, "invalid-inferred-result", "A constructor has no result type to infer.");
+    else if (n.body === null) {
+      report(n, path, "invalid-inferred-result", `${n.name} has no body to infer its result from. Write its result type.`, n.name);
+    }
+  }
+
   // Class-level structure: names, implementations and inheritance.
   body.forEach((node, i) => {
     const path = "/body/" + i;
     if (node.op !== "define") return;
     checkTypeNames(node.type, node, path);
     checkTypeNames(node.returns, node, path);
+    inferable(node, path);
     for (const p of node.params ?? []) {
       reserved(p.name, node, path);
       checkTypeNames(p.type, node, path);
@@ -178,6 +211,7 @@ export function checkBindings(body, report, { python = false, printTypes = null 
       if (m.kind !== "constructor") reserved(m.name, m, mpath, true);
       checkTypeNames(m.type, m, mpath);
       checkTypeNames(m.returns, m, mpath);
+      inferable(m, mpath);
       for (const p of m.params ?? []) {
         reserved(p.name, m, mpath);
         checkTypeNames(p.type, m, mpath);
@@ -215,6 +249,32 @@ export function checkBindings(body, report, { python = false, printTypes = null 
       }
     }
   });
+
+  const inferring = new Map();
+  function settle(fn, error) {
+    const { values, pending } = inferring.get(fn);
+    if (pending) {
+      if (inference.final) error("uninferable-result", `${fn.name} depends on a call whose result is still being inferred, such as itself. Write its result type.`, fn.name);
+      return;
+    }
+    const fail = message => { error("uninferable-result", `${fn.name}: ${message} Write its result type.`, fn.name); return UNKNOWN; };
+    // Report on every pass (only the last one is visible); keep the first result.
+    const result = (() => {
+      const typed = values.filter(v => v !== null);
+      if (!typed.length) return "void";
+      if (typed.length !== values.length) return fail("some returns have a value and others do not.");
+      if (!exits(fn.body)) return fail("it can finish without returning a value, so TypeScript would add undefined.");
+      if (typed.some(t => !known(t))) return UNKNOWN;
+      if (!typed.every(complete)) return fail("the element type of a returned collection is unknown.");
+      const inner = typed.filter(t => t !== "null").map(t => t.kind === "nullable" ? t.inner : t);
+      if (!inner.length) return "null";
+      if (!inner.every(t => sameType(t, inner[0]))) {
+        return fail(`its returns have different types (${[...new Set(typed.map(display))].join(", ")}), which TypeScript would join into a union Lira cannot express.`);
+      }
+      return inner.length === typed.length && !typed.some(isNullable) ? inner[0] : { kind: "nullable", inner: inner[0] };
+    })();
+    if (!inference.results.has(fn)) inference.results.set(fn, result);
+  }
 
   function visit(nodes, base, scopes, fn, members, owner) {
     const current = scopes.at(-1);
@@ -321,7 +381,15 @@ export function checkBindings(body, report, { python = false, printTypes = null 
           error("unsupported-async-call", `${what} is async. Lira has no await yet, so Python would never run the call.`);
           return;
         }
-        return callable.returns ?? "void";
+        const decl = callable.decl ?? callable;
+        if (decl.returns !== null) return callable.returns ?? "void";
+        if (!inference?.results.has(decl)) {
+          const rec = fn && inferring.get(fn);
+          if (rec) rec.pending = true;
+          return;
+        }
+        const result = inference.results.get(decl);
+        return result === UNKNOWN ? undefined : result;
       }
       function condition(e, where) {
         const type = expression(e);
@@ -523,7 +591,9 @@ export function checkBindings(body, report, { python = false, printTypes = null 
           const params = new Map();
           for (const p of node.params) declare(params, p.name, { kind: "parameter", type: p.type }, node, path);
           if (node.body) {
+            if (node.returns === null) inferring.set(node, { values: [], pending: false });
             visit(node.body, path + "/body", [...scopes, params], node, members, owner);
+            if (node.returns === null) settle(node, error);
             const returns = node.returns;
             if (returns && returns !== "void" && node.kind !== "constructor" && !exits(node.body)) {
               error("missing-return", `${node.name} must return ${display(returns)} on every path.`, node.name);
@@ -546,7 +616,8 @@ export function checkBindings(body, report, { python = false, printTypes = null 
       } else if (node.op === "return") {
         const expected = fn.returns ?? "void";
         const actual = node.value ? expression(node.value) : "void";
-        if (fn.kind === "constructor" && node.value) {
+        if (fn.returns === null) inferring.get(fn)?.values.push(node.value ? actual : null);
+        else if (fn.kind === "constructor" && node.value) {
           error("return-type-mismatch", "A constructor cannot return a value.");
         } else if (mismatch(expected, actual)) error("return-type-mismatch",
           `Return type mismatch in ${fn.name}. Expected ${display(expected)}, got ${display(actual)}.`);

@@ -64,15 +64,28 @@ test("summaries preserve ambiguity and describe nested code separately", () => {
 });
 
 test("target support is independent and unsupported input never silently degrades", () => {
+  // D060: rows whose only gap was an omitted result type now reach Lira and
+  // Python, and TS -> Lira -> TS keeps the omission. The others stay refused
+  // (unresolved names, accessors, lambdas, toFixed, mixed + operands).
+  const convertible = ["numeric", "predicate", "discount", "within", "reader", "balance", "default-user", "async"];
   for (const { id } of cases.slice(0,20)) {
     const { ir, links } = sample(id);
     assert.ok(describe(ir, links));
     assert.ok(operations(ir).length);
     for (const target of ["dsl", "py"]) {
       const result = emit(ir, target);
+      if (convertible.includes(id)) {
+        assert.ok(result.code, id + " " + target);
+        continue;
+      }
       assert.equal(result.code, null, id);
       assert.equal(result.errors[0].target, target);
     }
+    if (!convertible.includes(id)) continue;
+    const lira = emit(ir, "dsl").code;
+    assert.match(lira, /-> inferred/, id);
+    const back = importTypeScript(emit(importDSL(lira).ir, "ts").code).ir;
+    assert.deepEqual(back.body, ir.body, id);
   }
   const { ir } = importTypeScript("function hello(name: string): string {return name}");
   assert.ok(emit(ir, "dsl").code);

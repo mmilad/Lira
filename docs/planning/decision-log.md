@@ -501,3 +501,18 @@ Accepted 2026-12-18 for LIRA-54, implementing phase 2 of D056. The TypeScript re
 - Source directives and syntax errors still fail the whole read.
 
 Breaking changes: TS inputs that used to fail with `unsupported-typescript` now import, round-trip to TypeScript and report target refusals instead. All 28 corpus rows import; the seven former refusals are kept as opaque nodes at the same source ranges. Opaque text hides references from analysis; consumers that rename must treat it as a possible use.
+
+## D060 — Inferred result types
+
+Accepted 2026-12-18 for LIRA-25, revising the D039 note that omitted annotations have no Lira spelling. TypeScript code usually leaves result types to inference; 15 of the 28 corpus rows were blocked for Lira and Python by that alone.
+
+- Lira spells an inferred result `-> inferred`. The IR uses `returns: null` in both profiles, so an omitted TypeScript result and a Lira `-> inferred` are the same node and TS → Lira → TS keeps the omission. The keyword is the shared `type.inferred`. An omitted parameter or field type stays `ts.annotation.omitted`, because TypeScript reads it as `any`, which has no portable meaning.
+- The checker infers the type from the return statements, never from guesses: every return must have the same type (`null` next to `T` gives `T?`), no returns gives void, and anything else is refused with `uninferable-result` (different types, value and bare returns mixed, falling off the end, empty collection literals). Results of imported calls stay unknown, as everywhere else (D053).
+- Inference runs in silent passes until nothing new is learned, so a call may come before the callee. A result that depends on a callable still being inferred, including direct or mutual recursion, is refused, like TypeScript's TS7023. This over-approximates: it also refuses some cycles TypeScript accepts.
+- Constructors, abstract methods and interface methods cannot use `-> inferred` (`invalid-inferred-result`). `inferred` is reserved as a declaration name.
+- TypeScript and Python output omit the annotation.
+
+The same change fixes a soundness gap found while testing: a nullable value could be assigned, passed or returned where a non-null type was expected, which strict TypeScript rejects. The checker now reports it.
+
+Result: 8 of the 20 positive corpus rows now reach Lira and Python with equal IR after TS → Lira → TS. The soundness corpus adds one accepted program (strict TypeScript, same output in both targets) and eight rejected ones.
+

@@ -45,7 +45,9 @@ function header(n) {
   if (n.implements?.length) s += " implements " + n.implements.join(", ");
   if (n.params) s += "(" + n.params.map(p => p.name + ": " + type(p.type)).join(", ") + ")";
   // Lira spells a void result by omitting the arrow (legacy default, D039).
-  if ("returns" in n && n.returns !== "void") s += " -> " + type(n.returns);
+  // An inferred result (D060) is spelled -> inferred.
+  if (n.returns === null) s += " -> inferred";
+  else if ("returns" in n && n.returns !== "void") s += " -> " + type(n.returns);
   if (n.type) s += ": " + type(n.type);
   if (n.init) s += " = " + expression(n.init);
   return s;

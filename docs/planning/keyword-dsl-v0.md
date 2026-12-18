@@ -427,11 +427,18 @@ When converting DSL → IR:
 
 ### Signatures + return
 
-Reject definite mismatches at the return expression (D043). The check covers known primitive types, including parameters and local bindings. A nullable result accepts null. Omitted Lira results retain the void default. This check does not prove control-flow completeness or infer external call results.
+Reject definite mismatches at the return expression (D043). The check covers known primitive types, including parameters and local bindings. A nullable result accepts null. Omitted Lira results retain the void default. Missing returns on some path are reported as `missing-return`; results of imported calls stay unknown.
 
 ```lira
 define export function greet(name: string) -> string
   return name
+```
+
+`-> inferred` (D060) asks the checker for the result type, like an omitted TypeScript annotation. All returns must agree on one type; `null` alongside a type `T` gives `T?`. No returns gives void. The checker refuses mixed types, a mix of value and bare returns, a value result that can fall off the end, an empty collection literal, and a result that depends on itself (recursion), each with `uninferable-result`. Abstract and interface methods and constructors cannot use it. IR: `returns: null`. TypeScript and Python output omit the annotation.
+
+```lira
+define function area(w: number, h: number) -> inferred
+  return w * h
 ```
 
 ### Bindings

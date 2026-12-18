@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286e9-3a0e-74cf-b184-c52684bb62e1",
+  "ticketId": "01a2859a-c945-7a29-b7ad-8ea8807cb197",
+  "body": "Done (D060). Lira spells an omitted result `-> inferred`; IR returns null in both profiles, keyword type.inferred (shared). The checker infers from agreeing returns (T with null gives T?), refuses unions, partial returns, falling off the end, empty collection literals and self-dependent results (uninferable-result), and constructors/abstract/interface methods (invalid-inferred-result). Inference runs silent passes until stable, so call order does not matter. Omitted parameter and field types stay ts.annotation.omitted (TS any). 8 of 20 positive corpus rows now reach Lira and Python, and TS -> Lira -> TS keeps the omission (text.test). Tests for omitted, explicit void, typed and legacy returns: returns.test (unchanged, passing), soundness accept/inferred.lira and 5 inferred reject cases. Also fixed a soundness bug: nullable values were accepted where a non-null type was expected (reject cases nullable-to-non-null, nullable-return).",
+  "author": "Claude",
+  "createdAt": "2026-12-18T02:09:21.424Z"
+}

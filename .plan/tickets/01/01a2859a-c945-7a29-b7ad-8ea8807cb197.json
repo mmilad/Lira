@@ -5,7 +5,7 @@
   "title": "Represent inferred annotations separately from explicit void",
   "kind": "task",
   "description": "Compare spellings for omitted parameter and result types. Follow D039 and the revision protocol before choosing a form. Start with numeric, predicate and discount from the frozen sample.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,17 +14,18 @@
   "acceptance": [
     {
       "text": "Test omitted, explicit void, typed and legacy missing returns independently",
-      "met": false
+      "met": true
     },
     {
       "text": "Preserve omitted annotations and diagnostics through TS to Lira to TS for the agreed subset",
-      "met": false
+      "met": true
     },
     {
       "text": "Record the coverage change without fabricating inferred types",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:04:03.525Z",
-  "updatedAt": "2026-12-18T01:48:02.854Z"
+  "updatedAt": "2026-12-18T02:09:21.421Z",
+  "completedAt": "2026-12-18T02:09:21.419Z"
 }

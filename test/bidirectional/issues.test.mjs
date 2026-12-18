@@ -30,19 +30,19 @@ test("separate invalid input, unsupported syntax and target refusal", () => {
     assert.ok(issue.message);
   }
   assert.equal(previewJSON("{").issues[0].code, "invalid-json");
-  // Omitted annotations have no Lira spelling, so Python (via Lira) refuses.
-  const source = 'function f() { return "hello" }';
+  // An omitted parameter type has no Lira spelling, so Python (via Lira) refuses.
+  const source = 'function f(x) { return "hello" }';
   const unit = importTypeScript(source);
   const output = emit(unit.ir, "py");
   assert.equal(output.code, null);
   const [refusal] = output.issues;
   assert.equal(refusal.code, "unsupported-output");
   assert.equal(refusal.target, "py");
-  assert.equal(refusal.path, "/body/0/returns");
+  assert.equal(refusal.path, "/body/0/params/0/type");
   assert.equal(refusal.keyword, "ts.annotation.omitted");
   assert.equal(refusal.blocking, true);
   assert.deepEqual(previewTypeScript(source).outputs.py.issues, output.issues);
-  assert.deepEqual(emit(unit.ir, "ts").issues, []);
+  assert.deepEqual(emit(unit.ir, "ts").issues.map(i => [i.blocking, i.tsCode]), [[false, 7006]]);
 });
 
 test("UTF-16 spans survive astral characters, CRLF and non-ASCII text", () => {

@@ -1,0 +1,43 @@
+module inferred
+
+define class Counter
+  define private property count: number = 0
+  define public method next() -> inferred
+    set this.count = this.count + 1
+    return this.count
+  define public method label() -> inferred
+    return "count " + call this.describe()
+  define public method describe() -> string
+    return "is running"
+
+define function add(x: number, y: number) -> inferred
+  return x + y
+
+define function sign(n: number) -> inferred
+  if n < 0
+    return "negative"
+  return "not negative"
+
+define function find(names: list[string], wanted: string) -> inferred
+  for name in names
+    if name == wanted
+      return name
+  return null
+
+define function shout(text: string) -> inferred
+  call print(text + "!")
+
+define export function main()
+  define constant c: Counter = construct Counter()
+  call c.next()
+  call print(call c.next())
+  call print(call c.label())
+  call print(call add(0.1, 0.2))
+  call print(call sign(call later(2)))
+  define constant hit: string? = call find(list("a", "b"), "b")
+  if hit != null
+    call print(hit)
+  call shout("done")
+
+define function later(n: number) -> inferred
+  return n - 3

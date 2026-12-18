@@ -44,9 +44,7 @@ test("a target lists every blocking keyword with its IR path", () => {
     assert.deepEqual(mine, [
       ["ts.getter", "/body/0/members/1"],
       ["ts.annotation.omitted", "/body/0/members/2/params/0/type"],
-      ["ts.annotation.omitted", "/body/0/members/2/returns"],
       ["ts.lambda", "/body/0/members/2/body/0/value"],
-      ["ts.annotation.omitted", "/body/0/members/2/body/0/value/returns"],
     ]);
     for (const issue of blocked.filter(i => i.target === target)) {
       assert.equal(issue.code, "unsupported-output");
@@ -58,7 +56,7 @@ test("a target lists every blocking keyword with its IR path", () => {
   const report = JSON.parse(result.files[1].code);
   assert.ok(report.keywords.includes("ts.lambda") && report.keywords.includes("decl.class"));
   assert.deepEqual(report.targets.ts, []);
-  assert.equal(report.targets.py.length, 5);
+  assert.equal(report.targets.py.length, 3);
 });
 
 test("a portable program blocks no target and Python alone refuses namespace imports", () => {

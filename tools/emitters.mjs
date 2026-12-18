@@ -532,7 +532,8 @@ function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) 
     staticMethod: st,
     isCtor: member.kind === "constructor",
   });
-  const ret = emitPyType(member.returns);
+  // D060: an inferred result has no Python annotation.
+  const ret = member.returns === null ? "" : ` -> ${emitPyType(member.returns)}`;
 
   if (member.kind === "constructor") {
     if (defaults.length) checkInitializerScope(member, defaults);
@@ -551,13 +552,13 @@ function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) 
   if (member.kind === "method") {
     if (member.body === null) {
       if (protocol) {
-        return `${pad}${asy}def ${member.name}(${params}) -> ${ret}:\n${pad}    ...`;
+        return `${pad}${asy}def ${member.name}(${params})${ret}:\n${pad}    ...`;
       }
-      return `${pad}@abstractmethod\n${pad}${asy}def ${member.name}(${params}) -> ${ret}:\n${pad}    ...`;
+      return `${pad}@abstractmethod\n${pad}${asy}def ${member.name}(${params})${ret}:\n${pad}    ...`;
     }
     const deco = st ? `${pad}@staticmethod\n` : "";
     const body = emitPyBody(member.body, indent + 1);
-    return `${deco}${pad}${asy}def ${member.name}(${params}) -> ${ret}:\n${body}`;
+    return `${deco}${pad}${asy}def ${member.name}(${params})${ret}:\n${body}`;
   }
   if (member.kind === "property") {
     const type = member.type ? `: ${emitPyType(member.type)}` : "";
@@ -630,9 +631,9 @@ function emitPyDecl(node) {
     const params = (node.params || [])
       .map((p) => `${p.name}: ${emitPyType(p.type)}`)
       .join(", ");
-    const ret = emitPyType(node.returns);
+    const ret = node.returns === null ? "" : ` -> ${emitPyType(node.returns)}`;
     const body = emitPyBody(node.body, 1);
-    return `${asy}def ${node.name}(${params}) -> ${ret}:\n${body}`;
+    return `${asy}def ${node.name}(${params})${ret}:\n${body}`;
   }
   if (node.kind === "variable" || node.kind === "constant") {
     const init = node.init ? emitPyExpr(node.init) : "None";
