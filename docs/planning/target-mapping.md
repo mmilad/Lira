@@ -35,6 +35,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `"n=" + n` (number or boolean) | `("n=" + n)` | `("n=" + _lira_str(n))` | exact | D074 |
 | `record[x: number]` | `{ x: number }` | `dict[str, object]` | compatible | D075: Python annotations do not carry field types; Lira checks them |
 | `record(x: 1, y)` | `{ x: 1, y }` | `{"x": 1.0, "y": y}` | exact | D075: field reads and writes become `p["x"]` in Python; equality and truthiness refused |
+| `call xs.map(lambda(x) -> inferred: e)` | `xs.map(((x) => e))` | `_lira_map(xs, (lambda x: e))` | exact | D078: also filter, some, every, reduce; one-element callbacks; a list that shrinks during the call raises in Python |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
 | `abstract` class | `abstract class` | `abc.ABC` | compatible | |

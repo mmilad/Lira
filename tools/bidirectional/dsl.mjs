@@ -39,7 +39,7 @@ function expression(e) {
     case "lambda":
       // D071: always parenthesized, because the body extends as far as possible.
       if (!e.expression) throw Error("Lira lambdas have one expression as their body (LIRA-27)");
-      return `(lambda(${e.params.map(p => p.name + ": " + type(p.type)).join(", ")}) -> ${e.returns === null ? "inferred" : type(e.returns)}: ${expression(e.expression)})`;
+      return `(lambda(${e.params.map(p => p.type === null ? p.name : p.name + ": " + type(p.type)).join(", ")}) -> ${e.returns === null ? "inferred" : type(e.returns)}: ${expression(e.expression)})`;
     default: throw Error("Unsupported DSL expression " + e.kind);
   }
 }

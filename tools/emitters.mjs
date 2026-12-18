@@ -182,6 +182,28 @@ const PY_HELPERS = {
     if isinstance(v, str):
         return v.encode("utf-16-be", "surrogatepass")
     return v`,
+  // LIRA-86: list callbacks see the elements present when the call starts,
+  // like TypeScript; a list that shrinks meanwhile raises instead of
+  // silently differing (TypeScript would skip the missing positions).
+  list: `def _lira_items(xs: list) -> object:
+    n = len(xs)
+    for i in range(n):
+        if i >= len(xs):
+            raise RuntimeError("list shrank during a callback")
+        yield xs[i]`,
+  map: `def _lira_map(xs: list, f: object) -> list:
+    return [f(x) for x in _lira_items(xs)]`,
+  filter: `def _lira_filter(xs: list, f: object) -> list:
+    return [x for x in _lira_items(xs) if f(x)]`,
+  some: `def _lira_some(xs: list, f: object) -> bool:
+    return any(f(x) for x in _lira_items(xs))`,
+  every: `def _lira_every(xs: list, f: object) -> bool:
+    return all(f(x) for x in _lira_items(xs))`,
+  reduce: `def _lira_reduce(xs: list, f: object, start: object) -> object:
+    acc = start
+    for x in _lira_items(xs):
+        acc = f(acc, x)
+    return acc`,
   str: `def _lira_str(v: object) -> str:
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
@@ -216,8 +238,7 @@ const PY_HELPERS = {
 };
 
 // LIRA-84: record fields are dict entries in Python; other parts are attributes.
-function pyMember(expr) {
-  const record = pyContext?.recordParts?.get(expr);
+function pyMember(expr, record = pyContext?.recordParts?.get(expr)) {
   return expr.parts.map((p, k) => k === 0 ? (p === "this" ? "self" : p)
     : record?.has(k) ? `[${JSON.stringify(p)}]` : "." + p).join("");
 }
@@ -290,6 +311,13 @@ function emitPyExprRaw(expr) {
         if (expr.args?.length !== 2) throw Error("append requires two arguments");
         const [list, item] = expr.args || [];
         return `${emitPyExpr(list)}.append(${emitPyExpr(item)})`;
+      }
+      const method = pyContext?.listCalls?.get(expr);
+      if (method) {
+        pyContext.helpers.add("list");
+        pyContext.helpers.add(method);
+        const receiver = pyMember({ kind: "member", parts: expr.callee.parts.slice(0, -1) }, pyContext.recordParts.get(expr.callee));
+        return `_lira_${method}(${[receiver, ...expr.args.map(emitPyExpr)].join(", ")})`;
       }
       let callee;
       if (expr.callee.kind === "member") {
@@ -818,11 +846,11 @@ export function emitPython(ir, options = {}) {
   // LIRA-85: Python has no portable way to receive environment-provided names.
   if (ir.module.externals?.length) throw Object.assign(Error("Python cannot know how the external " + ir.module.externals[0].name + " is provided"), { path: "/module/externals/0" });
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap(), listCalls = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts });
-  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, runtime: runtimeNames(ir), typeChecking: false };
+  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
@@ -843,7 +871,7 @@ export function emitPython(ir, options = {}) {
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
   if (helpers.size && !imports.length) lines.push("");
-  for (const name of ["div", "index", "utf16", "str"]) {
+  for (const name of ["div", "index", "utf16", "str", "list", "map", "filter", "some", "every", "reduce"]) {
     if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
   }
   for (const code of declarations) {

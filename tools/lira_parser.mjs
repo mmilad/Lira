@@ -166,7 +166,8 @@ function lambdaHeader(src, from) {
   if (src[i] !== "(") throw new Error("lambda needs a parameter list: lambda(x: number) -> number: x * 2");
   const close = topLevelIndex(src, ")", i + 1);
   if (close === -1) throw new Error("unclosed lambda parameter list");
-  const params = parseParams(src.slice(i + 1, close).trim());
+  // LIRA-86: a bare parameter name takes its type from the call it is passed to.
+  const params = parseParams(src.slice(i + 1, close).trim(), true);
   let k = close + 1;
   while (/\s/.test(src[k] ?? "")) k += 1;
   if (src.slice(k, k + 2) !== "->") throw new Error("lambda needs a result type: lambda(x: number) -> number: x * 2, or -> inferred");
@@ -687,10 +688,11 @@ function splitParamsAndRest(text) {
   throw new Error("unclosed parameter list");
 }
 
-function parseParams(paramsText) {
+function parseParams(paramsText, contextual = false) {
   if (!paramsText) return [];
   return splitTopLevel(paramsText, ",").map((part) => {
     const colon = part.indexOf(":");
+    if (colon === -1 && contextual && /^[A-Za-z_]\w*$/.test(part.trim())) return { name: part.trim(), type: null };
     if (colon === -1) throw new Error(`invalid parameter: ${JSON.stringify(part)}`);
     const name = part.slice(0, colon).trim();
     const typeText = part.slice(colon + 1).trim();

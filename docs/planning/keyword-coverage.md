@@ -18,7 +18,7 @@ A row is disabled for py while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.annotation.omitted | 2 | opaque, to-names |
+| ts.annotation.omitted | 1 | opaque |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.AwaitExpression | 1 | read-async |
@@ -36,7 +36,7 @@ A row is disabled for lira while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.annotation.omitted | 2 | opaque, to-names |
+| ts.annotation.omitted | 1 | opaque |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.AwaitExpression | 1 | read-async |
