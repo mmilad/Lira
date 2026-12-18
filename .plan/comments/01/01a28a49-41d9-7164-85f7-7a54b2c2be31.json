@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a49-41d9-7164-85f7-7a54b2c2be31",
+  "ticketId": "01a2859a-c94c-78ed-bd0e-9b3946f5b41f",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth be1409a), D077, step 1: TS `throw Error(m)` and `throw new Error(m)` with any message expression; checker requires a known string (unknown now refused too). test/api/throw.test.mjs runs Node and Python and compares stdout, nonzero exit and message. Changed expectation: soundness reject/throw-number-variable.lira now expects throw-type-mismatch (was invalid-lira from the parser's literal-only rule). Open: other thrown values and error classes, try/catch/finally, never, await. Catalog 30 -> 35/156. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T17:53:06.522Z"
+}

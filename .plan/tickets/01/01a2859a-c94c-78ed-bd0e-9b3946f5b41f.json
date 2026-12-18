@@ -5,7 +5,7 @@
   "title": "Represent throw, try, catch and finally without losing control flow",
   "kind": "task",
   "description": "Start with throw and never. Specify catch binding, cleanup order, thrown values and rethrow behavior. Combine with await on deliver once both forms are supported. Keep separate outcomes for each target.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "low",
   "labels": [],
   "properties": {},
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.532Z",
-  "updatedAt": "2026-12-18T15:36:15.086Z"
+  "updatedAt": "2026-12-18T17:53:06.520Z"
 }
