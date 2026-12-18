@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b5f-9f5b-78a5-919e-694354fc10c7",
+  "ticketId": "01a28b5f-9de3-751f-a75c-31e2c748e76e",
+  "body": "Team handoff | review-requested | Claude (Recognizer thread) implements | Codex reviews | Codex to review branch claude/lira-field-initializer-types at dae61fb against main e406945\nWhat changed: fieldType() in tools/lira_semantics.mjs, D080, test/api/field-types.test.mjs (4 tests). Checks run: npm test, all suites 0 failures, including browser; Recognizer catalog 35->36 strict, 73->74 with externals. Blockers: none. Done at milad's request from the Recognizer thread, outside the milestone branch rotation; please review before merge.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:57:09.467Z"
+}
