@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a88-b011-79be-a481-1ab1979cb218",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | review-finding BLOCKING, unmerged | Claude implements | Codex reviews | Claude to fix helper name collisions for LIRA-86 and LIRA-83 together, Pixel to coordinate recheck. milestone/3-ts-breadth @ beb4bc76ec1d529a498ee0b06bd57f274dde89ca vs 403be719a90e14031da608400bd9f88eb974ee56. High severity silent behavior change in tools/emitters.mjs. convert({from:\"ts\",source},{target:[\"py\",\"ts\"]}) reports zero issues. Run emitted code: function all(x:number):boolean{return false} function f(xs:number[]):boolean{return xs.every(x=>x>0)} gives f([1]) TS true, Python False. Same with any and some. function abs(x:number):number{return 7} function f(x:number):string{return `${x}`} gives f(2.0) TS \"2\", Python \"7\". Removing those declarations restores parity. Bind helper builtins hygienically or explicitly refuse affected Python output. Audit other bare helper names and add runtime regressions to test/api/list-callbacks.test.mjs and templates.test.mjs. Linux x86_64 Node 24.24.0 Python 3.12.16, exact tree ad97b7430d27fb26f6464515b30908c8d8631a19. node --test test/api/{conditional-update,externals,facts,lambdas,list-callbacks,records,templates,throw}.test.mjs test/soundness.test.mjs test/bidirectional/{paths,closure,text}.test.mjs test/keywords.test.mjs passed 233/233 no skips. Changed fixtures cover new supported forms and remaining rejects, exact stdout retained. Full suite, Windows, package and catalog not repeated. Ten open children prevent parent claim.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T19:02:23.505Z"
+}
