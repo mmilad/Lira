@@ -340,11 +340,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isThrowStatement(n)) {
       const e = n.expression;
-      if (ts.isNewExpression(e) && isGlobal(e.expression, "Error") && e.arguments?.length === 1 &&
-          ts.isStringLiteral(e.arguments[0])) {
+      // LIRA-32: Error(m) and new Error(m) build the same error. The message
+      // is any expression; the checker requires a string.
+      if ((ts.isNewExpression(e) || ts.isCallExpression(e)) && isGlobal(e.expression, "Error") && !e.typeArguments &&
+          e.arguments?.length === 1 && !ts.isSpreadElement(e.arguments[0])) {
         return mark(n, { op: "throw", value: expr(e.arguments[0]) });
       }
-      reject(n, "Only throw new Error(\"message\") is supported");
+      reject(n, "Only throw new Error(message) or throw Error(message) is supported");
     }
     if (ts.isIfStatement(n)) {
       return mark(n, { op: "if", condition: expr(n.expression), then: branch(n.thenStatement),

@@ -94,7 +94,8 @@ function f(s: Stack): void { s.push(1) }` });
     'import type { T } from "x";': ["ImportDeclaration", "/body/0"],
     'export { a } from "x";': ["ExportDeclaration", "/body/0"],
     'function f(): void { throw "x" }': ["ThrowStatement", "/body/0/body/0"],
-    'function f(m: string): void { throw new Error(m) }': ["ThrowStatement", "/body/0/body/0"],
+    // LIRA-32: Error with a computed message is modeled; other error classes stay opaque.
+    'function f(m: string): void { throw new TypeError(m) }': ["ThrowStatement", "/body/0/body/0"],
     "function f(xs: number[]): void { for (let x of xs) {} }": ["ForOfStatement", "/body/0/body/0"],
     // LIRA-84: plain fields are records now; quoted keys stay opaque.
     'function f(): void { const m = { "a": 1 } }': ["ObjectLiteralExpression", "/body/0/body/0/init"],

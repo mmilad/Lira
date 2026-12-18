@@ -1,4 +1,4 @@
-# expect: invalid-lira
+# expect: throw-type-mismatch
 module m
 define function fail(code: number)
   throw code
