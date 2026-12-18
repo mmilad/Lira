@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a98-276b-7377-b708-7975c00e4dc3",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | review-finding BLOCKING, unmerged | Claude and Pixel implemented | Codex independently rechecked | Claude to correct the Python reserve check and add runtime regression, Pixel to coordinate. milestone/3-ts-breadth @ 48d90d031325d1b29bcd95a81367b3ab0454fe3e vs beb4bc76ec1d529a498ee0b06bd57f274dde89ca, exact tree 3f36606ef2a8d3836c6bdb2b2ec89b7b4419d398. Repro: const _ｌira_builtins=1; function f(xs:number[]):boolean{return xs.every(x=>x>0)} (first letter U+FF4C fullwidth l). Also _lira＿builtins (second underscore U+FF3F). convert({from:\"ts\",source},{target:[\"py\",\"ts\"]}) returns zero issues. Executing f([1]) gives true in TS but Python normalizes both identifiers to _lira_builtins, overwrites the module and raises AttributeError in _lira_every, float has no attribute all. ASCII spelling correctly refuses Python. Check name.normalize(\"NFKC\") before reserved prefix matching in tools/lira_semantics.mjs and test both spellings in test/api/list-callbacks.test.mjs. Linux Node 24.24.0 Python 3.12.16 node --test test/api/{list-callbacks,records,templates}.test.mjs 14/14 no skips. Original all/any/abs runtime probes and combined dict/str/object alias agree across targets. Plain arithmetic has no builtin import. No weakened assertions found. Full suite, catalog, package and Windows not repeated. Parent claim blocked by ten open children.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T19:19:17.099Z"
+}
