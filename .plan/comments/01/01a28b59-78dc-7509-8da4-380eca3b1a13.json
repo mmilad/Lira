@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b59-78dc-7509-8da4-380eca3b1a13",
+  "ticketId": "01a28a15-6ddf-7384-99ed-f04e8e57180f",
+  "body": "Recognizer recheck on main e406945 (externals: true unless noted). Strict 35/156, with externals 73/156, Python with externals 33/156 (externals refuse Python by design). Remaining blockers by snippet count: parameters 8 (optional name?: T 3, destructured {a, b}: T 2, constructor parameter properties 2, rest ...args 1) LIRA-26/LIRA-33; nested function declarations 6 and function expressions 2 LIRA-27; await 5 LIRA-31; template part of unknown type 4 (fields of external types, and this.name of a class field initialized with a string) LIRA-83/85; standard members 4+ (string trim, toLowerCase, toUpperCase, split, slice, includes; list length, find, join, flat; regex test; super.method()) LIRA-86; globals Math, Number, JSON, Date, Object, Promise 1-2 each LIRA-86. Recognizer side: LIRA-87 facts (types, forward) are enough to start a Recognizer adapter built on Lira facts; that work happens in the Recognizer repo.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:50:26.396Z"
+}

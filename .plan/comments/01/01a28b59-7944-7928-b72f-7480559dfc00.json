@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b59-7944-7928-b72f-7480559dfc00",
+  "ticketId": "01a2859a-c946-7599-9273-c9d09717436d",
+  "body": "Recognizer recheck (main e406945): constructor parameter properties block 2 snippets (method, dependent: constructor(private prefix: string)), getters 2, setters 1. Also static field arrows reading this (static-field) are refused with a hint; fine as is.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:50:26.500Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b59-7a87-7bfa-a8ed-059173310152",
+  "ticketId": "01a28a15-b54d-7bfe-ba45-47d48912f1bb",
+  "body": "Recognizer recheck (main e406945, externals on), ask for part 2 in this order: list length (is-empty, 1 snippet but used everywhere), string trim/toLowerCase/toUpperCase (canonical, slugs), includes, split, slice, list find/join/flat, regex test (refuse or map to re), Math.round/max, Number(...), JSON.stringify, Date.now, Object.keys. Each is 1-2 snippets alone but they recur inside most real Recognizer code.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:50:26.823Z"
+}

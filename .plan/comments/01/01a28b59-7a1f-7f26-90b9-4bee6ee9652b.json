@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b59-7a1f-7f26-90b9-4bee6ee9652b",
+  "ticketId": "01a2859a-c94b-7a7b-a69e-4b619118aa8b",
+  "body": "Recognizer recheck (main e406945, externals on): await blocks 5 snippets, the only blocker in 4 (register, notify-all, load-and-save style orchestrators). With LIRA-87 landed, please report await points in facts when this lands.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:50:26.719Z"
+}
