@@ -106,8 +106,10 @@ except ZeroDivisionError:
 print(json.dumps([division, str(large())]))
 `);
   assert.deepEqual(result.ts, ["Infinity", "9007199254740992"]);
-  // D064: division by zero is IEEE Infinity in both (Python's str spells it inf).
-  assert.deepEqual(result.py, ["inf", "9007199254740993"]);
+  // D064, D066: division by zero is IEEE Infinity in both and numbers are
+  // floats in both, so 2^53 + 1 rounds alike (Python's str spells them
+  // inf and 9007199254740992.0; print formats them as TypeScript does).
+  assert.deepEqual(result.py, ["inf", "9007199254740992.0"]);
   // These used to generate code whose behavior differed (D053). They are now rejected.
   const equal = importDSL(`module limits
 define function equal(xs: list[number], ys: list[number]) -> boolean

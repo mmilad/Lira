@@ -1,7 +1,8 @@
 // Chromium integration test for the playground (LIRA-69). It loads the real
 // served modules, so a missing static route or a changed diagnostic shows up
-// here even when the Node suite passes. Needs Playwright with Chromium; the
-// test is skipped when neither is installed.
+// here even when the Node suite passes. Needs the Playwright package; the test
+// is skipped only when the package is missing. A browser that fails to launch
+// fails the test. LIRA_CHROMIUM names a Chromium executable to use.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -11,13 +12,9 @@ import { playgroundServer } from "../../tools/serve.mjs";
 let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch {}
 
-async function launch() {
-  try { return await chromium.launch(); } catch { return null; }
-}
-
 test("the playground converts, reports diagnostics and loads TypeScript in Chromium", async t => {
-  const browser = chromium && await launch();
-  if (!browser) return t.skip("Playwright with Chromium is not installed");
+  if (!chromium) return t.skip("The playwright package is not installed");
+  const browser = await chromium.launch(process.env.LIRA_CHROMIUM ? { executablePath: process.env.LIRA_CHROMIUM } : {});
   t.after(() => browser.close());
   const server = playgroundServer().listen(0, "127.0.0.1");
   t.after(() => server.close());
@@ -51,7 +48,7 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   await page.selectOption("#language", "lira");
   await edit('module demo\ndefine export async function main()\n  define constant xs: list[number?] = list(1, null)\n  call print(xs[0] != null)');
   assert.match(await show("ts", "(number | null)[]"), /const xs: \(number \| null\)\[\] = \[1, null\];/);
-  assert.match(await show("py", "async def main"), /xs = \[1, None\]/);
+  assert.match(await show("py", "async def main"), /xs = \[1\.0, None\]/);
   assert.match(await page.textContent("#validation"), /Valid/);
 
   // Diagnostics carry their line and the checker's message.

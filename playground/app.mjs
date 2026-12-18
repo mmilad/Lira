@@ -85,7 +85,8 @@ function showOutput() {
   $("#description").textContent = unit?.description ?? "";
   const problem = unit?.issues[0];
   const diagnostic = diagnosticText(problem);
-  const message = diagnostic || output?.error;
+  // A target refusal with a source range reads like an input diagnostic.
+  const message = diagnostic || diagnosticText(output?.issues?.[0]) || output?.error;
   const code = output?.code;
   const warning = unit?.diagnostics?.[0];
   const warningText = diagnosticText(warning);
@@ -154,7 +155,8 @@ function finish(value) {
   const explicit = explicitRequest;
   showOutput();
   if (explicit) {
-    const error = unit.issues[0] ?? unit.outputs?.[target()]?.error;
+    // Select the first input problem, else the construct the target refused.
+    const error = unit.issues[0] ?? unit.outputs?.[target()]?.issues?.[0] ?? unit.outputs?.[target()]?.error;
     if (error) {
       notify(error.message || error);
       if (error.start != null && error.end != null && mode !== "json") {

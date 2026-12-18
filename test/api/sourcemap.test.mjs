@@ -103,11 +103,11 @@ test("synthetic output has no entry and marker characters disable only the map",
   const moved = convert({ from: "lira", source: cls }, { target: "py", sourceMap: true }).files[0];
   const init = moved.map.find(e => e.path === "/body/0/members/0/init");
   const ctor = moved.map.find(e => e.path === "/body/0/members/1");
-  assert.equal(slice(moved.code, init), "41");
+  assert.equal(slice(moved.code, init), "41.0"); // D066: Python numbers are floats
   assert.ok(ctor.start < init.start && init.end < ctor.end);
   assert.equal(slice(cls, init.source), "define public property n: number = 41");
   const call = py.map.find(e => e.path === "/body/0/body/0/args/0");
-  assert.equal(slice(py.code, call), "_lira_div(10, 4)");
+  assert.equal(slice(py.code, call), "_lira_div(10.0, 4.0)");
   const marked = convert({ from: "lira", source: 'module m\ndefine function f() -> string\n  return "\\ue000"' },
     { target: ["ts", "py"], sourceMap: true });
   assert.equal(marked.ok, true);

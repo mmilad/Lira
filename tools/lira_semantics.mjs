@@ -79,13 +79,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -504,6 +504,7 @@ function checkPass(body, report, { python = false, printTypes = null, legacyEqua
             const type = expression(e.target);
             indexed.set(e, type);
             const index = expression(e.index);
+            indexTypes?.set(e, index);
             if (isNullable(type)) {
               error("nullable-access", "Indexed value can be null. Check it with != null first.");
               return;

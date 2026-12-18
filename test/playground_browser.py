@@ -59,10 +59,22 @@ def exercise(browser, url):
     expect(output).to_contain_text("def twice")
     expect(page.locator("#swapButton")).to_be_hidden()
     expect(page.locator("#filename")).to_contain_text("Output only")
+    selected = "(e) => e.value.slice(e.selectionStart,e.selectionEnd)"
+    # An undeclared name is a TypeScript diagnostic. Columns count UTF-16
+    # units, so the emoji takes two. Optional access is kept as TypeScript
+    # text (D059), so Python refuses it and Generate selects that construct.
     editor.fill('function f() {\n  return "🙂" + x?.name\n}')
     page.click("#generate")
-    expect(page.locator("#validation")).to_contain_text("column 18")
-    assert editor.evaluate("(e) => e.value.slice(e.selectionStart,e.selectionEnd)") == "?."
+    expect(page.locator("#validation")).to_contain_text("Line 2, column 17 · TS2304")
+    expect(output).to_contain_text("Line 2, column 17 · py cannot express ts.syntax.PropertyAccessExpression.QuestionDotToken")
+    assert editor.evaluate(selected) == "x?.name", editor.evaluate(selected)
+    # With x declared the input is valid and only the Lira writer refuses.
+    page.check('input[name="target"][value="lira"]')
+    editor.fill('class P {\n  name: string = ""\n}\nfunction f(x: P | null) {\n  return "🙂" + x?.name\n}')
+    page.click("#generate")
+    expect(page.locator("#validation")).to_contain_text("Valid")
+    expect(output).to_contain_text("Line 5, column 17 · lira cannot express ts.syntax.PropertyAccessExpression.QuestionDotToken")
+    assert editor.evaluate(selected) == "x?.name"
     assert not errors, errors
     assert all(r.method == "GET" and urlparse(r.url).netloc == urlparse(url).netloc
                and not urlparse(r.url).query for r in requests)

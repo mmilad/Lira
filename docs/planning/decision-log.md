@@ -564,3 +564,16 @@ Accepted 2026-12-18 for LIRA-56. Codex reviewed 351ff36 and its test file (test/
 
 Breaking changes: Python output for modules with type-only imports changes (six goldens), saved documents with equality are now version 2, and programs using the refused forms above no longer convert.
 
+## D066 — Lira numbers are Python floats
+
+Accepted 2026-12-18 for LIRA-56 after Codex's recheck, revising D058. Python integer arithmetic lost the sign of zero (`0 * -1`, and `_lira_div` turned `-0.0` into `0`), so `1 / (0 * (0 - 1))` printed Infinity in Python and -Infinity in TypeScript.
+
+- Every Lira number literal is a Python float (`1.0`), so arithmetic is IEEE double arithmetic as in TypeScript, including signed zero and rounding past 2^53.
+- `_lira_div` is plain IEEE division with TypeScript's results for a zero divisor.
+- A list or string index that is not a literal goes through `_lira_index`, which raises for a non-integral number; a literal index is a checked non-negative integer and prints as one.
+- `_lira_str` keeps TypeScript formatting, so printed output is unchanged.
+
+Breaking changes: Python output prints number literals with `.0`, and Python callers of generated functions get floats back (`twice(21)` returns `42.0`). Values imported from other Python modules may still be ints; their sign of zero is not tracked (D053 treats imports as unknown).
+
+Also in the recheck: `init-order` (LIRA-63) follows lexical block and loop scopes instead of collecting every local of a function, and the playground's Generate selects the source range of a target refusal (LIRA-69).
+

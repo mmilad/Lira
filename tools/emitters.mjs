@@ -143,15 +143,20 @@ function emitTsExprRaw(expr) {
 let pyContext = null;
 const PY_HELPERS = {
   div: `def _lira_div(a: float, b: float) -> float:
-    # TypeScript division yields an integral number when exact, and IEEE
-    # NaN or Infinity instead of raising on a zero divisor.
+    # IEEE division as in TypeScript: a zero divisor gives Infinity or NaN
+    # with the sign of both operands, including a negative zero.
+    a, b = float(a), float(b)
     if b == 0:
         import math
         if a == 0 or a != a:
-            return float("nan")
-        return math.copysign(float("inf"), a) * math.copysign(1.0, b)
-    r = a / b
-    return int(r) if r.is_integer() and abs(r) < 2 ** 53 else r`,
+            return math.nan
+        return math.copysign(math.inf, a) * math.copysign(1.0, b)
+    return a / b`,
+  index: `def _lira_index(i: float) -> int:
+    # Lira numbers are floats; a list or string index must be integral.
+    if not float(i).is_integer():
+        raise IndexError("index " + repr(i) + " is not an integer")
+    return int(i)`,
   str: `def _lira_str(v: object) -> str:
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
@@ -185,6 +190,14 @@ const PY_HELPERS = {
     return str(v)`,
 };
 
+// D066: every Lira number is a Python float, as in TypeScript. Integer
+// arithmetic would lose the sign of zero (0 * -1) and precision past 2^53.
+function pyFloat(value) {
+  const text = String(value);
+  if (/^-?\d+$/.test(text)) return text + ".0";
+  return text; // 1.5, 1e+21 and 1e-7 are Python float literals too
+}
+
 function emitPyExprRaw(expr) {
   if (!expr) return "None";
   switch (expr.kind) {
@@ -192,7 +205,7 @@ function emitPyExprRaw(expr) {
       if (expr.type === "string") return JSON.stringify(expr.value);
       if (expr.type === "null") return "None";
       if (expr.type === "boolean") return expr.value ? "True" : "False";
-      return String(expr.value);
+      return pyFloat(expr.value);
     case "ref":
       return expr.name === "this" ? "self" : expr.name;
     case "member": {
@@ -240,8 +253,17 @@ function emitPyExprRaw(expr) {
       return `[${(expr.elements || []).map(emitPyExpr).join(", ")}]`;
     case "map":
       return "{}";
-    case "index":
+    case "index": {
+      // A literal index is a checked non-negative integer. Any other number
+      // is a float in Python and goes through _lira_index.
+      const literal = expr.index.kind === "literal" && expr.index.type === "number";
+      if (literal) return `${emitPyExpr(expr.target)}[${String(expr.index.value)}]`;
+      if (pyContext?.indexTypes.get(expr) === "number") {
+        pyContext.helpers.add("index");
+        return `${emitPyExpr(expr.target)}[_lira_index(${emitPyExpr(expr.index)})]`;
+      }
       return `${emitPyExpr(expr.target)}[${emitPyExpr(expr.index)}]`;
+    }
     default:
       throw Error("Unsupported Python expression " + expr.kind);
   }
@@ -728,11 +750,11 @@ function needsAbc(ir) {
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes });
-  pyContext = { helpers: new Set(), printTypes, runtime: runtimeNames(ir), typeChecking: false };
+  }, { python: true, printTypes, indexTypes });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
@@ -751,7 +773,7 @@ export function emitPython(ir, options = {}) {
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
   if (helpers.size && !imports.length) lines.push("");
-  for (const name of ["div", "str"]) {
+  for (const name of ["div", "index", "str"]) {
     if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
   }
   for (const code of declarations) {

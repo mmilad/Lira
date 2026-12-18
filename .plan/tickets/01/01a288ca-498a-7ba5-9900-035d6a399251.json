@@ -3,11 +3,13 @@
   "id": "01a288ca-498a-7ba5-9900-035d6a399251",
   "number": 56,
   "title": "Fix regressions found in the independent review (Dec 2026)",
-  "kind": "epic",
+  "kind": "feature",
   "description": "All findings reproduced with /tmp/rv probes. Each child adds its own regression cases.",
   "status": "in_progress",
   "priority": "urgent",
-  "labels": [],
+  "labels": [
+    "needs-verification"
+  ],
   "properties": {},
   "parentId": null,
   "why": "Codex reviewed claude/lira-development and found semantic regressions and soundness gaps. Correctness comes before the Python reader.",
@@ -27,6 +29,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T10:54:48.202Z",
-  "updatedAt": "2026-12-18T11:08:11.117Z",
+  "updatedAt": "2026-12-18T11:28:12.112Z",
   "assignee": null
 }

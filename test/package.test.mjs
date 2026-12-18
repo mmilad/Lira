@@ -89,5 +89,5 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   tsc("math.ts");
   assert.equal(node(full, "--input-type=module", "-e", 'import {twice} from "./math.js"; console.log(twice(21))').trim(), "42");
   assert.equal(run(full, "python3", ["-I", "-B", "-c",
-    'exec(open("math.py", encoding="utf-8").read()); print(twice(21))']).trim(), "42");
+    'exec(open("math.py", encoding="utf-8").read()); print(twice(21))']).trim(), "42.0"); // D066: floats
 });

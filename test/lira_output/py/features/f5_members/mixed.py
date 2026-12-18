@@ -7,7 +7,7 @@ class Account:
 
     secret: object
 
-    version = 1
+    version = 1.0
 
     def ping(self) -> str:
         return "ok"

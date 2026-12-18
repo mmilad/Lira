@@ -1,0 +1,10 @@
+# expect: init-order
+module m
+define constant a: number = call read()
+define function read() -> number
+  if false
+    define constant b = 1
+  for b in list(5)
+    call print(b)
+  return b
+define constant b: number = 2

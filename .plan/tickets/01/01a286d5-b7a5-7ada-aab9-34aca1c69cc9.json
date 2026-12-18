@@ -4,7 +4,7 @@
   "number": 55,
   "title": "Phase 3: Python reader plugin",
   "kind": "task",
-  "description": "",
+  "description": "Phase 3 of D056: read Python source into Lira IR with a Python profile. Modeled constructs use shared keywords where Python's meaning matches, Python-only meaning gets py.* keywords, everything else becomes opaque py.syntax.* nodes with exact text. Parser: @lezer/python as an optional dependency (owner decision 2026-12-18), working in Node and browsers. Design: docs/planning/python-reader.md.",
   "status": "in_planning",
   "priority": "normal",
   "labels": [],
@@ -27,6 +27,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:48:02.854Z",
-  "updatedAt": "2026-12-18T10:54:48.225Z",
+  "updatedAt": "2026-12-18T11:28:12.116Z",
   "assignee": null
 }

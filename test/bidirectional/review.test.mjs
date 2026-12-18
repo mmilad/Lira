@@ -53,7 +53,7 @@ test("optional receivers are never lowered to the print and append builtins", ()
   }
   // The plain spellings still lower.
   const plain = convert({ from: "ts", source: "export function f(xs: number[]): void { xs.push(5); console.log(xs[0]) }" }, { target: ["py"] });
-  assert.match(out(plain, "py"), /xs\.append\(5\)/);
+  assert.match(out(plain, "py"), /xs\.append\(5\.0\)/);
   assert.match(out(plain, "py"), /print\(/);
 });
 

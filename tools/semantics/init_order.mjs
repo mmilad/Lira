@@ -10,27 +10,46 @@
 // functions, every member of a local class that is constructed or named, and
 // lambda bodies, whether or not they run.
 
-function names(value, out, locals) {
-  if (!value || typeof value !== "object") return;
-  if (Array.isArray(value)) { for (const v of value) names(v, out, locals); return; }
-  if (value.kind === "opaque" || value.op === "opaque") return;
-  if (value.kind === "ref" && !locals.has(value.name)) out.add(value.name);
-  if (value.kind === "member" && !locals.has(value.parts[0])) out.add(value.parts[0]);
-  if (value.kind === "construct") out.add(value.type);
-  if (value.op === "assign" && !locals.has(value.name)) out.add(value.name);
-  for (const [k, v] of Object.entries(value)) if (k !== "type" && k !== "returns") names(v, out, locals);
+// Free module-level names read by an expression or statement list. Lira
+// scopes are lexical: a declaration hides its outer namesake in its own block
+// only (a later read outside the block still reaches the module name), and a
+// loop variable only in its loop body.
+const bound = (scopes, name) => scopes.some(s => s.has(name));
+function expressionNames(e, out, scopes) {
+  if (!e || typeof e !== "object") return;
+  if (Array.isArray(e)) { for (const x of e) expressionNames(x, out, scopes); return; }
+  if (e.kind === "opaque" || e.op === "opaque") return;
+  if (e.kind === "lambda") {
+    const inner = [...scopes, new Set((e.params ?? []).map(p => p.name))];
+    if (e.expression) expressionNames(e.expression, out, inner);
+    else blockNames(e.body, out, inner);
+    return;
+  }
+  if (e.kind === "ref" && !bound(scopes, e.name)) out.add(e.name);
+  if (e.kind === "member" && !bound(scopes, e.parts[0])) out.add(e.parts[0]);
+  if (e.kind === "construct") out.add(e.type);
+  for (const [k, v] of Object.entries(e)) if (k !== "type" && k !== "returns") expressionNames(v, out, scopes);
 }
-
-function localNames(callable) {
-  const locals = new Set((callable.params ?? []).map(p => p.name));
-  (function collect(statements) {
-    for (const s of statements ?? []) {
-      if (s.op === "define" && s.name) locals.add(s.name);
-      if (s.op === "for") locals.add(s.name);
-      for (const key of ["then", "else", "body"]) if (Array.isArray(s[key])) collect(s[key]);
+function blockNames(statements, out, scopes) {
+  const here = new Set((statements ?? []).filter(s => s.op === "define" && s.name).map(s => s.name));
+  const inner = [...scopes, here];
+  for (const s of statements ?? []) {
+    if (s.op === "opaque") continue;
+    if (s.op === "assign" && !bound(inner, s.name)) out.add(s.name);
+    if (s.op === "for") {
+      expressionNames(s.iterable, out, inner);
+      blockNames(s.body, out, [...inner, new Set([s.name])]);
+      continue;
     }
-  })(callable.body);
-  return locals;
+    for (const [k, v] of Object.entries(s)) {
+      if (k === "type" || k === "returns") continue;
+      if (k === "then" || k === "else" || k === "body") blockNames(v, out, inner);
+      else expressionNames(v, out, inner);
+    }
+  }
+}
+function callableNames(callable, out) {
+  blockNames(callable.body, out, [new Set((callable.params ?? []).map(p => p.name))]);
 }
 
 export function checkInitOrder(body, report) {
@@ -48,10 +67,10 @@ export function checkInitOrder(body, report) {
       seen.add(name);
       const d = decl(name);
       const found = new Set();
-      if (d.kind === "function") names(d.body, found, localNames(d));
+      if (d.kind === "function") callableNames(d, found);
       else if (d.kind === "class") {
         if (d.extends) found.add(d.extends);
-        for (const m of d.members ?? []) names(m.params ? m.body : m.init, found, m.params ? localNames(m) : new Set());
+        for (const m of d.members ?? []) m.params ? callableNames(m, found) : expressionNames(m.init, found, []);
       } else if (d.kind === "variable" || d.kind === "constant") {
         const t = typeName(d.type);
         if (t) found.add(t); // its methods may run
@@ -64,10 +83,10 @@ export function checkInitOrder(body, report) {
   body.forEach((n, i) => {
     const path = "/body/" + i;
     const roots = new Set();
-    if (n.op === "define" && (n.kind === "variable" || n.kind === "constant") && n.init) names(n.init, roots, new Set());
+    if (n.op === "define" && (n.kind === "variable" || n.kind === "constant") && n.init) expressionNames(n.init, roots, []);
     if (n.op === "define" && n.kind === "class") {
       if (n.extends) roots.add(n.extends);
-      for (const m of n.members ?? []) if (m.kind === "property" && m.modifiers?.static && m.init) names(m.init, roots, new Set());
+      for (const m of n.members ?? []) if (m.kind === "property" && m.modifiers?.static && m.init) expressionNames(m.init, roots, []);
     }
     if (n.op === "export") for (const it of n.items) if (it.alias && it.alias !== it.name) roots.add(it.name);
     if (!roots.size) return;
