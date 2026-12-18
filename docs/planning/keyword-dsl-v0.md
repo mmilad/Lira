@@ -595,7 +595,7 @@ return found
 ```
 
 - Trailing `?` → `{ kind: "nullable", inner }`. Allows `Note?`, `list[Note]?`, `list[Note?]`.
-- `throw` takes a string message in v1. IR: `{ op: "throw", value }`. Same body scope as `return` / `if` / `for`.
+- `throw message` raises an error whose message is any expression of type `string` (LIRA-32); unknown or other types are refused (`throw-type-mismatch`). TypeScript writes `throw new Error(message)` and reads `Error(message)` the same way; Python raises `Exception(message)`. IR: `{ op: "throw", value }`. Same body scope as `return` / `if` / `for`.
 - Not general unions; not `try` / `catch`.
 
 ### while (D063)

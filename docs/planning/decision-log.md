@@ -658,3 +658,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - The checker treats an external like an import: unknown type, members and results, and immutable. Facts mark events on externals with `external: true`.
 - Python output is refused (`decl.external`): whether `user.firstName` is an attribute or a dict entry, and how the name gets into scope, depend on what the environment provides. A later decision can add declared signatures and a Python import mapping.
 
+## D077 — throw takes any known string message (LIRA-32, first step)
+
+2026-12-18, milestone 3. 10 Recognizer catalog snippets throw, mostly `throw Error("...")` without `new` and some with a template message.
+
+- TypeScript `throw Error(m)` and `throw new Error(m)` read as `{ op: "throw", value: m }` for any single message expression; TypeScript output always writes `new Error(m)` (the same object). Python raises `Exception(m)`.
+- The message must have the known type `string`. Unknown (for example external) and other types are refused, because `Error(x)` and `Exception(x)` format non-strings differently. Other thrown values, other error classes, `cause` options, `try`/`catch`/`finally` and `never` stay open in LIRA-32.
+- An uncaught error stops both programs with a nonzero status after the same standard output; the error report on standard error is runtime-specific.
+

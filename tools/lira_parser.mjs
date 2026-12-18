@@ -1189,10 +1189,8 @@ function reviewSource(text) {
         continue;
       }
       try {
+        // LIRA-32: any expression; the checker requires a known string.
         const value = parseExpression(line.slice("throw ".length));
-        if (value.kind !== "literal" || value.type !== "string") {
-          throw new Error("throw requires a string message in v1");
-        }
         counters.stmt += 1;
         addStatement({ id: `stmt_${counters.stmt}`, op: "throw", value });
       } catch (err) {

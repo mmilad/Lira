@@ -866,7 +866,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           `Return type mismatch in ${fn.name}. Expected ${display(expected)}, got ${display(actual)}.`);
       } else if (node.op === "throw") {
         const t = expression(node.value);
-        if (known(t) && t !== "string") error("throw-type-mismatch", `throw expects a string message, got ${display(t)}.`);
+        // LIRA-32: an unknown message could format differently in each target.
+        if (t !== "string") error("throw-type-mismatch", `throw expects a string message, got ${display(t)}.`);
       } else if (node.op === "assign" || node.op === "set" || node.op === "update") {
         const target = node.target ?? { kind: "ref", name: node.name };
         if (node.op === "update") {

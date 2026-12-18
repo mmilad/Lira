@@ -39,7 +39,7 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 |---|---|---|---|---|---|---|
 ${rows.join("\n")}
 
-The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. ${portable} of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, block-bodied lambdas or omitted parameter types, or the checker refuses them (unresolved names, number methods). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and arbitrary throw.
+The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. ${portable} of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, block-bodied lambdas or omitted parameter types, or the checker refuses them (unresolved names, number methods). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and throwing values other than an Error with a string message.
 `;
 if (process.argv[2] === "--write") {
   fs.writeFileSync(new URL("../../docs/planning/lira-001-results.md", import.meta.url), report);
