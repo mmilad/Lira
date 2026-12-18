@@ -1,0 +1,5 @@
+# expect: comparison-type-mismatch
+module rte
+define type User = record[name: string]
+define function f(a: User, b: User) -> boolean
+  return a == b

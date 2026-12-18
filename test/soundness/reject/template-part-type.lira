@@ -1,0 +1,4 @@
+# expect: template-part-type
+module tpt
+define function f(xs: list[number]) -> string
+  return template("items: ", xs)

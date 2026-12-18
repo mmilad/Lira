@@ -19,10 +19,13 @@ function typeKeywords(type, path, out) {
     return;
   }
   out.push({ keyword: "type." + type.kind, path });
+  (type.params ?? []).forEach((p, i) => typeKeywords(p, `${path}/params/${i}`, out));
+  if (type.kind === "function") typeKeywords(type.returns, path + "/returns", out);
   typeKeywords(type.inner, path + "/inner", out);
   typeKeywords(type.element, path + "/element", out);
   typeKeywords(type.key, path + "/key", out);
   typeKeywords(type.value, path + "/value", out);
+  (type.fields ?? []).forEach((f, i) => typeKeywords(f.type, `${path}/fields/${i}/type`, out));
 }
 
 function expressionKeyword(e) {
@@ -31,7 +34,8 @@ function expressionKeyword(e) {
     case "literal": return "expr.literal." + e.type;
     case "unary": return "expr.unary." + e.op;
     case "binary": return "expr.binary." + e.op;
-    case "lambda": return "ts.lambda";
+    // D071: expression lambdas are shared; block bodies stay TypeScript-only.
+    case "lambda": return e.expression ? "expr.lambda" : "ts.lambda";
     case "call":
       if (e.callee.kind === "ref" && ["print", "append"].includes(e.callee.name)) {
         return e.callee.ordinary ? "ts.call.ordinary" : "builtin." + e.callee.name;
@@ -51,15 +55,21 @@ export function keywordsOf(ir) {
     out.push({ keyword: expressionKeyword(e), path });
     if (e.kind === "opaque") return;
     if (e.kind === "lambda") {
-      for (const [i, p] of (e.params ?? []).entries()) param(p, `${path}/params/${i}`);
+      // LIRA-86: an untyped lambda parameter is typed by its call (the checker
+      // refuses it anywhere else).
+      for (const [i, p] of (e.params ?? []).entries()) {
+        if (p.type === null) out.push({ keyword: "type.contextual", path: `${path}/params/${i}/type` });
+        else param(p, `${path}/params/${i}`);
+      }
       typeKeywords(e.returns, path + "/returns", out);
       if (e.expression) expression(e.expression, path + "/expression");
       else statements(e.body, path + "/body");
       return;
     }
     if (e.kind === "call" && e.callee.kind === "member") out.push({ keyword: "expr.member", path: path + "/callee" });
-    for (const key of ["expr", "left", "right", "target", "index"]) expression(e[key], path + "/" + key);
-    for (const key of ["args", "elements"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
+    for (const key of ["expr", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
+    (e.kind === "record" ? e.fields : []).forEach((f, i) => expression(f.value, `${path}/fields/${i}/value`));
+    for (const key of ["args", "elements", "parts"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
   }
   function param(p, path) {
     if (p.kind === "opaque") out.push({ keyword: opaqueKeyword(p), path });
@@ -94,7 +104,7 @@ export function keywordsOf(ir) {
         return expression({ ...n, kind: "call" }, path);
       default: out.push({ keyword: "stmt." + n.op, path });
     }
-    if (n.op === "set") expression(n.target, path + "/target");
+    if (n.op === "set" || n.op === "update") expression(n.target, path + "/target");
     for (const key of ["value", "condition", "iterable"]) expression(n[key], path + "/" + key);
     (n.args ?? []).forEach((x, i) => expression(x, `${path}/args/${i}`));
     for (const key of ["then", "else", "body"]) statements(n[key], path + "/" + key);
@@ -104,6 +114,7 @@ export function keywordsOf(ir) {
       if (n.kind === "class") out.push({ keyword: "py.class", path: "/body/" + i });
     });
   }
+  (ir.module.externals ?? []).forEach((x, i) => out.push({ keyword: "decl.external", path: "/module/externals/" + i }));
   statements(ir.body, "/body");
   return out;
 }
@@ -111,15 +122,15 @@ export function keywordsOf(ir) {
 // The shared set. Each writer declares which keywords it can emit.
 export const SHARED = new Set([
   "decl.class", "decl.interface", "decl.function", "decl.method", "decl.constructor", "decl.property",
-  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export",
+  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export", "decl.external", "decl.type",
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
-  "type.list", "type.map", "type.nullable", "type.inferred",
-  "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
+  "type.list", "type.map", "type.nullable", "type.inferred", "type.function", "type.record", "type.contextual",
+  "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.update", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
-  "expr.unary.-", "expr.unary.not",
+  "expr.unary.-", "expr.unary.not", "expr.lambda", "expr.conditional", "expr.template", "expr.record",
   ...["+", "-", "*", "/", "==", "!=", "<", ">", "<=", ">=", "and", "or"].map(op => "expr.binary." + op),
   "builtin.print", "builtin.append",
 ]);
@@ -135,7 +146,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
   { id: "ts.getter", description: "A get accessor" },
   { id: "ts.setter", description: "A set accessor" },
-  { id: "ts.lambda", description: "An arrow function with a lexical receiver" },
+  { id: "ts.lambda", description: "An arrow function with a block body" },
   { id: "ts.call.ordinary", description: "An ordinary call to a function named like a Lira builtin" },
 ];
 
@@ -145,7 +156,8 @@ const without = (set, ...removed) => new Set([...set].filter(k => !removed.inclu
 export const WRITERS = {
   ts: { supports: new Set([...SHARED, ...LANGUAGE_KEYWORDS.filter(k => k.id.startsWith("ts.")).map(k => k.id)]), opaque: "ts" },
   // D041: no Python package mapping for namespace imports yet.
-  py: { supports: new Set([...without(SHARED, "decl.import.namespace"), ...pythonKeywords.map(k => k.id)]), opaque: "py" },
+  // LIRA-85: Python has no portable way to receive environment-provided names.
+  py: { supports: new Set([...without(SHARED, "decl.import.namespace", "decl.external"), ...pythonKeywords.map(k => k.id)]), opaque: "py" },
   lira: { supports: SHARED },
 };
 
@@ -153,9 +165,10 @@ const HINTS = {
   "ts.annotation.omitted": "Lira needs explicit parameter and field types. Try function double(x: number) { return x * 2; }",
   "ts.getter": "Lira has no accessors yet (LIRA-26).",
   "ts.setter": "Lira has no accessors yet (LIRA-26).",
-  "ts.lambda": "Lira has no lambdas yet (LIRA-27).",
+  "ts.lambda": "Lira lambdas have one expression as their body (LIRA-27, D071).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
+  "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
   "ts.syntax.BinaryExpression.ExclamationEqualsToken": "Loose inequality coerces its operands; write !== instead (D054).",
 };

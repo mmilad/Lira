@@ -1,0 +1,4 @@
+# expect: map-key-type
+module mrk
+define function f(m: map[record[x: number], string]) -> number
+  return 1

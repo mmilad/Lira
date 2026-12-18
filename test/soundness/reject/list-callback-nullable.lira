@@ -1,0 +1,4 @@
+# expect: nullable-access
+module lnr
+define function f(xs: list[number]?) -> list[number]
+  return call xs.map(lambda(x) -> inferred: x)

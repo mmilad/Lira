@@ -18,8 +18,7 @@ A row is disabled for py while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.lambda | 6 | make-adder, to-names, clamp, canonical, current-user, capture |
-| ts.annotation.omitted | 2 | opaque, to-names |
+| ts.annotation.omitted | 1 | opaque |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.AwaitExpression | 1 | read-async |
@@ -29,7 +28,6 @@ A row is disabled for py while it uses any of these keywords.
 | ts.syntax.NeverKeyword | 1 | fail |
 | ts.syntax.Parameter | 1 | current-user |
 | ts.syntax.PropertyAccessExpression.QuestionDotToken | 1 | current-user |
-| ts.syntax.ThrowStatement | 1 | fail |
 | ts.syntax.TryStatement | 1 | deliver |
 
 ## Blocking keywords for lira
@@ -38,8 +36,7 @@ A row is disabled for lira while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.lambda | 6 | make-adder, to-names, clamp, canonical, current-user, capture |
-| ts.annotation.omitted | 2 | opaque, to-names |
+| ts.annotation.omitted | 1 | opaque |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.AwaitExpression | 1 | read-async |
@@ -49,7 +46,6 @@ A row is disabled for lira while it uses any of these keywords.
 | ts.syntax.NeverKeyword | 1 | fail |
 | ts.syntax.Parameter | 1 | current-user |
 | ts.syntax.PropertyAccessExpression.QuestionDotToken | 1 | current-user |
-| ts.syntax.ThrowStatement | 1 | fail |
 | ts.syntax.TryStatement | 1 | deliver |
 
 

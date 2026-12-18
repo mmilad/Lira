@@ -146,6 +146,37 @@ function makeId(prefix, name) {
 
 /* ---------------- expressions ---------------- */
 
+// Index of the first `ch` outside parentheses, brackets and strings, or -1.
+function topLevelIndex(text, ch, from = 0) {
+  let depth = 0, inString = false;
+  for (let i = from; i < text.length; i += 1) {
+    const c = text[i];
+    if (inString) { if (c === "\\") i += 1; else if (c === '"') inString = false; continue; }
+    if (c === ch && depth === 0) return i;
+    if (c === '"') inString = true;
+    else if (c === "(" || c === "[") depth += 1;
+    else if (c === ")" || c === "]") depth -= 1;
+  }
+  return -1;
+}
+
+function lambdaHeader(src, from) {
+  let i = from;
+  while (/\s/.test(src[i] ?? "")) i += 1;
+  if (src[i] !== "(") throw new Error("lambda needs a parameter list: lambda(x: number) -> number: x * 2");
+  const close = topLevelIndex(src, ")", i + 1);
+  if (close === -1) throw new Error("unclosed lambda parameter list");
+  // LIRA-86: a bare parameter name takes its type from the call it is passed to.
+  const params = parseParams(src.slice(i + 1, close).trim(), true);
+  let k = close + 1;
+  while (/\s/.test(src[k] ?? "")) k += 1;
+  if (src.slice(k, k + 2) !== "->") throw new Error("lambda needs a result type: lambda(x: number) -> number: x * 2, or -> inferred");
+  const colon = topLevelIndex(src, ":", k + 2);
+  if (colon === -1) throw new Error("lambda needs : before its expression");
+  const result = parseReturnType(src.slice(k + 2, colon));
+  return { params, returns: result === INFERRED ? null : result, end: colon + 1 };
+}
+
 function tokenizeExpr(input) {
   const src = input.trim();
   const tokens = [];
@@ -183,7 +214,7 @@ function tokenizeExpr(input) {
       i += text.length;
       continue;
     }
-    if ("(),.[]".includes(ch)) {
+    if ("(),.[]:".includes(ch)) {
       tokens.push({ type: ch });
       i += 1;
       continue;
@@ -211,7 +242,18 @@ function tokenizeExpr(input) {
       let j = i + 1;
       while (j < src.length && /[A-Za-z_0-9]/.test(src[j])) j += 1;
       const word = src.slice(i, j);
-      if (word === "and" || word === "or" || word === "not") {
+      if (word === "lambda") {
+        // D071: lambda(params) -> result: expression. The header is read from
+        // the raw text so parameter types keep their own syntax.
+        const header = lambdaHeader(src, j);
+        tokens.push({ type: "lambda", params: header.params, returns: header.returns });
+        i = header.end;
+        continue;
+      }
+      if (word === "if") {
+        // LIRA-83: if c then a else b is a conditional expression.
+        tokens.push({ type: "if" });
+      } else if (word === "and" || word === "or" || word === "not") {
         tokens.push({ type: "op", value: word });
       } else if (word === "true" || word === "false") {
         tokens.push({ type: "boolean", value: word === "true" });
@@ -221,7 +263,9 @@ function tokenizeExpr(input) {
         word === "construct" ||
         word === "call" ||
         word === "list" ||
-        word === "map"
+        word === "map" ||
+        word === "template" ||
+        word === "record"
       ) {
         tokens.push({ type: "keyword", value: word });
       } else {
@@ -371,6 +415,32 @@ function parsePostfix(p) {
     return { kind: "list", elements };
   }
 
+  // LIRA-84: record(name: value, shorthand) builds a record.
+  if (p.peek()?.type === "keyword" && p.peek().value === "record") {
+    p.take();
+    if (!p.match("(")) throw new Error("record requires ()");
+    const fields = [];
+    while (p.peek() && p.peek().type !== ")") {
+      const name = p.take();
+      if (name.type !== "id") throw new Error("record fields are name: value or a shorthand name");
+      if (p.match(":")) fields.push({ name: name.value, value: parseOr(p) });
+      else fields.push({ name: name.value, value: { kind: "ref", name: name.value }, shorthand: true });
+      if (!p.match(",")) break;
+    }
+    if (!p.match(")")) throw new Error("expected ) after record fields");
+    if (!fields.length) throw new Error("a record needs at least one field; use map() for an empty map");
+    return { kind: "record", fields };
+  }
+
+  // LIRA-83: template(parts...) joins text and String(v) of the other parts.
+  if (p.peek()?.type === "keyword" && p.peek().value === "template") {
+    p.take();
+    if (!p.match("(")) throw new Error("template requires ()");
+    const parts = parseArgListFromTokens(p);
+    if (!p.match(")")) throw new Error("expected ) after template parts");
+    return { kind: "template", parts };
+  }
+
   if (p.peek()?.type === "keyword" && p.peek().value === "map") {
     p.take();
     if (!p.match("(")) throw new Error("map literal requires ()");
@@ -452,6 +522,22 @@ function parsePrimaryAtom(p) {
     p.take();
     return { kind: "literal", type: "null", value: null };
   }
+  if (t.type === "if") {
+    p.take();
+    const condition = parseOr(p);
+    if (p.peek()?.type !== "id" || p.peek().value !== "then") throw new Error("expected then in if c then a else b");
+    p.take();
+    const then = parseOr(p);
+    if (p.peek()?.type !== "id" || p.peek().value !== "else") throw new Error("expected else in if c then a else b");
+    p.take();
+    // The else branch extends as far as possible, like a lambda body.
+    return { kind: "conditional", condition, then, else: parseOr(p) };
+  }
+  if (t.type === "lambda") {
+    p.take();
+    // The expression extends as far as possible, like a TypeScript arrow body.
+    return { kind: "lambda", receiver: "lexical", params: t.params, returns: t.returns, expression: parseOr(p) };
+  }
   if (t.type === "(") {
     p.take();
     const inner = parseOr(p);
@@ -505,8 +591,24 @@ function parseReturnType(text) {
 function parseType(text) {
   const s = text.trim();
   if (!s) throw new Error("empty type");
+  // D071: function(number, string) -> boolean. A trailing ? belongs to the result.
+  if (s.startsWith("function(")) {
+    const close = topLevelIndex(s, ")", 9);
+    const rest = close === -1 ? "" : s.slice(close + 1).trim();
+    if (!rest.startsWith("->")) throw new Error(`function type needs -> result: ${JSON.stringify(s)}`);
+    return { kind: "function", params: splitTopLevel(s.slice(9, close), ",").map(parseType), returns: parseType(rest.slice(2)) };
+  }
   if (s.endsWith("?") && s.length > 1) {
     return { kind: "nullable", inner: parseType(s.slice(0, -1).trim()) };
+  }
+  // LIRA-84: record[name: type, ...]
+  if (s.startsWith("record[") && s.endsWith("]")) {
+    const fields = splitTopLevel(s.slice(7, -1), ",").map(part => {
+      const colon = topLevelIndex(part, ":");
+      if (colon === -1 || !/^[A-Za-z_]\w*$/.test(part.slice(0, colon).trim())) throw new Error(`record type fields are name: type: ${JSON.stringify(s)}`);
+      return { name: part.slice(0, colon).trim(), type: parseType(part.slice(colon + 1)) };
+    });
+    return { kind: "record", fields };
   }
   if (s.startsWith("list[") && s.endsWith("]")) {
     return { kind: "list", element: parseType(s.slice(5, -1)) };
@@ -586,10 +688,11 @@ function splitParamsAndRest(text) {
   throw new Error("unclosed parameter list");
 }
 
-function parseParams(paramsText) {
+function parseParams(paramsText, contextual = false) {
   if (!paramsText) return [];
   return splitTopLevel(paramsText, ",").map((part) => {
     const colon = part.indexOf(":");
+    if (colon === -1 && contextual && /^[A-Za-z_]\w*$/.test(part.trim())) return { name: part.trim(), type: null };
     if (colon === -1) throw new Error(`invalid parameter: ${JSON.stringify(part)}`);
     const name = part.slice(0, colon).trim();
     const typeText = part.slice(colon + 1).trim();
@@ -634,7 +737,10 @@ function parseDefineHeader(rest) {
 
   let params = [];
   let returnType = null;
-  const split = splitParamsAndRest(working);
+  // A ( after a top-level : belongs to a function type annotation, not to parameters.
+  const typeColon = topLevelIndex(working, ":");
+  const open = working.indexOf("(");
+  const split = open !== -1 && (typeColon === -1 || open < typeColon) ? splitParamsAndRest(working) : null;
   let header = working;
   if (split) {
     header = split.before;
@@ -646,7 +752,7 @@ function parseDefineHeader(rest) {
     }
   } else {
     const arrowAt = header.indexOf("->");
-    if (arrowAt !== -1) {
+    if (arrowAt !== -1 && (typeColon === -1 || arrowAt < typeColon)) {
       returnType = parseReturnType(header.slice(arrowAt + 2));
       header = header.slice(0, arrowAt).trim();
     }
@@ -939,6 +1045,20 @@ function reviewSource(text) {
       continue;
     }
 
+    // LIRA-85: external type Name / external value name declare names that
+    // the environment provides. Their types and members stay unknown.
+    if (line.startsWith("external ")) {
+      const m = line.match(/^external\s+(type|value)\s+([A-Za-z_]\w*)$/);
+      if (indent !== 0 || !module || !m) {
+        issues.push(issue(indent !== 0 || !module ? "external must follow the module header at top level" : `invalid external syntax: ${line}`, ["keyword-dsl-v0"], idx));
+        continue;
+      }
+      module.externals ??= [];
+      if (module.externals.some(x => x.name === m[2])) issues.push(issue(`${m[2]} is already external`, ["keyword-dsl-v0"], idx));
+      else module.externals.push({ kind: m[1], name: m[2] });
+      continue;
+    }
+
     if (line.startsWith("import ")) {
       if (indent !== 0) {
         issues.push(issue("import must be at module scope", ["keyword-dsl-v0"], idx));
@@ -1071,10 +1191,8 @@ function reviewSource(text) {
         continue;
       }
       try {
+        // LIRA-32: any expression; the checker requires a known string.
         const value = parseExpression(line.slice("throw ".length));
-        if (value.kind !== "literal" || value.type !== "string") {
-          throw new Error("throw requires a string message in v1");
-        }
         counters.stmt += 1;
         addStatement({ id: `stmt_${counters.stmt}`, op: "throw", value });
       } catch (err) {
@@ -1084,15 +1202,17 @@ function reviewSource(text) {
     }
 
     if (line.startsWith("assign ")) {
-      const m = line.match(/^assign\s+([A-Za-z_][\w]*)\s*=\s*(.+)$/);
+      const m = line.match(/^assign\s+([A-Za-z_][\w]*)\s*([-+*/]?)=(?!=)\s*(.+)$/);
       if (!m) {
         issues.push(issue(`invalid assign syntax: ${line}`, ["F2"], idx));
         continue;
       }
       try {
-        const value = parseExpression(m[2]);
+        const value = parseExpression(m[3]);
         counters.stmt += 1;
-        addStatement({ id: `stmt_${counters.stmt}`, op: "assign", name: m[1], value });
+        // LIRA-83: assign x += v updates x in place.
+        if (m[2]) addStatement({ id: `stmt_${counters.stmt}`, op: "update", target: { kind: "ref", name: m[1] }, operator: m[2], value });
+        else addStatement({ id: `stmt_${counters.stmt}`, op: "assign", name: m[1], value });
       } catch (err) {
         issues.push(issue(err.message, ["F2", "F3"], idx));
       }
@@ -1133,7 +1253,10 @@ function reviewSource(text) {
         continue;
       }
       try {
-        const target = parseExpression(rest.slice(0, eq));
+        // LIRA-83: set a.b += v updates a property in place.
+        const operator = "+-*/".includes(rest[eq - 1]) ? rest[eq - 1] : null;
+        if (rest[eq + 1] === "=") throw new Error("set needs = between target and value");
+        const target = parseExpression(rest.slice(0, operator ? eq - 1 : eq));
         // One spelling per meaning: a plain name is rebound with assign, so
         // TypeScript round trips cannot turn set into assign (LIRA-50).
         if (target.kind === "ref") {
@@ -1144,6 +1267,11 @@ function reviewSource(text) {
         }
         const value = parseExpression(rest.slice(eq + 1));
         counters.stmt += 1;
+        if (operator) {
+          if (target.kind !== "member") throw new Error("set ... " + operator + "= updates a member; update a variable with assign");
+          addStatement({ id: `stmt_${counters.stmt}`, op: "update", target, operator, value });
+          continue;
+        }
         addStatement({
           id: `stmt_${counters.stmt}`,
           op: "set",
@@ -1219,6 +1347,24 @@ function reviewSource(text) {
         }
       } catch (err) {
         issues.push(issue(err.message, ["F4"], idx));
+      }
+      continue;
+    }
+
+    // LIRA-84: define [export] type Name = record[...] names a record type.
+    const alias = line.match(/^define\s+(export\s+)?type\s+([A-Za-z_]\w*)\s*=\s*(.+)$/);
+    if (alias) {
+      if (indent !== 0) {
+        issues.push(issue("type must be defined at module scope", ["keyword-dsl-v0"], idx));
+        continue;
+      }
+      try {
+        const type = parseType(alias[3]);
+        if (type?.kind !== "record") throw new Error("a named type stands for a record type: define type User = record[name: string]");
+        counters.stmt += 1;
+        addModuleItem({ id: makeId("type", alias[2]), op: "define", kind: "type", name: alias[2], modifiers: alias[1] ? { export: true } : {}, type });
+      } catch (err) {
+        issues.push(issue(err.message, ["keyword-dsl-v0"], idx));
       }
       continue;
     }
@@ -1373,6 +1519,10 @@ function reviewSource(text) {
   }
   walk(body);
   if (!issues.length) checkBindings(body, (node, path, code, message, token) => {
+    if (!node) {
+      issues.push(issue(message, ["D046"], 1, { code, severity: "error", path }));
+      return;
+    }
     const line = locations.get(node);
     const raw = lines[line - 1];
     const words = raw.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*/g);
@@ -1386,7 +1536,7 @@ function reviewSource(text) {
         ? ["D046"] : ["D053"];
     const endColumn = match ? column + token.length : raw.trimEnd().length + 1;
     issues.push(issue(message, rules, line, { code, severity: "error", path, column, endColumn }));
-  });
+  }, { externals: module?.externals });
 
   if (issues.length) {
     return {

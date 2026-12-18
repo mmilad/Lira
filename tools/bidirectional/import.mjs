@@ -73,7 +73,21 @@ function modeledType(n) {
     return { kind: "nullable", inner };
   }
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
+  // LIRA-84: { a: T; b: U } with plain required fields is a record type.
+  if (ts.isTypeLiteralNode(n) && n.members.length) {
+    return { kind: "record", fields: n.members.map(m => {
+      if (!ts.isPropertySignature(m) || m.questionToken || m.modifiers?.length || !m.type || !ts.isIdentifier(m.name))
+        reject(m, "Record type fields are required, plain and typed");
+      return { name: identifier(m.name), type: type(m.type) };
+    }) };
+  }
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);
+  // D071: (a: number) => number. Parameter names in a type carry no meaning.
+  if (ts.isFunctionTypeNode(n)) {
+    if (n.typeParameters || n.parameters.some(p => p.dotDotDotToken || p.questionToken || p.initializer || !p.type ||
+        !ts.isIdentifier(p.name) || p.name.text === "this")) reject(n, "Unsupported function type");
+    return { kind: "function", params: n.parameters.map(p => type(p.type)), returns: type(n.type) };
+  }
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
 
@@ -87,12 +101,28 @@ function flags(n, allowed) {
   return result;
 }
 
-export function importTypeScript(source, moduleName) {
-  const unit = analyze(source, moduleName);
+export function importTypeScript(source, moduleName, options = {}) {
+  const unit = analyze(source, moduleName, options);
   return { ...unit, issues: typeScriptIssues(unit) };
 }
 
-function analyze(source, moduleName) {
+// LIRA-85: names TypeScript cannot find (TS2304, TS2552) that the caller
+// asked to assume external, in order of first use. A name used as a value
+// anywhere is a value; otherwise it is a type.
+function externalNames(file, diagnostics) {
+  const found = new Map();
+  const starts = new Set(diagnostics.filter(d => d.code === 2304 || d.code === 2552).map(d => d.start));
+  (function walk(n) {
+    if (ts.isIdentifier(n) && starts.has(n.getStart()) && n.text !== "console") {
+      const kind = ts.isTypeReferenceNode(n.parent) && n.parent.typeName === n ? "type" : "value";
+      if (!found.has(n.text) || kind === "value") found.set(n.text, found.get(n.text) === "value" ? "value" : kind);
+    }
+    ts.forEachChild(n, walk);
+  })(file);
+  return [...found].map(([name, kind]) => ({ kind, name }));
+}
+
+function analyze(source, moduleName, { externals = false } = {}) {
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
   moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
@@ -213,8 +243,17 @@ function analyze(source, moduleName) {
     }
     if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
     if (ts.isObjectLiteralExpression(n)) {
-      if (n.properties.length) reject(n, "Only an empty object literal (a Lira map) is supported");
-      return mark(n, { kind: "map", entries: [] });
+      if (!n.properties.length) return mark(n, { kind: "map", entries: [] });
+      // LIRA-84: plain named fields form a record; methods, spread, computed
+      // and quoted keys stay TypeScript-only.
+      const fields = n.properties.map(p => {
+        if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer)
+          return { name: identifier(p.name), value: access(p.name), shorthand: true };
+        if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name))
+          return { name: identifier(p.name), value: expr(p.initializer) };
+        reject(p, "Record fields are name: value or a shorthand name");
+      });
+      return mark(n, { kind: "record", fields });
     }
     if (ts.isElementAccessExpression(n) && !n.questionDotToken) {
       return mark(n, { kind: "index", target: access(n.expression), index: expr(n.argumentExpression) });
@@ -228,6 +267,20 @@ function analyze(source, moduleName) {
     }
     if (ts.isPrefixUnaryExpression(n) && [K.ExclamationToken, K.MinusToken].includes(n.operator))
       return mark(n, { kind: "unary", op: n.operator === K.MinusToken ? "-" : "not", expr: expr(n.operand) });
+    // LIRA-83: untagged template literals keep their cooked text parts.
+    if (ts.isNoSubstitutionTemplateLiteral(n)) {
+      return mark(n, { kind: "template", parts: n.text ? [{ kind: "literal", type: "string", value: n.text }] : [] });
+    }
+    if (ts.isTemplateExpression(n)) {
+      const text = value => value ? [{ kind: "literal", type: "string", value }] : [];
+      const parts = [...text(n.head.text)];
+      for (const span of n.templateSpans) parts.push(expr(span.expression), ...text(span.literal.text));
+      return mark(n, { kind: "template", parts });
+    }
+    // LIRA-83: c ? a : b evaluates c, then exactly one branch, in both targets.
+    if (ts.isConditionalExpression(n)) {
+      return mark(n, { kind: "conditional", condition: expr(n.condition), then: expr(n.whenTrue), else: expr(n.whenFalse) });
+    }
     if (ts.isBinaryExpression(n)) {
       const op = n.operatorToken.getText();
       if (op === "==" || op === "!=")
@@ -287,11 +340,13 @@ function analyze(source, moduleName) {
     }
     if (ts.isThrowStatement(n)) {
       const e = n.expression;
-      if (ts.isNewExpression(e) && isGlobal(e.expression, "Error") && e.arguments?.length === 1 &&
-          ts.isStringLiteral(e.arguments[0])) {
+      // LIRA-32: Error(m) and new Error(m) build the same error. The message
+      // is any expression; the checker requires a string.
+      if ((ts.isNewExpression(e) || ts.isCallExpression(e)) && isGlobal(e.expression, "Error") && !e.typeArguments &&
+          e.arguments?.length === 1 && !ts.isSpreadElement(e.arguments[0])) {
         return mark(n, { op: "throw", value: expr(e.arguments[0]) });
       }
-      reject(n, "Only throw new Error(\"message\") is supported");
+      reject(n, "Only throw new Error(message) or throw Error(message) is supported");
     }
     if (ts.isIfStatement(n)) {
       return mark(n, { op: "if", condition: expr(n.expression), then: branch(n.thenStatement),
@@ -302,6 +357,14 @@ function analyze(source, moduleName) {
       if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
         return mark(n, { op: "super", args: e.arguments.map(expr) });
       if (ts.isCallExpression(e)) return mark(n, call(e, true));
+      // LIRA-83: compound assignment and ++/-- as statements only.
+      const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
+      if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind]) {
+        return mark(n, update(e.left, compound[e.operatorToken.kind], expr(e.right)));
+      }
+      if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && [K.PlusPlusToken, K.MinusMinusToken].includes(e.operator)) {
+        return mark(n, update(e.operand, e.operator === K.PlusPlusToken ? "+" : "-", { kind: "literal", type: "number", value: 1 }));
+      }
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
           { op: "assign", name: identifier(e.left), value: expr(e.right) }));
@@ -310,6 +373,12 @@ function analyze(source, moduleName) {
       }
     }
     reject(n);
+  }
+
+  function update(target, operator, value) {
+    if (ts.isIdentifier(target) || (ts.isPropertyAccessExpression(target) && !target.questionDotToken))
+      return { op: "update", target: access(target), operator, value };
+    reject(target, "Compound assignment needs a name or a property as its target");
   }
 
   function callable(n, kind, allowed) {
@@ -369,6 +438,11 @@ function analyze(source, moduleName) {
   function modelDeclaration(n) {
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
+    // LIRA-84: type User = { ... } names a record type.
+    if (ts.isTypeAliasDeclaration(n) && !n.typeParameters && ts.isTypeLiteralNode(n.type)) {
+      const value = declare(n, { op: "define", kind: "type", name: identifier(n.name), modifiers: flags(n, ["export"]), type: modeledType(n.type) });
+      return mark(n, value);
+    }
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
       const isClass = ts.isClassDeclaration(n);
       if (!n.name || n.typeParameters) reject(n);
@@ -428,6 +502,10 @@ function analyze(source, moduleName) {
       module: { op: "module", name: moduleName, sourceKind: ts.isExternalModule(file) ? "module" : "script" },
       body: file.statements.map(declaration),
     };
+    if (externals) {
+      const names = externalNames(file, diagnostics);
+      if (names.length) ir.module.externals = names;
+    }
     const paths = new WeakMap();
     const spans = {};
     function index(value, path) {

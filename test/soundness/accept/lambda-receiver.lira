@@ -1,0 +1,10 @@
+module lam2
+define class Counter
+  define public property step: number = 2
+  define public property bump: function(number) -> number = lambda(x: number) -> number: x + this.step
+  define public method run(v: number) -> number
+    define constant f = lambda(y: number) -> number: y * this.step
+    return call f(v)
+define export function main()
+  define constant c = construct Counter()
+  call print(call c.run(5))

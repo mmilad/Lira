@@ -1,0 +1,3 @@
+# expect: recursive-type
+module rr
+define type Node = record[value: number, next: Node?]

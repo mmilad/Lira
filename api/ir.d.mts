@@ -11,7 +11,9 @@ export type OpaqueType = Opaque & { kind: "opaque" };
 export type OpaqueExpression = Opaque & { kind: "opaque" };
 export type OpaqueStatement = Opaque & { id?: string; op: "opaque" };
 export type TypeRef = string | { kind: "list"; element: TypeRef }
-  | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef } | OpaqueType;
+  | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef }
+  | { kind: "function"; params: TypeRef[]; returns: TypeRef }
+  | { kind: "record"; fields: { name: string; type: TypeRef }[] } | OpaqueType;
 export type Parameter = { name: string; type: TypeRef | null } | (Opaque & { kind: "opaque" });
 export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
 export type Index = { kind: "index"; target: Expression; index: Expression };
@@ -27,6 +29,9 @@ export type Expression =
   | { kind: "construct"; type: string; args: Expression[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression }
+  | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
+  | { kind: "template"; parts: Expression[] }
+  | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: Expression[] }
   | { kind: "map"; entries: [] }
   | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null }
@@ -55,6 +60,7 @@ export type Statement = { id?: string } & (
   | { op: "super"; args: Expression[] }
   | { op: "assign"; name: string; value: Expression }
   | { op: "set"; target: Reference | Index; value: Expression }
+  | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
   | { op: "while"; condition: Expression; body: Statement[] }
@@ -63,10 +69,13 @@ export type Statement = { id?: string } & (
 export interface NamedItem { name: string; alias: string | null }
 export type ModuleItem = Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "class" | "interface"; extends: string | null; implements: string[]; members: Member[] })
+  | (Declaration & { kind: "type"; type: { kind: "record"; fields: { name: string; type: TypeRef }[] } })
   | { id?: string; op: "import"; source: string; style: "namespace"; alias: string }
   | { id?: string; op: "import"; source: string; style: "named"; items: NamedItem[] }
   | { id?: string; op: "export"; items: NamedItem[] } | OpaqueStatement;
 export interface IR {
-  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[] };
+  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];
+    /** LIRA-85: names the environment provides; their types and members are unknown. */
+    externals?: { kind: "type" | "value"; name: string }[] };
   body: ModuleItem[];
 }

@@ -1,0 +1,36 @@
+module cb
+define class Person
+  define property name: string = "x"
+  define property age: number = 0
+  define constructor(name: string, age: number)
+    set this.name = name
+    set this.age = age
+define function names(people: list[Person]) -> list[string]
+  return call people.map(lambda(p) -> inferred: p.name)
+define function adults(people: list[Person]) -> list[Person]
+  return call people.filter(lambda(p) -> inferred: p.age >= 18)
+define function total(prices: list[number]) -> number
+  return call prices.reduce(lambda(sum, price) -> inferred: sum + price, 0)
+define function labels(prices: list[number]) -> list[string]
+  return call prices.map(lambda(n: number) -> string: template("$", n))
+define export function main()
+  define constant people = list(construct Person("Ada", 36), construct Person("Kid", 9))
+  define constant all = call names(people)
+  call print(all[0])
+  call print(all[1])
+  define constant grown = call adults(people)
+  define constant first = grown[0]
+  call print(first.name)
+  call print(call people.some(lambda(p) -> inferred: p.age < 10))
+  call print(call people.every(lambda(p) -> inferred: p.age < 10))
+  call print(call total(list(1.5, 2, 3)))
+  call print(call total(list()))
+  define constant tags = call labels(list(0.1 + 0.2, 1e21))
+  call print(tags[0])
+  call print(tags[1])
+  define constant nested = call people.map(lambda(p) -> inferred: call people.filter(lambda(q) -> inferred: q.age > p.age))
+  define constant older = nested[1]
+  define constant elder = older[0]
+  call print(elder.name)
+  define constant words = call all.reduce(lambda(acc, w) -> inferred: acc + w + ",", "")
+  call print(words)

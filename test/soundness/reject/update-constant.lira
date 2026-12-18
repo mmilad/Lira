@@ -1,0 +1,6 @@
+# expect: immutable-binding
+module uc
+define function f() -> number
+  define constant n: number = 1
+  assign n += 1
+  return n

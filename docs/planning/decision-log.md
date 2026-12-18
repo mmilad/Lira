@@ -603,6 +603,86 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 2026-12-18, milestone 2. A project is a map from project-relative POSIX paths to sources plus an optional entry. `resolveProject` resolves relative imports inside the map only and never reads disk or network, so results are deterministic and safe for consumers such as Recognizer and Pointer. Files are parsed one at a time with the existing single-file parsers, so the isolated TypeScript compiler host and all diagnostic baselines are unchanged. Cycles are reported without blocking, because ES modules allow them. Python files are reported as unsupported until the Python reader models imports.
 
-- Review correction (milestone 2): an import whose name the target module does not declare, while that module has top-level export text kept as opaque (`export { f } from`, `export *`, `export =`, an exported declaration the reader could not model), is the non-blocking `import-unverified`, not `import-not-exported`. Opaque text is not parsed again, so the import is neither confirmed nor linked. `export default` text only covers `default`; every other absent name stays blocking.
+- Review correction (milestone 2): a name not declared in the modeled export list is non-blocking `import-unverified` only if a top-level opaque export may supply it. Named lists and namespaces contribute only their exported names, `export default` only contributes `default`, and `export *` excludes `default`. Unrecognized export forms remain conservative. The original source is preserved, and no link is inferred from an opaque export. Proven absence is blocking `import-not-exported`.
 - Project issues carry an IR `path` only when one exists. Across files a symbol is identified by `(file, symbolId)`, because module names need not be unique in a project.
+
+## D071 — Expression lambdas and function types (LIRA-27)
+
+2026-12-18, milestone 3. Lambdas block 78 of the 156 Recognizer catalog snippets (PR 3), mostly `const f = (x: T) => expression`.
+
+- Lira spelling: `lambda(x: number) -> number: x * 2` (result may be `inferred`) and the type `function(number) -> number`. IR: the existing lambda node with `expression`, and `{ kind: "function", params, returns }` types. Keywords `expr.lambda` and `type.function` are shared; a block-bodied lambda keeps `ts.lambda` and stays TypeScript-only.
+- TypeScript: arrow functions and function types (`(a: number) => number`); parameter names inside a function type carry no meaning and are not kept. Python: `(lambda x: e)` and `Callable[[float], float]` from `collections.abc`.
+- Both targets bind captured names late, so reading a variable that changes later gives the same result. TypeScript gives each loop iteration fresh block bindings and Python does not, so a lambda may not capture a name declared inside an enclosing loop (`unsupported-capture`). Expression bodies cannot assign, so no `nonlocal` is needed.
+- Calls through a function-typed local, parameter or constant check arity and argument types and return the result type. Function-typed properties and methods used as values stay refused.
+- Lambda bodies are checked where the lambda is created, so reading a name that is assigned later in the same function is still refused (conservative).
+
+## D072 — Typed facts and forward events (LIRA-87)
+
+2026-12-18, milestone 3. Recognizer (PR 3) needs value types and parameter flow to build function profiles from Lira instead of its own TypeScript walk.
+
+- Facts gain `version: 2`, a `types` map (IR path to checked Lira type) and `forward` events. Types come from the same checker pass that guards conversion, so a recorded type is one the emitters rely on; unknown types are left out rather than guessed.
+- `forward` is syntactic: an argument that is a parameter (or captured parameter, for lambdas) or a `this` path. Shadowing by a local stops forwarding for the rest of the callable, preferring a missed fact over a false one. Facts stay free of role guesses.
+
+## D073 — Conditional expressions and statement updates (LIRA-83)
+
+2026-12-18, milestone 3. The Recognizer catalog (PR 3) uses `?:` in 5 snippets and `++`/`+=` in 3.
+
+- `{ kind: "conditional", condition, then, else }`, spelled `if c then a else b`. TypeScript `c ? a : b` and Python `a if c else b` both evaluate the condition first and then one branch. Branch types must agree like the operands of `and`/`or` (LIRA-68).
+- `{ op: "update", target, operator, value }` for `+=`, `-=`, `*=`, `/=` on a name or property, as a statement only. `x++` and `x--` read as `x += 1` and `x -= 1`; as statements their result is unused, so nothing is lost. A separate op (not a flag on assign) keeps an older reader from mistaking an update for a plain write.
+- Evaluation order matches: both targets read the target (evaluating the receiver once), then the value, then write. Python `/=` becomes `x = _lira_div(x, v)` for IEEE division, which reads the receiver twice, so it is refused on nested properties. Index targets and `%=`, `**=` and increments inside expressions stay TypeScript-only.
+- A Python function that updates a module variable would make it local, so this is refused like an assignment (`unsupported-global-write`).
+
+## D074 — Templates and number-to-text (LIRA-83)
+
+2026-12-18, milestone 3. Template literals block 14 Recognizer catalog snippets, and `n + " files"` 3 more.
+
+- `{ kind: "template", parts }`, spelled `template(...)`. String literal parts are text; every other part is converted like `String(v)`. TypeScript prints a template literal, escaping `` ` ``, `${`, `\` and CR (a raw CR would read back as LF). Python joins with `+`.
+- Number-to-text has one contract: ECMAScript `Number::toString` (shortest round-trip digits, plain notation for exponents from -7 to 20, else `1e+21` style, `NaN`, `Infinity`, `-0` as `0`). Python reproduces it with the existing `_lira_str` helper, checked against Node on edge values and 2,500 random doubles. Booleans are `true`/`false`.
+- Only string, number and boolean parts are accepted. null, nullable values, collections and objects format differently (`None`, `[1.0]`, object reprs) and are refused. Tagged templates stay TypeScript-only.
+- `toFixed` and other number members belong to the portable library (LIRA-86). JavaScript rounds exact ties up where Python's format rounds half to even, so it needs its own helper.
+
+## D075 — Records are TypeScript objects and Python dicts (LIRA-84)
+
+2026-12-18, milestone 3. Object literals block 14 Recognizer catalog snippets, nearly all returned from functions without a declared type (`return { id: row.id, handle: row.username }`), so records need structural, inferable types rather than a named type first.
+
+- Expression `{ kind: "record", fields: [{ name, value, shorthand? }] }`, type `{ kind: "record", fields: [{ name, type }] }`. Lira spells them `record(x: 1, y)` and `record[x: number, y: number]` (brackets, like list and map, so existing splitters keep working).
+- TypeScript: object literals with plain or shorthand fields and type literals with plain required fields. Spread, computed or quoted keys, methods, accessors, optional and readonly fields stay TypeScript-only. A record body of an arrow is printed in parentheses.
+- Python: a dict with string keys, matching Lira maps (already TypeScript `Record` objects and Python dicts). The checker records which member path parts are record fields, and the emitter writes them as `p["x"]`; other parts stay attributes. Python annotations say `dict[str, object]`.
+- Matching is exact and invariant: same field names, field types matching both ways, never a class or interface. This is stricter than TypeScript, which accepts extra fields on non-literal values.
+- Refused because the targets differ: `==` (identity vs contents), records as conditions, calling a function stored in a field (`p.run()` is a method call in Python), and record or other non-primitive map keys (also invalid TypeScript `Record` keys).
+- Named record types (`type User = { ... }`) follow separately.
+
+## D076 — Externals are explicit, unknown and TypeScript-only for now (LIRA-85)
+
+2026-12-18, milestone 3. 14 Recognizer catalog snippets use names defined elsewhere (`User`, `Order`, `repository`, `parse`). Real modules do the same through imports Lira cannot resolve.
+
+- `module.externals: [{ kind, name }]`, spelled `external type User` / `external value parse`. It lives on the module, not in the body, so IR paths of TypeScript input keep matching its spans.
+- TypeScript input records externals only with the `externals: true` input option, from TS2304 and TS2552 diagnostics. A name used as a value anywhere is a value. `console` is never external.
+- The checker treats an external like an import: unknown type, members and results, and immutable. Facts mark events on externals with `external: true`.
+- Python output is refused (`decl.external`): whether `user.firstName` is an attribute or a dict entry, and how the name gets into scope, depend on what the environment provides. A later decision can add declared signatures and a Python import mapping.
+
+## D077 — throw takes any known string message (LIRA-32, first step)
+
+2026-12-18, milestone 3. 10 Recognizer catalog snippets throw, mostly `throw Error("...")` without `new` and some with a template message.
+
+- TypeScript `throw Error(m)` and `throw new Error(m)` read as `{ op: "throw", value: m }` for any single message expression; TypeScript output always writes `new Error(m)` (the same object). Python raises `Exception(m)`.
+- The message must have the known type `string`. Unknown (for example external) and other types are refused, because `Error(x)` and `Exception(x)` format non-strings differently. Other thrown values, other error classes, `cause` options, `try`/`catch`/`finally` and `never` stay open in LIRA-32.
+- An uncaught error stops both programs with a nonzero status after the same standard output; the error report on standard error is runtime-specific.
+
+## D078 — List callbacks with contextual parameter types (LIRA-86, first part)
+
+2026-12-18, milestone 3. Most Recognizer catalog lambdas are callbacks such as `people.map((p) => p.name)` and `items.reduce((sum, item) => sum + item.price, 0)`, with parameter types TypeScript infers from the call.
+
+- `map`, `filter`, `some`, `every` and `reduce(callback, start)` are member calls on list values, spelled as in TypeScript. Python calls helpers (`_lira_map`, ...), which take the length at the start like TypeScript and raise if the list shrinks (TypeScript would skip positions; failing is preferred over differing).
+- The callback must take exactly the arguments Lira describes (one element; for reduce the running value and one element). TypeScript would pass the position and the list to extra parameters, so a two-parameter map callback is refused.
+- A lambda passed directly to one of these methods may omit parameter types: IR `type: null`, keyword `type.contextual`, Lira `lambda(p) -> inferred: ...`. The checker types them from the list element (and the start value). Anywhere else an untyped lambda parameter is refused (`unsupported-lambda`). Function and method parameters still need types (`ts.annotation.omitted`).
+- `filter`, `some` and `every` need boolean callbacks, because TypeScript tests truthiness. `find` waits for an undefined-to-null contract.
+
+## D079 — Named record types (LIRA-84)
+
+2026-12-18, milestone 3. `type User = { firstName: string, lastName: string }` appears in Recognizer catalog snippets and in real modules.
+
+- IR `{ op: "define", kind: "type", name, modifiers, type }` with a record type, spelled `define [export] type User = record[...]`. TypeScript `type User = { ... };`, Python `User = dict[str, object]` (a module-level alias; annotations stay strings under `from __future__ import annotations`).
+- A name is an alias, not a nominal type: the checker expands it wherever it compares types, reads fields or applies the record rules (equality, conditions). Two names for the same fields match each other and matching record literals.
+- Only record types can be named for now; generic, union and primitive aliases stay TypeScript-only (LIRA-33). Recursive record types are refused (`recursive-type`) until structural recursion is designed.
 

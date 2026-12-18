@@ -11,6 +11,8 @@ function type(t) {
   if (t.kind === "nullable") return type(t.inner) + "?";
   if (t.kind === "list") return `list[${type(t.element)}]`;
   if (t.kind === "map") return `map[${type(t.key)}, ${type(t.value)}]`;
+  if (t.kind === "function") return `function(${t.params.map(type).join(", ")}) -> ${type(t.returns)}`;
+  if (t.kind === "record") return `record[${t.fields.map(f => f.name + ": " + type(f.type)).join(", ")}]`;
   throw Error("Unsupported DSL type");
 }
 
@@ -29,6 +31,15 @@ function expression(e) {
     case "call": return "call " + expression(e.callee) + args(e.args);
     case "unary": return e.op + " (" + expression(e.expr) + ")";
     case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
+    // LIRA-83: always parenthesized, because the else branch extends as far as possible.
+    case "template": return "template" + args(e.parts);
+    // LIRA-84: a bare name is a shorthand field.
+    case "record": return "record(" + e.fields.map(f => f.shorthand ? f.name : f.name + ": " + expression(f.value)).join(", ") + ")";
+    case "conditional": return `(if ${expression(e.condition)} then ${expression(e.then)} else ${expression(e.else)})`;
+    case "lambda":
+      // D071: always parenthesized, because the body extends as far as possible.
+      if (!e.expression) throw Error("Lira lambdas have one expression as their body (LIRA-27)");
+      return `(lambda(${e.params.map(p => p.type === null ? p.name : p.name + ": " + type(p.type)).join(", ")}) -> ${e.returns === null ? "inferred" : type(e.returns)}: ${expression(e.expression)})`;
     default: throw Error("Unsupported DSL expression " + e.kind);
   }
 }
@@ -38,6 +49,7 @@ function items(n) {
 }
 
 function header(n) {
+  if (n.kind === "type") return `define ${n.modifiers.export ? "export " : ""}type ${n.name} = ${type(n.type)}`;
   if (["getter", "setter"].includes(n.kind)) throw Error("DSL v0 has no accessors");
   const modifiers = Object.keys(n.modifiers).sort();
   let s = ["define", ...modifiers, n.kind].join(" ");
@@ -63,6 +75,7 @@ function statement(n) {
     case "export": return "export " + items(n);
     case "assign": return "assign " + n.name + " = " + expression(n.value);
     case "set": return "set " + expression(n.target) + " = " + expression(n.value);
+    case "update": return (n.target.kind === "ref" ? "assign " : "set ") + expression(n.target) + " " + n.operator + "= " + expression(n.value);
     case "call": return expression(n);
     case "super": return "call super(" + n.args.map(expression).join(", ") + ")";
     case "return": return n.value ? "return " + expression(n.value) : "return";
@@ -94,6 +107,8 @@ function voidAsDefault(value) {
 
 function verifyDSL(ir) {
   const lines = ["module " + ir.module.name];
+  // LIRA-85: names the environment provides follow the module header.
+  for (const x of ir.module.externals ?? []) lines.push(`external ${x.kind} ${x.name}`);
   // Attach the IR path of the node that cannot be printed.
   function write(nodes, pad, base) {
     nodes.forEach((n, i) => {
@@ -211,7 +226,7 @@ export function readJSON(source, onDSL, onTypeScript, onPython) {
     const issues = [];
     checkBindings(structuredClone(checked.body), (_node, path, code, message) => {
       if (code === "legacy-equality") issues.push({ path, message });
-    }, { legacyEquality: true });
+    }, { legacyEquality: true, externals: checked.module?.externals });
     if (issues.length) throw Object.assign(Error(`${issues[0].message} (at ${issues[0].path})`), { code: "legacy-equality", path: issues[0].path });
   }
   return onDSL(checked);

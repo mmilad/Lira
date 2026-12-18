@@ -27,6 +27,15 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `T?` | `T \| null` | `T \| None` | compatible | Nullable only — not general unions |
 | `-> inferred` | no result annotation | no result annotation | exact | D060: the checker infers one type from agreeing returns; unions and recursion are refused |
 | named type (`Note`) | `Note` | `Note` | exact | Same identifier; module/import rules still apply |
+| `function(number) -> string` | `((p0: number) => string)` | `Callable[[float], str]` | exact | D071: parameter names in function types carry no meaning |
+| `lambda(x: number) -> inferred: e` | `((x: number) => e)` | `(lambda x: e)` | compatible | D071: expression bodies only; captures bind late in both; loop-scoped captures refused |
+| `if c then a else b` | `(c ? a : b)` | `(a if c else b)` | exact | D073: condition first, then one branch, in both |
+| `assign x += v`, `set o.p -= v` | `x += v;`, `o.p -= v;` (`x++` reads as `x += 1`) | `x += v`, `o.p -= v`; `x = _lira_div(x, v)` for `/=` | exact | D073: statements only; one read and one write of the target in both |
+| `template(a, " ", n)` | `` `${a} ${n}` `` | `(a + " " + _lira_str(n))` | exact | D074: numbers and booleans formatted like `String(v)`; other part types refused |
+| `"n=" + n` (number or boolean) | `("n=" + n)` | `("n=" + _lira_str(n))` | exact | D074 |
+| `record[x: number]` | `{ x: number }` | `dict[str, object]` | compatible | D075: Python annotations do not carry field types; Lira checks them |
+| `record(x: 1, y)` | `{ x: 1, y }` | `{"x": 1.0, "y": y}` | exact | D075: field reads and writes become `p["x"]` in Python; equality and truthiness refused |
+| `call xs.map(lambda(x) -> inferred: e)` | `xs.map(((x) => e))` | `_lira_map(xs, (lambda x: e))` | exact | D078: also filter, some, every, reduce; one-element callbacks; a list that shrinks during the call raises in Python |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
 | `abstract` class | `abstract class` | `abc.ABC` | compatible | |

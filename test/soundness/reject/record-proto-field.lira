@@ -1,0 +1,5 @@
+# expect: reserved-name
+module rpf
+define function f() -> number
+  define constant p = record(__proto__: 1)
+  return 1

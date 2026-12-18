@@ -1,0 +1,4 @@
+# expect: operand-type-mismatch
+module tpl
+define function f(xs: list[number]) -> string
+  return "items: " + xs

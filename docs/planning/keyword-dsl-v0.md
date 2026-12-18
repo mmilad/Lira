@@ -512,6 +512,83 @@ define variable first = titles[0]
 - `set` LHS may end in an index (`name[i]`, `a.b[i]`).
 - Member names may reuse expression keywords (`this.store.list()`).
 
+### Lambdas and function types (D071, LIRA-27)
+
+```lira
+define constant area = lambda(w: number, h: number) -> inferred: w * h
+define function apply(g: function(number) -> number, v: number) -> number
+  return call g(v)
+call print(call apply(lambda(x: number) -> number: x + 1, 4))
+```
+
+- `lambda(params) -> result: expression`. Parameters need types; the result may be `inferred`. The body is one expression and extends as far as possible, so the printer always wraps a lambda in parentheses.
+- `function(T, U) -> R` is a function type. A trailing `?` belongs to the result type.
+- A value of function type is called with `call name(...)`. Function-typed properties cannot be called yet.
+- A lambda may read names around it, including `this`, but not a name declared inside an enclosing loop (`unsupported-capture`).
+
+### Conditional expressions and updates (D073, LIRA-83)
+
+```lira
+return if x < 0 then "negative" else if x == 0 then "zero" else "positive"
+assign total += 5
+set this.count -= 1
+```
+
+- `if c then a else b` evaluates `c`, then exactly one branch. The condition follows the rules of an `if` statement (no numbers or collections). Both branches need the same type; `null` in one branch makes the result nullable. The else branch extends as far as possible, so the printer always wraps the expression in parentheses. `then` is only a keyword inside this form.
+- `assign name op= value` and `set a.b op= value` update a variable or property with `+`, `-`, `*` or `/`. The update is checked like `name = name op value`: the target is read first (so it must be assigned), then the value. Indexes cannot be updated yet. `/=` on a nested property (`this.a.b /= 2`) is refused because Python would read the receiver twice.
+
+### Templates and text conversion (D074, LIRA-83)
+
+```lira
+return template(this.first, " ", this.last)
+return n + " files"
+```
+
+- `template(parts...)` joins its parts into one string. String parts are kept as they are; number and boolean parts are formatted as TypeScript's `String(v)` does (`1` not `1.0`, `1e+21`, `NaN`, `true`). Other part types, including nullable ones, are refused (`template-part-type`). Text parts are never empty or adjacent (`template-form`), so the TypeScript template reads back the same.
+- `+` with a string on one side and a number or boolean on the other gives a string with the same formatting. Mixed `+` with any other type is refused.
+
+### Records (D075, LIRA-84)
+
+```lira
+define function newPoint(x: number, y: number) -> record[x: number, y: number]
+  return record(x, y)
+define function toPublic(row: Account) -> inferred
+  return record(id: row.id, handle: row.username)
+set p.x += 10
+```
+
+- `record(name: value, ...)` builds a record with at least one field; a bare name is a shorthand field (`record(x, y)` means `record(x: x, y: y)`). `record[name: type, ...]` is its type.
+- Records are structural: two record types match when they have exactly the same field names and each field type matches both ways. A record never matches a class or interface, and extra or missing fields are refused.
+- Fields are read and written with `p.x`, also inside member paths (`order.owner.name`). Calling a function stored in a field is refused; read it into a local first.
+- Records are compared by identity in TypeScript and by contents in Python, so `==` and `!=` on records are refused, as is a record used as a condition. Map keys must be strings or numbers.
+- Field names are never empty, duplicated or `__proto__`.
+- `define [export] type User = record[firstName: string, lastName: string]` names a record type at module level (TypeScript `type User = { ... }`, Python `User = dict[str, object]`). The name stands for its record type everywhere, so matching stays structural. Only record types can be named, and a named type cannot contain itself.
+
+### Externals (D076, LIRA-85)
+
+```lira
+module input
+external type User
+external value parse
+define function fullName(user: User) -> string
+  return user.firstName + call parse(user.lastName)
+```
+
+- `external type Name` and `external value name` declare names the environment provides. They follow the module header at top level, once per name. Their types, members and results stay unknown; externals cannot be reassigned. Python output is refused (`decl.external`).
+
+### List callbacks (D078, LIRA-86)
+
+```lira
+return call people.map(lambda(p) -> inferred: p.name)
+return call items.reduce(lambda(sum, item) -> inferred: sum + item.price, 0)
+```
+
+- `map`, `filter`, `some`, `every` and `reduce(callback, start)` on a list. The callback takes exactly one element (`reduce`: the running value and one element), because TypeScript also passes the position and the list to any extra parameters.
+- A lambda passed directly may leave its parameter types out (`lambda(p)`); they come from the list's element type (and the start value for `reduce`). Anywhere else a lambda parameter needs a type.
+- `filter`, `some` and `every` callbacks must return a boolean. `map` needs a value; `reduce` must return the start value's type.
+- The callbacks see the elements present when the call starts. If a callback shrinks the list, Python raises an error where TypeScript would skip the missing positions.
+- `find` is not supported yet: TypeScript returns undefined when nothing matches.
+
 ### for-in (F13)
 
 ```lira
@@ -532,7 +609,7 @@ return found
 ```
 
 - Trailing `?` → `{ kind: "nullable", inner }`. Allows `Note?`, `list[Note]?`, `list[Note?]`.
-- `throw` takes a string message in v1. IR: `{ op: "throw", value }`. Same body scope as `return` / `if` / `for`.
+- `throw message` raises an error whose message is any expression of type `string` (LIRA-32); unknown or other types are refused (`throw-type-mismatch`). TypeScript writes `throw new Error(message)` and reads `Error(message)` the same way; Python raises `Exception(message)`. IR: `{ op: "throw", value }`. Same body scope as `return` / `if` / `for`.
 - Not general unions; not `try` / `catch`.
 
 ### while (D063)

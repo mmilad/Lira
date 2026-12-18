@@ -50,6 +50,8 @@ function emitTsType(t) {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }
     if (t.kind === "named") return t.name;
+    if (t.kind === "function") return `((${t.params.map((p, k) => `p${k}: ${emitTsType(p)}`).join(", ")}) => ${emitTsType(t.returns)})`;
+    if (t.kind === "record") return `{ ${t.fields.map(f => `${f.name}: ${emitTsType(f.type)}`).join("; ")} }`;
   }
   if (t === "string" || t === "number" || t === "boolean") return t;
   if (t === "null") return "null";
@@ -65,6 +67,12 @@ function emitPyType(t) {
       return `dict[${emitPyType(t.key)}, ${emitPyType(t.value)}]`;
     }
     if (t.kind === "named") return t.name;
+    // LIRA-84: records are dicts with string keys; field types are checked by Lira.
+    if (t.kind === "record") return "dict[str, object]";
+    if (t.kind === "function") {
+      if (pyContext) pyContext.callable = true;
+      return `Callable[[${t.params.map(emitPyType).join(", ")}], ${emitPyType(t.returns)}]`;
+    }
   }
   if (t === "null") return "None";
   if (t === "string") return "str";
@@ -90,7 +98,8 @@ function emitTsExprRaw(expr) {
       return ["SpreadElement", "OmittedExpression"].includes(expr.syntax) ? expr.text : `(${expr.text})`;
     case "lambda": {
       const signature = `(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
-      const body = expr.expression ? emitTsExpr(expr.expression) : `{\n${emitTsBody(expr.body, 1)}}`;
+      // LIRA-84: an object literal body needs parentheses, or it reads as a block.
+      const body = expr.expression ? (expr.expression.kind === "record" ? `(${emitTsExpr(expr.expression)})` : emitTsExpr(expr.expression)) : `{\n${emitTsBody(expr.body, 1)}}`;
       return `(${signature}${body})`;
     }
     case "literal":
@@ -106,6 +115,15 @@ function emitTsExprRaw(expr) {
       return `${expr.op}(${emitTsExpr(expr.expr)})`;
     case "binary":
       return `(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
+    case "conditional":
+      return `(${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)})`;
+    case "record":
+      return `{ ${expr.fields.map(f => f.shorthand ? f.name : `${f.name}: ${emitTsExpr(f.value)}`).join(", ")} }`;
+    case "template":
+      // LIRA-83: text parts are escaped for a template literal; a raw CR would read back as LF.
+      return "`" + expr.parts.map(part => part.kind === "literal" && part.type === "string"
+        ? part.value.replace(/[\\`]|\$\{|\r/g, m => m === "\r" ? "\\r" : "\\" + m)
+        : "${" + emitTsExpr(part) + "}").join("") + "`";
     case "call": {
       if (isPrintCallee(expr.callee)) {
         if (expr.args?.length !== 1) throw Error("print requires one argument");
@@ -140,12 +158,19 @@ function emitTsExprRaw(expr) {
 }
 
 // D058: Python helpers that give numbers and printed values TypeScript's meaning.
+// LIRA-83: helpers reach Python builtins only through _lira_builtins, bound
+// before any user declaration. A user function named all, abs, len, ... is
+// valid Lira and must not change a helper. Lira reserves every `_lira_` name.
+// Annotations stay bare: `from __future__ import annotations` never evaluates them.
+// `import builtins` resolves through sys.modules, so no global or local file
+// named builtins can replace the module itself.
+const PY_BUILTINS_IMPORT = "import builtins as _lira_builtins";
 let pyContext = null;
 const PY_HELPERS = {
   div: `def _lira_div(a: float, b: float) -> float:
     # IEEE division as in TypeScript: a zero divisor gives Infinity or NaN
     # with the sign of both operands, including a negative zero.
-    a, b = float(a), float(b)
+    a, b = _lira_builtins.float(a), _lira_builtins.float(b)
     if b == 0:
         import math
         if a == 0 or a != a:
@@ -155,36 +180,58 @@ const PY_HELPERS = {
   index: `def _lira_index(i: float) -> int:
     # Lira numbers are floats; a list or string position must be a
     # non-negative integer. Python would count a negative one from the end.
-    if not float(i).is_integer() or i < 0:
-        raise IndexError("index " + repr(i) + " is not a non-negative integer")
-    return int(i)`,
+    if not _lira_builtins.float(i).is_integer() or i < 0:
+        raise _lira_builtins.IndexError("index " + _lira_builtins.repr(i) + " is not a non-negative integer")
+    return _lira_builtins.int(i)`,
   utf16: `def _lira_utf16(v: object) -> object:
     # Order strings by UTF-16 code units as TypeScript does. Big-endian
     # UTF-16 bytes compare in the same order as the code units.
-    if isinstance(v, str):
+    if _lira_builtins.isinstance(v, _lira_builtins.str):
         return v.encode("utf-16-be", "surrogatepass")
     return v`,
+  // LIRA-86: list callbacks see the elements present when the call starts,
+  // like TypeScript; a list that shrinks meanwhile raises instead of
+  // silently differing (TypeScript would skip the missing positions).
+  list: `def _lira_items(xs: list) -> object:
+    n = _lira_builtins.len(xs)
+    for i in _lira_builtins.range(n):
+        if i >= _lira_builtins.len(xs):
+            raise _lira_builtins.RuntimeError("list shrank during a callback")
+        yield xs[i]`,
+  map: `def _lira_map(xs: list, f: object) -> list:
+    return [f(x) for x in _lira_items(xs)]`,
+  filter: `def _lira_filter(xs: list, f: object) -> list:
+    return [x for x in _lira_items(xs) if f(x)]`,
+  some: `def _lira_some(xs: list, f: object) -> bool:
+    return _lira_builtins.any(f(x) for x in _lira_items(xs))`,
+  every: `def _lira_every(xs: list, f: object) -> bool:
+    return _lira_builtins.all(f(x) for x in _lira_items(xs))`,
+  reduce: `def _lira_reduce(xs: list, f: object, start: object) -> object:
+    acc = start
+    for x in _lira_items(xs):
+        acc = f(acc, x)
+    return acc`,
   str: `def _lira_str(v: object) -> str:
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
         return "true" if v else "false"
-    if isinstance(v, int):
-        return str(v)
-    if isinstance(v, float):
+    if _lira_builtins.isinstance(v, _lira_builtins.int):
+        return _lira_builtins.str(v)
+    if _lira_builtins.isinstance(v, _lira_builtins.float):
         if v != v:
             return "NaN"
-        if v in (float("inf"), float("-inf")):
+        if v in (_lira_builtins.float("inf"), _lira_builtins.float("-inf")):
             return "Infinity" if v > 0 else "-Infinity"
         if v == 0:
             return "0"
         sign = "-" if v < 0 else ""
-        mantissa, _, exp = repr(abs(v)).partition("e")
+        mantissa, _, exp = _lira_builtins.repr(_lira_builtins.abs(v)).partition("e")
         whole, _, frac = mantissa.partition(".")
         digits = (whole + frac.rstrip("0")).lstrip("0") or "0"
-        point = len(whole) + (int(exp) if exp else 0)
+        point = _lira_builtins.len(whole) + (_lira_builtins.int(exp) if exp else 0)
         if whole == "0":
-            point = (int(exp) if exp else 0) - (len(frac) - len(frac.lstrip("0")))
-        k, n = len(digits), point
+            point = (_lira_builtins.int(exp) if exp else 0) - (_lira_builtins.len(frac) - _lira_builtins.len(frac.lstrip("0")))
+        k, n = _lira_builtins.len(digits), point
         if k <= n <= 21:
             return sign + digits + "0" * (n - k)
         if 0 < n <= 21:
@@ -193,9 +240,22 @@ const PY_HELPERS = {
             return sign + "0." + "0" * -n + digits
         e = n - 1
         tail = ("." + digits[1:]) if k > 1 else ""
-        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + str(abs(e))
-    return str(v)`,
+        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + _lira_builtins.str(_lira_builtins.abs(e))
+    return _lira_builtins.str(v)`,
 };
+
+// LIRA-84: record fields are dict entries in Python; other parts are attributes.
+function pyMember(expr, record = pyContext?.recordParts?.get(expr)) {
+  return expr.parts.map((p, k) => k === 0 ? (p === "this" ? "self" : p)
+    : record?.has(k) ? `[${JSON.stringify(p)}]` : "." + p).join("");
+}
+
+// LIRA-83, D074: a number or boolean joined to text is formatted like String(v).
+function pyText(expr) {
+  if (!pyContext?.textTypes?.has(expr)) return emitPyExpr(expr);
+  pyContext.helpers.add("str");
+  return `_lira_str(${emitPyExpr(expr)})`;
+}
 
 // D066: every Lira number is a Python float, as in TypeScript. Integer
 // arithmetic would lose the sign of zero (0 * -1) and precision past 2^53.
@@ -215,13 +275,22 @@ function emitPyExprRaw(expr) {
       return pyFloat(expr.value);
     case "ref":
       return expr.name === "this" ? "self" : expr.name;
-    case "member": {
-      const parts = expr.parts.map((p) => (p === "this" ? "self" : p));
-      return parts.join(".");
-    }
+    case "member":
+      return pyMember(expr);
+    case "record":
+      return `{${expr.fields.map(f => `${JSON.stringify(f.name)}: ${emitPyExpr(f.value)}`).join(", ")}}`;
+    case "lambda":
+      // D071: an expression lambda; captures bind late in both targets.
+      if (!expr.expression) throw Error("Python output supports expression lambdas only");
+      return `(lambda${expr.params.length ? " " + expr.params.map(p => p.name).join(", ") : ""}: ${emitPyExpr(expr.expression)})`;
     case "unary":
       if (expr.op === "not") return `(not ${emitPyExpr(expr.expr)})`;
       return `(${expr.op}${emitPyExpr(expr.expr)})`;
+    case "conditional":
+      return `(${emitPyExpr(expr.then)} if ${emitPyExpr(expr.condition)} else ${emitPyExpr(expr.else)})`;
+    case "template":
+      if (!expr.parts.length) return '""';
+      return expr.parts.length === 1 ? pyText(expr.parts[0]) : `(${expr.parts.map(pyText).join(" + ")})`;
     case "binary":
       if (expr.op === "/" && pyContext) {
         pyContext.helpers.add("div");
@@ -233,6 +302,7 @@ function emitPyExprRaw(expr) {
         pyContext.helpers.add("utf16");
         return `(_lira_utf16(${emitPyExpr(expr.left)}) ${expr.op} _lira_utf16(${emitPyExpr(expr.right)}))`;
       }
+      if (expr.op === "+") return `(${pyText(expr.left)} + ${pyText(expr.right)})`;
       return `(${emitPyExpr(expr.left)} ${expr.op} ${emitPyExpr(expr.right)})`;
     case "call": {
       if (isPrintCallee(expr.callee)) {
@@ -249,9 +319,16 @@ function emitPyExprRaw(expr) {
         const [list, item] = expr.args || [];
         return `${emitPyExpr(list)}.append(${emitPyExpr(item)})`;
       }
+      const method = pyContext?.listCalls?.get(expr);
+      if (method) {
+        pyContext.helpers.add("list");
+        pyContext.helpers.add(method);
+        const receiver = pyMember({ kind: "member", parts: expr.callee.parts.slice(0, -1) }, pyContext.recordParts.get(expr.callee));
+        return `_lira_${method}(${[receiver, ...expr.args.map(emitPyExpr)].join(", ")})`;
+      }
       let callee;
       if (expr.callee.kind === "member") {
-        callee = expr.callee.parts.map((p) => (p === "this" ? "self" : p)).join(".");
+        callee = pyMember(expr.callee);
       } else {
         callee = expr.callee.name === "this" ? "self" : expr.callee.name;
       }
@@ -310,6 +387,9 @@ function emitTsStmtRaw(stmt, indent) {
   if (stmt.op === "set") {
     return `${pad}${emitTsExpr(stmt.target)} = ${emitTsExpr(stmt.value)};`;
   }
+  if (stmt.op === "update") {
+    return `${pad}${emitTsExpr(stmt.target)} ${stmt.operator}= ${emitTsExpr(stmt.value)};`;
+  }
   if (stmt.op === "call") {
     return `${pad}${emitTsExpr({ kind: "call", callee: stmt.callee, args: stmt.args })};`;
   }
@@ -354,6 +434,13 @@ function emitPyStmtRaw(stmt, indent) {
   }
   if (stmt.op === "set") {
     return `${pad}${emitPyExpr(stmt.target)} = ${emitPyExpr(stmt.value)}`;
+  }
+  if (stmt.op === "update") {
+    // LIRA-83: Python division by zero raises, so /= goes through _lira_div.
+    if (stmt.operator === "/") {
+      return `${pad}${emitPyExpr(stmt.target)} = ${emitPyExpr({ kind: "binary", op: "/", left: stmt.target, right: stmt.value })}`;
+    }
+    return `${pad}${emitPyExpr(stmt.target)} ${stmt.operator}= ${pyText(stmt.value)}`;
   }
   if (stmt.op === "call") {
     return `${pad}${emitPyExpr({ kind: "call", callee: stmt.callee, args: stmt.args })}`;
@@ -473,6 +560,8 @@ function emitTsMemberRaw(member, indent, imported) {
 
 function emitTsDeclRaw(node, imported) {
   if (node.op === "opaque") return node.text;
+  // LIRA-84: a named record type.
+  if (node.op === "define" && node.kind === "type") return `${node.modifiers?.export ? "export " : ""}type ${node.name} = ${emitTsType(node.type)};`;
   if (node.op === "import") {
     const from = emitTsImportSpecifier(node.source);
     if (node.style === "namespace") {
@@ -561,6 +650,7 @@ function checkInitializerScope(ctor, defaults) {
   function collect(body) {
     for (const n of body || []) {
       if (n.op === "define" || n.op === "for" || n.op === "assign") local.add(n.name);
+      if (n.op === "update" && n.target.kind === "ref") local.add(n.target.name);
       collect(n.then);
       collect(n.else);
       collect(n.body);
@@ -625,6 +715,8 @@ function emitPyMemberRaw(member, indent, { protocol = false, defaults = [] } = {
 }
 
 function emitPyDeclRaw(node) {
+  // LIRA-84: a named record type is a dict alias; Lira checks its fields.
+  if (node.op === "define" && node.kind === "type") return `${node.name} = _lira_builtins.dict[_lira_builtins.str, _lira_builtins.object]`;
   if (node.op === "import") {
     if (node.style === "namespace") {
       throw Error("Unsupported Python namespace import");
@@ -762,18 +854,21 @@ function needsAbc(ir) {
 
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
+  // LIRA-85: Python has no portable way to receive environment-provided names.
+  if (ir.module.externals?.length) throw Object.assign(Error("Python cannot know how the external " + ir.module.externals[0].name + " is provided"), { path: "/module/externals/0" });
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap(), listCalls = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
-    if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes, indexTypes, orderTypes });
-  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, runtime: runtimeNames(ir), typeChecking: false };
+    if (code === "unsupported-shadow" || code === "unsupported-global-write" || code === "python-identifier-normalization") throw Object.assign(Error(message), { path });
+  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
   } finally {
     var helpers = pyContext.helpers;
     var typeChecking = pyContext.typeChecking;
+    var callable = pyContext.callable;
     pyContext = null;
   }
   const lines = [];
@@ -781,12 +876,17 @@ export function emitPython(ir, options = {}) {
   lines.push("from __future__ import annotations");
   const imports = [];
   if (needsAbc(ir)) imports.push("from abc import ABC, abstractmethod");
+  if (callable) imports.push("from collections.abc import Callable");
   const typing = [typeChecking && "TYPE_CHECKING", needsTypingProtocol(ir) && "Protocol"].filter(Boolean);
   if (typing.length) imports.push(`from typing import ${typing.join(", ")}`);
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
-  if (helpers.size && !imports.length) lines.push("");
-  for (const name of ["div", "index", "utf16", "str"]) {
+  if (helpers.size || ir.body.some(n => n.op === "define" && n.kind === "type")) {
+    if (!imports.length) lines.push("");
+    // Helpers and runtime type aliases need builtins before user declarations.
+    lines.push(PY_BUILTINS_IMPORT, "", "");
+  }
+  for (const name of ["div", "index", "utf16", "str", "list", "map", "filter", "some", "every", "reduce"]) {
     if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
   }
   for (const code of declarations) {
