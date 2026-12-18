@@ -5,7 +5,7 @@
   "title": "Preserve lambdas, callbacks and captures across conversions",
   "kind": "task",
   "description": "Use make-adder, to-names and capture. Design forms for callbacks, function references, nested functions and lexical capture. Test shadowed names, mutated outer variables and explicit receiver parameters.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "low",
   "labels": [],
   "properties": {},
@@ -22,9 +22,9 @@
     },
     {
       "text": "Reject any form whose scope or receiver would change",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:04:03.526Z",
-  "updatedAt": "2026-12-18T15:36:15.082Z"
+  "updatedAt": "2026-12-18T17:41:57.153Z"
 }

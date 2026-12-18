@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a3f-0b28-73c3-b24c-9ed13b5ba83e",
+  "ticketId": "01a28a15-b5dd-7e1b-a046-7baf02475e2e",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth b90d1d4): facts version 2, D072. `types` maps IR expression paths to checked Lira types (absent when unknown, never guessed); `forward` events for call/new/super arguments that are parameters, captured parameters (lambdas) or this paths; a shadowing local stops forwarding for the rest of the callable. Documented in docs/conversion-api.md (Facts section). Await stays open until LIRA-31. Tests: test/api/facts.test.mjs. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T17:41:57.161Z"
+}

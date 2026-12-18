@@ -5,7 +5,7 @@
   "title": "Expose expression types and argument forwarding in facts",
   "kind": "feature",
   "description": "To build a Recognizer profile from Lira instead of the TypeScript checker, facts need: the checked type of each expression node that the checker knows (string, number, boolean, list, record, unknown), so a string + differs from a numeric +; which parameter or receiver path is passed as a call argument (forward), separately from reads; await points; and lambda captures, which links already cover. Today facts list read, write, call, construct, return, throw, branch and loop.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [
     "consumer-recognizer"
@@ -16,11 +16,11 @@
   "acceptance": [
     {
       "text": "facts include a type per expression path where the checker has one, and unknown otherwise",
-      "met": false
+      "met": true
     },
     {
       "text": "Call arguments that are parameter or receiver paths are reported as forward",
-      "met": false
+      "met": true
     },
     {
       "text": "Await is reported as its own action once LIRA-31 lands",
@@ -28,10 +28,10 @@
     },
     {
       "text": "The facts shape is versioned in the IR contract and documented for consumers",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:48.348Z",
-  "updatedAt": "2026-12-18T16:56:48.348Z"
+  "updatedAt": "2026-12-18T17:41:57.160Z"
 }

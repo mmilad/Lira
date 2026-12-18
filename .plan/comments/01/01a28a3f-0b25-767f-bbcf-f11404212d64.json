@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a3f-0b25-767f-bbcf-f11404212d64",
+  "ticketId": "01a2859a-c946-7d29-9c8c-6afd2f467bc2",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth 493db73): slice 1 done, D071. Expression lambdas `lambda(x: number) -> inferred: e` and function types `function(number) -> number` in Lira, TS arrows with expression bodies, Python `(lambda x: e)` and `Callable`. Loop-scoped captures refused (unsupported-capture); calls through function-typed bindings checked. Block-bodied arrows stay TS-only (ts.lambda). Remaining: block lambdas, nested function declarations, contextual callback parameter types (omitted annotations), binding-edge re-import checks. Tests: test/api/lambdas.test.mjs, soundness accept lambdas/lambda-receiver plus 6 rejects. Catalog 9 -> 17/156. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T17:41:57.158Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a3f-0b2a-7d4b-ada6-4c01ac6957b1",
+  "ticketId": "01a28a15-b3dd-797f-8bdb-c2a154d8ca0f",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth 58e5319 and 096bf04). Part 1, D073: `if c then a else b` (TS ?:, Python a if c else b) and statement updates `assign x += v` / `set o.p -= v` (op update; TS ++/-- read as += 1). Index targets, %=, **= and increments inside expressions stay TS-only; /= on nested properties refused (Python reads receiver twice). Part 2, D074: `template(...)` (TS template literal, Python + join) and text + number/boolean, formatted like String(v) via _lira_str, verified against Node on 2,500 random doubles. Behaviour change for review: soundness reject/string-plus-number.lira moved to accept, and paths.test's checker-gate case now uses \"x\" + [1]. toFixed moved to LIRA-86 (JS rounds exact ties up, Python format rounds half to even). Tests: test/api/conditional-update.test.mjs, test/api/templates.test.mjs, soundness accept conditional-update/templates, 12 rejects. Catalog 17 -> 27/156. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T17:41:57.163Z"
+}
