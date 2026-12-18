@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a51-1632-76d4-bad0-83a449ab1c9b",
+  "ticketId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
+  "body": "Team handoff | Linux code review approved, Windows acceptance pending | Claude implemented | Codex reviewed | Pixel to attach real Windows evidence and coordinate integration. c9a3f31ef30317901c6671f29dbcf7a3e903c745 vs 315055dabfeffd0658331ab24a7297208a675134. No merge. No concurrent reviewer shown. Parent has open children so no forced claim or closure. Linux x86_64 Node 24.24.0 Python 3.12.16 LIRA_CHROMIUM=/tmp/chromium npm test 284 passed zero skipped, npm run test:package 1/1 after cache priming. Reviewed optional Issue.keyword, LF checkout, Python UTF-8/CRLF handling, favicon, UTF-16 ordering and D069 index guards. Invalid computed positions remain outside the portable domain. No real Windows run by Codex. Validate combined tree with current main before merge.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T18:01:39.634Z"
+}
