@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289b7-5cbc-73cb-bcfd-3e2db534d777",
+  "number": 73,
+  "title": "Declare the existing optional Issue.keyword diagnostic field",
+  "kind": "bug",
+  "description": "Expose the existing runtime keyword on the public TypeScript Issue declaration without changing diagnostic production or JSON format. It is optional because other issues may not have a keyword.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "acceptance": [
+    {
+      "text": "Strict installed TypeScript consumer can read keyword as string or undefined",
+      "met": false
+    },
+    {
+      "text": "Existing keyword/path runtime assertions and package tests stay green",
+      "met": false
+    },
+    {
+      "text": "Update the temporary workaround note without changing behavior",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Install the Lira package and compile a strict TS consumer",
+      "Read issue.keyword on a blocking unsupported-output diagnostic"
+    ],
+    "expected": "The declared Issue permits an optional string keyword and the existing runtime value remains unchanged",
+    "actual": "Runtime provides keyword for an unsupported-output refusal, but the public Issue declaration omits it; consumers currently need a property-existence guard"
+  },
+  "createdAt": "2026-12-18T15:13:45.148Z",
+  "updatedAt": "2026-12-18T15:13:45.148Z"
+}
