@@ -1,5 +1,18 @@
-import { previewTypeScript } from "./typescript.mjs";
+import { failure, options, render } from "./preview.mjs";
 
-self.onmessage = ({ data }) => self.postMessage({
-  id: data.id, result: previewTypeScript(data.input),
-});
+self.onmessage = async ({ data: { id, input } }) => {
+  let result;
+  try {
+    if (input?.from === "py" || input?.reader === "py") {
+      const { convert } = await import("../api/python.mjs");
+      result = input.from === "py" && input.source.length > 20000
+        ? failure("Python exceeds 20,000 characters.") : render(convert(input, options));
+    } else {
+      const { previewTypeScript } = await import("./typescript.mjs");
+      result = previewTypeScript(input);
+    }
+  } catch (error) {
+    result = failure("Cannot load or run the source reader. " + error.message);
+  }
+  self.postMessage({ id, result });
+};
