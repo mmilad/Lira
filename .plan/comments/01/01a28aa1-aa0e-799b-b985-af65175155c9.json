@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28aa1-aa0e-799b-b985-af65175155c9",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Post-merge whole-file battle test, GitHub main 51abd07aec5e73525869fd8964b38a69ec13dcdd. Seed 7419 repeat: 20/20 tracked TS example/output fixtures pass native structural round trip; 30/32 Python 3.12 stdlib sources emit Python with identical ast.dump, two refused at bare yield, 0 portable outputs; both complete 5-file TS maps resolve, and deleting models.ts gives 3 import-missing errors in each. New external check: date-fns commit a9739fb3e5384a810e90d7376446f6d84ecc5029, first 20 direct pkgs/core/src/<named-function>/index.ts paths ranked by SHA256 of seed 7419 + colon + path. Both integrated M2 (178cfb9) and integrated M3 (51abd07): 20/20 TS native emit and structural round trip, 0/20 Lira text or Python, zero exceptions. Common reported obstacles were import declarations, interfaces and function declarations, often with type-heavy signatures; this is standalone file input, not a fully wired project or runtime parity check. No sampled input or generated code executed. Use structured analysis and explicit project inputs before expecting whole-project translation.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T19:29:40.366Z"
+}

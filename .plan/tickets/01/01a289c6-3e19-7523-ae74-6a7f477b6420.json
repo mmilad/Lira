@@ -8,7 +8,7 @@
   "status": "in_progress",
   "priority": "normal",
   "labels": [
-    "needs-verification"
+    "integrated"
   ],
   "properties": {},
   "parentId": null,
@@ -24,11 +24,11 @@
     },
     {
       "text": "No existing test weakened",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.345Z",
-  "updatedAt": "2026-12-18T19:23:53.597Z",
+  "updatedAt": "2026-12-18T19:29:47.736Z",
   "assignee": null
 }

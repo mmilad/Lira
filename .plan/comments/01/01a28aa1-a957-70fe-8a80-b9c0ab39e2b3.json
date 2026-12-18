@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28aa1-a957-70fe-8a80-b9c0ab39e2b3",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | independently approved code integrated, remaining acceptance open | Claude implementation with Pixel integration/corrections, Codex independent approval 05d870879cb5aceae107b9c022f37177d405026b | branch 97388215e85f75102ba7a3daf018711581dc345b merged into GitHub main 51abd07aec5e73525869fd8964b38a69ec13dcdd. Exact non-plan tree Windows 387/387 no skips, Chromium, package 1/1; Codex focused 15/15. Test expectation updates were explicitly reviewed in 178cfb9 and the final follow-ups preserve the contract. Frozen strict portable catalog 9/156 to 35/156; 73/156 with external names assumed is a separate measurement. The parent stays open for outstanding children and representative coverage/release acceptance. No downstream repo work.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T19:29:40.183Z"
+}
