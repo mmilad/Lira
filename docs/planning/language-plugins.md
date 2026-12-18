@@ -20,25 +20,31 @@ TS file ──► TS plugin ──► Lira IR ──► TS plugin ──► TS
 
 ## Plugin contract
 
+Implemented in `PLUGINS` in [tools/keywords.mjs](../../tools/keywords.mjs) and checked by [test/keywords.test.mjs](../../test/keywords.test.mjs) (LIRA-52).
+
 ```ts
 interface LanguagePlugin {
-  id: "ts" | "py" | "lira" | string;        // also the keyword prefix
-  version: string;                            // plugin behavior version, recorded in reports
-  keywords: KeywordInfo[];                    // language keywords this plugin introduces
-  read?(source: string, options): { ir: IR | null; issues: Issue[]; spans: Spans };
-  write?: {
-    supports: ReadonlySet<string>;            // shared + language keywords it can emit
-    emit(ir: IR, options): string;            // only called when every keyword is supported
-  };
+  id: "lira" | "ts" | "py";           // also the prefix of the plugin's own keywords
+  version: string;                    // bump when what the plugin reads or writes changes
+  entry: string;                      // public ESM entry that reads this language
+  optional?: string;                  // optional dependency the reader needs
+  keywords: { id: string; description: string }[];  // language keywords it owns
+  writes: ReadonlySet<string>;        // shared keywords plus its own keywords it can emit
+  opaque: boolean;                    // reprints its own <id>.syntax.<Kind> nodes verbatim
 }
 ```
+
+- **Keywords read.** A reader produces only shared keywords, its own keywords and its own opaque `<id>.syntax.<Kind>` nodes. The tests read every Lira fixture, the TypeScript corpus and the 28 generated Python files and check this for every node.
+- **Keywords written.** `writes` holds only shared keywords and the plugin's own keywords. A plugin never writes another language's keywords.
+- **Language keywords.** Each has a unique id with its plugin's prefix and a description. `py.str.order` is the one keyword found by the type checker instead of by node shape (D068). `keywordsOf`, `blockers` and the keywords report are shape-only by design, so they never list it; it appears only as an `unsupported-output` issue of the ts and lira targets (test/keywords.test.mjs and test/api/string-order.test.mjs check both sides).
+- **Refusal reasons.** Every unsupported keyword disables the target with one blocking `unsupported-output` issue per use, carrying `target`, `keyword`, `path` and the source range when known. The message is `<target> cannot express <keyword>. <reason>`; the reason is a specific hint, the keyword's description, or the generic opaque-syntax reason.
 
 A reader must never drop meaning: a construct it cannot model becomes an opaque node, or the read fails with a located issue when even that is impossible (syntax errors).
 
 ## Conversion rule
 
 1. `keywordsOf(ir)` lists `{ keyword, path }` for every node and modifier, in document order.
-2. For a target, every keyword not in `write.supports` produces one blocking issue `unsupported-keyword` with `keyword`, `path`, the source range when known, and the target. **All** blockers are reported, not only the first.
+2. For a target, every keyword not in `writes` produces one blocking `unsupported-output` issue with `keyword`, `path`, the source range when known, and the target. **All** blockers are reported, not only the first.
 3. If any blocker exists the target is disabled and returns no code. Other targets are independent.
 4. If none exists, the writer emits; the D053 validator and the soundness corpus guarantee the result.
 

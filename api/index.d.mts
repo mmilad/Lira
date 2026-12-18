@@ -46,3 +46,34 @@ export function parse(input: Input): Parsed;
 export function validate(ir: unknown): Parsed;
 export function convert(input: Input, options: Options): Result;
 export function compile(ir: IR, options: Options): Result;
+
+/** LIRA-28: an explicit file map. Paths are project-relative POSIX paths; nothing else is read. */
+export interface ProjectInput { files: Record<string, string>; entry?: string }
+/**
+ * path is set when the issue has an IR location in file; invalid-project-path,
+ * unreadable-module and missing-entry have none. import-unverified names the
+ * imported module (to) and the IR paths of its opaque export text (opaque).
+ */
+export interface ProjectIssue extends Issue { file: string; cycle?: string[]; to?: string; opaque?: string[] }
+export interface ProjectModule {
+  file: string; language: "lira" | "ts"; ok: boolean; ir: IR | null;
+  issues: Issue[]; links: Link[]; spans: Record<string, Span>;
+  exports: { name: string; path: string | null }[];
+}
+export interface ProjectEdge {
+  from: string; path: string; source: string | null; to?: string;
+  status: "resolved" | "external" | "missing" | "outside" | "opaque"; syntax?: string;
+}
+export interface ProjectLink {
+  from: string; at: string; name: string; to: string; binding: "export" | "namespace";
+  imported?: string; declaration?: string;
+}
+export interface Project {
+  ok: boolean; issues: ProjectIssue[]; modules: ProjectModule[]; edges: ProjectEdge[]; links: ProjectLink[];
+  reachable?: string[];
+}
+export function resolveProject(input: ProjectInput): Project;
+
+/** LIRA-75: a declaration with an id that survives unrelated edits. */
+export interface SymbolInfo { id: string; kind: string; name: string; path: string; container: string | null }
+export function symbolsOf(ir: IR): SymbolInfo[];
