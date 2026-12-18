@@ -613,3 +613,9 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Calls through a function-typed local, parameter or constant check arity and argument types and return the result type. Function-typed properties and methods used as values stay refused.
 - Lambda bodies are checked where the lambda is created, so reading a name that is assigned later in the same function is still refused (conservative).
 
+## D072 — Typed facts and forward events (LIRA-87)
+
+2026-12-18, milestone 3. Recognizer (PR 3) needs value types and parameter flow to build function profiles from Lira instead of its own TypeScript walk.
+
+- Facts gain `version: 2`, a `types` map (IR path to checked Lira type) and `forward` events. Types come from the same checker pass that guards conversion, so a recorded type is one the emitters rely on; unknown types are left out rather than guessed.
+- `forward` is syntactic: an argument that is a parameter (or captured parameter, for lambdas) or a `this` path. Shadowing by a local stops forwarding for the rest of the callable, preferring a missed fact over a false one. Facts stay free of role guesses.

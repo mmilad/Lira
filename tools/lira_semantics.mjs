@@ -81,13 +81,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -459,7 +459,13 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         }
         return type;
       }
+      // LIRA-87: record the checked type of every expression for facts.
       function expression(e) {
+        const type = typeOf(e);
+        if (e && exprTypes && known(type)) exprTypes.set(e, type);
+        return type;
+      }
+      function typeOf(e) {
         if (!e) return;
         switch (e.kind) {
           case "literal": return e.type;
@@ -895,3 +901,5 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
   }
   visit(body, "/body", [globals], null, null);
 }
+
+export { display as displayType };
