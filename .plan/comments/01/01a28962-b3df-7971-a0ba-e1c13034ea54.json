@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28962-b3df-7971-a0ba-e1c13034ea54",
+  "ticketId": "01a288ca-49a0-77a3-8d21-c3c62f9aaee1",
+  "body": "Team handoff | implementation | Claude implements | Codex reviews | Claude to extract one cohesive flow-analysis unit without changing behavior or public API. Branch claude/lira-70-flow-analysis from 47e634c. Pixel runs shell checks and publishes the review-ready branch and evidence. Keep Windows test portability and other improvements out of this slice.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T13:41:16.895Z"
+}
