@@ -553,6 +553,8 @@ function emitTsMemberRaw(member, indent, imported) {
 
 function emitTsDeclRaw(node, imported) {
   if (node.op === "opaque") return node.text;
+  // LIRA-84: a named record type.
+  if (node.op === "define" && node.kind === "type") return `${node.modifiers?.export ? "export " : ""}type ${node.name} = ${emitTsType(node.type)};`;
   if (node.op === "import") {
     const from = emitTsImportSpecifier(node.source);
     if (node.style === "namespace") {
@@ -706,6 +708,8 @@ function emitPyMemberRaw(member, indent, { protocol = false, defaults = [] } = {
 }
 
 function emitPyDeclRaw(node) {
+  // LIRA-84: a named record type is a dict alias; Lira checks its fields.
+  if (node.op === "define" && node.kind === "type") return `${node.name} = ${emitPyType(node.type)}`;
   if (node.op === "import") {
     if (node.style === "namespace") {
       throw Error("Unsupported Python namespace import");

@@ -675,3 +675,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - A lambda passed directly to one of these methods may omit parameter types: IR `type: null`, keyword `type.contextual`, Lira `lambda(p) -> inferred: ...`. The checker types them from the list element (and the start value). Anywhere else an untyped lambda parameter is refused (`unsupported-lambda`). Function and method parameters still need types (`ts.annotation.omitted`).
 - `filter`, `some` and `every` need boolean callbacks, because TypeScript tests truthiness. `find` waits for an undefined-to-null contract.
 
+## D079 — Named record types (LIRA-84)
+
+2026-12-18, milestone 3. `type User = { firstName: string, lastName: string }` appears in Recognizer catalog snippets and in real modules.
+
+- IR `{ op: "define", kind: "type", name, modifiers, type }` with a record type, spelled `define [export] type User = record[...]`. TypeScript `type User = { ... };`, Python `User = dict[str, object]` (a module-level alias; annotations stay strings under `from __future__ import annotations`).
+- A name is an alias, not a nominal type: the checker expands it wherever it compares types, reads fields or applies the record rules (equality, conditions). Two names for the same fields match each other and matching record literals.
+- Only record types can be named for now; generic, union and primitive aliases stay TypeScript-only (LIRA-33). Recursive record types are refused (`recursive-type`) until structural recursion is designed.
+

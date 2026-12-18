@@ -11,7 +11,11 @@ import { exits, widenLoopWrites } from "./semantics/flow.mjs";
 const primitive = new Set(["number", "string", "boolean", "null", "void"]);
 const ordering = new Set(["<=", ">=", "<", ">"]);
 const arithmetic = new Set(["-", "*", "/"]);
-const family = type => typeof type === "string" ? type : type?.kind;
+// LIRA-84: named record types (define type User = record[...]) of the
+// module being checked. Set for the duration of one checkPass.
+let aliases = null;
+const expand = type => typeof type === "string" && aliases?.has(type) ? aliases.get(type) : type;
+const family = type => typeof type === "string" ? (aliases?.has(type) ? "record" : type) : type?.kind;
 
 // Names a declaration cannot take because one target reserves them or the
 // emitters rely on them. Member names only need to avoid Python keywords.
@@ -30,6 +34,9 @@ const RESERVED_MEMBER = new Set([...pythonKeywords, "constructor", "__init__"]);
 // contents of a collection whose element type is unknown.
 function mismatch(expected, actual) {
   if (!expected || !actual || actual === "void" && expected === "void") return false;
+  if (expected === actual) return false;
+  expected = expand(expected);
+  actual = expand(actual);
   if (actual.kind === "nullable") {
     return expected.kind === "nullable" ? mismatch(expected.inner, actual.inner) : true;
   }
@@ -85,6 +92,18 @@ const complete = t => typeof t === "string" ||
     : t.kind === "map" ? !!t.value && complete(t.key) && complete(t.value)
     : t.kind === "function" ? t.params.every(complete) && !!t.returns && complete(t.returns)
     : t.kind === "record" ? t.fields.every(f => known(f.type) && complete(f.type)) : false);
+// A named record type must not contain itself (directly or through another name).
+function recursiveAlias(name, type, seen = new Set()) {
+  if (typeof type === "string") {
+    if (type === name) return true;
+    if (!aliases?.has(type) || seen.has(type)) return false;
+    seen.add(type);
+    return recursiveAlias(name, aliases.get(type), seen);
+  }
+  if (!type || typeof type !== "object") return false;
+  return [type.inner, type.element, type.key, type.value, type.returns, ...(type.params ?? []), ...(type.fields ?? []).map(f => f.type)]
+    .some(t => recursiveAlias(name, t, seen));
+}
 
 export function checkBindings(body, report, options = {}) {
   checkInitOrder(body, report);
@@ -104,6 +123,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
   const imported = new Set();
+  aliases = new Map(body.filter(n => n.op === "define" && n.kind === "type").map(n => [n.name, n.type]));
   function declare(scope, name, binding, node, path) {
     if (scope.has(name)) report(node, path, "duplicate-name", "Duplicate declaration of " + name, name);
     else scope.set(name, binding);
@@ -183,7 +203,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
   function checkTypeNames(type, node, path) {
     if (!type) return;
     if (typeof type === "string") {
-      if (!primitive.has(type) && !types.has(type) && !imported.has(type)) {
+      if (!primitive.has(type) && !types.has(type) && !imported.has(type) && !aliases.has(type)) {
         report(node, path, "unresolved-type", "Unknown type " + type + ". Declare or import it.", type);
       }
       return;
@@ -419,6 +439,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             return {};
           }
           // LIRA-84: a record field. Python reads it with ["name"] (recordParts).
+          type = expand(type);
           if (type?.kind === "record") {
             const field = type.fields.find(f => f.name === parts[k]);
             if (!field) {
@@ -862,7 +883,11 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           `Assignment to ${name} expected ${display(expected)}, got ${display(actual)}.`, name);
       }
 
-      if (node.op === "define") {
+      if (node.op === "define" && node.kind === "type") {
+        // LIRA-84: a named record type; checked once, never a value.
+        checkTypeNames(node.type, node, path);
+        if (recursiveAlias(node.name, node.type)) error("recursive-type", `${node.name} contains itself. Recursive record types are not supported yet.`, node.name);
+      } else if (node.op === "define") {
         if (node.members) {
           const fields = new Map();
           node.members.forEach((m, j) => declare(fields, m.name, m, m, path + "/members/" + j));

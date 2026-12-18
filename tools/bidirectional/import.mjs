@@ -438,6 +438,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
   function modelDeclaration(n) {
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
+    // LIRA-84: type User = { ... } names a record type.
+    if (ts.isTypeAliasDeclaration(n) && !n.typeParameters && ts.isTypeLiteralNode(n.type)) {
+      const value = declare(n, { op: "define", kind: "type", name: identifier(n.name), modifiers: flags(n, ["export"]), type: modeledType(n.type) });
+      return mark(n, value);
+    }
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
       const isClass = ts.isClassDeclaration(n);
       if (!n.name || n.typeParameters) reject(n);

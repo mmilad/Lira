@@ -1351,6 +1351,24 @@ function reviewSource(text) {
       continue;
     }
 
+    // LIRA-84: define [export] type Name = record[...] names a record type.
+    const alias = line.match(/^define\s+(export\s+)?type\s+([A-Za-z_]\w*)\s*=\s*(.+)$/);
+    if (alias) {
+      if (indent !== 0) {
+        issues.push(issue("type must be defined at module scope", ["keyword-dsl-v0"], idx));
+        continue;
+      }
+      try {
+        const type = parseType(alias[3]);
+        if (type?.kind !== "record") throw new Error("a named type stands for a record type: define type User = record[name: string]");
+        counters.stmt += 1;
+        addModuleItem({ id: makeId("type", alias[2]), op: "define", kind: "type", name: alias[2], modifiers: alias[1] ? { export: true } : {}, type });
+      } catch (err) {
+        issues.push(issue(err.message, ["keyword-dsl-v0"], idx));
+      }
+      continue;
+    }
+
     if (line.startsWith("define ")) {
       const rest = line.slice("define ".length).trim();
       let parsed;

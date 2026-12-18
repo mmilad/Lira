@@ -1,0 +1,8 @@
+# expect: argument-type-mismatch
+module rtm
+define type User = record[name: string]
+define type Pet = record[name: string, legs: number]
+define function f(u: User) -> string
+  return u.name
+define function g(p: Pet) -> string
+  return call f(p)

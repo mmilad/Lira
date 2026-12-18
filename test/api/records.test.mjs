@@ -50,3 +50,23 @@ test("facts and keywords see record fields", () => {
   assert.equal(facts.types["/body/0/body/0/value"], "record[total: number, label: string]");
   assert.match(code(r, "keywords"), /expr\.record/);
 });
+
+test("named record types read from TypeScript, print in every target and stay structural", () => {
+  const source = "export type User = { firstName: string, lastName: string }\nfunction full(user: User): string { return `${user.firstName} ${user.lastName}` }\n";
+  const r = convert({ from: "ts", source }, { target: ["lira", "py", "ts", "ir"] });
+  assert.deepEqual(r.issues.filter(i => i.blocking), []);
+  assert.deepEqual(r.ir.body[0], { op: "define", kind: "type", name: "User", modifiers: { export: true },
+    type: { kind: "record", fields: [{ name: "firstName", type: "string" }, { name: "lastName", type: "string" }] } });
+  assert.match(code(r, "lira"), /^define export type User = record\[firstName: string, lastName: string\]$/m);
+  assert.match(code(r, "py"), /^User = dict\[str, object\]$/m);
+  assert.match(code(r, "py"), /user\["firstName"\]/);
+  const again = fromLira({ from: "lira", source: code(r, "lira") }, { target: "ts" });
+  assert.deepEqual(convert({ from: "ts", source: code(again, "ts") }, { target: "ir" }).ir.body, r.ir.body);
+  for (const other of ["type Id = string", "type Box<T> = { value: T }", "type Maybe = { a: number } | null"]) {
+    const o = convert({ from: "ts", source: other + "\n" }, { target: ["ts", "lira"] });
+    assert.deepEqual(o.files.map(f => f.target), ["ts"], other);
+  }
+  const lira = text => fromLira({ from: "lira", source: text }, { target: ["ts"] }).issues.filter(i => i.blocking).length;
+  assert.equal(lira("module m\ndefine type Id = string\n"), 1);
+  assert.equal(lira("module m\ndefine class User\ndefine type User = record[a: number]\n"), 1);
+});

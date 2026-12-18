@@ -562,6 +562,7 @@ set p.x += 10
 - Fields are read and written with `p.x`, also inside member paths (`order.owner.name`). Calling a function stored in a field is refused; read it into a local first.
 - Records are compared by identity in TypeScript and by contents in Python, so `==` and `!=` on records are refused, as is a record used as a condition. Map keys must be strings or numbers.
 - Field names are never empty, duplicated or `__proto__`.
+- `define [export] type User = record[firstName: string, lastName: string]` names a record type at module level (TypeScript `type User = { ... }`, Python `User = dict[str, object]`). The name stands for its record type everywhere, so matching stays structural. Only record types can be named, and a named type cannot contain itself.
 
 ### Externals (D076, LIRA-85)
 

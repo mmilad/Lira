@@ -1,0 +1,16 @@
+module rt
+define export type User = record[firstName: string, lastName: string]
+define type Pair = record[left: User, right: User]
+define function fullName(user: User) -> string
+  return template(user.firstName, " ", user.lastName)
+define function swap(p: Pair) -> Pair
+  return record(left: p.right, right: p.left)
+define export function main()
+  define constant ada: User = record(firstName: "Ada", lastName: "Lovelace")
+  define constant alan = record(firstName: "Alan", lastName: "Turing")
+  define constant pair = call swap(record(left: ada, right: alan))
+  call print(call fullName(pair.left))
+  call print(pair.right.lastName)
+  define constant people: list[User] = list(ada, alan)
+  define constant names = call people.map(lambda(u) -> inferred: call fullName(u))
+  call print(names[1])
