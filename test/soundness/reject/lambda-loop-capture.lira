@@ -1,0 +1,6 @@
+# expect: unsupported-capture
+module cap
+define export function main()
+  define variable fs: list[function() -> number] = list()
+  for k in list(1, 2, 3)
+    call append(fs, lambda() -> number: k)

@@ -1,0 +1,8 @@
+# expect: unsupported-capture
+module cap2
+define export function main()
+  define variable i: number = 0
+  while i < 3
+    define constant doubled: number = i * 2
+    define constant f = lambda() -> number: doubled
+    assign i = i + 1

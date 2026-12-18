@@ -512,6 +512,20 @@ define variable first = titles[0]
 - `set` LHS may end in an index (`name[i]`, `a.b[i]`).
 - Member names may reuse expression keywords (`this.store.list()`).
 
+### Lambdas and function types (D071, LIRA-27)
+
+```lira
+define constant area = lambda(w: number, h: number) -> inferred: w * h
+define function apply(g: function(number) -> number, v: number) -> number
+  return call g(v)
+call print(call apply(lambda(x: number) -> number: x + 1, 4))
+```
+
+- `lambda(params) -> result: expression`. Parameters need types; the result may be `inferred`. The body is one expression and extends as far as possible, so the printer always wraps a lambda in parentheses.
+- `function(T, U) -> R` is a function type. A trailing `?` belongs to the result type.
+- A value of function type is called with `call name(...)`. Function-typed properties cannot be called yet.
+- A lambda may read names around it, including `this`, but not a name declared inside an enclosing loop (`unsupported-capture`).
+
 ### for-in (F13)
 
 ```lira

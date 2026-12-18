@@ -1,0 +1,6 @@
+# expect: argument-type-mismatch
+module ftype
+define function apply(g: function(number) -> number, v: number) -> number
+  return call g(v)
+define export function main()
+  call print(call apply(lambda(s: string) -> string: s, 1))

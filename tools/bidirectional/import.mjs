@@ -74,6 +74,12 @@ function modeledType(n) {
   }
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);
+  // D071: (a: number) => number. Parameter names in a type carry no meaning.
+  if (ts.isFunctionTypeNode(n)) {
+    if (n.typeParameters || n.parameters.some(p => p.dotDotDotToken || p.questionToken || p.initializer || !p.type ||
+        !ts.isIdentifier(p.name) || p.name.text === "this")) reject(n, "Unsupported function type");
+    return { kind: "function", params: n.parameters.map(p => type(p.type)), returns: type(n.type) };
+  }
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
 

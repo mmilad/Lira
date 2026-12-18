@@ -11,6 +11,7 @@ function type(t) {
   if (t.kind === "nullable") return type(t.inner) + "?";
   if (t.kind === "list") return `list[${type(t.element)}]`;
   if (t.kind === "map") return `map[${type(t.key)}, ${type(t.value)}]`;
+  if (t.kind === "function") return `function(${t.params.map(type).join(", ")}) -> ${type(t.returns)}`;
   throw Error("Unsupported DSL type");
 }
 
@@ -29,6 +30,10 @@ function expression(e) {
     case "call": return "call " + expression(e.callee) + args(e.args);
     case "unary": return e.op + " (" + expression(e.expr) + ")";
     case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
+    case "lambda":
+      // D071: always parenthesized, because the body extends as far as possible.
+      if (!e.expression) throw Error("Lira lambdas have one expression as their body (LIRA-27)");
+      return `(lambda(${e.params.map(p => p.name + ": " + type(p.type)).join(", ")}) -> ${e.returns === null ? "inferred" : type(e.returns)}: ${expression(e.expression)})`;
     default: throw Error("Unsupported DSL expression " + e.kind);
   }
 }

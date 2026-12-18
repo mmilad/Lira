@@ -18,7 +18,6 @@ A row is disabled for py while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.lambda | 6 | make-adder, to-names, clamp, canonical, current-user, capture |
 | ts.annotation.omitted | 2 | opaque, to-names |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
@@ -38,7 +37,6 @@ A row is disabled for lira while it uses any of these keywords.
 
 | Keyword | Rows | Ids |
 |---|---|---|
-| ts.lambda | 6 | make-adder, to-names, clamp, canonical, current-user, capture |
 | ts.annotation.omitted | 2 | opaque, to-names |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |

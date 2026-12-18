@@ -1,0 +1,3 @@
+# expect: return-type-mismatch
+module res
+define constant name = lambda(x: number) -> string: x * 2

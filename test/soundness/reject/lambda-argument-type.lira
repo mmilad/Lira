@@ -1,0 +1,5 @@
+# expect: argument-type-mismatch
+module arg
+define constant twice = lambda(x: number) -> number: x * 2
+define export function main()
+  call print(call twice("a"))

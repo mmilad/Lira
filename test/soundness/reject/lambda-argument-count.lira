@@ -1,0 +1,5 @@
+# expect: argument-count-mismatch
+module arity
+define constant add = lambda(a: number, b: number) -> number: a + b
+define export function main()
+  call print(call add(1))
