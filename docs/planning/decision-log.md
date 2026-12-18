@@ -590,3 +590,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Lira ordering (`<`, `>`, `<=`, `>=`) on strings means UTF-16 code unit order, as in TypeScript. Python output compares `_lira_utf16` keys (big-endian UTF-16 bytes) unless the checker proved both operands are numbers.
 - Python source keeps its own meaning. Ordering that is not between two known numbers is refused for TypeScript and Lira with keyword `py.str.order` at its source range. The native Python writer is unchanged.
 - Equality is unaffected: both runtimes compare the same code point sequence.
+
+## D069 — List and string positions are non-negative integers (LIRA-80)
+
+2026-12-18, milestone 1. Codex's follow-up to the LIRA-56 recheck: with `i = 0 - 1`, `set xs[i]` wrote the last element in Python and a `"-1"` property in TypeScript.
+
+- A computed list or string position must be an integer in `[0, length)`. This stays a documented precondition, as in [target mapping](target-mapping.md#behavior-measured-by-lira-16), because the checker cannot prove runtime values.
+- Python output never gives a wrong element: `_lira_index` raises `IndexError` for negative as well as fractional positions, on reads and writes. TypeScript still returns `undefined` or writes a property. Making TypeScript fail too needs runtime checks in TypeScript output that the TypeScript reader understands; that is left for a later milestone.
+- Number map keys are values, not positions, so they no longer go through `_lira_index` (D066 refused fractional map keys in Python by mistake).
