@@ -143,16 +143,23 @@ These rules apply only to the source subset. Each output checks its own capabili
 
 The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric and text results, errors, mutation and independent object instances. The language currently preserves the following native differences. Avoid relying on these behaviors in portable programs.
 
-| Case | TypeScript runtime | Python runtime |
-|---|---|---|
-| 1 / 0 | Infinity | ZeroDivisionError |
-| 9007199254740991 + 2 | 9007199254740992 | 9007199254740993 |
-| Two distinct lists containing 1 compared with == | false | true |
-| Empty list used as a condition | true | false |
-| Read an uninitialized instance field | undefined | missing attribute |
-| Negative remainder, such as -5 % 3 | Lira rejects % before generation on both targets | Same rejection |
+| Case | TypeScript runtime | Python runtime | Lira today |
+|---|---|---|---|
+| 1 / 0 | Infinity | ZeroDivisionError | runtime divergence |
+| 9007199254740991 + 2 | 9007199254740992 | 9007199254740993 | runtime divergence |
+| print(10 / 2), print(true) | 5, true | 5.0, True | runtime divergence (LIRA-49) |
+| xs[4 / 2] | element | TypeError: float index | runtime divergence (LIRA-49) |
+| xs[i] with computed negative or out-of-range i | undefined | wraps or IndexError | runtime divergence |
+| Two lists compared with == | identity | contents | rejected: comparison-type-mismatch (D053) |
+| List or map used as a condition | always true | false when empty | rejected: condition-type-mismatch (D053) |
+| "a" + 1 | "a1" | TypeError | rejected: operand-type-mismatch (D053) |
+| Literal negative index xs[-1] | undefined | last element | rejected: invalid-index (D053) |
+| Call to an async function | runs | coroutine never runs | rejected: unsupported-async-call (D053) |
+| print of null, a list or an object | JS formatting | Python formatting | rejected: unsupported-print (D053) |
+| Read an uninitialized instance field | undefined | missing attribute | runtime divergence |
+| Negative remainder, such as -5 % 3 | — | — | % rejected on both targets |
 
-Use numbers within the safe range and nonzero divisors, compare like primitive types and supply explicit boolean conditions. The current validator does not prove those preconditions.
+Use numbers within the safe range and nonzero divisors and keep indexes integral and in range. The validator does not prove those preconditions.
 
 ### Lexical scopes (D046)
 

@@ -441,3 +441,21 @@ Testing the exchange boundary exposed malformed decimals that became NaN and sig
 ## D052 — Verify a local scoped alpha before release
 
 Accepted 2026-12-18 for LIRA-22. Use @mmilad/lira 0.1.0-alpha.0 as a local ESM candidate. Node 24.x is the initial tested line. Use pre-release increments for incompatible experiments. The exchange version remains independent. Retain private true and ship only runtime modules, declarations, the CLI, license and usage documents. No registry ownership or publication is implied.
+
+## D053 — Accepted programs must be sound where the module can prove it
+
+Accepted 2026-12-18 for LIRA-42 after the [December review](review-2026-12.md). Supersedes the "deliberately partial" scope of D043 and D046 for everything provable from one module.
+
+Reject a program when its own declarations prove that strict TypeScript would fail, or that TypeScript and Python would behave differently. Declarations from imports stay unknown and are never guessed. New issue codes: `unresolved-type`, `unresolved-member`, `inaccessible-member`, `argument-count-mismatch`, `argument-type-mismatch`, `missing-return`, `missing-implementation`, `abstract-instantiation`, `invalid-construct`, `invalid-call`, `invalid-inheritance`, `nullable-access`, `operand-type-mismatch`, `comparison-type-mismatch`, `condition-type-mismatch`, `index-type-mismatch`, `invalid-index`, `unsupported-iteration`, `unsupported-async-call`, `unsupported-print`, `unsupported-member-value`, `unsupported-derived-constructor`, `throw-type-mismatch`, `reserved-name`.
+
+- Lira string literals use JSON escapes. A backslash is never dropped. Number literals accept JSON exponents.
+- Names reserved by either target, or used by the emitters (`self`, `print`, `console`, `Error`, …), cannot be declared. Member names only avoid Python keywords.
+- Conditions and `and`/`or`/`not` operands cannot be lists or maps. `==` cannot compare collections or different primitive types. `+` needs two numbers or two strings.
+- `x != null` narrows `x` in the then branch. `x == null` narrows the else branch and, when the then branch always exits, the rest of the block. Any possibly-null write widens again. Member paths are not narrowed; copy them into a local first.
+- A call to an async callable is rejected until Lira has `await` (LIRA-31), because Python would never run it.
+- A constructor in a derived class is rejected until Lira has a base constructor call (LIRA-48).
+- Interface members cannot carry visibility modifiers.
+- `this.missing` now reports `unresolved-member` instead of `unresolved-name`. This is an intentional change of a documented code.
+- Python output maps `../a/b` to `..a.b` and `pkg/sub` to `pkg.sub`, refuses other specifiers for Python only, and binds export aliases.
+
+The fixture `f3_expressions/members` declared no `Note` type and relied on a documented TS2304. It now declares a local interface. The v0 corpus case `keyword-shaped-class-name` now uses `method`; the `export` spelling moved to `illegal/reserved-class-name`. `test/soundness` holds accepted programs that must compile strictly and print the same in both runtimes, and rejected programs with their expected codes.

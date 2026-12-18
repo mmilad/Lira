@@ -1,0 +1,4 @@
+# expect: operand-type-mismatch
+module m
+define export function main()
+  call print("ab" * 3)

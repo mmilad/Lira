@@ -1,0 +1,4 @@
+# expect: comparison-type-mismatch
+module m
+define function same(a: list[number], b: list[number]) -> boolean
+  return a == b

@@ -1,0 +1,4 @@
+# expect: invalid-lira
+module m
+define export function main()
+  call print("bad \q escape")

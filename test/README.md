@@ -37,13 +37,16 @@ Portable feature slices live under `test/lira_scripts/shared/features/`. Languag
 
 Run `npm run test:outputs` independently or as part of `npm test`. The [output tests](outputs.test.mjs) type-check the generated TypeScript together under strict ES2022/CommonJS settings with no ambient packages. This gives the runnable apps local sibling resolution. The [source importer](../docs/planning/compiler-environment.md) continues to use its isolated ES2022 environment.
 
-Exactly four context gaps are expected in the generated TypeScript. Diagnostics are matched by relative file, code and exact token, including duplicates. Added and missing diagnostics fail the suite.
+Exactly three context gaps are expected in the generated TypeScript. Diagnostics are matched by relative file, code and exact token, including duplicates. Added and missing diagnostics fail the suite.
 
 | Fixture | Expected gap |
 |---|---|
-| features/f3_expressions/members | TS2304 for the missing Note type |
 | features/f4_call_construct/calls | TS2307 for ./user |
 | imports/mixed_alias | TS2307 for pkg |
 | user_service | TS2307 for ./models |
 
 Every generated Python file is compiled without importing it. This checks syntax without requiring the missing modules. Only explicitly selected trusted programs execute. The Account, User, Person and collection tests check load-time and runtime behavior. The two app tests compare stdout across languages. Never add user submissions to the execution list.
+
+## Soundness corpus
+
+`npm run test:soundness` runs [soundness.test.mjs](soundness.test.mjs) (D053). Each file in `soundness/accept/` must convert to TypeScript and Python without issues, compile in strict TypeScript with no diagnostics and print the same output in Node and Python. Each file in `soundness/reject/` starts with `# expect: <code>` and must fail with that blocking issue and a line number. Add a reject case for every new validation rule, and an accept case for every new portable construct.

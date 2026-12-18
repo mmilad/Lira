@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b767-7815-bf1c-2c4eef123ccd",
+  "number": 49,
+  "title": "Define portable number formatting and integer semantics for Python",
+  "kind": "task",
+  "description": "",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "print(10 / 2) prints 5 in TS and 5.0 in Python; 4 / 2 used as an index fails in Python; true and null print differently.",
+  "acceptance": [
+    {
+      "text": "Choose between a small emitted helper and a validation rule, recorded in the decision log",
+      "met": false
+    },
+    {
+      "text": "print and indexing agree on both targets for the soundness corpus",
+      "met": false
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.607Z",
+  "updatedAt": "2026-12-18T01:27:17.607Z",
+  "assignee": null
+}

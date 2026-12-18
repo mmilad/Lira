@@ -7,11 +7,19 @@ function mod(node, name) {
   return Boolean(node.modifiers && node.modifiers[name]);
 }
 
-/** Lira `./foo` → Python relative module `.foo` */
+// Lira `./a/b` → `.a.b`, `../a` → `..a`, `pkg/sub` → `pkg.sub`. Refuse any
+// specifier that has no valid Python module spelling instead of emitting it raw.
+const PY_KEYWORDS = new Set(("False None True and as assert async await break class continue def del elif else " +
+  "except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield").split(" "));
 function emitPyImportModule(source) {
-  if (source.startsWith("./")) return `.${source.slice(2)}`;
-  if (source.startsWith("../")) return source;
-  return source;
+  let rest = source, dots = "";
+  if (rest.startsWith("./")) { dots = "."; rest = rest.slice(2); }
+  else while (rest.startsWith("../")) { dots = dots ? dots + "." : ".."; rest = rest.slice(3); }
+  const segments = rest.split("/");
+  if (!segments.every(s => /^[A-Za-z_]\w*$/.test(s) && !PY_KEYWORDS.has(s))) {
+    throw Error(`Python has no module name for import specifier ${JSON.stringify(source)}`);
+  }
+  return dots + segments.join(".");
 }
 
 /** Lira `./foo` → TS sibling specifier (compiled with local TypeScript) */
@@ -502,7 +510,10 @@ function emitPyDecl(node) {
   }
   if (node.op === "export") {
     const names = node.items.map((it) => it.alias || it.name);
-    return `# export: ${names.join(", ")}`;
+    // Python has no export list. Bind each alias so the public name exists.
+    const aliases = node.items.filter(it => it.alias && it.alias !== it.name)
+      .map(it => `\n${it.alias} = ${it.name}`).join("");
+    return `# export: ${names.join(", ")}${aliases}`;
   }
   if (node.op !== "define") throw Error("Unsupported Python operation " + node.op);
 

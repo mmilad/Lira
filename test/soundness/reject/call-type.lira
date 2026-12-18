@@ -1,0 +1,6 @@
+# expect: argument-type-mismatch
+module m
+define function twice(x: number) -> number
+  return x * 2
+define export function main()
+  call print(twice("a"))

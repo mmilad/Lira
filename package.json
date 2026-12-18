@@ -6,7 +6,7 @@
   "description": "Language Independent Representation API",
   "scripts": {
     "generate": "node tools/lira_pipeline.mjs generate",
-    "test": "npm run check:examples && npm run test:outputs && npm run test:legacy && npm run test:source && npm run report && npm run test:playground && npm run test:api",
+    "test": "npm run check:examples && npm run test:outputs && npm run test:soundness && npm run test:legacy && npm run test:source && npm run report && npm run test:playground && npm run test:api",
     "check:examples": "node tools/lira_keyword_dsl.mjs check",
     "check:registry": "node tools/lira_registry_check.mjs",
     "check:baseline": "node test/bidirectional/baseline.mjs",
@@ -19,7 +19,8 @@
     "serve": "node tools/serve.mjs",
     "test:playground": "node --test test/playground.test.mjs",
     "test:api": "node --test test/api/*.test.mjs",
-    "test:package": "node --test test/package.test.mjs"
+    "test:package": "node --test test/package.test.mjs",
+    "test:soundness": "node --test test/soundness.test.mjs"
   },
   "optionalDependencies": {
     "typescript": "5.9.3"

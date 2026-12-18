@@ -83,7 +83,7 @@ test("binding, type and target checks distinguish shadowing from module writes",
   assert.equal(importDSL(program('call print("missing", missing)\nreturn a')).errors[0].column, 25);
   assert.equal(importDSL(program("return a > 0")).errors[0].code, "return-type-mismatch");
   const unknown = "module m\ndefine class C\n  define method update()\n    set this.missing = 2";
-  assert.equal(importDSL(unknown).errors[0].code, "unresolved-name");
+  assert.equal(importDSL(unknown).errors[0].code, "unresolved-member");
   const source = "module m\ndefine variable n = 0\ndefine function inc()\n  assign n = n + 1";
   const { ir } = importDSL(source);
   assert.ok(emit(ir, "ts").code);

@@ -6,13 +6,36 @@
   },
   "body": [
     {
+      "id": "imp_1",
+      "op": "import",
+      "source": "./domain",
+      "style": "named",
+      "items": [
+        {
+          "name": "User",
+          "alias": null
+        },
+        {
+          "name": "Auditable",
+          "alias": null
+        },
+        {
+          "name": "Persistable",
+          "alias": null
+        }
+      ]
+    },
+    {
       "id": "decl_Admin",
       "op": "define",
       "kind": "class",
       "name": "Admin",
       "modifiers": {},
       "extends": "User",
-      "implements": ["Auditable", "Persistable"],
+      "implements": [
+        "Auditable",
+        "Persistable"
+      ],
       "members": []
     }
   ]

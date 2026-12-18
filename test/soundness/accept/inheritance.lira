@@ -1,0 +1,21 @@
+module inheritance
+
+define interface Named
+  define method name() -> string
+
+define abstract class Shape implements Named
+  define public abstract method area() -> number
+  define public method name() -> string
+    return "shape"
+
+define class Square extends Shape
+  define public method area() -> number
+    return 3 * 3
+  define public method name() -> string
+    return "square"
+
+define export function main()
+  define constant s: Square = construct Square()
+  call print(s.name() + " " + "area")
+  if s.area() == 9
+    call print("nine")

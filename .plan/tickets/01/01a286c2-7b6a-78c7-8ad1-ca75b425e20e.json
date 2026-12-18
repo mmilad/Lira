@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "number": 42,
+  "title": "Make accepted Lira programs sound",
+  "kind": "feature",
+  "description": "Milestone from the December 2026 review. An accepted program must compile in strict TypeScript (unless it depends on an imported declaration) and must not rely on a construct whose TS and Python behavior differs. See docs/planning/review-2026-12.md and D053.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "The API reported ok for programs whose TypeScript did not compile or whose TS and Python behavior differed. Consumers cannot trust ok otherwise.",
+  "acceptance": [
+    {
+      "text": "A soundness corpus checks that accepted programs compile strictly and print the same in both runtimes",
+      "met": false
+    },
+    {
+      "text": "Every rejected corpus program fails with a specific, located issue code",
+      "met": false
+    },
+    {
+      "text": "Known remaining runtime divergences are listed in target-mapping.md",
+      "met": false
+    }
+  ],
+  "refs": [
+    "docs/planning/review-2026-12.md"
+  ],
+  "createdAt": "2026-12-18T01:27:02.250Z",
+  "updatedAt": "2026-12-18T01:27:02.250Z",
+  "assignee": null
+}

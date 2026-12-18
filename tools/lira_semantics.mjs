@@ -1,35 +1,217 @@
-// Resolve authored Lira after parsing so module functions can refer to each
-// other. TS source analysis uses the compiler checker and its own diagnostics.
+// Resolve and type-check authored Lira after parsing. TS source analysis uses
+// the compiler checker and its own diagnostics.
+//
+// Policy (D053): report every problem that is *provable from this module*.
+// Anything that depends on an imported declaration stays unknown and is not
+// guessed. A program this pass accepts must either compile in strict
+// TypeScript or depend on an unknown (imported) declaration, and must not rely
+// on a construct whose TypeScript and Python behavior is known to diverge.
 const primitive = new Set(["number", "string", "boolean", "null", "void"]);
-const comparisons = new Set(["==", "!=", "<=", ">=", "<", ">"]);
+const ordering = new Set(["<=", ">=", "<", ">"]);
+const arithmetic = new Set(["-", "*", "/"]);
 const family = type => typeof type === "string" ? type : type?.kind;
 
-// Only reject a known mismatch. A nullable binding may have been narrowed by
-// control flow. Do not guess nominal subtyping or the contents of a collection.
+// Names a declaration cannot take because one target reserves them or the
+// emitters rely on them. Member names only need to avoid Python keywords.
+const pythonKeywords = ("False None True and as assert async await break class continue def del elif else " +
+  "except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield").split(" ");
+const tsReserved = ("break case catch class const continue debugger default delete do else enum export extends " +
+  "false finally for function if import in instanceof new null return super switch this throw true try typeof " +
+  "var void while with implements interface let package private protected public static yield await arguments eval").split(" ");
+const emitterNames = ["self", "print", "append", "console", "Error", "Exception", "Promise", "Record",
+  "ABC", "abstractmethod", "Protocol", "annotations", "undefined"];
+const RESERVED = new Set([...pythonKeywords, ...tsReserved, ...emitterNames]);
+const RESERVED_MEMBER = new Set([...pythonKeywords, "constructor", "__init__"]);
+
+// Only reject a known mismatch. Do not guess nominal subtyping or the
+// contents of a collection whose element type is unknown.
 function mismatch(expected, actual) {
-  if (!expected || !actual || actual.kind === "nullable") return false;
+  if (!expected || !actual || actual === "void" && expected === "void") return false;
+  if (actual.kind === "nullable") {
+    return expected.kind === "nullable" ? mismatch(expected.inner, actual.inner) : false;
+  }
   if (expected.kind === "nullable") return actual !== "null" && mismatch(expected.inner, actual);
   const a = family(expected), b = family(actual);
-  return a !== b && (primitive.has(a) || primitive.has(b) || (a === "list" && b === "map") || (a === "map" && b === "list"));
+  if (a === b && (a === "list" || a === "map")) {
+    if (a === "list") return !!(expected.element && actual.element) && mismatch(expected.element, actual.element);
+    return !!(expected.value && actual.value) && mismatch(expected.value, actual.value);
+  }
+  return a !== b && (primitive.has(a) || primitive.has(b) || ["list", "map"].includes(a) || ["list", "map"].includes(b));
 }
 
 function display(type) {
-  return type.kind === "nullable" ? display(type.inner) + "?" : family(type);
+  if (!type) return "unknown";
+  if (type.kind === "nullable") return display(type.inner) + "?";
+  if (type.kind === "list") return type.element ? `list[${display(type.element)}]` : "list";
+  if (type.kind === "map") return type.value ? `map[${display(type.key)}, ${display(type.value)}]` : "map";
+  return family(type);
+}
+
+const nonNull = type => type?.kind === "nullable" ? type.inner : type === "null" ? undefined : type;
+const isNullable = type => type?.kind === "nullable";
+const known = type => type !== undefined && type !== null;
+
+// A statement list exits when control can never fall off its end.
+function exits(stmts) {
+  return (stmts || []).some(s => s.op === "return" || s.op === "throw" ||
+    (s.op === "if" && s.else && exits(s.then) && exits(s.else)));
 }
 
 export function checkBindings(body, report, { python = false } = {}) {
   const globals = new Map();
+  const types = new Map(); // local class and interface declarations
+  const imported = new Set();
   function declare(scope, name, binding, node, path) {
     if (scope.has(name)) report(node, path, "duplicate-name", "Duplicate declaration of " + name, name);
     else scope.set(name, binding);
   }
+  function reserved(name, node, path, member = false) {
+    if (typeof name === "string" && (member ? RESERVED_MEMBER : RESERVED).has(name)) {
+      report(node, path, "reserved-name", `${name} is reserved in a target language. Choose another name.`, name);
+    }
+  }
 
   body.forEach((node, i) => {
-    const bind = name => declare(globals, name, { kind: "import" }, node, "/body/" + i);
-    if (node.op === "define") declare(globals, node.name, { ...node }, node, "/body/" + i);
+    const path = "/body/" + i;
+    const bind = name => {
+      reserved(name, node, path);
+      imported.add(name);
+      declare(globals, name, { kind: "import" }, node, path);
+    };
+    if (node.op === "define") {
+      reserved(node.name, node, path);
+      declare(globals, node.name, { ...node }, node, path);
+      if (node.kind === "class" || node.kind === "interface") types.set(node.name, node);
+    }
     if (node.op === "import") {
       if (node.style === "namespace") bind(node.alias);
       else for (const item of node.items) bind(item.alias ?? item.name);
+    }
+  });
+
+  // Walk a local class chain. Returns null when any ancestor is unknown.
+  function chain(name) {
+    const out = [];
+    const seen = new Set();
+    let current = types.get(name);
+    while (current) {
+      if (seen.has(current.name)) return null;
+      seen.add(current.name);
+      out.push(current);
+      if (!current.extends) return out;
+      current = types.get(current.extends);
+      if (!current) return null;
+    }
+    return null;
+  }
+  // Look up an instance or static member by name in a known type.
+  // Returns { member, owner } or { unknown: true } or null when absent.
+  function findMember(typeName, name) {
+    const classes = chain(typeName);
+    if (!classes) return { unknown: true };
+    for (const owner of classes) {
+      const member = owner.members?.find(m => m.name === name && m.kind !== "constructor");
+      if (member) return { member, owner };
+    }
+    return null;
+  }
+  function constructorOf(typeName) {
+    const classes = chain(typeName);
+    if (!classes) return { unknown: true };
+    for (const owner of classes) {
+      const ctor = owner.members?.find(m => m.kind === "constructor");
+      if (ctor) return { member: ctor, owner };
+    }
+    return { member: { params: [] } };
+  }
+  function isSubclass(name, base) {
+    return !!chain(name)?.some(c => c.name === base);
+  }
+
+  function checkTypeNames(type, node, path) {
+    if (!type) return;
+    if (typeof type === "string") {
+      if (!primitive.has(type) && !types.has(type) && !imported.has(type)) {
+        report(node, path, "unresolved-type", "Unknown type " + type + ". Declare or import it.", type);
+      }
+      return;
+    }
+    checkTypeNames(type.inner, node, path);
+    checkTypeNames(type.element, node, path);
+    checkTypeNames(type.key, node, path);
+    checkTypeNames(type.value, node, path);
+    if (type.kind === "named") checkTypeNames(type.name, node, path);
+  }
+
+  // Class-level structure: names, implementations and inheritance.
+  body.forEach((node, i) => {
+    const path = "/body/" + i;
+    if (node.op !== "define") return;
+    checkTypeNames(node.type, node, path);
+    checkTypeNames(node.returns, node, path);
+    for (const p of node.params ?? []) {
+      reserved(p.name, node, path);
+      checkTypeNames(p.type, node, path);
+    }
+    if (node.kind !== "class" && node.kind !== "interface") return;
+    for (const base of [node.extends, ...(node.implements ?? [])].filter(Boolean)) {
+      if (!types.has(base) && !imported.has(base)) {
+        report(node, path, "unresolved-type", "Unknown type " + base + ". Declare or import it.", base);
+      }
+    }
+    if (node.extends && types.get(node.extends)?.kind === "interface") {
+      report(node, path, "invalid-inheritance", `${node.name} cannot extend interface ${node.extends}. Use implements.`, node.extends);
+    }
+    for (const name of node.implements ?? []) {
+      if (types.get(name)?.kind === "class") {
+        report(node, path, "invalid-inheritance", `${node.name} cannot implement class ${name}. Use extends.`, name);
+      }
+    }
+    if (node.extends) {
+      const seen = new Set([node.name]);
+      let c = types.get(node.extends);
+      while (c && !seen.has(c.name)) { seen.add(c.name); c = c.extends ? types.get(c.extends) : null; }
+      if (c) report(node, path, "invalid-inheritance", "Inheritance cycle through " + node.name, node.extends);
+    }
+    (node.members ?? []).forEach((m, j) => {
+      const mpath = path + "/members/" + j;
+      if (m.kind !== "constructor") reserved(m.name, m, mpath, true);
+      checkTypeNames(m.type, m, mpath);
+      checkTypeNames(m.returns, m, mpath);
+      for (const p of m.params ?? []) {
+        reserved(p.name, m, mpath);
+        checkTypeNames(p.type, m, mpath);
+      }
+    });
+    if (node.kind === "class" && node.extends) {
+      const ctor = (node.members ?? []).findIndex(m => m.kind === "constructor");
+      if (ctor >= 0) {
+        report(node.members[ctor], path + "/members/" + ctor, "unsupported-derived-constructor",
+          `${node.name} extends ${node.extends}, so its constructor must call the base constructor. Lira has no super call yet.`);
+      }
+    }
+    if (node.kind !== "class" || node.modifiers?.abstract) return;
+    // A concrete class must implement everything a known base or interface requires.
+    const classes = chain(node.name);
+    const have = name => classes?.some(c => c.members?.some(m => m.name === name && m.body !== null));
+    if (classes) {
+      for (const owner of classes.slice(1)) {
+        for (const m of owner.members ?? []) {
+          if (m.body === null && !have(m.name)) {
+            report(node, path, "missing-implementation", `${node.name} must implement abstract method ${owner.name}.${m.name}.`, node.name);
+          }
+        }
+      }
+    }
+    for (const name of node.implements ?? []) {
+      const iface = types.get(name);
+      if (iface?.kind !== "interface") continue;
+      for (const m of iface.members ?? []) {
+        const found = classes ? classes.flatMap(c => c.members ?? []).find(x => x.name === m.name) : node.members?.find(x => x.name === m.name);
+        if (!found && classes) {
+          report(node, path, "missing-implementation", `${node.name} must implement ${name}.${m.name}.`, node.name);
+        }
+      }
     }
   });
 
@@ -44,6 +226,8 @@ export function checkBindings(body, report, { python = false } = {}) {
     // block. Reading it before initialization would fail in TypeScript.
     if (fn) nodes.forEach((node, i) => {
       if (node.op !== "define") return;
+      reserved(node.name, node, base + "/" + i);
+      checkTypeNames(node.type, node, base + "/" + i);
       if (python && scopes.length > 2 && resolve(node.name) && !current.has(node.name)) {
         report(node, base + "/" + i, "unsupported-shadow", "Python cannot preserve block shadowing of " + node.name, node.name);
       }
@@ -52,8 +236,13 @@ export function checkBindings(body, report, { python = false } = {}) {
     nodes.forEach((node, i) => {
       const path = base + "/" + i;
       const error = (code, message, token) => report(node, path, code, message, token);
+      const inStatic = !!(fn ?? node).modifiers?.static;
       const lookup = name => {
-        if (name === "this" && members && !(fn ?? node).modifiers?.static) return { kind: "receiver" };
+        if (name === "this" && members) {
+          if (!inStatic) return { kind: "receiver", type: owner.name };
+          error("unresolved-name", "this is not available in a static member. Use " + owner.name + " instead.", name);
+          return;
+        }
         const binding = resolve(name);
         if (!binding) error("unresolved-name", "Undeclared name " + name, name);
         if (binding?.pending) {
@@ -62,47 +251,259 @@ export function checkBindings(body, report, { python = false } = {}) {
         }
         return binding;
       };
+      const bindingType = b => b?.narrowed ?? b?.type;
+      // The class whose private members this code may access.
+      const accessible = (m, holder) => {
+        if (m.modifiers?.private) return owner?.name === holder.name;
+        if (m.modifiers?.protected) return !!owner && isSubclass(owner.name, holder.name);
+        return true;
+      };
+      // Resolve a.b.c. Returns { type, member, holder, static } for the last part.
+      function memberPath(parts, token) {
+        const root = lookup(parts[0]);
+        if (!root) return {};
+        let type, isStatic = false;
+        if (root.kind === "receiver") type = owner.name;
+        else if ((root.kind === "class") && types.has(parts[0])) { type = parts[0]; isStatic = true; }
+        else type = bindingType(root);
+        let last = {};
+        for (let k = 1; k < parts.length; k++) {
+          const text = parts.slice(0, k + 1).join(".");
+          if (isNullable(type) || type === "null") {
+            error("nullable-access", `${parts.slice(0, k).join(".")} can be null. Check it with != null before reading ${parts[k]}.`, text);
+            return {};
+          }
+          if (typeof type !== "string" || !types.has(type)) {
+            if (known(type) && (primitive.has(family(type)) || ["list", "map"].includes(family(type)))) {
+              error("unresolved-member", `${display(type)} has no portable member ${parts[k]}.`, text);
+            }
+            return {};
+          }
+          const found = findMember(type, parts[k]);
+          if (found?.unknown) return {};
+          if (!found) {
+            error("unresolved-member", `${type} has no member ${parts[k]}.`, text);
+            return {};
+          }
+          const { member, owner: holder } = found;
+          if (!!member.modifiers?.static !== isStatic) {
+            error("unresolved-member", `${parts[k]} is ${isStatic ? "an instance" : "a static"} member of ${holder.name}.`, text);
+            return {};
+          }
+          if (!accessible(member, holder)) {
+            const level = member.modifiers.private ? "private" : "protected";
+            error("inaccessible-member", `${holder.name}.${parts[k]} is ${level}.`, text);
+            return {};
+          }
+          last = { member, holder, static: isStatic };
+          isStatic = false;
+          type = member.kind === "property" ? member.type : undefined;
+          if (member.kind === "method" && k < parts.length - 1) return {};
+        }
+        return { ...last, type };
+      }
+      function checkArgs(params, args, what) {
+        const actual = args.map(expression);
+        if (!params) return;
+        if (params.length !== args.length) {
+          error("argument-count-mismatch", `${what} expects ${params.length} argument${params.length === 1 ? "" : "s"}, got ${args.length}.`);
+          return;
+        }
+        params.forEach((p, k) => {
+          if (mismatch(p.type, actual[k])) {
+            error("argument-type-mismatch", `Argument ${p.name} of ${what} expects ${display(p.type)}, got ${display(actual[k])}.`);
+          }
+        });
+      }
+      function callResult(callable, what) {
+        if (callable.modifiers?.async) {
+          error("unsupported-async-call", `${what} is async. Lira has no await yet, so Python would never run the call.`);
+          return;
+        }
+        return callable.returns ?? "void";
+      }
+      function condition(e, where) {
+        const type = expression(e);
+        if (["list", "map"].includes(family(nonNull(type)))) {
+          error("condition-type-mismatch", `${where} uses a ${display(type)} as a condition. Empty collections are true in TypeScript and false in Python. Compare explicitly.`);
+        }
+        return type;
+      }
       function expression(e) {
         if (!e) return;
         switch (e.kind) {
           case "literal": return e.type;
-          case "ref": return lookup(e.name)?.type;
-          case "member": {
-            const root = lookup(e.parts[0]);
-            if (root?.kind === "receiver") {
-              const field = members.get(e.parts[1]);
-              if ((!field && !owner.extends) || field?.modifiers?.static) {
-                error("unresolved-name", "Unknown instance member " + e.parts[1], e.parts.slice(0, 2).join("."));
-              }
-              if (e.parts.length === 2) return field?.type;
-            }
-            return;
+          case "ref": {
+            const b = lookup(e.name);
+            if (b?.kind === "receiver") return owner.name;
+            return bindingType(b);
           }
-          case "list": e.elements.forEach(expression); return { kind: "list" };
+          case "member": {
+            const { member, type } = memberPath(e.parts);
+            if (member?.kind === "method") {
+              error("unsupported-member-value", `${e.parts.join(".")} is a method. Call it with call.`, e.parts.join("."));
+              return;
+            }
+            return type;
+          }
+          case "list": {
+            const items = e.elements.map(expression);
+            const element = items.length && items.every(t => known(t) && !mismatch(items[0], t) && !mismatch(t, items[0])) ? items[0] : undefined;
+            return element ? { kind: "list", element } : { kind: "list" };
+          }
           case "map": return { kind: "map" };
           case "index": {
             const type = expression(e.target);
-            expression(e.index);
-            return type?.element ?? type?.value;
-          }
-          case "unary": expression(e.expr); return e.op === "not" ? "boolean" : "number";
-          case "binary": {
-            const left = expression(e.left), right = expression(e.right);
-            if (comparisons.has(e.op)) return "boolean";
-            if (e.op === "and" || e.op === "or") return left === right ? left : undefined;
-            if (e.op === "+" && (left === "string" || right === "string")) return "string";
-            if (left === "number" && right === "number") return "number";
+            const index = expression(e.index);
+            if (isNullable(type)) {
+              error("nullable-access", "Indexed value can be null. Check it with != null first.");
+              return;
+            }
+            const f = family(type);
+            if (f === "list" || f === "string") {
+              if (known(index) && index !== "number") error("index-type-mismatch", `${display(type)} index must be a number, got ${display(index)}.`);
+              const literal = e.index.kind === "literal" ? e.index.value
+                : e.index.kind === "unary" && e.index.op === "-" && e.index.expr.kind === "literal" ? -e.index.expr.value : null;
+              if (typeof literal === "number" && (literal < 0 || !Number.isInteger(literal))) {
+                error("invalid-index", `Index ${literal} is not a non-negative integer. TypeScript and Python disagree on its meaning.`);
+              }
+              return f === "string" ? "string" : type.element;
+            }
+            if (f === "map") {
+              if (mismatch(type.key, index)) error("index-type-mismatch", `Map key must be ${display(type.key)}, got ${display(index)}.`);
+              return type.value;
+            }
+            if (known(type) && type !== undefined && (primitive.has(f) || types.has(f))) {
+              error("index-type-mismatch", `${display(type)} cannot be indexed.`);
+            }
             return;
           }
-          case "construct": lookup(e.type); e.args.forEach(expression); return e.type;
-          case "call": {
-            const builtin = e.callee.kind === "ref" && ["print", "append"].includes(e.callee.name);
-            if (!builtin) expression(e.callee);
-            e.args.forEach(expression);
-            if (!builtin && e.callee.kind === "ref") {
-              const called = resolve(e.callee.name);
-              if (called?.kind === "function" && !called.modifiers?.async) return called.returns ?? "void";
+          case "unary": {
+            if (e.op === "not") {
+              condition(e.expr, "not");
+              return "boolean";
             }
+            const t = expression(e.expr);
+            if (known(t) && t !== "number") error("operand-type-mismatch", `Unary - expects a number, got ${display(t)}.`);
+            return "number";
+          }
+          case "binary": {
+            if (e.op === "and" || e.op === "or") {
+              const left = condition(e.left, e.op), right = condition(e.right, e.op);
+              return !mismatch(left, right) && !mismatch(right, left) && known(left) && known(right)
+                ? (left === "null" ? right : right === "null" ? left : left) : undefined;
+            }
+            const left = expression(e.left), right = expression(e.right);
+            const l = nonNull(left), r = nonNull(right);
+            const both = known(left) && known(right);
+            if (e.op === "==" || e.op === "!=") {
+              if (["list", "map"].includes(family(l)) || ["list", "map"].includes(family(r))) {
+                error("comparison-type-mismatch", `${e.op} on collections compares identity in TypeScript and contents in Python.`);
+              } else if (both && left !== "null" && right !== "null" && l && r && family(l) !== family(r) &&
+                  (primitive.has(family(l)) || primitive.has(family(r)))) {
+                error("comparison-type-mismatch", `Cannot compare ${display(left)} with ${display(right)}.`);
+              }
+              return "boolean";
+            }
+            if (both && (isNullable(left) || isNullable(right) || left === "null" || right === "null")) {
+              error("operand-type-mismatch", `${e.op} cannot use a value that can be null.`);
+            }
+            if (ordering.has(e.op)) {
+              if (both && !((l === "number" && r === "number") || (l === "string" && r === "string"))) {
+                error("operand-type-mismatch", `${e.op} expects two numbers or two strings, got ${display(left)} and ${display(right)}.`);
+              }
+              return "boolean";
+            }
+            if (e.op === "+") {
+              if (l === "string" && r === "string") return "string";
+              if (l === "number" && r === "number") return "number";
+              if ((known(l) && l !== "string" && l !== "number") || (known(r) && r !== "string" && r !== "number") ||
+                  (both && l !== r)) {
+                error("operand-type-mismatch", `+ expects two numbers or two strings, got ${display(left)} and ${display(right)}. Python cannot add them.`);
+              }
+              return l === "string" || r === "string" ? "string" : l === "number" || r === "number" ? "number" : undefined;
+            }
+            if (arithmetic.has(e.op)) {
+              for (const t of [l, r]) {
+                if (known(t) && t !== "number") {
+                  error("operand-type-mismatch", `${e.op} expects numbers, got ${display(left)} and ${display(right)}.`);
+                  break;
+                }
+              }
+              return "number";
+            }
+            return;
+          }
+          case "construct": {
+            const target = lookup(e.type);
+            const type = types.get(e.type);
+            if (target && type?.kind === "interface") {
+              error("invalid-construct", `${e.type} is an interface and cannot be constructed.`, e.type);
+              e.args.forEach(expression);
+              return e.type;
+            }
+            if (target && type && target.kind !== "class" && target.kind !== "import") {
+              error("invalid-construct", `${e.type} is not a class.`, e.type);
+            }
+            if (type?.modifiers?.abstract) {
+              error("abstract-instantiation", `${e.type} is abstract and cannot be constructed.`, e.type);
+            }
+            if (!type) { e.args.forEach(expression); return target ? e.type : undefined; }
+            const ctor = constructorOf(e.type);
+            if (ctor.unknown) e.args.forEach(expression);
+            else {
+              if (ctor.member.modifiers?.private && owner?.name !== ctor.owner?.name) {
+                error("inaccessible-member", `The constructor of ${e.type} is private.`, e.type);
+              }
+              checkArgs(ctor.member.params ?? [], e.args, "construct " + e.type);
+            }
+            return e.type;
+          }
+          case "call": {
+            const builtin = e.callee.kind === "ref" && !e.callee.ordinary && ["print", "append"].includes(e.callee.name);
+            if (builtin) {
+              const args = e.args.map(expression);
+              if (e.callee.name === "append" && args.length === 2) {
+                const list = args[0];
+                if (known(list) && family(list) !== "list") {
+                  error("argument-type-mismatch", `append expects a list, got ${display(list)}.`);
+                } else if (list?.element && mismatch(list.element, args[1])) {
+                  error("argument-type-mismatch", `append to ${display(list)} expects ${display(list.element)}, got ${display(args[1])}.`);
+                }
+              }
+              if (e.callee.name === "print" && args.length === 1 && known(args[0]) &&
+                  !["string", "number", "boolean"].includes(args[0])) {
+                error("unsupported-print", `print accepts a string, number or boolean, got ${display(args[0])}. TypeScript and Python format other values differently.`);
+              }
+              return "void";
+            }
+            if (e.callee.kind === "ref") {
+              const called = lookup(e.callee.name);
+              if (!called) { e.args.forEach(expression); return; }
+              if (called.kind === "function") {
+                checkArgs(called.params, e.args, e.callee.name);
+                return callResult(called, e.callee.name);
+              }
+              if (["class", "interface", "variable", "constant", "parameter", "loop binding"].includes(called.kind)) {
+                if (called.kind === "class" || called.kind === "interface") {
+                  error("invalid-call", `${e.callee.name} is a type. Use construct ${e.callee.name}(...).`, e.callee.name);
+                } else if (known(bindingType(called))) {
+                  error("invalid-call", `${e.callee.name} is not callable.`, e.callee.name);
+                }
+              }
+              e.args.forEach(expression);
+              return;
+            }
+            const { member } = memberPath(e.callee.parts);
+            const what = e.callee.parts.join(".");
+            if (!member) { e.args.forEach(expression); return; }
+            if (member.kind !== "method") {
+              error("invalid-call", `${what} is a ${member.kind}, not a method.`, what);
+              e.args.forEach(expression);
+              return;
+            }
+            checkArgs(member.params ?? [], e.args, what);
+            return callResult(member, what);
           }
         }
       }
@@ -119,49 +520,123 @@ export function checkBindings(body, report, { python = false } = {}) {
         } else if (node.params) {
           const params = new Map();
           for (const p of node.params) declare(params, p.name, { kind: "parameter", type: p.type }, node, path);
-          if (node.body) visit(node.body, path + "/body", [...scopes, params], node, members, owner);
+          if (node.body) {
+            visit(node.body, path + "/body", [...scopes, params], node, members, owner);
+            const returns = node.returns;
+            if (returns && returns !== "void" && node.kind !== "constructor" && !exits(node.body)) {
+              error("missing-return", `${node.name} must return ${display(returns)} on every path.`, node.name);
+            }
+          }
         } else {
           const actual = expression(node.init);
+          if (node.init && node.init.kind === "call" && actual === "void") {
+            error("assignment-type-mismatch", `${node.name} cannot store the result of a call that returns nothing.`, node.name);
+          }
           checkWrite(node.name, node.type, actual);
           if (fn) {
             if (current.get(node.name)?.pending === node) {
-              current.set(node.name, { ...node, type: node.type ?? actual });
+              const entry = { ...node, type: node.type ?? actual };
+              if (isNullable(node.type) && known(actual) && actual !== "null" && !isNullable(actual)) entry.narrowed = node.type.inner;
+              current.set(node.name, entry);
             }
           } else if (!members && !node.type) globals.get(node.name).type = actual;
         }
       } else if (node.op === "return") {
         const expected = fn.returns ?? "void";
         const actual = node.value ? expression(node.value) : "void";
-        if (mismatch(expected, actual)) error("return-type-mismatch",
+        if (fn.kind === "constructor" && node.value) {
+          error("return-type-mismatch", "A constructor cannot return a value.");
+        } else if (mismatch(expected, actual)) error("return-type-mismatch",
           `Return type mismatch in ${fn.name}. Expected ${display(expected)}, got ${display(actual)}.`);
+      } else if (node.op === "throw") {
+        const t = expression(node.value);
+        if (known(t) && t !== "string") error("throw-type-mismatch", `throw expects a string message, got ${display(t)}.`);
       } else if (node.op === "assign" || node.op === "set") {
         const target = node.target ?? { kind: "ref", name: node.name };
         const name = target.name ?? target.parts?.join(".") ?? "index";
-        const expected = expression(target);
-        const binding = target.kind === "ref" ? resolve(name)
-          : target.parts?.length === 2 && target.parts[0] === "this" ? members?.get(target.parts[1]) : null;
-        if (python && binding?.kind === "variable" && binding === globals.get(name)) {
+        let expected;
+        if (target.kind === "member") {
+          const { member, type } = memberPath(target.parts);
+          expected = type;
+          if (member && member.kind !== "property") {
+            error("immutable-binding", `Cannot assign to ${member.kind} ${name}`, name);
+          }
+          if (member?.modifiers?.readonly && !(fn.kind === "constructor" && target.parts[0] === "this" && target.parts.length === 2)) {
+            error("immutable-binding", "Cannot assign to property " + name, name);
+          }
+        } else if (target.kind === "index") {
+          expected = expression(target);
+        } else {
+          const binding = resolve(name);
+          expected = binding?.type;
+          if (!binding || binding.pending) lookup(name);
+        }
+        const binding = target.kind === "ref" ? resolve(name) : null;
+        if (python && binding?.kind === "variable" && (binding.origin ?? binding) === globals.get(name)) {
           error("unsupported-global-write", "Python requires an explicit global declaration to rebind " + name, name);
         }
-        if (binding && !binding.pending && (!["variable", "parameter", "property"].includes(binding.kind) ||
-            (binding.modifiers?.readonly && !(binding.kind === "property" && fn.kind === "constructor")))) {
+        if (binding && !binding.pending && !["variable", "parameter"].includes(binding.kind)) {
           error("immutable-binding", "Cannot assign to " + binding.kind + " " + name, name);
         }
-        checkWrite(name, expected, expression(node.value));
+        const actual = expression(node.value);
+        checkWrite(name, expected, actual);
+        // A write replaces any narrowing. A known non-null value narrows again.
+        if (binding && !binding.pending && fn && isNullable(binding.type)) {
+          const next = { ...binding, origin: binding.origin ?? binding };
+          delete next.narrowed;
+          if (known(actual) && actual !== "null" && !isNullable(actual)) next.narrowed = binding.type.inner;
+          else {
+            // A possibly-null write inside a branch widens the name in every enclosing block.
+            for (const scope of scopes) {
+              const entry = scope.get(name);
+              if (entry?.narrowed !== undefined && (entry.origin ?? entry) === next.origin) {
+                const wide = { ...entry };
+                delete wide.narrowed;
+                scope.set(name, wide);
+              }
+            }
+          }
+          current.set(name, next);
+        }
       } else if (node.op === "call") expression({ ...node, kind: "call" });
       else if (node.op === "if") {
-        expression(node.condition);
-        visit(node.then, path + "/then", [...scopes, new Map()], fn, members, owner);
-        if (node.else) visit(node.else, path + "/else", [...scopes, new Map()], fn, members, owner);
+        condition(node.condition, "if");
+        // x != null narrows x in the then branch; x == null narrows the else
+        // branch and, when the then branch always exits, the rest of the block.
+        const test = node.condition;
+        let narrowName = null, positive = false;
+        if (test?.kind === "binary" && (test.op === "==" || test.op === "!=")) {
+          const [a, b] = [test.left, test.right];
+          const ref = a.kind === "ref" && b.kind === "literal" && b.type === "null" ? a
+            : b.kind === "ref" && a.kind === "literal" && a.type === "null" ? b : null;
+          if (ref) { narrowName = ref.name; positive = test.op === "!="; }
+        }
+        const binding = narrowName && resolve(narrowName);
+        const narrowable = binding && !binding.pending && isNullable(binding.type);
+        const narrowed = () => ({ ...binding, origin: binding.origin ?? binding, narrowed: binding.type.inner });
+        const narrowScope = () => narrowable ? new Map([[narrowName, narrowed()]]) : new Map();
+        visit(node.then, path + "/then", [...scopes, positive ? narrowScope() : new Map()], fn, members, owner);
+        if (node.else) visit(node.else, path + "/else", [...scopes, positive ? new Map() : narrowScope()], fn, members, owner);
+        if (narrowable && !positive && exits(node.then) && fn) {
+          current.set(narrowName, narrowed());
+        }
       } else if (node.op === "for") {
         const iterable = expression(node.iterable);
+        const f = family(iterable);
+        if (isNullable(iterable)) error("nullable-access", "The loop collection can be null. Check it with != null first.");
+        else if (f === "map") error("unsupported-iteration", "Iterating a map is not portable. TypeScript records are not iterable.");
+        else if (known(iterable) && f !== "list" && f !== "string") error("unsupported-iteration", `Cannot iterate ${display(iterable)}.`);
+        reserved(node.name, node, path);
         if (python && resolve(node.name)) {
           error("unsupported-shadow", "Python cannot preserve loop shadowing of " + node.name, node.name);
         }
-        const loop = new Map([[node.name, { kind: "loop binding", type: iterable?.element }]]);
+        const loop = new Map([[node.name, { kind: "loop binding", type: f === "string" ? "string" : iterable?.element }]]);
         visit(node.body, path + "/body", [...scopes, loop], fn, members, owner);
       } else if (node.op === "export") {
-        for (const item of node.items) lookup(item.name);
+        for (const item of node.items) {
+          lookup(item.name);
+          if (item.alias) reserved(item.alias, node, path);
+        }
       }
     });
   }

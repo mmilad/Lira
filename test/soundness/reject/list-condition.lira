@@ -1,0 +1,6 @@
+# expect: condition-type-mismatch
+module m
+define export function main()
+  define constant xs: list[number] = list()
+  if xs
+    call print("x")

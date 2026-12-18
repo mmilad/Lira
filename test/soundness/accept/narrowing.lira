@@ -1,0 +1,27 @@
+module narrowing
+
+define class Node
+  define public property label: string
+  define public property next: Node? = null
+  define constructor(label: string)
+    set this.label = label
+
+define function describe(node: Node?) -> string
+  if node == null
+    return "none"
+  return node.label
+
+define function nextLabel(node: Node) -> string
+  define variable next: Node? = node.next
+  if next != null
+    return next.label
+  return "end"
+
+define export function main()
+  define constant a: Node = construct Node("a")
+  define constant b: Node = construct Node("b")
+  set a.next = b
+  call print(describe(null))
+  call print(describe(a))
+  call print(nextLabel(a))
+  call print(nextLabel(b))

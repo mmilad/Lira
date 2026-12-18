@@ -1,0 +1,12 @@
+module statics
+
+define class Counter
+  define public static property start: number = 10
+  define public static method label(n: number) -> string
+    if n > Counter.start
+      return "high"
+    return "low"
+
+define export function main()
+  call print(Counter.label(11))
+  call print(Counter.label(1))

@@ -90,29 +90,36 @@ print(json.dumps([scale(-2), greet("Zoë"), message, update(xs), xs]))
   parity(result, [-2.5, "Hello, Zoë", "empty", 5, [5, 8]]);
 });
 
-test("document numeric, equality and truthiness boundaries instead of asserting false parity", () => {
+test("document numeric boundaries and reject collection equality and truthiness", () => {
   const source = `module limits
 define function divide(x: number) -> number
   return 1 / x
-define function equal(xs: list[number], ys: list[number]) -> boolean
-  return xs == ys
-define function truth(xs: list[number]) -> boolean
-  if xs
-    return true
-  return false
 define function large() -> number
   return 9007199254740991 + 2`;
   const result = observe(source, `
-    console.log(JSON.stringify([String(divide(0)), equal([1], [1]), truth([]), String(large())]));
+    console.log(JSON.stringify([String(divide(0)), String(large())]));
   `, `
 try:
     division = str(divide(0))
 except ZeroDivisionError:
     division = "ZeroDivisionError"
-print(json.dumps([division, equal([1], [1]), truth([]), str(large())]))
+print(json.dumps([division, str(large())]))
 `);
-  assert.deepEqual(result.ts, ["Infinity", false, true, "9007199254740992"]);
-  assert.deepEqual(result.py, ["ZeroDivisionError", true, false, "9007199254740993"]);
+  assert.deepEqual(result.ts, ["Infinity", "9007199254740992"]);
+  assert.deepEqual(result.py, ["ZeroDivisionError", "9007199254740993"]);
+  // These used to generate code whose behavior differed (D053). They are now rejected.
+  const equal = importDSL(`module limits
+define function equal(xs: list[number], ys: list[number]) -> boolean
+  return xs == ys`);
+  assert.equal(equal.ir, null);
+  assert.equal(equal.errors[0].code, "comparison-type-mismatch");
+  const truth = importDSL(`module limits
+define function truth(xs: list[number]) -> boolean
+  if xs
+    return true
+  return false`);
+  assert.equal(truth.ir, null);
+  assert.equal(truth.errors[0].code, "condition-type-mismatch");
   const remainder = importDSL("module limits\ndefine function remainder() -> number\n  return -5 % 3");
   assert.equal(remainder.ir, null);
   assert.match(remainder.errors[0].error, /%/);

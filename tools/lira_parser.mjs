@@ -156,30 +156,30 @@ function tokenizeExpr(input) {
       continue;
     }
     if (ch === '"') {
+      // Lira string literals use JSON escapes, so printed IR strings reparse
+      // to the same value. Never drop a backslash silently.
       let j = i + 1;
-      let value = "";
-      while (j < src.length) {
-        if (src[j] === "\\" && j + 1 < src.length) {
-          value += src[j + 1];
-          j += 2;
-          continue;
-        }
-        if (src[j] === '"') break;
-        value += src[j];
-        j += 1;
-      }
+      while (j < src.length && src[j] !== '"') j += src[j] === "\\" ? 2 : 1;
       if (j >= src.length) throw new Error("unterminated string");
+      let value;
+      try {
+        value = JSON.parse(src.slice(i, j + 1));
+      } catch {
+        throw new Error("invalid string escape; use JSON escapes such as \\n, \\t, \\\", \\\\ or \\u00e9");
+      }
       tokens.push({ type: "string", value });
       i = j + 1;
       continue;
     }
     if (/[0-9]/.test(ch) || (ch === "-" && /[0-9]/.test(src[i + 1] || ""))) {
-      let j = i + 1;
-      while (j < src.length && /[0-9.]/.test(src[j])) j += 1;
-      const value = Number(src.slice(i, j));
+      const text = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(src.slice(i))[0];
+      if (/[0-9.A-Za-z_]/.test(src[i + text.length] ?? "")) {
+        throw Error("Expected a finite number representable in JSON");
+      }
+      const value = Number(text);
       if (!Number.isFinite(value) || Object.is(value, -0)) throw Error("Expected a finite number representable in JSON");
       tokens.push({ type: "number", value });
-      i = j;
+      i += text.length;
       continue;
     }
     if ("(),.[]".includes(ch)) {
@@ -735,6 +735,11 @@ function validateModifiers(kind, modifiers, scope, lineNo) {
     if (VISIBILITY.has(mod) && scope !== "class" && scope !== "interface") {
       issues.push(
         issue("visibility modifiers are only valid on type members", ["D007"], lineNo),
+      );
+    }
+    if (VISIBILITY.has(mod) && scope === "interface") {
+      issues.push(
+        issue("interface members are always public; remove the visibility modifier", ["D007", "D053"], lineNo),
       );
     }
   }
@@ -1325,7 +1330,9 @@ function reviewSource(text) {
       ? raw.match(/^\s*return\s+/)[0].length + 1
       : (match?.index ?? indentWidth(raw)) + 1;
     const rules = code === "return-type-mismatch" ? ["F1", "D043"]
-      : code === "immutable-binding" ? ["F2", "D020"] : ["D046"];
+      : code === "immutable-binding" ? ["F2", "D020"]
+      : ["unresolved-name", "uninitialized-name", "duplicate-name", "unsupported-shadow", "unsupported-global-write"].includes(code)
+        ? ["D046"] : ["D053"];
     const endColumn = match ? column + token.length : raw.trimEnd().length + 1;
     issues.push(issue(message, rules, line, { code, severity: "error", path, column, endColumn }));
   });

@@ -1,0 +1,4 @@
+# expect: invalid-lira
+module m
+define function fail(code: number)
+  throw code

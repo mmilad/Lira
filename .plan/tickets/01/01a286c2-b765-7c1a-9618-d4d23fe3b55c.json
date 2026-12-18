@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b765-7c1a-9618-d4d23fe3b55c",
+  "number": 48,
+  "title": "Add a super call for derived constructors",
+  "kind": "task",
+  "description": "",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "Any constructor in a derived class produced invalid TypeScript (TS2377) and skipped base initialization in Python. It is now rejected.",
+  "acceptance": [
+    {
+      "text": "Define the Lira spelling and IR for calling the base constructor",
+      "met": false
+    },
+    {
+      "text": "TS emits super(...) first; Python emits super().__init__(...)",
+      "met": false
+    },
+    {
+      "text": "Field defaults in derived classes work on both targets",
+      "met": false
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.606Z",
+  "updatedAt": "2026-12-18T01:27:17.606Z",
+  "assignee": null
+}

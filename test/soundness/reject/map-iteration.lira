@@ -1,0 +1,6 @@
+# expect: unsupported-iteration
+module m
+define export function main()
+  define constant m: map[string, number] = map()
+  for k in m
+    call print(k)

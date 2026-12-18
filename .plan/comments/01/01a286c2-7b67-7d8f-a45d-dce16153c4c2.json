@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-7b67-7d8f-a45d-dce16153c4c2",
+  "ticketId": "01a28534-5627-7113-a382-16cb80edc64f",
+  "body": "Review correction: 'no case silently drops fields' did not hold. Lira string escapes were corrupted (\\n became n) and Python dropped export aliases. Both are fixed under LIRA-42.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T01:27:02.248Z"
+}

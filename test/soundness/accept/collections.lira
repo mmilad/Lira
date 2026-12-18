@@ -1,0 +1,18 @@
+module collections
+
+define function total(xs: list[number]) -> number
+  define variable sum: number = 0
+  for x in xs
+    assign sum = sum + x
+  return sum
+
+define export function main()
+  define constant xs: list[number] = list(1, 2, 3)
+  call append(xs, 4)
+  define constant names: map[string, string] = map()
+  set names["a"] = "Ada"
+  call print(names["a"])
+  if total(xs) == 10
+    call print("ten")
+  for ch in "ab"
+    call print(ch)

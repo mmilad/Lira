@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286c2-b764-7388-8f7d-f9def01e7aaa",
+  "number": 47,
+  "title": "Emit Lira equality as TypeScript strict equality",
+  "kind": "task",
+  "description": "",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a286c2-7b6a-78c7-8ad1-ca75b425e20e",
+  "why": "Lira == was emitted as loose ==, which coerces in TypeScript and disagrees with Python. LIRA-29 already forbids coercive rewriting.",
+  "acceptance": [
+    {
+      "text": "TS output uses === and !==",
+      "met": false
+    },
+    {
+      "text": "The TS frontend maps === and !== to Lira equality and refuses loose == with a clear message",
+      "met": false
+    },
+    {
+      "text": "Golden changes are recorded as an intentional breaking change",
+      "met": false
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T01:27:17.605Z",
+  "updatedAt": "2026-12-18T01:27:17.605Z",
+  "assignee": null
+}

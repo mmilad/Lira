@@ -1,0 +1,7 @@
+# expect: inaccessible-member
+module m
+define class S
+  define private property secret: string = "x"
+define export function main()
+  define constant s: S = construct S()
+  call print(s.secret)
