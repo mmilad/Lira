@@ -149,3 +149,15 @@ function blockersFor(keyword, target) {
   assert.ok(found.length, `${keyword} is blocked for ${target}`);
   return found;
 }
+
+test("corpus report reads directories without executing code and hides paths unless asked", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const run = (...args) => spawnSync(process.execPath, ["tools/corpus_report.mjs", ...args], { cwd: path.join(root, ".."), encoding: "utf8" });
+  const dir = path.join(root, "lira_output/py/notes_app");
+  const hidden = run(dir);
+  assert.equal(hidden.status, 0, hidden.stderr);
+  assert.match(hidden.stdout, /^Files: 5 /);
+  assert.match(hidden.stdout, /\| py\.syntax\.\w+ \| \d+ \|/);
+  assert.doesNotMatch(hidden.stdout, /memory_store/);
+  assert.match(run("--paths", dir).stdout, /\| memory_store\.py \|/);
+});
