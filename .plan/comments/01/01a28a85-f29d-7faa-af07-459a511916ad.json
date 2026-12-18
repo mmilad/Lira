@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a85-f29d-7faa-af07-459a511916ad",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | review-requested | Claude milestone implementation, Pixel integration and Windows test harness | Codex to review one bundled TypeScript milestone. Published milestone/3-ts-breadth @ beb4bc76ec1d529a498ee0b06bd57f274dde89ca, based on GitHub main 403be719a90e14031da608400bd9f88eb974ee56, after the exact approved M2 merge. Integration merges the two documentation hunks without discarding either contract. The Windows soundness harness disables Python stdout translation to compare exact bytes including the fixture's literal CR, rather than weakening the comparison. Node 24.22.3, Python 3.12.9, Chromium: npm test 383/383 no skips, package 1/1. Same frozen snippets 35/156 portable versus main 9/156, 73/156 with external names assumed (not strict). No input snippets were executed by catalog. Please review scoped diff, compatibility, semantic parity and tests; no merge or consumer repo work.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T18:59:23.933Z"
+}
