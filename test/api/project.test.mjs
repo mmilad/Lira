@@ -95,6 +95,73 @@ test("a genuinely missing export stays blocking next to unrelated opaque code", 
     [["import-not-exported", "/body/0/items/0", true]]);
 });
 
+const fileIssues = (p, file) => p.issues.filter(i => i.file === file).map(i => [i.code, i.path, i.blocking]);
+
+test("an aliased re-export provides only its exported name", () => {
+  const p = resolveTs({ entry: "c.ts", files: {
+    "a.ts": "export function f(): number { return 1 }\n",
+    "b.ts": 'export { f as g } from "./a"\n',
+    "c.ts": 'import { g, f, missing } from "./b"\n',
+  } });
+  assert.equal(p.ok, false);
+  assert.deepEqual(fileIssues(p, "c.ts"), [
+    ["import-unverified", "/body/0/items/0", false],
+    ["import-not-exported", "/body/0/items/1", true],
+    ["import-not-exported", "/body/0/items/2", true],
+  ]);
+  assert.deepEqual(p.issues.find(i => i.code === "import-unverified").opaque, ["/body/0"]);
+  assert.deepEqual(fileIssues(p, "b.ts"), [["unsupported-import", "/body/0", false]]);
+  assert.deepEqual(p.edges.map(e => [e.from, e.status]), [["b.ts", "opaque"], ["c.ts", "resolved"]]);
+  assert.deepEqual(p.links, []);
+});
+
+test("finite re-export lists, type specifiers and namespace re-exports name exactly what they export", () => {
+  const p = resolveTs({ files: {
+    "a.ts": "export function f(): number { return 1 }\nexport interface T { x: number }\n",
+    "b.ts": 'export { f, /* note */ f as h, // why\n  type T as U, } from "./a"\nexport * as ns from "./a"\nexport {} from "./a"\n',
+    "c.ts": 'import { f, h, U, ns, T, g } from "./b"\n',
+  } });
+  assert.equal(p.ok, false);
+  assert.deepEqual(fileIssues(p, "c.ts"), [
+    ["import-unverified", "/body/0/items/0", false],
+    ["import-unverified", "/body/0/items/1", false],
+    ["import-unverified", "/body/0/items/2", false],
+    ["import-unverified", "/body/0/items/3", false],
+    ["import-not-exported", "/body/0/items/4", true],
+    ["import-not-exported", "/body/0/items/5", true],
+  ]);
+  const opaque = p.issues.filter(i => i.code === "import-unverified").map(i => i.opaque);
+  assert.deepEqual(opaque, [["/body/0"], ["/body/0"], ["/body/0"], ["/body/1"]]);
+});
+
+test("export * leaves any name but default unverified", () => {
+  const p = resolveTs({ files: {
+    "a.ts": "export function f(): number { return 1 }\n",
+    "star.ts": 'export * from "./a"\n',
+    "use.ts": 'import { anything, default as d } from "./star"\n',
+  } });
+  assert.equal(p.ok, false);
+  assert.deepEqual(fileIssues(p, "use.ts"), [
+    ["import-unverified", "/body/0/items/0", false],
+    ["import-not-exported", "/body/0/items/1", true],
+  ]);
+});
+
+test("export default separated by comments still provides only default", () => {
+  const p = resolveTs({ files: {
+    "block.ts": "export /* the value */ default 1\nexport function k(): number { return 1 }\n",
+    "line.ts": "export // the value\n  default 2\n",
+    "use.ts": 'import { f, default as d } from "./block"\nimport { g, default as e } from "./line"\n',
+  } });
+  assert.equal(p.ok, false);
+  assert.deepEqual(fileIssues(p, "use.ts"), [
+    ["import-not-exported", "/body/0/items/0", true],
+    ["import-unverified", "/body/0/items/1", false],
+    ["import-not-exported", "/body/1/items/0", true],
+    ["import-unverified", "/body/1/items/1", false],
+  ]);
+});
+
 test("a module can re-export a name it imported", () => {
   const p = resolveTs({ files: {
     "index.ts": 'import { twice } from "./math"\nexport { twice }\n',
