@@ -111,6 +111,8 @@ function emitTsExprRaw(expr) {
       return `${expr.op}(${emitTsExpr(expr.expr)})`;
     case "binary":
       return `(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
+    case "conditional":
+      return `(${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)})`;
     case "call": {
       if (isPrintCallee(expr.callee)) {
         if (expr.args?.length !== 1) throw Error("print requires one argument");
@@ -231,6 +233,8 @@ function emitPyExprRaw(expr) {
     case "unary":
       if (expr.op === "not") return `(not ${emitPyExpr(expr.expr)})`;
       return `(${expr.op}${emitPyExpr(expr.expr)})`;
+    case "conditional":
+      return `(${emitPyExpr(expr.then)} if ${emitPyExpr(expr.condition)} else ${emitPyExpr(expr.else)})`;
     case "binary":
       if (expr.op === "/" && pyContext) {
         pyContext.helpers.add("div");
@@ -319,6 +323,9 @@ function emitTsStmtRaw(stmt, indent) {
   if (stmt.op === "set") {
     return `${pad}${emitTsExpr(stmt.target)} = ${emitTsExpr(stmt.value)};`;
   }
+  if (stmt.op === "update") {
+    return `${pad}${emitTsExpr(stmt.target)} ${stmt.operator}= ${emitTsExpr(stmt.value)};`;
+  }
   if (stmt.op === "call") {
     return `${pad}${emitTsExpr({ kind: "call", callee: stmt.callee, args: stmt.args })};`;
   }
@@ -363,6 +370,13 @@ function emitPyStmtRaw(stmt, indent) {
   }
   if (stmt.op === "set") {
     return `${pad}${emitPyExpr(stmt.target)} = ${emitPyExpr(stmt.value)}`;
+  }
+  if (stmt.op === "update") {
+    // LIRA-83: Python division by zero raises, so /= goes through _lira_div.
+    if (stmt.operator === "/") {
+      return `${pad}${emitPyExpr(stmt.target)} = ${emitPyExpr({ kind: "binary", op: "/", left: stmt.target, right: stmt.value })}`;
+    }
+    return `${pad}${emitPyExpr(stmt.target)} ${stmt.operator}= ${emitPyExpr(stmt.value)}`;
   }
   if (stmt.op === "call") {
     return `${pad}${emitPyExpr({ kind: "call", callee: stmt.callee, args: stmt.args })}`;
@@ -570,6 +584,7 @@ function checkInitializerScope(ctor, defaults) {
   function collect(body) {
     for (const n of body || []) {
       if (n.op === "define" || n.op === "for" || n.op === "assign") local.add(n.name);
+      if (n.op === "update" && n.target.kind === "ref") local.add(n.target.name);
       collect(n.then);
       collect(n.else);
       collect(n.body);

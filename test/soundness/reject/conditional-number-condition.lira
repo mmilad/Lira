@@ -1,0 +1,4 @@
+# expect: condition-type-mismatch
+module cnc
+define function f(n: number) -> string
+  return if n then "some" else "none"

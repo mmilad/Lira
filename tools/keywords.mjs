@@ -61,7 +61,7 @@ export function keywordsOf(ir) {
       return;
     }
     if (e.kind === "call" && e.callee.kind === "member") out.push({ keyword: "expr.member", path: path + "/callee" });
-    for (const key of ["expr", "left", "right", "target", "index"]) expression(e[key], path + "/" + key);
+    for (const key of ["expr", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
     for (const key of ["args", "elements"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
   }
   function param(p, path) {
@@ -97,7 +97,7 @@ export function keywordsOf(ir) {
         return expression({ ...n, kind: "call" }, path);
       default: out.push({ keyword: "stmt." + n.op, path });
     }
-    if (n.op === "set") expression(n.target, path + "/target");
+    if (n.op === "set" || n.op === "update") expression(n.target, path + "/target");
     for (const key of ["value", "condition", "iterable"]) expression(n[key], path + "/" + key);
     (n.args ?? []).forEach((x, i) => expression(x, `${path}/args/${i}`));
     for (const key of ["then", "else", "body"]) statements(n[key], path + "/" + key);
@@ -119,10 +119,10 @@ export const SHARED = new Set([
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
   "type.list", "type.map", "type.nullable", "type.inferred", "type.function",
-  "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
+  "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.update", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
-  "expr.unary.-", "expr.unary.not", "expr.lambda",
+  "expr.unary.-", "expr.unary.not", "expr.lambda", "expr.conditional",
   ...["+", "-", "*", "/", "==", "!=", "<", ">", "<=", ">=", "and", "or"].map(op => "expr.binary." + op),
   "builtin.print", "builtin.append",
 ]);

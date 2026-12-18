@@ -1,0 +1,8 @@
+# expect: unsupported-update
+module und
+define class Box
+  define property size: number = 4
+define class Holder
+  define property box: Box = construct Box()
+  define method halve()
+    set this.box.size /= 2

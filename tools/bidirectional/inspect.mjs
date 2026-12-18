@@ -55,6 +55,7 @@ export function operations(ir) {
       case "index": child("target"); child("index"); event("read", value(n)); break;
       case "unary": child("expr"); break;
       case "binary": child("left"); child("right"); break;
+      case "conditional": child("condition"); child("then"); child("else"); break;
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;
@@ -69,6 +70,10 @@ export function operations(ir) {
           visit(n.target.index, at + "/target/index", scope);
         } else if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
         child("value"); event("write", value(n.target)); break;
+      // LIRA-83: an update reads its target, then writes it.
+      case "update":
+        if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
+        event("read", value(n.target)); child("value"); event("write", value(n.target)); break;
       case "import": case "export": event(n.op, n.source ?? n.items.map(i => i.name).join(", ")); break;
       default: throw Error("Unknown operation " + (n.kind ?? n.op));
     }
@@ -101,6 +106,9 @@ export function describe(ir, links = []) {
       nested("expression"); many("body", depth + 1);
     } else if (n.op === "set" || n.op === "assign") {
       say("Writes " + value(n.value) + " to " + (n.name ?? value(n.target)));
+      nested("value");
+    } else if (n.op === "update") {
+      say(`Updates ${value(n.target)} with ${n.operator} ${value(n.value)}`);
       nested("value");
     } else if (n.op === "return" || n.op === "throw") {
       say((n.op === "return" ? "Returns" : "Throws") + (n.value ? " " + value(n.value) : ""));

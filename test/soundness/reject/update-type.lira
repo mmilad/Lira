@@ -1,0 +1,6 @@
+# expect: assignment-type-mismatch
+module ut
+define function f() -> number
+  define variable n: number = 1
+  assign n += "x"
+  return n

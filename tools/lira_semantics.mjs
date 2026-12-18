@@ -556,6 +556,20 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             if (known(t) && t !== "number") error("operand-type-mismatch", `Unary - expects a number, got ${display(t)}.`);
             return "number";
           }
+          case "conditional": {
+            // LIRA-83: both targets evaluate the condition, then one branch.
+            condition(e.condition, "if ... then ... else");
+            const a = expression(e.then), b = expression(e.else);
+            if (!known(a) || !known(b)) return;
+            const l = nonNull(a), r = nonNull(b);
+            if (!l && !r) return "null";
+            if (!l || !r) return { kind: "nullable", inner: l ?? r };
+            if (mismatch(l, r) || mismatch(r, l)) {
+              error("operand-type-mismatch", `Both branches of if ... then ... else need the same type, got ${display(a)} and ${display(b)}.`);
+              return;
+            }
+            return isNullable(a) || isNullable(b) ? { kind: "nullable", inner: l } : l;
+          }
           case "binary": {
             if (e.op === "and" || e.op === "or") {
               const left = condition(e.left, e.op), right = condition(e.right, e.op);
@@ -771,8 +785,18 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       } else if (node.op === "throw") {
         const t = expression(node.value);
         if (known(t) && t !== "string") error("throw-type-mismatch", `throw expects a string message, got ${display(t)}.`);
-      } else if (node.op === "assign" || node.op === "set") {
+      } else if (node.op === "assign" || node.op === "set" || node.op === "update") {
         const target = node.target ?? { kind: "ref", name: node.name };
+        if (node.op === "update") {
+          if (!["+", "-", "*", "/"].includes(node.operator) || !["ref", "member"].includes(target.kind)) {
+            error("unsupported-update", "An update needs +, -, * or / and a name or property target.");
+            return;
+          }
+          // Python spells x /= y as x = _lira_div(x, y), reading the receiver twice.
+          if (node.operator === "/" && target.kind === "member" && target.parts.length > 2) {
+            error("unsupported-update", "/= on a nested property would read its receiver twice in Python. Use a local.");
+          }
+        }
         const name = target.name ?? target.parts?.join(".") ?? "index";
         let expected;
         if (target.kind === "member") {
@@ -800,7 +824,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         if (binding && !binding.pending && !["variable", "parameter"].includes(binding.kind)) {
           error("immutable-binding", "Cannot assign to " + binding.kind + " " + name, name);
         }
-        const actual = expression(node.value);
+        // LIRA-83: an update reads the target, then evaluates the value.
+        const actual = expression(node.op === "update" ? { kind: "binary", op: node.operator, left: target, right: node.value } : node.value);
         checkWrite(name, expected, actual);
         if (binding?.needsInit) flow.assigned.add(binding.needsInit);
         if (target.kind === "member" && inConstructor && target.parts[0] === "this" && target.parts.length === 2) {

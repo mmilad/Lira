@@ -234,6 +234,10 @@ function analyze(source, moduleName) {
     }
     if (ts.isPrefixUnaryExpression(n) && [K.ExclamationToken, K.MinusToken].includes(n.operator))
       return mark(n, { kind: "unary", op: n.operator === K.MinusToken ? "-" : "not", expr: expr(n.operand) });
+    // LIRA-83: c ? a : b evaluates c, then exactly one branch, in both targets.
+    if (ts.isConditionalExpression(n)) {
+      return mark(n, { kind: "conditional", condition: expr(n.condition), then: expr(n.whenTrue), else: expr(n.whenFalse) });
+    }
     if (ts.isBinaryExpression(n)) {
       const op = n.operatorToken.getText();
       if (op === "==" || op === "!=")
@@ -308,6 +312,14 @@ function analyze(source, moduleName) {
       if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
         return mark(n, { op: "super", args: e.arguments.map(expr) });
       if (ts.isCallExpression(e)) return mark(n, call(e, true));
+      // LIRA-83: compound assignment and ++/-- as statements only.
+      const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
+      if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind]) {
+        return mark(n, update(e.left, compound[e.operatorToken.kind], expr(e.right)));
+      }
+      if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && [K.PlusPlusToken, K.MinusMinusToken].includes(e.operator)) {
+        return mark(n, update(e.operand, e.operator === K.PlusPlusToken ? "+" : "-", { kind: "literal", type: "number", value: 1 }));
+      }
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
           { op: "assign", name: identifier(e.left), value: expr(e.right) }));
@@ -316,6 +328,12 @@ function analyze(source, moduleName) {
       }
     }
     reject(n);
+  }
+
+  function update(target, operator, value) {
+    if (ts.isIdentifier(target) || (ts.isPropertyAccessExpression(target) && !target.questionDotToken))
+      return { op: "update", target: access(target), operator, value };
+    reject(target, "Compound assignment needs a name or a property as its target");
   }
 
   function callable(n, kind, allowed) {

@@ -27,6 +27,7 @@ export type Expression =
   | { kind: "construct"; type: string; args: Expression[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression }
+  | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
   | { kind: "list"; elements: Expression[] }
   | { kind: "map"; entries: [] }
   | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null }
@@ -55,6 +56,7 @@ export type Statement = { id?: string } & (
   | { op: "super"; args: Expression[] }
   | { op: "assign"; name: string; value: Expression }
   | { op: "set"; target: Reference | Index; value: Expression }
+  | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
   | { op: "while"; condition: Expression; body: Statement[] }

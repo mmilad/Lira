@@ -619,3 +619,13 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 - Facts gain `version: 2`, a `types` map (IR path to checked Lira type) and `forward` events. Types come from the same checker pass that guards conversion, so a recorded type is one the emitters rely on; unknown types are left out rather than guessed.
 - `forward` is syntactic: an argument that is a parameter (or captured parameter, for lambdas) or a `this` path. Shadowing by a local stops forwarding for the rest of the callable, preferring a missed fact over a false one. Facts stay free of role guesses.
+
+## D073 — Conditional expressions and statement updates (LIRA-83)
+
+2026-12-18, milestone 3. The Recognizer catalog (PR 3) uses `?:` in 5 snippets and `++`/`+=` in 3.
+
+- `{ kind: "conditional", condition, then, else }`, spelled `if c then a else b`. TypeScript `c ? a : b` and Python `a if c else b` both evaluate the condition first and then one branch. Branch types must agree like the operands of `and`/`or` (LIRA-68).
+- `{ op: "update", target, operator, value }` for `+=`, `-=`, `*=`, `/=` on a name or property, as a statement only. `x++` and `x--` read as `x += 1` and `x -= 1`; as statements their result is unused, so nothing is lost. A separate op (not a flag on assign) keeps an older reader from mistaking an update for a plain write.
+- Evaluation order matches: both targets read the target (evaluating the receiver once), then the value, then write. Python `/=` becomes `x = _lira_div(x, v)` for IEEE division, which reads the receiver twice, so it is refused on nested properties. Index targets and `%=`, `**=` and increments inside expressions stay TypeScript-only.
+- A Python function that updates a module variable would make it local, so this is refused like an assignment (`unsupported-global-write`).
+

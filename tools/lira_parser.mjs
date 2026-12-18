@@ -249,7 +249,10 @@ function tokenizeExpr(input) {
         i = header.end;
         continue;
       }
-      if (word === "and" || word === "or" || word === "not") {
+      if (word === "if") {
+        // LIRA-83: if c then a else b is a conditional expression.
+        tokens.push({ type: "if" });
+      } else if (word === "and" || word === "or" || word === "not") {
         tokens.push({ type: "op", value: word });
       } else if (word === "true" || word === "false") {
         tokens.push({ type: "boolean", value: word === "true" });
@@ -489,6 +492,17 @@ function parsePrimaryAtom(p) {
   if (t.type === "null") {
     p.take();
     return { kind: "literal", type: "null", value: null };
+  }
+  if (t.type === "if") {
+    p.take();
+    const condition = parseOr(p);
+    if (p.peek()?.type !== "id" || p.peek().value !== "then") throw new Error("expected then in if c then a else b");
+    p.take();
+    const then = parseOr(p);
+    if (p.peek()?.type !== "id" || p.peek().value !== "else") throw new Error("expected else in if c then a else b");
+    p.take();
+    // The else branch extends as far as possible, like a lambda body.
+    return { kind: "conditional", condition, then, else: parseOr(p) };
   }
   if (t.type === "lambda") {
     p.take();
@@ -1137,15 +1151,17 @@ function reviewSource(text) {
     }
 
     if (line.startsWith("assign ")) {
-      const m = line.match(/^assign\s+([A-Za-z_][\w]*)\s*=\s*(.+)$/);
+      const m = line.match(/^assign\s+([A-Za-z_][\w]*)\s*([-+*/]?)=(?!=)\s*(.+)$/);
       if (!m) {
         issues.push(issue(`invalid assign syntax: ${line}`, ["F2"], idx));
         continue;
       }
       try {
-        const value = parseExpression(m[2]);
+        const value = parseExpression(m[3]);
         counters.stmt += 1;
-        addStatement({ id: `stmt_${counters.stmt}`, op: "assign", name: m[1], value });
+        // LIRA-83: assign x += v updates x in place.
+        if (m[2]) addStatement({ id: `stmt_${counters.stmt}`, op: "update", target: { kind: "ref", name: m[1] }, operator: m[2], value });
+        else addStatement({ id: `stmt_${counters.stmt}`, op: "assign", name: m[1], value });
       } catch (err) {
         issues.push(issue(err.message, ["F2", "F3"], idx));
       }
@@ -1186,7 +1202,10 @@ function reviewSource(text) {
         continue;
       }
       try {
-        const target = parseExpression(rest.slice(0, eq));
+        // LIRA-83: set a.b += v updates a property in place.
+        const operator = "+-*/".includes(rest[eq - 1]) ? rest[eq - 1] : null;
+        if (rest[eq + 1] === "=") throw new Error("set needs = between target and value");
+        const target = parseExpression(rest.slice(0, operator ? eq - 1 : eq));
         // One spelling per meaning: a plain name is rebound with assign, so
         // TypeScript round trips cannot turn set into assign (LIRA-50).
         if (target.kind === "ref") {
@@ -1197,6 +1216,11 @@ function reviewSource(text) {
         }
         const value = parseExpression(rest.slice(eq + 1));
         counters.stmt += 1;
+        if (operator) {
+          if (target.kind !== "member") throw new Error("set ... " + operator + "= updates a member; update a variable with assign");
+          addStatement({ id: `stmt_${counters.stmt}`, op: "update", target, operator, value });
+          continue;
+        }
         addStatement({
           id: `stmt_${counters.stmt}`,
           op: "set",

@@ -30,6 +30,8 @@ function expression(e) {
     case "call": return "call " + expression(e.callee) + args(e.args);
     case "unary": return e.op + " (" + expression(e.expr) + ")";
     case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
+    // LIRA-83: always parenthesized, because the else branch extends as far as possible.
+    case "conditional": return `(if ${expression(e.condition)} then ${expression(e.then)} else ${expression(e.else)})`;
     case "lambda":
       // D071: always parenthesized, because the body extends as far as possible.
       if (!e.expression) throw Error("Lira lambdas have one expression as their body (LIRA-27)");
@@ -68,6 +70,7 @@ function statement(n) {
     case "export": return "export " + items(n);
     case "assign": return "assign " + n.name + " = " + expression(n.value);
     case "set": return "set " + expression(n.target) + " = " + expression(n.value);
+    case "update": return (n.target.kind === "ref" ? "assign " : "set ") + expression(n.target) + " " + n.operator + "= " + expression(n.value);
     case "call": return expression(n);
     case "super": return "call super(" + n.args.map(expression).join(", ") + ")";
     case "return": return n.value ? "return " + expression(n.value) : "return";

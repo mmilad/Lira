@@ -1,0 +1,4 @@
+# expect: operand-type-mismatch
+module cbt
+define function f(flag: boolean) -> number
+  return if flag then 1 else "one"

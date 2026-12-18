@@ -24,6 +24,7 @@ export function value(e) {
     case "binary": return "(" + value(e.left) + " " + e.op + " " + value(e.right) + ")";
     case "list": return "[" + args(e.elements) + "]";
     case "map": return "{}";
+    case "conditional": return "(if " + value(e.condition) + " then " + value(e.then) + " else " + value(e.else) + ")";
     case "lambda": return "a function " + params(e);
     case "opaque": return e.text;
     default: return unhandled(e);

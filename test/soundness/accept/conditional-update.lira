@@ -1,0 +1,38 @@
+module condupd
+define class Counter
+  define property count: number = 0
+  define property label: string = "n"
+  define method bump(by: number)
+    set this.count += by
+    set this.label += "!"
+define function sign(x: number) -> string
+  return if x < 0 then "negative" else if x == 0 then "zero" else "positive"
+define function pick(flag: boolean, name: string?) -> string?
+  return if flag then name else null
+define export function main()
+  define variable total: number = 10
+  assign total += 5
+  assign total -= 1
+  assign total *= 2
+  assign total /= 4
+  call print(total)
+  define variable zero: number = 1
+  assign zero /= 0
+  call print(zero)
+  define variable s: string = "a"
+  assign s += "b"
+  call print(s)
+  define constant c = construct Counter()
+  call c.bump(3)
+  call c.bump(4)
+  call print(c.count)
+  call print(c.label)
+  call print(call sign(0 - 2))
+  call print(call sign(0))
+  call print(call sign(5))
+  call print(call pick(true, "x") == "x")
+  call print(call pick(false, "x") == null)
+  define variable i: number = 0
+  while i < 3
+    assign i += 1
+  call print(i)
