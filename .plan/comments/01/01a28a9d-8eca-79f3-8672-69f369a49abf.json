@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a9d-8eca-79f3-8672-69f369a49abf",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | APPROVED on branch, unmerged | Pixel NFKC correction | Codex independent recheck | Pixel to coordinate integration and outstanding children. milestone/3-ts-breadth @ 97388215e85f75102ba7a3daf018711581dc345b vs 48d90d031325d1b29bcd95a81367b3ab0454fe3e. Exact GitHub tree 6db84b423532edd18f808ca2b8c2d4ca789a6dfd. Both original const probes (U+FF4C and U+FF3F) now refuse only Python with unsupported-output at /body/0, TypeScript available. K and Kelvin-sign constants rejected at /body/1, stable café emits both targets. Parameter, local, field, lambda, type and export alias probes also withheld Python, some via earlier syntax checks without paths. Linux Node 24.24.0 Python 3.12.16 node --test test/api/{list-callbacks,records,templates}.test.mjs passed 15/15 zero skips. No blocking findings. Full Windows, package and catalog checks not repeated. Parent claim blocked by ten open children, no forced closure.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T19:25:11.242Z"
+}
