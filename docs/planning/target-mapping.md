@@ -154,8 +154,8 @@ The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric
 | 9007199254740991 + 2 | 9007199254740992 | 9007199254740993 | runtime divergence |
 | print(10 / 2), print(true), print(1e16) | 5, true, 10000000000000000 | same | D058 helpers `_lira_div` and `_lira_str` |
 | xs[4 / 2] | element | element | D058: exact division yields an int |
-| xs[7 / 2] | undefined | TypeError | runtime divergence, both invalid |
-| xs[i] with computed negative or out-of-range i | undefined | wraps or IndexError | runtime divergence |
+| xs[7 / 2] | undefined | IndexError (D066 `_lira_index`) | precondition, both invalid |
+| xs[i] with computed negative or out-of-range i | undefined (read), sets a property or extends (write) | IndexError, never wraps (D069) | precondition, both invalid |
 | Two lists compared with == | identity | contents | rejected: comparison-type-mismatch (D053) |
 | List or map used as a condition | always true | false when empty | rejected: condition-type-mismatch (D053) |
 | "a" + 1 | "a1" | TypeError | rejected: operand-type-mismatch (D053) |

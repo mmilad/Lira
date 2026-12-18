@@ -33,7 +33,8 @@ function js(source) {
 function execute(bin, args) {
   const r = spawnSync(bin, args, { timeout: 5000, encoding: "utf8" });
   assert.equal(r.status, 0, String(r.stderr));
-  return r.stdout.trimEnd();
+  // Python's text stdout writes CRLF on Windows (LIRA-72).
+  return r.stdout.replaceAll("\r\n", "\n").trimEnd();
 }
 const node = code => execute(process.execPath, ["--input-type=module", "-e", js(code)]);
 function pair(body, expected, requireBoth = false) {
@@ -42,7 +43,7 @@ function pair(body, expected, requireBoth = false) {
     const code = file("lira", source, target, true);
     if (code === null && !requireBoth) continue;
     assert.ok(code, target);
-    const out = target === "ts" ? node(code) : execute("python3", ["-I", "-B", "-c", code]);
+    const out = target === "ts" ? node(code) : execute("python3", ["-I", "-B", "-X", "utf8", "-c", code]);
     assert.equal(out, expected, target + " changed the output");
   }
 }

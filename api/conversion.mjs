@@ -4,6 +4,7 @@ import { describe, operations } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { blockerIssues, keywordReport } from "../tools/keywords.mjs";
 import { emitTypeScript, traceEmission } from "../tools/emitters.mjs";
+import { checkBindings } from "../tools/lira_semantics.mjs";
 
 const extensions = {
   ts: "ts", py: "py", lira: "lira", ir: "ir.json", json: "json", description: "txt", facts: "facts.json",
@@ -21,6 +22,24 @@ function parsed(unit) {
 }
 
 // The portable entry has no import edge to the compiler or to Node builtins.
+// LIRA-79: Python orders strings by code point, TypeScript and Lira by UTF-16
+// code unit. Python ordering is portable only between two known numbers.
+function pythonOrderIssues(portable, target) {
+  const orderTypes = new WeakMap();
+  checkBindings(portable.body, () => {}, { orderTypes });
+  const found = [];
+  (function walk(node, path) {
+    if (!node || typeof node !== "object") return;
+    if (node.kind === "binary" && ["<", ">", "<=", ">="].includes(node.op) && orderTypes.get(node) !== "number") {
+      found.push(outputIssue(target, Object.assign(Error(
+        `${target} cannot express py.str.order. Python orders strings by code point, ${target === "ts" ? "TypeScript" : "Lira"} by UTF-16 code unit.`),
+        { path }), { keyword: "py.str.order" }));
+    }
+    for (const [key, value] of Object.entries(node)) walk(value, path + "/" + key);
+  })(portable.body, "/body");
+  return found;
+}
+
 export function createAPI(analysis, python) {
   function parse(input) {
     if (typeof input?.source !== "string") return failed(invalid("Expected a text source."));
@@ -82,6 +101,8 @@ export function createAPI(analysis, python) {
       if (target === "py") return python.emitPython(ir).code;
       if (target === "ts" || target === "lira") {
         const portable = { module: { op: "module", name: ir.module.name }, body: ir.body };
+        const order = pythonOrderIssues(portable, target).map(i => locate(i, unit));
+        if (order.length) throw Object.assign(Error(order[0].message), { issues: order });
         return target === "lira" ? printDSL(portable) : emitDSL(portable, "ts");
       }
     }

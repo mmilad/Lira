@@ -1,0 +1,9 @@
+module order
+define export function main()
+  define constant high: string = "\uffff"
+  define constant face: string = "\ud83d\ude00"
+  call print(high < face)
+  call print(face < high)
+  call print("a" <= "b")
+  call print("ab" > "a")
+  call print(1 < 2)

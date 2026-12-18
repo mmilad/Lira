@@ -72,13 +72,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -475,13 +475,14 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             const type = expression(e.target);
             indexed.set(e, type);
             const index = expression(e.index);
-            indexTypes?.set(e, index);
             if (isNullable(type)) {
               error("nullable-access", "Indexed value can be null. Check it with != null first.");
               return;
             }
             const f = family(type);
             if (f === "list" || f === "string") {
+              // D069: only list and string positions go through _lira_index; map keys stay values.
+              indexTypes?.set(e, index);
               if (known(index) && index !== "number") error("index-type-mismatch", `${display(type)} index must be a number, got ${display(index)}.`);
               const literal = e.index.kind === "literal" ? e.index.value
                 : e.index.kind === "unary" && e.index.op === "-" && e.index.expr.kind === "literal" ? -e.index.expr.value : null;
@@ -548,6 +549,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               error("operand-type-mismatch", `${e.op} cannot use a value that can be null.`);
             }
             if (ordering.has(e.op)) {
+              // LIRA-79: string order differs between the runtimes; record the operand types.
+              orderTypes?.set(e, l === r && (l === "number" || l === "string") ? l : undefined);
               if (both && !((l === "number" && r === "number") || (l === "string" && r === "string"))) {
                 error("operand-type-mismatch", `${e.op} expects two numbers or two strings, got ${display(left)} and ${display(right)}.`);
               }

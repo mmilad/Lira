@@ -582,3 +582,19 @@ Also in the recheck: `init-order` (LIRA-63) follows lexical block and loop scope
 2026-12-18, first implementation for review. Keep the independent source profiles and shared operations of D056. Use the approved optional Lezer parser. Preserve Python-only integer annotations and literals, explicit receivers, Python classes and unmodeled syntax. A Python unit always uses exchange v2 with a distinct sourceKind and top-level whitespace gaps. Existing TypeScript and portable payloads keep their version rules.
 
 The design draft proposed sharing float division. D066 returns Infinity or NaN for portable division by zero, whereas Python raises. Native Python division therefore stays opaque. Calls, imports and other constructs without proven shared semantics also block portable translation. The native writer reparses generated Python and refuses structural drift. This checks representation, not CPython validity. The playground now accepts Python previews as input. The original browser test checks that new direction while retaining the diagnostic and selection cases.
+
+## D068 — String ordering follows TypeScript (LIRA-79)
+
+2026-12-18, milestone 1. TypeScript orders strings by UTF-16 code unit and Python by code point, so `"\uffff" < "\ud83d\ude00"` was false in TypeScript and True in Python. Found in the LIRA-55 review.
+
+- Lira ordering (`<`, `>`, `<=`, `>=`) on strings means UTF-16 code unit order, as in TypeScript. Python output compares `_lira_utf16` keys (big-endian UTF-16 bytes) unless the checker proved both operands are numbers.
+- Python source keeps its own meaning. Ordering that is not between two known numbers is refused for TypeScript and Lira with keyword `py.str.order` at its source range. The native Python writer is unchanged.
+- Equality is unaffected: both runtimes compare the same code point sequence.
+
+## D069 — List and string positions are non-negative integers (LIRA-80)
+
+2026-12-18, milestone 1. Codex's follow-up to the LIRA-56 recheck: with `i = 0 - 1`, `set xs[i]` wrote the last element in Python and a `"-1"` property in TypeScript.
+
+- A computed list or string position must be an integer in `[0, length)`. This stays a documented precondition, as in [target mapping](target-mapping.md#behavior-measured-by-lira-16), because the checker cannot prove runtime values.
+- Python output never gives a wrong element: `_lira_index` raises `IndexError` for negative as well as fractional positions, on reads and writes. TypeScript still returns `undefined` or writes a property. Making TypeScript fail too needs runtime checks in TypeScript output that the TypeScript reader understands; that is left for a later milestone.
+- Number map keys are values, not positions, so they no longer go through `_lira_index` (D066 refused fractional map keys in Python by mistake).

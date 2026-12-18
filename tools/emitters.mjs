@@ -153,10 +153,17 @@ const PY_HELPERS = {
         return math.copysign(math.inf, a) * math.copysign(1.0, b)
     return a / b`,
   index: `def _lira_index(i: float) -> int:
-    # Lira numbers are floats; a list or string index must be integral.
-    if not float(i).is_integer():
-        raise IndexError("index " + repr(i) + " is not an integer")
+    # Lira numbers are floats; a list or string position must be a
+    # non-negative integer. Python would count a negative one from the end.
+    if not float(i).is_integer() or i < 0:
+        raise IndexError("index " + repr(i) + " is not a non-negative integer")
     return int(i)`,
+  utf16: `def _lira_utf16(v: object) -> object:
+    # Order strings by UTF-16 code units as TypeScript does. Big-endian
+    # UTF-16 bytes compare in the same order as the code units.
+    if isinstance(v, str):
+        return v.encode("utf-16-be", "surrogatepass")
+    return v`,
   str: `def _lira_str(v: object) -> str:
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
@@ -219,6 +226,12 @@ function emitPyExprRaw(expr) {
       if (expr.op === "/" && pyContext) {
         pyContext.helpers.add("div");
         return `_lira_div(${emitPyExpr(expr.left)}, ${emitPyExpr(expr.right)})`;
+      }
+      // LIRA-79: TypeScript orders strings by UTF-16 code unit, Python by
+      // code point. Anything not known to be two numbers compares UTF-16 keys.
+      if (["<", ">", "<=", ">="].includes(expr.op) && pyContext && pyContext.orderTypes.get(expr) !== "number") {
+        pyContext.helpers.add("utf16");
+        return `(_lira_utf16(${emitPyExpr(expr.left)}) ${expr.op} _lira_utf16(${emitPyExpr(expr.right)}))`;
       }
       return `(${emitPyExpr(expr.left)} ${expr.op} ${emitPyExpr(expr.right)})`;
     case "call": {
@@ -750,11 +763,11 @@ function needsAbc(ir) {
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap(), indexTypes = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes, indexTypes });
-  pyContext = { helpers: new Set(), printTypes, indexTypes, runtime: runtimeNames(ir), typeChecking: false };
+  }, { python: true, printTypes, indexTypes, orderTypes });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
@@ -773,7 +786,7 @@ export function emitPython(ir, options = {}) {
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
   if (helpers.size && !imports.length) lines.push("");
-  for (const name of ["div", "index", "str"]) {
+  for (const name of ["div", "index", "utf16", "str"]) {
     if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
   }
   for (const code of declarations) {

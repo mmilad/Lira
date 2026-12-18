@@ -62,7 +62,7 @@ Lira has no plugin API. Separate tools such as Pointer and Recognizer read resul
 - JSON re-import is not source input. Do not assume its offsets refer to the original source text; original source spans need not be present, notably for Python-profile JSON. A refusal still carries its IR `path`, but the original position may be unavailable. Keep the source parse result if you need original ranges.
 - An opaque node (`op` or `kind` `"opaque"`) keeps `language`, `syntax` and the exact original `text`; look up its range in `spans[path]` when available. Treat it as unanalyzed code that may do anything. No link points into it, and a link with binding `opaque` refers to a declaration inside such text. Only the same-language writer reprints it. Every other code target is refused with one blocking `unsupported-output` issue per use, carrying `target`, `path`, `keyword` (`<language>.syntax.<syntax>`) and the range when available for TS or Python source input. The other requested files are still returned, while `ok` is false.
 - Python analysis is incomplete: `links` is always empty, names are not resolved, annotations are not enforced, Lezer accepts some invalid Python, and facts and descriptions are partial.
-- Known gap: the declared `Issue` type does not yet list the runtime `keyword` field. Read it with `"keyword" in issue`.
+- `Issue.keyword` is optional: only issues caused by a keyword carry it (LIRA-73).
 - Never execute submitted source or generated output.
 
 ## Support matrix
