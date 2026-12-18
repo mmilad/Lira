@@ -18,7 +18,8 @@ const files = dir => readdirSync(path.join(root, dir)).filter(f => f.endsWith(".
 function run(bin, args) {
   const result = spawnSync(bin, args, { encoding: "utf8", timeout: 10000 });
   assert.equal(result.status, 0, result.stderr);
-  return result.stdout;
+  // Python's text stdout writes CRLF on Windows; compare printed lines only (LIRA-72).
+  return result.stdout.replaceAll("\r\n", "\n");
 }
 
 for (const name of files("accept")) {
@@ -42,7 +43,7 @@ for (const name of files("accept")) {
       program.emit();
       writeFileSync(path.join(dir, "main.py"), pyCode);
       const fromTs = run(process.execPath, [path.join(dir, "main.js")]);
-      const fromPy = run("python3", ["-I", "-B", path.join(dir, "main.py")]);
+      const fromPy = run("python3", ["-I", "-B", "-X", "utf8", path.join(dir, "main.py")]);
       assert.ok(fromTs.length > 0, "the program should print something");
       assert.equal(fromPy, fromTs);
     } finally {
