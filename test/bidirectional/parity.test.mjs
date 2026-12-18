@@ -125,18 +125,25 @@ define function truth(xs: list[number]) -> boolean
   assert.match(remainder.errors[0].error, /%/);
 });
 
-test("do not synthesize a Python initializer over an inherited constructor", () => {
-  const { ir, errors } = importDSL(`module records
+test("an implicit derived constructor forwards arguments before field defaults (D057)", () => {
+  const source = `module records
 define class Base
+  define public property x: number
   define constructor(x: number)
-    return
+    set this.x = x
 define class Child extends Base
-  define property items: list[number] = list()`);
-  assert.deepEqual(errors, []);
-  assert.ok(emit(ir, "ts").code);
-  const py = emit(ir, "py");
-  assert.equal(py.code, null);
-  assert.match(py.errors[0].message, /base constructor/);
+  define public property items: list[number] = list()`;
+  const result = observe(source, `
+    const a = new Child(3), b = new Child(4);
+    a.items.push(1);
+    console.log(JSON.stringify([a.x, b.x, a.items.length, b.items.length]));
+  `, `
+a, b = Child(3), Child(4)
+a.items.append(1)
+print(json.dumps([a.x, b.x, len(a.items), len(b.items)]))
+`);
+  assert.deepEqual(result.ts, [3, 4, 1, 0]);
+  assert.deepEqual(result.py, result.ts);
 });
 
 test("do not capture a constructor parameter in a Python field initializer", () => {

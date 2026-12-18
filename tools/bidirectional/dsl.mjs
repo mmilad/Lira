@@ -61,6 +61,7 @@ function statement(n) {
     case "assign": return "assign " + n.name + " = " + expression(n.value);
     case "set": return "set " + expression(n.target) + " = " + expression(n.value);
     case "call": return expression(n);
+    case "super": return "call super(" + n.args.map(expression).join(", ") + ")";
     case "return": return n.value ? "return " + expression(n.value) : "return";
     case "throw": return "throw " + expression(n.value);
     case "if": return "if " + expression(n.condition);

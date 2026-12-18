@@ -214,6 +214,9 @@ function emitTsStmt(stmt, indent) {
   if (stmt.op === "call") {
     return `${pad}${emitTsExpr({ kind: "call", callee: stmt.callee, args: stmt.args })};`;
   }
+  if (stmt.op === "super") {
+    return `${pad}super(${(stmt.args || []).map(emitTsExpr).join(", ")});`;
+  }
   if (stmt.op === "if") {
     const thenBody = emitTsBody(stmt.then, indent + 1);
     let out = `${pad}if (${emitTsExpr(stmt.condition)}) {\n${thenBody}${pad}}`;
@@ -250,6 +253,9 @@ function emitPyStmt(stmt, indent) {
   }
   if (stmt.op === "call") {
     return `${pad}${emitPyExpr({ kind: "call", callee: stmt.callee, args: stmt.args })}`;
+  }
+  if (stmt.op === "super") {
+    return `${pad}super().__init__(${(stmt.args || []).map(emitPyExpr).join(", ")})`;
   }
   if (stmt.op === "if") {
     const thenBody = emitPyBody(stmt.then, indent + 1);
@@ -471,13 +477,17 @@ function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) 
 
   if (member.kind === "constructor") {
     if (defaults.length) checkInitializerScope(member, defaults);
+    // TypeScript order: base constructor, then field initializers, then the body.
     const initializers = defaults.map(field => {
       const type = field.type ? `: ${emitPyType(field.type)}` : "";
       return `${pad}    self.${field.name}${type} = ${emitPyExpr(field.init)}\n`;
     }).join("");
-    const statements = initializers && !member.body?.length ? "" : emitPyBody(member.body, indent + 1);
-    const body = initializers + statements;
-    return `${pad}def __init__(${params}) -> None:\n${body}`;
+    const body = member.body ?? [];
+    const head = body[0]?.op === "super" ? emitPyStmt(body[0], indent + 1) + "\n" : "";
+    const rest = head ? body.slice(1) : body;
+    const statements = (initializers || head) && !rest.length ? "" : emitPyBody(rest, indent + 1);
+    const signature = member.forward ? "self, *args: object, **kwargs: object" : params;
+    return `${pad}def __init__(${signature}) -> None:\n${head}${initializers}${statements}`;
   }
   if (member.kind === "method") {
     if (member.body === null) {
@@ -544,10 +554,13 @@ function emitPyDecl(node) {
     const defaults = members.filter(m => m.kind === "property" && m.init && !mod(m, "static"));
     const declarations = members.filter(m => !defaults.includes(m));
     if (defaults.length) {
-      if (node.extends) throw Error("Python field defaults in derived classes require a base constructor mapping");
       if (members.some(m => m.name === "__init__")) throw Error("Python member conflicts with __init__");
       if (!members.some(m => m.kind === "constructor")) {
-        declarations.unshift({ kind: "constructor", params: [], body: [], modifiers: {} });
+        // An implicit derived constructor forwards its arguments, as in TypeScript.
+        declarations.unshift(node.extends
+          ? { kind: "constructor", params: [], forward: true, modifiers: {},
+              body: [{ op: "super", args: [{ kind: "ref", name: "*args" }, { kind: "ref", name: "**kwargs" }] }] }
+          : { kind: "constructor", params: [], body: [], modifiers: {} });
       }
     }
     const body = declarations.map(m => emitPyMember(m, 1, { defaults })).join("\n\n");

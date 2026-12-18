@@ -60,7 +60,7 @@ The API keeps the exact input on source for Lira and TypeScript, and on jsonSour
 | unresolved-type, unresolved-member, inaccessible-member, reserved-name | Unknown type or member, access level, or a name reserved by a target (D053) |
 | argument-count-mismatch, argument-type-mismatch, missing-return, missing-implementation, abstract-instantiation, invalid-construct, invalid-call, invalid-inheritance | Provable strict TypeScript failure in authored Lira (D053) |
 | nullable-access, operand-type-mismatch, comparison-type-mismatch, condition-type-mismatch, index-type-mismatch, invalid-index, throw-type-mismatch | Operand or value whose TS and Python meaning differs or cannot compile (D053) |
-| unsupported-iteration, unsupported-async-call, unsupported-print, unsupported-member-value, unsupported-derived-constructor | Construct with no portable mapping yet (D053) |
+| unsupported-iteration, unsupported-async-call, unsupported-print, unsupported-member-value, missing-super-call, invalid-super-call | Construct with no portable mapping yet (D053) |
 | immutable-binding, assignment-type-mismatch, return-type-mismatch | Invalid write or incompatible known value |
 | invalid-json, invalid-json-ir, unsupported-ir-version | JSON syntax, invalid payload or incompatible exchange version |
 | ts-syntax, unsupported-typescript | Source cannot be imported. See tsCode or kind and original range. |

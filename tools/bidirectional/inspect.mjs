@@ -27,6 +27,7 @@ export function operations(ir) {
       case "literal": break;
       case "call":
         child("callee"); list("args"); event("call", value(n.callee)); break;
+      case "super": list("args"); event("call", "super"); break;
       case "construct": list("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
       case "unary": child("expr"); break;
@@ -89,7 +90,8 @@ export function describe(ir, links = []) {
       say(n.op === "import" ? "Imports from " + n.source : "Exports " + n.items.map(i => i.name).join(", "));
     } else {
       if (n.op === "call") say("Calls " + value({ ...n, kind: "call" }));
-      if (n.op && n.op !== "call" && !n.kind) throw Error("Unknown statement " + n.op);
+      if (n.op === "super") say("Runs the base constructor with " + (n.args.length ? n.args.map(value).join(", ") : "no arguments"));
+      if (n.op && n.op !== "call" && n.op !== "super" && !n.kind) throw Error("Unknown statement " + n.op);
       for (const k of ["left", "right", "expr", "index", "target"]) nested(k, depth);
       many("args", depth); many("elements", depth);
     }

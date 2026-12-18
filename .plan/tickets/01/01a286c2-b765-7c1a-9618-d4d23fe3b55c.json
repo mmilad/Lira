@@ -5,7 +5,7 @@
   "title": "Add a super call for derived constructors",
   "kind": "task",
   "description": "",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,19 +14,24 @@
   "acceptance": [
     {
       "text": "Define the Lira spelling and IR for calling the base constructor",
-      "met": false
+      "met": true
     },
     {
       "text": "TS emits super(...) first; Python emits super().__init__(...)",
-      "met": false
+      "met": true
     },
     {
       "text": "Field defaults in derived classes work on both targets",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:27:17.606Z",
-  "updatedAt": "2026-12-18T01:27:17.606Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T01:41:16.297Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "call super(args) with IR op super; TS super(), Python super().__init__ before field defaults; implicit derived constructors forward args (D057).",
+    "verifiedBy": "npm test: soundness accept/derived.lira (Node and Python output equal), 3 reject cases, parity execution test, closure round trip."
+  },
+  "completedAt": "2026-12-18T01:41:16.295Z"
 }

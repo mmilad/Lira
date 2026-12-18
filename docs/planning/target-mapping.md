@@ -73,6 +73,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `function` | `function` | `def` | exact | |
 | `method` | method | method | exact | |
 | `constructor` | `constructor` | `__init__` | exact | |
+| `call super(args)` | `super(args)` | `super().__init__(args)` | exact | D057. First statement of a derived constructor only. An implicit derived constructor forwards its arguments in both targets. |
 | `return` | `return` | `return` | exact | |
 | `call x.y(a)` | `x.y(a)` | `x.y(a)` | exact | Explicit `call` in Lira source only |
 | `construct T(a)` | `new T(a)` | `T(a)` | exact | |

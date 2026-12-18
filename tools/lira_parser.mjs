@@ -1166,7 +1166,12 @@ function reviewSource(text) {
       try {
         const expr = parseCallExpr(line.slice("call ".length).trim());
         counters.stmt += 1;
-        addStatement({ id: `stmt_${counters.stmt}`, op: "call", callee: expr.callee, args: expr.args });
+        // `call super(...)` runs the base constructor (D057).
+        if (expr.callee.kind === "ref" && expr.callee.name === "super") {
+          addStatement({ id: `stmt_${counters.stmt}`, op: "super", args: expr.args });
+        } else {
+          addStatement({ id: `stmt_${counters.stmt}`, op: "call", callee: expr.callee, args: expr.args });
+        }
       } catch (err) {
         issues.push(issue(err.message, ["F4"], idx));
       }

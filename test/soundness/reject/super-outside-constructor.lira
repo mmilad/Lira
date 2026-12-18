@@ -1,0 +1,7 @@
+# expect: invalid-super-call
+module m
+define class Base
+  define public property x: number = 1
+define class Child extends Base
+  define public method reset()
+    call super()

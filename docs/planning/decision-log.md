@@ -446,14 +446,14 @@ Accepted 2026-12-18 for LIRA-22. Use @mmilad/lira 0.1.0-alpha.0 as a local ESM c
 
 Accepted 2026-12-18 for LIRA-42 after the [December review](review-2026-12.md). Supersedes the "deliberately partial" scope of D043 and D046 for everything provable from one module.
 
-Reject a program when its own declarations prove that strict TypeScript would fail, or that TypeScript and Python would behave differently. Declarations from imports stay unknown and are never guessed. New issue codes: `unresolved-type`, `unresolved-member`, `inaccessible-member`, `argument-count-mismatch`, `argument-type-mismatch`, `missing-return`, `missing-implementation`, `abstract-instantiation`, `invalid-construct`, `invalid-call`, `invalid-inheritance`, `nullable-access`, `operand-type-mismatch`, `comparison-type-mismatch`, `condition-type-mismatch`, `index-type-mismatch`, `invalid-index`, `unsupported-iteration`, `unsupported-async-call`, `unsupported-print`, `unsupported-member-value`, `unsupported-derived-constructor`, `throw-type-mismatch`, `reserved-name`.
+Reject a program when its own declarations prove that strict TypeScript would fail, or that TypeScript and Python would behave differently. Declarations from imports stay unknown and are never guessed. New issue codes: `unresolved-type`, `unresolved-member`, `inaccessible-member`, `argument-count-mismatch`, `argument-type-mismatch`, `missing-return`, `missing-implementation`, `abstract-instantiation`, `invalid-construct`, `invalid-call`, `invalid-inheritance`, `nullable-access`, `operand-type-mismatch`, `comparison-type-mismatch`, `condition-type-mismatch`, `index-type-mismatch`, `invalid-index`, `unsupported-iteration`, `unsupported-async-call`, `unsupported-print`, `unsupported-member-value`, `missing-super-call`, `invalid-super-call`, `throw-type-mismatch`, `reserved-name`.
 
 - Lira string literals use JSON escapes. A backslash is never dropped. Number literals accept JSON exponents.
 - Names reserved by either target, or used by the emitters (`self`, `print`, `console`, `Error`, …), cannot be declared. Member names only avoid Python keywords.
 - Conditions and `and`/`or`/`not` operands cannot be lists or maps. `==` cannot compare collections or different primitive types. `+` needs two numbers or two strings.
 - `x != null` narrows `x` in the then branch. `x == null` narrows the else branch and, when the then branch always exits, the rest of the block. Any possibly-null write widens again. Member paths are not narrowed; copy them into a local first.
 - A call to an async callable is rejected until Lira has `await` (LIRA-31), because Python would never run it.
-- A constructor in a derived class is rejected until Lira has a base constructor call (LIRA-48).
+- A constructor in a derived class must start with `call super(...)` (D057, LIRA-48).
 - Interface members cannot carry visibility modifiers.
 - `this.missing` now reports `unresolved-member` instead of `unresolved-name`. This is an intentional change of a documented code.
 - Python output maps `../a/b` to `..a.b` and `pkg/sub` to `pkg.sub`, refuses other specifiers for Python only, and binds export aliases.
@@ -480,3 +480,7 @@ All 28 fixtures and the soundness corpus now round-trip with equal IR, and their
 ## D056 — Recognize every language feature through language plugins
 
 Accepted 2026-12-18 by the owner, replacing the earlier choice between a strictly portable IR and partial trees. Lira should recognize all features of each supported language, starting with TypeScript, then Python. Each language plugin declares which shared Lira keywords it reads and writes and which language-specific keywords it adds. Constructs a plugin does not model yet are kept as opaque nodes with their original text and range, never dropped. Converting to a target is disabled with a precise error when the program uses a keyword the target's plugin lacks; the error names the keyword, node and location. A report of blocked keywords per target guides new shared keywords. Generated output keeps the D053 guarantee. Design and IR versioning follow in a new milestone; it does not need to be complete at once.
+
+## D057 — Base constructor call
+
+Accepted 2026-12-18 for LIRA-48. `call super(args)` is a statement with IR `{ op: "super", args }`. It is required as the first statement of a constructor in a class that extends another class, and allowed nowhere else (`missing-super-call`, `invalid-super-call`). Arguments are checked against a local base constructor. TypeScript emits `super(args);`. Python emits `super().__init__(args)`, then the field defaults, then the rest of the body, which is TypeScript's order. A derived class without its own constructor gets a Python `__init__(self, *args, **kwargs)` that forwards to the base, matching TypeScript's implicit constructor. This lifts the D045 refusal of field defaults in derived classes. The TypeScript frontend reads `super(...)` statements.

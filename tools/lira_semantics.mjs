@@ -183,11 +183,12 @@ export function checkBindings(body, report, { python = false } = {}) {
         checkTypeNames(p.type, m, mpath);
       }
     });
-    if (node.kind === "class" && node.extends) {
+    if (node.kind === "class") {
       const ctor = (node.members ?? []).findIndex(m => m.kind === "constructor");
-      if (ctor >= 0) {
-        report(node.members[ctor], path + "/members/" + ctor, "unsupported-derived-constructor",
-          `${node.name} extends ${node.extends}, so its constructor must call the base constructor. Lira has no super call yet.`);
+      const first = node.members?.[ctor]?.body?.[0];
+      if (ctor >= 0 && node.extends && first?.op !== "super") {
+        report(node.members[ctor], path + "/members/" + ctor, "missing-super-call",
+          `${node.name} extends ${node.extends}, so its constructor must start with call super(...).`);
       }
     }
     if (node.kind !== "class" || node.modifiers?.abstract) return;
@@ -597,6 +598,15 @@ export function checkBindings(body, report, { python = false } = {}) {
             }
           }
           current.set(name, next);
+        }
+      } else if (node.op === "super") {
+        if (fn?.kind !== "constructor" || !owner?.extends || i !== 0 || nodes !== fn.body) {
+          error("invalid-super-call", "call super(...) is only allowed as the first statement of a derived constructor.");
+          node.args.forEach(expression);
+        } else {
+          const ctor = constructorOf(owner.extends);
+          if (ctor.unknown || !types.has(owner.extends)) node.args.forEach(expression);
+          else checkArgs(ctor.member.params ?? [], node.args, "super");
         }
       } else if (node.op === "call") expression({ ...node, kind: "call" });
       else if (node.op === "if") {

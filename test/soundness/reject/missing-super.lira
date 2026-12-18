@@ -1,4 +1,4 @@
-# expect: unsupported-derived-constructor
+# expect: missing-super-call
 module m
 define class Base
   define public property x: number = 1

@@ -234,6 +234,8 @@ function analyze(source, moduleName) {
     }
     if (ts.isExpressionStatement(n)) {
       const e = n.expression;
+      if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
+        return mark(n, { op: "super", args: e.arguments.map(expr) });
       if (ts.isCallExpression(e)) return mark(n, call(e, true));
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
