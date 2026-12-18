@@ -5,33 +5,38 @@
   "title": "Verify the read-only Lira contract for Pointer and Recognizer",
   "kind": "task",
   "description": "Prove the installed alpha package can serve one small read-only consumer for TypeScript and Python. Record current capabilities, not a new public plugin API. Exercise stable entry points and explicitly distinguish modelled code, opaque source, refused output and incomplete name analysis. Keep Pointer and Recognizer as separate consumers; no changes to either repo.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [
-    "needs-verification"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
   "acceptance": [
     {
       "text": "An installed-package smoke test reads a typed TS fixture and a typed Python fixture via current public ESM exports",
-      "met": false
+      "met": true
     },
     {
       "text": "It checks at least one opaque node with original text and a source range plus one target refusal with keyword and IR path while same-language output remains usable",
-      "met": false
+      "met": true
     },
     {
       "text": "A short consumer note records entry points, UTF-16 revision-local ranges, conservative treatment of opaque regions and the limits of Python analysis",
-      "met": false
+      "met": true
     },
     {
       "text": "No source execution, public API changes or cross-repo dependencies",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-18T14:08:09.024Z",
-  "updatedAt": "2026-12-18T15:07:15.974Z",
+  "updatedAt": "2026-12-18T15:09:00.279Z",
   "assignee": null,
-  "why": "The missing LIRA-52 acceptance point is a usable plugin contract. A passive installed-package probe establishes which existing fields Pointer and Recognizer can safely consume before either builds an integration."
+  "why": "The missing LIRA-52 acceptance point is a usable plugin contract. A passive installed-package probe establishes which existing fields Pointer and Recognizer can safely consume before either builds an integration.",
+  "outcome": {
+    "summary": "Team handoff | verified | Claude implemented | Codex reviewed | Pixel coordinates merge. Approved 44835d87fda2406c62fb61e50ce7dc5c8bb72b6e vs 1048b8d, not merged. Both corrections confirmed. Source range availability qualified. Python JSON probe retained /body/1/body/0 and py.syntax.AssignStatement with empty spans and absent offsets. Negative assertion removed, guarded runtime keyword checks retained. Linux Node 24.24.0 npm run test:package 1/1 no skips after priming offline caches. No unrelated suite run.",
+    "verifiedBy": "Independent installed package and Python JSON re-import probe passed."
+  },
+  "completedAt": "2026-12-18T15:09:00.279Z"
 }

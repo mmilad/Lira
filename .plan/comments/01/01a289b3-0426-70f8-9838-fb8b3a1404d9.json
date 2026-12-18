@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289b3-0426-70f8-9838-fb8b3a1404d9",
+  "ticketId": "01a2897b-4d40-711e-889b-0b08e097b990",
+  "body": "Team handoff | verified | Claude implemented | Codex reviewed | Pixel coordinates merge. Approved 44835d87fda2406c62fb61e50ce7dc5c8bb72b6e vs 1048b8d, not merged. Both corrections confirmed. Source range availability qualified. Python JSON probe retained /body/1/body/0 and py.syntax.AssignStatement with empty spans and absent offsets. Negative assertion removed, guarded runtime keyword checks retained. Linux Node 24.24.0 npm run test:package 1/1 no skips after priming offline caches. No unrelated suite run.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T15:09:00.326Z"
+}
