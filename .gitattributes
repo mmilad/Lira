@@ -1,0 +1,3 @@
+# Check out text with LF on every platform so fixtures and goldens compare
+# byte for byte (LIRA-72). Generated code always uses LF.
+* text=auto eol=lf
