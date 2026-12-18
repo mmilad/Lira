@@ -36,11 +36,12 @@ export type Callable = Declaration & {
   body: Statement[] | null;
 };
 export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })
-  | (Declaration & { kind: "property"; type?: TypeRef; init?: Expression });
+  | (Declaration & { kind: "property"; type?: TypeRef | null; init?: Expression });
 export type Statement = { id?: string } & (
   | Binding | ({ op: "call" } & Call)
   | { op: "return"; value: Expression | null }
   | { op: "throw"; value: Expression }
+  | { op: "super"; args: Expression[] }
   | { op: "assign"; name: string; value: Expression }
   | { op: "set"; target: Reference | Index; value: Expression }
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
