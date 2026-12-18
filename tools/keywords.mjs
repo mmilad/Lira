@@ -122,7 +122,7 @@ export function keywordsOf(ir) {
 // The shared set. Each writer declares which keywords it can emit.
 export const SHARED = new Set([
   "decl.class", "decl.interface", "decl.function", "decl.method", "decl.constructor", "decl.property",
-  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export", "decl.external",
+  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export", "decl.external", "decl.type",
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",

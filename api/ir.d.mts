@@ -69,6 +69,7 @@ export type Statement = { id?: string } & (
 export interface NamedItem { name: string; alias: string | null }
 export type ModuleItem = Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "class" | "interface"; extends: string | null; implements: string[]; members: Member[] })
+  | (Declaration & { kind: "type"; type: { kind: "record"; fields: { name: string; type: TypeRef }[] } })
   | { id?: string; op: "import"; source: string; style: "namespace"; alias: string }
   | { id?: string; op: "import"; source: string; style: "named"; items: NamedItem[] }
   | { id?: string; op: "export"; items: NamedItem[] } | OpaqueStatement;
