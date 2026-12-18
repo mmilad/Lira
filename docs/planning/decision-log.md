@@ -516,3 +516,17 @@ The same change fixes a soundness gap found while testing: a nullable value coul
 
 Result: 8 of the 20 positive corpus rows now reach Lira and Python with equal IR after TS → Lira → TS. The soundness corpus adds one accepted program (strict TypeScript, same output in both targets) and eight rejected ones.
 
+## D061 — Definite assignment and typed empty collections
+
+Accepted 2026-12-18 for LIRA-50. Probes found programs the checker accepted although strict TypeScript rejects them or the targets disagree at run time (TypeScript reads `undefined`, Python raises or reads `None`). The checker now reports:
+
+- `unassigned-read` — a local variable without a value read before it is assigned on every path. Branches intersect, a branch that always exits does not count, and loop bodies may not run. Inside a constructor the same applies to `this.field` for typed fields without a value, and the constructor may not call a method on `this` or use `this` as a value before those fields are assigned (TypeScript allows this, but the targets would then disagree).
+- `uninitialized-field` — a typed field without a value that the class's own constructor does not assign on every path (TypeScript TS2564), or a typed static field without a value.
+- `untyped-field-read` — reading a field that has neither type nor value. Such a field stays a bare declaration (D045), so writing it is still allowed.
+- `missing-initializer` — a module variable without a value.
+- `untyped-empty-collection` — `list()` or `map()` as the value of an untyped variable, constant or property, whose element type TypeScript cannot know (TS7053, TS7005, never[]).
+
+Breaking: `set name = value` with a plain name is now refused with a pointer to `assign name = value`. Both spelled the same meaning, and the TypeScript reader always produced `assign`, so a TS round trip changed the IR. `set` keeps member and index targets.
+
+Not changed, by design: narrowing through a member path (`if a.b != null`) is still refused as `nullable-access`; copy the member into a local first. Method values remain `unsupported-member-value`. Statements after `return` are allowed, because TypeScript only reports them as suggestions and neither target runs them.
+

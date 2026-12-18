@@ -1,0 +1,7 @@
+# expect: unassigned-read
+module m
+define function f(n: number) -> string
+  define variable s: string
+  if n > 0
+    assign s = "a"
+  return s

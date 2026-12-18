@@ -5,7 +5,7 @@
   "title": "Complete the scope and type checker for the portable subset",
   "kind": "task",
   "description": "Remaining gaps after LIRA-44: reading an uninitialized local or field, member-path narrowing, method values, generic list/map element inference for empty literals, unreachable code after return. Each gap is either checked or documented as a runtime precondition.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,15 +14,16 @@
   "acceptance": [
     {
       "text": "Every remaining gap has a reject test or a documented precondition",
-      "met": false
+      "met": true
     },
     {
       "text": "No accepted soundness-corpus program produces a strict TypeScript diagnostic",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:29:38.724Z",
-  "updatedAt": "2026-12-18T01:29:38.724Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T02:15:23.204Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T02:15:23.202Z"
 }

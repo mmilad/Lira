@@ -250,6 +250,22 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
     }
   });
 
+  // LIRA-50: definite assignment. `flow.assigned` holds the local variables
+  // (by declaring node) and, inside a constructor, the fields assigned on
+  // every path to the current point. Branches intersect; loops may not run.
+  const flow = { assigned: new Set() };
+  // A typed field without a value must be assigned (TypeScript TS2564). An
+  // untyped one is a bare declaration: TypeScript types it unknown and
+  // Python has no attribute until it is written, so Lira never reads it.
+  const needsInit = m => m.op === "define" && m.kind === "property" && !m.init && m.type != null;
+  const bareField = m => m?.op === "define" && m.kind === "property" && !m.init && m.type == null;
+  const unassignedFields = cls => (cls?.members ?? []).filter(m => needsInit(m) && !m.modifiers?.static && !flow.assigned.has(m));
+
+  function fieldsAssigned(cls, error) {
+    const missing = unassignedFields(cls);
+    if (missing.length) error("uninitialized-field", `The constructor can finish before ${missing.map(m => cls.name + "." + m.name).join(", ")} ${missing.length === 1 ? "is" : "are"} assigned. Assign ${missing.length === 1 ? "it" : "them"} on every path or give ${missing.length === 1 ? "it" : "them"} an initial value.`);
+  }
+
   const inferring = new Map();
   function settle(fn, error) {
     const { values, pending } = inferring.get(fn);
@@ -298,6 +314,13 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
       const path = base + "/" + i;
       const error = (code, message, token) => report(node, path, code, message, token);
       const inStatic = !!(fn ?? node).modifiers?.static;
+      const inConstructor = fn?.kind === "constructor";
+      // A constructor may not hand out this (method call, value) before every
+      // field is assigned: TypeScript would read undefined, Python would fail.
+      const earlyThis = what => {
+        const missing = inConstructor ? unassignedFields(owner) : [];
+        if (missing.length) error("unassigned-read", `The constructor ${what} before ${missing.map(m => m.name).join(", ")} ${missing.length === 1 ? "is" : "are"} assigned.`, "this");
+      };
       const lookup = name => {
         if (name === "this" && members) {
           if (!inStatic) return { kind: "receiver", type: owner.name };
@@ -310,6 +333,9 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
           error("uninitialized-name", "Use before declaration of " + name, name);
           return;
         }
+        if (binding?.needsInit && !flow.assigned.has(binding.needsInit)) {
+          error("unassigned-read", `${name} is read before it is assigned on every path. Give it an initial value or assign it first in every branch.`, name);
+        }
         return binding;
       };
       const bindingType = b => b?.narrowed ?? b?.type;
@@ -320,9 +346,18 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         return true;
       };
       // Resolve a.b.c. Returns { type, member, holder, static } for the last part.
-      function memberPath(parts, token) {
+      function memberPath(parts, write = false) {
         const root = lookup(parts[0]);
         if (!root) return {};
+        if (root.kind === "receiver" && inConstructor) {
+          const field = owner.members?.find(m => m.name === parts[1] && needsInit(m) && !m.modifiers?.static);
+          const found = findMember(owner.name, parts[1]);
+          // Initialized fields and base fields are ready before the body runs.
+          if (!field) { if (found?.member?.kind !== "property") earlyThis(`calls this.${parts[1]}`); }
+          else if (!(write && parts.length === 2) && !flow.assigned.has(field)) {
+            error("unassigned-read", `this.${field.name} is read before the constructor assigns it.`, "this." + field.name);
+          }
+        }
         let type, isStatic = false;
         if (root.kind === "receiver") type = owner.name;
         else if ((root.kind === "class") && types.has(parts[0])) { type = parts[0]; isStatic = true; }
@@ -355,6 +390,9 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
             const level = member.modifiers.private ? "private" : "protected";
             error("inaccessible-member", `${holder.name}.${parts[k]} is ${level}.`, text);
             return {};
+          }
+          if (bareField(member) && !(write && k === parts.length - 1)) {
+            error("untyped-field-read", `${holder.name}.${parts[k]} has neither a type nor an initial value, so TypeScript reads undefined and Python has no attribute. Give it a type and assign it in the constructor, or give it a value.`, text);
           }
           last = { member, holder, static: isStatic };
           isStatic = false;
@@ -404,7 +442,7 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
           case "literal": return e.type;
           case "ref": {
             const b = lookup(e.name);
-            if (b?.kind === "receiver") return owner.name;
+            if (b?.kind === "receiver") { earlyThis("uses this as a value"); return owner.name; }
             return bindingType(b);
           }
           case "member": {
@@ -587,12 +625,22 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
           const fields = new Map();
           node.members.forEach((m, j) => declare(fields, m.name, m, m, path + "/members/" + j));
           visit(node.members, path + "/members", scopes, null, fields, node);
+          if (node.kind === "class") {
+            const hasConstructor = node.members.some(m => m.kind === "constructor");
+            node.members.forEach((m, j) => {
+              if (needsInit(m) && (m.modifiers?.static || !hasConstructor)) {
+                report(m, path + "/members/" + j, "uninitialized-field", `${node.name}.${m.name} has no initial value${m.modifiers?.static ? "" : " and no constructor assigns it"}. TypeScript would leave it undefined and Python would have no attribute.`, m.name);
+              }
+            });
+          }
         } else if (node.params) {
           const params = new Map();
           for (const p of node.params) declare(params, p.name, { kind: "parameter", type: p.type }, node, path);
           if (node.body) {
             if (node.returns === null) inferring.set(node, { values: [], pending: false });
+            flow.assigned = new Set();
             visit(node.body, path + "/body", [...scopes, params], node, members, owner);
+            if (node.kind === "constructor" && !exits(node.body)) fieldsAssigned(owner, error);
             if (node.returns === null) settle(node, error);
             const returns = node.returns;
             if (returns && returns !== "void" && node.kind !== "constructor" && !exits(node.body)) {
@@ -605,9 +653,18 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
             error("assignment-type-mismatch", `${node.name} cannot store the result of a call that returns nothing.`, node.name);
           }
           checkWrite(node.name, node.type, actual);
+          const empty = node.init?.kind === "map" || (node.init?.kind === "list" && !node.init.elements.length);
+          if (empty && !node.type) {
+            const kind = node.init.kind;
+            error("untyped-empty-collection", `${node.name} starts as an empty ${kind}, so TypeScript cannot know its ${kind === "map" ? "value" : "element"} type. Write it, for example ${node.name}: ${kind === "map" ? "map[string, number]" : "list[number]"}.`, node.name);
+          }
+          if (!fn && !members && !node.init) {
+            error("missing-initializer", `Module ${node.kind} ${node.name} needs an initial value. TypeScript would start with undefined and Python with None.`, node.name);
+          }
           if (fn) {
             if (current.get(node.name)?.pending === node) {
               const entry = { ...node, type: node.type ?? actual };
+              if (!node.init) entry.needsInit = node;
               if (isNullable(node.type) && known(actual) && actual !== "null" && !isNullable(actual)) entry.narrowed = node.type.inner;
               current.set(node.name, entry);
             }
@@ -617,7 +674,10 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         const expected = fn.returns ?? "void";
         const actual = node.value ? expression(node.value) : "void";
         if (fn.returns === null) inferring.get(fn)?.values.push(node.value ? actual : null);
-        else if (fn.kind === "constructor" && node.value) {
+        if (fn.kind === "constructor") fieldsAssigned(owner, error);
+        if (fn.returns === null) {
+          // inferred: no declared type to compare
+        } else if (fn.kind === "constructor" && node.value) {
           error("return-type-mismatch", "A constructor cannot return a value.");
         } else if (mismatch(expected, actual)) error("return-type-mismatch",
           `Return type mismatch in ${fn.name}. Expected ${display(expected)}, got ${display(actual)}.`);
@@ -629,7 +689,7 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         const name = target.name ?? target.parts?.join(".") ?? "index";
         let expected;
         if (target.kind === "member") {
-          const { member, type } = memberPath(target.parts);
+          const { member, type } = memberPath(target.parts, true);
           expected = type;
           if (member && member.kind !== "property") {
             error("immutable-binding", `Cannot assign to ${member.kind} ${name}`, name);
@@ -653,6 +713,11 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         }
         const actual = expression(node.value);
         checkWrite(name, expected, actual);
+        if (binding?.needsInit) flow.assigned.add(binding.needsInit);
+        if (target.kind === "member" && inConstructor && target.parts[0] === "this" && target.parts.length === 2) {
+          const field = owner.members?.find(m => m.name === target.parts[1] && needsInit(m));
+          if (field) flow.assigned.add(field);
+        }
         // A write replaces any narrowing. A known non-null value narrows again.
         if (binding && !binding.pending && fn && isNullable(binding.type)) {
           const next = { ...binding, origin: binding.origin ?? binding };
@@ -697,8 +762,16 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         const narrowable = binding && !binding.pending && isNullable(binding.type);
         const narrowed = () => ({ ...binding, origin: binding.origin ?? binding, narrowed: binding.type.inner });
         const narrowScope = () => narrowable ? new Map([[narrowName, narrowed()]]) : new Map();
+        const before = flow.assigned;
+        flow.assigned = new Set(before);
         visit(node.then, path + "/then", [...scopes, positive ? narrowScope() : new Map()], fn, members, owner);
+        const afterThen = exits(node.then) ? null : flow.assigned;
+        flow.assigned = new Set(before);
         if (node.else) visit(node.else, path + "/else", [...scopes, positive ? new Map() : narrowScope()], fn, members, owner);
+        const afterElse = node.else && exits(node.else) ? null : flow.assigned;
+        // A branch that always exits does not constrain what follows.
+        flow.assigned = !afterThen ? afterElse ?? before : !afterElse ? afterThen
+          : new Set([...afterThen].filter(x => afterElse.has(x)));
         if (narrowable && !positive && exits(node.then) && fn) {
           current.set(narrowName, narrowed());
         }
@@ -713,7 +786,11 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
           error("unsupported-shadow", "Python cannot preserve loop shadowing of " + node.name, node.name);
         }
         const loop = new Map([[node.name, { kind: "loop binding", type: f === "string" ? "string" : iterable?.element }]]);
+        const before = flow.assigned;
+        flow.assigned = new Set(before);
         visit(node.body, path + "/body", [...scopes, loop], fn, members, owner);
+        flow.assigned = before; // the loop may not run
+
       } else if (node.op === "export") {
         for (const item of node.items) {
           lookup(item.name);

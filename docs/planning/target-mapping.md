@@ -160,7 +160,9 @@ The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric
 | Literal negative index xs[-1] | undefined | last element | rejected: invalid-index (D053) |
 | Call to an async function | runs | coroutine never runs | rejected: unsupported-async-call (D053) |
 | print of null, a list or an object | JS formatting | Python formatting | rejected: unsupported-print (D053) |
-| Read an uninitialized instance field | undefined | missing attribute | runtime divergence |
+| Read an uninitialized instance field | undefined | missing attribute | rejected: uninitialized-field, unassigned-read, untyped-field-read (D061) |
+| Read a local or module variable before it has a value | undefined | None or TypeError | rejected: unassigned-read, missing-initializer (D061) |
+| Constructor calls a method before its typed fields are assigned | method sees undefined | AttributeError | rejected: unassigned-read (D061) |
 | Negative remainder, such as -5 % 3 | — | — | % rejected on both targets |
 
 Use numbers within the safe range and nonzero divisors and keep indexes integral and in range. The validator does not prove those preconditions.

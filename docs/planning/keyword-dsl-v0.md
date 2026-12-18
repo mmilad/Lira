@@ -535,6 +535,10 @@ return found
 - `throw` takes a string message in v1. IR: `{ op: "throw", value }`. Same body scope as `return` / `if` / `for`.
 - Not general unions; not `try` / `catch`.
 
+### Definite assignment (D061)
+
+A local `define variable x: T` without a value must be assigned on every path before it is read. A typed field without a value must be assigned by the class's own constructor on every path, and the constructor may not call methods on `this` before that. Module variables need a value. An empty `list()` or `map()` needs an explicit type when it initializes an untyped declaration.
+
 ## Intentionally still out of scope
 
 - default import/export

@@ -1,0 +1,29 @@
+module definite
+define class Pair
+  define public property left: number
+  define public property right: string
+  define public property tag: string = "pair"
+  define constructor(n: number)
+    if n > 0
+      set this.left = n
+    else
+      set this.left = 0 - n
+    set this.right = "r" + this.tag
+    call this.show()
+  define public method show()
+    call print(this.right)
+define function pick(n: number) -> string
+  define variable s: string
+  if n > 1
+    assign s = "big"
+  else
+    if n < 0
+      return "neg"
+    assign s = "small"
+  return s
+define export function main()
+  define constant p: Pair = construct Pair(0 - 3)
+  call print(p.left)
+  call print(call pick(2))
+  call print(call pick(1))
+  call print(call pick(0 - 1))

@@ -15,7 +15,6 @@ test("lexical binding errors identify the same source statement in the API and p
     ["assign missing = 1\nreturn a", "unresolved-name", 3],
     ["if true\n  define constant x = 1\nreturn x", "unresolved-name", 5],
     ["for i in list(1)\n  call print(i)\nreturn i", "unresolved-name", 5],
-    ["define constant x = 1\nset x = 2\nreturn x", "immutable-binding", 4],
     ["define constant x = 1\nassign x = 2\nreturn x", "immutable-binding", 4],
     ["define variable a = 1\nreturn a", "duplicate-name", 3],
     ["define variable x = 1\ndefine variable x = 2\nreturn a", "duplicate-name", 4],
@@ -35,6 +34,15 @@ test("lexical binding errors identify the same source statement in the API and p
       assert.ok(error.path.startsWith("/body/0/body/"));
     }
   }
+});
+
+test("set on a plain name is refused with a pointer to assign", () => {
+  const source = program("define constant x = 1\nset x = 2\nreturn x");
+  const [error] = importDSL(source).errors;
+  assert.equal(error.line, 4);
+  assert.match(error.error, /assign x = value/);
+  const [issue] = preview(source).issues;
+  assert.deepEqual([issue.code, issue.line], ["invalid-lira", 4]);
 });
 
 test("inner bindings do not leak across branches or change outer mutability", () => {

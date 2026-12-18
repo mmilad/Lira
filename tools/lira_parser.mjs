@@ -1116,12 +1116,13 @@ function reviewSource(text) {
       }
       try {
         const target = parseExpression(rest.slice(0, eq));
-        if (
-          target.kind !== "ref" &&
-          target.kind !== "member" &&
-          target.kind !== "index"
-        ) {
-          throw new Error("set target must be a name, member, or index");
+        // One spelling per meaning: a plain name is rebound with assign, so
+        // TypeScript round trips cannot turn set into assign (LIRA-50).
+        if (target.kind === "ref") {
+          throw new Error(`set changes a member or an index; rebind a variable with assign ${target.name} = value`);
+        }
+        if (target.kind !== "member" && target.kind !== "index") {
+          throw new Error("set target must be a member or an index");
         }
         const value = parseExpression(rest.slice(eq + 1));
         counters.stmt += 1;

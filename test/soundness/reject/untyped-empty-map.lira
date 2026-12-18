@@ -1,0 +1,6 @@
+# expect: untyped-empty-collection
+module m
+define function f() -> number
+  define constant totals = map()
+  set totals["a"] = 1
+  return totals["a"]

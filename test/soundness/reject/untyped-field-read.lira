@@ -1,0 +1,7 @@
+# expect: untyped-field-read
+module m
+define class A
+  define public property secret
+define function f(a: A)
+  if a.secret == null
+    call print("none")
