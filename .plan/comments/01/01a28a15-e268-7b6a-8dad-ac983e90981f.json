@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-e268-7b6a-8dad-ac983e90981f",
+  "ticketId": "01a2859a-c94a-7ab0-b598-ed740a243656",
+  "body": "Recognizer catalog evidence (LIRA-82): the shadow snippet needs a standalone block, and an empty map literal (cache) cannot get its value type in TypeScript.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T16:56:59.752Z"
+}

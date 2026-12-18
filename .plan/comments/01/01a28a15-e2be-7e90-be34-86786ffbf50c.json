@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-e2be-7e90-be34-86786ffbf50c",
+  "ticketId": "01a28a15-6ddf-7384-99ed-f04e8e57180f",
+  "body": "Team handoff | planning | none yet | none yet | Lira team to rank LIRA-83..87 with LIRA-27 first inside milestone 3\nBranch claude/recognizer-catalog-asks | adds LIRA-82..87, evidence comments on LIRA-26/27/29/30/31/32/33, frozen corpus test/consumers/recognizer-catalog.json and test/consumers/recognizer-coverage.mjs | coverage script run at 7a66c7c: 9/156 | no blockers. Filed by the Recognizer thread at milad's request; Recognizer source remains off-limits for the Lira team.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T16:56:59.838Z"
+}

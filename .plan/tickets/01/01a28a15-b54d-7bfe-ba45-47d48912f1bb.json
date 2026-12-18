@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-b54d-7bfe-ba45-47d48912f1bb",
+  "number": 86,
+  "title": "Portable standard library for strings, numbers, lists and sets",
+  "kind": "feature",
+  "description": "After lambdas land, many Recognizer snippets call standard members: Math.round and Math.max, trim, toLowerCase, regex test, Set.has, list map, filter, some, every, find and reduce, Uint8Array. 7 snippets are blocked by these today and about 40 more call list methods inside lambdas. Use target-mapping.md strengths (exact, compatible, unsupported) per member.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [
+    "consumer-recognizer"
+  ],
+  "properties": {},
+  "parentId": "01a28a15-6ddf-7384-99ed-f04e8e57180f",
+  "why": "Recognizer distinguishes predicate, selector, mapper and calculator mostly by which standard operation a function uses.",
+  "acceptance": [
+    {
+      "text": "A ranked member list from the catalog with a mapping decision per member",
+      "met": false
+    },
+    {
+      "text": "Exact or compatible members convert with trusted TS and Python behavior tests",
+      "met": false
+    },
+    {
+      "text": "Unsupported members refuse with the member name and range",
+      "met": false
+    }
+  ],
+  "createdBy": "Claude",
+  "createdAt": "2026-12-18T16:56:48.205Z",
+  "updatedAt": "2026-12-18T16:56:48.205Z"
+}

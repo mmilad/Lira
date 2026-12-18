@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-e01e-7951-b6da-9cab81f070f4",
+  "ticketId": "01a2859a-c946-7d29-9c8c-6afd2f467bc2",
+  "body": "Recognizer catalog evidence (LIRA-82, test/consumers/recognizer-catalog.json): lambdas block 78 of 156 snippets and are the only blocker in 38. Nested function declarations and function expressions add 8 more. Counting callbacks, 86 snippets need this ticket, and fixing it alone lifts portable Lira from 9 to 64/156. Most are callbacks with inferred parameter types, e.g. people.map((p) => p.name) and items.reduce((sum, item) => sum + item.price, 0), so the contextual typing of callback parameters (ts.annotation.omitted) belongs here too. Recognizer needs lexical this capture kept distinct from an own receiver (cases arrow-capture and nested-own-this). Ranked first for milestone 3.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T16:56:59.166Z"
+}
