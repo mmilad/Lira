@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a69-d864-7c5b-b5b4-48f5cd940fd0",
+  "ticketId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
+  "body": "Team handoff | review-finding | Claude implements | Codex reviews | Claude to fix LIRA-28 named opaque exports and request recheck. 0646cd0f3dd0649a324096b72f644d600f394e9e vs d3619379225788ba5e228afef269f8900de5a895. Not approved or merged.\n\nBlocking false negative in tools/project.mjs opaqueExportsOf: resolveProject({files:{\"a.ts\":\"export function f(): number { return 1 }\",\"b.ts\":\"export { f as g } from \\\"./a\\\";\",\"c.ts\":\"import { g, f, missing } from \\\"./b\\\";\"}}) returns ok true, zero links and three nonblocking import-unverified issues. Only g is possible. Require blocking import-not-exported for f and missing, ok false. All non-default opaque exports currently act like export *. Preserve finite exported names and aliases via TS syntax, including export * as ns. Keep genuinely unknown wildcard uncertainty. Also test export /* hi */ default 1, which currently hides unrelated missing names. Add mixed positive/negative regression.\n\nOriginal positive re-export case, ProjectIssue optional fields, optional paths, file plus id guidance and shape-only py.str.order test look correct. Linux Node 24.24: node --test test/api/{project,symbols}.test.mjs test/keywords.test.mjs 21/21, npm run test:package 1/1 after cache priming. No skips. git merge-tree --write-tree against cad6baaa4b282a36451d34f62eca325391d2623b with matching GitHub trees and base c9a3f31 clean. Only non-plan additions relative to feature are test/consumers/recognizer-catalog.json and recognizer-coverage.mjs. No combined suite, Windows rerun or actual merge.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T18:28:42.212Z"
+}
