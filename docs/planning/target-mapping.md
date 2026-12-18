@@ -27,6 +27,8 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `T?` | `T \| null` | `T \| None` | compatible | Nullable only — not general unions |
 | `-> inferred` | no result annotation | no result annotation | exact | D060: the checker infers one type from agreeing returns; unions and recursion are refused |
 | named type (`Note`) | `Note` | `Note` | exact | Same identifier; module/import rules still apply |
+| `function(number) -> string` | `((p0: number) => string)` | `Callable[[float], str]` | exact | D071: parameter names in function types carry no meaning |
+| `lambda(x: number) -> inferred: e` | `((x: number) => e)` | `(lambda x: e)` | compatible | D071: expression bodies only; captures bind late in both; loop-scoped captures refused |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
 | `abstract` class | `abstract class` | `abc.ABC` | compatible | |

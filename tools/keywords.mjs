@@ -19,6 +19,8 @@ function typeKeywords(type, path, out) {
     return;
   }
   out.push({ keyword: "type." + type.kind, path });
+  (type.params ?? []).forEach((p, i) => typeKeywords(p, `${path}/params/${i}`, out));
+  if (type.kind === "function") typeKeywords(type.returns, path + "/returns", out);
   typeKeywords(type.inner, path + "/inner", out);
   typeKeywords(type.element, path + "/element", out);
   typeKeywords(type.key, path + "/key", out);
@@ -31,7 +33,8 @@ function expressionKeyword(e) {
     case "literal": return "expr.literal." + e.type;
     case "unary": return "expr.unary." + e.op;
     case "binary": return "expr.binary." + e.op;
-    case "lambda": return "ts.lambda";
+    // D071: expression lambdas are shared; block bodies stay TypeScript-only.
+    case "lambda": return e.expression ? "expr.lambda" : "ts.lambda";
     case "call":
       if (e.callee.kind === "ref" && ["print", "append"].includes(e.callee.name)) {
         return e.callee.ordinary ? "ts.call.ordinary" : "builtin." + e.callee.name;
@@ -115,11 +118,11 @@ export const SHARED = new Set([
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
-  "type.list", "type.map", "type.nullable", "type.inferred",
+  "type.list", "type.map", "type.nullable", "type.inferred", "type.function",
   "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
-  "expr.unary.-", "expr.unary.not",
+  "expr.unary.-", "expr.unary.not", "expr.lambda",
   ...["+", "-", "*", "/", "==", "!=", "<", ">", "<=", ">=", "and", "or"].map(op => "expr.binary." + op),
   "builtin.print", "builtin.append",
 ]);
@@ -135,7 +138,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
   { id: "ts.getter", description: "A get accessor" },
   { id: "ts.setter", description: "A set accessor" },
-  { id: "ts.lambda", description: "An arrow function with a lexical receiver" },
+  { id: "ts.lambda", description: "An arrow function with a block body" },
   { id: "ts.call.ordinary", description: "An ordinary call to a function named like a Lira builtin" },
 ];
 
@@ -153,7 +156,7 @@ const HINTS = {
   "ts.annotation.omitted": "Lira needs explicit parameter and field types. Try function double(x: number) { return x * 2; }",
   "ts.getter": "Lira has no accessors yet (LIRA-26).",
   "ts.setter": "Lira has no accessors yet (LIRA-26).",
-  "ts.lambda": "Lira has no lambdas yet (LIRA-27).",
+  "ts.lambda": "Lira lambdas have one expression as their body (LIRA-27, D071).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",

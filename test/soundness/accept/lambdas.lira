@@ -1,0 +1,16 @@
+module lam
+define constant area = lambda(w: number, h: number) -> inferred: w * h
+define constant twice: function(number) -> number = lambda(x: number) -> number: x * 2
+define function apply(g: function(number) -> number, v: number) -> number
+  return call g(v)
+define function adder(n: number) -> function(number) -> number
+  return lambda(x: number) -> inferred: x + n
+define export function main()
+  call print(call apply(twice, call area(2, 3)))
+  call print(call apply(lambda(x: number) -> inferred: x + 1, 4))
+  define constant add5 = call adder(5)
+  call print(call add5(10))
+  define variable base: number = 1
+  define constant late = lambda() -> number: base * 10
+  assign base = 2
+  call print(call late())

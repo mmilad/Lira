@@ -34,7 +34,7 @@ test("a target lists every blocking keyword with its IR path", () => {
   const source = `class Temp {
   private c: number = 0
   get f(): number { return this.c * 2 }
-  scale(k) { return (x: number) => x * k }
+  scale(k) { return (x: number) => { return x * k } }
 }`;
   const result = convert({ from: "ts", source }, { target: ["ts", "py", "lira", "keywords"] });
   assert.deepEqual(result.files.map(f => f.target), ["ts", "keywords"]);
@@ -139,7 +139,7 @@ function blockersFor(keyword, target) {
     "py.type.self": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [fn([{ name: "self", type: "py.self" }], "void")] }),
     "py.class": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [] }] }),
     "ts.annotation.omitted": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: null }], "void")] }),
-    "ts.lambda": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "g", modifiers: {}, type: null, init: { kind: "lambda", params: [], returns: "number", expression: { kind: "literal", type: "number", value: 1 } } }] }),
+    "ts.lambda": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "g", modifiers: {}, type: null, init: { kind: "lambda", params: [], returns: "number", body: [{ op: "return", value: { kind: "literal", type: "number", value: 1 } }] } }] }),
     "ts.getter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [{ op: "define", kind: "getter", name: "g", modifiers: {}, returns: "number", body: [] }] }] }),
     "ts.setter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [{ op: "define", kind: "setter", name: "s", modifiers: {}, params: [{ name: "v", type: "number" }], body: [] }] }] }),
     "ts.call.ordinary": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "call", callee: { kind: "ref", name: "print", ordinary: true }, args: [] }] }),

@@ -35,6 +35,13 @@ function mismatch(expected, actual) {
   }
   if (expected.kind === "nullable") return actual !== "null" && mismatch(expected.inner, actual);
   const a = family(expected), b = family(actual);
+  // D071: function types match when arity, parameters and results match.
+  if (a === "function" && b === "function") {
+    if (expected.params.length !== actual.params.length) return true;
+    if (expected.params.some((p, k) => mismatch(p, actual.params[k]) || mismatch(actual.params[k], p))) return true;
+    return mismatch(expected.returns, actual.returns);
+  }
+  if (a !== b && (a === "function" || b === "function")) return known(expected) && known(actual) && (primitive.has(a) || primitive.has(b) || ["list", "map", "function"].includes(a) && ["list", "map", "function"].includes(b));
   if (a === b && (a === "list" || a === "map")) {
     if (a === "list") return !!(expected.element && actual.element) && mismatch(expected.element, actual.element);
     return !!(expected.value && actual.value) && mismatch(expected.value, actual.value);
@@ -47,6 +54,7 @@ function display(type) {
   if (type.kind === "nullable") return display(type.inner) + "?";
   if (type.kind === "list") return type.element ? `list[${display(type.element)}]` : "list";
   if (type.kind === "map") return type.value ? `map[${display(type.key)}, ${display(type.value)}]` : "map";
+  if (type.kind === "function") return `function(${type.params.map(display).join(", ")}) -> ${display(type.returns)}`;
   return family(type);
 }
 
@@ -63,7 +71,8 @@ const UNKNOWN = Symbol("unknown result");
 const sameType = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const complete = t => typeof t === "string" ||
   (t.kind === "nullable" ? complete(t.inner) : t.kind === "list" ? !!t.element && complete(t.element)
-    : t.kind === "map" ? !!t.value && complete(t.key) && complete(t.value) : false);
+    : t.kind === "map" ? !!t.value && complete(t.key) && complete(t.value)
+    : t.kind === "function" ? t.params.every(complete) && !!t.returns && complete(t.returns) : false);
 
 export function checkBindings(body, report, options = {}) {
   checkInitOrder(body, report);
@@ -163,6 +172,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     checkTypeNames(type.element, node, path);
     checkTypeNames(type.key, node, path);
     checkTypeNames(type.value, node, path);
+    for (const p of type.params ?? []) checkTypeNames(p, node, path);
+    checkTypeNames(type.returns, node, path);
     if (type.kind === "named") checkTypeNames(type.name, node, path);
   }
 
@@ -291,11 +302,20 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     if (!inference.results.has(fn)) inference.results.set(fn, result);
   }
 
+  // D071: TypeScript gives each loop iteration fresh block bindings, Python
+  // has one binding per function, so a lambda must not capture them.
+  const loopScope = scope => Object.assign(scope, { loop: true });
   function visit(nodes, base, scopes, fn, members, owner) {
     const current = scopes.at(-1);
     const resolve = name => {
       for (let i = scopes.length - 1; i >= 0; i--) {
-        if (scopes[i].has(name)) return scopes[i].get(name);
+        if (!scopes[i].has(name)) continue;
+        const floor = scopes.findLastIndex(scope => scope.lambda);
+        if (floor > i && scopes.slice(0, i + 1).some(scope => scope.loop)) {
+          report(scopes[floor].lambda.node, scopes[floor].lambda.path, "unsupported-capture",
+            `The lambda captures ${name}, which is declared inside a loop. TypeScript gives each iteration its own ${name}, Python shares one. Move the lambda out of the loop or pass ${name} as an argument.`, name);
+        }
+        return scopes[i].get(name);
       }
     };
     // A block-local declaration hides its outer namesake throughout the
@@ -443,6 +463,27 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         if (!e) return;
         switch (e.kind) {
           case "literal": return e.type;
+          case "lambda": {
+            if (!e.expression) {
+              error("unsupported-lambda", "Lira lambdas have one expression as their body.");
+              return;
+            }
+            const params = new Map();
+            for (const p of e.params) {
+              reserved(p.name, node, path);
+              checkTypeNames(p.type, node, path);
+              declare(params, p.name, { kind: "parameter", type: p.type }, node, path);
+            }
+            params.lambda = { node, path };
+            scopes.push(params);
+            let result;
+            try { result = expression(e.expression); } finally { scopes.pop(); }
+            if (result === "void") error("unsupported-lambda", "A lambda must produce a value; call the function directly instead.");
+            if (e.returns !== null && mismatch(e.returns, result)) {
+              error("return-type-mismatch", `The lambda returns ${display(result)}, but its result type is ${display(e.returns)}.`);
+            }
+            return { kind: "function", params: e.params.map(p => p.type), returns: e.returns ?? result };
+          }
           case "ref": {
             const b = lookup(e.name);
             if (b?.kind === "receiver") { earlyThis("uses this as a value"); return owner.name; }
@@ -626,6 +667,11 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               if (called.kind === "function") {
                 checkArgs(called.params, e.args, e.callee.name);
                 return callResult(called, e.callee.name);
+              }
+              const fnType = bindingType(called);
+              if (family(fnType) === "function" && called.kind !== "class" && called.kind !== "interface") {
+                checkArgs(fnType.params.map((type, k) => ({ name: "#" + (k + 1), type })), e.args, e.callee.name);
+                return fnType.returns;
               }
               if (["class", "interface", "variable", "constant", "parameter", "loop binding"].includes(called.kind)) {
                 if (called.kind === "class" || called.kind === "interface") {
@@ -820,7 +866,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         condition(node.condition, "while");
         const before = flow.assigned;
         flow.assigned = new Set(before);
-        visit(node.body, path + "/body", [...scopes, new Map()], fn, members, owner);
+        visit(node.body, path + "/body", [...scopes, loopScope(new Map())], fn, members, owner);
         flow.assigned = before; // the body may not run
       } else if (node.op === "for") {
         const iterable = expression(node.iterable);
@@ -836,7 +882,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         const loop = new Map([[node.name, { kind: "loop binding", type: f === "string" ? "string" : iterable?.element }]]);
         const before = flow.assigned;
         flow.assigned = new Set(before);
-        visit(node.body, path + "/body", [...scopes, loop], fn, members, owner);
+        visit(node.body, path + "/body", [...scopes, loopScope(loop)], fn, members, owner);
         flow.assigned = before; // the loop may not run
 
       } else if (node.op === "export") {

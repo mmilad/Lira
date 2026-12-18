@@ -146,6 +146,36 @@ function makeId(prefix, name) {
 
 /* ---------------- expressions ---------------- */
 
+// Index of the first `ch` outside parentheses, brackets and strings, or -1.
+function topLevelIndex(text, ch, from = 0) {
+  let depth = 0, inString = false;
+  for (let i = from; i < text.length; i += 1) {
+    const c = text[i];
+    if (inString) { if (c === "\\") i += 1; else if (c === '"') inString = false; continue; }
+    if (c === ch && depth === 0) return i;
+    if (c === '"') inString = true;
+    else if (c === "(" || c === "[") depth += 1;
+    else if (c === ")" || c === "]") depth -= 1;
+  }
+  return -1;
+}
+
+function lambdaHeader(src, from) {
+  let i = from;
+  while (/\s/.test(src[i] ?? "")) i += 1;
+  if (src[i] !== "(") throw new Error("lambda needs a parameter list: lambda(x: number) -> number: x * 2");
+  const close = topLevelIndex(src, ")", i + 1);
+  if (close === -1) throw new Error("unclosed lambda parameter list");
+  const params = parseParams(src.slice(i + 1, close).trim());
+  let k = close + 1;
+  while (/\s/.test(src[k] ?? "")) k += 1;
+  if (src.slice(k, k + 2) !== "->") throw new Error("lambda needs a result type: lambda(x: number) -> number: x * 2, or -> inferred");
+  const colon = topLevelIndex(src, ":", k + 2);
+  if (colon === -1) throw new Error("lambda needs : before its expression");
+  const result = parseReturnType(src.slice(k + 2, colon));
+  return { params, returns: result === INFERRED ? null : result, end: colon + 1 };
+}
+
 function tokenizeExpr(input) {
   const src = input.trim();
   const tokens = [];
@@ -211,6 +241,14 @@ function tokenizeExpr(input) {
       let j = i + 1;
       while (j < src.length && /[A-Za-z_0-9]/.test(src[j])) j += 1;
       const word = src.slice(i, j);
+      if (word === "lambda") {
+        // D071: lambda(params) -> result: expression. The header is read from
+        // the raw text so parameter types keep their own syntax.
+        const header = lambdaHeader(src, j);
+        tokens.push({ type: "lambda", params: header.params, returns: header.returns });
+        i = header.end;
+        continue;
+      }
       if (word === "and" || word === "or" || word === "not") {
         tokens.push({ type: "op", value: word });
       } else if (word === "true" || word === "false") {
@@ -452,6 +490,11 @@ function parsePrimaryAtom(p) {
     p.take();
     return { kind: "literal", type: "null", value: null };
   }
+  if (t.type === "lambda") {
+    p.take();
+    // The expression extends as far as possible, like a TypeScript arrow body.
+    return { kind: "lambda", receiver: "lexical", params: t.params, returns: t.returns, expression: parseOr(p) };
+  }
   if (t.type === "(") {
     p.take();
     const inner = parseOr(p);
@@ -505,6 +548,13 @@ function parseReturnType(text) {
 function parseType(text) {
   const s = text.trim();
   if (!s) throw new Error("empty type");
+  // D071: function(number, string) -> boolean. A trailing ? belongs to the result.
+  if (s.startsWith("function(")) {
+    const close = topLevelIndex(s, ")", 9);
+    const rest = close === -1 ? "" : s.slice(close + 1).trim();
+    if (!rest.startsWith("->")) throw new Error(`function type needs -> result: ${JSON.stringify(s)}`);
+    return { kind: "function", params: splitTopLevel(s.slice(9, close), ",").map(parseType), returns: parseType(rest.slice(2)) };
+  }
   if (s.endsWith("?") && s.length > 1) {
     return { kind: "nullable", inner: parseType(s.slice(0, -1).trim()) };
   }
@@ -634,7 +684,10 @@ function parseDefineHeader(rest) {
 
   let params = [];
   let returnType = null;
-  const split = splitParamsAndRest(working);
+  // A ( after a top-level : belongs to a function type annotation, not to parameters.
+  const typeColon = topLevelIndex(working, ":");
+  const open = working.indexOf("(");
+  const split = open !== -1 && (typeColon === -1 || open < typeColon) ? splitParamsAndRest(working) : null;
   let header = working;
   if (split) {
     header = split.before;
@@ -646,7 +699,7 @@ function parseDefineHeader(rest) {
     }
   } else {
     const arrowAt = header.indexOf("->");
-    if (arrowAt !== -1) {
+    if (arrowAt !== -1 && (typeColon === -1 || arrowAt < typeColon)) {
       returnType = parseReturnType(header.slice(arrowAt + 2));
       header = header.slice(0, arrowAt).trim();
     }

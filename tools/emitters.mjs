@@ -50,6 +50,7 @@ function emitTsType(t) {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }
     if (t.kind === "named") return t.name;
+    if (t.kind === "function") return `((${t.params.map((p, k) => `p${k}: ${emitTsType(p)}`).join(", ")}) => ${emitTsType(t.returns)})`;
   }
   if (t === "string" || t === "number" || t === "boolean") return t;
   if (t === "null") return "null";
@@ -65,6 +66,10 @@ function emitPyType(t) {
       return `dict[${emitPyType(t.key)}, ${emitPyType(t.value)}]`;
     }
     if (t.kind === "named") return t.name;
+    if (t.kind === "function") {
+      if (pyContext) pyContext.callable = true;
+      return `Callable[[${t.params.map(emitPyType).join(", ")}], ${emitPyType(t.returns)}]`;
+    }
   }
   if (t === "null") return "None";
   if (t === "string") return "str";
@@ -219,6 +224,10 @@ function emitPyExprRaw(expr) {
       const parts = expr.parts.map((p) => (p === "this" ? "self" : p));
       return parts.join(".");
     }
+    case "lambda":
+      // D071: an expression lambda; captures bind late in both targets.
+      if (!expr.expression) throw Error("Python output supports expression lambdas only");
+      return `(lambda${expr.params.length ? " " + expr.params.map(p => p.name).join(", ") : ""}: ${emitPyExpr(expr.expression)})`;
     case "unary":
       if (expr.op === "not") return `(not ${emitPyExpr(expr.expr)})`;
       return `(${expr.op}${emitPyExpr(expr.expr)})`;
@@ -774,6 +783,7 @@ export function emitPython(ir, options = {}) {
   } finally {
     var helpers = pyContext.helpers;
     var typeChecking = pyContext.typeChecking;
+    var callable = pyContext.callable;
     pyContext = null;
   }
   const lines = [];
@@ -781,6 +791,7 @@ export function emitPython(ir, options = {}) {
   lines.push("from __future__ import annotations");
   const imports = [];
   if (needsAbc(ir)) imports.push("from abc import ABC, abstractmethod");
+  if (callable) imports.push("from collections.abc import Callable");
   const typing = [typeChecking && "TYPE_CHECKING", needsTypingProtocol(ir) && "Protocol"].filter(Boolean);
   if (typing.length) imports.push(`from typing import ${typing.join(", ")}`);
   for (const imp of imports) lines.push(imp);

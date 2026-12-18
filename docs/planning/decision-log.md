@@ -603,3 +603,13 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 2026-12-18, milestone 2. A project is a map from project-relative POSIX paths to sources plus an optional entry. `resolveProject` resolves relative imports inside the map only and never reads disk or network, so results are deterministic and safe for consumers such as Recognizer and Pointer. Files are parsed one at a time with the existing single-file parsers, so the isolated TypeScript compiler host and all diagnostic baselines are unchanged. Cycles are reported without blocking, because ES modules allow them. Python files are reported as unsupported until the Python reader models imports.
 
+## D071 — Expression lambdas and function types (LIRA-27)
+
+2026-12-18, milestone 3. Lambdas block 78 of the 156 Recognizer catalog snippets (PR 3), mostly `const f = (x: T) => expression`.
+
+- Lira spelling: `lambda(x: number) -> number: x * 2` (result may be `inferred`) and the type `function(number) -> number`. IR: the existing lambda node with `expression`, and `{ kind: "function", params, returns }` types. Keywords `expr.lambda` and `type.function` are shared; a block-bodied lambda keeps `ts.lambda` and stays TypeScript-only.
+- TypeScript: arrow functions and function types (`(a: number) => number`); parameter names inside a function type carry no meaning and are not kept. Python: `(lambda x: e)` and `Callable[[float], float]` from `collections.abc`.
+- Both targets bind captured names late, so reading a variable that changes later gives the same result. TypeScript gives each loop iteration fresh block bindings and Python does not, so a lambda may not capture a name declared inside an enclosing loop (`unsupported-capture`). Expression bodies cannot assign, so no `nonlocal` is needed.
+- Calls through a function-typed local, parameter or constant check arity and argument types and return the result type. Function-typed properties and methods used as values stay refused.
+- Lambda bodies are checked where the lambda is created, so reading a name that is assigned later in the same function is still refused (conservative).
+
