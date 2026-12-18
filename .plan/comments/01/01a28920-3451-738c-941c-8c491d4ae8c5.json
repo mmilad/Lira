@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28920-3451-738c-941c-8c491d4ae8c5",
+  "ticketId": "01a286d5-b7a5-7ada-aab9-34aca1c69cc9",
+  "body": "Team handoff | implementation | Codex implements | Claude reviews | Codex to build the optional Lezer Python profile on codex/lira-55-python. Base 11c8f57 includes the verified LIRA-56 merge. First slice covers shared typed functions, explicit Python-only or opaque syntax, checked round trips, offline Node and browser tests.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T12:28:38.865Z"
+}
