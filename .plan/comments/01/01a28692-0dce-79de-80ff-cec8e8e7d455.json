@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28692-0dce-79de-80ff-cec8e8e7d455",
+  "ticketId": "01a28599-edd9-74ed-9f57-2bb4469c214e",
+  "body": "Verify separate JS and strict TypeScript consumers outside the source tree, both CLI and API, with scripted offline installs.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T00:34:08.462Z"
+}

@@ -5,7 +5,7 @@
   "title": "Test the tarball from a clean external project",
   "kind": "task",
   "description": "Install the tarball in a temporary JS and TS consumer outside the source tree. Exercise library and CLI from packaged files. Verify setup on the documented Node range and run conversions offline after dependencies are installed.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "A strict TypeScript consumer builds against the shipped declarations",
-      "met": false
+      "met": true
     },
     {
       "text": "Both clients generate and verify trusted TS and Python examples and report malformed input consistently",
-      "met": false
+      "met": true
     },
     {
       "text": "Record the exact tarball, versions and repeatable commands without changing Recognizer or Pointer",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.353Z",
-  "updatedAt": "2026-12-17T20:03:07.353Z"
+  "updatedAt": "2026-12-18T00:34:08.444Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Verify separate JS and strict TypeScript consumers outside the source tree, both CLI and API, with scripted offline installs.",
+    "verifiedBy": "Package check passed on Node 24.0.0 and 24.24.0. Clean offline npm ci, full suite, Chromium and isolated consumer passed. See docs/planning/alpha-verification.md."
+  },
+  "completedAt": "2026-12-18T00:34:08.444Z"
 }

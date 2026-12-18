@@ -5,7 +5,7 @@
   "title": "Verify a packaged alpha in an independent consumer",
   "kind": "feature",
   "description": "Test a local npm tarball first. Review package contents, supported Node versions, license metadata, exports, declarations, CLI and setup documentation. A future registry release needs a separate publication decision.",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T18:11:34.962Z",
-  "updatedAt": "2026-12-17T18:11:34.962Z"
+  "updatedAt": "2026-12-18T00:32:01.854Z"
 }

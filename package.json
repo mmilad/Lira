@@ -1,6 +1,6 @@
 {
   "name": "@mmilad/lira",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.0",
   "private": true,
   "type": "module",
   "description": "Language Independent Representation API",
@@ -18,7 +18,8 @@
     "demo": "node tools/lira.mjs describe examples/bidirectional/box.ts && node tools/lira.mjs ts examples/bidirectional/math_demo.lira && node tools/lira.mjs dsl examples/bidirectional/math_demo.ts math_demo && node tools/lira.mjs py examples/bidirectional/math_demo.ts math_demo",
     "serve": "node tools/serve.mjs",
     "test:playground": "node --test test/playground.test.mjs",
-    "test:api": "node --test test/api/*.test.mjs"
+    "test:api": "node --test test/api/*.test.mjs",
+    "test:package": "node --test test/package.test.mjs"
   },
   "optionalDependencies": {
     "typescript": "5.9.3"
@@ -37,7 +38,8 @@
     "lira": "./tools/lira.mjs"
   },
   "files": [
-    "api/",
+    "api/*.mjs",
+    "api/*.d.mts",
     "tools/lira.mjs",
     "tools/emitters.mjs",
     "tools/lira_parser.mjs",
@@ -45,5 +47,13 @@
     "tools/bidirectional/*.mjs",
     "docs/conversion-api.md",
     "docs/ir-contract.md"
-  ]
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "24.x"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mmilad/Lira.git"
+  }
 }

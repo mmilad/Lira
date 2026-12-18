@@ -18,6 +18,24 @@ TypeScript   Python     PHP   ...custom
 
 The [typed API and CLI](docs/conversion-api.md) expose parse, validate, compile and convert. Use the root entry for portable conversions and the TypeScript entry for source analysis. The package is private during local alpha testing.
 
+Use Node 24 and run `npm pack` in the checkout to build the private tarball. In a separate ESM project install the file and run the CLI.
+
+```sh
+npm install ./mmilad-lira-0.1.0-alpha.0.tgz
+npx --offline lira convert math.lira --target ts
+```
+
+```js
+import { convert } from "@mmilad/lira";
+
+const source = "module math\ndefine function twice(x: number) -> number\n  return x * 2";
+const result = convert({ from: "lira", source }, { target: ["ts", "py"] });
+for (const file of result.files) console.log(file.name, file.code);
+if (result.issues.length) console.error(result.issues);
+```
+
+Install with `--omit=optional` for Lira and portable JSON only. The default installation also supplies TypeScript 5.9.3 for `@mmilad/lira/typescript`. Check [supported conversions](docs/conversion-api.md#support-matrix) before choosing a target. All conversion runs offline after installation. The playground and tests below require a repository checkout.
+
 ## Local playground
 
 Use Node 24, run `npm ci` once, then `npm run serve` and open [127.0.0.1:4173](http://127.0.0.1:4173/). Set `PORT` to choose another port. No build step is needed. The TypeScript compiler loads on demand.

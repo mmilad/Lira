@@ -437,3 +437,7 @@ Extend checking in order to the operations visitor, statement emitters, source a
 Accepted 2026-12-18 for LIRA-19. Use one synchronous conversion implementation with an optional checked source adapter. TypeScript 5.9.3 is an exact optional package dependency. The source entry checks its version so an unrelated compiler cannot silently change the baseline. The portable entry accepts only authored Lira and portable JSON.
 
 Testing the exchange boundary exposed malformed decimals that became NaN and signed zero literals that JSON.stringify changed to zero. Reject these numeric tokens at parse time. Direct IR validation also rejects lossy JSON representations. This deliberately tightens input validation without changing the existing fixture outputs.
+
+## D052 — Verify a local scoped alpha before release
+
+Accepted 2026-12-18 for LIRA-22. Use @mmilad/lira 0.1.0-alpha.0 as a local ESM candidate. Node 24.x is the initial tested line. Use pre-release increments for incompatible experiments. The exchange version remains independent. Retain private true and ship only runtime modules, declarations, the CLI, license and usage documents. No registry ownership or publication is implied.

@@ -5,7 +5,7 @@
   "title": "Prepare a minimal npm tarball and usage guide",
   "kind": "task",
   "description": "Review a scoped name such as @mmilad/lira. Set the supported Node range, version policy, MIT metadata, ESM exports, type declarations, CLI entry and explicit files allowlist. Keep distribution local.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Inspect npm pack --dry-run and the actual tarball for missing runtime files and unwanted .plan, test or development files",
-      "met": false
+      "met": true
     },
     {
       "text": "Document installation, offline operation, API and CLI examples and per-target limits",
-      "met": false
+      "met": true
     },
     {
       "text": "No registry publication or credentials are required",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.353Z",
-  "updatedAt": "2026-12-17T20:03:07.353Z"
+  "updatedAt": "2026-12-18T00:32:44.985Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Prepare private @mmilad/lira 0.1.0-alpha.0 with Node 24, MIT metadata, allowlist and usage examples.",
+    "verifiedBy": "npm pack dry run and actual tarball manifests matched. Reviewed all 25 entries. No test assets, planning store, playground or dependencies bundled."
+  },
+  "completedAt": "2026-12-18T00:32:44.985Z"
 }
