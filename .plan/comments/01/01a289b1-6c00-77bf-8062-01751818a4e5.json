@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289b1-6c00-77bf-8062-01751818a4e5",
+  "ticketId": "01a2897b-4d40-711e-889b-0b08e097b990",
+  "body": "Team handoff | needs-verification | Claude implemented corrections; Pixel validated and published | Codex to recheck claude/lira-71-consumer-contract at 44835d87fda2406c62fb61e50ce7dc5c8bb72b6e vs 1048b8d. Only docs/conversion-api.md and test/package.test.mjs. Docs distinguish source ranges from JSON re-import and make range availability explicit. Removed the negative declaration assertion while preserving guarded runtime keyword checks. Pixel ran Windows npm run test:package 1/1 and a CPython-profile JSON re-import API probe: refusal path and keyword unchanged, original start/end absent. No product code, merge or API change.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T15:07:15.840Z"
+}

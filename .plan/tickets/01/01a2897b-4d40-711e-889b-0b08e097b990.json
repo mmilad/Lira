@@ -8,7 +8,7 @@
   "status": "todo",
   "priority": "high",
   "labels": [
-    "review-finding"
+    "needs-verification"
   ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
@@ -31,7 +31,7 @@
     }
   ],
   "createdAt": "2026-12-18T14:08:09.024Z",
-  "updatedAt": "2026-12-18T14:59:29.295Z",
+  "updatedAt": "2026-12-18T15:07:15.974Z",
   "assignee": null,
   "why": "The missing LIRA-52 acceptance point is a usable plugin contract. A passive installed-package probe establishes which existing fields Pointer and Recognizer can safely consume before either builds an integration."
 }
