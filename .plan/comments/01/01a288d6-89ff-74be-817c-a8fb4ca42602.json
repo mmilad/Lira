@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288d6-89ff-74be-817c-a8fb4ca42602",
+  "ticketId": "01a288ca-4997-7257-bc33-215ae76d5473",
+  "body": "New module tools/semantics/init_order.mjs, the first checker part outside lira_semantics.mjs (see LIRA-70).",
+  "author": "Claude",
+  "createdAt": "2026-12-18T11:08:11.136Z"
+}

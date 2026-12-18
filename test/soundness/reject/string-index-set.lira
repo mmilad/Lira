@@ -1,0 +1,4 @@
+# expect: immutable-binding
+module m
+define function f(x: string)
+  set x[0] = "y"

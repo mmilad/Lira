@@ -44,7 +44,8 @@ function emitTsType(t) {
   if (typeof t === "object" && t) {
     if (t.kind === "opaque") return t.text;
     if (t.kind === "nullable") return `${wrapOpaque(t.inner)} | null`;
-    if (t.kind === "list") return `${wrapOpaque(t.element)}[]`;
+    // `T | null[]` would mean a union with an array of null (LIRA-64).
+    if (t.kind === "list") return t.element?.kind === "nullable" ? `(${emitTsType(t.element)})[]` : `${wrapOpaque(t.element)}[]`;
     if (t.kind === "map") {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }
@@ -142,7 +143,13 @@ function emitTsExprRaw(expr) {
 let pyContext = null;
 const PY_HELPERS = {
   div: `def _lira_div(a: float, b: float) -> float:
-    # TypeScript division yields an integral number when exact.
+    # TypeScript division yields an integral number when exact, and IEEE
+    # NaN or Infinity instead of raising on a zero divisor.
+    if b == 0:
+        import math
+        if a == 0 or a != a:
+            return float("nan")
+        return math.copysign(float("inf"), a) * math.copysign(1.0, b)
     r = a / b
     return int(r) if r.is_integer() and abs(r) < 2 ** 53 else r`,
   str: `def _lira_str(v: object) -> str:
@@ -588,10 +595,16 @@ function emitPyDeclRaw(node) {
       throw Error("Unsupported Python namespace import");
     }
     const moduleName = emitPyImportModule(node.source);
-    const parts = node.items.map((it) =>
-      it.alias ? `${it.name} as ${it.alias}` : it.name,
-    );
-    return `from ${moduleName} import ${parts.join(", ")}`;
+    const spell = (it) => it.alias ? `${it.name} as ${it.alias}` : it.name;
+    const runtime = node.items.filter(it => pyContext.runtime.has(it.alias || it.name));
+    const typeOnly = node.items.filter(it => !runtime.includes(it));
+    const lines = [];
+    if (runtime.length) lines.push(`from ${moduleName} import ${runtime.map(spell).join(", ")}`);
+    if (typeOnly.length) {
+      pyContext.typeChecking = true;
+      lines.push(`if TYPE_CHECKING:\n    from ${moduleName} import ${typeOnly.map(spell).join(", ")}`);
+    }
+    return lines.join("\n");
   }
   if (node.op === "export") {
     const names = node.items.map((it) => it.alias || it.name);
@@ -653,6 +666,51 @@ function emitPyDeclRaw(node) {
   throw Error("Unsupported Python declaration " + node.kind);
 }
 
+// TypeScript hoists function declarations; Python binds a def when it runs.
+// Move later functions above the first statement that executes code while
+// the module loads, so a module initializer may call them (LIRA-63). A def
+// has no side effects in the subset: no decorators, defaults or eager
+// annotations. The checker refuses reads of later classes and variables.
+function hoistFunctions(body) {
+  const runs = n => n.op === "define" && (n.kind === "variable" || n.kind === "constant") && n.init ||
+    n.op === "define" && n.kind === "class" && (n.extends || (n.members ?? []).some(m => m.kind === "property" && m.modifiers?.static && m.init)) ||
+    n.op === "export" && n.items.some(it => it.alias && it.alias !== it.name);
+  const first = body.findIndex(runs);
+  if (first < 0) return body;
+  const late = body.slice(first).filter(n => n.op === "define" && n.kind === "function");
+  if (!late.length) return body;
+  return [...body.slice(0, first), ...late, ...body.slice(first).filter(n => !late.includes(n))];
+}
+
+// Names that Python evaluates when the module runs. Annotations are lazy
+// (`from __future__ import annotations`), so an import used only in type
+// positions must not become an eager runtime import (LIRA-58).
+function runtimeNames(ir) {
+  const names = new Set(), typeNames = new Set();
+  const typeWalk = t => {
+    if (typeof t === "string") typeNames.add(t);
+    else if (t && typeof t === "object" && t.kind !== "opaque") [t.inner, t.element, t.key, t.value].forEach(typeWalk);
+  };
+  (function walk(value, key) {
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value)) { value.forEach(v => walk(v, key)); return; }
+    if (value.kind === "ref") names.add(value.name);
+    if (value.kind === "member") names.add(value.parts[0]);
+    if (value.kind === "construct") names.add(value.type);
+    if (value.op === "define" && value.kind === "class") {
+      if (value.extends) names.add(value.extends);
+      for (const name of value.implements ?? []) names.add(name);
+    }
+    if (value.op === "export") for (const it of value.items) names.add(it.name);
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "type" || k === "returns") { if (value.kind !== "literal") typeWalk(v); continue; }
+      walk(v, k);
+    }
+  })(ir.body);
+  // Unused imports stay eager: their only effect is loading the module.
+  return { has: name => names.has(name) || !typeNames.has(name) };
+}
+
 function needsTypingProtocol(ir) {
   return (ir.body || []).some((n) => n.op === "define" && n.kind === "interface");
 }
@@ -674,12 +732,13 @@ export function emitPython(ir, options = {}) {
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
   }, { python: true, printTypes });
-  pyContext = { helpers: new Set(), printTypes };
+  pyContext = { helpers: new Set(), printTypes, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
-    declarations = (ir.body || []).map(emitPyDecl);
+    declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
   } finally {
     var helpers = pyContext.helpers;
+    var typeChecking = pyContext.typeChecking;
     pyContext = null;
   }
   const lines = [];
@@ -687,7 +746,8 @@ export function emitPython(ir, options = {}) {
   lines.push("from __future__ import annotations");
   const imports = [];
   if (needsAbc(ir)) imports.push("from abc import ABC, abstractmethod");
-  if (needsTypingProtocol(ir)) imports.push("from typing import Protocol");
+  const typing = [typeChecking && "TYPE_CHECKING", needsTypingProtocol(ir) && "Protocol"].filter(Boolean);
+  if (typing.length) imports.push(`from typing import ${typing.join(", ")}`);
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
   if (helpers.size && !imports.length) lines.push("");
@@ -700,7 +760,10 @@ export function emitPython(ir, options = {}) {
   }
   if (!ir.module.sourceKind && options.entry && hasExportedMain(ir)) {
     lines.push("if __name__ == \"__main__\":");
-    lines.push("    main()");
+    const main = ir.body.find(n => n.op === "define" && n.kind === "function" && n.name === "main");
+    // An async main returns a coroutine; calling it alone runs nothing (LIRA-62).
+    if (mod(main, "async")) lines.push("    import asyncio as _lira_asyncio", "    _lira_asyncio.run(main())");
+    else lines.push("    main()");
     lines.push("");
   }
   return lines.join("\n").replace(/\n+$/, "\n");

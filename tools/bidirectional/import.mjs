@@ -173,12 +173,15 @@ function analyze(source, moduleName) {
     if (n.questionDotToken || n.typeArguments) reject(n, "Optional or generic call");
     const target = n.expression;
     // console.log(x) and list.push(x) are the TS spellings of the Lira builtins.
-    if (ts.isPropertyAccessExpression(target) && target.name.text === "log" &&
+    // Optional access (console?.log, xs?.push) is never lowered: the builtin
+    // would run unconditionally and drop the short-circuit.
+    const chained = ts.isOptionalChain(target);
+    if (!chained && ts.isPropertyAccessExpression(target) && target.name.text === "log" &&
         isGlobal(target.expression, "console") && n.arguments.length === 1) {
       return mark(n, { ...(standalone ? { op: "call" } : { kind: "call" }),
         callee: { kind: "ref", name: "print" }, args: n.arguments.map(expr) });
     }
-    if (standalone && ts.isPropertyAccessExpression(target) && target.name.text === "push" &&
+    if (!chained && standalone && ts.isPropertyAccessExpression(target) && target.name.text === "push" &&
         n.arguments.length === 1 && checker.isArrayType(checker.getTypeAtLocation(target.expression))) {
       return mark(n, { op: "call", callee: { kind: "ref", name: "append" },
         args: [access(target.expression), expr(n.arguments[0])] });
@@ -386,7 +389,9 @@ function analyze(source, moduleName) {
     }
     if (ts.isImportDeclaration(n)) {
       const clause = n.importClause;
-      if (!clause || clause.isTypeOnly || clause.name || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
+      // `import defer` and `import type` change when or whether the module
+      // loads; a plain import would make it eager (LIRA-58).
+      if (!clause || clause.isTypeOnly || clause.phaseModifier || clause.name || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
         reject(n, "Only named or namespace imports are supported");
       const source = n.moduleSpecifier.text;
       const bindings = clause.namedBindings;
@@ -404,10 +409,15 @@ function analyze(source, moduleName) {
     if (ts.isExportDeclaration(n)) {
       if (n.isTypeOnly || n.moduleSpecifier || !n.exportClause || !ts.isNamedExports(n.exportClause))
         reject(n, "Only export { name } lists are supported");
-      return mark(n, { op: "export", items: n.exportClause.elements.map(e => mark(e, {
+      return mark(n, { op: "export", items: n.exportClause.elements.map(e => {
+        // export { type A } erases A at runtime; a plain export item would
+        // make it a value export in every target.
+        if (e.isTypeOnly) reject(e, "Type-only export specifiers are outside the subset");
+        return mark(e, {
         name: identifier(e.propertyName ?? e.name),
         alias: e.propertyName ? identifier(e.name) : null,
-      })) });
+      });
+      }) });
     }
     reject(n);
   }

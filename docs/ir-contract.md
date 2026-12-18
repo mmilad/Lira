@@ -12,7 +12,7 @@ Use the versioned format to exchange validated program structure. A minimal docu
 }
 ```
 
-The envelope accepts the integer version 1 or 2 and exactly one ir object. Version 2 adds opaque nodes (D059) and is written only when the IR contains one; every other document is still written as version 1, so existing readers keep working. A version 1 document that contains an opaque node is refused. The version describes the exchange format independently of the keyword grammar or npm package. New readers must reject unknown versions explicitly. A change to field meaning requires a new version and a migration test. An older reader must refuse any unsupported semantic field.
+The envelope accepts the integer version 1 or 2 and exactly one ir object. Version 2 adds opaque nodes (D059) and fixes `==` and `!=` as strict equality (D054, D064). It is written only when the IR contains an opaque node or an equality; every other document is still written as version 1, so existing readers keep working. A version 1 document that contains an opaque node is refused. In a version 1 document `==` and `!=` meant loose TypeScript equality: a portable version 1 document is accepted only where both operand types are known, because then nothing can coerce and loose equals strict; otherwise it is refused with `legacy-equality`. A version 1 TypeScript-profile document with equality is always refused; re-import its TypeScript source. Unwrapped IR has no version and is read with current semantics, because the playground and the CLI ir command produce it; a document saved with serializeIR always carries a version. The version describes the exchange format independently of the keyword grammar or npm package. New readers must reject unknown versions explicitly. A change to field meaning requires a new version and a migration test. An older reader must refuse any unsupported semantic field.
 
 ## Payload
 
@@ -63,7 +63,7 @@ The API keeps the exact input on source for Lira and TypeScript, and on jsonSour
 | nullable-access, operand-type-mismatch, comparison-type-mismatch, condition-type-mismatch, index-type-mismatch, invalid-index, throw-type-mismatch | Operand or value whose TS and Python meaning differs or cannot compile (D053) |
 | unsupported-iteration, unsupported-async-call, unsupported-print, unsupported-member-value, missing-super-call, invalid-super-call | Construct with no portable mapping yet (D053) |
 | immutable-binding, assignment-type-mismatch, return-type-mismatch | Invalid write or incompatible known value |
-| invalid-json, invalid-json-ir, unsupported-ir-version | JSON syntax, invalid payload or incompatible exchange version |
+| invalid-json, invalid-json-ir, unsupported-ir-version, legacy-equality | JSON syntax, invalid payload or incompatible exchange version |
 | ts-syntax, unsupported-typescript | Source cannot be imported (syntax errors or source directives). See tsCode or kind and original range. |
 | ts-diagnostic | A pre-existing compiler diagnostic. Analysis can continue. |
 | unsupported-output | This target cannot preserve the requested input. No partial code is returned. When the cause is a keyword the target's writer lacks, `keyword` names it and there is one issue per use (D056). |

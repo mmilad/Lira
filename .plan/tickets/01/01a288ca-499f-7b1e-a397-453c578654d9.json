@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-499f-7b1e-a397-453c578654d9",
+  "number": 69,
+  "title": "Add a Chromium integration test for the playground",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "The reviewer's browser test caught a diagnostic change the Node suite missed.",
+  "acceptance": [
+    {
+      "text": "A Playwright test loads the playground and checks conversion and diagnostics",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.223Z",
+  "updatedAt": "2026-12-18T11:08:11.134Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.134Z"
+}

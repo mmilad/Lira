@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-49a2-7118-a8f5-3c9cb298eaf5",
+  "ticketId": "01a286c4-dea5-788a-968c-8bd918783a39",
+  "body": "Review: builtin lowering dropped optional access and type-only export specifiers; a successful round trip did not prove equivalence. Follow-ups LIRA-57, LIRA-59.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T10:54:48.227Z"
+}

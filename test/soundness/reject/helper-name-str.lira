@@ -1,0 +1,6 @@
+# expect: reserved-name
+module m
+define function _lira_str(n: number) -> string
+  return "oops"
+define export function main()
+  call print(42)

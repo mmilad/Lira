@@ -543,3 +543,24 @@ Accepted 2026-12-18 for LIRA-36. `convert(…, { sourceMap: true })` adds a map 
 
 Accepted 2026-12-18 for LIRA-30, the first shared keyword chosen from the keyword coverage report. `while condition` with an indented body; IR `{ op: "while", condition, body }`; keyword `stmt.while`. TypeScript writes `while (c) { … }` and Python `while c:`. The checker applies the `if` condition rules (collections are refused because their truthiness differs) and treats the body as possibly not running for definite assignment. The TypeScript reader models `while` statements inside functions; a module-level `while`, `do … while` and classic `for` loops stay opaque. `break` and `continue` (without labels) leave or restart the nearest loop of the same callable; they are refused outside a loop body. Labeled statements stay opaque.
 
+## D064 — Fixes from the independent review of December 2026
+
+Accepted 2026-12-18 for LIRA-56. Codex reviewed 351ff36 and its test file (test/review/lira-review.test.mjs) is part of the suite. Every finding reproduced; none is disputed. Each fix was widened to the class of the finding, with cases in the soundness corpus and test/bidirectional/review.test.mjs.
+
+- **Module syntax that changes loading** (LIRA-57, LIRA-58). `export { type A }`, `import defer` and `import { type T }` stay opaque, so TypeScript output keeps them and other targets are refused. Python puts imports used only in annotations under `if TYPE_CHECKING:`, matching TypeScript's elision of type-only imports; annotations are lazy there. Imports used at runtime (calls, `construct`, bases, exports) and unused imports stay eager.
+- **Optional receivers** (LIRA-59). `console?.log(x)` and `xs?.push(x)`, and any call whose receiver is inside an optional chain, are never lowered to print or append.
+- **Equality in version 1 documents** (LIRA-60, revises D054 and D059). Equality now makes the exchange version 2; see the [IR contract](../ir-contract.md). Deviation: unwrapped IR is read with current semantics, so unwrapped IR saved before D054 is not detected.
+- **Helper names** (LIRA-61). Module names starting with `_lira_` and `TYPE_CHECKING` are reserved.
+- **Async entry** (LIRA-62). Python runs an async `main` with `asyncio.run`, imported as `_lira_asyncio` inside the entry block.
+- **Module initialization order** (LIRA-63). Python hoists function definitions above the first statement that runs code at load time, like TypeScript. Reading a later class, variable or constant while the module initializes, directly or through calls, is refused with `init-order` (tools/semantics/init_order.mjs). The search follows local calls, every member of a named local class and lambda bodies, so it can refuse a program whose later read never actually runs.
+- **Nullable elements** (LIRA-64). TypeScript writes `(T | null)[]`.
+- **Narrowing after writes** (LIRA-65). The rest of a block after `if x == null` with an exiting then branch stays narrowed only if the else branch kept `x` non-null. A loop widens every name it may assign a possibly-null value before the condition and body; a literal, construct, list, map, unary or binary value keeps the narrowing.
+- **String index writes** (LIRA-66) are refused with `immutable-binding`.
+- **List literals** (LIRA-67). Items must share a base type (`mixed-list`); null items make the element nullable.
+- **and/or** (LIRA-68). Both return an operand, so both operands need one base type. `a or b` is nullable only if `b` is; `a and b` if either is.
+- **Null checks on collections**. `xs != null` on a nullable list or map is allowed; it was refused as a collection comparison, though it is the same in both targets.
+- **Number truthiness and division by zero** (found while widening the review, revises D058). A number as a condition or as an operand of `and`, `or` or `not` is refused, because NaN is false in TypeScript and true in Python. `_lira_div` returns IEEE Infinity or NaN for a zero divisor instead of raising ZeroDivisionError.
+- **Browser test** (LIRA-69). test/browser runs the served playground in Chromium through Playwright and fails on any missing module route. It is skipped where Playwright is not installed.
+
+Breaking changes: Python output for modules with type-only imports changes (six goldens), saved documents with equality are now version 2, and programs using the refused forms above no longer convert.
+

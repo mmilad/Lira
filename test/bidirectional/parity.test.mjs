@@ -106,7 +106,8 @@ except ZeroDivisionError:
 print(json.dumps([division, str(large())]))
 `);
   assert.deepEqual(result.ts, ["Infinity", "9007199254740992"]);
-  assert.deepEqual(result.py, ["ZeroDivisionError", "9007199254740993"]);
+  // D064: division by zero is IEEE Infinity in both (Python's str spells it inf).
+  assert.deepEqual(result.py, ["inf", "9007199254740993"]);
   // These used to generate code whose behavior differed (D053). They are now rejected.
   const equal = importDSL(`module limits
 define function equal(xs: list[number], ys: list[number]) -> boolean
@@ -120,6 +121,11 @@ define function truth(xs: list[number]) -> boolean
   return false`);
   assert.equal(truth.ir, null);
   assert.equal(truth.errors[0].code, "condition-type-mismatch");
+  // NaN is falsy in TypeScript and truthy in Python (D064).
+  for (const body of ["  if x\n    return true\n  return false", "  return not x", "  return x and true"]) {
+    const nan = importDSL(`module limits\ndefine function f(x: number) -> boolean\n${body}`);
+    assert.equal(nan.errors[0].code, "condition-type-mismatch", body);
+  }
   const remainder = importDSL("module limits\ndefine function remainder() -> number\n  return -5 % 3");
   assert.equal(remainder.ir, null);
   assert.match(remainder.errors[0].error, /%/);

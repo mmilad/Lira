@@ -1,3 +1,4 @@
+import { checkBindings } from "../lira_semantics.mjs";
 import { liraIssues } from "./issues.mjs";
 import { TARGETS } from "../emitters.mjs";
 import { equalData } from "./equal.mjs";
@@ -163,7 +164,14 @@ export function hasOpaque(value) {
   if (value.kind === "opaque" || value.op === "opaque") return true;
   return Object.values(value).some(hasOpaque);
 }
-export const exchangeVersion = ir => hasOpaque(ir) ? 2 : IR_VERSION;
+// LIRA-60: version 2 also fixes the meaning of == and != as strict equality
+// (D054). Version 1 wrote them as loose TypeScript equality.
+export function hasEquality(value) {
+  if (!value || typeof value !== "object") return false;
+  if (value.kind === "binary" && (value.op === "==" || value.op === "!=")) return true;
+  return Object.values(value).some(hasEquality);
+}
+export const exchangeVersion = ir => hasOpaque(ir) || hasEquality(ir) ? 2 : IR_VERSION;
 
 // JSON may represent either frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
@@ -186,6 +194,20 @@ export function readJSON(source, onDSL, onTypeScript) {
       typeof ir.module.name !== "string" || !/^[A-Za-z_]\w*$/.test(ir.module.name)) {
     throw Error("Expected a Lira module with a name and a body array.");
   }
-  if ("sourceKind" in ir.module) return onTypeScript(ir);
-  return onDSL(validateDSL(ir));
+  // Only saved exchange documents (always versioned) carry version 1
+  // semantics. Bare IR is the in-memory form and has current semantics.
+  const legacy = document?.version === 1 && hasEquality(ir);
+  if ("sourceKind" in ir.module) {
+    if (legacy) throw Object.assign(Error("This version 1 TypeScript-profile document uses == or !=, which then meant loose equality. Re-import the TypeScript source."), { code: "legacy-equality" });
+    return onTypeScript(ir);
+  }
+  const checked = validateDSL(ir);
+  if (legacy) {
+    const issues = [];
+    checkBindings(structuredClone(checked.body), (_node, path, code, message) => {
+      if (code === "legacy-equality") issues.push({ path, message });
+    }, { legacyEquality: true });
+    if (issues.length) throw Object.assign(Error(`${issues[0].message} (at ${issues[0].path})`), { code: "legacy-equality", path: issues[0].path });
+  }
+  return onDSL(checked);
 }

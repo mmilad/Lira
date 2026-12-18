@@ -1,8 +1,11 @@
 # module notes_service
 from __future__ import annotations
+from typing import TYPE_CHECKING
+
 from .models import Note
 
-from .store import NoteStore
+if TYPE_CHECKING:
+    from .store import NoteStore
 
 class NoteService:
     store: NoteStore

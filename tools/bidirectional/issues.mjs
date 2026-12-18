@@ -5,7 +5,7 @@ export function issue(origin, code, message, details = {}) {
 }
 
 export function jsonIssue(error) {
-  const code = error.code === "unsupported-ir-version" ? error.code
+  const code = ["unsupported-ir-version", "legacy-equality"].includes(error.code) ? error.code
     : error instanceof SyntaxError ? "invalid-json" : "invalid-json-ir";
   return issue("json", code, error.message, error.path ? { path: error.path } : {});
 }

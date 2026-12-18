@@ -1,3 +1,4 @@
+import { checkInitOrder } from "./semantics/init_order.mjs";
 // Resolve and type-check authored Lira after parsing. TS source analysis uses
 // the compiler checker and its own diagnostics.
 //
@@ -19,7 +20,7 @@ const tsReserved = ("break case catch class const continue debugger default dele
   "false finally for function if import in instanceof new null return super switch this throw true try typeof " +
   "var void while with implements interface let package private protected public static yield await arguments eval").split(" ");
 const emitterNames = ["self", "print", "append", "console", "Error", "Exception", "Promise", "Record",
-  "ABC", "abstractmethod", "Protocol", "annotations", "undefined"];
+  "ABC", "abstractmethod", "Protocol", "TYPE_CHECKING", "annotations", "undefined"];
 // D060: `inferred` is the Lira spelling of an inferred result type.
 const RESERVED = new Set([...pythonKeywords, ...tsReserved, ...emitterNames, "inferred"]);
 const RESERVED_MEMBER = new Set([...pythonKeywords, "constructor", "__init__"]);
@@ -72,6 +73,7 @@ const complete = t => typeof t === "string" ||
     : t.kind === "map" ? !!t.value && complete(t.key) && complete(t.value) : false);
 
 export function checkBindings(body, report, options = {}) {
+  checkInitOrder(body, report);
   const inferredCallables = body.flatMap(n => [n, ...(n.members ?? [])]).filter(n => n.returns === null && n.params);
   if (!inferredCallables.length) return checkPass(body, report, options, null);
   const results = new Map();
@@ -83,7 +85,8 @@ export function checkBindings(body, report, options = {}) {
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, legacyEquality = false } = {}, inference) {
+  const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
   const imported = new Set();
@@ -92,7 +95,8 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
     else scope.set(name, binding);
   }
   function reserved(name, node, path, member = false) {
-    if (typeof name === "string" && (member ? RESERVED_MEMBER : RESERVED).has(name)) {
+    // `_lira_` names belong to generated helpers (_lira_str, _lira_div, ...).
+    if (typeof name === "string" && ((member ? RESERVED_MEMBER : RESERVED).has(name) || !member && name.startsWith("_lira_"))) {
       report(node, path, "reserved-name", `${name} is reserved in a target language. Choose another name.`, name);
     }
   }
@@ -301,6 +305,28 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         if (scopes[i].has(name)) return scopes[i].get(name);
       }
     };
+    // LIRA-65: a loop body runs again after its own writes. A name it may set
+    // to null is not narrowed at loop entry, including in the condition.
+    // Values that cannot be null by their form keep the narrowing.
+    const widenLoopWrites = statements => {
+      const cannotBeNull = v => v && (v.kind === "literal" ? v.type !== "null"
+        : ["construct", "list", "map", "binary", "unary"].includes(v.kind));
+      const written = new Set();
+      (function collect(value) {
+        if (!value || typeof value !== "object") return;
+        if (Array.isArray(value)) return value.forEach(collect);
+        if (value.op === "assign" && !cannotBeNull(value.value)) written.add(value.name);
+        Object.values(value).forEach(collect);
+      })(statements);
+      for (const name of written) for (const scope of scopes) {
+        const entry = scope.get(name);
+        if (entry?.narrowed !== undefined) {
+          const wide = { ...entry };
+          delete wide.narrowed;
+          scope.set(name, wide);
+        }
+      }
+    };
     // A block-local declaration hides its outer namesake throughout the
     // block. Reading it before initialization would fail in TypeScript.
     if (fn) nodes.forEach((node, i) => {
@@ -436,6 +462,10 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         if (["list", "map"].includes(family(nonNull(type)))) {
           error("condition-type-mismatch", `${where} uses a ${display(type)} as a condition. Empty collections are true in TypeScript and false in Python. Compare explicitly.`);
         }
+        // NaN is falsy in TypeScript and truthy in Python (D064).
+        if (family(nonNull(type)) === "number") {
+          error("condition-type-mismatch", `${where} uses a ${display(type)} as a condition. NaN is false in TypeScript and true in Python. Compare explicitly, for example x != 0.`);
+        }
         return type;
       }
       function expression(e) {
@@ -457,12 +487,22 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
           }
           case "list": {
             const items = e.elements.map(expression);
-            const element = items.length && items.every(t => known(t) && !mismatch(items[0], t) && !mismatch(t, items[0])) ? items[0] : undefined;
-            return element ? { kind: "list", element } : { kind: "list" };
+            if (!items.length || !items.every(known)) return { kind: "list" };
+            // LIRA-67: all items share one base type; null items make it
+            // nullable. Anything else has no portable element type.
+            const bases = items.map(nonNull).filter(known);
+            if (!bases.length) return { kind: "list", element: "null" };
+            if (!bases.every(t => !mismatch(bases[0], t) && !mismatch(t, bases[0]))) {
+              error("mixed-list", `List items have different types (${items.map(display).join(", ")}). Use one element type.`);
+              return { kind: "list" };
+            }
+            const nullable = items.some(t => t === "null" || isNullable(t));
+            return { kind: "list", element: nullable && !isNullable(bases[0]) ? { kind: "nullable", inner: bases[0] } : bases[0] };
           }
           case "map": return { kind: "map" };
           case "index": {
             const type = expression(e.target);
+            indexed.set(e, type);
             const index = expression(e.index);
             if (isNullable(type)) {
               error("nullable-access", "Indexed value can be null. Check it with != null first.");
@@ -499,14 +539,32 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
           case "binary": {
             if (e.op === "and" || e.op === "or") {
               const left = condition(e.left, e.op), right = condition(e.right, e.op);
-              return !mismatch(left, right) && !mismatch(right, left) && known(left) && known(right)
-                ? (left === "null" ? right : right === "null" ? left : left) : undefined;
+              if (!known(left) || !known(right)) return;
+              // LIRA-68: and/or return one of their operands in both targets,
+              // so the operands must share a base type.
+              const l = nonNull(left), r = nonNull(right);
+              if (!l) return e.op === "or" ? right : "null";
+              if (!r) return e.op === "or" ? (isNullable(left) ? left : { kind: "nullable", inner: l }) : { kind: "nullable", inner: l };
+              if (mismatch(l, r) || mismatch(r, l)) {
+                error("operand-type-mismatch", `${e.op} returns one of its operands, so both need the same type, got ${display(left)} and ${display(right)}.`);
+                return;
+              }
+              // `a or b` is b when a is falsy; `a and b` is a when a is falsy.
+              const nullable = e.op === "or" ? isNullable(right) : isNullable(left) || isNullable(right);
+              return nullable ? { kind: "nullable", inner: l } : l;
             }
             const left = expression(e.left), right = expression(e.right);
             const l = nonNull(left), r = nonNull(right);
             const both = known(left) && known(right);
             if (e.op === "==" || e.op === "!=") {
-              if (["list", "map"].includes(family(l)) || ["list", "map"].includes(family(r))) {
+              // LIRA-60: version 1 documents were written when == meant loose
+              // TypeScript equality. It equals strict equality only when both
+              // operand types are known, so nothing can coerce.
+              if (legacyEquality && !both) {
+                error("legacy-equality", `${e.op} meant loose equality in IR version 1 and its operand types are unknown here. Re-save the document as version 2 after checking the comparison.`);
+              }
+              // A null check on a nullable collection is the same in both targets.
+              if (left !== "null" && right !== "null" && (["list", "map"].includes(family(l)) || ["list", "map"].includes(family(r)))) {
                 error("comparison-type-mismatch", `${e.op} on collections compares identity in TypeScript and contents in Python.`);
               } else if (both && left !== "null" && right !== "null" && l && r && family(l) !== family(r) &&
                   (primitive.has(family(l)) || primitive.has(family(r)))) {
@@ -701,6 +759,8 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
           }
         } else if (target.kind === "index") {
           expected = expression(target);
+          // Strings are immutable in both targets (LIRA-66).
+          if (family(indexed.get(target)) === "string") error("immutable-binding", "Cannot assign to a string index. Strings are immutable.", name);
         } else {
           const binding = resolve(name);
           expected = binding?.type;
@@ -769,15 +829,19 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         visit(node.then, path + "/then", [...scopes, positive ? narrowScope() : new Map()], fn, members, owner);
         const afterThen = exits(node.then) ? null : flow.assigned;
         flow.assigned = new Set(before);
-        if (node.else) visit(node.else, path + "/else", [...scopes, positive ? new Map() : narrowScope()], fn, members, owner);
+        const elseScope = positive ? new Map() : narrowScope();
+        if (node.else) visit(node.else, path + "/else", [...scopes, elseScope], fn, members, owner);
         const afterElse = node.else && exits(node.else) ? null : flow.assigned;
         // A branch that always exits does not constrain what follows.
         flow.assigned = !afterThen ? afterElse ?? before : !afterElse ? afterThen
           : new Set([...afterThen].filter(x => afterElse.has(x)));
-        if (narrowable && !positive && exits(node.then) && fn) {
+        // The rest of the block only stays narrowed if the else branch did not
+        // write a possibly-null value (LIRA-65).
+        if (narrowable && !positive && exits(node.then) && fn && elseScope.get(narrowName)?.narrowed !== undefined) {
           current.set(narrowName, narrowed());
         }
       } else if (node.op === "while") {
+        widenLoopWrites(node.body);
         condition(node.condition, "while");
         const before = flow.assigned;
         flow.assigned = new Set(before);
@@ -785,6 +849,7 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         flow.assigned = before; // the body may not run
       } else if (node.op === "for") {
         const iterable = expression(node.iterable);
+        widenLoopWrites(node.body);
         const f = family(iterable);
         if (isNullable(iterable)) error("nullable-access", "The loop collection can be null. Check it with != null first.");
         else if (f === "map") error("unsupported-iteration", "Iterating a map is not portable. TypeScript records are not iterable.");

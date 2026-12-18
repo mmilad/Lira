@@ -1,0 +1,13 @@
+# expect: nullable-access
+module m
+define class Node
+  define public property label: string = "n"
+  define public property next: Node? = null
+define function f(start: Node?)
+  define variable cur: Node? = start
+  if cur != null
+    define variable i: number = 0
+    while i < 2
+      call print(cur.label)
+      assign cur = cur.next
+      assign i = i + 1

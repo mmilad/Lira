@@ -1,6 +1,9 @@
 # module api_memory_store
 from __future__ import annotations
-from .models import User
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .models import User
 
 from .store import UserStore
 

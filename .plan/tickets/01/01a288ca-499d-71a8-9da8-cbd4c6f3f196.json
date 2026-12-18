@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-499d-71a8-9da8-cbd4c6f3f196",
+  "number": 67,
+  "title": "Refuse list literals with mixed element types",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "Heterogeneous lists violated their declared element type.",
+  "acceptance": [
+    {
+      "text": "Mixed element types are refused",
+      "met": true
+    },
+    {
+      "text": "T and none infer T?",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.221Z",
+  "updatedAt": "2026-12-18T11:08:11.132Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.132Z"
+}

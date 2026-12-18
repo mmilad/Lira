@@ -1,0 +1,5 @@
+module m
+define function greet() -> string
+  return "hi"
+define export async function main()
+  call print(call greet())

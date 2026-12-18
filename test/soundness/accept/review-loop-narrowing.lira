@@ -1,0 +1,13 @@
+module m
+define function sum(start: number?) -> number
+  define variable x: number? = start
+  if x == null
+    return 0
+  define variable i: number = 0
+  while i < 3
+    assign x = x + 1
+    assign i = i + 1
+  return x
+define export function main()
+  call print(call sum(1))
+  call print(call sum(null))

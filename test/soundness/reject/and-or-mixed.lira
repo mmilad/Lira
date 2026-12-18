@@ -1,0 +1,4 @@
+# expect: operand-type-mismatch
+module m
+define function f() -> number
+  return true and "bad"

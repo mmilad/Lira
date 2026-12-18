@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-4997-7257-bc33-215ae76d5473",
+  "number": 63,
+  "title": "Respect declaration order in module initializers",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "TS hoists functions but Python does not; classes and let variables are in the TDZ in TS.",
+  "acceptance": [
+    {
+      "text": "Module initializers calling later functions work in Python",
+      "met": true
+    },
+    {
+      "text": "Module initializers using later classes or variables are refused",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.216Z",
+  "updatedAt": "2026-12-18T11:08:11.129Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.129Z"
+}

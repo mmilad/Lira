@@ -1,8 +1,11 @@
 # module api_service
 from __future__ import annotations
+from typing import TYPE_CHECKING
+
 from .models import User
 
-from .store import UserStore
+if TYPE_CHECKING:
+    from .store import UserStore
 
 class UserApiService:
     store: UserStore

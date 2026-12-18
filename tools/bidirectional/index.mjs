@@ -74,7 +74,8 @@ export function serializeIR(ir) {
     if (!ir?.module) throw Error("Expected IR with a module");
     const text = JSON.stringify(ir);
     if (!equalData(ir, JSON.parse(text))) throw Error("IR contains non-JSON data");
-    const result = importJSON(text);
+    // In-memory IR has current semantics, so read it at its exchange version.
+    const result = importJSON(JSON.stringify({ version: exchangeVersion(ir), ir }));
     const code = result.ir ? JSON.stringify({ version: exchangeVersion(result.ir), ir: result.ir }, null, 2) : null;
     return { code, errors: result.errors, issues: result.issues };
   } catch (error) {

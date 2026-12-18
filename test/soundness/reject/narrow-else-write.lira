@@ -1,0 +1,8 @@
+# expect: return-type-mismatch
+module m
+define function f(x: number?) -> number
+  if x == null
+    return 0
+  else
+    assign x = null
+  return x

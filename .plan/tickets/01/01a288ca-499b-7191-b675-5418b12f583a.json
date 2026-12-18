@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a288ca-499b-7191-b675-5418b12f583a",
+  "number": 66,
+  "title": "Refuse index assignment on strings",
+  "kind": "task",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a288ca-498a-7ba5-9900-035d6a399251",
+  "why": "set s[0] was accepted but strings are immutable in both targets.",
+  "acceptance": [
+    {
+      "text": "set on a string index is refused",
+      "met": true
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T10:54:48.220Z",
+  "updatedAt": "2026-12-18T11:08:11.131Z",
+  "assignee": null,
+  "completedAt": "2026-12-18T11:08:11.131Z"
+}

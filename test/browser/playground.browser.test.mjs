@@ -1,0 +1,71 @@
+// Chromium integration test for the playground (LIRA-69). It loads the real
+// served modules, so a missing static route or a changed diagnostic shows up
+// here even when the Node suite passes. Needs Playwright with Chromium; the
+// test is skipped when neither is installed.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createRequire } from "node:module";
+import { playgroundServer } from "../../tools/serve.mjs";
+
+let chromium = null;
+try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch {}
+
+async function launch() {
+  try { return await chromium.launch(); } catch { return null; }
+}
+
+test("the playground converts, reports diagnostics and loads TypeScript in Chromium", async t => {
+  const browser = chromium && await launch();
+  if (!browser) return t.skip("Playwright with Chromium is not installed");
+  t.after(() => browser.close());
+  const server = playgroundServer().listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const page = await browser.newPage();
+  const problems = [];
+  page.on("pageerror", e => problems.push(e.message));
+  page.on("console", m => { if (m.type() === "error") problems.push(m.text()); });
+  page.on("response", r => { if (r.status() >= 400) problems.push(r.status() + " " + r.url()); });
+  await page.goto("http://127.0.0.1:" + server.address().port);
+
+  // Wait for a condition on the page; on timeout, say what the page shows.
+  const until = async (fn, arg) => {
+    try { await page.waitForFunction(fn, arg, { timeout: 15000 }); }
+    catch (e) {
+      const state = await page.evaluate(() => [document.querySelector("#generated").textContent, document.querySelector("#validation").textContent]);
+      throw Error(e.message.split("\n")[0] + "\npreview: " + state[0] + "\nstatus: " + state[1] + "\nproblems: " + problems.join("; "));
+    }
+  };
+  const show = async (target, text) => {
+    await page.check(`input[name="target"][value="${target}"]`);
+    await until(t => document.querySelector("#generated").textContent.includes(t), text);
+    return page.textContent("#generated");
+  };
+  const edit = async source => {
+    await page.fill("#source", source);
+    await page.click("#generate");
+  };
+
+  // A valid Lira program reaches every target.
+  await page.selectOption("#language", "lira");
+  await edit('module demo\ndefine export async function main()\n  define constant xs: list[number?] = list(1, null)\n  call print(xs[0] != null)');
+  assert.match(await show("ts", "(number | null)[]"), /const xs: \(number \| null\)\[\] = \[1, null\];/);
+  assert.match(await show("py", "async def main"), /xs = \[1, None\]/);
+  assert.match(await page.textContent("#validation"), /Valid/);
+
+  // Diagnostics carry their line and the checker's message.
+  await edit('module demo\ndefine function f() -> number\n  return true and "bad"');
+  await until(() => document.querySelector("#validation").classList.contains("error"));
+  assert.match(await page.textContent("#validation"), /^Line 3, column \d+ · and returns one of its operands/);
+
+  // TypeScript input runs the compiler in the worker; opaque syntax keeps TS
+  // output and refuses Python with the keyword.
+  await page.selectOption("#language", "ts");
+  await edit("export function f(xs: number[]): void { xs?.push(5) }");
+  assert.match(await show("ts", "xs?.push"), /xs\?\.push\(5\)/);
+  await page.check('input[name="target"][value="py"]');
+  await until(() => /ts\.syntax\./.test(document.querySelector("#generated").textContent));
+
+  assert.deepEqual(problems, []);
+});
