@@ -129,6 +129,11 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     else scope.set(name, binding);
   }
   function reserved(name, node, path, member = false) {
+    // Python applies NFKC to identifiers, unlike TypeScript. Do not emit a
+    // spelling that can silently change a binding or capture a generated name.
+    if (python && typeof name === "string" && name.normalize("NFKC") !== name) {
+      report(node, path, "python-identifier-normalization", "Python normalizes the identifier " + name + " to " + name.normalize("NFKC") + ". Choose a name whose spelling stays the same.", name);
+    }
     // `_lira_` names belong to generated helpers (_lira_str, _lira_div, ...).
     if (typeof name === "string" && ((member ? RESERVED_MEMBER : RESERVED).has(name) || !member && name.startsWith("_lira_"))) {
       report(node, path, "reserved-name", `${name} is reserved in a target language. Choose another name.`, name);

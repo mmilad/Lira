@@ -80,3 +80,22 @@ test("user functions named like Python builtins do not change the list helpers",
     assert.equal(run("python3", ["-I", "-B", "-X", "utf8", "-c", code(r, "py")]), "true\nfalse\n3\n", name + " py");
   }
 });
+
+test("Python refuses bindings whose spelling it would normalize, without blocking TypeScript", () => {
+  const sources = [
+    "function _\uFF4Cira_builtins(n: number): number { return n }\nfunction f(xs: number[]): boolean { return xs.every(x => x > 0) }\n",
+    "function K(): number { return 1 }\nfunction \u212A(): number { return 2 }\n",
+  ];
+  for (const source of sources) {
+    const r = convert({ from: "ts", source }, { target: ["ts", "py"] });
+    assert.ok(code(r, "ts"));
+    assert.equal(code(r, "py"), undefined);
+    const issue = r.issues.find(i => i.blocking && i.target === "py");
+    assert.equal(issue?.code, "unsupported-output");
+    assert.match(issue?.message ?? "", /Python normalizes the identifier/);
+    assert.ok(issue.path?.startsWith("/body/"));
+  }
+  const ordinary = convert({ from: "ts", source: "function café(x: number): number { return x }\n" }, { target: "py" });
+  assert.equal(ordinary.ok, true);
+  assert.match(code(ordinary, "py"), /def café\(/);
+});

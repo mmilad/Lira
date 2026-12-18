@@ -859,7 +859,7 @@ export function emitPython(ir, options = {}) {
   if (trace) trace.paths = indexPaths(ir);
   const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap(), listCalls = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
-    if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
+    if (code === "unsupported-shadow" || code === "unsupported-global-write" || code === "python-identifier-normalization") throw Object.assign(Error(message), { path });
   }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls });
   pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
