@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a62-8e3c-7dd6-af05-f160ec3f3b4c",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Pixel read-only battle test on GitHub main ae528ed and candidate milestone/3-ts-breadth 4e36afe. Same 156 frozen TypeScript snippets: original-language output 156/156 on both; Lira output 9 to 35, Python output 9 to 33. 16 CPython 3.12 stdlib files, sampled with seed 7419 from benign modules: native Python 16/16 and exact ast.dump parity on both; portable outputs 0/16. On main, 12 sampled checked-in TS example/output files roundTrip ok (9 also produce Lira and Python); 12 sampled bundled .d.ts files refused on both revisions, 10 analysis-failed and 2 unsupported source directives. Example lib.es2022.string.d.ts reports missing global types when passed as standalone TS input; lib.es2018.full.d.ts reports Source directives. No input or emitted code was executed. This is coverage/AST evidence, not proof of runtime equivalence or approval of unmerged branches.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T18:20:44.476Z"
+}
