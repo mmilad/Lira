@@ -11,6 +11,7 @@ const extensions = {
 };
 const json = value => JSON.stringify(value, null, 2);
 const invalid = message => issue("api", "invalid-request", message);
+const needsPython = () => issue("api", "requires-python", "Use @mmilad/lira/python for Python input or its JSON.");
 const needsCompiler = () => issue("api", "requires-typescript", "Use @mmilad/lira/typescript for TypeScript source or its JSON.");
 const failed = (problem, context = {}) => ({ ...context, ok: false, ir: null, issues: [problem], links: [], spans: {} });
 
@@ -20,22 +21,29 @@ function parsed(unit) {
 }
 
 // The portable entry has no import edge to the compiler or to Node builtins.
-export function createAPI(analysis) {
+export function createAPI(analysis, python) {
   function parse(input) {
     if (typeof input?.source !== "string") return failed(invalid("Expected a text source."));
     const { from, source, moduleName } = input;
-    if (moduleName !== undefined && (from !== "ts" || typeof moduleName !== "string" || !/^[A-Za-z_]\w*$/.test(moduleName))) {
-      return failed(invalid("Only TypeScript input accepts a moduleName identifier."), { source });
+    if (moduleName !== undefined && ((from !== "ts" && !(python && from === "py")) || typeof moduleName !== "string" || !/^[A-Za-z_]\w*$/.test(moduleName))) {
+      return failed(invalid("Expected a moduleName identifier for a supported source language."), { source });
     }
     try {
       switch (from) {
         case "lira": return parsed(importDSL(source));
+        case "py": return python ? parsed(python.importPython(source, moduleName))
+          : failed(needsPython(), { source });
         case "ts": return analysis ? parsed(analysis.importTypeScript(source, moduleName)) : failed(needsCompiler(), { source });
         case "json":
           if (analysis) return parsed(analysis.importJSON(source));
           return readJSON(source,
             ir => parsed({ ir, issues: [], jsonSource: source }),
-            () => failed(needsCompiler(), { jsonSource: source }));
+            () => failed(needsCompiler(), { jsonSource: source }),
+            ir => {
+              if (!python) return failed(needsPython(), { jsonSource: source });
+              python.emitPython(ir);
+              return parsed({ ir, issues: [], jsonSource: source });
+            });
         default: return failed(invalid("Expected lira, json or ts input."), { source });
       }
     } catch (error) {
@@ -69,6 +77,14 @@ export function createAPI(analysis) {
     // A refusal whose node came from source text also carries its range.
     const blocked = blockerIssues(ir, target, outputIssue).map(i => locate(i, unit));
     if (blocked.length) throw Object.assign(Error(blocked[0].message), { issues: blocked });
+    if (ir.module.sourceKind === "python") {
+      if (entry) throw Error("Python source cannot add an entry call");
+      if (target === "py") return python.emitPython(ir).code;
+      if (target === "ts" || target === "lira") {
+        const portable = { module: { op: "module", name: ir.module.name }, body: ir.body };
+        return target === "lira" ? printDSL(portable) : emitDSL(portable, "ts");
+      }
+    }
     switch (target) {
       case "keywords": return json(keywordReport(ir));
       case "ir": return json(ir);
@@ -90,7 +106,14 @@ export function createAPI(analysis) {
   // ancestor. The traced text must equal the returned code exactly.
   function sourceMap(unit, target, entry, code) {
     const { ir, spans = {} } = unit;
-    const traced = !ir.module.sourceKind ? traceEmission(ir, () => emitDSL(ir, target, { entry }))
+    if (ir.module.sourceKind === "python" && target === "py") {
+      return Object.entries(python.emitPython(ir).spans).map(([path, range]) =>
+        ({ path, ...range, ...(spans[path] ? { source: { path, ...spans[path] } } : {}) }))
+        .sort((a, b) => a.start - b.start || b.end - a.end);
+    }
+    const portable = ir.module.sourceKind === "python"
+      ? { module: { op: "module", name: ir.module.name }, body: ir.body } : ir;
+    const traced = !portable.module.sourceKind ? traceEmission(ir, () => emitDSL(portable, target, { entry }))
       : target === "ts" ? traceEmission(ir, () => emitTypeScript(ir))
       : traceEmission(ir, () => emitDSL(importDSL(printDSL(ir)).ir, "py"));
     if (!traced || traced.code !== code) return null;

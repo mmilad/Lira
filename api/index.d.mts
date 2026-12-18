@@ -11,7 +11,7 @@ export interface Issue extends Partial<Span> {
   message: string;
   severity: "error";
   blocking: boolean;
-  origin: "api" | "emitter" | "lira" | "typescript" | "json";
+  origin: "api" | "emitter" | "lira" | "typescript" | "python" | "json";
   target?: Target;
   path?: string;
   line?: number;

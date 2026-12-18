@@ -27,12 +27,17 @@
     "report:keywords": "node tools/keyword_report.mjs --write"
   },
   "optionalDependencies": {
+    "@lezer/python": "1.1.22",
     "typescript": "5.9.3"
   },
   "exports": {
     ".": {
       "types": "./api/index.d.mts",
       "import": "./api/index.mjs"
+    },
+    "./python": {
+      "types": "./api/python.d.mts",
+      "import": "./api/python.mjs"
     },
     "./typescript": {
       "types": "./api/typescript.d.mts",

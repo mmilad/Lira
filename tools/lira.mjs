@@ -5,10 +5,10 @@ import { parseArgs } from "node:util";
 import { convert } from "@mmilad/lira";
 
 const usage = [
-  "lira convert <file|-> [--from lira|json|ts] --target ts|py|lira|json|ir|description|facts|keywords",
+  "lira convert <file|-> [--from lira|json|ts|py] --target ts|py|lira|json|ir|description|facts|keywords",
   "lira compile <file|-> --target ts|py",
   "lira <ts|py|dsl|json|ir|describe|facts|check> <file|-> [moduleName]",
-  "Use --from for stdin, --module for TypeScript input and --entry for an authored application.",
+  "Use --from for stdin, --module for TypeScript or Python input and --entry for an authored application.",
 ].join("\n");
 const json = value => JSON.stringify(value, null, 2);
 function failure(message, code = "invalid-request", status = 2) {
@@ -46,8 +46,8 @@ async function main() {
 
   const from = values.from ?? extname(file).slice(1);
   const moduleName = values.module ?? name;
-  if (!["ts", "json", "lira"].includes(from) || (command === "check" && from !== "ts") ||
-      (moduleName !== undefined && (from !== "ts" || !/^[A-Za-z_]\w*$/.test(moduleName)))) return failure(usage);
+  if (!["ts", "py", "json", "lira"].includes(from) || (command === "check" && from !== "ts") ||
+      (moduleName !== undefined && (!["ts", "py"].includes(from) || !/^[A-Za-z_]\w*$/.test(moduleName)))) return failure(usage);
   let source;
   try { source = readFileSync(file === "-" ? 0 : file, "utf8"); }
   catch (error) { return failure(error.message, "read-failed", 1); }
@@ -59,6 +59,9 @@ async function main() {
   const input = { from, source, moduleName };
   const options = { target, entry: values.entry };
   let result = convert(input, options);
+  if (from === "py" || result.issues.some(d => d.code === "requires-python")) {
+    result = (await import("@mmilad/lira/python")).convert(input, options);
+  }
   if (result.issues.some(d => d.code === "requires-typescript")) {
     result = (await sourceAPI()).convert(input, options);
   }
