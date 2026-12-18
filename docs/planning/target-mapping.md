@@ -79,14 +79,14 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `construct T(a)` | `new T(a)` | `T(a)` | exact | |
 | `set this.x = v` | `this.x = v` | `self.x = v` | exact | `this` → `self` in Python |
 | `async` function/method | `async` + `Promise<T>` return | `async def` | exact | TS wraps declared return type in `Promise<>` |
-| `+ - * /` | native | native | compatible | Division by zero and large integers differ. |
+| `+ - * /` | native | native; `/` via `_lira_div` | compatible | D058. Exact division yields an int as in TS. Division by zero and integers beyond 2^53 differ. |
 | `== !=` | `=== !==` | `== !=` | compatible | D054. Never coercive. Mixed primitive types and collections are rejected (D053). |
 | `< <= > >=` | native | native | compatible | Two numbers or two strings only (D053). String order can differ for characters outside the BMP. |
 | `and` / `or` / `not` | `&&` / `\|\|` / `!` | `and` / `or` / `not` | compatible | Collection truthiness differs. |
 | `if` / `else` | `if` / `else` | `if` / `else` | compatible | Prefer boolean conditions. |
 | `for x in xs` | `for (const x of xs)` | `for x in xs` | exact | Indentation body; no `while`/`break`/`continue` yet |
 | `throw "msg"` | `throw new Error("msg")` | `raise Exception("msg")` | compatible | String messages only in v1; no `try`/`catch` yet |
-| `call print(expr)` | `console.log(expr)` | `print(expr)` | exact | Portable observable output (D034) |
+| `call print(expr)` | `console.log(expr)` | `print(expr)`, or `print(_lira_str(expr))` unless the argument is known to be a string | exact | D034, D058. Strings, numbers and booleans print identically. |
 | `call append(list, item)` | `list.push(item)` | `list.append(item)` | exact | Portable list growth (D035) |
 
 ## Modules and exports
@@ -149,8 +149,9 @@ The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric
 |---|---|---|---|
 | 1 / 0 | Infinity | ZeroDivisionError | runtime divergence |
 | 9007199254740991 + 2 | 9007199254740992 | 9007199254740993 | runtime divergence |
-| print(10 / 2), print(true) | 5, true | 5.0, True | runtime divergence (LIRA-49) |
-| xs[4 / 2] | element | TypeError: float index | runtime divergence (LIRA-49) |
+| print(10 / 2), print(true), print(1e16) | 5, true, 10000000000000000 | same | D058 helpers `_lira_div` and `_lira_str` |
+| xs[4 / 2] | element | element | D058: exact division yields an int |
+| xs[7 / 2] | undefined | TypeError | runtime divergence, both invalid |
 | xs[i] with computed negative or out-of-range i | undefined | wraps or IndexError | runtime divergence |
 | Two lists compared with == | identity | contents | rejected: comparison-type-mismatch (D053) |
 | List or map used as a condition | always true | false when empty | rejected: condition-type-mismatch (D053) |

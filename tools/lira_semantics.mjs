@@ -57,7 +57,7 @@ function exits(stmts) {
     (s.op === "if" && s.else && exits(s.then) && exits(s.else)));
 }
 
-export function checkBindings(body, report, { python = false } = {}) {
+export function checkBindings(body, report, { python = false, printTypes = null } = {}) {
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
   const imported = new Set();
@@ -472,6 +472,7 @@ export function checkBindings(body, report, { python = false } = {}) {
                   error("argument-type-mismatch", `append to ${display(list)} expects ${display(list.element)}, got ${display(args[1])}.`);
                 }
               }
+              if (e.callee.name === "print" && args.length === 1) printTypes?.set(e.args[0], args[0]);
               if (e.callee.name === "print" && args.length === 1 && known(args[0]) &&
                   !["string", "number", "boolean"].includes(args[0])) {
                 error("unsupported-print", `print accepts a string, number or boolean, got ${display(args[0])}. TypeScript and Python format other values differently.`);

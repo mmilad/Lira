@@ -5,7 +5,7 @@
   "title": "Define portable number formatting and integer semantics for Python",
   "kind": "task",
   "description": "",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,15 +14,20 @@
   "acceptance": [
     {
       "text": "Choose between a small emitted helper and a validation rule, recorded in the decision log",
-      "met": false
+      "met": true
     },
     {
       "text": "print and indexing agree on both targets for the soundness corpus",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:27:17.607Z",
-  "updatedAt": "2026-12-18T01:27:17.607Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T01:43:06.966Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Emitted helpers _lira_div and _lira_str give TypeScript number meaning and formatting in Python (D058).",
+    "verifiedBy": "soundness accept/numbers.lira: 20 prints identical in Node and Python incl. 0.1+0.2, 1e16, 1e-7, 5e-324, 4/2 index."
+  },
+  "completedAt": "2026-12-18T01:43:06.963Z"
 }

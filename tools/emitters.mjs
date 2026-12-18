@@ -130,6 +130,46 @@ function emitTsExpr(expr) {
   }
 }
 
+// D058: Python helpers that give numbers and printed values TypeScript's meaning.
+let pyContext = null;
+const PY_HELPERS = {
+  div: `def _lira_div(a: float, b: float) -> float:
+    # TypeScript division yields an integral number when exact.
+    r = a / b
+    return int(r) if r.is_integer() and abs(r) < 2 ** 53 else r`,
+  str: `def _lira_str(v: object) -> str:
+    # Format like TypeScript's String(v) for booleans and numbers.
+    if v is True or v is False:
+        return "true" if v else "false"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        if v != v:
+            return "NaN"
+        if v in (float("inf"), float("-inf")):
+            return "Infinity" if v > 0 else "-Infinity"
+        if v == 0:
+            return "0"
+        sign = "-" if v < 0 else ""
+        mantissa, _, exp = repr(abs(v)).partition("e")
+        whole, _, frac = mantissa.partition(".")
+        digits = (whole + frac.rstrip("0")).lstrip("0") or "0"
+        point = len(whole) + (int(exp) if exp else 0)
+        if whole == "0":
+            point = (int(exp) if exp else 0) - (len(frac) - len(frac.lstrip("0")))
+        k, n = len(digits), point
+        if k <= n <= 21:
+            return sign + digits + "0" * (n - k)
+        if 0 < n <= 21:
+            return sign + digits[:n] + "." + digits[n:]
+        if -6 < n <= 0:
+            return sign + "0." + "0" * -n + digits
+        e = n - 1
+        tail = ("." + digits[1:]) if k > 1 else ""
+        return sign + digits[0] + tail + "e" + ("+" if e >= 0 else "-") + str(abs(e))
+    return str(v)`,
+};
+
 function emitPyExpr(expr) {
   if (!expr) return "None";
   switch (expr.kind) {
@@ -148,12 +188,20 @@ function emitPyExpr(expr) {
       if (expr.op === "not") return `(not ${emitPyExpr(expr.expr)})`;
       return `(${expr.op}${emitPyExpr(expr.expr)})`;
     case "binary":
+      if (expr.op === "/" && pyContext) {
+        pyContext.helpers.add("div");
+        return `_lira_div(${emitPyExpr(expr.left)}, ${emitPyExpr(expr.right)})`;
+      }
       return `(${emitPyExpr(expr.left)} ${expr.op} ${emitPyExpr(expr.right)})`;
     case "call": {
       if (isPrintCallee(expr.callee)) {
         if (expr.args?.length !== 1) throw Error("print requires one argument");
-        const args = (expr.args || []).map(emitPyExpr).join(", ");
-        return `print(${args})`;
+        const [arg] = expr.args;
+        if (pyContext && pyContext.printTypes.get(arg) !== "string") {
+          pyContext.helpers.add("str");
+          return `print(_lira_str(${emitPyExpr(arg)}))`;
+        }
+        return `print(${emitPyExpr(arg)})`;
       }
       if (isAppendCallee(expr.callee)) {
         if (expr.args?.length !== 2) throw Error("append requires two arguments");
@@ -598,9 +646,18 @@ function needsAbc(ir) {
 
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
+  const printTypes = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
-  }, { python: true });
+  }, { python: true, printTypes });
+  pyContext = { helpers: new Set(), printTypes };
+  let declarations;
+  try {
+    declarations = (ir.body || []).map(emitPyDecl);
+  } finally {
+    var helpers = pyContext.helpers;
+    pyContext = null;
+  }
   const lines = [];
   lines.push(`# module ${ir.module.name}`);
   lines.push("from __future__ import annotations");
@@ -609,8 +666,12 @@ export function emitPython(ir, options = {}) {
   if (needsTypingProtocol(ir)) imports.push("from typing import Protocol");
   for (const imp of imports) lines.push(imp);
   if (imports.length) lines.push("");
-  for (const node of ir.body || []) {
-    lines.push(emitPyDecl(node));
+  if (helpers.size && !imports.length) lines.push("");
+  for (const name of ["div", "str"]) {
+    if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
+  }
+  for (const code of declarations) {
+    lines.push(code);
     lines.push("");
   }
   if (!ir.module.sourceKind && options.entry && hasExportedMain(ir)) {
