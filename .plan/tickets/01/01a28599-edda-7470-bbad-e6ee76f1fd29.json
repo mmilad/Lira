@@ -5,7 +5,7 @@
   "title": "Review alpha readiness and record a publication decision",
   "kind": "task",
   "description": "Collect clean-consumer evidence, quality checks, remaining limitations, package ownership and release notes. Propose a version and dist-tag for owner review. Keep any registry action separate.",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,7 +14,7 @@
   "acceptance": [
     {
       "text": "The readiness report lists test results, compatibility limits and remaining blockers",
-      "met": false
+      "met": true
     },
     {
       "text": "Record a go, defer or revise decision with the owner before any release",
@@ -22,9 +22,10 @@
     },
     {
       "text": "This task does not publish to npm",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.354Z",
-  "updatedAt": "2026-12-17T20:03:07.354Z"
+  "updatedAt": "2026-12-18T00:34:55.149Z",
+  "assignee": null
 }

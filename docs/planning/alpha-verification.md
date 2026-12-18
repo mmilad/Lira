@@ -33,3 +33,15 @@ The [package check](../../test/package.test.mjs) creates fresh directories outsi
 | Browser | Chromium checked draft switching, reset, invalid edits, reverse conversion, summary, clipboard, stale replies and a UTF-16 error range |
 
 The test covers two points on Node 24.x. Windows and macOS package installs have not been independently verified. Other npm versions may produce different archive metadata. Compare the manifest and rerun the consumer tests when rebuilding.
+
+## Release review
+
+**Recommendation** — keep the candidate private for integration testing. A future public candidate could use version 0.1.0-alpha.0 under the alpha dist-tag if that version is still available and the artifact is unchanged. Repack and repeat the checks after any change to package metadata, including a change to private.
+
+Release notes for local consumers
+
+- Two ESM entries expose parse, validate, convert and compile. The optional source entry adds TypeScript import and round-trip checks. A CLI and an in-browser playground use the same conversion code.
+- The API reports failed targets alongside successful files. Treat compiler diagnostics as relevant even when analysis succeeded. Review [the contract](../conversion-api.md) before integrating.
+- Current constraints include 20 of 28 frozen source samples round-tripping structurally, eight explicit import refusals, narrow TS-to-Lira conversion and typed numeric functions only for imported Python output. Python input and free-form English input are unavailable. Four authored TS goldens have documented missing context. Lira cannot establish general semantic equivalence.
+
+The scoped name is a local choice. Ownership of the npm scope, permission to publish, availability of the version and the owner's release decision must be confirmed before any registry operation. No registry credentials were required for the local test. Do not equate this evidence with authorization to publish.
