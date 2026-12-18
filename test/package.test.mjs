@@ -85,9 +85,6 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   writeFileSync(join(full, "consumer.mts"), [
     'import { convert as fromTs, type Issue, type Opaque, type Result } from "@mmilad/lira/typescript";',
     'import { convert as fromPy } from "@mmilad/lira/python";',
-    "// Issue does not declare the runtime keyword field yet; remove this when it does.",
-    "// @ts-expect-error LIRA-71 contract gap",
-    "export const declared = (i: Issue) => i.keyword;",
     'const keyword = (i: Issue) => "keyword" in i ? i.keyword : undefined;',
     "const at = (value: unknown, path: string) => path.split(\"/\").slice(1)",
     "  .reduce((v: unknown, k) => (v as Record<string, unknown>)[k], value);",
