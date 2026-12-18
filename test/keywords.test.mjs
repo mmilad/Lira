@@ -85,7 +85,7 @@ test("opaque TypeScript is written only by the TypeScript writer", () => {
 
 // LIRA-52: the plugin contract in tools/keywords.mjs (PLUGINS).
 import { PLUGINS, blockers } from "../tools/keywords.mjs";
-import { parse as parsePython } from "@mmilad/lira/python";
+import { parse as parsePython, convert as convertPython } from "@mmilad/lira/python";
 
 test("plugin contract: each plugin owns its prefix, declares its keywords and writes only shared or own keywords", () => {
   const ids = Object.keys(PLUGINS);
@@ -129,6 +129,18 @@ test("plugin contract: every refusal of a language keyword states a reason", () 
       }
     }
   }
+});
+
+test("the keywords report is shape-only: checker refusals such as py.str.order are issues, not report entries", () => {
+  // Documented scope (docs/conversion-api.md, language-plugins.md): the report
+  // lists node-shape keywords; py.str.order comes from the type checker (D068).
+  const source = "def f(s: str, t: str) -> bool:\n    return s < t\n";
+  const r = convertPython({ from: "py", source, moduleName: "m" }, { target: ["ts", "lira", "keywords"] });
+  assert.deepEqual(r.files.map(f => f.target), ["keywords"]);
+  assert.deepEqual(r.issues.filter(i => i.keyword === "py.str.order").map(i => i.target), ["ts", "lira"]);
+  const report = JSON.parse(r.files[0].code);
+  assert.ok(!report.keywords.includes("py.str.order"));
+  assert.deepEqual([report.targets.ts, report.targets.lira], [[], []]);
 });
 
 function blockersFor(keyword, target) {

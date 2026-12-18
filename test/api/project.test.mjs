@@ -57,6 +57,44 @@ test("project paths must stay inside the map and nothing is read from disk", () 
   assert.deepEqual(codes(resolveProject({ files: { "a.ts": "export const a = 1\n" } })), ["a.ts unsupported-project-file"]);
 });
 
+test("an import through an opaque re-export is unverified, not missing", () => {
+  const p = resolveTs({ entry: "c.ts", files: {
+    "a.ts": "export function f(): number { return 1 }\n",
+    "b.ts": 'export { f } from "./a"\n',
+    "c.ts": 'import { f } from "./b"\n',
+  } });
+  assert.equal(p.ok, true);
+  assert.deepEqual(codes(p), ["b.ts unsupported-import", "c.ts import-unverified"]);
+  const unverified = p.issues.find(i => i.code === "import-unverified");
+  assert.deepEqual([unverified.blocking, unverified.path, unverified.to, unverified.opaque], [false, "/body/0/items/0", "b.ts", ["/body/0"]]);
+  assert.ok(!p.issues.some(i => i.code === "import-not-exported"));
+  assert.deepEqual(p.links, []);
+  assert.deepEqual(p.edges.map(e => [e.from, e.status]), [["b.ts", "opaque"], ["c.ts", "resolved"]]);
+});
+
+test("export * and exported declarations kept as opaque text also leave imports unverified", () => {
+  const p = resolveTs({ files: {
+    "a.ts": "export function f(): number { return 1 }\n",
+    "star.ts": 'export * from "./a"\n',
+    "decl.ts": "export async function g(): Note { return null }\n",
+    "use.ts": 'import { f } from "./star"\nimport { g } from "./decl"\n',
+  } });
+  assert.equal(p.ok, true);
+  assert.deepEqual(p.issues.filter(i => i.file === "use.ts").map(i => [i.code, i.path, i.blocking]),
+    [["import-unverified", "/body/0/items/0", false], ["import-unverified", "/body/1/items/0", false]]);
+});
+
+test("a genuinely missing export stays blocking next to unrelated opaque code", () => {
+  const p = resolveTs({ files: {
+    "b.ts": 'import d from "x"\nexport default 1\nasync function h(): Note { return null }\nexport function k(): number { return 1 }\n',
+    "c.ts": 'import { f } from "./b"\n',
+  } });
+  assert.equal(p.ok, false);
+  // Opaque imports and non-exported declarations add no names; export default adds only `default`.
+  assert.deepEqual(p.issues.filter(i => i.file === "c.ts").map(i => [i.code, i.path, i.blocking]),
+    [["import-not-exported", "/body/0/items/0", true]]);
+});
+
 test("a module can re-export a name it imported", () => {
   const p = resolveTs({ files: {
     "index.ts": 'import { twice } from "./math"\nexport { twice }\n',

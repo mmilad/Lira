@@ -49,7 +49,12 @@ export function compile(ir: IR, options: Options): Result;
 
 /** LIRA-28: an explicit file map. Paths are project-relative POSIX paths; nothing else is read. */
 export interface ProjectInput { files: Record<string, string>; entry?: string }
-export interface ProjectIssue extends Issue { file: string; cycle?: string[] }
+/**
+ * path is set when the issue has an IR location in file; invalid-project-path,
+ * unreadable-module and missing-entry have none. import-unverified names the
+ * imported module (to) and the IR paths of its opaque export text (opaque).
+ */
+export interface ProjectIssue extends Issue { file: string; cycle?: string[]; to?: string; opaque?: string[] }
 export interface ProjectModule {
   file: string; language: "lira" | "ts"; ok: boolean; ir: IR | null;
   issues: Issue[]; links: Link[]; spans: Record<string, Span>;

@@ -40,6 +40,22 @@ function exportsOf(ir) {
   return out;
 }
 
+// Top-level opaque text that may add exports the IR does not list, such as
+// `export { f } from "./a"`, `export * from`, `export =` or an exported
+// declaration the reader could not model. `names` is null when any name may
+// come from it; `export default` can only provide `default`.
+function opaqueExportsOf(ir) {
+  const out = [];
+  ir.body.forEach((n, i) => {
+    if (n.op !== "opaque") return;
+    const text = typeof n.text === "string" ? n.text : "";
+    const exportText = /^(?:@[\s\S]*?\s)?export\b/.test(text);
+    if (!exportText && !/^(ExportDeclaration|ExportAssignment)$/.test(n.syntax)) return;
+    out.push({ path: "/body/" + i, names: /^(?:@[\s\S]*?\s)?export\s+default\b/.test(text) ? ["default"] : null });
+  });
+  return out;
+}
+
 /**
  * parsers: { lira?, ts? } single-file parse functions of the public API.
  * input: { files: Record<string, string>, entry?: string }
@@ -65,7 +81,8 @@ export function resolveProject(parsers, input) {
       continue;
     }
     const unit = parse({ from: language, source });
-    modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [] });
+    modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [],
+      opaqueExports: unit.ir ? opaqueExportsOf(unit.ir) : [] });
     if (!unit.ir) issues.push(problem(file, "unreadable-module", unit.issues[0]?.message ?? "The file could not be read."));
   }
   for (const m of modules.values()) {
@@ -111,7 +128,15 @@ export function resolveProject(parsers, input) {
         const at = `${path}/items/${k}`;
         const exported = target.exports.find(e => e.name === item.name);
         if (!exported) {
-          issues.push(problem(m.file, "import-not-exported", `${r.to} does not export ${item.name}.`, { path: at }));
+          // An export kept as opaque text may provide the name; that is not
+          // a proven absence, so it is reported without blocking.
+          const opaque = target.opaqueExports.filter(o => !o.names || o.names.includes(item.name)).map(o => o.path);
+          if (opaque.length) {
+            issues.push(problem(m.file, "import-unverified", `${r.to} does not declare ${item.name}, but exports kept as opaque text may provide it; the import is not verified.`,
+              { path: at, blocking: false, to: r.to, opaque }));
+          } else {
+            issues.push(problem(m.file, "import-not-exported", `${r.to} does not export ${item.name}.`, { path: at }));
+          }
           return;
         }
         links.push({ from: m.file, at, name: item.alias ?? item.name, to: r.to, binding: "export",

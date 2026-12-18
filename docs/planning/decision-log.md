@@ -603,3 +603,6 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 2026-12-18, milestone 2. A project is a map from project-relative POSIX paths to sources plus an optional entry. `resolveProject` resolves relative imports inside the map only and never reads disk or network, so results are deterministic and safe for consumers such as Recognizer and Pointer. Files are parsed one at a time with the existing single-file parsers, so the isolated TypeScript compiler host and all diagnostic baselines are unchanged. Cycles are reported without blocking, because ES modules allow them. Python files are reported as unsupported until the Python reader models imports.
 
+- Review correction (milestone 2): an import whose name the target module does not declare, while that module has top-level export text kept as opaque (`export { f } from`, `export *`, `export =`, an exported declaration the reader could not model), is the non-blocking `import-unverified`, not `import-not-exported`. Opaque text is not parsed again, so the import is neither confirmed nor linked. `export default` text only covers `default`; every other absent name stays blocking.
+- Project issues carry an IR `path` only when one exists. Across files a symbol is identified by `(file, symbolId)`, because module names need not be unique in a project.
+
