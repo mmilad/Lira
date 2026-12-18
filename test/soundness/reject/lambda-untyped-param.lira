@@ -1,0 +1,3 @@
+# expect: unsupported-lambda
+module lup
+define constant inc = lambda(x) -> inferred: x + 1

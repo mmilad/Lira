@@ -93,13 +93,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null, recordParts: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null, recordParts: null, listCalls: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, listCalls = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -465,6 +465,59 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         }
         return { ...last, type };
       }
+      // LIRA-86: parameter types a lambda takes from the call it is passed to.
+      let lambdaContext = null;
+      function callback(arg, params, what) {
+        lambdaContext = arg?.kind === "lambda" ? params : null;
+        const t = expression(arg);
+        lambdaContext = null;
+        if (family(t) !== "function") {
+          if (known(t)) error("argument-type-mismatch", `${what} expects a function, got ${display(t)}.`);
+          return;
+        }
+        if (t.params.length !== params.length) {
+          error("argument-count-mismatch", `${what} passes ${params.length} argument${params.length === 1 ? "" : "s"} to its callback, which takes ${t.params.length}. TypeScript would also pass the position and the list.`);
+          return;
+        }
+        params.forEach((p, k) => {
+          if (mismatch(t.params[k], p)) error("argument-type-mismatch", `The callback of ${what} takes ${display(t.params[k])}, but receives ${display(p)}.`);
+        });
+        return t.returns;
+      }
+      // LIRA-86: map, filter, some, every and reduce on lists, called with a
+      // callback of exactly the arity Lira passes. Returns undefined when the
+      // receiver is not known to be a list.
+      function listMethod(e) {
+        const parts = e.callee.parts, method = parts[parts.length - 1];
+        if (!["map", "filter", "some", "every", "reduce"].includes(method)) return;
+        const receiver = parts.length === 2 ? bindingType(lookup(parts[0])) : memberPath(parts.slice(0, -1), false, e.callee).type;
+        if (family(nonNull(receiver)) !== "list") return;
+        const what = parts.join(".");
+        if (isNullable(receiver)) error("nullable-access", `${parts.slice(0, -1).join(".")} can be null. Check it with != null before calling ${method}.`, what);
+        listCalls?.set(e, method);
+        const element = nonNull(receiver).element;
+        const count = method === "reduce" ? 2 : 1;
+        if (e.args.length !== count) {
+          error("argument-count-mismatch", `${what} expects ${count} argument${count === 1 ? "" : "s"}${method === "reduce" ? " (a callback and a start value)" : ""}, got ${e.args.length}.`);
+          // Still type the callback, so its parameters are not reported twice.
+          e.args.forEach((a, k) => k === 0 ? callback(a, method === "reduce" ? [undefined, element] : [element], what) : expression(a));
+          return { type: undefined };
+        }
+        if (method === "reduce") {
+          const start = expression(e.args[1]);
+          const result = callback(e.args[0], [start, element], what);
+          if (known(start) && mismatch(start, result)) error("argument-type-mismatch", `The callback of ${what} returns ${display(result)}, but the start value is ${display(start)}.`);
+          return { type: start };
+        }
+        const result = callback(e.args[0], [element], what);
+        if (method === "map") {
+          if (result === "void") error("argument-type-mismatch", `The callback of ${what} must produce a value.`);
+          return { type: { kind: "list", ...(known(result) && result !== "void" ? { element: result } : {}) } };
+        }
+        // TypeScript tests the callback result for truthiness; only booleans agree.
+        if (known(result) && result !== "boolean") error("condition-type-mismatch", `The callback of ${what} must return a boolean, got ${display(result)}.`);
+        return { type: method === "filter" ? nonNull(receiver) : "boolean" };
+      }
       function checkArgs(params, args, what) {
         const actual = args.map(expression);
         if (!params) return;
@@ -523,11 +576,15 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               return;
             }
             const params = new Map();
-            for (const p of e.params) {
+            const context = lambdaContext;
+            lambdaContext = null;
+            const types = e.params.map((p, k) => p.type ?? context?.[k]);
+            e.params.forEach((p, k) => {
               reserved(p.name, node, path);
               checkTypeNames(p.type, node, path);
-              declare(params, p.name, { kind: "parameter", type: p.type }, node, path);
-            }
+              if (p.type === null && !context) error("unsupported-lambda", `Give lambda parameter ${p.name} a type. Only list callbacks such as map take it from their call.`, p.name);
+              declare(params, p.name, { kind: "parameter", type: types[k] }, node, path);
+            });
             params.lambda = { node, path };
             scopes.push(params);
             let result;
@@ -536,7 +593,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             if (e.returns !== null && mismatch(e.returns, result)) {
               error("return-type-mismatch", `The lambda returns ${display(result)}, but its result type is ${display(e.returns)}.`);
             }
-            return { kind: "function", params: e.params.map(p => p.type), returns: e.returns ?? result };
+            return { kind: "function", params: types, returns: e.returns ?? result };
           }
           case "ref": {
             const b = lookup(e.name);
@@ -780,6 +837,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               e.args.forEach(expression);
               return;
             }
+            const listed = listMethod(e);
+            if (listed) return listed.type;
             const { member, record } = memberPath(e.callee.parts, false, e.callee);
             const what = e.callee.parts.join(".");
             if (record) {

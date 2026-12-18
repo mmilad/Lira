@@ -575,6 +575,19 @@ define function fullName(user: User) -> string
 
 - `external type Name` and `external value name` declare names the environment provides. They follow the module header at top level, once per name. Their types, members and results stay unknown; externals cannot be reassigned. Python output is refused (`decl.external`).
 
+### List callbacks (D078, LIRA-86)
+
+```lira
+return call people.map(lambda(p) -> inferred: p.name)
+return call items.reduce(lambda(sum, item) -> inferred: sum + item.price, 0)
+```
+
+- `map`, `filter`, `some`, `every` and `reduce(callback, start)` on a list. The callback takes exactly one element (`reduce`: the running value and one element), because TypeScript also passes the position and the list to any extra parameters.
+- A lambda passed directly may leave its parameter types out (`lambda(p)`); they come from the list's element type (and the start value for `reduce`). Anywhere else a lambda parameter needs a type.
+- `filter`, `some` and `every` callbacks must return a boolean. `map` needs a value; `reduce` must return the start value's type.
+- The callbacks see the elements present when the call starts. If a callback shrinks the list, Python raises an error where TypeScript would skip the missing positions.
+- `find` is not supported yet: TypeScript returns undefined when nothing matches.
+
 ### for-in (F13)
 
 ```lira

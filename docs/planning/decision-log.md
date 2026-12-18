@@ -666,3 +666,12 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - The message must have the known type `string`. Unknown (for example external) and other types are refused, because `Error(x)` and `Exception(x)` format non-strings differently. Other thrown values, other error classes, `cause` options, `try`/`catch`/`finally` and `never` stay open in LIRA-32.
 - An uncaught error stops both programs with a nonzero status after the same standard output; the error report on standard error is runtime-specific.
 
+## D078 — List callbacks with contextual parameter types (LIRA-86, first part)
+
+2026-12-18, milestone 3. Most Recognizer catalog lambdas are callbacks such as `people.map((p) => p.name)` and `items.reduce((sum, item) => sum + item.price, 0)`, with parameter types TypeScript infers from the call.
+
+- `map`, `filter`, `some`, `every` and `reduce(callback, start)` are member calls on list values, spelled as in TypeScript. Python calls helpers (`_lira_map`, ...), which take the length at the start like TypeScript and raise if the list shrinks (TypeScript would skip positions; failing is preferred over differing).
+- The callback must take exactly the arguments Lira describes (one element; for reduce the running value and one element). TypeScript would pass the position and the list to extra parameters, so a two-parameter map callback is refused.
+- A lambda passed directly to one of these methods may omit parameter types: IR `type: null`, keyword `type.contextual`, Lira `lambda(p) -> inferred: ...`. The checker types them from the list element (and the start value). Anywhere else an untyped lambda parameter is refused (`unsupported-lambda`). Function and method parameters still need types (`ts.annotation.omitted`).
+- `filter`, `some` and `every` need boolean callbacks, because TypeScript tests truthiness. `find` waits for an undefined-to-null contract.
+

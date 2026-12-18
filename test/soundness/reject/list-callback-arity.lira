@@ -1,0 +1,4 @@
+# expect: argument-count-mismatch
+module lca
+define function f(xs: list[number]) -> list[number]
+  return call xs.map(lambda(x, i) -> inferred: x + i)

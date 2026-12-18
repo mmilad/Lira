@@ -1,0 +1,4 @@
+# expect: condition-type-mismatch
+module lct
+define function f(xs: list[string]) -> list[string]
+  return call xs.filter(lambda(s) -> inferred: s)

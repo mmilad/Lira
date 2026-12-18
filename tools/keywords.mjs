@@ -55,7 +55,12 @@ export function keywordsOf(ir) {
     out.push({ keyword: expressionKeyword(e), path });
     if (e.kind === "opaque") return;
     if (e.kind === "lambda") {
-      for (const [i, p] of (e.params ?? []).entries()) param(p, `${path}/params/${i}`);
+      // LIRA-86: an untyped lambda parameter is typed by its call (the checker
+      // refuses it anywhere else).
+      for (const [i, p] of (e.params ?? []).entries()) {
+        if (p.type === null) out.push({ keyword: "type.contextual", path: `${path}/params/${i}/type` });
+        else param(p, `${path}/params/${i}`);
+      }
       typeKeywords(e.returns, path + "/returns", out);
       if (e.expression) expression(e.expression, path + "/expression");
       else statements(e.body, path + "/body");
@@ -121,7 +126,7 @@ export const SHARED = new Set([
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
-  "type.list", "type.map", "type.nullable", "type.inferred", "type.function", "type.record",
+  "type.list", "type.map", "type.nullable", "type.inferred", "type.function", "type.record", "type.contextual",
   "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.update", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
