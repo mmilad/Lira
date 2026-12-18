@@ -96,7 +96,7 @@ test("loopback server serves the application and only its static dependencies", 
   assert.match(markup, /<textarea/);
   const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
-  for (const language of ["lira", "ts", "json"]) assert.ok(markup.includes('<option value="' + language + '">'));
+  for (const language of ["lira", "ts", "py", "json"]) assert.ok(markup.includes('<option value="' + language + '">'));
   assert.ok(markup.includes('name="target" value="lira"'));
   const dir = fs.mkdtempSync(join(tmpdir(), "lira-worker-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -110,7 +110,7 @@ test("loopback server serves the application and only its static dependencies", 
     const file = join(dir, new URL(url).pathname);
     fs.mkdirSync(dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
-    for (const [, ref] of text.matchAll(/from "([^"]+\.mjs)"/g)) {
+    for (const [, ref] of text.matchAll(/(?:from |await import\()"([^"]+\.mjs)"/g)) {
       await check(new URL(ref, url).href);
     }
   }
@@ -119,6 +119,9 @@ test("loopback server serves the application and only its static dependencies", 
   assert.ok(seen.has(base + "/tools/lira_parser.mjs"));
   // Execute the actual served modules in isolation from node_modules.
   const served = path => import(pathToFileURL(join(dir, path)));
+  const { convert: readPython } = await served("api/python.mjs");
+  const converted = readPython({ from: "py", source: "def ok(x: bool) -> bool: return x" }, { target: "ts" });
+  assert.match(converted.files[0].code, /function ok/);
   const { compileUnit } = await served("tools/bidirectional/compiler.mjs");
   for (const { id, source } of cases) {
     const { diagnostics, syntax } = compileUnit(source);

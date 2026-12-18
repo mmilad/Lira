@@ -64,5 +64,16 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   await page.check('input[name="target"][value="py"]');
   await until(() => /ts\.syntax\./.test(document.querySelector("#generated").textContent));
 
+  await page.selectOption("#language", "py");
+  await edit("def triple(x: float) -> float:\n    return x * 3.0");
+  await show("lira", "define function triple");
+  await show("ts", "function triple(x: number)");
+  await show("json", '"sourceKind": "python"');
+  await page.click("#swapButton");
+  await show("py", "def triple(x: float)");
+  await page.selectOption("#language", "py");
+  await edit("def identity(x: int) -> int:\n    return x");
+  await show("ts", "py.type.int");
+  await show("py", "def identity(x: int)");
   assert.deepEqual(problems, []);
 });

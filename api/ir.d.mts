@@ -1,4 +1,4 @@
-/** Structural types for portable and checked TypeScript units. Use validate for runtime checks. */
+/** Structural types for portable, TypeScript and Python units. Use validate for runtime checks. */
 /**
  * D059: a construct a language reader recognizes but cannot model with a
  * keyword. It keeps the source language, the reader's syntax kind and the
@@ -6,7 +6,7 @@
  * other target is refused with the keyword `<language>.syntax.<syntax>`.
  * Opaque nodes occur only in imported units and need exchange version 2.
  */
-export interface Opaque { language: "ts"; syntax: string; text: string }
+export interface Opaque { language: "ts" | "py"; syntax: string; text: string }
 export type OpaqueType = Opaque & { kind: "opaque" };
 export type OpaqueExpression = Opaque & { kind: "opaque" };
 export type OpaqueStatement = Opaque & { id?: string; op: "opaque" };
@@ -67,6 +67,6 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   | { id?: string; op: "import"; source: string; style: "named"; items: NamedItem[] }
   | { id?: string; op: "export"; items: NamedItem[] } | OpaqueStatement;
 export interface IR {
-  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" };
+  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[] };
   body: ModuleItem[];
 }

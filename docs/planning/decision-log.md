@@ -577,3 +577,8 @@ Breaking changes: Python output prints number literals with `.0`, and Python cal
 
 Also in the recheck: `init-order` (LIRA-63) follows lexical block and loop scopes instead of collecting every local of a function, and the playground's Generate selects the source range of a target refusal (LIRA-69).
 
+## D067 — Optional Python profile and checked native emission (LIRA-55)
+
+2026-12-18, first implementation for review. Keep the independent source profiles and shared operations of D056. Use the approved optional Lezer parser. Preserve Python-only integer annotations and literals, explicit receivers, Python classes and unmodeled syntax. A Python unit always uses exchange v2 with a distinct sourceKind and top-level whitespace gaps. Existing TypeScript and portable payloads keep their version rules.
+
+The design draft proposed sharing float division. D066 returns Infinity or NaN for portable division by zero, whereas Python raises. Native Python division therefore stays opaque. Calls, imports and other constructs without proven shared semantics also block portable translation. The native writer reparses generated Python and refuses structural drift. This checks representation, not CPython validity. The playground now accepts Python previews as input. The original browser test checks that new direction while retaining the diagnostic and selection cases.

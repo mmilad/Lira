@@ -39,6 +39,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const portable = temp();
   install(portable, tarball, "--omit=optional");
   assert.equal(existsSync(join(portable, "node_modules/typescript")), false);
+  assert.equal(existsSync(join(portable, "node_modules/@lezer/python")), false);
   const source = "module math\ndefine export function twice(x: number) -> number\n  return x * 2";
   const bad = "module math\ndefine function f() -> number\n  return missing";
   const client = [
@@ -62,6 +63,8 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   assert.match(node(full, compiler, "--version"), /5\.9\.3/);
   writeFileSync(join(full, "example.mts"), client + '\n' + [
     'import { parse, roundTrip } from "@mmilad/lira/typescript";',
+    'import { convert as python } from "@mmilad/lira/python";',
+    'if (!python({from:"py", source:"def ident(x: float) -> float: return x"}, {target:"ts"}).ok) throw Error("Python input failed");',
     'const ts = result.files[0].code;',
     'const checked = parse({from:"ts", source:ts});',
     'if (!checked.ok || !checked.links.length || !roundTrip(ts).ok) throw Error("TS analysis failed");',

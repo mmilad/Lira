@@ -13,6 +13,7 @@ function typeKeywords(type, path, out) {
   if (type === null) return out.push({ keyword: path.endsWith("/returns") ? "type.inferred" : "ts.annotation.omitted", path });
   if (type === undefined) return;
   if (type.kind === "opaque") return out.push({ keyword: opaqueKeyword(type), path });
+  if (type === "py.int" || type === "py.self") return out.push({ keyword: "py.type." + type.slice(3), path });
   if (typeof type === "string") {
     out.push({ keyword: PRIMITIVES.has(type) ? "type." + type : "type.named", path });
     return;
@@ -98,6 +99,11 @@ export function keywordsOf(ir) {
     (n.args ?? []).forEach((x, i) => expression(x, `${path}/args/${i}`));
     for (const key of ["then", "else", "body"]) statements(n[key], path + "/" + key);
   }
+  if (ir.module.sourceKind === "python") {
+    ir.body.forEach((n, i) => {
+      if (n.kind === "class") out.push({ keyword: "py.class", path: "/body/" + i });
+    });
+  }
   statements(ir.body, "/body");
   return out;
 }
@@ -118,7 +124,13 @@ export const SHARED = new Set([
   "builtin.print", "builtin.append",
 ]);
 
+const pythonKeywords = [
+  { id: "py.type.int", description: "Python arbitrary precision integer" },
+  { id: "py.type.self", description: "Explicit Python receiver" },
+  { id: "py.class", description: "Python class binding and method descriptors" },
+];
 export const LANGUAGE_KEYWORDS = [
+  ...pythonKeywords,
   { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
   { id: "ts.getter", description: "A get accessor" },
   { id: "ts.setter", description: "A set accessor" },
@@ -130,9 +142,9 @@ const without = (set, ...removed) => new Set([...set].filter(k => !removed.inclu
 
 // The TS writer reprints opaque TypeScript text verbatim.
 export const WRITERS = {
-  ts: { supports: new Set([...SHARED, ...LANGUAGE_KEYWORDS.map(k => k.id)]), opaque: "ts" },
+  ts: { supports: new Set([...SHARED, ...LANGUAGE_KEYWORDS.filter(k => k.id.startsWith("ts.")).map(k => k.id)]), opaque: "ts" },
   // D041: no Python package mapping for namespace imports yet.
-  py: { supports: without(SHARED, "decl.import.namespace") },
+  py: { supports: new Set([...without(SHARED, "decl.import.namespace"), ...pythonKeywords.map(k => k.id)]), opaque: "py" },
   lira: { supports: SHARED },
 };
 

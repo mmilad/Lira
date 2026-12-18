@@ -2,7 +2,18 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
+// Serve only the four installed ESM entry points needed by the Python worker.
+const lezer = new Map(["python", "common", "lr", "highlight"].map(name =>
+  ["/lezer/" + name + ".mjs", "@lezer/" + name]));
+async function pythonModule(file) {
+  const url = lezer.has(file) ? import.meta.resolve(lezer.get(file)) : new URL(".." + file, import.meta.url);
+  const code = await readFile(new URL(url), "utf8");
+  const prefix = lezer.has(file) ? "./" : "../../lezer/";
+  return code.replace(/from (['"])@lezer\/(python|common|highlight|lr)\1/g, `from "${prefix}$2.mjs"`);
+}
+
 const paths = new Set([
+  ...lezer.keys(), "/api/python.mjs",
   "/api/index.mjs", "/api/typescript.mjs", "/api/conversion.mjs",
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
@@ -35,6 +46,7 @@ export function playgroundServer() {
     try {
       const body = file === "/tools/bidirectional/platform.mjs"
         ? await (platform ??= browserPlatform())
+        : lezer.has(file) || file === "/tools/bidirectional/python.mjs" ? await pythonModule(file)
         : await readFile(new URL(".." + file, import.meta.url));
       res.writeHead(200, {
         "Content-Type": types[file.split(".").pop()] + "; charset=utf-8",

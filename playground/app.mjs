@@ -6,9 +6,10 @@ const $ = selector => document.querySelector(selector);
 const editor = $("#source");
 const language = $("#language");
 const swap = $("#swapButton");
-const names = { lira: "Lira", ts: "TypeScript", json: "JSON DSL" };
+const names = { lira: "Lira", ts: "TypeScript", py: "Python", json: "JSON DSL" };
 const hints = {
   lira: $("#hint").textContent,
+  py: "Try a typed function with float, str or bool. Python-only syntax stays in Python.",
   ts: "Use typed functions for Lira output. Source stays in this tab.",
   json: "Edit the module and body of a Lira JSON document.",
 };
@@ -90,7 +91,7 @@ function showOutput() {
   const code = output?.code;
   const warning = unit?.diagnostics?.[0];
   const warningText = diagnosticText(warning);
-  swap.hidden = !code || lang === mode || lang === "py";
+  swap.hidden = !code || lang === mode;
   const terms = mode !== "lira" && unit?.outputs?.lira.code ? usedKeywords(unit.outputs.lira.code) : [];
   $("#used").hidden = !terms.length;
   $("#terms").replaceChildren(...terms.map(word => {
@@ -109,7 +110,7 @@ function showOutput() {
     result.textContent = message || "Updating preview…";
     $("#lines").textContent = "";
   }
-  $("#filename").textContent = code ? unit.name + "." + lang + (lang === "py" ? " · Output only" : "") : message ? "Preview unavailable" : "Editing";
+  $("#filename").textContent = code ? unit.name + "." + lang : message ? "Preview unavailable" : "Editing";
   status.classList.toggle("error", !!problem);
   status.classList.toggle("warning", !!warning);
   status.querySelector("use").setAttribute("href", problem || warning ? "#alert" : "#check");
@@ -128,7 +129,7 @@ function compile(input, id) {
     worker.onerror = () => {
       worker.terminate();
       worker = null;
-      if (waiting === revision) finish(failure("Cannot load TypeScript. Run npm ci and restart the playground."));
+      if (waiting === revision) finish(failure("Cannot load the source reader. Run npm ci and restart the playground."));
     };
   }
   worker.postMessage({ input, id });
@@ -142,7 +143,7 @@ function generate(explicit = false) {
   const source = editor.value;
   const result = mode === "lira" ? preview(source)
     : mode === "json" ? previewJSON(source, input => compile(input, id))
-    : compile(source, id);
+    : compile(mode === "py" ? { from: "py", source } : source, id);
   if (result) finish(result);
   else {
     unit = null;
@@ -209,7 +210,8 @@ function switchTo(next, useOutput = false) {
   const converted = unit?.outputs?.[next]?.code;
   const saved = drafts.get(next);
   const restoring = !useOutput && saved !== undefined;
-  const text = restoring ? saved : converted;
+  const text = restoring ? saved : next === "py" && !useOutput
+    ? "def twice(x: float) -> float:\n    return x * 2.0" : converted;
   // A saved draft can contain an unfinished prefix. Only check new conversions.
   if (!restoring && next === "lira" && text !== undefined &&
       (text.length > 20000 || wordIssues(text).length)) {

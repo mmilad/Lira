@@ -134,7 +134,7 @@ export function printDSL(ir) {
 }
 
 // Authored Lira uses the parser's normalized IR, including derived IDs.
-// Only the TypeScript frontend adds module.sourceKind.
+// Source profiles add module.sourceKind.
 export function importDSL(source) {
   const result = reviewSource(source);
   const errors = result.issues.map(i => i.toDict());
@@ -171,11 +171,11 @@ export function hasEquality(value) {
   if (value.kind === "binary" && (value.op === "==" || value.op === "!=")) return true;
   return Object.values(value).some(hasEquality);
 }
-export const exchangeVersion = ir => hasOpaque(ir) || hasEquality(ir) ? 2 : IR_VERSION;
+export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) ? 2 : IR_VERSION;
 
-// JSON may represent either frontend. Always dispatch source units to the
+// JSON may represent any frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
-export function readJSON(source, onDSL, onTypeScript) {
+export function readJSON(source, onDSL, onTypeScript, onPython) {
   const document = JSON.parse(source);
   let ir = document;
   if (document && typeof document === "object" && Object.hasOwn(document, "version")) {
@@ -196,6 +196,11 @@ export function readJSON(source, onDSL, onTypeScript) {
   }
   // Only saved exchange documents (always versioned) carry version 1
   // semantics. Bare IR is the in-memory form and has current semantics.
+  if (ir.module.sourceKind === "python") {
+    if (document.version === 1) throw Error("Python input requires version 2");
+    if (!onPython) throw Error("Use @mmilad/lira/python for Python IR");
+    return onPython(ir);
+  }
   const legacy = document?.version === 1 && hasEquality(ir);
   if ("sourceKind" in ir.module) {
     if (legacy) throw Object.assign(Error("This version 1 TypeScript-profile document uses == or !=, which then meant loose equality. Re-import the TypeScript source."), { code: "legacy-equality" });

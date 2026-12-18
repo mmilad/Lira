@@ -1,6 +1,18 @@
-# Python reader plugin (LIRA-55) — design draft
+# Python reader plugin (LIRA-55)
 
-Status: draft, 2026-12-18. Parser choice is open with the owner (recommended: `@lezer/python`, see below). Nothing here is implemented yet.
+## Implemented scope (D067)
+
+Use the [conversion API](../conversion-api.md#python-input) or the playground Python input. Lezer Python 1.1.22 is optional and local. The browser worker imports it on demand from four fixed ESM routes. The reader never runs Python.
+
+- Fully annotated functions, simple classes and methods, return, if/else, while, break, continue, empty pass suites, references, selected literals, unary operators, comparisons and +, - and * have structured representations. Simple classes retain Python binding semantics. Methods retain their explicit receiver.
+- Unsupported nodes keep source slices. A native statement can remain inside a modeled function. If indentation, comments or signature syntax make that unreliable, the enclosing declaration stays opaque. No analysis is claimed inside an opaque node. A Python-only keyword blocks Lira and TypeScript with the path of the offending node.
+- The Python writer regenerates modeled nodes, preserves opaque text and checks the result by parsing again. Editing the shared IR changes the output. Lezer detects syntax recovery, but cannot certify CPython validity, name resolution, runtime behavior or annotation correctness.
+- See [measured coverage](keyword-coverage.md#python-input). All generated fixtures contain Python-specific header comments and imports. Their round trips test retention, not universal cross-language support. Typed standalone functions are independent positive controls.
+- Deferred work includes symbol links, modeling imports, assignments and calls, broader annotations, constructors, portable classes and Python-specific scope analysis. CPython is only used as an independent test oracle.
+
+## Original design and future candidates
+
+The following design explores wider coverage. The implemented subset and exceptions above take precedence.
 
 ## Goal
 
@@ -24,7 +36,7 @@ Lira's portable meaning follows TypeScript numbers (D058). Reading Python must n
 |---|---|---|
 | `float` annotation, float arithmetic `+ - *`, comparisons | yes (IEEE doubles) | `number` and the shared operators |
 | `int` annotation and int arithmetic | values agree below 2^53, but `print` and `/` differ (`4 / 2` is `2.0`) | keep `int` as `py.type.int`; TS/Lira refused until a portable integer type exists |
-| `/` on floats | yes, except division by zero (ZeroDivisionError vs Infinity) | shared `/`; division by zero stays a documented precondition, as for Lira → Python today |
+| `/` on floats | yes, except division by zero (ZeroDivisionError vs Infinity) | opaque Python expression (D067). D066 implements different zero-divisor behavior for portable Lira |
 | `//`, `%`, `**` | no shared keyword | opaque / `py.*` |
 | `print(x)` | only for `str` arguments (`print(1.0)` prints `1.0`, Lira prints `1`) | shared `print` when the checker proves `str`, else `py.print` |
 | `str`, string `+`, comparisons | yes | shared |
@@ -46,13 +58,3 @@ Lira's portable meaning follows TypeScript numbers (D058). Reading Python must n
 - Python → IR → Python must give equal IR, checked by reparsing the generated Python, like the checked TypeScript emitter.
 - The Python writer today emulates TypeScript number semantics with `_lira_div` and `_lira_str`. A unit read from Python must not get those helpers, because its meaning is already Python's. The writer therefore needs a profile marker (`module.sourceKind: "python"`), mirroring the TypeScript profile.
 - Source spans come from Lezer node ranges, so the source maps from D062 work without changes.
-
-## Open decisions for the owner
-
-1. Parser (decision card in the project thread).
-2. Integers: keep `int` Python-only for now (proposed) or add a portable integer type with checked semantics in TypeScript (bigint or range checks).
-3. Python profile marker: `module.sourceKind: "python"` (proposed) versus a general `module.language` field shared with TypeScript (cleaner, but a breaking IR change, exchange v3).
-
-## First slice (once the parser is chosen)
-
-Functions and classes with full `float`/`str`/`bool`/`None` annotations, the shared statements above, opaque nodes for everything else, Python → IR → Python round trips over the Python goldens in `test/lira_output/py`, and the keyword coverage report extended with a Python corpus.

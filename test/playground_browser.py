@@ -55,10 +55,10 @@ def exercise(browser, url):
     page.select_option("#language", "ts")
     expect(editor).to_have_value(draft)
     expect(output).to_contain_text("define function twice")
-    page.locator("label").filter(has_text="Python").click()
+    page.check('input[name="target"][value="py"]')
     expect(output).to_contain_text("def twice")
-    expect(page.locator("#swapButton")).to_be_hidden()
-    expect(page.locator("#filename")).to_contain_text("Output only")
+    expect(page.locator("#swapButton")).to_be_visible()
+    expect(page.locator("#filename")).to_contain_text(".py")
     selected = "(e) => e.value.slice(e.selectionStart,e.selectionEnd)"
     # An undeclared name is a TypeScript diagnostic. Columns count UTF-16
     # units, so the emoji takes two. Optional access is kept as TypeScript

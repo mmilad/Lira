@@ -51,3 +51,27 @@ A row is disabled for lira while it uses any of these keywords.
 | ts.syntax.PropertyAccessExpression.QuestionDotToken | 1 | current-user |
 | ts.syntax.ThrowStatement | 1 | fail |
 | ts.syntax.TryStatement | 1 | deliver |
+
+
+## Python input
+
+28/28 generated Python fixtures pass structural re-import. Of the top-level nodes, 22 are modeled declarations and 94 are opaque (including comments and imports). An opaque node preserves Python source and blocks translation to Lira and TypeScript. A modeled declaration can still contain native expressions.
+
+| Python keyword | Files | Paths relative to test/lira_output/py |
+|---|---|---|
+| py.syntax.Comment | 28 | api_service/main.py, api_service/memory_store.py, api_service/models.py, api_service/service.py, api_service/store.py, features/f10_if/branch.py, features/f12_collections/lists.py, features/f13_for/walk.py, features/f14_nullable/lookup.py, features/f14_nullable/lookup2.py, features/f15_throw/fail.py, features/f16_print/hello.py, features/f1_return/greet.py, features/f2_bindings/vars.py, features/f3_expressions/members.py, features/f4_call_construct/calls.py, features/f5_members/mixed.py, features/f6_constructor/user.py, features/f7_interface/greeter.py, features/f9_operators/math.py, imports/mixed_alias.py, notes_app/main.py, notes_app/memory_store.py, notes_app/models.py, notes_app/service.py, notes_app/store.py, repository.py, user_service.py |
+| py.syntax.ImportStatement | 28 | api_service/main.py, api_service/memory_store.py, api_service/models.py, api_service/service.py, api_service/store.py, features/f10_if/branch.py, features/f12_collections/lists.py, features/f13_for/walk.py, features/f14_nullable/lookup.py, features/f14_nullable/lookup2.py, features/f15_throw/fail.py, features/f16_print/hello.py, features/f1_return/greet.py, features/f2_bindings/vars.py, features/f3_expressions/members.py, features/f4_call_construct/calls.py, features/f5_members/mixed.py, features/f6_constructor/user.py, features/f7_interface/greeter.py, features/f9_operators/math.py, imports/mixed_alias.py, notes_app/main.py, notes_app/memory_store.py, notes_app/models.py, notes_app/service.py, notes_app/store.py, repository.py, user_service.py |
+| py.syntax.AssignStatement | 15 | api_service/main.py, api_service/models.py, api_service/service.py, features/f12_collections/lists.py, features/f13_for/walk.py, features/f14_nullable/lookup.py, features/f2_bindings/vars.py, features/f4_call_construct/calls.py, features/f5_members/mixed.py, features/f6_constructor/user.py, features/f9_operators/math.py, notes_app/main.py, notes_app/models.py, notes_app/service.py, user_service.py |
+| py.class | 8 | api_service/models.py, api_service/service.py, features/f1_return/greet.py, features/f5_members/mixed.py, features/f6_constructor/user.py, notes_app/models.py, notes_app/service.py, user_service.py |
+| py.syntax.IfStatement | 8 | api_service/main.py, api_service/memory_store.py, api_service/service.py, api_service/store.py, notes_app/main.py, notes_app/memory_store.py, notes_app/service.py, notes_app/store.py |
+| py.type.self | 8 | api_service/models.py, api_service/service.py, features/f1_return/greet.py, features/f5_members/mixed.py, features/f6_constructor/user.py, notes_app/models.py, notes_app/service.py, user_service.py |
+| py.syntax.Annotation | 7 | api_service/service.py, features/f13_for/walk.py, features/f14_nullable/lookup.py, features/f14_nullable/lookup2.py, features/f3_expressions/members.py, features/f4_call_construct/calls.py, notes_app/service.py |
+| py.syntax.ClassDefinition | 7 | api_service/memory_store.py, api_service/store.py, features/f3_expressions/members.py, features/f7_interface/greeter.py, notes_app/memory_store.py, notes_app/store.py, repository.py |
+| py.syntax.ExpressionStatement | 6 | api_service/main.py, api_service/service.py, features/f16_print/hello.py, features/f4_call_construct/calls.py, notes_app/main.py, notes_app/service.py |
+| py.syntax.ForStatement | 4 | api_service/main.py, api_service/service.py, features/f13_for/walk.py, notes_app/service.py |
+| py.syntax.MemberExpression | 4 | api_service/service.py, features/f12_collections/lists.py, features/f3_expressions/members.py, features/f6_constructor/user.py |
+| py.syntax.FunctionDefinition | 3 | api_service/main.py, notes_app/main.py, notes_app/service.py |
+| py.syntax.CallExpression | 2 | api_service/service.py, notes_app/service.py |
+| py.syntax.DecoratedStatement | 2 | features/f5_members/mixed.py, notes_app/models.py |
+| py.syntax.BinaryExpression | 1 | features/f14_nullable/lookup2.py |
+| py.syntax.RaiseStatement | 1 | features/f15_throw/fail.py |

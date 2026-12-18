@@ -34,7 +34,7 @@
   </nav></header>
   <main class="wrap">
     <div class="intro">
-      <div><h1>Code playground</h1><p>Convert between Lira, JSON DSL and TypeScript, or preview Python (output only).</p></div>
+      <div><h1>Code playground</h1><p>Convert between Lira, JSON DSL, TypeScript and Python.</p></div>
       <div class="controls">
         <label class="picker"><svg><use href="#stack"/></svg><select id="example" aria-label="Load example"></select><svg><use href="#down"/></svg></label>
         <button id="generate"><svg><use href="#play"/></svg>Generate<kbd id="shortcut">Ctrl ↵</kbd></button>
@@ -47,6 +47,7 @@
             <svg><use href="#file"/></svg>
             <select id="language" aria-label="Input language">
               <option value="lira">Lira input</option>
+              <option value="py">Python input</option>
               <option value="ts">TypeScript input</option>
               <option value="json">JSON DSL input</option>
             </select>
@@ -98,7 +99,7 @@
     <article>
       <h3>Convert in either direction</h3>
       <p>Choose an input language on the left. Each language keeps its own draft. Choose Lira on the right to see the program in keywords. Use as input moves the preview into the editor and reverses the conversion.</p>
-      <p>For TypeScript, start with a typed function. The Lira printer needs explicit parameter and result types. Python is output only and accepts a smaller subset of imported TypeScript.</p>
+      <p>For TypeScript, start with a typed function. The Lira printer needs explicit parameter and result types. Python input supports typed functions. Use float for portable numbers. Python-only constructs are preserved in JSON and Python.</p>
       <pre>function double(x: number): number {
   return x * 2;
 }</pre>

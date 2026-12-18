@@ -24,7 +24,7 @@ export function render(result) {
   const view = t => t === "ir" ? "json" : t;
   for (const { target, code } of result.files) {
     if (target === "description") state.description = code;
-    else outputs[view(target)] = { code: code.trimEnd() };
+    else outputs[view(target)] = { code: target === "py" && result.ir.module.sourceKind === "python" ? code : code.trimEnd() };
   }
   // A target can have several blockers (one per unsupported keyword). Show the first, keep all.
   for (const problem of result.issues.filter(d => d.blocking && d.target)) {
@@ -48,6 +48,7 @@ export function previewJSON(source, checked) {
   if (source.length > 1000000) return failure("JSON DSL exceeds 1,000,000 characters.");
   const input = { from: "json", source };
   const result = convert(input, options);
+  if (checked && result.issues.some(d => d.code === "requires-python")) return checked({ ...input, reader: "py" });
   if (checked && result.issues.some(d => d.code === "requires-typescript")) return checked(input);
   return render(result);
 }
