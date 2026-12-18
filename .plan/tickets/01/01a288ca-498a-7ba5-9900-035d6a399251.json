@@ -29,8 +29,11 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T10:54:48.202Z",
-  "updatedAt": "2026-12-18T15:36:15.094Z",
+  "updatedAt": "2026-12-18T17:11:27.257Z",
   "assignee": null,
-  "outcome": "Verified by Codex (comment 01a288ec) and merged to main in 11c8f57.",
+  "outcome": {
+    "summary": "Fixed the regressions from the independent December 2026 review (D064, D066) and merged to main in 11c8f57.",
+    "verifiedBy": "Codex verified the recheck commit 2ee59dd (comment 01a288ec): npm test, package, review and browser checks green."
+  },
   "completedAt": "2026-12-18T15:36:15.094Z"
 }
