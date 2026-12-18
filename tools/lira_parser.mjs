@@ -213,7 +213,7 @@ function tokenizeExpr(input) {
       i += text.length;
       continue;
     }
-    if ("(),.[]".includes(ch)) {
+    if ("(),.[]:".includes(ch)) {
       tokens.push({ type: ch });
       i += 1;
       continue;
@@ -263,7 +263,8 @@ function tokenizeExpr(input) {
         word === "call" ||
         word === "list" ||
         word === "map" ||
-        word === "template"
+        word === "template" ||
+        word === "record"
       ) {
         tokens.push({ type: "keyword", value: word });
       } else {
@@ -411,6 +412,23 @@ function parsePostfix(p) {
     const elements = parseArgListFromTokens(p);
     if (!p.match(")")) throw new Error("expected ) after list elements");
     return { kind: "list", elements };
+  }
+
+  // LIRA-84: record(name: value, shorthand) builds a record.
+  if (p.peek()?.type === "keyword" && p.peek().value === "record") {
+    p.take();
+    if (!p.match("(")) throw new Error("record requires ()");
+    const fields = [];
+    while (p.peek() && p.peek().type !== ")") {
+      const name = p.take();
+      if (name.type !== "id") throw new Error("record fields are name: value or a shorthand name");
+      if (p.match(":")) fields.push({ name: name.value, value: parseOr(p) });
+      else fields.push({ name: name.value, value: { kind: "ref", name: name.value }, shorthand: true });
+      if (!p.match(",")) break;
+    }
+    if (!p.match(")")) throw new Error("expected ) after record fields");
+    if (!fields.length) throw new Error("a record needs at least one field; use map() for an empty map");
+    return { kind: "record", fields };
   }
 
   // LIRA-83: template(parts...) joins text and String(v) of the other parts.
@@ -581,6 +599,15 @@ function parseType(text) {
   }
   if (s.endsWith("?") && s.length > 1) {
     return { kind: "nullable", inner: parseType(s.slice(0, -1).trim()) };
+  }
+  // LIRA-84: record[name: type, ...]
+  if (s.startsWith("record[") && s.endsWith("]")) {
+    const fields = splitTopLevel(s.slice(7, -1), ",").map(part => {
+      const colon = topLevelIndex(part, ":");
+      if (colon === -1 || !/^[A-Za-z_]\w*$/.test(part.slice(0, colon).trim())) throw new Error(`record type fields are name: type: ${JSON.stringify(s)}`);
+      return { name: part.slice(0, colon).trim(), type: parseType(part.slice(colon + 1)) };
+    });
+    return { kind: "record", fields };
   }
   if (s.startsWith("list[") && s.endsWith("]")) {
     return { kind: "list", element: parseType(s.slice(5, -1)) };

@@ -1,0 +1,4 @@
+# expect: invalid-call
+module rfc
+define function f(p: record[run: function(number) -> number]) -> number
+  return call p.run(1)

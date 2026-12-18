@@ -25,6 +25,7 @@ function typeKeywords(type, path, out) {
   typeKeywords(type.element, path + "/element", out);
   typeKeywords(type.key, path + "/key", out);
   typeKeywords(type.value, path + "/value", out);
+  (type.fields ?? []).forEach((f, i) => typeKeywords(f.type, `${path}/fields/${i}/type`, out));
 }
 
 function expressionKeyword(e) {
@@ -62,6 +63,7 @@ export function keywordsOf(ir) {
     }
     if (e.kind === "call" && e.callee.kind === "member") out.push({ keyword: "expr.member", path: path + "/callee" });
     for (const key of ["expr", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
+    (e.kind === "record" ? e.fields : []).forEach((f, i) => expression(f.value, `${path}/fields/${i}/value`));
     for (const key of ["args", "elements", "parts"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
   }
   function param(p, path) {
@@ -118,11 +120,11 @@ export const SHARED = new Set([
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
-  "type.list", "type.map", "type.nullable", "type.inferred", "type.function",
+  "type.list", "type.map", "type.nullable", "type.inferred", "type.function", "type.record",
   "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.update", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
-  "expr.unary.-", "expr.unary.not", "expr.lambda", "expr.conditional", "expr.template",
+  "expr.unary.-", "expr.unary.not", "expr.lambda", "expr.conditional", "expr.template", "expr.record",
   ...["+", "-", "*", "/", "==", "!=", "<", ">", "<=", ">=", "and", "or"].map(op => "expr.binary." + op),
   "builtin.print", "builtin.append",
 ]);

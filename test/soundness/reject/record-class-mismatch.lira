@@ -1,0 +1,8 @@
+# expect: argument-type-mismatch
+module rcm
+define class P
+  define property x: number = 1
+define function g(p: record[x: number]) -> number
+  return p.x
+define function f() -> number
+  return call g(construct P())

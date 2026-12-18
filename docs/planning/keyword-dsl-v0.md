@@ -547,6 +547,22 @@ return n + " files"
 - `template(parts...)` joins its parts into one string. String parts are kept as they are; number and boolean parts are formatted as TypeScript's `String(v)` does (`1` not `1.0`, `1e+21`, `NaN`, `true`). Other part types, including nullable ones, are refused (`template-part-type`). Text parts are never empty or adjacent (`template-form`), so the TypeScript template reads back the same.
 - `+` with a string on one side and a number or boolean on the other gives a string with the same formatting. Mixed `+` with any other type is refused.
 
+### Records (D075, LIRA-84)
+
+```lira
+define function newPoint(x: number, y: number) -> record[x: number, y: number]
+  return record(x, y)
+define function toPublic(row: Account) -> inferred
+  return record(id: row.id, handle: row.username)
+set p.x += 10
+```
+
+- `record(name: value, ...)` builds a record with at least one field; a bare name is a shorthand field (`record(x, y)` means `record(x: x, y: y)`). `record[name: type, ...]` is its type.
+- Records are structural: two record types match when they have exactly the same field names and each field type matches both ways. A record never matches a class or interface, and extra or missing fields are refused.
+- Fields are read and written with `p.x`, also inside member paths (`order.owner.name`). Calling a function stored in a field is refused; read it into a local first.
+- Records are compared by identity in TypeScript and by contents in Python, so `==` and `!=` on records are refused, as is a record used as a condition. Map keys must be strings or numbers.
+- Field names are never empty, duplicated or `__proto__`.
+
 ### for-in (F13)
 
 ```lira

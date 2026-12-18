@@ -1,0 +1,5 @@
+# expect: duplicate-field
+module rdf
+define function f() -> number
+  define constant p = record(x: 1, x: 2)
+  return p.x

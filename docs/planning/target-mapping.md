@@ -33,6 +33,8 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `assign x += v`, `set o.p -= v` | `x += v;`, `o.p -= v;` (`x++` reads as `x += 1`) | `x += v`, `o.p -= v`; `x = _lira_div(x, v)` for `/=` | exact | D073: statements only; one read and one write of the target in both |
 | `template(a, " ", n)` | `` `${a} ${n}` `` | `(a + " " + _lira_str(n))` | exact | D074: numbers and booleans formatted like `String(v)`; other part types refused |
 | `"n=" + n` (number or boolean) | `("n=" + n)` | `("n=" + _lira_str(n))` | exact | D074 |
+| `record[x: number]` | `{ x: number }` | `dict[str, object]` | compatible | D075: Python annotations do not carry field types; Lira checks them |
+| `record(x: 1, y)` | `{ x: 1, y }` | `{"x": 1.0, "y": y}` | exact | D075: field reads and writes become `p["x"]` in Python; equality and truthiness refused |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
 | `abstract` class | `abstract class` | `abc.ABC` | compatible | |

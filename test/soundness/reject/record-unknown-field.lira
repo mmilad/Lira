@@ -1,0 +1,4 @@
+# expect: unresolved-member
+module ruf
+define function f(p: record[x: number]) -> number
+  return p.y
