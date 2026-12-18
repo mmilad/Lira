@@ -1,0 +1,942 @@
+{
+ "source": "github.com/mmilad/recognizer catalog at bbf4ad7",
+ "note": "Frozen read-only copy of the Recognizer review catalog snippets. Regenerate from Recognizer, never edit by hand.",
+ "cases": [
+  {
+   "id": "method",
+   "target": "fullName",
+   "group": "Basics",
+   "source": "type User = { firstName: string, lastName: string }\n\nclass Labels {\n  constructor(private prefix: string) {}\n\n  fullName(user: User) {\n    return `${user.firstName} ${user.lastName}`\n  }\n\n  label(user: User) {\n    return this.prefix + this.fullName(user)\n  }\n}\n"
+  },
+  {
+   "id": "dependent",
+   "target": "label",
+   "group": "Basics",
+   "source": "type User = { firstName: string, lastName: string }\n\nclass Labels {\n  constructor(private prefix: string) {}\n\n  fullName(user: User) {\n    return `${user.firstName} ${user.lastName}`\n  }\n\n  label(user: User) {\n    return this.prefix + this.fullName(user)\n  }\n}\n"
+  },
+  {
+   "id": "standalone",
+   "target": "fullName",
+   "group": "Basics",
+   "source": "function fullName(user: User) { return `${user.firstName} ${user.lastName}` }"
+  },
+  {
+   "id": "static",
+   "target": "fullName",
+   "group": "Basics",
+   "source": "class Label { static fullName(user: User) { return `${user.firstName} ${user.lastName}` } }"
+  },
+  {
+   "id": "capture",
+   "target": "outer",
+   "group": "Basics",
+   "source": "\nclass Labels {\n  prefix = '>'\n  outer() {\n    const lexical = (x: string) => this.prefix + x\n    function own(this: Labels, x: string) { return this.prefix + x }\n    return [lexical, own]\n  }\n}"
+  },
+  {
+   "id": "lexical",
+   "target": "lexical",
+   "group": "Basics",
+   "source": "\nclass Labels {\n  prefix = '>'\n  outer() {\n    const lexical = (x: string) => this.prefix + x\n    function own(this: Labels, x: string) { return this.prefix + x }\n    return [lexical, own]\n  }\n}"
+  },
+  {
+   "id": "own",
+   "target": "own",
+   "group": "Basics",
+   "source": "\nclass Labels {\n  prefix = '>'\n  outer() {\n    const lexical = (x: string) => this.prefix + x\n    function own(this: Labels, x: string) { return this.prefix + x }\n    return [lexical, own]\n  }\n}"
+  },
+  {
+   "id": "stored",
+   "target": "format",
+   "group": "Basics",
+   "source": "const format = (u: User) => u.name"
+  },
+  {
+   "id": "numeric",
+   "target": "sum",
+   "group": "Basics",
+   "source": "function sum(x: number, y: number) { return x + y }"
+  },
+  {
+   "id": "unresolved",
+   "target": "f",
+   "group": "Basics",
+   "source": "function f(x: string) { return externalLibrary.format(x) }"
+  },
+  {
+   "id": "mixed",
+   "target": "choose",
+   "group": "Basics",
+   "source": "const choose = (x: string) => { if (!x) return \"\"; return \">\" + x }"
+  },
+  {
+   "id": "constant",
+   "target": "fixed",
+   "group": "Basics",
+   "source": "const fixed = () => \"always\""
+  },
+  {
+   "id": "greeting",
+   "target": "greet",
+   "group": "Display formatting",
+   "source": "function greet(name: string) {\n  return `Hello, ${name}!`\n}"
+  },
+  {
+   "id": "units",
+   "target": "distance",
+   "group": "Display formatting",
+   "source": "const distance = (meters: number) => meters + \" m\""
+  },
+  {
+   "id": "address",
+   "target": "postalLine",
+   "group": "Display formatting",
+   "source": "function postalLine({ zip, city }: Address) {\n  return `${zip} ${city}`\n}"
+  },
+  {
+   "id": "score",
+   "target": "score",
+   "group": "Display formatting",
+   "source": "const score = (hits: number, total: number) =>\n  `${hits}/${total}`"
+  },
+  {
+   "id": "currency",
+   "target": "price",
+   "group": "Display formatting",
+   "source": "function price(n: number) {\n  return n.toFixed(2) + \" €\"\n}"
+  },
+  {
+   "id": "alias",
+   "target": "salutation",
+   "group": "Display formatting",
+   "source": "function salutation(user: User) {\n  const text = `Hello ${user.name}`\n  return text\n}"
+  },
+  {
+   "id": "branches",
+   "target": "countLabel",
+   "group": "Display formatting",
+   "source": "function countLabel(n: number) {\n  if (n === 1) return n + \" file\"\n  return n + \" files\"\n}"
+  },
+  {
+   "id": "fallback",
+   "target": "nickname",
+   "group": "Display formatting",
+   "source": "const nickname = (name?: string) =>\n  name ? `@${name}` : \"Guest\""
+  },
+  {
+   "id": "unicode",
+   "target": "badge",
+   "group": "Display formatting",
+   "source": "const badge = (name: string) => `🌱 ${name} ✓`"
+  },
+  {
+   "id": "predicate",
+   "target": "isAdult",
+   "group": "Other roles",
+   "source": "function isAdult(age: number) {\n  return age >= 18\n}"
+  },
+  {
+   "id": "mapper",
+   "target": "toDto",
+   "group": "Other roles",
+   "source": "const toDto = (u: User) => ({ id: u.id, name: u.name })"
+  },
+  {
+   "id": "selector",
+   "target": "first",
+   "group": "Other roles",
+   "source": "function first<T>(items: T[]) {\n  return items[0]\n}"
+  },
+  {
+   "id": "factory",
+   "target": "newPoint",
+   "group": "Other roles",
+   "source": "const newPoint = (x: number, y: number) => ({ x, y })"
+  },
+  {
+   "id": "mutation",
+   "target": "rename",
+   "group": "Other roles",
+   "source": "function rename(user: User, name: string) {\n  user.name = name\n}"
+  },
+  {
+   "id": "validator",
+   "target": "validate",
+   "group": "Other roles",
+   "source": "function validate(n: number) {\n  if (n < 0) throw Error(`Invalid: ${n}`)\n  return true\n}"
+  },
+  {
+   "id": "tax",
+   "target": "tax",
+   "group": "Other roles",
+   "source": "const tax = (amount: number) => amount * 0.19"
+  },
+  {
+   "id": "sort",
+   "target": "compare",
+   "group": "Other roles",
+   "source": "const compare = (a: number, b: number) => a - b"
+  },
+  {
+   "id": "forward",
+   "target": "fetchOne",
+   "group": "Other roles",
+   "source": "function fetchOne(id: string) {\n  return repository.get(id)\n}"
+  },
+  {
+   "id": "getter",
+   "target": "caption",
+   "group": "Classes and binding",
+   "source": "class Item {\n  id = 42\n  get caption() { return \"#\" + this.id }\n}"
+  },
+  {
+   "id": "field",
+   "target": "display",
+   "group": "Classes and binding",
+   "source": "class Team {\n  name = \"North\"\n  display = (n: number) => `${this.name} (${n})`\n}"
+  },
+  {
+   "id": "static-field",
+   "target": "heading",
+   "group": "Classes and binding",
+   "source": "class Title {\n  static prefix = \"Chapter \"\n  static heading = (n: number) => this.prefix + n\n}"
+  },
+  {
+   "id": "reader",
+   "target": "getName",
+   "group": "Classes and binding",
+   "source": "class User {\n  name = \"Alex\"\n  getName() { return this.name }\n}"
+  },
+  {
+   "id": "closure",
+   "target": "inner",
+   "group": "Classes and binding",
+   "source": "function make(prefix: string) {\n  return function inner() { return `${prefix}!` }\n}"
+  },
+  {
+   "id": "super",
+   "target": "heading",
+   "group": "Classes and binding",
+   "source": "class Base { title() { return \"Info\" } }\nclass Detail extends Base {\n  heading() { return super.title() + \"!\" }\n}"
+  },
+  {
+   "id": "shadow",
+   "target": "show",
+   "group": "Classes and binding",
+   "source": "function show(x: string) {\n  { const x = \"local\"; log(x) }\n  return x\n}"
+  },
+  {
+   "id": "object",
+   "target": "describe",
+   "group": "Classes and binding",
+   "source": "const meter = {\n  unit: \"cm\",\n  describe(n: number) { return `${n} ${this.unit}` }\n}"
+  },
+  {
+   "id": "setter",
+   "target": "value",
+   "group": "Classes and binding",
+   "source": "class Box {\n  raw = \"\"\n  set value(v: string) { this.raw = v }\n}"
+  },
+  {
+   "id": "url",
+   "target": "userUrl",
+   "group": "Edge cases",
+   "source": "const userUrl = (id: string) => `/users/${id}`"
+  },
+  {
+   "id": "key",
+   "target": "cacheKey",
+   "group": "Edge cases",
+   "source": "const cacheKey = (tenant: string, id: number) =>\n  `${tenant}:${id}`"
+  },
+  {
+   "id": "identity",
+   "target": "asText",
+   "group": "Edge cases",
+   "source": "const asText = (n: number) => `${n}`"
+  },
+  {
+   "id": "opaque",
+   "target": "combine",
+   "group": "Edge cases",
+   "source": "function combine(a, b) { return a + b }"
+  },
+  {
+   "id": "wrapped",
+   "target": "label",
+   "group": "Edge cases",
+   "source": "const label = (n: number) => (\"No. \" + n) as string"
+  },
+  {
+   "id": "side-effect",
+   "target": "withCounter",
+   "group": "Edge cases",
+   "source": "let calls = 0\nfunction withCounter(x: string) {\n  calls++\n  return \"Value: \" + x\n}"
+  },
+  {
+   "id": "async",
+   "target": "welcome",
+   "group": "Edge cases",
+   "source": "async function welcome(name: string) {\n  return \"Hello \" + name\n}"
+  },
+  {
+   "id": "json",
+   "target": "serialize",
+   "group": "Edge cases",
+   "source": "const serialize = (data: unknown) => JSON.stringify(data)"
+  },
+  {
+   "id": "unknown-method",
+   "target": "transform",
+   "group": "Edge cases",
+   "source": "const transform = (value: Token) => value.render()"
+  },
+  {
+   "id": "is-empty",
+   "target": "isEmpty",
+   "group": "Predicates",
+   "source": "const isEmpty = (items: Item[]) => items.length === 0"
+  },
+  {
+   "id": "within",
+   "target": "within",
+   "group": "Predicates",
+   "source": "function within(n: number, min: number, max: number) {\n  return n >= min && n <= max\n}"
+  },
+  {
+   "id": "has-access",
+   "target": "hasAccess",
+   "group": "Predicates",
+   "source": "const hasAccess = (user: User) => user.roles.includes(\"admin\")"
+  },
+  {
+   "id": "same-id",
+   "target": "sameId",
+   "group": "Predicates",
+   "source": "const sameId = (a: Row, b: Row) => a.id === b.id"
+  },
+  {
+   "id": "is-ready",
+   "target": "isReady",
+   "group": "Predicates",
+   "source": "class Queue {\n  busy = false\n  isReady() {\n    return !this.busy\n  }\n}"
+  },
+  {
+   "id": "valid-slug",
+   "target": "validSlug",
+   "group": "Predicates",
+   "source": "const validSlug = (slug: string) => /^[a-z-]+$/.test(slug)"
+  },
+  {
+   "id": "has-stock",
+   "target": "hasStock",
+   "group": "Predicates",
+   "source": "const hasStock = (rows: Stock[]) =>\n  rows.some((row) => row.quantity > 0)"
+  },
+  {
+   "id": "all-paid",
+   "target": "allPaid",
+   "group": "Predicates",
+   "source": "const allPaid = (orders: Order[]) => orders.every((o) => o.paid)"
+  },
+  {
+   "id": "contains",
+   "target": "contains",
+   "group": "Predicates",
+   "source": "function contains(ids: Set<string>, key: string) {\n  return ids.has(key)\n}"
+  },
+  {
+   "id": "is-present",
+   "target": "isPresent",
+   "group": "Predicates",
+   "source": "function isPresent(x: unknown): x is string {\n  return typeof x === \"string\"\n}"
+  },
+  {
+   "id": "positive",
+   "target": "positive",
+   "group": "Validation",
+   "source": "function positive(n: number) {\n  if (n <= 0) throw Error(\"Positive number required\")\n  return n\n}"
+  },
+  {
+   "id": "assert-session",
+   "target": "assertSession",
+   "group": "Validation",
+   "source": "function assertSession(s?: Session) {\n  if (!s) throw Error(\"Sign in\")\n}"
+  },
+  {
+   "id": "check-range",
+   "target": "checkRange",
+   "group": "Validation",
+   "source": "function checkRange(x: number) {\n  if (x < 0) throw Error(\"Low\")\n  if (x > 10) throw Error(\"High\")\n}"
+  },
+  {
+   "id": "require-id",
+   "target": "requireId",
+   "group": "Validation",
+   "source": "function requireId(row: Row) {\n  if (!row.id) throw Error(\"No ID\")\n  return row.id\n}"
+  },
+  {
+   "id": "check-port",
+   "target": "checkPort",
+   "group": "Validation",
+   "source": "const checkPort = (p: number) =>\n  Number.isInteger(p) && p > 0 && p <= 65535"
+  },
+  {
+   "id": "validate-email",
+   "target": "validateEmail",
+   "group": "Validation",
+   "source": "const validateEmail = (email: string) =>\n  email.includes(\"@\") ? null : \"Invalid email\""
+  },
+  {
+   "id": "parse-age",
+   "target": "parseAge",
+   "group": "Validation",
+   "source": "function parseAge(raw: string) {\n  const n = Number(raw)\n  if (!Number.isFinite(n)) throw Error(\"Invalid age\")\n  return n\n}"
+  },
+  {
+   "id": "validate-order",
+   "target": "validateOrder",
+   "group": "Validation",
+   "source": "function validateOrder(o: Order) {\n  const errors: string[] = []\n  if (!o.items.length) errors.push(\"Empty\")\n  return errors\n}"
+  },
+  {
+   "id": "assert-owner",
+   "target": "assertOwner",
+   "group": "Validation",
+   "source": "class Resource {\n  owner = 42\n  assertOwner(id: number) {\n    if (id !== this.owner) throw Error(\"Forbidden\")\n  }\n}"
+  },
+  {
+   "id": "fail",
+   "target": "fail",
+   "group": "Validation",
+   "source": "function fail(message: string): never {\n  throw Error(message)\n}"
+  },
+  {
+   "id": "city",
+   "target": "city",
+   "group": "Selection",
+   "source": "const city = (u: User) => u.address.city"
+  },
+  {
+   "id": "last",
+   "target": "last",
+   "group": "Selection",
+   "source": "function last<T>(xs: T[]) {\n  return xs[xs.length - 1]\n}"
+  },
+  {
+   "id": "by-key",
+   "target": "byKey",
+   "group": "Selection",
+   "source": "const byKey = (map: Record<string, Item>, key: string) =>\n  map[key]"
+  },
+  {
+   "id": "current-user",
+   "target": "currentUser",
+   "group": "Selection",
+   "source": "const currentUser = (s?: Session) => s?.user"
+  },
+  {
+   "id": "find-open",
+   "target": "findOpen",
+   "group": "Selection",
+   "source": "const findOpen = (tickets: Ticket[]) =>\n  tickets.find((t) => t.open)"
+  },
+  {
+   "id": "primary",
+   "target": "primary",
+   "group": "Selection",
+   "source": "class Book {\n  addresses: Address[] = []\n  get primary() {\n    return this.addresses[0]\n  }\n}"
+  },
+  {
+   "id": "pluck",
+   "target": "pluck",
+   "group": "Selection",
+   "source": "function pluck({ id }: Row) {\n  return id\n}"
+  },
+  {
+   "id": "preferred",
+   "target": "preferred",
+   "group": "Selection",
+   "source": "const preferred = (p: Person) => p.nickname ?? p.name"
+  },
+  {
+   "id": "select-enabled",
+   "target": "selectEnabled",
+   "group": "Selection",
+   "source": "const selectEnabled = (cfg: { enabled: boolean }) => cfg.enabled"
+  },
+  {
+   "id": "identity-fn",
+   "target": "identityFn",
+   "group": "Selection",
+   "source": "function identityFn<T>(x: T) {\n  return x\n}"
+  },
+  {
+   "id": "to-card",
+   "target": "toCard",
+   "group": "Mapping",
+   "source": "const toCard = (p: Product) => ({\n  title: p.name,\n  value: p.price,\n})"
+  },
+  {
+   "id": "to-pair",
+   "target": "toPair",
+   "group": "Mapping",
+   "source": "const toPair = (p: Point) => [p.x, p.y]"
+  },
+  {
+   "id": "to-names",
+   "target": "toNames",
+   "group": "Mapping",
+   "source": "const toNames = (people: Person[]) => people.map((p) => p.name)"
+  },
+  {
+   "id": "to-public",
+   "target": "toPublic",
+   "group": "Mapping",
+   "source": "function toPublic(row: Account) {\n  return { id: row.id, handle: row.username }\n}"
+  },
+  {
+   "id": "with-status",
+   "target": "withStatus",
+   "group": "Mapping",
+   "source": "const withStatus = (r: RecordRow) => ({ ...r, status: \"new\" })"
+  },
+  {
+   "id": "to-options",
+   "target": "toOptions",
+   "group": "Mapping",
+   "source": "const toOptions = (rows: Row[]) =>\n  rows.map((r) => ({ value: r.id, label: r.name }))"
+  },
+  {
+   "id": "to-address",
+   "target": "toAddress",
+   "group": "Mapping",
+   "source": "const toAddress = (u: User) => ({\n  city: u.address.city,\n  zip: u.address.zip,\n})"
+  },
+  {
+   "id": "to-receipt",
+   "target": "toReceipt",
+   "group": "Mapping",
+   "source": "const toReceipt = (o: Order) => ({\n  id: o.id,\n  total: o.price * o.count,\n})"
+  },
+  {
+   "id": "from-entries",
+   "target": "fromEntries",
+   "group": "Mapping",
+   "source": "const fromEntries = (entries: Entry[]) =>\n  Object.fromEntries(entries)"
+  },
+  {
+   "id": "to-tags",
+   "target": "toTags",
+   "group": "Mapping",
+   "source": "function toTags(rows: Row[]) {\n  const out = []\n  for (const row of rows) out.push(row.tag)\n  return out\n}"
+  },
+  {
+   "id": "make-session",
+   "target": "makeSession",
+   "group": "Construction",
+   "source": "const makeSession = (id: string) => new Session(id)"
+  },
+  {
+   "id": "empty-cart",
+   "target": "emptyCart",
+   "group": "Construction",
+   "source": "function emptyCart() {\n  return { items: [], total: 0 }\n}"
+  },
+  {
+   "id": "create-button",
+   "target": "createButton",
+   "group": "Construction",
+   "source": "const createButton = (label: string) => ({\n  label,\n  disabled: false,\n})"
+  },
+  {
+   "id": "make-adder",
+   "target": "makeAdder",
+   "group": "Construction",
+   "source": "const makeAdder = (n: number) => (x: number) => x + n"
+  },
+  {
+   "id": "allocate",
+   "target": "allocate",
+   "group": "Construction",
+   "source": "function allocate(size: number) {\n  return new Uint8Array(size)\n}"
+  },
+  {
+   "id": "default-user",
+   "target": "defaultUser",
+   "group": "Construction",
+   "source": "class Account {\n  static defaultUser() {\n    return new Account()\n  }\n}"
+  },
+  {
+   "id": "make-matcher",
+   "target": "makeMatcher",
+   "group": "Construction",
+   "source": "function makeMatcher(id: string) {\n  return function matches(row: Row) {\n    return row.id === id\n  }\n}"
+  },
+  {
+   "id": "empty-queue",
+   "target": "emptyQueue",
+   "group": "Construction",
+   "source": "const emptyQueue = () => []"
+  },
+  {
+   "id": "shared",
+   "target": "shared",
+   "group": "Construction",
+   "source": "const cache = {}\nfunction shared() {\n  return cache\n}"
+  },
+  {
+   "id": "create-range",
+   "target": "createRange",
+   "group": "Construction",
+   "source": "const createRange = (from: number, to: number) => ({ from, to })"
+  },
+  {
+   "id": "area",
+   "target": "area",
+   "group": "Calculation",
+   "source": "const area = (w: number, h: number) => w * h"
+  },
+  {
+   "id": "celsius",
+   "target": "celsius",
+   "group": "Calculation",
+   "source": "const celsius = (f: number) => ((f - 32) * 5) / 9"
+  },
+  {
+   "id": "discount",
+   "target": "discount",
+   "group": "Calculation",
+   "source": "function discount(price: number, rate: number) {\n  return price * (1 - rate)\n}"
+  },
+  {
+   "id": "clamp",
+   "target": "clamp",
+   "group": "Calculation",
+   "source": "const clamp = (x: number, min: number, max: number) =>\n  Math.min(max, Math.max(min, x))"
+  },
+  {
+   "id": "average",
+   "target": "average",
+   "group": "Calculation",
+   "source": "const average = (a: number, b: number) => (a + b) / 2"
+  },
+  {
+   "id": "remaining",
+   "target": "remaining",
+   "group": "Calculation",
+   "source": "const remaining = (x: Plan) => x.limit - x.used"
+  },
+  {
+   "id": "squared",
+   "target": "squared",
+   "group": "Calculation",
+   "source": "const squared = (x: number) => x ** 2"
+  },
+  {
+   "id": "pages",
+   "target": "pages",
+   "group": "Calculation",
+   "source": "function pages(total: number, size: number) {\n  return Math.ceil(total / size)\n}"
+  },
+  {
+   "id": "sum-prices",
+   "target": "sumPrices",
+   "group": "Calculation",
+   "source": "const sumPrices = (items: Item[]) =>\n  items.reduce((sum, item) => sum + item.price, 0)"
+  },
+  {
+   "id": "balance",
+   "target": "balance",
+   "group": "Calculation",
+   "source": "class Wallet {\n  credit = 0\n  debit = 0\n  balance() {\n    return this.credit - this.debit\n  }\n}"
+  },
+  {
+   "id": "load-order",
+   "target": "loadOrder",
+   "group": "Delegation",
+   "source": "const loadOrder = (id: string) => orders.get(id)"
+  },
+  {
+   "id": "relay",
+   "target": "relay",
+   "group": "Delegation",
+   "source": "function relay(fn: Callback, data: Data) {\n  return fn(data)\n}"
+  },
+  {
+   "id": "send",
+   "target": "send",
+   "group": "Delegation",
+   "source": "class Channel {\n  send(m: Message) {\n    return this.transport.send(m)\n  }\n}"
+  },
+  {
+   "id": "read-async",
+   "target": "readAsync",
+   "group": "Delegation",
+   "source": "async function readAsync(key: string) {\n  return await store.read(key)\n}"
+  },
+  {
+   "id": "health",
+   "target": "health",
+   "group": "Delegation",
+   "source": "const health = () => service.ping()"
+  },
+  {
+   "id": "emit",
+   "target": "emit",
+   "group": "Delegation",
+   "source": "function emit(event: Event) {\n  bus.publish(event)\n}"
+  },
+  {
+   "id": "forward-all",
+   "target": "forwardAll",
+   "group": "Delegation",
+   "source": "function forwardAll(...args: unknown[]) {\n  return handler(...args)\n}"
+  },
+  {
+   "id": "load-by-user",
+   "target": "loadByUser",
+   "group": "Delegation",
+   "source": "const loadByUser = (u: User) => users.load(u.id)"
+  },
+  {
+   "id": "double-result",
+   "target": "doubleResult",
+   "group": "Delegation",
+   "source": "const doubleResult = (x: number) => service.compute(x) * 2"
+  },
+  {
+   "id": "wrap-result",
+   "target": "wrapResult",
+   "group": "Delegation",
+   "source": "const wrapResult = (x: Input) => ({ result: run(x) })"
+  },
+  {
+   "id": "trim",
+   "target": "trim",
+   "group": "Transformations",
+   "source": "const trim = (s: string) => s.trim()"
+  },
+  {
+   "id": "canonical",
+   "target": "canonical",
+   "group": "Transformations",
+   "source": "const canonical = (key: string) => key.trim().toLowerCase()"
+  },
+  {
+   "id": "mask",
+   "target": "mask",
+   "group": "Transformations",
+   "source": "const mask = (s: string) => s.replace(/[0-9]/g, \"*\")"
+  },
+  {
+   "id": "split-lines",
+   "target": "splitLines",
+   "group": "Transformations",
+   "source": "const splitLines = (s: string) => s.split(\"\\\\n\")"
+  },
+  {
+   "id": "unique",
+   "target": "unique",
+   "group": "Transformations",
+   "source": "const unique = (xs: string[]) => [...new Set(xs)]"
+  },
+  {
+   "id": "active-only",
+   "target": "activeOnly",
+   "group": "Transformations",
+   "source": "const activeOnly = (users: User[]) =>\n  users.filter((u) => u.active)"
+  },
+  {
+   "id": "flatten",
+   "target": "flatten",
+   "group": "Transformations",
+   "source": "const flatten = (lists: number[][]) => lists.flat()"
+  },
+  {
+   "id": "suffix",
+   "target": "suffix",
+   "group": "Transformations",
+   "source": "const suffix = (s: string) => s.slice(-4)"
+  },
+  {
+   "id": "decode",
+   "target": "decode",
+   "group": "Transformations",
+   "source": "const decode = (s: string) => JSON.parse(s)"
+  },
+  {
+   "id": "to-upper",
+   "target": "toUpper",
+   "group": "Transformations",
+   "source": "const toUpper = (s: string) => s.toUpperCase()"
+  },
+  {
+   "id": "checkout",
+   "target": "checkout",
+   "group": "Workflows",
+   "source": "async function checkout(cart: Cart) {\n  const hold = await reserve(cart)\n  return await pay(hold)\n}"
+  },
+  {
+   "id": "publish",
+   "target": "publish",
+   "group": "Workflows",
+   "source": "function publish(post: Post) {\n  save(post)\n  notify(post.id)\n}"
+  },
+  {
+   "id": "register",
+   "target": "register",
+   "group": "Workflows",
+   "source": "async function register(data: Input) {\n  const u = await createUser(data)\n  await invite(u)\n  return u\n}"
+  },
+  {
+   "id": "sync",
+   "target": "sync",
+   "group": "Workflows",
+   "source": "async function sync(id: string) {\n  const row = await remote.get(id)\n  return local.put(row)\n}"
+  },
+  {
+   "id": "dashboard",
+   "target": "dashboard",
+   "group": "Workflows",
+   "source": "const dashboard = (id: string) =>\n  Promise.all([loadUser(id), loadFeed(id)])"
+  },
+  {
+   "id": "cancel",
+   "target": "cancel",
+   "group": "Workflows",
+   "source": "function cancel(order: Order) {\n  if (order.paid) return\n  release(order)\n  archive(order)\n}"
+  },
+  {
+   "id": "deliver",
+   "target": "deliver",
+   "group": "Workflows",
+   "source": "async function deliver(m: Mail) {\n  try {\n    await send(m)\n  } catch {\n    await queue(m)\n  }\n}"
+  },
+  {
+   "id": "import-rows",
+   "target": "importRows",
+   "group": "Workflows",
+   "source": "function importRows(raw: string) {\n  const rows = parse(raw)\n  check(rows)\n  return save(rows)\n}"
+  },
+  {
+   "id": "route",
+   "target": "route",
+   "group": "Workflows",
+   "source": "function route(e: Event) {\n  if (e.local) return handleLocal(e)\n  return handleRemote(e)\n}"
+  },
+  {
+   "id": "load-and-cache",
+   "target": "loadAndCache",
+   "group": "Workflows",
+   "source": "async function loadAndCache(id: string) {\n  const hit = cache.get(id)\n  if (hit) return hit\n  const row = await fetchRow(id)\n  cache.set(id, row)\n  return row\n}"
+  },
+  {
+   "id": "save-and-label",
+   "target": "saveAndLabel",
+   "group": "Design pitfalls",
+   "source": "function saveAndLabel(u: User) {\n  repo.save(u)\n  audit(u)\n  return \"Saved \" + u.name\n}"
+  },
+  {
+   "id": "mutating-predicate",
+   "target": "mutatingPredicate",
+   "group": "Design pitfalls",
+   "source": "function mutatingPredicate(u: User) {\n  u.active = true\n  return true\n}"
+  },
+  {
+   "id": "hidden-clock",
+   "target": "hiddenClock",
+   "group": "Design pitfalls",
+   "source": "const hiddenClock = (expires: number) => Date.now() > expires"
+  },
+  {
+   "id": "global-counter",
+   "target": "globalCounter",
+   "group": "Design pitfalls",
+   "source": "let count = 0\nfunction globalCounter(n: number) {\n  count++\n  return n * count\n}"
+  },
+  {
+   "id": "overloaded",
+   "target": "overloaded",
+   "group": "Design pitfalls",
+   "source": "function overloaded(x: number) {\n  if (x < 0) throw Error(\"Invalid\")\n  audit(x)\n  log(x)\n  return x * 1.2\n}"
+  },
+  {
+   "id": "price-label",
+   "target": "priceLabel",
+   "group": "Design pitfalls",
+   "source": "const priceLabel = (p: Product) =>\n  \"$\" + (p.cost * 1.2).toFixed(2)"
+  },
+  {
+   "id": "silent-failure",
+   "target": "silentFailure",
+   "group": "Design pitfalls",
+   "source": "function silentFailure(id: string) {\n  try {\n    return fetchOne(id)\n  } catch {\n    return null\n  }\n}"
+  },
+  {
+   "id": "unknown-pipeline",
+   "target": "unknownPipeline",
+   "group": "Design pitfalls",
+   "source": "const unknownPipeline = (x: Input) => second(first(x))"
+  },
+  {
+   "id": "guarded-name",
+   "target": "guardedName",
+   "group": "Design pitfalls",
+   "source": "function guardedName(name: string) {\n  if (!name) throw Error(\"Missing\")\n  return \"Hello \" + name\n}"
+  },
+  {
+   "id": "render-list",
+   "target": "renderList",
+   "group": "Design pitfalls",
+   "source": "const renderList = (names: string[]) => names.join(\", \")"
+  },
+  {
+   "id": "mixed-mode",
+   "target": "mixedMode",
+   "group": "Design pitfalls",
+   "source": "const mixedMode = (n: number, raw: boolean) =>\n  raw ? n : n + \" kg\""
+  },
+  {
+   "id": "reset-and-read",
+   "target": "resetAndRead",
+   "group": "Design pitfalls",
+   "source": "function resetAndRead(s: State) {\n  s.dirty = false\n  return s.id\n}"
+  },
+  {
+   "id": "repo-span",
+   "target": "span",
+   "group": "Recognizer source",
+   "source": "export function span(node: ts.Node): Span {\n  return { start: node.getStart(), end: node.end }\n}"
+  },
+  {
+   "id": "repo-unwrap",
+   "target": "unwrap",
+   "group": "Recognizer source",
+   "source": "function unwrap(node: ts.Expression): ts.Expression {\n  while (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) ||\n         ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node) ||\n         ts.isTypeAssertionExpression(node)) node = node.expression\n  return node\n}"
+  },
+  {
+   "id": "repo-callable",
+   "target": "callable",
+   "group": "Recognizer source",
+   "source": "function callable(node: ts.Node): node is Callable {\n  return ts.isFunctionLike(node) && 'body' in node && !!node.body\n}"
+  },
+  {
+   "id": "repo-kindof",
+   "target": "kindOf",
+   "group": "Recognizer source",
+   "source": "function kindOf(fn: Callable): Profile['kind'] {\n  if (ts.isArrowFunction(fn)) return 'arrow'\n  if (ts.isFunctionExpression(fn)) return 'expression'\n  if (ts.isConstructorDeclaration(fn)) return 'constructor'\n  if (ts.isGetAccessor(fn)) return 'getter'\n  if (ts.isSetAccessor(fn)) return 'setter'\n  return ts.isMethodDeclaration(fn) ? 'method' : 'function'\n}"
+  },
+  {
+   "id": "repo-keyfor",
+   "target": "keyFor",
+   "group": "Recognizer source",
+   "source": "const keyFor = c => c.id + '/' + c.version"
+  },
+  {
+   "id": "repo-name",
+   "target": "name",
+   "group": "Recognizer source",
+   "source": "function name(c) {\n  return (c.profile.owner ? c.profile.owner + '.' : '') + c.target\n}"
+  }
+ ]
+}

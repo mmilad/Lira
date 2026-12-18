@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-e13b-7918-b774-11ab900f329d",
+  "ticketId": "01a2859a-c94b-7a7b-a69e-4b619118aa8b",
+  "body": "Recognizer catalog evidence (LIRA-82): await blocks 5 snippets (4 as the only blocker), e.g. register: const u = await createUser(data); await invite(u). Recognizer's orchestrator role uses the await points, so facts should report them (LIRA-87).",
+  "author": "Claude",
+  "createdAt": "2026-12-18T16:56:59.451Z"
+}

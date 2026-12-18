@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-6ddf-7384-99ed-f04e8e57180f",
+  "number": 82,
+  "title": "Run the Recognizer catalog on portable Lira",
+  "kind": "feature",
+  "description": "Requested by milad 2026-12-18: enrich Lira until Recognizer can classify functions from Lira instead of TypeScript. Corpus: test/consumers/recognizer-catalog.json, a frozen copy of the 156 Recognizer review snippets (recognizer bbf4ad7). Run node test/consumers/recognizer-coverage.mjs. Today 9/156 convert to portable Lira. Greedy unlock order measured by the Recognizer thread: lambdas and callbacks LIRA-27 -> 64; expression breadth -> 81; record literals and object types -> 95; external names and types -> 109; throw LIRA-32 -> 119; accessors and parameter properties LIRA-26 -> 128; standard library members -> 135; await LIRA-31 -> 140; named and generic types LIRA-33 -> 143; leftovers (spread, as, typeof, ?., ??, **, in, unknown, never, indexed access types, standalone blocks LIRA-30) -> 156. Child tickets hold the asks. Recognizer stays read-only for the Lira team; regenerate the corpus only when milad or the Recognizer thread publishes a new snapshot.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [
+    "consumer-recognizer"
+  ],
+  "properties": {},
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "why": "Recognizer is Lira's first real consumer. Each unlocked snippet is a function Recognizer could classify from Lira, in any target language.",
+  "acceptance": [
+    {
+      "text": "The coverage script runs in npm test and records the count without failing on refusals",
+      "met": false
+    },
+    {
+      "text": "Report clean count, per-keyword counts and only-blocker counts after each milestone 3 ticket",
+      "met": false
+    },
+    {
+      "text": "Reach at least 120/156 with every remaining refusal precise",
+      "met": false
+    },
+    {
+      "text": "Never accept a snippet by changing its meaning: every newly clean case round-trips through checked TypeScript re-import",
+      "met": false
+    }
+  ],
+  "createdBy": "Claude",
+  "createdAt": "2026-12-18T16:56:29.918Z",
+  "updatedAt": "2026-12-18T16:56:29.918Z"
+}

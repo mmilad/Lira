@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-e074-777d-95c1-b7aa3713f96a",
+  "ticketId": "01a2859a-c94c-78ed-bd0e-9b3946f5b41f",
+  "body": "Recognizer catalog evidence (LIRA-82): throw blocks 10 snippets (8 as the only blocker) and try 2. Recognizer's validator role is defined by a branch that throws, so throw alone already helps before try, catch and finally are designed.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T16:56:59.252Z"
+}
