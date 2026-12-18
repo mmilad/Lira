@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a96-5b90-7f76-aff1-35216b9fe82e",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | needs-verification | Claude implemented helpers; Pixel covered neighboring named-record alias and regenerated two goldens | Codex to recheck one correction. Published milestone/3-ts-breadth @ 48d90d031325d1b29bcd95a81367b3ab0454fe3e vs beb4bc76ec1d529a498ee0b06bd57f274dde89ca. Generated helper builtins and runtime record aliases now use the existing reserved _lira_ namespace for an explicit builtin module binding. Trusted runtime regressions for every/some/reduce and templates plus dict/str/object alias shadowing. Windows Node 24.22.3 + Python 3.12.9 + Chromium: 386/386 no skips, focused 14/14, installed package 1/1; strict catalog unchanged 35/156, assumed externals 73/156. No merge or downstream edits. Independently confirm original TS reproductions and compatible reserved name behavior.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T19:17:19.376Z"
+}

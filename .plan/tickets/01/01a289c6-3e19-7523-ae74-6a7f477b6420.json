@@ -8,7 +8,7 @@
   "status": "in_progress",
   "priority": "normal",
   "labels": [
-    "review-finding"
+    "needs-verification"
   ],
   "properties": {},
   "parentId": null,
@@ -29,6 +29,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.345Z",
-  "updatedAt": "2026-12-18T19:02:23.325Z",
+  "updatedAt": "2026-12-18T19:17:19.236Z",
   "assignee": null
 }

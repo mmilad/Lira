@@ -33,10 +33,6 @@
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:47.837Z",
-  "updatedAt": "2026-12-18T19:05:56.561Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-18T19:05:56.516Z",
-    "expiresAt": "2026-12-18T20:05:56.516Z"
-  }
+  "updatedAt": "2026-12-18T19:17:26.602Z",
+  "assignee": null
 }
