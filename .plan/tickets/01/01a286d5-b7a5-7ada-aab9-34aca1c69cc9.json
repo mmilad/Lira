@@ -8,7 +8,7 @@
   "status": "todo",
   "priority": "normal",
   "labels": [
-    "review-requested"
+    "review-finding"
   ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
@@ -29,6 +29,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:48:02.854Z",
-  "updatedAt": "2026-12-18T12:38:14.150Z",
+  "updatedAt": "2026-12-18T12:56:58.982Z",
   "assignee": null
 }
