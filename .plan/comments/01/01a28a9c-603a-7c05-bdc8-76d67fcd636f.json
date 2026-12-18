@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a9c-603a-7c05-bdc8-76d67fcd636f",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | needs-verification | Pixel made narrowly scoped NFKC follow-up to Claude helper fix | Codex to recheck exact milestone/3-ts-breadth @ 97388215e85f75102ba7a3daf018711581dc345b vs 48d90d031325d1b29bcd95a81367b3ab0454fe3e. Python emission reports unsupported-output with IR path for an emitted binding whose spelling Python would normalize under NFKC; TypeScript stays available and stable Unicode remains allowed. Tests cover a lookalike of _lira_builtins, ordinary global collisions after normalization, and an unchanged Unicode spelling. Windows 387/387 no skips including Chromium; 15/15 focused; package 1/1; strict catalog unchanged 35/156. No merge or other repo changes.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T19:23:53.786Z"
+}
