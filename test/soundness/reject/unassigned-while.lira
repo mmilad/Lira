@@ -1,0 +1,8 @@
+# expect: unassigned-read
+module m
+define function f(n: number) -> number
+  define variable last: number
+  while n > 0
+    assign last = n
+    assign n = n - 1
+  return last

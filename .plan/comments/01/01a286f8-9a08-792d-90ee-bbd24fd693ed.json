@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286f8-9a08-792d-90ee-bbd24fd693ed",
+  "ticketId": "01a2859a-c94a-7ab0-b598-ed740a243656",
+  "body": "while loops landed (D063): Lira `while cond`, IR {op:\"while\"}, keyword stmt.while, TS and Python writers, TS reader inside functions, checker condition rules and definite assignment. Soundness: accept/loops.lira, reject while-list-condition and unassigned-while. Remaining here: break/continue, do-while, classic for, standalone scoped blocks, populated map literals.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T02:26:09.038Z"
+}

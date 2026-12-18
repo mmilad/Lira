@@ -276,6 +276,9 @@ function analyze(source, moduleName) {
       loop.body = branch(n.statement);
       return mark(n, loop);
     }
+    if (ts.isWhileStatement(n)) {
+      return mark(n, { op: "while", condition: expr(n.expression), body: branch(n.statement) });
+    }
     if (ts.isThrowStatement(n)) {
       const e = n.expression;
       if (ts.isNewExpression(e) && isGlobal(e.expression, "Error") && e.arguments?.length === 1 &&

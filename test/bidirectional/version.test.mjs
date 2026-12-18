@@ -43,7 +43,7 @@ test("source IR restores type omission, module kind, lexical links and captures"
 });
 
 test("opaque nodes are refused in version 1 and in portable Lira IR", () => {
-  const { ir } = importTypeScript("export function f(): void { while (true) {} }");
+  const { ir } = importTypeScript("export function f(): void { do {} while (true) }");
   assert.equal(ir.body[0].body[0].op, "opaque");
   assert.ok(importJSON(JSON.stringify({ version: 2, ir })).ir);
   assert.ok(importJSON(JSON.stringify(ir)).ir);
@@ -52,11 +52,11 @@ test("opaque nodes are refused in version 1 and in portable Lira IR", () => {
   portable.body[0].body[0] = ir.body[0].body[0];
   assert.equal(importJSON(JSON.stringify({ version: 2, ir: portable })).ir, null);
   // A forged opaque text must reparse to the same syntax and text.
-  for (const forged of [{ text: "return;" }, { syntax: "ForStatement" }, { text: "while (false) {}" }]) {
+  for (const forged of [{ text: "return;" }, { syntax: "ForStatement" }, { text: "do {} while (false)" }]) {
     const edited = structuredClone(ir);
     Object.assign(edited.body[0].body[0], forged);
     const back = importJSON(JSON.stringify({ version: 2, ir: edited }));
-    if (forged.text === "while (false) {}") assert.equal(back.ir.body[0].body[0].text, "while (false) {}");
+    if (forged.text === "do {} while (false)") assert.equal(back.ir.body[0].body[0].text, "do {} while (false)");
     else assert.equal(back.ir, null, JSON.stringify(forged));
   }
 });

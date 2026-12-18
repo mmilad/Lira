@@ -287,6 +287,10 @@ function emitTsStmtRaw(stmt, indent) {
     const body = emitTsBody(stmt.body, indent + 1);
     return `${pad}for (const ${stmt.name} of ${emitTsExpr(stmt.iterable)}) {\n${body}${pad}}`;
   }
+  if (stmt.op === "while") {
+    const body = emitTsBody(stmt.body, indent + 1);
+    return `${pad}while (${emitTsExpr(stmt.condition)}) {\n${body}${pad}}`;
+  }
   if (stmt.op === "define") {
     return emitTsNestedDefine(stmt, indent);
   }
@@ -326,6 +330,10 @@ function emitPyStmtRaw(stmt, indent) {
   if (stmt.op === "for") {
     const body = emitPyBody(stmt.body, indent + 1);
     return `${pad}for ${stmt.name} in ${emitPyExpr(stmt.iterable)}:\n${body}`.replace(/\n$/, "");
+  }
+  if (stmt.op === "while") {
+    const body = emitPyBody(stmt.body, indent + 1);
+    return `${pad}while ${emitPyExpr(stmt.condition)}:\n${body}`.replace(/\n$/, "");
   }
   if (stmt.op === "define") {
     return emitPyNestedDefine(stmt, indent);

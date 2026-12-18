@@ -31,6 +31,7 @@ const BODY_OWNER_SCOPES = new Set([
   "if_then",
   "if_else",
   "for_body",
+  "while_body",
 ]);
 
 const COMPARE_OPS = new Set(["==", "!=", "<=", ">=", "<", ">"]);
@@ -820,7 +821,7 @@ function attachStatement(stack, body, stmt, indent, issues, lineNo) {
     const rule =
       stmt.op === "if"
         ? "F10"
-        : stmt.op === "for"
+        : stmt.op === "for" || stmt.op === "while"
           ? "F13"
           : stmt.op === "throw"
             ? "F15"
@@ -1134,6 +1135,25 @@ function reviewSource(text) {
         });
       } catch (err) {
         issues.push(issue(err.message, ["F6", "F12"], idx));
+      }
+      continue;
+    }
+
+    // LIRA-30: while repeats its body as long as the condition holds.
+    if (line.startsWith("while ")) {
+      let condition;
+      try {
+        condition = parseExpression(line.slice("while ".length));
+      } catch (err) {
+        issues.push(issue(err.message, ["F13", "F9"], idx));
+        continue;
+      }
+      counters.stmt += 1;
+      const whileNode = { id: `stmt_${counters.stmt}`, op: "while", condition, body: [] };
+      addStatement(whileNode);
+      const bodyOwner = findBodyOwner(stack);
+      if (bodyOwner && Array.isArray(bodyOwner.bodyRef) && bodyOwner.bodyRef.includes(whileNode)) {
+        stack.push({ indent, node: whileNode, scope: "while_body", bodyRef: whileNode.body });
       }
       continue;
     }

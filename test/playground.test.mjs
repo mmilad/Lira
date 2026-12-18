@@ -48,6 +48,8 @@ test("restricted words allow active prefixes, quoted text and names but reject f
     assert.ok(preview(start + text).issues.length, text);
   }
   assert.deepEqual(wordIssues(start + 'define function f(order: Order) -> string\n  return "not a keyword" + order.id'), []);
+  // D060 and LIRA-30: inferred results and while loops are Lira words.
+  assert.deepEqual(wordIssues(start + "define function f(n: number) -> inferred\n  while n > 0\n    assign n = n - 1\n  return n"), []);
   assert.ok(!rejectedEdit(start, "", 0));
   assert.ok(rejectedEdit("", "a".repeat(20001), 20001));
 });
@@ -168,13 +170,13 @@ test("input diagnostics and independent target limits are visible", () => {
     const lira = preview(examples[name]).outputs;
     assert.equal(previewTypeScript(lira.ts.code).outputs.lira.code, lira.lira.code);
   }
-  const unsupported = previewTypeScript("function f(xs: number[]): number {\n  let total = 0\n  while (total < 3) total = total + 1\n  return total\n}");
+  const unsupported = previewTypeScript("function f(xs: number[]): number {\n  let total = 0\n  do total = total + 1; while (total < 3)\n  return total\n}");
   // D059: the loop stays opaque. TypeScript keeps it; Lira and Python are
   // refused at the loop's own source range.
   assert.deepEqual(unsupported.issues, []);
-  assert.match(unsupported.outputs.ts.code, /\n  while \(total < 3\) total = total \+ 1\n/);
+  assert.match(unsupported.outputs.ts.code, /\n  do total = total \+ 1; while \(total < 3\)\n/);
   for (const target of ["lira", "py"]) {
-    const refusal = unsupported.outputs[target].issues.find(i => i.keyword === "ts.syntax.WhileStatement");
+    const refusal = unsupported.outputs[target].issues.find(i => i.keyword === "ts.syntax.DoStatement");
     assert.equal(refusal.line, 3);
     assert.equal(refusal.column, 3);
     assert.equal(refusal.path, "/body/0/body/1");

@@ -539,3 +539,7 @@ Accepted 2026-12-18 for LIRA-36. `convert(…, { sourceMap: true })` adds a map 
 - Identity is the IR path within one revision. Edits renumber paths; regenerate the map. Provenance is kept out of the IR and out of semantic comparison, so formatting changes move source ranges but never change IR, links, output or output ranges.
 - Not yet: maps for the lira target and the description, and a standard Source Map v3 encoding. Both can be derived from these entries.
 
+## D063 — while loops
+
+Accepted 2026-12-18 for LIRA-30, the first shared keyword chosen from the keyword coverage report. `while condition` with an indented body; IR `{ op: "while", condition, body }`; keyword `stmt.while`. TypeScript writes `while (c) { … }` and Python `while c:`. The checker applies the `if` condition rules (collections are refused because their truthiness differs) and treats the body as possibly not running for definite assignment. The TypeScript reader models `while` statements inside functions; a module-level `while`, `do … while` and classic `for` loops stay opaque. `break` and `continue` are not part of this step.
+

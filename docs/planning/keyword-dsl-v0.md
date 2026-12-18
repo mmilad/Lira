@@ -535,6 +535,19 @@ return found
 - `throw` takes a string message in v1. IR: `{ op: "throw", value }`. Same body scope as `return` / `if` / `for`.
 - Not general unions; not `try` / `catch`.
 
+### while (D063)
+
+`while condition` repeats its indented body while the condition holds. The condition follows the same rules as `if` (no collections). The body may not run, so assignments inside it do not count as definite afterwards. There is no `break` or `continue` yet; leave a loop with `return`.
+
+```lira
+define function countdown(n: number) -> string
+  define variable out: string = ""
+  while n > 0
+    assign out = out + "x"
+    assign n = n - 1
+  return out
+```
+
 ### Definite assignment (D061)
 
 A local `define variable x: T` without a value must be assigned on every path before it is read. A typed field without a value must be assigned by the class's own constructor on every path, and the constructor may not call methods on `this` before that. Module variables need a value. An empty `list()` or `map()` needs an explicit type when it initializes an untyped declaration.

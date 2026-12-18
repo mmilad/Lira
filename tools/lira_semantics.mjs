@@ -775,6 +775,12 @@ function checkPass(body, report, { python = false, printTypes = null } = {}, inf
         if (narrowable && !positive && exits(node.then) && fn) {
           current.set(narrowName, narrowed());
         }
+      } else if (node.op === "while") {
+        condition(node.condition, "while");
+        const before = flow.assigned;
+        flow.assigned = new Set(before);
+        visit(node.body, path + "/body", [...scopes, new Map()], fn, members, owner);
+        flow.assigned = before; // the body may not run
       } else if (node.op === "for") {
         const iterable = expression(node.iterable);
         const f = family(iterable);

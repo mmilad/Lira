@@ -10,7 +10,7 @@ const values = ["this", "true", "false", "null", "and", "or", "not",
   "list", "map", "call", "construct", "print", "append"];
 const types = ["string", "number", "boolean", "null", "list", "map"];
 export const keywords = new Set([...starts, ...descriptors, ...values, ...types,
-  "as", "from", "all", "extends", "implements", "in"]);
+  "as", "from", "all", "extends", "implements", "in", "inferred"]);
 
 function tokens(line) {
   if (line.trimStart().startsWith("#")) return [];
@@ -58,6 +58,7 @@ function allowed(words, i, names) {
       const before = words.slice(0, i);
       if (prev === "(" || (prev === "," && before.lastIndexOf("[") <= before.lastIndexOf("]"))) return null;
       if ([":", "->", "[", ","].includes(prev) && /^[A-Z]/.test(words[i])) return null;
+      if (prev === "->") return [...types, "inferred", ...names]; // D060
       if ([":", "->", "[", ","].includes(prev)) return [...types, ...names];
       if (["extends", "implements"].includes(prev)) return null;
       return ["extends", "implements"];

@@ -39,6 +39,7 @@ export function operations(ir) {
       case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;
       case "if": child("condition"); event("branch", value(n.condition)); list("then"); list("else"); break;
       case "for": child("iterable"); event("for", n.name); list("body"); break;
+      case "while": child("condition"); event("loop", value(n.condition)); list("body"); break;
       case "assign": child("value"); event("write", n.name); break;
       case "set":
         if (n.target.kind === "index") {
@@ -87,6 +88,9 @@ export function describe(ir, links = []) {
       nested("condition");
       say("If true"); many("then", depth + 1);
       if (n.else) { say("Otherwise"); many("else", depth + 1); }
+    } else if (n.op === "while") {
+      say("Repeats while " + value(n.condition));
+      nested("condition"); many("body", depth + 1);
     } else if (n.op === "for") {
       say("Iterates over " + value(n.iterable) + " as " + n.name);
       nested("iterable"); many("body", depth + 1);

@@ -1,0 +1,18 @@
+module loops
+define function countdown(n: number) -> string
+  define variable out: string = ""
+  define variable i: number = n
+  while i > 0
+    assign out = out + "x"
+    assign i = i - 1
+  return out
+define function firstOver(xs: list[number], limit: number) -> number
+  define variable k: number = 0
+  while k < 3
+    if xs[k] > limit
+      return xs[k]
+    assign k = k + 1
+  return 0 - 1
+define export function main()
+  call print(call countdown(3))
+  call print(call firstOver(list(1, 5, 9), 4))
