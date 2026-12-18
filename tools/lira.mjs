@@ -1,50 +1,74 @@
 #!/usr/bin/env node
-import fs from "node:fs";
-import { describe, emit, importDSL, importJSON, importTypeScript, operations, roundTrip, serializeIR } from "./bidirectional/index.mjs";
+import { readFileSync } from "node:fs";
+import { extname } from "node:path";
+import { parseArgs } from "node:util";
+import { convert } from "@mmilad/lira";
 
-const [command, file, ...args] = process.argv.slice(2);
-const entry = args.includes("--entry");
-const [moduleName] = args.filter(arg => arg !== "--entry");
+const usage = [
+  "lira convert <file|-> [--from lira|json|ts] --target ts|py|lira|json|ir|description|facts",
+  "lira compile <file|-> --target ts|py",
+  "lira <ts|py|dsl|json|ir|describe|facts|check> <file|-> [moduleName]",
+  "Use --from for stdin, --module for TypeScript input and --entry for an authored application.",
+].join("\n");
 const json = value => JSON.stringify(value, null, 2);
+function failure(message, code = "invalid-request", status = 2) {
+  console.error(json([{ origin: "api", severity: "error", blocking: true, code, message }]));
+  return status;
+}
 
-function main() {
-  if (!file || !["ir", "json", "ts", "py", "dsl", "describe", "facts", "check"].includes(command)) {
-    console.error("Usage: node tools/lira.mjs <ir|json|ts|py|dsl|describe|facts|check> file.ts|file.lira|file.json [moduleName] [--entry]");
-    return 2;
+async function sourceAPI() {
+  try {
+    return await import("@mmilad/lira/typescript");
+  } catch (error) {
+    throw Error("Source analysis requires TypeScript 5.9.3. " + error.message);
   }
-  if (entry && !["ts", "py"].includes(command)) throw Error("--entry requires a code target");
-  const source = fs.readFileSync(file, "utf8");
+}
+
+async function main() {
+  let args;
+  try {
+    args = parseArgs({ allowPositionals: true, options: {
+      target: { type: "string" }, from: { type: "string" }, module: { type: "string" },
+      entry: { type: "boolean" }, help: { type: "boolean", short: "h" },
+    } });
+  } catch (error) { return failure(error.message); }
+  const { values, positionals: [command, file, name, extra] } = args;
+  if (values.help) {
+    console.log(usage);
+    return 0;
+  }
+  const generic = command === "convert" || command === "compile";
+  const target = generic ? values.target : command === "dsl" ? "lira" : command === "describe" ? "description" : command;
+  if (!file || extra !== undefined || (name !== undefined && values.module !== undefined) ||
+      (!generic && values.target !== undefined) || !target ||
+      (command === "compile" && !["ts", "py"].includes(target)) ||
+      (values.entry && !["ts", "py"].includes(target))) return failure(usage);
+
+  const from = values.from ?? extname(file).slice(1);
+  const moduleName = values.module ?? name;
+  if (!["ts", "json", "lira"].includes(from) || (command === "check" && from !== "ts") ||
+      (moduleName !== undefined && (from !== "ts" || !/^[A-Za-z_]\w*$/.test(moduleName)))) return failure(usage);
+  let source;
+  try { source = readFileSync(file === "-" ? 0 : file, "utf8"); }
+  catch (error) { return failure(error.message, "read-failed", 1); }
   if (command === "check") {
-    if (!file.endsWith(".ts")) throw Error("check expects a .ts source file");
-    const result = roundTrip(source, moduleName);
+    const result = (await sourceAPI()).roundTrip(source, moduleName);
     console.log(json({ ok: result.ok, issues: result.issues, errors: result.errors, diagnostics: result.before.diagnostics }));
     return result.ok ? 0 : 1;
   }
-  if (!/\.(lira|ts|json)$/.test(file)) throw Error("Expected .ts, .lira or .json");
-  const unit = file.endsWith(".lira") ? importDSL(source)
-    : file.endsWith(".json") ? importJSON(source) : importTypeScript(source, moduleName);
-  const issues = [...unit.issues];
-  if (unit.errors.length) {
-    console.error(json(issues));
-    return 1;
+  const input = { from, source, moduleName };
+  const options = { target, entry: values.entry };
+  let result = convert(input, options);
+  if (result.issues.some(d => d.code === "requires-typescript")) {
+    result = (await sourceAPI()).convert(input, options);
   }
-  if (command === "ir") console.log(json(unit.ir));
-  else if (command === "describe") console.log(describe(unit.ir, unit.links));
-  else if (command === "facts") console.log(json({
-    operations: operations(unit.ir), links: unit.links, spans: unit.spans,
-  }));
-  else {
-    const result = command === "json" ? serializeIR(unit.ir) : emit(unit.ir, command, { entry });
-    if (result.errors.length) {
-      console.error(json([...issues, ...result.issues]));
-      return 1;
-    }
-    if (!unit.diagnostics) issues.push(...result.issues);
-    process.stdout.write(result.code);
-  }
-  if (issues.length) console.error(json(issues));
+  if (result.issues.length) console.error(json(result.issues));
+  if (!result.ok) return result.issues.some(d => d.code === "invalid-request") ? 2 : 1;
+  const code = result.files[0].code;
+  if (["ir", "describe", "facts"].includes(command)) console.log(code);
+  else process.stdout.write(code);
   return 0;
 }
 
-try { process.exitCode = main(); }
-catch (error) { console.error(error.message); process.exitCode = 1; }
+try { process.exitCode = await main(); }
+catch (error) { process.exitCode = failure(error.message, "analysis-failed", 1); }

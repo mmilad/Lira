@@ -45,3 +45,19 @@ for (const result of [invalid, mixed]) {
 | Python | Output only | None | None | Trusted generated files only |
 
 The two entry points use the same target rules. See the [measured limitations](bidirectional.md) and [mapping decisions](planning/target-mapping.md). Descriptions are read-only summaries. Structured Lira is the editable text format.
+
+## Command line
+
+After a local package install, use the lira executable in node_modules/.bin or an npm script. Inside the checkout, substitute `node tools/lira.mjs` for lira.
+
+```sh
+lira convert math.lira --target ts
+lira compile math.lira --target py
+lira convert math.ts --module math --target lira
+lira convert math.json --target description
+lira convert - --from lira --target json < math.lira
+```
+
+Files use UTF-8. Input defaults to the lira, ts or json extension. Stdin requires - and --from. Choose one explicit target. Use --entry only for an authored application with an exported main. Stdout carries only the output. Stderr carries one JSON issues array if any issues arise. Exit status 0 permits nonblocking source diagnostics, 1 indicates a read or conversion failure, and 2 indicates incorrect usage.
+
+The original ts, py, json, ir, facts, describe and dsl commands remain available. The latter two select description and lira. Positional module names still work for TS. The check command retains its JSON report on stdout. Generate several outputs through the library to avoid concatenating files on stdout.

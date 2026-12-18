@@ -32,5 +32,18 @@
       "types": "./api/typescript.d.mts",
       "import": "./api/typescript.mjs"
     }
-  }
+  },
+  "bin": {
+    "lira": "./tools/lira.mjs"
+  },
+  "files": [
+    "api/",
+    "tools/lira.mjs",
+    "tools/emitters.mjs",
+    "tools/lira_parser.mjs",
+    "tools/lira_semantics.mjs",
+    "tools/bidirectional/*.mjs",
+    "docs/conversion-api.md",
+    "docs/ir-contract.md"
+  ]
 }

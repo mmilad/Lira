@@ -5,7 +5,7 @@
   "title": "Make the CLI a thin client of the library",
   "kind": "task",
   "description": "Route the existing commands and planned conversion interface through the public API. Define file and stdin handling, explicit target selection and structured diagnostics.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Tests compare CLI output and the API for each supported input plus one refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Code alone goes to stdout in code mode and errors go to stderr with nonzero exit status",
-      "met": false
+      "met": true
     },
     {
       "text": "Document compatibility with the current commands and verify the installed executable",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.350Z",
-  "updatedAt": "2026-12-17T20:03:07.350Z"
+  "updatedAt": "2026-12-18T00:30:07.055Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Route legacy commands and convert/compile through the public package. Support stdin, module options and structured errors.",
+    "verifiedBy": "20 CLI and regression tests passed. Installed a packed copy with optional dependencies omitted and successfully generated TS via node_modules/.bin/lira."
+  },
+  "completedAt": "2026-12-18T00:30:07.055Z"
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2868e-5ee0-7664-878c-5298f8ca23e2",
+  "ticketId": "01a28599-edd6-7970-9009-93d855fa9d61",
+  "body": "Route legacy commands and convert/compile through the public package. Support stdin, module options and structured errors.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T00:30:07.073Z"
+}
