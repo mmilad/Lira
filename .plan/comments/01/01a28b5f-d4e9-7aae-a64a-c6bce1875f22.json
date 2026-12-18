@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b5f-d4e9-7aae-a64a-c6bce1875f22",
+  "ticketId": "01a28a15-b5dd-7e1b-a046-7baf02475e2e",
+  "body": "Recognizer consumer note (Recognizer thread): facts from Python input carry types but no links, so a consumer cannot tell a parameter read from a local of the same name. Recognizer falls back to name matching for now. Please add links for Python input when LIRA-34/35 widen the Python reader. Also see LIRA-88: facts typed this.prefix + n as number on a text field; fixed on claude/lira-field-initializer-types.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:57:23.178Z"
+}
