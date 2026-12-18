@@ -5,10 +5,10 @@
   "title": "String ordering differs between TypeScript and Python",
   "kind": "bug",
   "description": "s < t on strings compares UTF-16 code units in TypeScript and code points in Python. \"\\uffff\" < \"\\u{1F600}\" is false in JS and True in Python. Lira accepts string ordering in both directions (Lira, TS and Python input). Found in the LIRA-55 review.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [
-    "review-requested"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
@@ -29,6 +29,14 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:36:15.095Z",
-  "updatedAt": "2026-12-18T15:43:36.602Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T18:15:28.313Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Claude implemented; independently approved by Codex. Milestone branch integrated into main.",
+    "verifiedBy": "Codex Linux 284/284; Pixel Windows 284/284 including Chromium and package checks. Combined Windows tree and catalog checked before merge.",
+    "commits": [
+      "742a9f42567daeae892db00baa184d7fa1da5dd8"
+    ]
+  },
+  "completedAt": "2026-12-18T18:15:28.313Z"
 }
