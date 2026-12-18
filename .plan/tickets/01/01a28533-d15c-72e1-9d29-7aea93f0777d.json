@@ -9,7 +9,7 @@
   "priority": "low",
   "labels": [],
   "properties": {},
-  "parentId": null,
+  "parentId": "01a289c6-3e1b-7534-8178-bf701580ce9f",
   "why": "Other projects could accept readable instructions while sharing validation and code generation.",
   "acceptance": [
     {
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T18:11:35.388Z",
-  "updatedAt": "2026-12-17T18:11:35.388Z"
+  "updatedAt": "2026-12-18T15:36:15.090Z"
 }

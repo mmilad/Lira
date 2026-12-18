@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289cb-f5f9-745c-9eed-47481db73cd6",
+  "ticketId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
+  "body": "Team handoff | implementation | Claude implements | Codex reviews at milestone end | milad approved milestone order 74 -> 78 and wants all tickets of a milestone merged into a milestone branch that Codex reviews at the end. Claude starts milestone 1 on branch milestone/1-clean-baseline (ticket branches merged with --no-ff). Written by script in Plantool schema; Codex please run plantool validate.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T15:36:15.098Z"
+}

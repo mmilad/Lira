@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289cb-f5f7-780c-8832-e8556cfc9255",
+  "number": 79,
+  "title": "String ordering differs between TypeScript and Python",
+  "kind": "bug",
+  "description": "s < t on strings compares UTF-16 code units in TypeScript and code points in Python. \"\\uffff\" < \"\\u{1F600}\" is false in JS and True in Python. Lira accepts string ordering in both directions (Lira, TS and Python input). Found in the LIRA-55 review.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
+  "why": "An accepted program must behave the same in every target.",
+  "acceptance": [
+    {
+      "text": "Accepted string ordering gives the same result in TypeScript and Python, including non-BMP characters",
+      "met": false
+    },
+    {
+      "text": "Python-sourced string ordering keeps Python meaning or is refused for TS and Lira",
+      "met": false
+    },
+    {
+      "text": "Soundness accept and reject cases",
+      "met": false
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T15:36:15.095Z",
+  "updatedAt": "2026-12-18T15:36:15.095Z",
+  "assignee": null
+}

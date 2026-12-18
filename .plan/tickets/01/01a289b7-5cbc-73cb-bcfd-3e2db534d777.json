@@ -9,7 +9,7 @@
   "priority": "normal",
   "labels": [],
   "properties": {},
-  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
   "acceptance": [
     {
       "text": "Strict installed TypeScript consumer can read keyword as string or undefined",
@@ -33,5 +33,5 @@
     "actual": "Runtime provides keyword for an unsupported-output refusal, but the public Issue declaration omits it; consumers currently need a property-existence guard"
   },
   "createdAt": "2026-12-18T15:13:45.148Z",
-  "updatedAt": "2026-12-18T15:13:45.148Z"
+  "updatedAt": "2026-12-18T15:36:15.078Z"
 }

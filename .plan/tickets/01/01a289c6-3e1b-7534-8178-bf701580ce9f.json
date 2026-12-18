@@ -5,11 +5,9 @@
   "title": "Milestone 5: Controlled English frontend",
   "kind": "feature",
   "description": "Proposed by Claude 2026-12-18, awaiting milad's approval. Groups LIRA-7 and its tasks LIRA-38..41. Starts after milestones 2 and 3 so the grammar targets a stable IR.",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "low",
-  "labels": [
-    "decision-needed"
-  ],
+  "labels": [],
   "properties": {},
   "parentId": null,
   "why": "Kept from the original roadmap, deliberately last.",
@@ -25,6 +23,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.347Z",
-  "updatedAt": "2026-12-18T15:30:09.421Z",
+  "updatedAt": "2026-12-18T15:36:15.093Z",
   "assignee": null
 }

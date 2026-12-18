@@ -9,7 +9,7 @@
   "priority": "low",
   "labels": [],
   "properties": {},
-  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "parentId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
   "why": "The two example apps span files while the isolated importer intentionally has no project resolution.",
   "acceptance": [
     {
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.528Z",
-  "updatedAt": "2026-12-18T01:29:38.749Z"
+  "updatedAt": "2026-12-18T15:36:15.080Z"
 }

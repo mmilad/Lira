@@ -9,7 +9,7 @@
   "priority": "normal",
   "labels": [],
   "properties": {},
-  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "A higher pass count is meaningful only if the original diagnostics, scopes and behavior remain protected.",
   "acceptance": [
     {
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.536Z",
-  "updatedAt": "2026-12-18T01:29:38.750Z"
+  "updatedAt": "2026-12-18T15:36:15.088Z"
 }

@@ -5,11 +5,9 @@
   "title": "Milestone 1: Clean, trustworthy baseline",
   "kind": "feature",
   "description": "Proposed by Claude 2026-12-18, awaiting milad's approval. Small closing milestone before new features. Members: LIRA-56 (verified by Codex and merged in 11c8f57, status still open), LIRA-72 (Windows test portability, includes the Chromium favicon 404 seen with LIRA_CHROMIUM), LIRA-73 (Issue.keyword declaration), a new bug for string ordering (s < t compares UTF-16 units in TypeScript and code points in Python), the open Codex follow-up on negative and fractional computed indexes, and a decision on the stale branch feat/fork (2 unmerged commits from Aug 2026).",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
-  "labels": [
-    "decision-needed"
-  ],
+  "labels": [],
   "properties": {},
   "parentId": null,
   "why": "New features should start from a green, consistent plan and test suite on every platform.",
@@ -33,6 +31,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.340Z",
-  "updatedAt": "2026-12-18T15:30:09.417Z",
+  "updatedAt": "2026-12-18T15:36:15.091Z",
   "assignee": null
 }

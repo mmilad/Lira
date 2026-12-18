@@ -9,7 +9,7 @@
   "priority": "high",
   "labels": [],
   "properties": {},
-  "parentId": null,
+  "parentId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
   "why": "Owner decision D056: Recognizer and Pointer should use Lira as the single source of truth for code, so Lira must read whole real files, not only the portable subset.",
   "acceptance": [
     {
@@ -37,6 +37,6 @@
     "docs/planning/decision-log.md"
   ],
   "createdAt": "2026-12-18T01:39:01.916Z",
-  "updatedAt": "2026-12-18T02:01:24.652Z",
+  "updatedAt": "2026-12-18T15:36:15.079Z",
   "assignee": null
 }

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289cb-f5f8-7052-97d6-30751f084371",
+  "number": 80,
+  "title": "Negative and fractional computed indexes need one contract",
+  "kind": "bug",
+  "description": "Codex follow-up after the LIRA-56 recheck: with i = 0 - 1, set xs[i] diverges between TS (property write) and Python (last element). Fractional index writes need a contract too.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
+  "why": "An accepted program must behave the same in every target.",
+  "acceptance": [
+    {
+      "text": "Computed index reads and writes with negative, fractional or out-of-range numbers behave the same in TS and Python, or are refused",
+      "met": false
+    },
+    {
+      "text": "Soundness cases for reads and writes",
+      "met": false
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T15:36:15.097Z",
+  "updatedAt": "2026-12-18T15:36:15.097Z",
+  "assignee": null
+}

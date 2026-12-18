@@ -5,11 +5,9 @@
   "title": "Milestone 4: Python parity",
   "kind": "feature",
   "description": "Proposed by Claude 2026-12-18, awaiting milad's approval. Follows LIRA-55 (Python reader). Members: LIRA-34 (wider checked Python generation), close LIRA-35 against LIRA-55 evidence, and Python reader breadth: elif, assignments, calls, defaults, plus CPython-equivalent syntax validation for what Lezer accepts (bad dedent, unterminated strings, false errors on 9 of 154 stdlib files).",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "normal",
-  "labels": [
-    "decision-needed"
-  ],
+  "labels": [],
   "properties": {},
   "parentId": null,
   "why": "Python should be a full input and output language, not a preview.",
@@ -29,6 +27,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.346Z",
-  "updatedAt": "2026-12-18T15:30:09.420Z",
+  "updatedAt": "2026-12-18T15:36:15.093Z",
   "assignee": null
 }

@@ -9,7 +9,7 @@
   "priority": "normal",
   "labels": [],
   "properties": {},
-  "parentId": null,
+  "parentId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
   "acceptance": [
     {
       "text": "Baseline and corrected Windows runs identify the same semantic checks",
@@ -25,7 +25,7 @@
     }
   ],
   "createdAt": "2026-12-18T14:08:11.586Z",
-  "updatedAt": "2026-12-18T14:08:21.153Z",
+  "updatedAt": "2026-12-18T15:36:15.078Z",
   "repro": {
     "steps": [
       "On Windows, install dependencies and place a working CPython 3 on PATH as python3",

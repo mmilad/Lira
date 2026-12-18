@@ -9,7 +9,7 @@
   "priority": "low",
   "labels": [],
   "properties": {},
-  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "Arrows and nested functions bind this differently. Captures must survive edits and printing.",
   "acceptance": [
     {
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.526Z",
-  "updatedAt": "2026-12-18T01:29:38.749Z"
+  "updatedAt": "2026-12-18T15:36:15.082Z"
 }
