@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a8b-f0e6-7eab-8a26-8f80db5fa771",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | correction in progress | Claude implements | Codex rechecks | One bundled fix for LIRA-83 and LIRA-86 Python output builtin collisions on milestone/3-ts-breadth beb4bc76ec1d529a498ee0b06bd57f274dde89ca, exact independent findings on main 178cfb9. Claim LIRA-83 only for this scoped correction. Audit adjacent generated Python helper lookups, not new features; add trusted runtime regression cases. Pixel tests and publishes; no main code merge, no consumer repository work.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T19:05:56.710Z"
+}
