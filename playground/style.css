@@ -139,3 +139,8 @@ h3:first-child { margin:0 }
   [role=radiogroup] span { padding:7px 4px }
   #lines { display:none }
 }
+#summary { margin:0 0 28px; background:white; border:1px solid var(--rule); border-radius:12px }
+#summary summary { cursor:pointer; padding:14px var(--pad); font-size:14px; font-weight:600 }
+#summary summary::marker { color:#6950da }
+#summary summary span { color:#72768a; margin-left:8px; font-size:12px; font-weight:400 }
+#description { padding:0 var(--pad) 16px; font:14px/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere }

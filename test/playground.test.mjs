@@ -173,3 +173,25 @@ test("the vocabulary strip lists distinct Lira words in reading order", () => {
   assert.deepEqual(usedKeywords(text), ["module", "define", "function", "string", "return"]);
   assert.ok(usedKeywords(preview(examples["Shipping rates"]).outputs.lira.code).includes("call"));
 });
+
+test("playground summaries, generated files and target issues match CLI output", () => {
+  const cases = [
+    ["lira", examples.Addition, "ts"],
+    ["ts", "function greet(s: string): string {return s}", "py"],
+    ["json", preview(examples.Addition).outputs.json.code, "description"],
+  ];
+  for (const [from, input, target] of cases) {
+    const ui = from === "ts" ? previewTypeScript(input)
+      : from === "json" ? previewJSON(input, previewTypeScript) : preview(input);
+    const run = spawnSync(process.execPath, ["tools/lira.mjs", "convert", "-", "--from", from, "--target", target],
+      { input, encoding: "utf8" });
+    if (target === "py") {
+      assert.equal(run.status, 1);
+      assert.deepEqual(JSON.parse(run.stderr), ui.outputs.py.issues);
+      assert.equal(run.stdout, "");
+    } else {
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(run.stdout.trimEnd(), target === "description" ? ui.description : ui.outputs[target].code);
+    }
+  }
+});

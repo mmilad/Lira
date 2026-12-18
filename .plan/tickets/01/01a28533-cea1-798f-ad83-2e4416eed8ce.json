@@ -5,7 +5,7 @@
   "title": "Offer one typed API and CLI for other projects",
   "kind": "feature",
   "description": "Design convert, parse and validate around the verified conversion logic. Explore a scoped ESM package such as @mmilad/lira. The CLI and playground should consume the same API. Keep source analysis optional for DSL-only clients.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -26,5 +26,11 @@
     }
   ],
   "createdAt": "2026-12-17T18:11:34.689Z",
-  "updatedAt": "2026-12-18T00:25:14.532Z"
+  "updatedAt": "2026-12-18T00:31:57.774Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completed the typed conversion API, optional source entry, CLI and playground integration. See docs/conversion-api.md.",
+    "verifiedBy": "91 automated tests, 27 DSL examples, 28 golden scripts and a Chromium interaction check passed."
+  },
+  "completedAt": "2026-12-18T00:31:57.774Z"
 }

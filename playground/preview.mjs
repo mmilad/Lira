@@ -1,49 +1,50 @@
-import { emitDSL, importDSL, printDSL, readJSON } from "../tools/bidirectional/dsl.mjs";
-import { jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
+import { convert } from "../api/index.mjs";
 import { wordIssues } from "./editor.mjs";
 
 export function failure(message) {
   return { issues: [{ message }] };
 }
 
-export function render(ir, emitters) {
-  const outputs = {};
-  for (const [target, emit] of Object.entries({
-    lira: printDSL, json: data => JSON.stringify(data, null, 2), ...emitters,
-  })) {
-    try { outputs[target] = { code: emit(ir).trimEnd() }; }
-    catch (err) {
-      const issue = outputIssue(target === "lira" ? "dsl" : target, err);
-      outputs[target] = { error: issue.message, issues: [issue] };
-    }
-  }
-  return { name: ir.module.name, outputs, issues: [] };
+function format(d) {
+  const prefix = d.tsCode ? "TS" + d.tsCode : d.kind;
+  return prefix ? { ...d, message: prefix + " · " + d.message } : d;
 }
 
-function renderDSL(ir) {
-  return render(ir, { ts: data => emitDSL(data, "ts"), py: data => emitDSL(data, "py") });
+export const options = { target: ["lira", "ir", "ts", "py", "description"] };
+
+// The JSON editor shows the unwrapped IR. Versioned JSON remains valid input.
+export function render(result) {
+  const issues = result.issues.filter(d => d.blocking && !d.target).map(format);
+  const diagnostics = result.issues.filter(d => !d.blocking).map(format);
+  const state = { issues };
+  if (diagnostics.length) state.diagnostics = diagnostics;
+  if (!result.ir || issues.length) return state;
+
+  const outputs = {};
+  const view = t => t === "ir" ? "json" : t;
+  for (const { target, code } of result.files) {
+    if (target === "description") state.description = code;
+    else outputs[view(target)] = { code: code.trimEnd() };
+  }
+  for (const problem of result.issues.filter(d => d.blocking && d.target)) {
+    outputs[view(problem.target)] = { error: problem.message, issues: [problem] };
+  }
+  return { ...state, name: result.ir.module.name, outputs };
 }
 
 export function preview(source) {
-  try {
-    const { ir, issues: problems } = importDSL(source);
-    if (!ir) return { issues: problems };
+  const result = convert({ from: "lira", source }, options);
+  if (result.ir) {
     const issues = wordIssues(source);
     if (issues.length) return { issues };
-    return renderDSL(ir);
-  } catch (err) {
-    return failure(err.message);
   }
+  return render(result);
 }
 
-// JSON from TypeScript retains sourceKind and must take the checked path.
-// For legacy IR, the printer reparses and verifies every semantic field.
-// Rebuild generated IDs after edits, just as a fresh DSL parse would.
 export function previewJSON(source, checked) {
-  try {
-    if (source.length > 1000000) return failure("JSON DSL exceeds 1,000,000 characters.");
-    return readJSON(source, renderDSL, checked);
-  } catch (err) {
-    return { issues: [jsonIssue(err)] };
-  }
+  if (source.length > 1000000) return failure("JSON DSL exceeds 1,000,000 characters.");
+  const input = { from: "json", source };
+  const result = convert(input, options);
+  if (checked && result.issues.some(d => d.code === "requires-typescript")) return checked(input);
+  return render(result);
 }

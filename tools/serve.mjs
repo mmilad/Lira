@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const paths = new Set([
+  "/api/index.mjs", "/api/typescript.mjs", "/api/conversion.mjs",
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
   "/playground/worker.mjs", "/playground/typescript.mjs",

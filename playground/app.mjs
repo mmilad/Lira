@@ -81,6 +81,8 @@ function diagnosticText(problem) {
 function showOutput() {
   const lang = target();
   const output = unit?.outputs?.[lang];
+  $("#summary").hidden = !unit?.description;
+  $("#description").textContent = unit?.description ?? "";
   const problem = unit?.issues[0];
   const diagnostic = diagnosticText(problem);
   const message = diagnostic || output?.error;
@@ -106,7 +108,7 @@ function showOutput() {
     result.textContent = message || "Updating preview…";
     $("#lines").textContent = "";
   }
-  $("#filename").textContent = code ? unit.name + "." + lang : message ? "Preview unavailable" : "Editing";
+  $("#filename").textContent = code ? unit.name + "." + lang + (lang === "py" ? " · Output only" : "") : message ? "Preview unavailable" : "Editing";
   status.classList.toggle("error", !!problem);
   status.classList.toggle("warning", !!warning);
   status.querySelector("use").setAttribute("href", problem || warning ? "#alert" : "#check");
@@ -138,7 +140,7 @@ function generate(explicit = false) {
   explicitRequest = explicit;
   const source = editor.value;
   const result = mode === "lira" ? preview(source)
-    : mode === "json" ? previewJSON(source, ir => compile(ir, id))
+    : mode === "json" ? previewJSON(source, input => compile(input, id))
     : compile(source, id);
   if (result) finish(result);
   else {

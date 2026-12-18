@@ -14,6 +14,10 @@ Natural language / AI / tooling
 TypeScript   Python     PHP   ...custom
 ```
 
+## Local conversion library
+
+The [typed API and CLI](docs/conversion-api.md) expose parse, validate, compile and convert. Use the root entry for portable conversions and the TypeScript entry for source analysis. The package is private during local alpha testing.
+
 ## Local playground
 
 Use Node 24, run `npm ci` once, then `npm run serve` and open [127.0.0.1:4173](http://127.0.0.1:4173/). Set `PORT` to choose another port. No build step is needed. The TypeScript compiler loads on demand.
@@ -21,13 +25,15 @@ Use Node 24, run `npm ci` once, then `npm run serve` and open [127.0.0.1:4173](h
 Try **Shipping rates**. Click **Use as input** under the TypeScript preview. The editor now contains TypeScript. The **Lira** tab shows the corresponding keyword program and the **Lira words** row lists its vocabulary. Switch to **JSON DSL** to inspect the IR. Try **Addition** to see a function that also converts from TypeScript to Python.
 
 - Choose **Lira**, **TypeScript** or **JSON DSL** in the input menu. On first use the editor takes the corresponding preview when available, otherwise it opens the selected example. Each language keeps a separate in-memory draft. **Use as input** explicitly transfers a preview and reverses the direction. Reset restores the current example in the active language. Loading a new example or reloading the page clears all drafts.
-- The preview updates as you type. Generate or Ctrl/⌘ + Enter refreshes it immediately. Python is output only.
+- The preview updates as you type. Generate or Ctrl/⌘ + Enter refreshes it immediately. Python is output only. Expand **English summary** to read the operations separately from editable Lira.
 - Only the Lira editor restricts vocabulary. It accepts keyword prefixes, names, member access and literals. Use two spaces for indentation and double quotes for text. The parser checks structure. **Lira** output uses canonical spelling and parentheses. Formatting and comments are not preserved.
 - JSON DSL from Lira uses the existing normalized IR. Editing it regenerates derived IDs after the printer checks that the program survives reparsing. JSON from TypeScript retains `module.sourceKind` and must pass checked TypeScript re-import. Both inputs produce independent target diagnostics.
 - The [TypeScript import profile](docs/bidirectional.md) is narrower than the Lira backends. Lira output requires representable explicit function types. Imported Python output supports typed numeric arithmetic. The **List total** and **Input validation** examples demonstrate unsupported TypeScript inputs (`for…of` and `throw`). Type diagnostics appear alongside previews for incomplete programs. Successful generation alone does not guarantee type correctness or behavior.
 - All conversion runs in the browser. The loopback server serves only allowlisted assets, including a worker module assembled from the installed compiler and the same ES2022 library files as the CLI. Source is never submitted or executed.
 
 Run `npm run test:playground` to check vocabulary, examples, round trips, golden outputs, server assets and compiler diagnostics against the 28 fixture baselines.
+
+For browser interaction checks use Python Playwright with Chromium and run `python3 test/playground_browser.py`. Set `LIRA_CHROMIUM` to an existing executable if needed. The test starts its own loopback server and checks drafts, reset, invalid edits, reverse conversion, stale replies and clipboard output.
 
 ## Try bidirectional Lira
 

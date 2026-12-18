@@ -5,7 +5,7 @@
   "title": "Use the shared conversion API in the playground",
   "kind": "task",
   "description": "Replace duplicate conversion decisions in the UI with the shared API. Keep worker isolation, restricted Lira input, per-language drafts, Lira words, copy and reverse conversion. Expose relevant diagnostics and show deterministic English summaries separately from editable Lira.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,23 @@
   "acceptance": [
     {
       "text": "Browser and CLI agree on common samples, unsupported targets and diagnostics",
-      "met": false
+      "met": true
     },
     {
       "text": "Regression tests cover draft switching, reset, invalid edits, stale worker replies and reverse conversion",
-      "met": false
+      "met": true
     },
     {
       "text": "No submitted source leaves the tab or executes and the UI clearly identifies output-only formats",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:03:07.351Z",
-  "updatedAt": "2026-12-17T20:03:07.351Z"
+  "updatedAt": "2026-12-18T00:31:57.365Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Drive previews from the public API, separate the read-only summary and label Python output. Retain the compiler worker.",
+    "verifiedBy": "npm test passed. Chromium verified draft switching, reset, invalid edits, reverse conversion, stale replies, local requests, clipboard copy and UTF-16 selection."
+  },
+  "completedAt": "2026-12-18T00:31:57.365Z"
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28690-0dc5-7bde-9d9d-6277eb6f02c2",
+  "ticketId": "01a28599-edd7-70a4-a257-f6ab9da7a49b",
+  "body": "Drive previews from the public API, separate the read-only summary and label Python output. Retain the compiler worker.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T00:31:57.381Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28690-0f59-723d-a36c-05001dc2473a",
+  "ticketId": "01a28533-cea1-798f-ad83-2e4416eed8ce",
+  "body": "Completed the typed conversion API, optional source entry, CLI and playground integration. See docs/conversion-api.md.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T00:31:57.785Z"
+}
