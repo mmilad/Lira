@@ -5,7 +5,7 @@
   "title": "Resolve local modules and imports with explicit inputs",
   "kind": "task",
   "description": "Design an opt-in project input with an explicit file map and entry point. Cover relative imports, exports, aliases, namespace handling, module identity and Python package paths. Keep the existing single-file compiler host isolated.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "low",
   "labels": [
     "needs-verification"
@@ -28,6 +28,10 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.528Z",
-  "updatedAt": "2026-12-18T18:26:38.553Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T18:42:57.183Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-18T18:42:57.146Z",
+    "expiresAt": "2026-12-18T19:42:57.146Z"
+  }
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a76-e4b1-7b36-a88c-373c8141c419",
+  "ticketId": "01a2859a-c948-7c65-a94d-8625896effed",
+  "body": "Team handoff | correction in progress | Claude implements | Codex rechecks | Claude to preserve finite names and aliases for opaque TypeScript re-exports; branch milestone/2-consumers @ 0646cd0f3dd0649a324096b72f644d600f394e9e, independent finding on main 531c2f6. Keep unrelated work and milestone 3 untouched.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T18:42:57.329Z"
+}
