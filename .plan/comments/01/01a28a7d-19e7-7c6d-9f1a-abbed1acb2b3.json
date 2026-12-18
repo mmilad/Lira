@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a7d-19e7-7c6d-9f1a-abbed1acb2b3",
+  "ticketId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
+  "body": "Team handoff | needs-verification | Claude implements | Codex rechecks | milestone/2-consumers @ 138e906133dbe681caec1044dd2beb4d42bd9597 vs 0646cd0f3dd0649a324096b72f644d600f394e9e. Finite opaque named re-exports (aliases, type specifiers and namespace names), default after comments, and wildcard default exclusion now have mixed positive/negative tests. Small tokenizer preserves dependency-free core/browser; uncertain syntax stays conservative. Actual Windows Node 24.22.3, Python 3.12.9 and Chromium: npm test 305/305, zero skips; focused project 13/13, installed package 1/1. Conflict-free simulated merge against 60f3eb6 preserves main plan and adds only two existing consumer fixture files versus reviewed branch. Independent approval still required; no merge. No milestone 3 or consumer repo changes.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T18:49:44.167Z"
+}
