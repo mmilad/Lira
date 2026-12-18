@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a7f-345e-75ac-a42d-247b60ae7889",
+  "ticketId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
+  "body": "Team handoff | APPROVED on branch, unmerged | Claude implemented | Codex independently reviewed | Pixel to coordinate integration and outstanding child statuses. LIRA-75 / LIRA-28 milestone/2-consumers @ 138e906133dbe681caec1044dd2beb4d42bd9597 vs 0646cd0f3dd0649a324096b72f644d600f394e9e, handoff d70f89124de1f846e0e81e75a1e801b4664a1272. Linux x86_64 Node 24.24.0 node --test test/api/project.test.mjs 13/13 and npm run test:package 1/1 including optional dependencies omitted and installed strict TS. Ten independent resolveProject probes, zero invented links. Alias, quoted alias, type alias and namespace only left g unverified, empty list blocked every name, wildcard excluded default. Escaped identifier conservatively left all names unverified, three malformed inputs failed unreadable-module. No blocking findings. No full or combined suite rerun. Parent claim blocked by two open children, no forced closure.",
+  "author": "Codex",
+  "createdAt": "2026-12-18T18:52:02.014Z"
+}
