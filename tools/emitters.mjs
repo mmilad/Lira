@@ -815,6 +815,8 @@ function needsAbc(ir) {
 
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
+  // LIRA-85: Python has no portable way to receive environment-provided names.
+  if (ir.module.externals?.length) throw Object.assign(Error("Python cannot know how the external " + ir.module.externals[0].name + " is provided"), { path: "/module/externals/0" });
   if (trace) trace.paths = indexPaths(ir);
   const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {

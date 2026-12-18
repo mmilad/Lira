@@ -101,12 +101,28 @@ function flags(n, allowed) {
   return result;
 }
 
-export function importTypeScript(source, moduleName) {
-  const unit = analyze(source, moduleName);
+export function importTypeScript(source, moduleName, options = {}) {
+  const unit = analyze(source, moduleName, options);
   return { ...unit, issues: typeScriptIssues(unit) };
 }
 
-function analyze(source, moduleName) {
+// LIRA-85: names TypeScript cannot find (TS2304, TS2552) that the caller
+// asked to assume external, in order of first use. A name used as a value
+// anywhere is a value; otherwise it is a type.
+function externalNames(file, diagnostics) {
+  const found = new Map();
+  const starts = new Set(diagnostics.filter(d => d.code === 2304 || d.code === 2552).map(d => d.start));
+  (function walk(n) {
+    if (ts.isIdentifier(n) && starts.has(n.getStart()) && n.text !== "console") {
+      const kind = ts.isTypeReferenceNode(n.parent) && n.parent.typeName === n ? "type" : "value";
+      if (!found.has(n.text) || kind === "value") found.set(n.text, found.get(n.text) === "value" ? "value" : kind);
+    }
+    ts.forEachChild(n, walk);
+  })(file);
+  return [...found].map(([name, kind]) => ({ kind, name }));
+}
+
+function analyze(source, moduleName, { externals = false } = {}) {
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
   moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
@@ -479,6 +495,10 @@ function analyze(source, moduleName) {
       module: { op: "module", name: moduleName, sourceKind: ts.isExternalModule(file) ? "module" : "script" },
       body: file.statements.map(declaration),
     };
+    if (externals) {
+      const names = externalNames(file, diagnostics);
+      if (names.length) ir.module.externals = names;
+    }
     const paths = new WeakMap();
     const spans = {};
     function index(value, path) {

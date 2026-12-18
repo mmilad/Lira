@@ -35,7 +35,7 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
       return { code, errors: [], issues: [], strength: "compatible" };
     }
     const code = emitTypeScript(ir);
-    const check = importTypeScript(code, ir.module.name);
+    const check = importTypeScript(code, ir.module.name, { externals: !!ir.module.externals });
     if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
     if (target === "py") {
       // LIRA-51: a TS unit reaches Python only through the authored-Lira
@@ -58,7 +58,7 @@ export function importJSON(source) {
     const unit = readJSON(source, ir => ({ ir, errors: [], issues: [] }), ir => {
       const result = emit(ir, "ts");
       if (result.errors.length) throw Error(result.errors[0].message);
-      return importTypeScript(result.code, ir.module.name);
+      return importTypeScript(result.code, ir.module.name, { externals: !!ir.module.externals });
     });
     return { ...unit, jsonSource: source };
   } catch (error) {

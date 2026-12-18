@@ -99,7 +99,7 @@ export function checkBindings(body, report, options = {}) {
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -115,6 +115,14 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     }
   }
 
+  // LIRA-85: external names are provided by the environment. Like imports,
+  // their types and members stay unknown and they cannot be reassigned.
+  (externals ?? []).forEach((x, i) => {
+    const path = "/module/externals/" + i;
+    reserved(x.name, null, path);
+    imported.add(x.name);
+    declare(globals, x.name, { kind: "external" }, null, path);
+  });
   body.forEach((node, i) => {
     const path = "/body/" + i;
     const bind = name => {

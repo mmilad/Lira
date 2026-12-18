@@ -73,6 +73,8 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   | { id?: string; op: "import"; source: string; style: "named"; items: NamedItem[] }
   | { id?: string; op: "export"; items: NamedItem[] } | OpaqueStatement;
 export interface IR {
-  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[] };
+  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];
+    /** LIRA-85: names the environment provides; their types and members are unknown. */
+    externals?: { kind: "type" | "value"; name: string }[] };
   body: ModuleItem[];
 }

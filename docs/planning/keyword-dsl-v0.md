@@ -563,6 +563,18 @@ set p.x += 10
 - Records are compared by identity in TypeScript and by contents in Python, so `==` and `!=` on records are refused, as is a record used as a condition. Map keys must be strings or numbers.
 - Field names are never empty, duplicated or `__proto__`.
 
+### Externals (D076, LIRA-85)
+
+```lira
+module input
+external type User
+external value parse
+define function fullName(user: User) -> string
+  return user.firstName + call parse(user.lastName)
+```
+
+- `external type Name` and `external value name` declare names the environment provides. They follow the module header at top level, once per name. Their types, members and results stay unknown; externals cannot be reassigned. Python output is refused (`decl.external`).
+
 ### for-in (F13)
 
 ```lira
