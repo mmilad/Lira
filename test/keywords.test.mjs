@@ -82,3 +82,70 @@ test("opaque TypeScript is written only by the TypeScript writer", () => {
   assert.equal(isOpaqueKeyword("ts.syntax.WhileStatement"), true);
   assert.equal(isOpaqueKeyword("ts.getter"), false);
 });
+
+// LIRA-52: the plugin contract in tools/keywords.mjs (PLUGINS).
+import { PLUGINS, blockers } from "../tools/keywords.mjs";
+import { parse as parsePython } from "@mmilad/lira/python";
+
+test("plugin contract: each plugin owns its prefix, declares its keywords and writes only shared or own keywords", () => {
+  const ids = Object.keys(PLUGINS);
+  assert.deepEqual(ids.sort(), Object.keys(WRITERS).sort());
+  const languageIds = LANGUAGE_KEYWORDS.map(k => k.id);
+  assert.equal(new Set(languageIds).size, languageIds.length, "language keyword ids are unique");
+  for (const k of LANGUAGE_KEYWORDS) {
+    assert.ok(ids.includes(k.id.split(".")[0]), `${k.id} belongs to a plugin`);
+    assert.ok(k.description?.length > 10, `${k.id} has a description`);
+  }
+  for (const [id, plugin] of Object.entries(PLUGINS)) {
+    assert.equal(plugin.id, id);
+    assert.match(plugin.version, /^\d+$/);
+    assert.ok(plugin.keywords.every(k => k.id.startsWith(id + ".")), id);
+    assert.equal(plugin.writes, WRITERS[id].supports);
+    for (const k of plugin.writes) assert.ok(SHARED.has(k) || k.startsWith(id + "."), `${id} writes ${k}`);
+  }
+});
+
+test("plugin contract: Python sources read into shared, py.* or opaque py.syntax keywords only", () => {
+  const dir = path.join(root, "lira_output/py");
+  const files = readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith(".py"));
+  assert.ok(files.length >= 28);
+  for (const f of files) {
+    const r = parsePython({ from: "py", source: readFileSync(path.join(dir, f), "utf8"), moduleName: "m" });
+    assert.ok(r.ir, f);
+    for (const { keyword, path: at } of keywordsOf(r.ir)) {
+      assert.ok(SHARED.has(keyword) || keyword.startsWith("py.") && (known.has(keyword) || isOpaqueKeyword(keyword)), `${f}: ${keyword} at ${at}`);
+    }
+  }
+});
+
+test("plugin contract: every refusal of a language keyword states a reason", () => {
+  for (const { id } of LANGUAGE_KEYWORDS) {
+    // py.str.order is found by the type checker, see test/api/string-order.test.mjs.
+    if (id === "py.str.order") continue;
+    const owner = id.split(".")[0];
+    for (const target of Object.keys(WRITERS).filter(t => t !== owner && !WRITERS[t].supports.has(id))) {
+      for (const b of blockersFor(id, target)) {
+        assert.match(b.message, new RegExp(`^${target} cannot express ${id.replaceAll(".", "\\.")}\\. \\S`), b.message);
+      }
+    }
+  }
+});
+
+function blockersFor(keyword, target) {
+  // Smallest IR that uses each language keyword.
+  const fn = (params, returns) => ({ op: "define", kind: "function", name: "f", modifiers: {}, params, returns, body: [] });
+  const ir = {
+    "py.type.int": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [fn([{ name: "x", type: "py.int" }], "void")] }),
+    "py.type.self": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [fn([{ name: "self", type: "py.self" }], "void")] }),
+    "py.class": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [] }] }),
+    "ts.annotation.omitted": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: null }], "void")] }),
+    "ts.lambda": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "g", modifiers: {}, type: null, init: { kind: "lambda", params: [], returns: "number", expression: { kind: "literal", type: "number", value: 1 } } }] }),
+    "ts.getter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [{ op: "define", kind: "getter", name: "g", modifiers: {}, returns: "number", body: [] }] }] }),
+    "ts.setter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [{ op: "define", kind: "setter", name: "s", modifiers: {}, params: [{ name: "v", type: "number" }], body: [] }] }] }),
+    "ts.call.ordinary": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "call", callee: { kind: "ref", name: "print", ordinary: true }, args: [] }] }),
+  }[keyword];
+  assert.ok(ir, `add a minimal IR for ${keyword}`);
+  const found = blockers(ir(), target).filter(b => b.keyword === keyword);
+  assert.ok(found.length, `${keyword} is blocked for ${target}`);
+  return found;
+}
