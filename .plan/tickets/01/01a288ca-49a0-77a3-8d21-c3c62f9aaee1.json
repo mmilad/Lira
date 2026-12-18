@@ -5,7 +5,7 @@
   "title": "Split flow analysis out of lira_semantics.mjs incrementally",
   "kind": "task",
   "description": "lira_semantics.mjs holds scope, type, flow and inference checks in one file. Move cohesive parts into tools/semantics/ one at a time with no behavior change, starting with what new checks need. init_order.mjs (LIRA-63) is the first module there.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "low",
   "labels": [
     "review-requested"
@@ -21,6 +21,10 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T10:54:48.224Z",
-  "updatedAt": "2026-12-18T13:56:07.039Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T13:57:25.634Z",
+  "assignee": {
+    "agent": "Codex",
+    "claimedAt": "2026-12-18T13:57:25.466Z",
+    "expiresAt": "2026-12-18T14:57:25.466Z"
+  }
 }
