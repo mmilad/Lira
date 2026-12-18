@@ -14,6 +14,8 @@ export interface Issue extends Partial<Span> {
   origin: "api" | "emitter" | "lira" | "typescript" | "python" | "json";
   target?: Target;
   path?: string;
+  /** The blocking keyword, such as `py.type.int` or `ts.syntax.<Kind>`, on unsupported-output issues. */
+  keyword?: string;
   line?: number;
   column?: number;
   tsCode?: number;
