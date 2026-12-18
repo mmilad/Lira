@@ -582,3 +582,11 @@ Also in the recheck: `init-order` (LIRA-63) follows lexical block and loop scope
 2026-12-18, first implementation for review. Keep the independent source profiles and shared operations of D056. Use the approved optional Lezer parser. Preserve Python-only integer annotations and literals, explicit receivers, Python classes and unmodeled syntax. A Python unit always uses exchange v2 with a distinct sourceKind and top-level whitespace gaps. Existing TypeScript and portable payloads keep their version rules.
 
 The design draft proposed sharing float division. D066 returns Infinity or NaN for portable division by zero, whereas Python raises. Native Python division therefore stays opaque. Calls, imports and other constructs without proven shared semantics also block portable translation. The native writer reparses generated Python and refuses structural drift. This checks representation, not CPython validity. The playground now accepts Python previews as input. The original browser test checks that new direction while retaining the diagnostic and selection cases.
+
+## D068 — String ordering follows TypeScript (LIRA-79)
+
+2026-12-18, milestone 1. TypeScript orders strings by UTF-16 code unit and Python by code point, so `"\uffff" < "\ud83d\ude00"` was false in TypeScript and True in Python. Found in the LIRA-55 review.
+
+- Lira ordering (`<`, `>`, `<=`, `>=`) on strings means UTF-16 code unit order, as in TypeScript. Python output compares `_lira_utf16` keys (big-endian UTF-16 bytes) unless the checker proved both operands are numbers.
+- Python source keeps its own meaning. Ordering that is not between two known numbers is refused for TypeScript and Lira with keyword `py.str.order` at its source range. The native Python writer is unchanged.
+- Equality is unaffected: both runtimes compare the same code point sequence.

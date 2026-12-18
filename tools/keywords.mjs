@@ -128,6 +128,7 @@ const pythonKeywords = [
   { id: "py.type.int", description: "Python arbitrary precision integer" },
   { id: "py.type.self", description: "Explicit Python receiver" },
   { id: "py.class", description: "Python class binding and method descriptors" },
+  { id: "py.str.order", description: "Ordering that is not between two numbers: Python compares strings by code point (found by the type checker)" },
 ];
 export const LANGUAGE_KEYWORDS = [
   ...pythonKeywords,
