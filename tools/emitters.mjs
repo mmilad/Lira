@@ -153,9 +153,10 @@ const PY_HELPERS = {
         return math.copysign(math.inf, a) * math.copysign(1.0, b)
     return a / b`,
   index: `def _lira_index(i: float) -> int:
-    # Lira numbers are floats; a list or string index must be integral.
-    if not float(i).is_integer():
-        raise IndexError("index " + repr(i) + " is not an integer")
+    # Lira numbers are floats; a list or string position must be a
+    # non-negative integer. Python would count a negative one from the end.
+    if not float(i).is_integer() or i < 0:
+        raise IndexError("index " + repr(i) + " is not a non-negative integer")
     return int(i)`,
   utf16: `def _lira_utf16(v: object) -> object:
     # Order strings by UTF-16 code units as TypeScript does. Big-endian

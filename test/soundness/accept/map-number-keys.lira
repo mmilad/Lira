@@ -1,0 +1,8 @@
+module keys
+define export function main()
+  define variable m: map[number, string] = map()
+  define variable k: number = 0 - 1.5
+  set m[k] = "fraction"
+  set m[0 - 1] = "negative"
+  call print(m[k])
+  call print(m[0 - 1])

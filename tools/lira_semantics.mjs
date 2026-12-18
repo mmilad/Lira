@@ -475,13 +475,14 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             const type = expression(e.target);
             indexed.set(e, type);
             const index = expression(e.index);
-            indexTypes?.set(e, index);
             if (isNullable(type)) {
               error("nullable-access", "Indexed value can be null. Check it with != null first.");
               return;
             }
             const f = family(type);
             if (f === "list" || f === "string") {
+              // D069: only list and string positions go through _lira_index; map keys stay values.
+              indexTypes?.set(e, index);
               if (known(index) && index !== "number") error("index-type-mismatch", `${display(type)} index must be a number, got ${display(index)}.`);
               const literal = e.index.kind === "literal" ? e.index.value
                 : e.index.kind === "unary" && e.index.op === "-" && e.index.expr.kind === "literal" ? -e.index.expr.value : null;
