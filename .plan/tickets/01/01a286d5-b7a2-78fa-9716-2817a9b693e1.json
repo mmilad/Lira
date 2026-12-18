@@ -30,6 +30,11 @@
     "docs/planning/keyword-coverage.md"
   ],
   "createdAt": "2026-12-18T01:48:02.850Z",
-  "updatedAt": "2026-12-18T01:48:02.850Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T01:48:27.999Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "tools/keywords.mjs, keywords target, npm run report:keywords (5f38589).",
+    "verifiedBy": "npm test incl. test/keywords.test.mjs (3 tests); npm run test:package (25 entries)."
+  },
+  "completedAt": "2026-12-18T01:48:27.999Z"
 }
