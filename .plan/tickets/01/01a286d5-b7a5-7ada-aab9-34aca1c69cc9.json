@@ -5,10 +5,10 @@
   "title": "Phase 3: Python reader plugin",
   "kind": "task",
   "description": "Phase 3 of D056: read Python source into Lira IR with a Python profile. Modeled constructs use shared keywords where Python's meaning matches, Python-only meaning gets py.* keywords, everything else becomes opaque py.syntax.* nodes with exact text. Parser: @lezer/python as an optional dependency (owner decision 2026-12-18), working in Node and browsers. Design: docs/planning/python-reader.md.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [
-    "needs-verification"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
@@ -29,6 +29,14 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:48:02.854Z",
-  "updatedAt": "2026-12-18T13:04:21.150Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T13:31:18.869Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Claude approved the exact commit after independent Pixel verification; unmerged at time of verification.",
+    "verifiedBy": "Original regressions red on 46c5b7f, green on 9f0036a. Focused 9/9; extra CPython comparisons 5/5. Windows baseline differences recorded in the handoff.",
+    "commits": [
+      "9f0036a37365d4c18105adae50b2d05754be0a10"
+    ]
+  },
+  "completedAt": "2026-12-18T13:31:18.869Z"
 }
