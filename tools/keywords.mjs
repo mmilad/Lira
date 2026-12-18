@@ -109,6 +109,7 @@ export function keywordsOf(ir) {
       if (n.kind === "class") out.push({ keyword: "py.class", path: "/body/" + i });
     });
   }
+  (ir.module.externals ?? []).forEach((x, i) => out.push({ keyword: "decl.external", path: "/module/externals/" + i }));
   statements(ir.body, "/body");
   return out;
 }
@@ -116,7 +117,7 @@ export function keywordsOf(ir) {
 // The shared set. Each writer declares which keywords it can emit.
 export const SHARED = new Set([
   "decl.class", "decl.interface", "decl.function", "decl.method", "decl.constructor", "decl.property",
-  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export",
+  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export", "decl.external",
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
@@ -150,7 +151,8 @@ const without = (set, ...removed) => new Set([...set].filter(k => !removed.inclu
 export const WRITERS = {
   ts: { supports: new Set([...SHARED, ...LANGUAGE_KEYWORDS.filter(k => k.id.startsWith("ts.")).map(k => k.id)]), opaque: "ts" },
   // D041: no Python package mapping for namespace imports yet.
-  py: { supports: new Set([...without(SHARED, "decl.import.namespace"), ...pythonKeywords.map(k => k.id)]), opaque: "py" },
+  // LIRA-85: Python has no portable way to receive environment-provided names.
+  py: { supports: new Set([...without(SHARED, "decl.import.namespace", "decl.external"), ...pythonKeywords.map(k => k.id)]), opaque: "py" },
   lira: { supports: SHARED },
 };
 
@@ -161,6 +163,7 @@ const HINTS = {
   "ts.lambda": "Lira lambdas have one expression as their body (LIRA-27, D071).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
+  "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
   "ts.syntax.BinaryExpression.ExclamationEqualsToken": "Loose inequality coerces its operands; write !== instead (D054).",
 };

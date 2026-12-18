@@ -5,6 +5,8 @@ import { checkBindings, displayType } from "../lira_semantics.mjs";
 // Each nested callable gets its own scope, even when passed as an argument.
 export function operations(ir) {
   const events = [];
+  // LIRA-85: reads, calls and constructions of environment-provided names.
+  const externals = new Set((ir.module?.externals ?? []).map(x => x.name));
   // LIRA-87: an argument that is a parameter or receiver path is forwarded.
   let inputs = new Set();
   const forwards = (arg, at) => {
@@ -15,7 +17,8 @@ export function operations(ir) {
   function visit(n, at, scope) {
     if (!n) return;
     currentScope = scope;
-    const event = (action, name) => events.push({ action, name, at, scope });
+    const event = (action, name) => events.push({ action, name, at, scope,
+      ...(["read", "call", "construct"].includes(action) && externals.has(String(name).split(/[.[(]/)[0]) ? { external: true } : {}) });
     const child = key => visit(n[key], at + "/" + key, scope);
     const list = key => n[key]?.forEach((item, i) => visit(item, at + "/" + key + "/" + i, scope));
     const args = key => n[key]?.forEach((item, i) => { visit(item, at + "/" + key + "/" + i, scope); currentScope = scope; forwards(item, at + "/" + key + "/" + i); });
@@ -150,7 +153,7 @@ export function describe(ir, links = []) {
 export function expressionTypes(ir) {
   const exprTypes = new WeakMap();
   try {
-    checkBindings(ir.body, () => {}, { exprTypes });
+    checkBindings(ir.body, () => {}, { exprTypes, externals: ir.module?.externals });
   } catch {
     return {};
   }

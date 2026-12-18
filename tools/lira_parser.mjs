@@ -1043,6 +1043,20 @@ function reviewSource(text) {
       continue;
     }
 
+    // LIRA-85: external type Name / external value name declare names that
+    // the environment provides. Their types and members stay unknown.
+    if (line.startsWith("external ")) {
+      const m = line.match(/^external\s+(type|value)\s+([A-Za-z_]\w*)$/);
+      if (indent !== 0 || !module || !m) {
+        issues.push(issue(indent !== 0 || !module ? "external must follow the module header at top level" : `invalid external syntax: ${line}`, ["keyword-dsl-v0"], idx));
+        continue;
+      }
+      module.externals ??= [];
+      if (module.externals.some(x => x.name === m[2])) issues.push(issue(`${m[2]} is already external`, ["keyword-dsl-v0"], idx));
+      else module.externals.push({ kind: m[1], name: m[2] });
+      continue;
+    }
+
     if (line.startsWith("import ")) {
       if (indent !== 0) {
         issues.push(issue("import must be at module scope", ["keyword-dsl-v0"], idx));
@@ -1487,6 +1501,10 @@ function reviewSource(text) {
   }
   walk(body);
   if (!issues.length) checkBindings(body, (node, path, code, message, token) => {
+    if (!node) {
+      issues.push(issue(message, ["D046"], 1, { code, severity: "error", path }));
+      return;
+    }
     const line = locations.get(node);
     const raw = lines[line - 1];
     const words = raw.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*/g);
@@ -1500,7 +1518,7 @@ function reviewSource(text) {
         ? ["D046"] : ["D053"];
     const endColumn = match ? column + token.length : raw.trimEnd().length + 1;
     issues.push(issue(message, rules, line, { code, severity: "error", path, column, endColumn }));
-  });
+  }, { externals: module?.externals });
 
   if (issues.length) {
     return {

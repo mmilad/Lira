@@ -26,7 +26,7 @@ function parsed(unit) {
 // code unit. Python ordering is portable only between two known numbers.
 function pythonOrderIssues(portable, target) {
   const orderTypes = new WeakMap();
-  checkBindings(portable.body, () => {}, { orderTypes });
+  checkBindings(portable.body, () => {}, { orderTypes, externals: portable.module?.externals });
   const found = [];
   (function walk(node, path) {
     if (!node || typeof node !== "object") return;
@@ -43,7 +43,10 @@ function pythonOrderIssues(portable, target) {
 export function createAPI(analysis, python) {
   function parse(input) {
     if (typeof input?.source !== "string") return failed(invalid("Expected a text source."));
-    const { from, source, moduleName } = input;
+    const { from, source, moduleName, externals } = input;
+    if (externals !== undefined && (from !== "ts" || typeof externals !== "boolean")) {
+      return failed(invalid("externals is a boolean option of TypeScript input."), { source });
+    }
     if (moduleName !== undefined && ((from !== "ts" && !(python && from === "py")) || typeof moduleName !== "string" || !/^[A-Za-z_]\w*$/.test(moduleName))) {
       return failed(invalid("Expected a moduleName identifier for a supported source language."), { source });
     }
@@ -52,7 +55,7 @@ export function createAPI(analysis, python) {
         case "lira": return parsed(importDSL(source));
         case "py": return python ? parsed(python.importPython(source, moduleName))
           : failed(needsPython(), { source });
-        case "ts": return analysis ? parsed(analysis.importTypeScript(source, moduleName)) : failed(needsCompiler(), { source });
+        case "ts": return analysis ? parsed(analysis.importTypeScript(source, moduleName, { externals })) : failed(needsCompiler(), { source });
         case "json":
           if (analysis) return parsed(analysis.importJSON(source));
           return readJSON(source,

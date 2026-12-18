@@ -106,6 +106,8 @@ function voidAsDefault(value) {
 
 function verifyDSL(ir) {
   const lines = ["module " + ir.module.name];
+  // LIRA-85: names the environment provides follow the module header.
+  for (const x of ir.module.externals ?? []) lines.push(`external ${x.kind} ${x.name}`);
   // Attach the IR path of the node that cannot be printed.
   function write(nodes, pad, base) {
     nodes.forEach((n, i) => {
@@ -223,7 +225,7 @@ export function readJSON(source, onDSL, onTypeScript, onPython) {
     const issues = [];
     checkBindings(structuredClone(checked.body), (_node, path, code, message) => {
       if (code === "legacy-equality") issues.push({ path, message });
-    }, { legacyEquality: true });
+    }, { legacyEquality: true, externals: checked.module?.externals });
     if (issues.length) throw Object.assign(Error(`${issues[0].message} (at ${issues[0].path})`), { code: "legacy-equality", path: issues[0].path });
   }
   return onDSL(checked);

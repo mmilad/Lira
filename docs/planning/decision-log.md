@@ -649,3 +649,12 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Refused because the targets differ: `==` (identity vs contents), records as conditions, calling a function stored in a field (`p.run()` is a method call in Python), and record or other non-primitive map keys (also invalid TypeScript `Record` keys).
 - Named record types (`type User = { ... }`) follow separately.
 
+## D076 — Externals are explicit, unknown and TypeScript-only for now (LIRA-85)
+
+2026-12-18, milestone 3. 14 Recognizer catalog snippets use names defined elsewhere (`User`, `Order`, `repository`, `parse`). Real modules do the same through imports Lira cannot resolve.
+
+- `module.externals: [{ kind, name }]`, spelled `external type User` / `external value parse`. It lives on the module, not in the body, so IR paths of TypeScript input keep matching its spans.
+- TypeScript input records externals only with the `externals: true` input option, from TS2304 and TS2552 diagnostics. A name used as a value anywhere is a value. `console` is never external.
+- The checker treats an external like an import: unknown type, members and results, and immutable. Facts mark events on externals with `external: true`.
+- Python output is refused (`decl.external`): whether `user.firstName` is an attribute or a dict entry, and how the name gets into scope, depend on what the environment provides. A later decision can add declared signatures and a Python import mapping.
+

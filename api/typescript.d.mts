@@ -2,7 +2,8 @@ import type { Input as PortableInput, Options, Parsed, Result, Issue, Span, Link
 export type * from "./index.mjs";
 export { validate, compile, symbolsOf } from "./index.mjs";
 export function resolveProject(input: import("./index.mjs").ProjectInput): import("./index.mjs").Project;
-export type Input = PortableInput | { from: "ts"; source: string; moduleName?: string };
+/** externals (LIRA-85): record names TypeScript cannot find as module.externals instead of refusing them. */
+export type Input = PortableInput | { from: "ts"; source: string; moduleName?: string; externals?: boolean };
 export function parse(input: Input): Parsed;
 export function convert(input: Input, options: Options): Result;
 interface SourceUnit {

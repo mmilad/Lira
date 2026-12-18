@@ -76,6 +76,14 @@ The facts target is a JSON object `{ version: 2, operations, types, links, spans
 - `forward` marks a call, `new` or `super` argument that is exactly a parameter of the enclosing callable (lambdas also see the parameters they capture) or a `this` path, such as `log(name)` or `save(this.k)`. It follows the argument's own `read` event. A local declared with the same name as a parameter ends forwarding of that name for the rest of the callable, so facts may miss a forward but never invent one.
 - `types` maps IR expression paths to their checked type in Lira spelling, for example `string`, `list of number` or `function(number) -> number`. A path is absent when the checker cannot type it (unknown types, opaque code, Python `int`, or a program the checker refuses). Types are derived from this module alone (D053) and are valid for one revision. Python input carries types only where the shared checker can derive them.
 
+## Externals (LIRA-85)
+
+Code often uses names defined somewhere Lira cannot see. Pass `externals: true` with TypeScript input to record every name TypeScript cannot find (TS2304, TS2552) in `ir.module.externals` as `{ kind: "type" | "value", name }`, in order of first use, instead of refusing the unit. Without the option nothing is assumed.
+
+- Lira spells them `external type User` and `external value parse`, right after the module header. The TypeScript output adds no declarations, because the environment provides the names.
+- The checker treats externals like imports: their types, members and call results are unknown and never guessed, and they cannot be reassigned. Facts mark `read`, `call` and `construct` events of an external with `external: true`; `types` has no entry for them.
+- Python output is refused with one `decl.external` issue per external, because Python cannot know whether an external value is an object or a dict, or how it is imported.
+
 ## Read-only consumers
 
 Lira has no plugin API. Separate tools such as Pointer and Recognizer read results from the ESM entries `@mmilad/lira/typescript` and `@mmilad/lira/python` (with their optional dependencies installed), or `@mmilad/lira` for Lira and JSON. The installed package test checks this contract with strict TypeScript (LIRA-71).
