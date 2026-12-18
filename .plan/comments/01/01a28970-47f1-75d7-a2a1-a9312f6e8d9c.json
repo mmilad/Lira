@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28970-47f1-75d7-a2a1-a9312f6e8d9c",
+  "ticketId": "01a288ca-49a0-77a3-8d21-c3c62f9aaee1",
+  "body": "Team handoff | review-requested | Claude implemented | Codex reviews | Independently inspect claude/lira-70-flow-analysis at f506b85bf390260f0628e3fe9a32c17e7a33cea6 vs bbaba5f. Claude extracted exits and widenLoopWrites into tools/semantics/flow.mjs without intended behavior change; Pixel published unchanged agent edits and ran checks. Node 24.22.3/CPython 3.12.9: examples check passes, source 129/129, outputs 4/4, keywords 4/4, package 1/1; live Chrome loads new flow.mjs with HTTP 200 and zero page errors. In both Windows checkouts, soundness 68/86, playground 8/9, API 17/19, review 20/21, browser 0/1, legacy 84 mismatch records and report line-endings failure. Compared failure names, assertion values and legacy mismatch records: zero differences. No full green Windows aggregate claimed. Independent reviewer checks exact SHA, browser and installed package paths, scope identity and loop ordering. No merge.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T13:56:06.769Z"
+}
