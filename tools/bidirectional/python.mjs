@@ -48,7 +48,19 @@ export function importPython(source, name = "input") {
     }
     if (n.name === "ParenthesizedExpression" && parts.length === 3) return expr(parts[1], path);
     if (n.name === "UnaryExpression" && parts.length === 2 && ["-", "not"].includes(text(parts[0]))) {
-      return { kind: "unary", op: text(parts[0]), expr: expr(parts[1], path + "/expr") };
+      // Lezer 1.1.22 can group "not a and b" as "not (a and b)".
+      // Preserve the entire unparenthesized expression before printing adds parentheses.
+      const op = text(parts[0]);
+      let operand = parts[1];
+      // The outermost not must retain the entire chain, even for "not not a and b".
+      while (operand.name === "UnaryExpression" && text(operand.firstChild) === "not") {
+        operand = operand.lastChild;
+      }
+      if (op === "not" && operand.name === "BinaryExpression" &&
+          ["and", "or"].includes(text(children(operand)[1]))) {
+        return { kind: "opaque", language: "py", syntax: n.name, text: raw };
+      }
+      return { kind: "unary", op, expr: expr(parts[1], path + "/expr") };
     }
     if (n.name === "BinaryExpression" && parts.length === 3) {
       const op = text(parts[1]);
@@ -114,7 +126,16 @@ export function importPython(source, name = "input") {
     expect(n.name === "FunctionDefinition" && parts.length === 5 && parts[0].name === "def");
     const [, id, args, result, suite] = parts;
     expect(args.name === "ParamList");
-    const items = children(args).slice(1, -1);
+    // Lezer may omit positional-only "/" from the children. Never
+    // reconstruct a signature if any non-whitespace token is unaccounted for.
+    const tokens = children(args);
+    let cursor = args.from;
+    for (const token of tokens) {
+      expect(!source.slice(cursor, token.from).trim());
+      cursor = token.to;
+    }
+    expect(!source.slice(cursor, args.to).trim());
+    const items = tokens.slice(1, -1);
     const params = [];
     for (let i = 0; i < items.length;) {
       const p = items[i++], at = path + "/params/" + params.length;

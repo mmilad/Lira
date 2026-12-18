@@ -111,3 +111,40 @@ test("native statements block translation at their own span and leave siblings v
   assert.equal(file(r, "py"), source);
   assert.ok(JSON.parse(file(r, "facts")).operations.some(o => o.action === "return"));
 });
+
+test("CPython agrees on boolean precedence and positional-only calls after reprinting", () => {
+  const sources = [];
+  for (const left of ["and", "or"]) {
+    for (const right of ["and", "or"]) {
+      for (const a of ["a", "not a", "not not a"]) {
+        for (const b of ["b", "not b"]) {
+          sources.push(`def f(a: bool, b: bool, c: bool) -> bool: return ${a} ${left} ${b} ${right} c`);
+        }
+      }
+    }
+  }
+  sources.push("def f(a: bool, b: bool) -> bool: return not (a or b)",
+    "def f(a: float, /) -> float: return a",
+    "def f(a: float, /, b: float) -> float: return a + b",
+    "class C:\n    def f(self, a: float, /) -> float: return a");
+  const pairs = sources.map(source => {
+    const r = convert(input(source), { target: ["py", "ts", "lira"] });
+    assert.deepEqual(r.files.map(f => f.target), ["py"], source);
+    return [source, file(r, "py")];
+  });
+  // Only these fixed test functions are executed.
+  execFileSync("python3", ["-I", "-c", `
+import ast, json, sys
+for before, after in json.load(sys.stdin):
+    assert ast.dump(ast.parse(before)) == ast.dump(ast.parse(after)), (before, after)
+    if before.startswith("def f(a: float, /)"):
+        ns = {}
+        exec(after, ns)
+        assert ns["f"](1.0) == 1.0
+        try:
+            ns["f"](a=1.0)
+        except TypeError:
+            continue
+        raise AssertionError("keyword binding became legal")
+`], { input: JSON.stringify(pairs) });
+});
