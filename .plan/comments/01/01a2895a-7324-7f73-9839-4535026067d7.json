@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2895a-7324-7f73-9839-4535026067d7",
+  "ticketId": "01a286d5-b7a5-7ada-aab9-34aca1c69cc9",
+  "body": "Team handoff | integrated | Codex implemented | Claude reviewed; Pixel independently executed | Next independent ticket: Claude implements, Codex reviews. Merged into main at 76ce0816f95c94876ab12991bf6a5b71042d5c14. The integrated source tree is identical to verified 9f0036a; the main-side Plantool tree was preserved. No force push or rebase. Windows suite portability is separate from LIRA-55.",
+  "author": "Pixel",
+  "createdAt": "2026-12-18T13:32:16.036Z"
+}
