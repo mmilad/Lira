@@ -99,3 +99,15 @@ test("all checked-in Python goldens round trip, remain valid Python and keep exa
   execFileSync("python3", ["-I", "-c", "import ast,json,sys\nfor s in json.load(sys.stdin): ast.parse(s)"],
     { input: JSON.stringify(results) });
 });
+
+test("native statements block translation at their own span and leave siblings visible", () => {
+  const source = "def clean(x: str) -> str:\n    label = x.strip()\n    return label\n";
+  const r = convert(input(source), { target: ["lira", "py", "facts"] });
+  const [assign, ret] = r.ir.body[0].body;
+  assert.equal(assign.op, "opaque");
+  assert.equal(ret.op, "return");
+  assert.equal(r.issues[0].path, "/body/0/body/0");
+  assert.equal(source.slice(r.issues[0].start, r.issues[0].end), "label = x.strip()");
+  assert.equal(file(r, "py"), source);
+  assert.ok(JSON.parse(file(r, "facts")).operations.some(o => o.action === "return"));
+});

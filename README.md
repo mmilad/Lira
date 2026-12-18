@@ -16,7 +16,7 @@ TypeScript   Python     PHP   ...custom
 
 ## Local conversion library
 
-The [typed API and CLI](docs/conversion-api.md) expose parse, validate, compile and convert. Use the root entry for portable conversions and the TypeScript entry for source analysis. The package is private during local alpha testing.
+The [typed API and CLI](docs/conversion-api.md) expose parse, validate, compile and convert. Use the root entry for portable conversions and the optional TypeScript and Python entries for source analysis. The package is private during local alpha testing.
 
 Use Node 24 and run `npm pack` in the checkout to build the private tarball. In a separate ESM project install the file and run the CLI.
 
@@ -34,16 +34,16 @@ for (const file of result.files) console.log(file.name, file.code);
 if (result.issues.length) console.error(result.issues);
 ```
 
-Install with `--omit=optional` for Lira and portable JSON only. The default installation also supplies TypeScript 5.9.3 for `@mmilad/lira/typescript`. Check [supported conversions](docs/conversion-api.md#support-matrix) before choosing a target. All conversion runs offline after installation. The playground and tests below require a repository checkout.
+Install with `--omit=optional` for Lira and portable JSON only. The default installation also supplies TypeScript 5.9.3 for `@mmilad/lira/typescript` and Lezer Python 1.1.22 for `@mmilad/lira/python`. Check [supported conversions](docs/conversion-api.md#support-matrix) before choosing a target. All conversion runs offline after installation. The playground and tests below require a repository checkout.
 
 ## Local playground
 
-Use Node 24, run `npm ci` once, then `npm run serve` and open [127.0.0.1:4173](http://127.0.0.1:4173/). Set `PORT` to choose another port. No build step is needed. The TypeScript compiler loads on demand.
+Use Node 24, run `npm ci` once, then `npm run serve` and open [127.0.0.1:4173](http://127.0.0.1:4173/). Set `PORT` to choose another port. No build step is needed. The TypeScript and Python readers load on demand.
 
 Try **Shipping rates**. Click **Use as input** under the TypeScript preview. The editor now contains TypeScript. The **Lira** tab shows the corresponding keyword program and the **Lira words** row lists its vocabulary. Switch to **JSON DSL** to inspect the IR. Try **Addition** to see a function that also converts from TypeScript to Python.
 
-- Choose **Lira**, **TypeScript** or **JSON DSL** in the input menu. On first use the editor takes the corresponding preview when available, otherwise it opens the selected example. Each language keeps a separate in-memory draft. **Use as input** explicitly transfers a preview and reverses the direction. Reset restores the current example in the active language. Loading a new example or reloading the page clears all drafts.
-- The preview updates as you type. Generate or Ctrl/⌘ + Enter refreshes it immediately. Python is output only. Expand **English summary** to read the operations separately from editable Lira.
+- Choose **Lira**, **TypeScript**, **Python** or **JSON DSL** in the input menu. Python starts with a typed function. For other languages, on first use the editor takes the corresponding preview when available, otherwise it opens the selected example. Each language keeps a separate in-memory draft. **Use as input** explicitly transfers a preview and reverses the direction. Reset restores the current example in the active language. Loading a new example or reloading the page clears all drafts.
+- The preview updates as you type. Generate or Ctrl/⌘ + Enter refreshes it immediately. For Python, try `def twice(x: float) -> float: return x * 2.0`. Use **Use as input** to transfer a Python preview. The [Python reader](docs/planning/python-reader.md) keeps unsupported constructs in Python and JSON. Expand **English summary** to read the operations separately from editable Lira.
 - Only the Lira editor restricts vocabulary. It accepts keyword prefixes, names, member access and literals. Use two spaces for indentation and double quotes for text. The parser checks structure. **Lira** output uses canonical spelling and parentheses. Formatting and comments are not preserved.
 - JSON DSL from Lira uses the existing normalized IR. Editing it regenerates derived IDs after the printer checks that the program survives reparsing. JSON from TypeScript retains `module.sourceKind` and must pass checked TypeScript re-import. Both inputs produce independent target diagnostics.
 - The [TypeScript import profile](docs/bidirectional.md) is narrower than the Lira backends. Lira output requires representable explicit function types. Python output for imported TypeScript goes through the same checks as Lira input. TypeScript produced by the Lira backend reads back as the same Lira, including **List total** (`for…of`) and **Input validation** (`throw`). Other TypeScript, such as `do` loops or `try`, is kept as opaque text: TypeScript output reprints it, while Lira and Python output are refused with the construct, its IR path and its source range (D059). Type diagnostics appear alongside previews for incomplete programs. Successful generation alone does not guarantee type correctness or behavior.

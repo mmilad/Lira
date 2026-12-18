@@ -63,7 +63,20 @@ export function importPython(source, name = "input") {
     return { kind: "opaque", language: "py", syntax: n.name, text: raw };
   }
 
-  function block(n, path) {
+  // A native statement can stay inside a modeled suite when moving it
+  // cannot change indentation inside its text (including multiline strings).
+  function native(n, path, depth) {
+    const raw = text(n).replace(/[\r\n]+$/, "");
+    if (/[\r\n]/.test(raw)) {
+      const start = source.lastIndexOf("\n", n.from - 1) + 1;
+      expect(source.slice(start, n.from) === "    ".repeat(depth));
+    }
+    spans[path] = { start: n.from, end: n.from + raw.length };
+    pending.push(path);
+    return { op: "opaque", language: "py", syntax: n.name, text: raw };
+  }
+
+  function block(n, path, depth) {
     expect(n?.name === "Body");
     const statements = children(n).slice(1);
     if (statements.length === 1 && statements[0].name === "PassStatement") return [];
@@ -80,11 +93,11 @@ export function importPython(source, name = "input") {
         case "IfStatement":
           expect(parts.length === 3 || (parts.length === 5 && parts[3].name === "else"));
           return { op: "if", condition: expr(parts[1], at + "/condition"),
-            then: block(parts[2], at + "/then"), else: parts[4] ? block(parts[4], at + "/else") : null };
+            then: block(parts[2], at + "/then", depth + 1), else: parts[4] ? block(parts[4], at + "/else", depth + 1) : null };
         case "WhileStatement":
           expect(parts.length === 3);
-          return { op: "while", condition: expr(parts[1], at + "/condition"), body: block(parts[2], at + "/body") };
-        default: throw unsupported;
+          return { op: "while", condition: expr(parts[1], at + "/condition"), body: block(parts[2], at + "/body", depth + 1) };
+        default: return native(s, at, depth);
       }
     });
   }
@@ -93,8 +106,7 @@ export function importPython(source, name = "input") {
     expect(n?.name === "TypeDef");
     const type = n.lastChild;
     mark(type, path);
-    expect(types.has(text(type)));
-    return types.get(text(type));
+    return types.get(text(type)) ?? { kind: "opaque", language: "py", syntax: "Annotation", text: text(type) };
   }
   function callable(n, path, method = false) {
     mark(n, path);
@@ -114,7 +126,7 @@ export function importPython(source, name = "input") {
       if (i < items.length) expect(items[i++].name === ",");
     }
     return { op: "define", kind: method ? "method" : "function", name: text(id), modifiers: {},
-      params, returns: annotation(result, path + "/returns"), body: block(suite, path + "/body") };
+      params, returns: annotation(result, path + "/returns"), body: block(suite, path + "/body", method ? 2 : 1) };
   }
   function declaration(n, path) {
     if (n.name === "FunctionDefinition") return callable(n, path);
@@ -122,7 +134,13 @@ export function importPython(source, name = "input") {
     const parts = children(n);
     expect(parts.length === 3 && parts[2].name === "Body");
     return { op: "define", kind: "class", name: text(parts[1]), modifiers: {}, extends: null,
-      implements: [], members: children(parts[2]).slice(1).map((m, i) => callable(m, path + "/members/" + i, true)) };
+      implements: [], members: children(parts[2]).slice(1).map((m, i) => {
+        const at = path + "/members/" + i;
+        if (m.name !== "FunctionDefinition" || m.firstChild.name !== "def" || !m.getChild("TypeDef")) {
+          return native(m, at, 1);
+        }
+        return callable(m, at, true);
+      }) };
   }
 
   // Gaps preserve blank lines and inline comment placement without caching
@@ -164,14 +182,15 @@ function expression(e) {
   }
 }
 
+const typeName = t => t?.kind === "opaque" ? t.text : spelling.get(t);
 function write(n, pad = "") {
   const suite = body => body.length ? body.map(s => write(s, pad + "    ")).join("\n") : pad + "    pass";
   switch (n.op) {
-    case "opaque": return n.text;
+    case "opaque": return pad + n.text;
     case "define": {
       if (n.kind === "class") return pad + "class " + n.name + ":\n" + suite(n.members);
-      const args = n.params.map(p => p.type === "py.self" ? "self" : p.name + ": " + spelling.get(p.type));
-      return pad + `def ${n.name}(${args.join(", ")}) -> ${spelling.get(n.returns)}:\n` + suite(n.body);
+      const args = n.params.map(p => p.type === "py.self" ? "self" : p.name + ": " + typeName(p.type));
+      return pad + `def ${n.name}(${args.join(", ")}) -> ${typeName(n.returns)}:\n` + suite(n.body);
     }
     case "return": return pad + "return" + (n.value ? " " + expression(n.value) : "");
     case "break": case "continue": return pad + n.op;
