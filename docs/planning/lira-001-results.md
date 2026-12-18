@@ -2,7 +2,7 @@
 
 This report covers [28 frozen inputs](../../test/bidirectional/cases.json) under the [pinned compiler settings](compiler-environment.md). The [tests](../../test/bidirectional/corpus.test.mjs) also check independent first-parse expectations. Refresh with `npm run report -- --write` after reviewing any change. Offsets are half-open UTF-16 ranges.
 
-**20 of 28** TypeScript inputs round-trip with the same IR, binding edges and diagnostic fingerprints. The remaining 8 retain the original input and report the first unsupported construct without emitting code. This deliberately selected sample does not estimate whole-language coverage.
+**21 of 28** TypeScript inputs round-trip with the same IR, binding edges and diagnostic fingerprints. The remaining 7 retain the original input and report the first unsupported construct without emitting code. This deliberately selected sample does not estimate whole-language coverage.
 
 | Input | Original diagnostics | TS round trip | English and facts | DSL v0 | Python |
 |---|---|---|---|---|---|
@@ -28,7 +28,7 @@ This report covers [28 frozen inputs](../../test/bidirectional/cases.json) under
 | clamp | clean | pass | yes | blocked | blocked |
 | canonical | clean | blocked · CallExpression [35, 45) | — | — | — |
 | shadow | TS2304 | blocked · Block [29, 58) | — | — | — |
-| branches | clean | blocked · EqualsEqualsEqualsToken [41, 44) | — | — | — |
+| branches | clean | pass | yes | blocked | blocked |
 | read-async | TS2304 | blocked · AwaitExpression [49, 70) | — | — | — |
 | current-user | TS2304 | blocked · Parameter [21, 32) | — | — | — |
 | deliver | TS2304, TS2304, TS2304 | blocked · TryStatement [36, 94) | — | — | — |

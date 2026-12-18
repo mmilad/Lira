@@ -67,7 +67,10 @@ function emitPyType(t) {
   return t;
 }
 
+// Lira equality never coerces (D054). TypeScript loose equality would.
 function emitTsBinaryOp(op) {
+  if (op === "==") return "===";
+  if (op === "!=") return "!==";
   if (op === "and") return "&&";
   if (op === "or") return "||";
   return op;

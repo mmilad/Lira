@@ -11,14 +11,14 @@ export class UserApiService {
   }
   public createUser(name: string): User {
     let safeName: string = name;
-    if ((name == "")) {
+    if ((name === "")) {
       safeName = "anonymous";
     }
     let id: string = "u1";
-    if ((this.nextId == 2)) {
+    if ((this.nextId === 2)) {
       id = "u2";
     }
-    if ((this.nextId == 3)) {
+    if ((this.nextId === 3)) {
       id = "u3";
     }
     let user: User = new User(id, safeName);
@@ -33,13 +33,13 @@ export class UserApiService {
     return this.store.list();
   }
   public route(path: string): string {
-    if ((path == "/users")) {
+    if ((path === "/users")) {
       let users: User[] = this.store.list();
       let count: number = 0;
       for (const user of users) {
         count = (count + 1);
       }
-      if ((count == 0)) {
+      if ((count === 0)) {
         return "[]";
       }
       let first: User = users[0];

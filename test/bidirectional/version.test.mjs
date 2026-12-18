@@ -37,7 +37,7 @@ test("source IR restores type omission, module kind, lexical links and captures"
     assert.equal(serializeIR(restored.ir).code, saved.code);
     count++;
   }
-  assert.equal(count, 22);
+  assert.equal(count, 23);
 });
 
 test("reject unknown versions, extra semantics and lossy serialization", () => {

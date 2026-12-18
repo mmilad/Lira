@@ -79,7 +79,8 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `set this.x = v` | `this.x = v` | `self.x = v` | exact | `this` → `self` in Python |
 | `async` function/method | `async` + `Promise<T>` return | `async def` | exact | TS wraps declared return type in `Promise<>` |
 | `+ - * /` | native | native | compatible | Division by zero and large integers differ. |
-| `== != < <= > >=` | native | native | compatible | Avoid mixed types and collection equality for portable comparisons. |
+| `== !=` | `=== !==` | `== !=` | compatible | D054. Never coercive. Mixed primitive types and collections are rejected (D053). |
+| `< <= > >=` | native | native | compatible | Two numbers or two strings only (D053). String order can differ for characters outside the BMP. |
 | `and` / `or` / `not` | `&&` / `\|\|` / `!` | `and` / `or` / `not` | compatible | Collection truthiness differs. |
 | `if` / `else` | `if` / `else` | `if` / `else` | compatible | Prefer boolean conditions. |
 | `for x in xs` | `for (const x of xs)` | `for x in xs` | exact | Indentation body; no `while`/`break`/`continue` yet |

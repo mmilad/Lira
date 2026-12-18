@@ -134,10 +134,13 @@ function analyze(source, moduleName) {
       return mark(n, { kind: "unary", op: n.operator === K.MinusToken ? "-" : "not", expr: expr(n.operand) });
     if (ts.isBinaryExpression(n)) {
       const op = n.operatorToken.getText();
-      if (!["+", "-", "*", "/", "<", ">", "<=", ">=", "==", "!=", "&&", "||"].includes(op))
-        reject(n.operatorToken, "Unsupported binary operator");
+      if (op === "==" || op === "!=")
+        reject(n.operatorToken, `Loose ${op} coerces its operands. Use ${op}= for Lira equality.`);
+      if (!["+", "-", "*", "/", "<", ">", "<=", ">=", "===", "!==", "&&", "||"].includes(op))
+        reject(n.operatorToken, `Unsupported binary operator ${op}`);
+      const names = { "&&": "and", "||": "or", "===": "==", "!==": "!=" };
       return mark(n, {
-        kind: "binary", op: op === "&&" ? "and" : op === "||" ? "or" : op,
+        kind: "binary", op: names[op] ?? op,
         left: expr(n.left), right: expr(n.right),
       });
     }

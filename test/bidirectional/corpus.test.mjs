@@ -32,6 +32,8 @@ const checks = {
     links[1].binding === "/body/0/init/expression/args/0/params/0" && !links[1].capture,
   clamp: f => f.init.expression.callee.parts[1] === "min" &&
     f.init.expression.args[1].callee.parts[1] === "max",
+  // D054: strict equality is Lira equality. Loose equality stays refused below.
+  branches: f => f.body[0].condition.op === "==" && f.body[0].condition.right.value === 1,
 };
 
 for (const [id, check] of Object.entries(checks)) {
@@ -55,7 +57,6 @@ for (const [id, check] of Object.entries(checks)) {
 const refusals = {
   canonical: ["CallExpression", "key.trim()"],
   shadow: ["Block", '{ const x = "local"; log(x) }'],
-  branches: ["EqualsEqualsEqualsToken", "==="],
   "read-async": ["AwaitExpression", "await store.read(key)"],
   "current-user": ["Parameter", "s?: Session"],
   deliver: ["TryStatement", "try {\n    await send(m)\n  } catch {\n    await queue(m)\n  }"],
@@ -63,7 +64,20 @@ const refusals = {
   fail: ["NeverKeyword", "never"],
 };
 
-assert.deepEqual([...Object.keys(checks), ...Object.keys(refusals)], cases.map(c => c.id));
+assert.deepEqual([...Object.keys(checks), ...Object.keys(refusals)].sort(), cases.map(c => c.id).sort());
+
+test("strict equality round trips as === and loose equality is refused at its operator", () => {
+  const strict = roundTrip(cases.find(c => c.id === "branches").source);
+  assert.match(strict.code, /n === 1/);
+  for (const op of ["==", "!="]) {
+    const source = `function f(n: number) { return n ${op} 1 }`;
+    const r = roundTrip(source);
+    assert.equal(r.ok, false);
+    assert.equal(r.errors[0].kind, op === "==" ? "EqualsEqualsToken" : "ExclamationEqualsToken");
+    assert.equal(source.slice(r.errors[0].start, r.errors[0].end), op);
+    assert.match(r.errors[0].message, /coerces/);
+  }
+});
 for (const [id, [kind, text]] of Object.entries(refusals)) {
   test("preserve and diagnose " + id, () => {
     const { source } = cases.find(c => c.id === id);

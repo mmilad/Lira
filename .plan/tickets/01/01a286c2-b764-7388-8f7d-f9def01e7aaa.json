@@ -5,7 +5,7 @@
   "title": "Emit Lira equality as TypeScript strict equality",
   "kind": "task",
   "description": "",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,19 +14,24 @@
   "acceptance": [
     {
       "text": "TS output uses === and !==",
-      "met": false
+      "met": true
     },
     {
       "text": "The TS frontend maps === and !== to Lira equality and refuses loose == with a clear message",
-      "met": false
+      "met": true
     },
     {
       "text": "Golden changes are recorded as an intentional breaking change",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T01:27:17.605Z",
-  "updatedAt": "2026-12-18T01:27:17.605Z",
-  "assignee": null
+  "updatedAt": "2026-12-18T01:29:08.240Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Lira == emits ===; TS === imports as ==; loose == refused at its operator (D054).",
+    "verifiedBy": "npm test; corpus row branches now round-trips; negative control for == and !=."
+  },
+  "completedAt": "2026-12-18T01:29:08.240Z"
 }

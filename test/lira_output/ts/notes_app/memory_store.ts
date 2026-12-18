@@ -7,7 +7,7 @@ export class MemoryNoteStore implements NoteStore {
   private notes: Note[] = [];
   public get(id: string): Note | null {
     for (const note of this.notes) {
-      if ((note.id == id)) {
+      if ((note.id === id)) {
         return note;
       }
     }

@@ -7,7 +7,7 @@ export class InMemoryUserStore implements UserStore {
   private users: User[] = [];
   public get(id: string): User | null {
     for (const user of this.users) {
-      if ((user.id == id)) {
+      if ((user.id === id)) {
         return user;
       }
     }

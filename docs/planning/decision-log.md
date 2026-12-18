@@ -459,3 +459,7 @@ Reject a program when its own declarations prove that strict TypeScript would fa
 - Python output maps `../a/b` to `..a.b` and `pkg/sub` to `pkg.sub`, refuses other specifiers for Python only, and binds export aliases.
 
 The fixture `f3_expressions/members` declared no `Note` type and relied on a documented TS2304. It now declares a local interface. The v0 corpus case `keyword-shaped-class-name` now uses `method`; the `export` spelling moved to `illegal/reserved-class-name`. `test/soundness` holds accepted programs that must compile strictly and print the same in both runtimes, and rejected programs with their expected codes.
+
+## D054 — Lira equality is strict equality
+
+Accepted 2026-12-18 for LIRA-47. Emit Lira `==` and `!=` as TypeScript `===` and `!==`. The TypeScript frontend maps `===` and `!==` to Lira equality and refuses loose `==` and `!=` at the operator, because coercion has no portable meaning. Python keeps `==` and `!=`. This changes every TypeScript golden that compares values and the `branches` corpus row, which now round-trips. It is an intentional breaking change of generated text; programs whose operands had the same type behave as before.
