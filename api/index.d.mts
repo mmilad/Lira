@@ -68,3 +68,7 @@ export interface Project {
   reachable?: string[];
 }
 export function resolveProject(input: ProjectInput): Project;
+
+/** LIRA-75: a declaration with an id that survives unrelated edits. */
+export interface SymbolInfo { id: string; kind: string; name: string; path: string; container: string | null }
+export function symbolsOf(ir: IR): SymbolInfo[];
