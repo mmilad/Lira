@@ -5,7 +5,7 @@
   "title": "Portable standard library for strings, numbers, lists and sets",
   "kind": "feature",
   "description": "After lambdas land, many Recognizer snippets call standard members: Math.round and Math.max, trim, toLowerCase, regex test, Set.has, list map, filter, some, every, find and reduce, Uint8Array. 7 snippets are blocked by these today and about 40 more call list methods inside lambdas. Use target-mapping.md strengths (exact, compatible, unsupported) per member.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [
     "consumer-recognizer"
@@ -29,5 +29,5 @@
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:48.205Z",
-  "updatedAt": "2026-12-18T16:56:48.205Z"
+  "updatedAt": "2026-12-18T18:01:39.613Z"
 }

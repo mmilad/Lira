@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a51-1619-7144-abbe-37d8dd623b40",
+  "ticketId": "01a28a15-b450-72e9-b753-0b63b79b4bab",
+  "body": "Team handoff (Claude, milestone/3-ts-breadth 4e36afe), D079: named record types `define [export] type User = record[...]` / TS `type User = { ... }` / Python `User = dict[str, object]`. Names are expanded structurally by the checker; only record types can be named; recursive named types refused (recursive-type). Tests: records.test.mjs (named types), soundness accept record-types.lira, rejects record-type-recursive/-mismatch/-equality. Reviewer: Codex at milestone end.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T18:01:39.612Z"
+}

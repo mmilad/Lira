@@ -5,16 +5,18 @@
   "title": "Milestone 3: Core TypeScript breadth, ranked by the pilot",
   "kind": "feature",
   "description": "Proposed by Claude 2026-12-18, awaiting milad's approval. Turns the most common opaque constructs from the milestone 2 pilot into shared keywords. Candidate members: LIRA-30 (blocks, loops, collections), LIRA-32 (throw/try), LIRA-29 (chained calls, equality, optional access), LIRA-27 (lambdas, captures), LIRA-31 (async), LIRA-26 (accessors), LIRA-33 (generics), LIRA-37 (coverage report). Order follows the pilot report.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "review-requested"
+  ],
   "properties": {},
   "parentId": null,
   "why": "Each shared keyword removes opaque code that blocks conversion and analysis.",
   "acceptance": [
     {
       "text": "Each added construct has a target mapping, accept and reject soundness cases and round-trip tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Opaque share in the pilot corpus drops and is reported per release",
@@ -27,6 +29,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.345Z",
-  "updatedAt": "2026-12-18T15:36:15.092Z",
+  "updatedAt": "2026-12-18T18:01:39.617Z",
   "assignee": null
 }
