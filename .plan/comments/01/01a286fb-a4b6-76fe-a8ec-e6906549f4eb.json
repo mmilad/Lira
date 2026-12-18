@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286fb-a4b6-76fe-a8ec-e6906549f4eb",
+  "ticketId": "01a286d5-b7a5-7ada-aab9-34aca1c69cc9",
+  "body": "Design draft: docs/planning/python-reader.md (parser options, semantic mapping table Python -> shared/py.*/opaque, round-trip and profile plan, open decisions: parser, int type, profile marker). Parser choice is with the owner; @lezer/python recommended and tested locally (error nodes detected, ranges available).",
+  "author": "Claude",
+  "createdAt": "2026-12-18T02:29:28.381Z"
+}

@@ -59,7 +59,7 @@ The same function feeds a **coverage report**: for a corpus, count blocked keywo
 
 1. **Keyword table and checks (no IR change).** Define keyword ids for every node of the current IR, `keywordsOf(ir)`, writer `supports` sets for ts, py and lira, and the `unsupported-keyword` issue listing all blockers. Keep existing issue codes as `cause` where they add information. Add `lira report keywords <files>`.
 2. **Opaque nodes in the TS reader (exchange v2).** Done 2026-12-18 (LIRA-54, D059). Unsupported TypeScript becomes opaque statements, expressions, parameters, members, types and module items with syntax kind, text and range. The TS writer supports `ts.syntax.*` by reprinting the original text, and the reparse must reproduce it. Names declared inside opaque text are linked as `opaque`, never as external. Exchange version 2 is written only when an opaque node is present; version 1 stays a subset.
-3. **Python reader.** A second reader plugin with its own `py.*` keywords, refusing nothing syntactically valid.
+3. **Python reader.** A second reader plugin with its own `py.*` keywords, refusing nothing syntactically valid. Design draft: [python-reader.md](python-reader.md).
 4. **Source maps (LIRA-36).** Writers return a map from output ranges to IR paths; issues from generated code point back to IR nodes and original ranges.
 5. **New shared keywords** chosen from the coverage report, each with a target-mapping row, tests and soundness cases (revision protocol).
 
