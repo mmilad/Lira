@@ -1,36 +1,57 @@
 import { params, value } from "./value.mjs";
+import { checkBindings, displayType } from "../lira_semantics.mjs";
 
 // Facts describe syntax and lexical ownership, never a guess about a role.
 // Each nested callable gets its own scope, even when passed as an argument.
 export function operations(ir) {
   const events = [];
+  // LIRA-87: an argument that is a parameter or receiver path is forwarded.
+  let inputs = new Set();
+  const forwards = (arg, at) => {
+    const root = arg?.kind === "ref" ? arg.name : arg?.kind === "member" ? arg.parts[0] : null;
+    if (root !== null && (root === "this" || inputs.has(root))) events.push({ action: "forward", name: value(arg), at, scope: currentScope });
+  };
+  let currentScope = "";
   function visit(n, at, scope) {
     if (!n) return;
+    currentScope = scope;
     const event = (action, name) => events.push({ action, name, at, scope });
     const child = key => visit(n[key], at + "/" + key, scope);
     const list = key => n[key]?.forEach((item, i) => visit(item, at + "/" + key + "/" + i, scope));
+    const args = key => n[key]?.forEach((item, i) => { visit(item, at + "/" + key + "/" + i, scope); currentScope = scope; forwards(item, at + "/" + key + "/" + i); });
+    const saved = inputs;
     switch (n.op === "define" ? "define" : n.kind ?? n.op) {
       case "define":
         event(n.kind, n.name);
-        if (n.params) scope = at;
+        // A local that shadows an input ends forwarding of that name for the
+        // rest of the callable: facts may miss a forward but never invent one.
+        if (!n.params && inputs.has(n.name)) { inputs = new Set(inputs); inputs.delete(n.name); }
+        if (n.params) {
+          scope = at;
+          inputs = new Set(n.params.filter(p => p.name).map(p => p.name));
+        }
         child("init"); list("members"); list("body");
+        if (n.params) inputs = saved;
         break;
       case "lambda":
         event("lambda", "lexical");
         scope = at;
+        // A lambda's own parameters join the captured ones; captures stay inputs.
+        inputs = new Set([...inputs, ...n.params.filter(p => p.name).map(p => p.name)]);
         if (n.expression) {
           child("expression");
           event("return", "expression");
         } else list("body");
+        inputs = saved;
         break;
       case "ref": case "member": event("read", value(n)); break;
       case "literal": break;
       // D059: opaque text is not analyzed, so it reports no reads or writes.
       case "opaque": event("opaque", n.language + "." + n.syntax); break;
       case "call":
-        child("callee"); list("args"); event("call", value(n.callee)); break;
-      case "super": list("args"); event("call", "super"); break;
-      case "construct": list("args"); event("construct", n.type); break;
+        child("callee"); args("args"); event("call", value(n.callee)); break;
+      case "super": args("args"); event("call", "super"); break;
+      case "construct": args("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
       case "unary": child("expr"); break;
       case "binary": child("left"); child("right"); break;
@@ -109,4 +130,25 @@ export function describe(ir, links = []) {
   }
   ir.body.forEach((n, i) => visit(n, "/body/" + i, 0));
   return lines.join("\n");
+}
+
+/**
+ * LIRA-87: the checked type of each expression, keyed by IR path, in Lira
+ * type syntax. Paths the checker cannot type are absent (unknown). Types come
+ * from this module alone, like every check (D053).
+ */
+export function expressionTypes(ir) {
+  const exprTypes = new WeakMap();
+  try {
+    checkBindings(ir.body, () => {}, { exprTypes });
+  } catch {
+    return {};
+  }
+  const out = {};
+  (function walk(node, path) {
+    if (!node || typeof node !== "object") return;
+    if (!Array.isArray(node) && exprTypes.has(node)) out[path] = displayType(exprTypes.get(node));
+    for (const [key, child] of Object.entries(node)) walk(child, path + "/" + key);
+  })(ir.body, "/body");
+  return out;
 }

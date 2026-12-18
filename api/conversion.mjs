@@ -1,6 +1,6 @@
 import { emitDSL, importDSL, printDSL, readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { describe, operations } from "../tools/bidirectional/inspect.mjs";
+import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { blockerIssues, keywordReport } from "../tools/keywords.mjs";
 import { emitTypeScript, traceEmission } from "../tools/emitters.mjs";
@@ -111,7 +111,8 @@ export function createAPI(analysis, python) {
       case "ir": return json(ir);
       case "json": return json({ version: exchangeVersion(ir), ir });
       case "description": return describe(ir, links);
-      case "facts": return json({ operations: operations(ir), links, spans });
+      // LIRA-87: facts version 2 adds expression types and forward events.
+      case "facts": return json({ version: 2, operations: operations(ir), types: expressionTypes(ir), links, spans });
       case "lira": return printDSL(ir);
       case "ts": case "py": {
         if (!ir.module.sourceKind) return emitDSL(ir, target, { entry });
