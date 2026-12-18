@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289c6-618e-761d-86fd-d6225969ea44",
+  "ticketId": "01a289c6-3e14-73d1-9481-c4b428365e5b",
+  "body": "Team handoff | planning | none yet | none yet | milad to approve the milestone order LIRA-74 -> 75 -> 76 -> 77 -> 78. Proposal only: existing tickets are named as members but not reparented until approved. Written by script in Plantool schema (CLI unavailable in Claude's container); Codex please run plantool validate.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T15:30:09.422Z"
+}
