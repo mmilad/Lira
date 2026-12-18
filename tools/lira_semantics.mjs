@@ -324,6 +324,11 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
   // Python has no attribute until it is written, so Lira never reads it.
   const needsInit = m => m.op === "define" && m.kind === "property" && !m.init && m.type != null;
   const bareField = m => m?.op === "define" && m.kind === "property" && !m.init && m.type == null;
+  // A property without a declared type has the type of its initializer, as in
+  // TypeScript. Literals are known before the class body is visited; other
+  // initializers are recorded when the checker reaches them (inferredFields).
+  const inferredFields = new Map();
+  const fieldType = m => m.type ?? (m.init?.kind === "literal" && m.init.type !== "null" ? m.init.type : inferredFields.get(m));
   const unassignedFields = cls => (cls?.members ?? []).filter(m => needsInit(m) && !m.modifiers?.static && !flow.assigned.has(m));
 
   function fieldsAssigned(cls, error) {
@@ -486,7 +491,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           }
           last = { member, holder, static: isStatic };
           isStatic = false;
-          type = member.kind === "property" ? member.type : undefined;
+          type = member.kind === "property" ? fieldType(member) : undefined;
           if (member.kind === "method" && k < parts.length - 1) return {};
         }
         return { ...last, type };
@@ -941,6 +946,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               current.set(node.name, entry);
             }
           } else if (!members && !node.type) globals.get(node.name).type = actual;
+          else if (members && !node.type && known(actual) && actual !== "null") inferredFields.set(node, actual);
         }
       } else if (node.op === "return") {
         const expected = fn.returns ?? "void";

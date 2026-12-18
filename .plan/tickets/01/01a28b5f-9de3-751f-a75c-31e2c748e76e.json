@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b5f-9de3-751f-a75c-31e2c748e76e",
+  "number": 88,
+  "title": "Untyped class properties lose their initializer type",
+  "kind": "bug",
+  "description": "Found by the Recognizer comparison (LIRA-82). class T { prefix = \"Chapter \"; heading(n: number) { return this.prefix + n } }: the checker typed this.prefix as unknown, so + returned number. Facts reported number, Lira accepted -> number, and Python emitted self.prefix + n, which raises TypeError at runtime. Fix (D080): fieldType() in tools/lira_semantics.mjs uses the declared type, else a literal initializer, else the checked initializer type.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [
+    "consumer-recognizer",
+    "review-requested"
+  ],
+  "properties": {},
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "why": "An accepted Lira program must not emit Python that fails at runtime, and consumers read types from facts.",
+  "acceptance": [
+    {
+      "text": "this.field + number on a text field is text in facts and formatted with _lira_str in Python",
+      "met": false
+    },
+    {
+      "text": "A declared return type that contradicts the field type is refused",
+      "met": false
+    },
+    {
+      "text": "Writes of another type to an inferred field are refused",
+      "met": false
+    },
+    {
+      "text": "npm test passes",
+      "met": false
+    }
+  ],
+  "createdBy": "Claude",
+  "createdAt": "2026-12-18T22:57:09.091Z",
+  "updatedAt": "2026-12-18T22:57:09.091Z"
+}
