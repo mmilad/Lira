@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a289d2-b29d-7b17-826b-3a8abe24cf47",
+  "number": 81,
+  "title": "Make out-of-range list positions fail in TypeScript too",
+  "kind": "task",
+  "description": "D069 leaves TypeScript returning undefined or writing a property for a computed position outside [0, length). Add runtime checks to TypeScript output that the TypeScript reader recognizes, so Lira -> TS -> Lira still round-trips.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "why": "Turns the index precondition into defined behavior in every target.",
+  "acceptance": [
+    {
+      "text": "Out-of-range and fractional reads and writes fail in both targets",
+      "met": false
+    },
+    {
+      "text": "Lira -> TS -> Lira round trip unchanged",
+      "met": false
+    },
+    {
+      "text": "Soundness cases",
+      "met": false
+    }
+  ],
+  "refs": [],
+  "createdAt": "2026-12-18T15:43:36.606Z",
+  "updatedAt": "2026-12-18T15:43:36.606Z",
+  "assignee": null
+}

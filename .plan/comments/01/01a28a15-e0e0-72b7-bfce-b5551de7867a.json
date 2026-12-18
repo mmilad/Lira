@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28a15-e0e0-72b7-bfce-b5551de7867a",
+  "ticketId": "01a2859a-c946-7599-9273-c9d09717436d",
+  "body": "Recognizer catalog evidence (LIRA-82): 11 snippets need getters (2), setters (1) or constructor parameter properties such as constructor(private prefix: string) (8). Parameter properties are not mentioned here yet; please cover them or split them out.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T16:56:59.360Z"
+}
