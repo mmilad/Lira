@@ -85,7 +85,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   writeFileSync(join(full, "consumer.mts"), [
     'import { convert as fromTs, type Issue, type Opaque, type Result } from "@mmilad/lira/typescript";',
     'import { convert as fromPy } from "@mmilad/lira/python";',
-    'const keyword = (i: Issue) => "keyword" in i ? i.keyword : undefined;',
+    'const keyword = (i: Issue): string | undefined => i.keyword;',
     "const at = (value: unknown, path: string) => path.split(\"/\").slice(1)",
     "  .reduce((v: unknown, k) => (v as Record<string, unknown>)[k], value);",
     "function read(r: Result, refused: \"ts\" | \"py\") {",
