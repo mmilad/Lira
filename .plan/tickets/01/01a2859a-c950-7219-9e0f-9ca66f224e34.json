@@ -5,7 +5,7 @@
   "title": "Map generated code back to IR nodes and original ranges",
   "kind": "task",
   "description": "Follow the roadmap M6 traceability goal. Define identity across a parse, an edit and a regeneration, then pilot generated ranges on TS and Python. Keep provenance separate from semantic equality.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,17 +14,18 @@
   "acceptance": [
     {
       "text": "Map declarations and nested expressions back to original input where available",
-      "met": false
+      "met": true
     },
     {
       "text": "Test unicode offsets, synthetic output and edits that invalidate previous IDs",
-      "met": false
+      "met": true
     },
     {
       "text": "Document stability limits and ensure formatting changes do not affect semantic comparisons",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:04:03.536Z",
-  "updatedAt": "2026-12-18T01:29:38.750Z"
+  "updatedAt": "2026-12-18T02:22:07.767Z",
+  "completedAt": "2026-12-18T02:22:07.764Z"
 }

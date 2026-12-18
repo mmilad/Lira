@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a286f4-eb98-7a52-8126-16f11360fb63",
+  "ticketId": "01a2859a-c950-7219-9e0f-9ca66f224e34",
+  "body": "Done (D062). API option sourceMap adds File.map for ts and py: {start,end,path,source?}. Emitter tracing with private-use markers; the API returns a map only when the traced text equals the plain output. Lira input records declaration/statement spans by line; TS input records expression spans, so TS -> Python maps into the original TS. Tests (test/api/sourcemap.test.mjs): all fixtures, soundness programs and corpus rows (map bounds, nesting, path resolution, unchanged output), UTF-16 with CRLF and astral characters, synthetic Python helpers without entries, moved field defaults, marker characters, an edit that renumbers paths, and reformatting that changes only source ranges. Not yet: lira-target maps and Source Map v3 encoding.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T02:22:07.769Z"
+}

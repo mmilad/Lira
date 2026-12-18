@@ -530,3 +530,12 @@ Breaking: `set name = value` with a plain name is now refused with a pointer to 
 
 Not changed, by design: narrowing through a member path (`if a.b != null`) is still refused as `nullable-access`; copy the member into a local first. Method values remain `unsupported-member-value`. Statements after `return` are allowed, because TypeScript only reports them as suggestions and neither target runs them.
 
+## D062 — Source maps from emitter tracing
+
+Accepted 2026-12-18 for LIRA-36. `convert(…, { sourceMap: true })` adds a map to each TypeScript and Python file. Each entry is an output range, the IR path that produced it and, where the input recorded one, the source range of that node or its nearest ancestor.
+
+- The emitters stay string builders. While tracing, each expression, statement, member and declaration emitter wraps its text (without surrounding whitespace) in private-use markers that carry the node's IR path; the markers are then removed and their offsets become the map. The API generates the plain file as before and returns a map only if the traced text, with markers removed, equals it exactly, so tracing can never change output. Input containing the marker characters gets no map and a non-blocking `source-map-unavailable` issue.
+- Lira input now records the source range of each declaration and statement (its line without indentation). TypeScript input already recorded every modeled node, so TS → Python maps point into the original TypeScript.
+- Identity is the IR path within one revision. Edits renumber paths; regenerate the map. Provenance is kept out of the IR and out of semantic comparison, so formatting changes move source ranges but never change IR, links, output or output ranges.
+- Not yet: maps for the lira target and the description, and a standard Source Map v3 encoding. Both can be derived from these entries.
+

@@ -81,7 +81,7 @@ function emitTsBinaryOp(op) {
   return op;
 }
 
-function emitTsExpr(expr) {
+function emitTsExprRaw(expr) {
   if (!expr) return "undefined";
   switch (expr.kind) {
     case "opaque":
@@ -178,7 +178,7 @@ const PY_HELPERS = {
     return str(v)`,
 };
 
-function emitPyExpr(expr) {
+function emitPyExprRaw(expr) {
   if (!expr) return "None";
   switch (expr.kind) {
     case "literal":
@@ -252,7 +252,7 @@ function emitPyParams(params, { staticMethod = false, isCtor = false } = {}) {
   return ["self", ...ps].join(", ");
 }
 
-function emitTsStmt(stmt, indent) {
+function emitTsStmtRaw(stmt, indent) {
   const pad = "  ".repeat(indent);
   if (stmt.op === "opaque") return pad + stmt.text;
   if (stmt.op === "return") {
@@ -293,7 +293,7 @@ function emitTsStmt(stmt, indent) {
   throw Error("Unsupported TS statement " + stmt.op);
 }
 
-function emitPyStmt(stmt, indent) {
+function emitPyStmtRaw(stmt, indent) {
   const pad = "    ".repeat(indent);
   if (stmt.op === "return") {
     if (stmt.value == null) return `${pad}return`;
@@ -380,7 +380,7 @@ function emitTsCallableReturn(node) {
   return `: ${ret}`;
 }
 
-function emitTsMember(member, indent, imported) {
+function emitTsMemberRaw(member, indent, imported) {
   const pad = "  ".repeat(indent);
   if (member.op === "opaque") return pad + member.text;
   const vis = emitTsVisibility(member);
@@ -419,7 +419,7 @@ function emitTsMember(member, indent, imported) {
   throw Error("Unsupported TS member " + member.kind);
 }
 
-function emitTsDecl(node, imported) {
+function emitTsDeclRaw(node, imported) {
   if (node.op === "opaque") return node.text;
   if (node.op === "import") {
     const from = emitTsImportSpecifier(node.source);
@@ -488,6 +488,7 @@ function hasExportedMain(ir) {
 }
 
 export function emitTypeScript(ir, options = {}) {
+  if (trace) trace.paths = indexPaths(ir);
   const lines = [];
   lines.push(`// module ${ir.module.name}`);
   for (const node of ir.body || []) {
@@ -524,7 +525,7 @@ function checkInitializerScope(ctor, defaults) {
   for (const field of defaults) check(field.init);
 }
 
-function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) {
+function emitPyMemberRaw(member, indent, { protocol = false, defaults = [] } = {}) {
   const pad = "    ".repeat(indent);
   const st = mod(member, "static");
   const asy = mod(member, "async") ? "async " : "";
@@ -571,7 +572,7 @@ function emitPyMember(member, indent, { protocol = false, defaults = [] } = {}) 
   throw Error("Unsupported Python member " + member.kind);
 }
 
-function emitPyDecl(node) {
+function emitPyDeclRaw(node) {
   if (node.op === "import") {
     if (node.style === "namespace") {
       throw Error("Unsupported Python namespace import");
@@ -658,6 +659,7 @@ function needsAbc(ir) {
 
 export function emitPython(ir, options = {}) {
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
+  if (trace) trace.paths = indexPaths(ir);
   const printTypes = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write") throw Object.assign(Error(message), { path });
@@ -692,6 +694,68 @@ export function emitPython(ir, options = {}) {
     lines.push("");
   }
   return lines.join("\n").replace(/\n+$/, "\n");
+}
+
+
+// LIRA-36: source maps. While `trace` is set, each traced emitter wraps its
+// output in private-use markers that carry the IR path of its node. The
+// markers are removed afterwards and their offsets become the map. Output
+// without tracing is never touched; callers compare both texts.
+const OPEN = "\uE000", MID = "\uE001", CLOSE = "\uE002";
+const MARKERS = /[\uE000-\uE002]/;
+let trace = null;
+function indexPaths(ir) {
+  const paths = new WeakMap();
+  (function index(value, path) {
+    if (!value || typeof value !== "object") return;
+    paths.set(value, path);
+    for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
+  })(ir, "");
+  return paths;
+}
+const traced = emit => (node, ...rest) => {
+  const out = emit(node, ...rest);
+  const path = trace?.paths?.get(node);
+  if (path === undefined) return out;
+  // Keep surrounding whitespace outside the markers, so code that trims or
+  // tests line ends behaves exactly as without tracing.
+  const lead = /^\s*/.exec(out)[0], tail = /\s*$/.exec(out.slice(lead.length))[0];
+  return lead + OPEN + path + MID + out.slice(lead.length, out.length - tail.length) + CLOSE + tail;
+};
+const emitTsExpr = traced(emitTsExprRaw), emitPyExpr = traced(emitPyExprRaw);
+const emitTsStmt = traced(emitTsStmtRaw), emitPyStmt = traced(emitPyStmtRaw);
+const emitTsMember = traced(emitTsMemberRaw), emitPyMember = traced(emitPyMemberRaw);
+const emitTsDecl = traced(emitTsDeclRaw), emitPyDecl = traced(emitPyDeclRaw);
+
+/**
+ * Run an emission with tracing and return { code, map }. Each map entry is a
+ * half-open UTF-16 range of the output, trimmed of surrounding whitespace,
+ * with the IR path of the innermost node that produced it. Returns null when
+ * the IR itself contains marker characters.
+ */
+export function traceEmission(ir, run) {
+  if (MARKERS.test(JSON.stringify(ir))) return null;
+  trace = { paths: null };
+  let raw;
+  try { raw = run(); } finally { trace = null; }
+  let code = "";
+  const stack = [], map = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === OPEN) {
+      const mid = raw.indexOf(MID, i);
+      stack.push({ path: raw.slice(i + 1, mid), start: code.length });
+      i = mid;
+    } else if (ch === CLOSE) {
+      const { path, start } = stack.pop();
+      let a = start, b = code.length;
+      while (a < b && /\s/.test(code[a])) a++;
+      while (b > a && /\s/.test(code[b - 1])) b--;
+      if (a < b) map.push({ start: a, end: b, path });
+    } else code += ch;
+  }
+  map.sort((x, y) => x.start - y.start || y.end - x.end);
+  return { code, map };
 }
 
 export const TARGETS = [

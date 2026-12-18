@@ -135,7 +135,8 @@ export function printDSL(ir) {
 export function importDSL(source) {
   const result = reviewSource(source);
   const errors = result.issues.map(i => i.toDict());
-  return { source, ir: result.legal ? normalizeIr(result.ir) : null, errors, issues: liraIssues(source, errors) };
+  return { source, ir: result.legal ? normalizeIr(result.ir) : null, errors, issues: liraIssues(source, errors),
+    ...(result.legal ? { spans: result.spans } : {}) };
 }
 
 function validateDSL(ir) {

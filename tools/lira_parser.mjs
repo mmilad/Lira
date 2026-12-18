@@ -1358,7 +1358,28 @@ function reviewSource(text) {
       toDict: () => ({ legal: false, issues: issues.map((i) => i.toDict()) }),
     };
   }
-  return { legal: true, ir: { module, body }, issues: [], toDict: () => ({ legal: true, ir: { module, body } }) };
+  return { legal: true, ir: { module, body }, issues: [], spans: lineSpans(text, body, locations),
+    toDict: () => ({ legal: true, ir: { module, body } }) };
+}
+
+// LIRA-36: the source range of each declaration and statement, keyed by IR
+// path: its line without indentation and trailing spaces, in UTF-16 offsets.
+function lineSpans(text, body, locations) {
+  const starts = [0];
+  for (const match of text.matchAll(/\r?\n/g)) starts.push(match.index + match[0].length);
+  const spans = {};
+  (function walk(value, path) {
+    if (!value || typeof value !== "object") return;
+    const line = locations.get(value);
+    if (line) {
+      const start = starts[line - 1];
+      const raw = text.slice(start, starts[line] ?? text.length).replace(/\r?\n$/, "");
+      const indent = raw.length - raw.trimStart().length;
+      spans[path] = { start: start + indent, end: start + raw.trimEnd().length };
+    }
+    for (const [k, child] of Object.entries(value)) walk(child, path + "/" + k);
+  })(body, "/body");
+  return spans;
 }
 
 function normalizeIr(node) {

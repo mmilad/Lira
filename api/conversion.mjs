@@ -3,6 +3,7 @@ import { equalData } from "../tools/bidirectional/equal.mjs";
 import { describe, operations } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { blockerIssues, keywordReport } from "../tools/keywords.mjs";
+import { emitTypeScript, traceEmission } from "../tools/emitters.mjs";
 
 const extensions = {
   ts: "ts", py: "py", lira: "lira", ir: "ir.json", json: "json", description: "txt", facts: "facts.json",
@@ -84,6 +85,22 @@ export function createAPI(analysis) {
     }
   }
 
+  // LIRA-36: map each output range to the IR node that produced it and, where
+  // the input recorded one, the source range of that node or its nearest
+  // ancestor. The traced text must equal the returned code exactly.
+  function sourceMap(unit, target, entry, code) {
+    const { ir, spans = {} } = unit;
+    const traced = !ir.module.sourceKind ? traceEmission(ir, () => emitDSL(ir, target, { entry }))
+      : target === "ts" ? traceEmission(ir, () => emitTypeScript(ir))
+      : traceEmission(ir, () => emitDSL(importDSL(printDSL(ir)).ir, "py"));
+    if (!traced || traced.code !== code) return null;
+    return traced.map.map(({ start, end, path }) => {
+      let owner = path;
+      while (owner && !spans[owner]) owner = owner.slice(0, owner.lastIndexOf("/"));
+      return owner ? { start, end, path, source: { ...spans[owner], path: owner } } : { start, end, path };
+    });
+  }
+
   function generate(unit, options) {
     const files = [];
     if (!unit.ok) return { ...unit, files };
@@ -91,14 +108,21 @@ export function createAPI(analysis) {
     const target = options?.target;
     const targets = Array.isArray(target) ? Array.from(target) : [target];
     const entry = options?.entry === undefined ? false : options.entry;
-    if (!targets.length || new Set(targets).size !== targets.length || typeof entry !== "boolean" ||
+    const mapped = options?.sourceMap === undefined ? false : options.sourceMap;
+    if (!targets.length || new Set(targets).size !== targets.length || typeof entry !== "boolean" || typeof mapped !== "boolean" ||
         targets.some(t => typeof t !== "string" || !Object.hasOwn(extensions, t))) {
-      issues.push(invalid("Specify distinct supported targets and a boolean entry option."));
+      issues.push(invalid("Specify distinct supported targets and boolean entry and sourceMap options."));
     } else {
       for (const t of targets) {
         try {
           const code = render(unit, t, entry);
-          files.push({ name: unit.ir.module.name + "." + extensions[t], target: t, code });
+          const file = { name: unit.ir.module.name + "." + extensions[t], target: t, code };
+          if (mapped && (t === "ts" || t === "py")) {
+            const map = sourceMap(unit, t, entry, code);
+            if (map) file.map = map;
+            else issues.push(issue("api", "source-map-unavailable", `No source map for ${t}: the input contains reserved marker characters.`, { blocking: false, target: t }));
+          }
+          files.push(file);
         } catch (error) {
           issues.push(...(error.issues ?? [outputIssue(t, error)]));
         }
