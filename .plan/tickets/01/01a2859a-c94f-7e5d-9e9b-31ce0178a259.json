@@ -5,26 +5,33 @@
   "title": "Evaluate Python as an optional input language",
   "kind": "task",
   "description": "Compare local parser options and define a small Python version and fixture baseline. Pilot typed arithmetic and a branch, followed by explicit refusals for unsupported dynamic behavior. Document how callers opt in.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "low",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e1a-7048-81f6-f422b09d3f0d",
   "why": "Python currently has an output backend only. Import needs its own semantic and dependency assessment.",
   "acceptance": [
     {
       "text": "Compare Python to IR to Python structurally without running submitted code",
-      "met": false
+      "met": true
     },
     {
       "text": "Check locations and bindings against equivalent typed Lira examples",
-      "met": false
+      "met": true
     },
     {
       "text": "Record dependency and portability costs before expanding the frontend",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:04:03.535Z",
-  "updatedAt": "2026-12-18T15:36:15.089Z"
+  "updatedAt": "2026-12-19T17:13:06.782Z",
+  "outcome": {
+    "summary": "Python input evaluated and implemented: Lezer Python chosen (python-reader.md, D067), Python -> IR -> Python compared structurally without running submitted code (LIRA-55), spans/source maps per IR path, dependency cost recorded (optional @lezer/python, 135 KB, browser + Node). Extended by D092/D093 in PR 20.",
+    "verifiedBy": "LIRA-55 tests and stdlib round trip; PR 20: npm test pass, 6900/7218 stdlib files AST-equal after round trip, 30/30 invalid samples refused."
+  },
+  "completedAt": "2026-12-19T17:13:06.752Z"
 }

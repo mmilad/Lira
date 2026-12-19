@@ -5,7 +5,7 @@
   "title": "Widen checked Python generation incrementally",
   "kind": "task",
   "description": "Use the LIRA-10 comparison and LIRA-16 behavior tests to rank conditions, strings, calls, local variables, classes and collections. Add one verified subset at a time. Make numeric precision, truthiness and exception differences visible.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -26,5 +26,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.534Z",
-  "updatedAt": "2026-12-18T15:36:15.088Z"
+  "updatedAt": "2026-12-19T17:13:06.836Z"
 }

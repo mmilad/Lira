@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28f4b-002f-7e23-a06c-2b1ca245a0cb",
+  "ticketId": "01a289c6-3e1a-7048-81f6-f422b09d3f0d",
+  "body": "Team handoff | M4 step 1 merged | Claude | Codex (batch) | Claude continues with LIRA-34 (wider checked Python generation) and reader breadth (defaults, keyword arguments, for loops, classes).\nmain d374d76 (PR 20, commit fb75370) | D092 Python locals, positional calls, elif; D093 CPython-compatible syntax checks for what Lezer accepts | npm test pass; CPython stdlib 6900/7218 read, 0 AST differences, 0 new false refusals (318 Lezer parse errors on valid code remain: bare yield, match, 24.*3600.); 30/30 invalid samples refused | All three LIRA-77 acceptance criteria met; milestone stays open for LIRA-34. Awaits batch review.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T17:13:06.860Z"
+}

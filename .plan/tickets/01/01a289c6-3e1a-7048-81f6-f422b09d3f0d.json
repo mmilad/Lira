@@ -4,8 +4,8 @@
   "number": 77,
   "title": "Milestone 4: Python parity",
   "kind": "feature",
-  "description": "Proposed by Claude 2026-12-18, awaiting milad's approval. Follows LIRA-55 (Python reader). Members: LIRA-34 (wider checked Python generation), close LIRA-35 against LIRA-55 evidence, and Python reader breadth: elif, assignments, calls, defaults, plus CPython-equivalent syntax validation for what Lezer accepts (bad dedent, unterminated strings, false errors on 9 of 154 stdlib files).",
-  "status": "todo",
+  "description": "Approved 2026-12-18. Follows LIRA-55 (Python reader). Members: LIRA-34 (wider checked Python generation), close LIRA-35 against LIRA-55 evidence, and Python reader breadth: elif, assignments, calls, defaults, plus CPython-equivalent syntax validation for what Lezer accepts (bad dedent, unterminated strings, false errors on 9 of 154 stdlib files).",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,19 +14,19 @@
   "acceptance": [
     {
       "text": "Typed Python with branches, locals and calls reaches TypeScript with CPython-equal results",
-      "met": false
+      "met": true
     },
     {
       "text": "Invalid Python that CPython rejects is refused",
-      "met": false
+      "met": true
     },
     {
       "text": "Stdlib corpus round trip stays AST-equal for every file read",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.346Z",
-  "updatedAt": "2026-12-18T15:36:15.093Z",
-  "assignee": null
+  "updatedAt": "2026-12-19T17:13:06.807Z",
+  "assignee": "Claude"
 }
