@@ -1,0 +1,7 @@
+# expect: unassigned-read
+module aii
+define class A
+  define property label: string = this.shown
+  define property raw: string = "x"
+  define getter shown() -> string
+    return this.raw

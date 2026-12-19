@@ -6,6 +6,8 @@ const KINDS = new Set([
   "function",
   "method",
   "constructor",
+  "getter",
+  "setter",
   "property",
   "variable",
   "constant",
@@ -21,12 +23,14 @@ const MODIFIERS = new Set([
   "readonly",
 ]);
 const VISIBILITY = new Set(["public", "protected", "private"]);
-const MEMBER_KINDS = new Set(["method", "property", "constructor"]);
+const MEMBER_KINDS = new Set(["method", "getter", "setter", "property", "constructor"]);
 const MODULE_ONLY_KINDS = new Set(["class", "function", "interface"]);
-const CALLABLE_KINDS = new Set(["function", "method", "constructor"]);
+const CALLABLE_KINDS = new Set(["function", "method", "getter", "setter", "constructor"]);
 const BODY_OWNER_SCOPES = new Set([
   "function",
   "method",
+  "getter",
+  "setter",
   "constructor",
   "if_then",
   "if_else",
@@ -48,6 +52,8 @@ const MATRIX = {
     method: "invalid",
     constructor: "invalid",
     property: "invalid",
+    getter: "invalid",
+    setter: "invalid",
     variable: "allowed",
     constant: "allowed",
   },
@@ -59,6 +65,8 @@ const MATRIX = {
     method: "allowed",
     constructor: "invalid",
     property: "invalid",
+    getter: "invalid",
+    setter: "invalid",
     variable: "invalid",
     constant: "invalid",
   },
@@ -70,6 +78,8 @@ const MATRIX = {
     method: "allowed",
     constructor: "invalid",
     property: "allowed",
+    getter: "deferred",
+    setter: "deferred",
     variable: "deferred",
     constant: "deferred",
   },
@@ -81,6 +91,8 @@ const MATRIX = {
     method: "allowed",
     constructor: "invalid",
     property: "invalid",
+    getter: "invalid",
+    setter: "invalid",
     variable: "invalid",
     constant: "invalid",
   },
@@ -92,6 +104,8 @@ const MATRIX = {
     method: "allowed",
     constructor: "allowed",
     property: "allowed",
+    getter: "allowed",
+    setter: "allowed",
     variable: "invalid",
     constant: "invalid",
   },
@@ -103,6 +117,8 @@ const MATRIX = {
     method: "allowed",
     constructor: "allowed",
     property: "allowed",
+    getter: "allowed",
+    setter: "allowed",
     variable: "invalid",
     constant: "invalid",
   },
@@ -114,6 +130,8 @@ const MATRIX = {
     method: "allowed",
     constructor: "allowed",
     property: "allowed",
+    getter: "allowed",
+    setter: "allowed",
     variable: "invalid",
     constant: "invalid",
   },
@@ -125,6 +143,8 @@ const MATRIX = {
     method: "invalid",
     constructor: "invalid",
     property: "allowed",
+    getter: "invalid",
+    setter: "invalid",
     variable: "allowed",
     constant: "invalid",
   },
@@ -1497,6 +1517,13 @@ function reviewSource(text) {
         node.implements = implementsList;
         node.members = [];
       } else if (CALLABLE_KINDS.has(kind)) {
+        // D088: a getter declares its result (or -> inferred); a setter has none.
+        if (kind === "getter" && !returnType) {
+          issues.push(issue("define getter needs a result type: -> T or -> inferred", ["D088"], idx));
+        }
+        if (kind === "setter" && returnType) {
+          issues.push(issue("define setter has no result type; remove -> ...", ["D088"], idx));
+        }
         node.params = params;
         if (returnType === INFERRED) node.returns = null;
         else if (returnType) node.returns = returnType;

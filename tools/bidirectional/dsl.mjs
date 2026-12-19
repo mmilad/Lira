@@ -57,7 +57,6 @@ function items(n) {
 
 function header(n) {
   if (n.kind === "type") return `define ${n.modifiers.export ? "export " : ""}type ${n.name} = ${type(n.type)}`;
-  if (["getter", "setter"].includes(n.kind)) throw Error("DSL v0 has no accessors");
   const modifiers = Object.keys(n.modifiers).sort();
   let s = ["define", ...modifiers, n.kind].join(" ");
   if (n.kind !== "constructor") s += " " + n.name;

@@ -42,7 +42,6 @@ test("a target lists every blocking keyword with its IR path", () => {
   for (const target of ["py", "lira"]) {
     const mine = blocked.filter(i => i.target === target).map(i => [i.keyword, i.path]);
     assert.deepEqual(mine, [
-      ["ts.getter", "/body/0/members/1"],
       ["ts.annotation.omitted", "/body/0/members/2/params/0/type"],
       ["ts.lambda", "/body/0/members/2/body/0/value"],
     ]);
@@ -54,9 +53,9 @@ test("a target lists every blocking keyword with its IR path", () => {
     }
   }
   const report = JSON.parse(result.files[1].code);
-  assert.ok(report.keywords.includes("ts.lambda") && report.keywords.includes("decl.class"));
+  assert.ok(report.keywords.includes("ts.lambda") && report.keywords.includes("decl.class") && report.keywords.includes("decl.getter"));
   assert.deepEqual(report.targets.ts, []);
-  assert.equal(report.targets.py.length, 3);
+  assert.equal(report.targets.py.length, 2);
 });
 
 test("a portable program blocks no target and Python alone refuses namespace imports", () => {
@@ -80,7 +79,7 @@ test("opaque TypeScript is written only by the TypeScript writer", () => {
     assert.match(issue.message, /no shared keyword/);
   }
   assert.equal(isOpaqueKeyword("ts.syntax.WhileStatement"), true);
-  assert.equal(isOpaqueKeyword("ts.getter"), false);
+  assert.equal(isOpaqueKeyword("ts.lambda"), false);
 });
 
 // LIRA-52: the plugin contract in tools/keywords.mjs (PLUGINS).
@@ -152,8 +151,6 @@ function blockersFor(keyword, target) {
     "py.class": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [] }] }),
     "ts.annotation.omitted": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: null }], "void")] }),
     "ts.lambda": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "g", modifiers: {}, type: null, init: { kind: "lambda", params: [], returns: "number", body: [{ op: "return", value: { kind: "literal", type: "number", value: 1 } }] } }] }),
-    "ts.getter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [{ op: "define", kind: "getter", name: "g", modifiers: {}, returns: "number", body: [] }] }] }),
-    "ts.setter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [{ op: "define", kind: "setter", name: "s", modifiers: {}, params: [{ name: "v", type: "number" }], body: [] }] }] }),
     "ts.call.ordinary": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "call", callee: { kind: "ref", name: "print", ordinary: true }, args: [] }] }),
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);

@@ -1,0 +1,9 @@
+# expect: assignment-type-mismatch
+module asvt
+define class A
+  define property raw: string = ""
+  define setter value(v: string)
+    set this.raw = v
+define export function main()
+  define constant a = construct A()
+  set a.value = 3

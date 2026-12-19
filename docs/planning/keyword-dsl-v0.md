@@ -603,6 +603,22 @@ define constant pages = call Math.ceil(total / size)
 - Numbers: `toFixed(digits)`. Functions: `Math.min`, `Math.max`, `Math.floor`, `Math.ceil`, `Math.round`, `Math.trunc`, `Math.abs`, `Number.isInteger`, `Number.isFinite`, unless the program declares its own `Math` or `Number`.
 - The receiver is a name, a member path, a chained call or a parenthesized expression (D087). `length` cannot be assigned.
 
+### Accessors (D088, LIRA-26)
+
+```lira
+define class Temperature
+  define private property celsius: number = 0
+  define getter fahrenheit() -> number
+    return this.celsius * 9 / 5 + 32
+  define setter fahrenheit(f: number)
+    set this.celsius = (f - 32) * 5 / 9
+```
+
+- `define getter name() -> T` (or `-> inferred`) and `define setter name(v: T)` declare an accessor of a class. A getter and a setter may share a name; they need the same type and access level.
+- Reading `obj.name` runs the getter, `set obj.name = v` runs the setter. Writing a getter-only accessor (`immutable-binding`), reading a setter-only one (`unresolved-member`) and calling an accessor (`invalid-call`) are refused.
+- Accessors are instance members of classes: static, abstract and interface accessors are refused (`unsupported-accessor`). A subclass keeps the kind of an inherited member: an accessor cannot replace a field or method, or the reverse (`invalid-inheritance`).
+- Like methods, accessors on `this` cannot run in a field initializer or in the constructor before every field is ready (D061, D086).
+
 ### Chained calls (D087, LIRA-29)
 
 ```lira

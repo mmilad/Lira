@@ -1,0 +1,7 @@
+# expect: invalid-inheritance
+module aof
+define class A
+  define property name: string = "a"
+define class B extends A
+  define getter name() -> string
+    return "b"

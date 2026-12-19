@@ -1,0 +1,8 @@
+# expect: invalid-call
+module acc
+define class A
+  define getter one() -> number
+    return 1
+define export function main()
+  define constant a = construct A()
+  call print(call a.one())

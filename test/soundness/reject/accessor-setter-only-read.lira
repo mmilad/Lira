@@ -1,0 +1,9 @@
+# expect: unresolved-member
+module asor
+define class A
+  define property n: number = 1
+  define setter value(v: number)
+    set this.n = v
+define export function main()
+  define constant a = construct A()
+  call print(a.value)

@@ -758,3 +758,14 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - The checker resolves the method on the receiver's type in the same order as path calls: standard members (D081), list callbacks (D078), then class methods (static, accessibility and kind checks as for path calls). An unknown or nullable receiver type is refused.
 - The receiver runs once, before the arguments, in both targets. Python reuses the standard-member helpers, so `call (x).toFixed(2)` prints `_lira_to_fixed(x, 2)`.
 - The TypeScript reader turns a property-access call whose object is a call, a parenthesized expression or an element access into `invoke`. A chained call as a statement stays refused for now; store the result.
+
+## D088 — Getters and setters (LIRA-26, second part)
+
+2026-12-19, milestone 3. Three Recognizer catalog snippets use accessors (`get caption()`, `set value(v)`); the TypeScript reader already modeled them but no target except TypeScript accepted them.
+
+- `getter` and `setter` are shared declaration kinds (`decl.getter`, `decl.setter`), spelled `define getter name() -> T` and `define setter name(v: T)` in Lira. A getter may infer its result (D060); a setter has no result.
+- A getter and a setter of the same name form one accessor: same type, same access level. Reads need a getter, writes need a setter, `set x.a += 1` needs both. Calling an accessor is refused.
+- Python spells an accessor with `property`: the first declaration of a pair creates it (`@property`, or `name = property()` followed by `@name.setter` when the setter comes first) and the second extends it (`@name.setter`, `@name.getter`), so TypeScript member order is kept.
+- Static accessors are refused (Python's property has no class form); abstract and interface accessors too, until Lira has a portable way to declare them. The DSL parser rejects `static` and `abstract` on accessors; the checker reports `unsupported-accessor` for the rest.
+- A subclass member must keep the kind of the member it replaces when either is an accessor: TypeScript refuses a field over an accessor (TS2610, TS2611), and Python's property would silently shadow or be shadowed by an instance attribute.
+- Accessors on `this` are treated like method calls during construction: refused in field initializers and before every field is assigned (D061, D086).
