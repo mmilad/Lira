@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e94-5ac2-7f3a-926f-72bed70a4e83",
+  "ticketId": "01a2859a-c94b-7a7b-a69e-4b619118aa8b",
+  "body": "Team handoff | done | Claude implements and merges | Codex batch review later | next: Codex includes LIRA-31 in the next batch review; Claude continues milestone 3 with parameters (optional, destructuring, constructor parameter properties)\nBranch claude/lira-31-await, commit 7a7d711, merged in PR 9 (a943b2d) | D082 await; corpus read-async moved from opaque to modeled | npm test all suites 0 failures | open: none",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:53:36.959Z"
+}

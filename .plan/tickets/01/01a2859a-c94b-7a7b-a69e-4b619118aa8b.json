@@ -5,10 +5,10 @@
   "title": "Model await and asynchronous return behavior",
   "kind": "task",
   "description": "Use read-async and explicit Promise results to evaluate await, sequencing and rejection behavior. Specify the portable subset and independent backend guarantees.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "low",
   "labels": [
-    "in-progress"
+    "batch-review-pending"
   ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
@@ -16,17 +16,22 @@
   "acceptance": [
     {
       "text": "Test a trusted success and rejection path plus the incomplete store example",
-      "met": false
+      "met": true
     },
     {
       "text": "Preserve suspension points, return annotations and evaluation order through supported round trips",
-      "met": false
+      "met": true
     },
     {
       "text": "Refuse unsupported promise or coroutine mappings explicitly",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:04:03.531Z",
-  "updatedAt": "2026-12-19T13:48:48.171Z"
+  "updatedAt": "2026-12-19T13:53:36.933Z",
+  "outcome": {
+    "summary": "await call f(x) as expression and statement inside async functions and methods (D082). Known non-async callees and await outside async bodies are refused (invalid-await); un-awaited async calls stay refused, so there is no concurrency and both runtimes run the same sequence. TS AwaitExpression on a direct call imports as await; facts report await. Not included: Promise values, Promise.all, fire-and-forget, for await, async lambdas.",
+    "verifiedBy": "Soundness accept await.lira (identical Node/CPython output) and 2 new reject programs; test/api/await.test.mjs incl. rejection path (same stdout, both nonzero) and TS->Lira->TS->IR round trip; npm test on Node 24.24.0 all suites pass incl. browser; catalog with externals 85 -> 90/156. PR 9 merged at a943b2d."
+  },
+  "completedAt": "2026-12-19T13:53:36.896Z"
 }
