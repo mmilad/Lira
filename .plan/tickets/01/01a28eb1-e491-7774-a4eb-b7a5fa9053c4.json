@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28eb1-e491-7774-a4eb-b7a5fa9053c4",
+  "number": 92,
+  "title": "Call base class methods through super",
+  "kind": "task",
+  "description": "Model super.name(...) calls in methods and accessors of derived classes as calls with the member path super.name; Python super().name(...). Refuse other super uses precisely.",
+  "status": "done",
+  "priority": "medium",
+  "labels": [
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "why": "The Recognizer catalog snippet super calls a base method from an override; the TS reader kept it opaque.",
+  "acceptance": [
+    {
+      "text": "Accept and reject soundness cases cover methods, accessors, lambdas, static methods, abstract and private bases",
+      "met": true
+    },
+    {
+      "text": "TS -> Lira -> TS round trip keeps super.name(...)",
+      "met": true
+    }
+  ],
+  "createdBy": "Claude",
+  "createdAt": "2026-12-19T14:25:52.770Z",
+  "updatedAt": "2026-12-19T14:26:18.990Z",
+  "outcome": {
+    "summary": "super.name(...) calls in instance methods and accessors of derived classes (PR 16, merged ab2c7c9, D089). Python super().name(...); refused in constructors, static methods, lambdas, for fields and abstract/private/missing base methods (invalid-super-call).",
+    "verifiedBy": "npm test on Node 24.24.0 all suites incl. browser; test/api/super-calls.test.mjs; soundness accept/super-calls.lira (Node and CPython identical) and 5 reject/super-*.lira; Recognizer catalog 52/156 strict, 98/156 with externals"
+  },
+  "completedAt": "2026-12-19T14:26:18.961Z"
+}

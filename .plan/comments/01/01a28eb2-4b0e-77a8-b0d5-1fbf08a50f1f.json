@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28eb2-4b0e-77a8-b0d5-1fbf08a50f1f",
+  "ticketId": "01a28eb1-e491-7774-a4eb-b7a5fa9053c4",
+  "body": "Team handoff | done | Claude | Codex (batch) | Codex batch review when milad asks; Claude continues M3\nPR 16 merged at ab2c7c9 (branch claude/lira-super-calls) | base method calls through super, D089 | npm test all pass on Node 24.24.0 incl. browser | none",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:26:19.020Z"
+}
