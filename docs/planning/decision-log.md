@@ -705,3 +705,15 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - They apply only when `Math` or `Number` is not a declared name of the program. A member outside this set is still refused with its name (`unresolved-member`). `length` cannot be assigned (`immutable-binding`). Optional TypeScript arguments that change behavior (split limit, startsWith position) are not accepted.
 - A call on a receiver that is not a name path, such as `s.trim().toLowerCase()` or `(a * b).toFixed(2)`, stays refused until chained calls (LIRA-29).
 - Not included yet: `find` (needs an undefined contract), `Number(text)`, `JSON`, `Date`, regular expressions, `flat`.
+
+## D082 — await on direct calls (LIRA-31)
+
+2026-12-19, milestone 3. Five Recognizer catalog snippets await calls (`const hold = await reserve(cart)`, `await invite(u)`). An async TypeScript function starts running when called; a Python coroutine runs only when awaited. Lira keeps the two equal by allowing exactly the form where they agree.
+
+- `await call f(x)` is an expression (IR `{ kind: "await", expr: <call> }`) and a statement (IR `{ op: "await", value: <call> }`). The operand is one direct call; TypeScript input that awaits anything else stays opaque (`ts.syntax.AwaitExpression`).
+- Only in the body of an async function or method, not in a lambda, a constructor or at module level (`invalid-await`), as both languages require.
+- The callee must be async when Lira knows it. Awaiting a known plain function, a function value or a builtin is refused (`invalid-await`): TypeScript awaits the plain value, Python fails. Callees Lira cannot see (imports, externals) stay unknown, as for every other call.
+- A call to an async callable without await stays refused (`unsupported-async-call`). So every started call is awaited at once, nothing runs concurrently, and both runtimes run the same single sequence: the callee runs, then the caller continues with its result. Statements before and after an await print in the same order (soundness program `await.lira`).
+- A rejection propagates through each await to the async `main` in both. Uncaught, both stop with a nonzero status after the same standard output (D077).
+- TypeScript prints `(await f(x))` and `await f(x);`, Python `(await f(x))` and `await f(x)`. Facts report an `await` operation for the callee after its `call`.
+- Not included: `Promise` values, `Promise.all`, fire-and-forget calls, `for await`, async lambdas.

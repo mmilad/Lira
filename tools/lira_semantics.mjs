@@ -612,6 +612,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           }
         }
         stdCalls?.set(e.callee, { helper: spec.helper, static: !kind });
+        notAsync(e);
         const element = nonNull(receiver)?.element;
         const actual = e.args.map(expression);
         if (spec.rest) {
@@ -656,6 +657,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         const what = parts.join(".");
         if (isNullable(receiver)) error("nullable-access", `${parts.slice(0, -1).join(".")} can be null. Check it with != null before calling ${method}.`, what);
         listCalls?.set(e.callee, method);
+        notAsync(e);
         const element = nonNull(receiver).element;
         const count = method === "reduce" ? 2 : 1;
         if (e.args.length !== count) {
@@ -692,11 +694,32 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           }
         });
       }
-      function callResult(callable, what) {
-        if (callable.modifiers?.async) {
-          error("unsupported-async-call", `${what} is async. Lira has no await yet, so Python would never run the call.`);
-          return;
+      // LIRA-31 (D082): the call an enclosing await suspends on, and whether
+      // its callee turned out to be async (undefined while unknown).
+      let awaiting = null;
+      const awaitedBy = e => awaiting?.callee === e.callee ? awaiting : null;
+      const notAsync = e => { const a = awaitedBy(e); if (a) a.async = false; };
+      function awaitCall(call) {
+        const what = call.callee.kind === "ref" ? call.callee.name : call.callee.parts.join(".");
+        if (!fn?.modifiers?.async || scopes.some(scope => scope.lambda)) {
+          error("invalid-await", `await is only allowed in the body of an async function or method${scopes.some(scope => scope.lambda) ? ", not in a lambda" : ""}.`, "await");
         }
+        const saved = awaiting;
+        const mine = awaiting = { callee: call.callee, async: undefined };
+        let type;
+        try { type = expression(call); } finally { awaiting = saved; }
+        if (mine.async === false) error("invalid-await", `${what} is not async. TypeScript would await the plain value, but Python can only await an async call.`, what);
+        return type;
+      }
+      function callResult(callable, what, e) {
+        if (callable.modifiers?.async) {
+          const a = e && awaitedBy(e);
+          if (a) a.async = true;
+          else {
+            error("unsupported-async-call", `${what} is async. Write await call ${what}(...): without await, Python would never run the call.`);
+            return;
+          }
+        } else if (e) notAsync(e);
         const decl = callable.decl ?? callable;
         if (decl.returns !== null) return callable.returns ?? "void";
         if (!inference?.results.has(decl)) {
@@ -845,6 +868,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             });
             return "string";
           }
+          case "await": return awaitCall(e.expr);
           case "conditional": {
             // LIRA-83: both targets evaluate the condition, then one branch.
             condition(e.condition, "if ... then ... else");
@@ -969,6 +993,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
                   error("argument-type-mismatch", `append to ${display(list)} expects ${display(list.element)}, got ${display(args[1])}.`);
                 }
               }
+              notAsync(e);
               if (e.callee.name === "print" && args.length === 1) printTypes?.set(e.args[0], args[0]);
               if (e.callee.name === "print" && args.length === 1 && known(args[0]) &&
                   !["string", "number", "boolean"].includes(args[0])) {
@@ -981,10 +1006,12 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               if (!called) { e.args.forEach(expression); return; }
               if (called.kind === "function") {
                 checkArgs(called.params, e.args, e.callee.name);
-                return callResult(called, e.callee.name);
+                return callResult(called, e.callee.name, e);
               }
               const fnType = bindingType(called);
               if (family(fnType) === "function" && called.kind !== "class" && called.kind !== "interface") {
+                // Lambdas and function values are never async.
+                notAsync(e);
                 checkArgs(fnType.params.map((type, k) => ({ name: "#" + (k + 1), type })), e.args, e.callee.name);
                 return fnType.returns;
               }
@@ -1016,7 +1043,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               return;
             }
             checkArgs(member.params ?? [], e.args, what);
-            return callResult(member, what);
+            return callResult(member, what, e);
           }
         }
       }
@@ -1058,7 +1085,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           }
         } else {
           const actual = expression(node.init);
-          if (node.init && node.init.kind === "call" && actual === "void") {
+          if (node.init && (node.init.kind === "call" || node.init.kind === "await") && actual === "void") {
             error("assignment-type-mismatch", `${node.name} cannot store the result of a call that returns nothing.`, node.name);
           }
           checkWrite(node.name, node.type, actual);
@@ -1170,6 +1197,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           else checkArgs(ctor.member.params ?? [], node.args, "super");
         }
       } else if (node.op === "call") expression({ ...node, kind: "call" });
+      else if (node.op === "await") awaitCall(node.value);
       else if (node.op === "if") {
         condition(node.condition, "if");
         // x != null narrows x in the then branch; x == null narrows the else

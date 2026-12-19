@@ -199,6 +199,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return mark(n, ref(root, value));
   }
 
+  const skipParens = n => ts.isParenthesizedExpression(n) ? skipParens(n.expression) : n;
+
   function call(n, standalone = false) {
     if (n.questionDotToken || n.typeArguments) reject(n, "Optional or generic call");
     const target = n.expression;
@@ -236,6 +238,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
       return lambda;
     }
     if (ts.isParenthesizedExpression(n)) return expr(n.expression);
+    // LIRA-31 (D082): await suspends on one direct call; anything else stays opaque.
+    if (ts.isAwaitExpression(n)) {
+      const operand = skipParens(n.expression);
+      if (ts.isCallExpression(operand)) return mark(n, { kind: "await", expr: call(operand) });
+      reject(n, "await needs a direct call");
+    }
     if (ts.isIdentifier(n) || ts.isPropertyAccessExpression(n) || n.kind === K.ThisKeyword) return access(n);
     if (ts.isCallExpression(n)) return call(n);
     if (ts.isNewExpression(n) && !n.typeArguments) {
@@ -357,6 +365,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
       if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
         return mark(n, { op: "super", args: e.arguments.map(expr) });
       if (ts.isCallExpression(e)) return mark(n, call(e, true));
+      // LIRA-31 (D082): await on one direct call, as a statement.
+      if (ts.isAwaitExpression(e) && ts.isCallExpression(skipParens(e.expression)))
+        return mark(n, { op: "await", value: call(skipParens(e.expression)) });
       // LIRA-83: compound assignment and ++/-- as statements only.
       const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
       if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind]) {

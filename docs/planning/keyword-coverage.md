@@ -21,7 +21,6 @@ A row is disabled for py while it uses any of these keywords.
 | ts.annotation.omitted | 1 | opaque |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
-| ts.syntax.AwaitExpression | 1 | read-async |
 | ts.syntax.Block | 1 | shadow |
 | ts.syntax.CallExpression | 1 | canonical |
 | ts.syntax.FunctionDeclaration | 1 | capture |
@@ -39,7 +38,6 @@ A row is disabled for lira while it uses any of these keywords.
 | ts.annotation.omitted | 1 | opaque |
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
-| ts.syntax.AwaitExpression | 1 | read-async |
 | ts.syntax.Block | 1 | shadow |
 | ts.syntax.CallExpression | 1 | canonical |
 | ts.syntax.FunctionDeclaration | 1 | capture |

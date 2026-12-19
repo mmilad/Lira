@@ -603,6 +603,18 @@ define constant pages = call Math.ceil(total / size)
 - Numbers: `toFixed(digits)`. Functions: `Math.min`, `Math.max`, `Math.floor`, `Math.ceil`, `Math.round`, `Math.trunc`, `Math.abs`, `Number.isInteger`, `Number.isFinite`, unless the program declares its own `Math` or `Number`.
 - The receiver must be a name or a member path; read a computed value into a constant first. `length` cannot be assigned.
 
+### await (D082, LIRA-31)
+
+```lira
+define async function checkout(cart: Cart) -> Receipt
+  define constant hold = await call reserve(cart)
+  await call notify(hold)
+  return await call pay(hold)
+```
+
+- `await call f(...)` waits for one direct call, as an expression or a statement. Only in the body of an async function or method, not in a lambda.
+- The callee must be async: awaiting a known plain function or a builtin is refused (`invalid-await`). Calling an async function without await is refused too (`unsupported-async-call`), because Python would not run it.
+
 ### for-in (F13)
 
 ```lira
