@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28ea7-57c8-71ed-9fc9-4413cfe2fb5a",
+  "ticketId": "01a2859a-c949-7dfa-bdc6-9ff139828acf",
+  "body": "Team handoff | part 1 merged (chained calls) | Claude | Codex (batch) | Claude continues M3; strict equality and optional access remain open in this ticket\nPR 14 merged at f71fea7 (branch claude/lira-29-chained-calls, 49bd361) | New IR expression invoke {receiver, name, args}, DSL call a.f().g() and call (expr).m(); checker resolves standard members, list callbacks and class methods on the receiver type; TS/Python emitters, DSL printer, TS reader for call/paren/element-access receivers; decision D087. Chained call as statement still refused. Fixture canonical now modeled (moved from opaque to checks in corpus.test) | npm test on Node 24.24.0 all suites pass incl. browser; new test/api/chained-calls.test.mjs and soundness accept/chained-calls.lira (Node and CPython identical); Recognizer catalog 49/156 strict, 94/156 with externals | none",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:14:21.381Z"
+}
