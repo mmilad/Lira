@@ -60,3 +60,14 @@ Files convertible to lira: 0/7
 - Every file reads and converts back to TypeScript; none converts to Python or Lira yet. The parts Lira models are found and linked, but 64% of the source characters sit inside opaque nodes.
 - Most of that text is in 10 nested functions (closures such as `visit` and `scan` inside an outer function), each kept whole as one opaque node. Next are type aliases and type references, object literals, conditional expressions, and type-only or default imports and re-exports (`import type`, `import ts from 'typescript'`, `export { x } from`).
 - Ranking for milestone 3 (LIRA-76): nested functions and closures (LIRA-27), type aliases and object types (LIRA-33), imports and re-exports (LIRA-28, milestone 2), object literals and conditional expressions (LIRA-29).
+
+## Recognizer catalog per release (LIRA-76)
+
+The catalog in `test/consumers/recognizer-catalog.json` (156 snippets from Recognizer's feature asks) is measured with `node test/consumers/recognizer-coverage.mjs`. "Strict" counts snippets that convert to Lira without blocking issues; "externals" assumes names defined elsewhere (LIRA-85). "Opaque" counts IR nodes the TypeScript reader keeps as source text.
+
+| State | Strict | With externals | Snippets with opaque nodes | Opaque nodes |
+|---|---|---|---|---|
+| Milestone 3 start (9004f14, 2026-12-18) | 9/156 | n/a | 78 | 98 of 1000 (9.8%) |
+| After PR 18 (cb95849, 2026-12-19) | 55/156 | 103/156 | 28 | 35 of 1170 (3.0%) |
+
+Remaining opaque and blocking constructs (externals on): optional, destructured and rest parameters; nested functions with a `this` parameter; type references such as `Set<string>` and `ts.Node`; template parts of unknown external types; function expressions; object literals with methods or spread; regular expressions; `never`, `??`, `?.`, `**`, `in`, `typeof`.
