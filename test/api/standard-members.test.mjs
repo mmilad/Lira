@@ -58,6 +58,9 @@ test("standard members check their receiver, arguments and element types", () =>
   assert.deepEqual(codes("x: number", "define constant a = call Math.pow(x, 2)"), ["unresolved-member"]);
   assert.deepEqual(codes("x: number", "define constant a = call Number.isInteger()"), ["argument-count-mismatch"]);
   assert.deepEqual(codes("x: number", "define constant a: string = call Math.round(x)"), ["assignment-type-mismatch"]);
+  // An undeclared receiver is reported once, not again for the member path.
+  assert.deepEqual(codes("x: number", "define constant a = call words.split(\",\")"), ["unresolved-name"]);
+  assert.deepEqual(codes("x: number", "define constant a = call words.map(lambda(w: number) -> number: w)"), ["unresolved-name"]);
   // Members outside the portable set stay refused with their name.
   const refused = blocking(fromLira({ from: "lira", source: "module m\ndefine function f(s: string) -> string\n  return call s.padStart(3, \"0\")\n" }, { target: ["ts"] }));
   assert.deepEqual(refused.map(i => i.code), ["unresolved-member"]);

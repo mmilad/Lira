@@ -596,6 +596,9 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           if (!STD_NAMES.has(method)) return;
           const found = callReceiver(e);
           receiver = found.type;
+          // An unknown receiver was already reported (or is external); do not
+          // resolve the path a second time.
+          if (!known(receiver)) { e.args.forEach(expression); return { type: undefined }; }
           kind = family(nonNull(receiver));
           spec = STD_METHODS[kind]?.[method];
           if (!spec) return;
@@ -645,7 +648,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       function listMethod(e) {
         const parts = e.callee.parts, method = parts[parts.length - 1];
         if (!["map", "filter", "some", "every", "reduce"].includes(method)) return;
-        const receiver = parts.length === 2 ? bindingType(lookup(parts[0])) : memberPath(parts.slice(0, -1), false, e.callee).type;
+        const receiver = callReceiver(e).type;
+        if (!known(receiver)) { e.args.forEach(expression); return { type: undefined }; }
         if (family(nonNull(receiver)) !== "list") return;
         const what = parts.join(".");
         if (isNullable(receiver)) error("nullable-access", `${parts.slice(0, -1).join(".")} can be null. Check it with != null before calling ${method}.`, what);
