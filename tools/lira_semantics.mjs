@@ -527,6 +527,10 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       };
       // Resolve a.b.c. Returns { type, member, holder, static } for the last part.
       function memberPath(parts, write = false, node = null) {
+        if (parts[0] === "super") {
+          error("invalid-super-call", `${parts.join(".")} can only be called: call super.name(...).`, parts.join("."));
+          return {};
+        }
         const root = lookup(parts[0]);
         if (!root) return {};
         if (root.kind === "receiver" && inConstructor) {
@@ -825,6 +829,27 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         try { type = expression(call); } finally { awaiting = saved; }
         if (mine.async === false) error("invalid-await", `${what} is not async. TypeScript would await the plain value, but Python can only await an async call.`, what);
         return type;
+      }
+      // D089: call super.name(...) runs the base class method on this. Python's
+      // super() needs the method's own receiver, so not in lambdas or static methods.
+      function superCall(e) {
+        const parts = e.callee.parts, what = parts.join(".");
+        const fail = message => { error("invalid-super-call", message, what); e.args.forEach(expression); };
+        if (parts.length !== 2) return fail(`${what} is not supported. Call a base method directly: call super.name(...).`);
+        if (!members || !owner?.extends || !fn || fn.kind === "constructor") return fail(`call ${what}(...) is only allowed in a method or accessor of a derived class.`);
+        if (inStatic) return fail(`call ${what}(...) is not supported in a static method: Python's super() needs an instance.`);
+        if (scopes.some(scope => scope.lambda)) return fail(`call ${what}(...) is not supported in a lambda: Python's super() would not find the receiver.`);
+        const found = findMember(owner.extends, parts[1]);
+        if (found?.unknown) { e.args.forEach(expression); return; }
+        if (!found || found.member.kind !== "method" || found.member.modifiers?.static) {
+          return fail(`${owner.extends} has no instance method ${parts[1]} to call through super.`);
+        }
+        if (found.member.body === null || found.member.body === undefined) {
+          return fail(`${found.owner.name}.${parts[1]} is abstract, so super has no implementation to call.`);
+        }
+        if (!accessible(found.member, found.owner)) return fail(`${found.owner.name}.${parts[1]} is private.`);
+        checkArgs(found.member.params ?? [], e.args, what);
+        return callResult(found.member, what, e);
       }
       function callResult(callable, what, e) {
         if (callable.modifiers?.async) {
@@ -1142,6 +1167,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               e.args.forEach(expression);
               return;
             }
+            if (e.callee.parts[0] === "super") return superCall(e);
             const standard = standardCall(e);
             if (standard) return standard.type;
             const listed = listMethod(e);

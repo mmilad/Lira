@@ -1,0 +1,8 @@
+# expect: invalid-super-call
+module sil
+define class A
+  define method one() -> number
+    return 1
+define class B extends A
+  define method later() -> function() -> number
+    return lambda() -> number: call super.one()

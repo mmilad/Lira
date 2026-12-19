@@ -619,6 +619,17 @@ define class Temperature
 - Accessors are instance members of classes: static, abstract and interface accessors are refused (`unsupported-accessor`). A subclass keeps the kind of an inherited member: an accessor cannot replace a field or method, or the reverse (`invalid-inheritance`).
 - Like methods, accessors on `this` cannot run in a field initializer or in the constructor before every field is ready (D061, D086).
 
+### Base method calls (D089)
+
+```lira
+define class Square extends Shape
+  define method describe(prefix: string) -> string
+    return call super.describe(prefix) + "!"
+```
+
+- `call super.name(...)` runs the base class implementation of an instance method on `this`. Only in an instance method or accessor of a derived class, not in a constructor (use `call super(...)` there), a static method or a lambda.
+- The base method must exist, have a body and be accessible. `super.x` is never a value (`invalid-super-call`).
+
 ### Chained calls (D087, LIRA-29)
 
 ```lira

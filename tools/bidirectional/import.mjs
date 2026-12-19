@@ -194,8 +194,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
       parts.unshift(identifier(root.name));
       root = root.expression;
     }
-    if (!ts.isIdentifier(root) && root.kind !== K.ThisKeyword) reject(root, "Expected a named receiver");
-    const name = root.kind === K.ThisKeyword ? "this" : identifier(root);
+    // D089: super.name(...) calls a base class method; the checker allows it only as a call.
+    if (root.kind === K.SuperKeyword && parts.length !== 1) reject(root, "Expected a named receiver");
+    if (!ts.isIdentifier(root) && root.kind !== K.ThisKeyword && root.kind !== K.SuperKeyword) reject(root, "Expected a named receiver");
+    const name = root.kind === K.ThisKeyword ? "this" : root.kind === K.SuperKeyword ? "super" : identifier(root);
     const value = parts.length ? { kind: "member", parts: [name, ...parts] } : { kind: "ref", name };
     return mark(n, ref(root, value));
   }

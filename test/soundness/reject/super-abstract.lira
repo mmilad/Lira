@@ -1,0 +1,7 @@
+# expect: invalid-super-call
+module sab
+define abstract class A
+  define abstract method one() -> number
+define class B extends A
+  define method one() -> number
+    return call super.one()

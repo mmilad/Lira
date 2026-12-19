@@ -1,0 +1,5 @@
+# expect: invalid-super-call
+module swb
+define class A
+  define method one() -> number
+    return call super.one()

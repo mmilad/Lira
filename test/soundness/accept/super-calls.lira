@@ -1,0 +1,27 @@
+module supercalls
+define class Shape
+  define property name: string = "shape"
+  define method describe(prefix: string) -> string
+    return prefix + this.name + " with " + template(call this.sides()) + " sides"
+  define method sides() -> number
+    return 0
+define class Square extends Shape
+  define method sides() -> number
+    return 4
+  define method describe(prefix: string) -> string
+    define constant base = call super.describe(prefix + "a ")
+    return base + "!"
+  define getter plain() -> string
+    return call super.describe("")
+define class Cube extends Square
+  define method describe(prefix: string) -> string
+    if prefix == ""
+      return "cube"
+    return "[" + call super.describe(prefix) + "]"
+define export function main()
+  define constant s = construct Square()
+  call print(call s.describe("this is "))
+  call print(s.plain)
+  define constant c = construct Cube()
+  call print(call c.describe("see "))
+  call print(c.plain)
