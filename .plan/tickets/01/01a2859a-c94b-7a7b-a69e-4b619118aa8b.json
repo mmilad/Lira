@@ -5,9 +5,11 @@
   "title": "Model await and asynchronous return behavior",
   "kind": "task",
   "description": "Use read-async and explicit Promise results to evaluate await, sequencing and rejection behavior. Specify the portable subset and independent backend guarantees.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "low",
-  "labels": [],
+  "labels": [
+    "in-progress"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "An async declaration alone cannot describe where execution suspends.",
@@ -26,5 +28,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.531Z",
-  "updatedAt": "2026-12-18T15:36:15.085Z"
+  "updatedAt": "2026-12-19T13:48:48.171Z"
 }

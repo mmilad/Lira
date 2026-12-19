@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e8f-f2c7-784d-88d7-04788d82edfd",
+  "ticketId": "01a2859a-c94b-7a7b-a69e-4b619118aa8b",
+  "body": "Team handoff | in-progress | Claude implements and merges | Codex batch review later | next: Claude implements await on branch claude/lira-31-await\nPlan (D082): await call f(x) as an expression and a statement, only inside async functions and methods, only on a direct call. A known non-async callee is refused (TypeScript awaits any value, Python only awaitables). Un-awaited async calls stay refused (unsupported-async-call), so programs have no concurrency and the two runtimes run the same sequence. TS input AwaitExpression on a call maps to it.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:48:48.197Z"
+}
