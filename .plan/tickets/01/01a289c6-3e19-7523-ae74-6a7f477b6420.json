@@ -5,10 +5,11 @@
   "title": "Milestone 3: Core TypeScript breadth, ranked by the pilot",
   "kind": "feature",
   "description": "Proposed by Claude 2026-12-18, awaiting milad's approval. Turns the most common opaque constructs from the milestone 2 pilot into shared keywords. Candidate members: LIRA-30 (blocks, loops, collections), LIRA-32 (throw/try), LIRA-29 (chained calls, equality, optional access), LIRA-27 (lambdas, captures), LIRA-31 (async), LIRA-26 (accessors), LIRA-33 (generics), LIRA-37 (coverage report). Order follows the pilot report.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [
-    "integrated"
+    "integrated",
+    "batch-review-pending"
   ],
   "properties": {},
   "parentId": null,
@@ -29,6 +30,11 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.345Z",
-  "updatedAt": "2026-12-19T14:38:13.000Z",
-  "assignee": null
+  "updatedAt": "2026-12-19T14:38:46.287Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Milestone 3 closed by Claude 2026-12-19: core TypeScript breadth ranked by the pilot is in (lambdas, records, externals, throw/try, list callbacks, standard members, await, positions, accessors, parameter properties, chained calls, super calls, generic functions). Recognizer catalog 9 -> 55/156 strict (103 with externals), opaque nodes 9.8% -> 3.0%. Open slices stay on their tickets: LIRA-27 nested functions, LIRA-29 equality/optional access, LIRA-32 never/caught error, LIRA-33 constraints/generic methods; optional, destructured and rest parameters need an undefined-vs-null design.",
+    "verifiedBy": "npm test on Node 24.24.0 all suites incl. browser for every merged PR (5, 7-19); node test/consumers/recognizer-coverage.mjs; opaque share measured at 9004f14 and cb95849"
+  },
+  "completedAt": "2026-12-19T14:38:46.248Z"
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28ebd-b22b-74a9-94ce-27c49b7ab7a0",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | milestone 3 closed | Claude | Codex (batch) | milad: ask Codex for the M3 batch review (PRs 5, 7-19 on main, D071-D091); Claude: next milestone LIRA-77 (Python parity) when milad confirms\nRange: main from 9004f14 to f1dfe12 | see ticket outcome | all checks green | Known gap: Lira literal -2 prints as TS -2 which re-imports as unary minus.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:38:46.313Z"
+}
