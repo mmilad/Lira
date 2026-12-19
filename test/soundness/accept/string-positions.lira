@@ -1,0 +1,13 @@
+module strpos
+define function at(s: string, i: number) -> string
+  return s[i]
+define export function main()
+  define constant s = "a\ud83d\ude00b"
+  call print(call at(s, 0))
+  call print(call at(s, 3))
+  call print(call at(s, 1) == "\ud83d")
+  call print(call at(s, 2) == "\ude00")
+  define constant grid = list(list(1, 2), list(3, 4))
+  call print(grid[1][0])
+  define constant i = 1
+  call print(grid[i][i])

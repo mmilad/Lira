@@ -155,13 +155,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null, recordParts: null, listCalls: null, stdCalls: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null, recordParts: null, listCalls: null, stdCalls: null, positions: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, listCalls = null, stdCalls = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, listCalls = null, stdCalls = null, positions = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -819,6 +819,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             if (f === "list" || f === "string") {
               // D069: only list and string positions go through _lira_index; map keys stay values.
               indexTypes?.set(e, index);
+              positions?.set(e, f);
               if (known(index) && index !== "number") error("index-type-mismatch", `${display(type)} index must be a number, got ${display(index)}.`);
               const literal = e.index.kind === "literal" ? e.index.value
                 : e.index.kind === "unary" && e.index.op === "-" && e.index.expr.kind === "literal" ? -e.index.expr.value : null;

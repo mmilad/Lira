@@ -153,11 +153,38 @@ function emitTsExprRaw(expr) {
       return `[${(expr.elements || []).map(emitTsExpr).join(", ")}]`;
     case "map":
       return "{}";
-    case "index":
+    case "index": {
+      const position = tsContext?.positions.get(expr);
+      if (position) return `${tsHelper(position === "list" ? "_lira_at" : "_lira_char")}(${emitTsExpr(expr.target)}, ${emitTsExpr(expr.index)})`;
       return `${emitTsExpr(expr.target)}[${emitTsExpr(expr.index)}]`;
+    }
     default:
       throw Error("Unsupported TS expression " + expr.kind);
   }
+}
+
+// LIRA-81 (D084): TypeScript returns undefined for a list or string position
+// outside [0, length) and writes a property for a list. Lira-authored output
+// checks positions like Python does. The TypeScript reader recognizes these
+// exact declarations and turns the calls back into index nodes.
+export const TS_HELPERS = {
+  _lira_at: `function _lira_at<T>(xs: readonly T[], i: number): T {
+  if (!Number.isInteger(i) || i < 0 || i >= xs.length) throw new RangeError("list index " + i + " is out of range");
+  return xs[i];
+}`,
+  _lira_char: `function _lira_char(s: string, i: number): string {
+  if (!Number.isInteger(i) || i < 0 || i >= s.length) throw new RangeError("string index " + i + " is out of range");
+  return s[i];
+}`,
+  _lira_put: `function _lira_put<T>(xs: T[], i: number, v: T): void {
+  if (!Number.isInteger(i) || i < 0 || i >= xs.length) throw new RangeError("list index " + i + " is out of range");
+  xs[i] = v;
+}`,
+};
+let tsContext = null;
+function tsHelper(name) {
+  tsContext.helpers.add(name);
+  return name;
 }
 
 // D058: Python helpers that give numbers and printed values TypeScript's meaning.
@@ -357,6 +384,11 @@ def _lira_find16(a: bytes, b: bytes, start: int) -> int:
   // LIRA-90: TypeScript evaluates an assignment's target, then its key, then
   // the value; Python evaluates the value first. A call's arguments run in
   // order, so writes whose value may have effects go through these helpers.
+  char: `def _lira_char(s: str, i: float) -> str:
+    a, k = _lira_u16(s), _lira_index(i)
+    if 2 * k >= _lira_builtins.len(a):
+        raise _lira_builtins.IndexError("string index out of range")
+    return _lira_from_u16(a[2 * k:2 * k + 2])`,
   put_at: `def _lira_put_at(xs: list, i: float, v: object) -> None:
     xs[_lira_index(i)] = v`,
   put: `def _lira_put(target: object, key: object, v: object) -> None:
@@ -399,7 +431,7 @@ def _lira_find16(a: bytes, b: bytes, start: int) -> int:
 // LIRA-86 part 2: helpers that other helpers call.
 const PY_HELPER_NEEDS = {
   str_len: ["u16"], str_includes: ["u16"], starts_with: ["u16"], ends_with: ["u16"], split: ["u16"],
-  str_slice: ["u16", "span"], list_slice: ["span"], to_fixed: ["str"], put_at: ["index"],
+  char: ["u16", "index"], str_slice: ["u16", "span"], list_slice: ["span"], to_fixed: ["str"], put_at: ["index"],
   floor: ["whole"], ceil: ["whole"], trunc: ["whole"], round: ["whole"],
 };
 function pyHelper(name) {
@@ -555,6 +587,11 @@ function emitPyExprRaw(expr) {
     case "map":
       return "{}";
     case "index": {
+      // LIRA-81 (D084): a string position counts UTF-16 code units, as in TypeScript.
+      if (pyContext?.positions?.get(expr) === "string") {
+        pyContext.helpers.add("index");
+        return `${pyHelper("char")}(${emitPyExpr(expr.target)}, ${emitPyExpr(expr.index)})`;
+      }
       // A literal index is a checked non-negative integer. Any other number
       // is a float in Python and goes through _lira_index.
       const literal = expr.index.kind === "literal" && expr.index.type === "number";
@@ -596,6 +633,9 @@ function emitTsStmtRaw(stmt, indent) {
     return `${pad}${stmt.name} = ${emitTsExpr(stmt.value)};`;
   }
   if (stmt.op === "set") {
+    if (stmt.target.kind === "index" && tsContext?.positions.get(stmt.target) === "list") {
+      return `${pad}${tsHelper("_lira_put")}(${emitTsExpr(stmt.target.target)}, ${emitTsExpr(stmt.target.index)}, ${emitTsExpr(stmt.value)});`;
+    }
     return `${pad}${emitTsExpr(stmt.target)} = ${emitTsExpr(stmt.value)};`;
   }
   if (stmt.op === "update") {
@@ -851,9 +891,28 @@ export function emitTypeScript(ir, options = {}) {
   if (trace) trace.paths = indexPaths(ir);
   const lines = [];
   lines.push(`// module ${ir.module.name}`);
-  for (const node of ir.body || []) {
-    lines.push(emitTsDecl(node, !!ir.module.sourceKind));
-    lines.push("");
+  // LIRA-81: positions are checked in Lira-authored output only; TypeScript
+  // input keeps its own indexing when printed back.
+  const positions = new WeakMap();
+  if (!ir.module.sourceKind) {
+    try { checkBindings(ir.body, () => {}, { positions, externals: ir.module.externals }); } catch { /* invalid IR: the caller reports it */ }
+  }
+  tsContext = { positions, helpers: new Set() };
+  const declarations = [];
+  try {
+    for (const node of ir.body || []) {
+      declarations.push(emitTsDecl(node, !!ir.module.sourceKind));
+      declarations.push("");
+    }
+  } finally {
+    const used = tsContext.helpers;
+    tsContext = null;
+    // Helpers follow the leading imports (two lines per declaration).
+    const imports = (ir.body ?? []).findIndex(n => n.op !== "import");
+    const head = imports === -1 ? declarations.length : 2 * imports;
+    lines.push(...declarations.slice(0, head));
+    for (const name of Object.keys(TS_HELPERS)) if (used.has(name)) lines.push(TS_HELPERS[name], "");
+    lines.push(...declarations.slice(head));
   }
   if (!ir.module.sourceKind && options.entry && hasExportedMain(ir)) {
     lines.push("main();");
@@ -1076,11 +1135,11 @@ export function emitPython(ir, options = {}) {
   // LIRA-85: Python has no portable way to receive environment-provided names.
   if (ir.module.externals?.length) throw Object.assign(Error("Python cannot know how the external " + ir.module.externals[0].name + " is provided"), { path: "/module/externals/0" });
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap(), listCalls = new WeakMap(), stdCalls = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap(), listCalls = new WeakMap(), stdCalls = new WeakMap(), positions = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write" || code === "python-identifier-normalization") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, stdCalls });
-  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, stdCalls, runtime: runtimeNames(ir), typeChecking: false };
+  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, stdCalls, positions });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, stdCalls, positions, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
