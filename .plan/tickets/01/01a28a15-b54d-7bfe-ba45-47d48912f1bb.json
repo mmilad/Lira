@@ -8,7 +8,8 @@
   "status": "in_progress",
   "priority": "normal",
   "labels": [
-    "consumer-recognizer"
+    "consumer-recognizer",
+    "in-progress"
   ],
   "properties": {},
   "parentId": "01a28a15-6ddf-7384-99ed-f04e8e57180f",
@@ -29,5 +30,5 @@
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:48.205Z",
-  "updatedAt": "2026-12-18T18:01:39.613Z"
+  "updatedAt": "2026-12-19T13:36:10.160Z"
 }

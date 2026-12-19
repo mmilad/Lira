@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e84-61cb-7b67-89ad-38f0f389e625",
+  "ticketId": "01a28a15-b54d-7bfe-ba45-47d48912f1bb",
+  "body": "Team handoff | in-progress | Claude implements and merges | Codex batch review later | next: Claude implements LIRA-86 part 2 on branch claude/project-thread-5345hv\nScope: length on lists and strings (UTF-16 units), string trim/toLowerCase/toUpperCase/includes/startsWith/endsWith/split/slice, list join/includes/slice, number toFixed, Math.min/max/floor/ceil/round/abs/trunc, Number.isInteger/isFinite. Python helpers give exact TypeScript results. Out of scope: chained calls (LIRA-29), find (undefined), Number(text), JSON, Date, regex, flat.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:36:10.185Z"
+}
