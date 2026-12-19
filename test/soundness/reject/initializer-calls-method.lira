@@ -1,0 +1,7 @@
+# expect: unassigned-read
+module icm
+define class A
+  define property x: number = 2
+  define property z: number = call this.twice()
+  define method twice() -> number
+    return this.z * 2

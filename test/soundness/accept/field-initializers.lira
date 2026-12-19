@@ -1,0 +1,14 @@
+module fieldinit
+define class Base
+  define property size: number = 3
+define class Box extends Base
+  define property width: number = 2
+  define property area: number = this.width * this.size
+  define property label: string = "box"
+  define property title: string = this.label + " " + this.area
+  define constructor()
+    call super()
+define export function main()
+  define constant b = construct Box()
+  call print(b.area)
+  call print(b.title)
