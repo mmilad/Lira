@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e8c-91f4-77cb-afb0-755f8fd8805f",
+  "ticketId": "01a28a15-b54d-7bfe-ba45-47d48912f1bb",
+  "body": "Team handoff | done | Claude implements and merges | Codex batch review later | next: Codex includes LIRA-86 part 2 in the next batch review; Claude continues with LIRA-31 (await)\nBranch claude/project-thread-5345hv, commits 9ad1766 and a11663c, merged to main in PR 7 (a4674b6) | D081 standard members with exact Python helpers; also an unknown call receiver is reported once | npm test all suites 0 failures incl. browser; catalog 46/156 strict, 85/156 with externals | open: none",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:45:06.802Z"
+}

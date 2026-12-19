@@ -5,11 +5,11 @@
   "title": "Portable standard library for strings, numbers, lists and sets",
   "kind": "feature",
   "description": "After lambdas land, many Recognizer snippets call standard members: Math.round and Math.max, trim, toLowerCase, regex test, Set.has, list map, filter, some, every, find and reduce, Uint8Array. 7 snippets are blocked by these today and about 40 more call list methods inside lambdas. Use target-mapping.md strengths (exact, compatible, unsupported) per member.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [
     "consumer-recognizer",
-    "in-progress"
+    "batch-review-pending"
   ],
   "properties": {},
   "parentId": "01a28a15-6ddf-7384-99ed-f04e8e57180f",
@@ -17,18 +17,23 @@
   "acceptance": [
     {
       "text": "A ranked member list from the catalog with a mapping decision per member",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact or compatible members convert with trusted TS and Python behavior tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Unsupported members refuse with the member name and range",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T16:56:48.205Z",
-  "updatedAt": "2026-12-19T13:36:10.160Z"
+  "updatedAt": "2026-12-19T13:45:06.774Z",
+  "outcome": {
+    "summary": "Part 1 (D078) list callbacks; part 2 (D081) standard members: string length/trim/toLowerCase/toUpperCase/includes/startsWith/endsWith/split/slice, list length/join/includes/slice, number toFixed, Math.min/max/floor/ceil/round/trunc/abs, Number.isInteger/isFinite, each with exact Python helpers. Members outside the set refuse with their name (unresolved-member). Left for other tickets: chained receivers (LIRA-29), find (undefined contract), Number(text), JSON, Date, regex, flat.",
+    "verifiedBy": "npm test on Node 24.24.0, all suites pass incl. browser; soundness programs standard-strings/numbers/lists identical in Node and CPython; test/api/standard-members.test.mjs; Recognizer catalog 36 -> 46/156 (85 with externals). PR 7 merged at a4674b6."
+  },
+  "completedAt": "2026-12-19T13:45:06.736Z"
 }
