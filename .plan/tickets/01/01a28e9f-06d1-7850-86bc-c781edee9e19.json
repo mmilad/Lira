@@ -5,31 +5,38 @@
   "title": "Field initializers may read fields that are not initialized yet",
   "kind": "bug",
   "description": "Found while adding parameter properties (LIRA-26). define property y: number = this.x + 1 was accepted when x was declared below or only assigned in the constructor: strict TypeScript fails with TS2729 and Python raised AttributeError. A method call on this in an initializer could also read an unset field (TypeScript undefined, Python AttributeError). Fix (D086): initializers read only own fields initialized above them or base fields; this-calls and this-values are refused while an own field is not ready.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "An accepted program must compile in strict TypeScript and behave the same in Python.",
   "acceptance": [
     {
       "text": "Reads of later or constructor-assigned fields in initializers are refused",
-      "met": false
+      "met": true
     },
     {
       "text": "Method calls on this in initializers are refused while a field is not ready",
-      "met": false
+      "met": true
     },
     {
       "text": "Earlier and base fields stay readable",
-      "met": false
+      "met": true
     },
     {
       "text": "npm test passes",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-19T14:05:16.353Z",
-  "updatedAt": "2026-12-19T14:05:16.353Z"
+  "updatedAt": "2026-12-19T14:06:19.903Z",
+  "outcome": {
+    "summary": "Instance field initializers may read only own fields initialized above them or base fields; method calls and this values in initializers are refused while an own field is not ready (D086).",
+    "verifiedBy": "Soundness reject initializer-reads-later-field, initializer-reads-constructor-field, initializer-calls-method; accept field-initializers.lira; npm test on Node 24.24.0 all suites pass incl. browser. PR 12 merged at b40c035."
+  },
+  "completedAt": "2026-12-19T14:06:19.868Z"
 }

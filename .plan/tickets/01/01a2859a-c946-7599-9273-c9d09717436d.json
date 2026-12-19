@@ -5,9 +5,11 @@
   "title": "Preserve getters, setters and class member semantics",
   "kind": "task",
   "description": "Design Lira spelling and mappings for getter and setter pairs. Cover instance versus static methods, property mutation, constructors and method-only interfaces. Assess inheritance separately.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "low",
-  "labels": [],
+  "labels": [
+    "in-progress"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "Accessors can run code and a read cannot be replaced with a field lookup without review.",
@@ -26,5 +28,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.526Z",
-  "updatedAt": "2026-12-18T15:36:15.081Z"
+  "updatedAt": "2026-12-19T14:06:19.990Z"
 }

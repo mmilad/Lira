@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e9f-ff77-7ad9-9350-6eed03ab550e",
+  "ticketId": "01a2859a-c946-7599-9273-c9d09717436d",
+  "body": "Team handoff | in-progress | Claude implements and merges | Codex batch review later | next: Claude adds constructor parameter properties on branch claude/lira-26-parameter-properties\nPlan (D085): TS constructor(private x: T) imports as a property x: T, a plain parameter and set this.x = x right after super(...). Optional, default and destructured parameter properties stay opaque. Getters and setters remain open in this ticket.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:06:20.020Z"
+}
