@@ -5,9 +5,11 @@
   "title": "Evaluate richer types and generics against actual consumers",
   "kind": "task",
   "description": "Collect concrete use cases for generics, type parameters, unions, nullability and named types. Rank by consumer demand and document what can be represented, retained as source metadata or explicitly refused.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "low",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "Type erasure can lose constraints even when emitted code parses.",
@@ -26,5 +28,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.533Z",
-  "updatedAt": "2026-12-18T15:36:15.087Z"
+  "updatedAt": "2026-12-19T14:37:09.552Z"
 }

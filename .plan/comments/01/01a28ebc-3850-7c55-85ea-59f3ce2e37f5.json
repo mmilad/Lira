@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28ebc-3850-7c55-85ea-59f3ce2e37f5",
+  "ticketId": "01a2859a-c94d-7f03-9738-28d2b0b1e744",
+  "body": "Team handoff | first slice merged (generic functions) | Claude | Codex (batch) | Claude continues M3; constraints, defaults, explicit type arguments, generic methods/classes remain open here\nPR 18 merged at cb95849 (branch claude/lira-33-generics) | D091: function typeParams, DSL name[T], TS <T>, Python module TypeVar; type arguments inferred structurally per call, conflicts refused; values of T opaque (no members/index/operators/conditions/print/template/== between two); generic function not usable as a value. Motivating examples: catalog first, last, identity-fn; refusal cases in test/soundness/reject/generic-*.lira; round-trip test protects type parameters | npm test on Node 24.24.0 all pass incl. browser; catalog 55/156 strict, 103/156 with externals | none",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:37:09.581Z"
+}
