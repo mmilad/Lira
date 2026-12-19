@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e9f-06d1-7850-86bc-c781edee9e19",
+  "number": 91,
+  "title": "Field initializers may read fields that are not initialized yet",
+  "kind": "bug",
+  "description": "Found while adding parameter properties (LIRA-26). define property y: number = this.x + 1 was accepted when x was declared below or only assigned in the constructor: strict TypeScript fails with TS2729 and Python raised AttributeError. A method call on this in an initializer could also read an unset field (TypeScript undefined, Python AttributeError). Fix (D086): initializers read only own fields initialized above them or base fields; this-calls and this-values are refused while an own field is not ready.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "why": "An accepted program must compile in strict TypeScript and behave the same in Python.",
+  "acceptance": [
+    {
+      "text": "Reads of later or constructor-assigned fields in initializers are refused",
+      "met": false
+    },
+    {
+      "text": "Method calls on this in initializers are refused while a field is not ready",
+      "met": false
+    },
+    {
+      "text": "Earlier and base fields stay readable",
+      "met": false
+    },
+    {
+      "text": "npm test passes",
+      "met": false
+    }
+  ],
+  "createdBy": "Claude",
+  "createdAt": "2026-12-19T14:05:16.353Z",
+  "updatedAt": "2026-12-19T14:05:16.353Z"
+}

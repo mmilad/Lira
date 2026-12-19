@@ -1,0 +1,7 @@
+# expect: unassigned-read
+module irc
+define class A
+  define property x: number
+  define property y: number = this.x + 1
+  define constructor(x: number)
+    set this.x = x

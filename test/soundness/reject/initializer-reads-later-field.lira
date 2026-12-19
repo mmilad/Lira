@@ -1,0 +1,5 @@
+# expect: unassigned-read
+module irl
+define class A
+  define property y: number = this.x + 1
+  define property x: number = 2

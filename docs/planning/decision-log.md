@@ -734,3 +734,10 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - The TypeScript reader recognizes the three helpers only when their declaration is exactly Lira's text, drops the declarations and reads the calls back as index nodes, so Lira -> TypeScript -> Lira keeps the IR. It also reads nested positions such as `grid[i][j]`.
 - TypeScript input printed back as TypeScript keeps its own indexing; only Lira-authored IR (no `sourceKind`) gets the checks.
 - Evaluation order is unchanged: the helper's arguments run target, position, value, as the plain TypeScript expression did (D083).
+
+## D086 — Field initializers read only fields initialized above them (LIRA-91)
+
+2026-12-19, milestone 3. Found while adding parameter properties (LIRA-26): `define property y: number = this.x + 1` was accepted when `x` was declared below it or only assigned in the constructor. Strict TypeScript rejects that (TS2729), and Python raised AttributeError, because field initializers run in declaration order before the constructor body.
+
+- An instance field initializer may read `this.f` only when `f` is an own instance field with an initializer declared above it, or a field of a base class (initialized before the derived class's fields). Otherwise `unassigned-read`.
+- Calling a method on `this` or using `this` as a value in an initializer is refused while any own instance field, including the one being initialized, is not ready, because the method could read it (TypeScript would read undefined, Python fails). This mirrors the constructor rule of D061.

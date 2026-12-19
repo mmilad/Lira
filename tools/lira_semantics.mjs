@@ -444,9 +444,17 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       const inConstructor = fn?.kind === "constructor";
       // A constructor may not hand out this (method call, value) before every
       // field is assigned: TypeScript would read undefined, Python would fail.
+      // LIRA-91: a field initializer runs in declaration order before the
+      // constructor body, so it may read only fields initialized above it.
+      const inInitializer = !fn && members && node.kind === "property" && !node.modifiers?.static;
+      const fieldIndex = inInitializer ? owner.members.indexOf(node) : -1;
+      const ready = m => m.op === "define" && m.kind === "property" && !m.modifiers?.static && !!m.init && owner.members.indexOf(m) < fieldIndex;
+      // The field being initialized is not ready either: a method it calls could read it.
+      const notReady = () => owner.members.filter(m => m.op === "define" && m.kind === "property" && !m.modifiers?.static && !ready(m));
+      const initializing = node;
       const earlyThis = what => {
-        const missing = inConstructor ? unassignedFields(owner) : [];
-        if (missing.length) error("unassigned-read", `The constructor ${what} before ${missing.map(m => m.name).join(", ")} ${missing.length === 1 ? "is" : "are"} assigned.`, "this");
+        const missing = inConstructor ? unassignedFields(owner) : inInitializer ? notReady() : [];
+        if (missing.length) error("unassigned-read", `${inConstructor ? "The constructor" : `The initializer of ${initializing.name}`} ${what} before ${missing.map(m => m.name).join(", ")} ${missing.length === 1 ? "is" : "are"} ${inConstructor ? "assigned" : "initialized"}.`, "this");
       };
       const lookup = name => {
         if (name === "this" && members) {
@@ -483,6 +491,14 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           if (!field) { if (found?.member?.kind !== "property") earlyThis(`calls this.${parts[1]}`); }
           else if (!(write && parts.length === 2) && !flow.assigned.has(field)) {
             error("unassigned-read", `this.${field.name} is read before the constructor assigns it.`, "this." + field.name);
+          }
+        }
+        if (root.kind === "receiver" && inInitializer) {
+          const field = owner.members?.find(m => m.op === "define" && m.kind === "property" && m.name === parts[1] && !m.modifiers?.static);
+          if (field && !ready(field)) {
+            error("unassigned-read", `The initializer of ${initializing.name} reads this.${field.name}, which is ${field.init ? "initialized below it" : "only assigned in the constructor"}. Field initializers run in order, before the constructor.`, "this." + field.name);
+          } else if (!field && findMember(owner.name, parts[1])?.member?.kind === "method") {
+            earlyThis(`calls this.${parts[1]}`);
           }
         }
         let type, isStatic = false;
