@@ -724,3 +724,13 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 - When the value of a `set` may run code (a call, a construction or an await) and the target is an index or a member of a member path (`a.b.c`, whose `a.b` the value could replace), Python writes through a helper call, whose arguments run in TypeScript's order: `_lira_put_at(xs, i, v)` for list positions (checked by `_lira_index` after the value, D069), `_lira_put(m, k, v)` for map keys and record fields, `_lira_put_attr(obj, "name", v)` for attributes.
 - Other writes keep plain Python assignment: a value without effects cannot observe the order, and a plain name or `this.x` cannot be replaced by the value (Python refuses writes to module variables from functions).
+
+## D084 — Positions are checked in TypeScript too (LIRA-81)
+
+2026-12-19, milestone 3. D069 left a list or string position outside `[0, length)` as a precondition: Python raised, TypeScript returned undefined or wrote a property. Lira-authored TypeScript output now fails the same way.
+
+- Reads of a list or string position print `_lira_at(xs, i)` or `_lira_char(s, i)`; writes to a list position print `_lira_put(xs, i, v)`. The helpers throw `RangeError` unless `i` is an integer in `[0, length)`, and are declared once per file after the imports. Map keys are not positions and stay `m[k]`.
+- Python reads a string position as one UTF-16 code unit (`_lira_char`), like TypeScript. It used to index code points, so `"a\ud83d\ude00b"[3]` was out of range in Python and `"b"` in TypeScript.
+- The TypeScript reader recognizes the three helpers only when their declaration is exactly Lira's text, drops the declarations and reads the calls back as index nodes, so Lira -> TypeScript -> Lira keeps the IR. It also reads nested positions such as `grid[i][j]`.
+- TypeScript input printed back as TypeScript keeps its own indexing; only Lira-authored IR (no `sourceKind`) gets the checks.
+- Evaluation order is unchanged: the helper's arguments run target, position, value, as the plain TypeScript expression did (D083).

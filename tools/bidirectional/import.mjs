@@ -1,6 +1,7 @@
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
+import { TS_HELPERS } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
 // ts.SyntaxKind maps some values to range markers such as FirstStatement.
@@ -201,7 +202,23 @@ function analyze(source, moduleName, { externals = false } = {}) {
 
   const skipParens = n => ts.isParenthesizedExpression(n) ? skipParens(n.expression) : n;
 
+  // LIRA-81 (D084): checked positions printed by Lira's TypeScript writer.
+  // Only calls to the exact helper declarations of this file count.
+  function positionCall(n, standalone) {
+    const name = ts.isIdentifier(n.expression) ? n.expression.text : null;
+    if (!name || !liraHelpers.has(name) || n.questionDotToken || n.typeArguments || n.arguments.some(ts.isSpreadElement)) return null;
+    if (name === "_lira_put") {
+      if (!standalone || n.arguments.length !== 3) return null;
+      const [target, index, value] = n.arguments;
+      return mark(n, { op: "set", target: { kind: "index", target: expr(target), index: expr(index) }, value: expr(value) });
+    }
+    if (standalone || n.arguments.length !== 2) return null;
+    return mark(n, { kind: "index", target: expr(n.arguments[0]), index: expr(n.arguments[1]) });
+  }
+
   function call(n, standalone = false) {
+    const position = positionCall(n, standalone);
+    if (position) return position;
     if (n.questionDotToken || n.typeArguments) reject(n, "Optional or generic call");
     const target = n.expression;
     // console.log(x) and list.push(x) are the TS spellings of the Lira builtins.
@@ -264,7 +281,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
       return mark(n, { kind: "record", fields });
     }
     if (ts.isElementAccessExpression(n) && !n.questionDotToken) {
-      return mark(n, { kind: "index", target: access(n.expression), index: expr(n.argumentExpression) });
+      // LIRA-81: a nested position (grid[i][j]) indexes the inner result.
+      const target = ts.isElementAccessExpression(n.expression) ? expr(n.expression) : access(n.expression);
+      return mark(n, { kind: "index", target, index: expr(n.argumentExpression) });
     }
     if (ts.isStringLiteral(n)) return mark(n, { kind: "literal", type: "string", value: n.text });
     if (ts.isNumericLiteral(n) && Number.isFinite(Number(n.text)))
@@ -507,11 +526,15 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(n);
   }
 
+  // LIRA-81: helper declarations exactly as Lira prints them.
+  const liraHelpers = new Map(file.statements
+    .filter(n => ts.isFunctionDeclaration(n) && n.name && Object.hasOwn(TS_HELPERS, n.name.text) && n.getText() === TS_HELPERS[n.name.text])
+    .map(n => [n.name.text, n]));
   try {
     if (/^#!|^\s*\/\/\/\s*<|@ts-|@jsx|@sourceMappingURL/m.test(source)) reject(file, "Source directives");
     const ir = {
       module: { op: "module", name: moduleName, sourceKind: ts.isExternalModule(file) ? "module" : "script" },
-      body: file.statements.map(declaration),
+      body: file.statements.filter(n => !liraHelpers.has(n.name?.text) || n !== liraHelpers.get(n.name.text)).map(declaration),
     };
     if (externals) {
       const names = externalNames(file, diagnostics);

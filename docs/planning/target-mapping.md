@@ -171,7 +171,8 @@ The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric
 | print(10 / 2), print(true), print(1e16) | 5, true, 10000000000000000 | same | D058 helpers `_lira_div` and `_lira_str` |
 | xs[4 / 2] | element | element | D058: exact division yields an int |
 | xs[7 / 2] | undefined | IndexError (D066 `_lira_index`) | precondition, both invalid |
-| xs[i] with computed negative or out-of-range i | undefined (read), sets a property or extends (write) | IndexError, never wraps (D069) | precondition, both invalid |
+| xs[i] with computed negative, fractional or out-of-range i | RangeError from `_lira_at` / `_lira_put` (D084) | IndexError, never wraps (D069) | both fail after the same output |
+| s[i] on a string | `_lira_char(s, i)`: one UTF-16 code unit, RangeError outside the string | `_lira_char(s, i)`: the same code unit, IndexError outside | exact (D084) |
 | Two lists compared with == | identity | contents | rejected: comparison-type-mismatch (D053) |
 | List or map used as a condition | always true | false when empty | rejected: condition-type-mismatch (D053) |
 | "a" + 1 | "a1" | TypeError | rejected: operand-type-mismatch (D053) |

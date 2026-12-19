@@ -3,6 +3,11 @@ import { User } from "./models";
 
 import { UserStore } from "./store";
 
+function _lira_at<T>(xs: readonly T[], i: number): T {
+  if (!Number.isInteger(i) || i < 0 || i >= xs.length) throw new RangeError("list index " + i + " is out of range");
+  return xs[i];
+}
+
 export class UserApiService {
   private store: UserStore;
   private nextId: number = 1;
@@ -42,7 +47,7 @@ export class UserApiService {
       if ((count === 0)) {
         return "[]";
       }
-      let first: User = users[0];
+      let first: User = _lira_at(users, 0);
       return first.name;
     }
     return "not-found";
