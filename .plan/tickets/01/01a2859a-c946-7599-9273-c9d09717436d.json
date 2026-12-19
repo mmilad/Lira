@@ -8,7 +8,7 @@
   "status": "in_progress",
   "priority": "low",
   "labels": [
-    "in-progress"
+    "batch-review-pending"
   ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
@@ -28,5 +28,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.526Z",
-  "updatedAt": "2026-12-19T14:06:19.990Z"
+  "updatedAt": "2026-12-19T14:07:41.828Z"
 }

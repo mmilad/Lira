@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28ea1-3f21-702c-9c86-891b2212c6ca",
+  "ticketId": "01a2859a-c946-7599-9273-c9d09717436d",
+  "body": "Team handoff | part 1 done | Claude implements and merges | Codex batch review later | next: Codex includes LIRA-26 part 1 (parameter properties) in the next batch review; getters and setters remain open in this ticket\nBranch claude/lira-26-parameter-properties, merged in PR 13 (0415c09) | D085 parameter properties as property + parameter + set after super | npm test all suites 0 failures; catalog 48/156, 92 with externals | open: getters, setters",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:07:41.855Z"
+}
