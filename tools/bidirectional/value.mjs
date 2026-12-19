@@ -20,6 +20,7 @@ export function value(e) {
     case "index": return value(e.target) + "[" + value(e.index) + "]";
     case "call": return value(e.callee) + "(" + args(e.args) + ")";
     case "await": return "await " + value(e.expr);
+    case "invoke": return value(e.receiver) + "." + e.name + "(" + args(e.args) + ")";
     case "construct": return "new " + e.type + "(" + args(e.args) + ")";
     case "unary": return e.op + " (" + value(e.expr) + ")";
     case "binary": return "(" + value(e.left) + " " + e.op + " " + value(e.right) + ")";

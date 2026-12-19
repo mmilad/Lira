@@ -35,6 +35,9 @@ const checks = {
   // D082: await on a direct call is modeled; store stays an unresolved name.
   "read-async": f => f.modifiers.async && f.body[0].value.kind === "await" &&
     f.body[0].value.expr.callee.parts.join(".") === "store.read",
+  // D087: a method on a call result is an invoke node.
+  canonical: f => f.init.expression.kind === "invoke" && f.init.expression.name === "toLowerCase" &&
+    f.init.expression.receiver.callee.parts.join(".") === "key.trim",
   // D054: strict equality is Lira equality. Loose equality stays refused below.
   branches: f => f.body[0].condition.op === "==" && f.body[0].condition.right.value === 1,
 };
@@ -61,7 +64,6 @@ for (const [id, check] of Object.entries(checks)) {
 // TypeScript. The smallest unmodeled node is kept as opaque text, and every
 // other target is refused with its ts.syntax keyword at that path.
 const opaque = {
-  canonical: ["CallExpression", "key.trim().toLowerCase()"],
   shadow: ["Block", '{ const x = "local"; log(x) }'],
   "current-user": ["Parameter", "s?: Session"],
   deliver: ["TryStatement", "try {\n    await send(m)\n  } catch {\n    await queue(m)\n  }"],

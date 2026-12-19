@@ -489,6 +489,32 @@ function parsePostfix(p) {
 }
 
 function parseCallTail(p) {
+  // LIRA-29 (D087): call (expr).m(...) calls a method on a computed value.
+  if (p.peek()?.type === "(") {
+    p.take();
+    const receiver = parseOr(p);
+    if (!p.match(")")) throw new Error("expected ) after the receiver of call (...)");
+    if (p.peek()?.type !== ".") throw new Error("call (value) needs a method: call (a * b).toFixed(2)");
+    return parseChain(p, receiver);
+  }
+  return parseChain(p, parsePathCall(p));
+}
+
+// call a.b().c(): each further .name(...) calls a method on the result.
+function parseChain(p, expr) {
+  while (p.peek()?.type === ".") {
+    p.take();
+    const name = takeMemberName(p);
+    if (!name) throw new Error("invalid member in call chain");
+    if (!p.match("(")) throw new Error("a chained member must be called: call a.trim().toLowerCase()");
+    const args = parseArgListFromTokens(p);
+    if (!p.match(")")) throw new Error("expected ) after call args");
+    expr = { kind: "invoke", receiver: expr, name, args };
+  }
+  return expr;
+}
+
+function parsePathCall(p) {
   const parts = [];
   const first = p.take();
   if (!first || (first.type !== "id" && first.type !== "keyword")) {
@@ -1360,6 +1386,7 @@ function reviewSource(text) {
     if (line.startsWith("call ")) {
       try {
         const expr = parseCallExpr(line.slice("call ".length).trim());
+        if (expr.kind === "invoke") throw new Error("a chained call cannot be a statement yet; store its result: define constant x = call ...");
         counters.stmt += 1;
         // `call super(...)` runs the base constructor (D057).
         if (expr.callee.kind === "ref" && expr.callee.name === "super") {

@@ -53,12 +53,17 @@ export function operations(ir) {
       case "opaque": event("opaque", n.language + "." + n.syntax); break;
       case "call":
         child("callee"); args("args"); event("call", value(n.callee)); break;
+      // LIRA-29: the receiver runs first, then the arguments, then the call.
+      case "invoke":
+        child("receiver"); args("args"); event("call", value(n.receiver) + "." + n.name); break;
       case "super": args("args"); event("call", "super"); break;
       // LIRA-31: the call runs first, then the caller suspends until it settles.
-      case "await":
-        if (n.op) { child("value"); event("await", value(n.value.callee)); }
-        else { child("expr"); event("await", value(n.expr.callee)); }
+      case "await": {
+        const call = n.op ? n.value : n.expr;
+        child(n.op ? "value" : "expr");
+        event("await", call.kind === "invoke" ? value(call.receiver) + "." + call.name : value(call.callee));
         break;
+      }
       case "construct": args("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
       case "unary": child("expr"); break;
@@ -143,7 +148,7 @@ export function describe(ir, links = []) {
       if (n.op === "super") say("Runs the base constructor with " + (n.args.length ? n.args.map(value).join(", ") : "no arguments"));
       if (n.op === "await") say("Calls " + value(n.value) + " and waits for its result");
       if (n.op && n.op !== "call" && n.op !== "super" && n.op !== "await" && !n.kind) throw Error("Unknown statement " + n.op);
-      for (const k of ["left", "right", "expr", "index", "target"]) nested(k, depth);
+      for (const k of ["left", "right", "expr", "receiver", "index", "target"]) nested(k, depth);
       if (n.op === "await") nested("value", depth);
       many("args", depth); many("elements", depth);
     }

@@ -216,6 +216,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return mark(n, { kind: "index", target: expr(n.arguments[0]), index: expr(n.arguments[1]) });
   }
 
+  const isComputed = n => ts.isCallExpression(n) || ts.isParenthesizedExpression(n) || ts.isElementAccessExpression(n);
   function call(n, standalone = false) {
     const position = positionCall(n, standalone);
     if (position) return position;
@@ -234,6 +235,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
         n.arguments.length === 1 && checker.isArrayType(checker.getTypeAtLocation(target.expression))) {
       return mark(n, { op: "call", callee: { kind: "ref", name: "append" },
         args: [access(target.expression), expr(n.arguments[0])] });
+    }
+    // LIRA-29 (D087): a method on a computed receiver (a call, an index or a
+    // parenthesized value) is an invoke node; a name path stays a callee.
+    if (ts.isPropertyAccessExpression(target) && !target.questionDotToken && isComputed(target.expression)) {
+      if (standalone) reject(n, "A chained call cannot be a statement yet");
+      return mark(n, { kind: "invoke", receiver: expr(target.expression), name: identifier(target.name), args: n.arguments.map(expr) });
     }
     const callee = access(n.expression);
     if (["print", "append"].includes(callee.name)) callee.ordinary = true;

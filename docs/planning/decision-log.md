@@ -749,3 +749,12 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - The TypeScript reader turns each parameter with `public`, `protected`, `private` or `readonly` into a property with those modifiers and the parameter's type, a plain parameter, and `set this.name = name`. The writes come first in the constructor body, right after `call super(...)`, which is when TypeScript assigns parameter properties. The properties precede the constructor among the class members.
 - Lira, Python and TypeScript output use this explicit form; it reads back to the same IR. Field initializers still cannot read these fields, since they run before the constructor (D086).
 - Optional, defaulted, rest and destructured parameter properties stay opaque (`ts.syntax.Constructor`).
+
+## D087 — Chained calls on computed receivers (LIRA-29)
+
+2026-12-19, milestone 3. The Recognizer catalog chains calls (`s.trim().toLowerCase()`, `xs.filter(...).map(...)`, `builder.add().build()`); the TypeScript reader kept them opaque because a call's callee had to be a name or a member path.
+
+- New expression `{ kind: "invoke", receiver, name, args }`: a method call on any expression. DSL `call a.f().g()` chains after a call, `call (expr).m()` takes any other receiver.
+- The checker resolves the method on the receiver's type in the same order as path calls: standard members (D081), list callbacks (D078), then class methods (static, accessibility and kind checks as for path calls). An unknown or nullable receiver type is refused.
+- The receiver runs once, before the arguments, in both targets. Python reuses the standard-member helpers, so `call (x).toFixed(2)` prints `_lira_to_fixed(x, 2)`.
+- The TypeScript reader turns a property-access call whose object is a call, a parenthesized expression or an element access into `invoke`. A chained call as a statement stays refused for now; store the result.
