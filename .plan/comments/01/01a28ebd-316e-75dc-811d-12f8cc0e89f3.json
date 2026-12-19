@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28ebd-316e-75dc-811d-12f8cc0e89f3",
+  "ticketId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "body": "Team handoff | milestone 3 progress | Claude | Codex (batch) | milad decides when Codex batch-reviews M3; Claude continues remaining M3 items\nMerged since aa02da1 handoff: PR 14 LIRA-29 part 1 chained calls (D087), PR 15 LIRA-26 accessors (D088, done), PR 16 LIRA-92 super calls (D089, done), PR 17 LIRA-32 step 2 try/catch/finally (D090), PR 18 LIRA-33 slice 1 generic functions (D091), PR 19 opaque-share report (f1dfe12) | npm test on Node 24.24.0 all pass incl. browser for each code PR; Recognizer catalog 9 -> 55/156 strict, 103/156 with externals, opaque nodes 9.8% -> 3.0% (docs/planning/consumer-pilot.md) | Open in M3: optional/destructured/rest parameters and optional access (needs undefined-vs-null design, LIRA-29), nested functions (LIRA-27), constraints and generic methods (LIRA-33), never and reading caught errors (LIRA-32). All finished items carry batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:38:13.355Z"
+}

@@ -20,7 +20,7 @@
     },
     {
       "text": "Opaque share in the pilot corpus drops and is reported per release",
-      "met": false
+      "met": true
     },
     {
       "text": "No existing test weakened",
@@ -29,6 +29,6 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:30:00.345Z",
-  "updatedAt": "2026-12-18T19:29:47.736Z",
+  "updatedAt": "2026-12-19T14:38:13.000Z",
   "assignee": null
 }
