@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b59-7afc-7955-a9bc-01b5580b94ed",
+  "ticketId": "01a28a15-b3dd-797f-8bdb-c2a154d8ca0f",
+  "body": "Recognizer recheck: 4 snippets refuse template parts whose type is unknown: fields of external types (user.firstName with externals: true) and this.name where the class field is initialized with a string literal (field). The second looks like a missing inference for class field initializers. For externals, consider an explicit text conversion or an external type field declaration rather than accepting unknown.",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:50:26.940Z"
+}

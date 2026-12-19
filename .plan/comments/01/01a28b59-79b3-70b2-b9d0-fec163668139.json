@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b59-79b3-70b2-b9d0-fec163668139",
+  "ticketId": "01a2859a-c946-7d29-9c8c-6afd2f467bc2",
+  "body": "Recognizer recheck (main e406945, externals on): nested function declarations are now the top LIRA-27 blocker, 6 snippets and the only blocker in all 6; function expressions 2, block-bodied arrows 1, untyped lambda outside list callbacks 1 (keyFor = c => ...).",
+  "author": "Claude",
+  "createdAt": "2026-12-18T22:50:26.611Z"
+}
