@@ -120,6 +120,9 @@ function emitTsExprRaw(expr) {
     // LIRA-31 (D082): await on one direct call.
     case "await":
       return `(await ${emitTsExpr(expr.expr)})`;
+    // LIRA-29 (D087): a method on a computed receiver.
+    case "invoke":
+      return `${chainReceiver(expr.receiver, emitTsExpr)}.${expr.name}(${(expr.args || []).map(emitTsExpr).join(", ")})`;
     case "record":
       return `{ ${expr.fields.map(f => f.shorthand ? f.name : `${f.name}: ${emitTsExpr(f.value)}`).join(", ")} }`;
     case "template":
@@ -440,13 +443,21 @@ function pyHelper(name) {
   return "_lira_" + name;
 }
 
+// LIRA-29: a receiver that is not a call, name or index is parenthesized,
+// so 1.5 or a * b keep their meaning before ".method(...)".
+function chainReceiver(receiver, emit) {
+  const text = emit(receiver);
+  // Binary and conditional expressions are always printed in parentheses.
+  return ["call", "invoke", "ref", "member", "index", "binary", "conditional"].includes(receiver.kind) ? text : `(${text})`;
+}
+
 // LIRA-90: whether evaluating an expression can run code (a call, a
 // construction or an await). Lambda bodies run later, not here.
 function hasEffects(e) {
   if (!e || typeof e !== "object") return false;
   if (Array.isArray(e)) return e.some(hasEffects);
   if (e.kind === "lambda") return false;
-  if (e.kind === "call" || e.kind === "construct" || e.kind === "await") return true;
+  if (e.kind === "call" || e.kind === "invoke" || e.kind === "construct" || e.kind === "await") return true;
   return Object.values(e).some(v => v && typeof v === "object" && hasEffects(v));
 }
 // A write whose value may have effects, to a target Python would evaluate
@@ -524,6 +535,18 @@ function emitPyExprRaw(expr) {
       return `(${emitPyExpr(expr.then)} if ${emitPyExpr(expr.condition)} else ${emitPyExpr(expr.else)})`;
     case "await":
       return `(await ${emitPyExpr(expr.expr)})`;
+    case "invoke": {
+      const receiver = chainReceiver(expr.receiver, emitPyExpr);
+      const args = (expr.args || []).map(emitPyExpr);
+      const standard = pyContext?.stdCalls?.get(expr);
+      if (standard) return `${pyHelper(standard.helper)}(${[receiver, ...args].join(", ")})`;
+      const method = pyContext?.listCalls?.get(expr);
+      if (method) {
+        pyContext.helpers.add("list");
+        return `${pyHelper(method)}(${[receiver, ...args].join(", ")})`;
+      }
+      return `${receiver}.${expr.name}(${args.join(", ")})`;
+    }
     case "template":
       if (!expr.parts.length) return '""';
       return expr.parts.length === 1 ? pyText(expr.parts[0]) : `(${expr.parts.map(pyText).join(" + ")})`;

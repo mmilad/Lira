@@ -601,7 +601,21 @@ define constant pages = call Math.ceil(total / size)
 - Strings: `length`, `trim()`, `toLowerCase()`, `toUpperCase()`, `includes(s)`, `startsWith(s)`, `endsWith(s)`, `split(s)`, `slice(start)`, `slice(start, end)`. Lengths and positions count UTF-16 code units, as in TypeScript.
 - Lists: `length`, `join(s)` on a list of text, `includes(v)` on a list of strings, numbers or booleans, `slice(start)`, `slice(start, end)`.
 - Numbers: `toFixed(digits)`. Functions: `Math.min`, `Math.max`, `Math.floor`, `Math.ceil`, `Math.round`, `Math.trunc`, `Math.abs`, `Number.isInteger`, `Number.isFinite`, unless the program declares its own `Math` or `Number`.
-- The receiver must be a name or a member path; read a computed value into a constant first. `length` cannot be assigned.
+- The receiver is a name, a member path, a chained call or a parenthesized expression (D087). `length` cannot be assigned.
+
+### Chained calls (D087, LIRA-29)
+
+```lira
+define constant slug = call title.trim().toLowerCase()
+define constant n = call c.next().next().value()
+define constant fixed = call (price * 1.2).toFixed(2)
+define constant parts = call (call read(path)).split(",")
+```
+
+- A method call can follow another call: `call a.f().g()`. Any other computed receiver goes in parentheses: `call (expr).m(...)`.
+- The receiver is evaluated once, before the arguments. Standard members (D081), list callbacks (D078) and class methods resolve on its type; a nullable receiver is refused (`nullable-access`).
+- A chained call cannot be a statement yet; store its result in a constant.
+- IR: `{ kind: "invoke", receiver, name, args }`.
 
 ### await (D082, LIRA-31)
 

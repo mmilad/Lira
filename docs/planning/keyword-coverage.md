@@ -22,7 +22,6 @@ A row is disabled for py while it uses any of these keywords.
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.Block | 1 | shadow |
-| ts.syntax.CallExpression | 1 | canonical |
 | ts.syntax.FunctionDeclaration | 1 | capture |
 | ts.syntax.NeverKeyword | 1 | fail |
 | ts.syntax.Parameter | 1 | current-user |
@@ -39,7 +38,6 @@ A row is disabled for lira while it uses any of these keywords.
 | ts.getter | 1 | getter |
 | ts.setter | 1 | setter |
 | ts.syntax.Block | 1 | shadow |
-| ts.syntax.CallExpression | 1 | canonical |
 | ts.syntax.FunctionDeclaration | 1 | capture |
 | ts.syntax.NeverKeyword | 1 | fail |
 | ts.syntax.Parameter | 1 | current-user |

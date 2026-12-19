@@ -30,6 +30,12 @@ function expression(e) {
     case "construct": return "construct " + e.type + args(e.args);
     case "call": return "call " + expression(e.callee) + args(e.args);
     case "await": return "await " + expression(e.expr);
+    // LIRA-29 (D087): call a.b().c() continues a chain; any other receiver is parenthesized.
+    case "invoke": {
+      const receiver = ["call", "invoke"].includes(e.receiver.kind) ? expression(e.receiver)
+        : ["binary", "conditional"].includes(e.receiver.kind) ? "call " + expression(e.receiver) : "call (" + expression(e.receiver) + ")";
+      return receiver + "." + e.name + args(e.args);
+    }
     case "unary": return e.op + " (" + expression(e.expr) + ")";
     case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
     // LIRA-83: always parenthesized, because the else branch extends as far as possible.

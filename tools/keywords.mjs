@@ -67,7 +67,7 @@ export function keywordsOf(ir) {
       return;
     }
     if (e.kind === "call" && e.callee.kind === "member") out.push({ keyword: "expr.member", path: path + "/callee" });
-    for (const key of ["expr", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
+    for (const key of ["expr", "receiver", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
     (e.kind === "record" ? e.fields : []).forEach((f, i) => expression(f.value, `${path}/fields/${i}/value`));
     for (const key of ["args", "elements", "parts"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
   }
@@ -130,7 +130,7 @@ export const SHARED = new Set([
   "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.update", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super", "stmt.await",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
-  "expr.unary.-", "expr.unary.not", "expr.lambda", "expr.conditional", "expr.template", "expr.record", "expr.await",
+  "expr.unary.-", "expr.unary.not", "expr.lambda", "expr.conditional", "expr.template", "expr.record", "expr.await", "expr.invoke",
   ...["+", "-", "*", "/", "==", "!=", "<", ">", "<=", ">=", "and", "or"].map(op => "expr.binary." + op),
   "builtin.print", "builtin.append",
 ]);

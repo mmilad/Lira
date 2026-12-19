@@ -122,6 +122,7 @@ export const STD_STATICS = {
   },
 };
 const STD_NAMES = new Set(Object.values(STD_METHODS).flatMap(Object.keys));
+const LIST_CALLBACKS = new Set(["map", "filter", "some", "every", "reduce"]);
 
 // D060: a callable with `-> inferred` (IR returns null) gets the result type
 // its return statements agree on. Inference runs as silent passes until no new
@@ -617,18 +618,30 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           // An unknown receiver was already reported (or is external); do not
           // resolve the path a second time.
           if (!known(receiver)) { e.args.forEach(expression); return { type: undefined }; }
-          kind = family(nonNull(receiver));
-          spec = STD_METHODS[kind]?.[method];
-          if (!spec) return;
-          if (isNullable(receiver)) error("nullable-access", `${parts.slice(0, -1).join(".")} can be null. Check it with != null before calling ${method}.`, what);
-          if (found.length) {
+          if (found.length && STD_METHODS[family(nonNull(receiver))]?.[method]) {
             error("unsupported-member-value", `Read ${parts.slice(0, -1).join(".")} into a constant before calling ${method} on it.`, what);
             e.args.forEach(expression);
-            return { type: spec.returns === "receiver" ? nonNull(receiver) : spec.returns };
+            return { type: undefined };
           }
+          return standardMethod(e, receiver, method, parts.slice(0, -1).join("."), e.callee);
         }
-        stdCalls?.set(e.callee, { helper: spec.helper, static: !kind });
+        stdCalls?.set(e.callee, { helper: spec.helper, static: true });
         notAsync(e);
+        return standardArgs(e, spec, what);
+      }
+      // LIRA-86 part 2, LIRA-29: a standard method of a known receiver type.
+      // `key` records the helper for the emitter (the callee of a path call,
+      // the node itself for a chained call).
+      function standardMethod(e, receiver, method, receiverText, key) {
+        const kind = family(nonNull(receiver)), spec = STD_METHODS[kind]?.[method];
+        if (!spec) return;
+        const what = receiverText + "." + method;
+        if (isNullable(receiver)) error("nullable-access", `${receiverText} can be null. Check it with != null before calling ${method}.`, what);
+        stdCalls?.set(key, { helper: spec.helper, static: false });
+        notAsync(e);
+        return standardArgs(e, spec, what, receiver, kind, method);
+      }
+      function standardArgs(e, spec, what, receiver, kind, method) {
         const element = nonNull(receiver)?.element;
         const actual = e.args.map(expression);
         if (spec.rest) {
@@ -666,13 +679,16 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       // receiver is not known to be a list.
       function listMethod(e) {
         const parts = e.callee.parts, method = parts[parts.length - 1];
-        if (!["map", "filter", "some", "every", "reduce"].includes(method)) return;
+        if (!LIST_CALLBACKS.has(method)) return;
         const receiver = callReceiver(e).type;
         if (!known(receiver)) { e.args.forEach(expression); return { type: undefined }; }
+        return listCallback(e, receiver, method, parts.slice(0, -1).join("."), e.callee);
+      }
+      function listCallback(e, receiver, method, receiverText, key) {
         if (family(nonNull(receiver)) !== "list") return;
-        const what = parts.join(".");
-        if (isNullable(receiver)) error("nullable-access", `${parts.slice(0, -1).join(".")} can be null. Check it with != null before calling ${method}.`, what);
-        listCalls?.set(e.callee, method);
+        const what = receiverText + "." + method;
+        if (isNullable(receiver)) error("nullable-access", `${receiverText} can be null. Check it with != null before calling ${method}.`, what);
+        listCalls?.set(key, method);
         notAsync(e);
         const element = nonNull(receiver).element;
         const count = method === "reduce" ? 2 : 1;
@@ -697,6 +713,36 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         if (known(result) && result !== "boolean") error("condition-type-mismatch", `The callback of ${what} must return a boolean, got ${display(result)}.`);
         return { type: method === "filter" ? nonNull(receiver) : "boolean" };
       }
+      // LIRA-29 (D087): a method called on a computed receiver, such as
+      // s.trim().toLowerCase() or (a * b).toFixed(2). The receiver runs once.
+      function invoke(e) {
+        const receiver = expression(e.receiver);
+        const text = e.receiver.kind === "call" || e.receiver.kind === "invoke" ? `${describeCall(e.receiver)}` : "(...)";
+        const what = text + "." + e.name;
+        if (!known(receiver)) { e.args.forEach(expression); return; }
+        const standard = standardMethod(e, receiver, e.name, text, e) ?? listCallback(e, receiver, e.name, text, e);
+        if (standard) return standard.type;
+        const type = expand(nonNull(receiver));
+        if (isNullable(receiver)) error("nullable-access", `${text} can be null. Check it with != null before calling ${e.name}.`, what);
+        if (typeof type === "string" && types.has(type)) {
+          const found = findMember(type, e.name);
+          if (found?.unknown) { e.args.forEach(expression); return; }
+          const member = found?.member;
+          if (!member || member.modifiers?.static || member.kind !== "method") {
+            error(member ? "invalid-call" : "unresolved-member", member ? `${type}.${e.name} is not an instance method.` : `${type} has no member ${e.name}.`, e.name);
+            e.args.forEach(expression);
+            return;
+          }
+          if (!accessible(member, found.owner)) {
+            error("inaccessible-member", `${found.owner.name}.${e.name} is ${member.modifiers.private ? "private" : "protected"}.`, e.name);
+          }
+          checkArgs(member.params ?? [], e.args, what);
+          return callResult(member, what, e);
+        }
+        if (known(type)) error("unresolved-member", `${display(type)} has no portable member ${e.name}.`, e.name);
+        e.args.forEach(expression);
+      }
+      const describeCall = c => c.kind === "invoke" ? describeCall(c.receiver) + "." + c.name + "()" : (c.callee.kind === "ref" ? c.callee.name : c.callee.parts.join(".")) + "()";
       function checkArgs(params, args, what) {
         const actual = args.map(expression);
         if (!params) return;
@@ -713,15 +759,15 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       // LIRA-31 (D082): the call an enclosing await suspends on, and whether
       // its callee turned out to be async (undefined while unknown).
       let awaiting = null;
-      const awaitedBy = e => awaiting?.callee === e.callee ? awaiting : null;
+      const awaitedBy = e => awaiting && awaiting.callee === (e.callee ?? e) ? awaiting : null;
       const notAsync = e => { const a = awaitedBy(e); if (a) a.async = false; };
       function awaitCall(call) {
-        const what = call.callee.kind === "ref" ? call.callee.name : call.callee.parts.join(".");
+        const what = call.kind === "invoke" ? call.name : call.callee.kind === "ref" ? call.callee.name : call.callee.parts.join(".");
         if (!fn?.modifiers?.async || scopes.some(scope => scope.lambda)) {
           error("invalid-await", `await is only allowed in the body of an async function or method${scopes.some(scope => scope.lambda) ? ", not in a lambda" : ""}.`, "await");
         }
         const saved = awaiting;
-        const mine = awaiting = { callee: call.callee, async: undefined };
+        const mine = awaiting = { callee: call.callee ?? call, async: undefined };
         let type;
         try { type = expression(call); } finally { awaiting = saved; }
         if (mine.async === false) error("invalid-await", `${what} is not async. TypeScript would await the plain value, but Python can only await an async call.`, what);
@@ -886,6 +932,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             return "string";
           }
           case "await": return awaitCall(e.expr);
+          case "invoke": return invoke(e);
           case "conditional": {
             // LIRA-83: both targets evaluate the condition, then one branch.
             condition(e.condition, "if ... then ... else");

@@ -28,7 +28,7 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | make-adder | clean | pass | — | yes | yes | yes |
 | to-names | TS2304 | pass | — | yes | blocked | blocked |
 | clamp | clean | pass | — | yes | yes | yes |
-| canonical | clean | pass | CallExpression | yes | blocked | blocked |
+| canonical | clean | pass | — | yes | yes | yes |
 | shadow | TS2304 | pass | Block | yes | blocked | blocked |
 | branches | clean | pass | — | yes | yes | yes |
 | read-async | TS2304 | pass | — | yes | blocked | blocked |

@@ -1,0 +1,27 @@
+module chained
+define class Counter
+  define property n: number = 0
+  define method next() -> Counter
+    set this.n = this.n + 1
+    call print(template("next ", this.n))
+    return this
+  define method value() -> number
+    return this.n
+define function tag(s: string) -> string
+  call print("arg " + s)
+  return s
+define export function main()
+  define constant key = "  Hello World  "
+  call print(call key.trim().toLowerCase())
+  call print(call (2.5 * 1.2).toFixed(2))
+  define constant words = list("a", "", "bc", "d")
+  call print(call words.filter(lambda(w) -> inferred: w.length > 0).map(lambda(w) -> inferred: call w.toUpperCase()).join("-"))
+  define constant c = construct Counter()
+  call print(call c.next().next().value())
+  define constant pieces = call (call tag("x,y")).split(",")
+  call print(pieces.length)
+  define constant parts = call key.trim().split(" ")
+  call print(parts.length)
+  call print(call (words[2]).toUpperCase())
+  call print(call (if c.n > 1 then "many" else "few").toUpperCase())
+  call print(call (call c.next().value()).toFixed(1))
