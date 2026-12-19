@@ -1,0 +1,40 @@
+module writeorder
+define class Box
+  define property n: number = 0
+define class Holder
+  define property box: Box = construct Box()
+  define method swap() -> number
+    call print("swap")
+    set this.box = construct Box()
+    return 7
+define function pos(n: number) -> number
+  call print("index")
+  return n
+define function val(n: number) -> number
+  call print("value")
+  return n
+define function key(k: string) -> string
+  call print("key")
+  return k
+define export function main()
+  define constant xs = list(1, 2)
+  set xs[call pos(0)] = call val(5)
+  call print(xs[0])
+  set xs[1] = call val(6)
+  call print(xs[1])
+  define constant grid = list(list(1, 2), list(3, 4))
+  define constant row = grid[1]
+  set row[call pos(0)] = call val(9)
+  call print(row[0])
+  define constant m: map[string, number] = map()
+  set m[call key("a")] = call val(1)
+  call print(m["a"])
+  define constant h = construct Holder()
+  define constant old = h.box
+  set h.box.n = call h.swap()
+  call print(old.n)
+  call print(h.box.n)
+  define constant p: record[x: number] = record(x: 0)
+  define constant r = record(inner: p)
+  set r.inner.x = call val(3)
+  call print(p.x)

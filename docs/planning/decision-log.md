@@ -717,3 +717,10 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - A rejection propagates through each await to the async `main` in both. Uncaught, both stop with a nonzero status after the same standard output (D077).
 - TypeScript prints `(await f(x))` and `await f(x);`, Python `(await f(x))` and `await f(x)`. Facts report an `await` operation for the callee after its `call`.
 - Not included: `Promise` values, `Promise.all`, fire-and-forget calls, `for await`, async lambdas.
+
+## D083 — Writes keep TypeScript's evaluation order in Python (LIRA-90)
+
+2026-12-19, milestone 3. Found while planning LIRA-81: `set xs[call pos(0)] = call val(5)` printed "index, value" in TypeScript and "value, index" in Python, because Python evaluates the right side of an assignment before its target.
+
+- When the value of a `set` may run code (a call, a construction or an await) and the target is an index or a member of a member path (`a.b.c`, whose `a.b` the value could replace), Python writes through a helper call, whose arguments run in TypeScript's order: `_lira_put_at(xs, i, v)` for list positions (checked by `_lira_index` after the value, D069), `_lira_put(m, k, v)` for map keys and record fields, `_lira_put_attr(obj, "name", v)` for attributes.
+- Other writes keep plain Python assignment: a value without effects cannot observe the order, and a plain name or `this.x` cannot be replaced by the value (Python refuses writes to module variables from functions).
