@@ -574,6 +574,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         });
         return t.returns;
       }
+      // Standard calls are recorded by their callee: a call statement is
+      // checked and emitted as a copy of the node, but shares its callee.
       // LIRA-86 part 2 (D081): the receiver of a member call such as s.trim().
       function callReceiver(e) {
         const parts = e.callee.parts;
@@ -609,7 +611,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             return { type: spec.returns === "receiver" ? nonNull(receiver) : spec.returns };
           }
         }
-        stdCalls?.set(e, { helper: spec.helper, static: !kind });
+        stdCalls?.set(e.callee, { helper: spec.helper, static: !kind });
         const element = nonNull(receiver)?.element;
         const actual = e.args.map(expression);
         if (spec.rest) {
@@ -653,7 +655,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         if (family(nonNull(receiver)) !== "list") return;
         const what = parts.join(".");
         if (isNullable(receiver)) error("nullable-access", `${parts.slice(0, -1).join(".")} can be null. Check it with != null before calling ${method}.`, what);
-        listCalls?.set(e, method);
+        listCalls?.set(e.callee, method);
         const element = nonNull(receiver).element;
         const count = method === "reduce" ? 2 : 1;
         if (e.args.length !== count) {

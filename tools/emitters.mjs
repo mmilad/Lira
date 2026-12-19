@@ -430,7 +430,7 @@ function emitPyExprRaw(expr) {
     case "member": {
       // LIRA-86 part 2: xs.length and s.length (UTF-16 code units).
       const length = pyContext?.stdCalls?.get(expr);
-      if (length) return `${pyHelper(length.helper)}(${pyMember({ kind: "member", parts: expr.parts.slice(0, -1) }, pyContext.recordParts.get(expr))})`;
+      if (length && ["len", "str_len"].includes(length.helper)) return `${pyHelper(length.helper)}(${pyMember({ kind: "member", parts: expr.parts.slice(0, -1) }, pyContext.recordParts.get(expr))})`;
       return pyMember(expr);
     }
     case "record":
@@ -475,14 +475,14 @@ function emitPyExprRaw(expr) {
         const [list, item] = expr.args || [];
         return `${emitPyExpr(list)}.append(${emitPyExpr(item)})`;
       }
-      const standard = pyContext?.stdCalls?.get(expr);
+      const standard = pyContext?.stdCalls?.get(expr.callee);
       if (standard) {
         // LIRA-86 part 2: Math.max(a, b) -> _lira_max(a, b); s.trim() -> _lira_trim(s).
         const receiver = standard.static ? []
           : [pyMember({ kind: "member", parts: expr.callee.parts.slice(0, -1) }, pyContext.recordParts.get(expr.callee))];
         return `${pyHelper(standard.helper)}(${[...receiver, ...expr.args.map(emitPyExpr)].join(", ")})`;
       }
-      const method = pyContext?.listCalls?.get(expr);
+      const method = pyContext?.listCalls?.get(expr.callee);
       if (method) {
         pyContext.helpers.add("list");
         pyContext.helpers.add(method);
