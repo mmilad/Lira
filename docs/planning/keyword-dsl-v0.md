@@ -589,6 +589,20 @@ return call items.reduce(lambda(sum, item) -> inferred: sum + item.price, 0)
 - The callbacks see the elements present when the call starts. If a callback shrinks the list, Python raises an error where TypeScript would skip the missing positions.
 - `find` is not supported yet: TypeScript returns undefined when nothing matches.
 
+### Standard members (D081, LIRA-86)
+
+```lira
+define constant empty = items.length == 0
+define constant key = call raw.trim()
+define constant label = call price.toFixed(2)
+define constant pages = call Math.ceil(total / size)
+```
+
+- Strings: `length`, `trim()`, `toLowerCase()`, `toUpperCase()`, `includes(s)`, `startsWith(s)`, `endsWith(s)`, `split(s)`, `slice(start)`, `slice(start, end)`. Lengths and positions count UTF-16 code units, as in TypeScript.
+- Lists: `length`, `join(s)` on a list of text, `includes(v)` on a list of strings, numbers or booleans, `slice(start)`, `slice(start, end)`.
+- Numbers: `toFixed(digits)`. Functions: `Math.min`, `Math.max`, `Math.floor`, `Math.ceil`, `Math.round`, `Math.trunc`, `Math.abs`, `Number.isInteger`, `Number.isFinite`, unless the program declares its own `Math` or `Number`.
+- The receiver must be a name or a member path; read a computed value into a constant first. `length` cannot be assigned.
+
 ### for-in (F13)
 
 ```lira

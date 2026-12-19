@@ -1,0 +1,4 @@
+# expect: argument-type-mismatch
+module sjn
+define function f(xs: list[number]) -> string
+  return call xs.join(",")

@@ -66,9 +66,10 @@ test("summaries preserve ambiguity and describe nested code separately", () => {
 test("target support is independent and unsupported input never silently degrades", () => {
   // D060: rows whose only gap was an omitted result type now reach Lira and
   // Python, and TS -> Lira -> TS keeps the omission. The others stay refused
-  // (unresolved names, accessors, block lambdas, toFixed, mixed + operands).
+  // (unresolved names, accessors, block lambdas, mixed + operands).
   // D071: make-adder, a lambda returning an expression lambda, converts too.
-  const convertible = ["numeric", "predicate", "discount", "within", "reader", "balance", "default-user", "async", "make-adder", "branches"];
+  // D081: currency (toFixed) and clamp (Math.min, Math.max) convert through Python helpers.
+  const convertible = ["numeric", "predicate", "discount", "within", "reader", "balance", "default-user", "async", "make-adder", "branches", "currency", "clamp"];
   for (const { id } of cases.slice(0,20)) {
     const { ir, links } = sample(id);
     assert.ok(describe(ir, links));

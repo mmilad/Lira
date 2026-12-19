@@ -12,7 +12,7 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | predicate | clean | pass | — | yes | yes | yes |
 | discount | clean | pass | — | yes | yes | yes |
 | within | clean | pass | — | yes | yes | yes |
-| currency | clean | pass | — | yes | blocked | blocked |
+| currency | clean | pass | — | yes | yes | yes |
 | reader | clean | pass | — | yes | yes | yes |
 | balance | clean | pass | — | yes | yes | yes |
 | default-user | clean | pass | — | yes | yes | yes |
@@ -27,7 +27,7 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | setter | clean | pass | — | yes | blocked | blocked |
 | make-adder | clean | pass | — | yes | yes | yes |
 | to-names | TS2304 | pass | — | yes | blocked | blocked |
-| clamp | clean | pass | — | yes | blocked | blocked |
+| clamp | clean | pass | — | yes | yes | yes |
 | canonical | clean | pass | CallExpression | yes | blocked | blocked |
 | shadow | TS2304 | pass | Block | yes | blocked | blocked |
 | branches | clean | pass | — | yes | yes | yes |
@@ -37,4 +37,4 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | capture | clean | pass | FunctionDeclaration | yes | blocked | blocked |
 | fail | clean | pass | NeverKeyword | yes | blocked | blocked |
 
-The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. 9 of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, block-bodied lambdas or omitted parameter types, or the checker refuses them (unresolved names, number methods). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and throwing values other than an Error with a string message.
+The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. 11 of the 20 positive catalog rows reach DSL v0 and Python; the others use accessors, block-bodied lambdas or omitted parameter types, or the checker refuses them (unresolved names). The current-user and fail rows keep the optional parameter and the never annotation as opaque text. Separate controls cover optional access and throwing values other than an Error with a string message.

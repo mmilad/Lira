@@ -80,6 +80,49 @@ const nonNull = type => type?.kind === "nullable" ? type.inner : type === "null"
 const isNullable = type => type?.kind === "nullable";
 const known = type => type !== undefined && type !== null;
 
+// LIRA-86 part 2 (D081): standard members spelled as in TypeScript. Each maps
+// to a Python helper that reproduces the TypeScript result exactly (strings
+// as UTF-16 code units). `args` lists the parameter types; `optional` how many
+// trailing ones may be left out; `rest` takes any number of numbers.
+// "element" stands for the receiver list's element type.
+const STRING_LIST = { kind: "list", element: "string" };
+export const STD_METHODS = {
+  string: {
+    trim: { args: [], returns: "string", helper: "trim" },
+    toLowerCase: { args: [], returns: "string", helper: "lower" },
+    toUpperCase: { args: [], returns: "string", helper: "upper" },
+    includes: { args: ["string"], returns: "boolean", helper: "str_includes" },
+    startsWith: { args: ["string"], returns: "boolean", helper: "starts_with" },
+    endsWith: { args: ["string"], returns: "boolean", helper: "ends_with" },
+    split: { args: ["string"], returns: STRING_LIST, helper: "split" },
+    slice: { args: ["number", "number"], optional: 1, returns: "receiver", helper: "str_slice" },
+  },
+  list: {
+    join: { args: ["string"], returns: "string", helper: "join" },
+    includes: { args: ["element"], returns: "boolean", helper: "list_includes" },
+    slice: { args: ["number", "number"], optional: 1, returns: "receiver", helper: "list_slice" },
+  },
+  number: {
+    toFixed: { args: ["number"], returns: "string", helper: "to_fixed" },
+  },
+};
+export const STD_STATICS = {
+  Math: {
+    min: { rest: true, returns: "number", helper: "min" },
+    max: { rest: true, returns: "number", helper: "max" },
+    floor: { args: ["number"], returns: "number", helper: "floor" },
+    ceil: { args: ["number"], returns: "number", helper: "ceil" },
+    round: { args: ["number"], returns: "number", helper: "round" },
+    trunc: { args: ["number"], returns: "number", helper: "trunc" },
+    abs: { args: ["number"], returns: "number", helper: "abs" },
+  },
+  Number: {
+    isInteger: { args: ["number"], returns: "boolean", helper: "is_integer" },
+    isFinite: { args: ["number"], returns: "boolean", helper: "is_finite" },
+  },
+};
+const STD_NAMES = new Set(Object.values(STD_METHODS).flatMap(Object.keys));
+
 // D060: a callable with `-> inferred` (IR returns null) gets the result type
 // its return statements agree on. Inference runs as silent passes until no new
 // result is learned, so a call may precede the callee's definition. A result
@@ -112,13 +155,13 @@ export function checkBindings(body, report, options = {}) {
   const results = new Map();
   for (let k = 0; k <= inferredCallables.length; k++) {
     const learned = results.size;
-    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null, recordParts: null, listCalls: null }, { results, final: false });
+    checkPass(body, () => {}, { ...options, printTypes: null, indexTypes: null, orderTypes: null, exprTypes: null, textTypes: null, recordParts: null, listCalls: null, stdCalls: null }, { results, final: false });
     if (results.size === learned) break;
   }
   checkPass(body, report, options, { results, final: true });
 }
 
-function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, listCalls = null, legacyEquality = false } = {}, inference) {
+function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, listCalls = null, stdCalls = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
   const types = new Map(); // local class and interface declarations
@@ -470,6 +513,17 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             continue;
           }
           if (typeof type !== "string" || !types.has(type)) {
+            // LIRA-86 part 2: length of a list or string (UTF-16 code units).
+            if (parts[k] === "length" && k === parts.length - 1 && ["list", "string"].includes(family(type))) {
+              if (write) {
+                error("immutable-binding", `Cannot assign to ${text}. TypeScript would resize the list or ignore the write.`, text);
+                return {};
+              }
+              // Only a full read is emitted as a length; a call receiver ending
+              // in length is reported by the call (see standardCall).
+              if (node?.kind === "member" && node.parts.length === parts.length) stdCalls?.set(node, { helper: family(type) === "list" ? "len" : "str_len" });
+              return { type: "number", length: true };
+            }
             if (known(type) && (primitive.has(family(type)) || ["list", "map"].includes(family(type)))) {
               error("unresolved-member", `${display(type)} has no portable member ${parts[k]}.`, text);
             }
@@ -519,6 +573,71 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           if (mismatch(t.params[k], p)) error("argument-type-mismatch", `The callback of ${what} takes ${display(t.params[k])}, but receives ${display(p)}.`);
         });
         return t.returns;
+      }
+      // LIRA-86 part 2 (D081): the receiver of a member call such as s.trim().
+      function callReceiver(e) {
+        const parts = e.callee.parts;
+        if (parts.length === 2) return { type: bindingType(lookup(parts[0])) };
+        return memberPath(parts.slice(0, -1), false, e.callee);
+      }
+      // Standard members of strings, lists and numbers, and Math and Number
+      // functions. Returns undefined when the call is not one of them.
+      function standardCall(e) {
+        const parts = e.callee.parts, method = parts[parts.length - 1], what = parts.join(".");
+        let spec, receiver, kind;
+        if (parts.length === 2 && STD_STATICS[parts[0]] && !resolve(parts[0])) {
+          spec = STD_STATICS[parts[0]][method];
+          if (!spec) {
+            error("unresolved-member", `${parts[0]} has no portable member ${method}.`, what);
+            e.args.forEach(expression);
+            return { type: undefined };
+          }
+        } else {
+          if (!STD_NAMES.has(method)) return;
+          const found = callReceiver(e);
+          receiver = found.type;
+          kind = family(nonNull(receiver));
+          spec = STD_METHODS[kind]?.[method];
+          if (!spec) return;
+          if (isNullable(receiver)) error("nullable-access", `${parts.slice(0, -1).join(".")} can be null. Check it with != null before calling ${method}.`, what);
+          if (found.length) {
+            error("unsupported-member-value", `Read ${parts.slice(0, -1).join(".")} into a constant before calling ${method} on it.`, what);
+            e.args.forEach(expression);
+            return { type: spec.returns === "receiver" ? nonNull(receiver) : spec.returns };
+          }
+        }
+        stdCalls?.set(e, { helper: spec.helper, static: !kind });
+        const element = nonNull(receiver)?.element;
+        const actual = e.args.map(expression);
+        if (spec.rest) {
+          actual.forEach((t, k) => {
+            if (known(t) && t !== "number") error("argument-type-mismatch", `Argument ${k + 1} of ${what} must be a number, got ${display(t)}.`);
+          });
+        } else {
+          const min = spec.args.length - (spec.optional ?? 0);
+          if (actual.length < min || actual.length > spec.args.length) {
+            const count = min === spec.args.length ? `${min}` : `${min} or ${spec.args.length}`;
+            error("argument-count-mismatch", `${what} expects ${count} argument${spec.args.length === 1 ? "" : "s"}, got ${actual.length}.`);
+          }
+          actual.forEach((t, k) => {
+            if (k >= spec.args.length) return;
+            const expected = spec.args[k] === "element" ? element : spec.args[k];
+            if (known(expected) && known(t) && (mismatch(expected, t) || (isNullable(t) && !isNullable(expected)))) {
+              error("argument-type-mismatch", `Argument ${k + 1} of ${what} must be ${display(expected)}, got ${display(t)}.`);
+            }
+          });
+        }
+        // join and includes compare or format elements; only text joins and
+        // only primitive values compare the same way in both targets.
+        if (kind === "list" && ["join", "includes"].includes(method) && !known(element)) {
+          error("unknown-element-type", `${what} needs a list whose element type is known. Give the list a type such as list[string].`);
+        } else if (kind === "list" && method === "join" && element !== "string") {
+          error("argument-type-mismatch", `${what} joins text only, got ${display(receiver)}. TypeScript and Python format other values differently.`);
+        }
+        if (kind === "list" && method === "includes" && known(element) && !primitive.has(family(nonNull(element)) ?? "null")) {
+          error("comparison-type-mismatch", `${what} on ${display(receiver)} compares identity in TypeScript and contents in Python.`);
+        }
+        return { type: spec.returns === "receiver" ? nonNull(receiver) : spec.returns };
       }
       // LIRA-86: map, filter, some, every and reduce on lists, called with a
       // callback of exactly the arity Lira passes. Returns undefined when the
@@ -873,6 +992,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               e.args.forEach(expression);
               return;
             }
+            const standard = standardCall(e);
+            if (standard) return standard.type;
             const listed = listMethod(e);
             if (listed) return listed.type;
             const { member, record } = memberPath(e.callee.parts, false, e.callee);

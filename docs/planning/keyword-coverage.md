@@ -51,7 +51,7 @@ A row is disabled for lira while it uses any of these keywords.
 
 ## Python input
 
-28/28 generated Python fixtures pass structural re-import. Of the top-level nodes, 22 are modeled declarations and 94 are opaque (including comments and imports). An opaque node preserves Python source and blocks translation to Lira and TypeScript. A modeled declaration can still contain native expressions.
+28/28 generated Python fixtures pass structural re-import. Of the top-level nodes, 22 are modeled declarations and 96 are opaque (including comments and imports). An opaque node preserves Python source and blocks translation to Lira and TypeScript. A modeled declaration can still contain native expressions.
 
 | Python keyword | Files | Paths relative to test/lira_output/py |
 |---|---|---|

@@ -36,6 +36,12 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `record[x: number]` | `{ x: number }` | `dict[str, object]` | compatible | D075: Python annotations do not carry field types; Lira checks them |
 | `record(x: 1, y)` | `{ x: 1, y }` | `{"x": 1.0, "y": y}` | exact | D075: field reads and writes become `p["x"]` in Python; equality and truthiness refused |
 | `call xs.map(lambda(x) -> inferred: e)` | `xs.map(((x) => e))` | `_lira_map(xs, (lambda x: e))` | exact | D078: also filter, some, every, reduce; one-element callbacks; a list that shrinks during the call raises in Python |
+| `s.length`, `call s.slice(a, b)` | `s.length`, `s.slice(a, b)` | `_lira_str_len(s)`, `_lira_str_slice(s, a, b)` | exact | D081: UTF-16 code units; also includes, startsWith, endsWith, split |
+| `call s.trim()` | `s.trim()` | `_lira_trim(s)` | exact | D081: TypeScript's whitespace set, not Python's |
+| `call s.toLowerCase()` | `s.toLowerCase()` | `_lira_lower(s)` | compatible | D081: same rules; Unicode table versions can differ for new characters |
+| `xs.length`, `call xs.join(", ")` | `xs.length`, `xs.join(", ")` | `_lira_len(xs)`, `_lira_join(xs, ", ")` | exact | D081: join on text lists only; includes and slice too |
+| `call n.toFixed(2)` | `n.toFixed(2)` | `_lira_to_fixed(n, 2.0)` | exact | D081: exact binary value, halves away from zero |
+| `call Math.round(x)` | `Math.round(x)` | `_lira_round(x)` | exact | D081: also min, max, floor, ceil, trunc, abs, Number.isInteger, Number.isFinite; signed zeros kept |
 | `interface` | `interface` | `typing.Protocol` | compatible | Structural in both; Python Protocols are opt-in typing |
 | `class` | `class` | `class` | exact | |
 | `abstract` class | `abstract class` | `abc.ABC` | compatible | |
