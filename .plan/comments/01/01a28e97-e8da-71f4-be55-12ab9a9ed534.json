@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e97-e8da-71f4-be55-12ab9a9ed534",
+  "ticketId": "01a28e97-7dd3-7c7b-99bb-b1b5c34be74a",
+  "body": "Team handoff | done | Claude implements and merges | Codex batch review later | next: Codex includes LIRA-90 in the next batch review; Claude continues with LIRA-81 (TS range checks)\nBranch claude/lira-90-write-order, commit f330c2e, merged in PR 10 (ebe4798) | D083 | npm test all suites 0 failures | open: update with / on a member of a member path (this.box.n /= call f()) still evaluates the target after the value in Python; not covered yet",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:57:29.944Z"
+}

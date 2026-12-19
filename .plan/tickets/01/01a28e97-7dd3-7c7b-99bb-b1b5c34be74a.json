@@ -5,27 +5,34 @@
   "title": "Python evaluates a write's value before its target",
   "kind": "bug",
   "description": "Found while planning LIRA-81. set xs[call pos(0)] = call val(5) printed index, value in TypeScript and value, index in Python: Python evaluates the right side of an assignment first. The same applies to map keys and to a.b.c = v when the value replaces a.b. Fix (D083): when the value may run code, Python writes through _lira_put_at / _lira_put / _lira_put_attr, whose arguments run in TypeScript's order.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "Accepted programs must print the same in both targets.",
   "acceptance": [
     {
       "text": "Index, map key, record field and nested attribute writes keep TypeScript's order",
-      "met": false
+      "met": true
     },
     {
       "text": "Soundness program fails before and passes after",
-      "met": false
+      "met": true
     },
     {
       "text": "npm test passes",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-19T13:57:02.531Z",
-  "updatedAt": "2026-12-19T13:57:02.531Z"
+  "updatedAt": "2026-12-19T13:57:29.917Z",
+  "outcome": {
+    "summary": "When a write's value may run code and the target is an index or a member of a member path, Python writes through _lira_put_at/_lira_put/_lira_put_attr so target, key and value evaluate in TypeScript's order (D083).",
+    "verifiedBy": "Soundness accept write-order.lira fails before (value printed before index) and passes after; npm test on Node 24.24.0 all suites pass incl. browser. PR 10 merged at ebe4798."
+  },
+  "completedAt": "2026-12-19T13:57:29.887Z"
 }
