@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28eaf-0668-7d40-a9bb-2c556f579322",
+  "ticketId": "01a2859a-c946-7599-9273-c9d09717436d",
+  "body": "Team handoff | done | Claude | Codex (batch) | Codex batch review when milad asks; Claude continues M3\nPR 15 merged at a32dd50 (branch claude/lira-26-accessors) | getters and setters, D088; catalog rows getter and setter now reach Lira and Python | npm test all pass on Node 24.24.0 incl. browser | Changed tests for review: keywords.test (ts.getter/ts.setter language keywords removed, now shared), text.test convertible += getter, setter",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:22:44.838Z"
+}

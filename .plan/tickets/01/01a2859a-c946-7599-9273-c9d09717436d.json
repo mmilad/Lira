@@ -5,7 +5,7 @@
   "title": "Preserve getters, setters and class member semantics",
   "kind": "task",
   "description": "Design Lira spelling and mappings for getter and setter pairs. Cover instance versus static methods, property mutation, constructors and method-only interfaces. Assess inheritance separately.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "low",
   "labels": [
     "batch-review-pending"
@@ -16,17 +16,22 @@
   "acceptance": [
     {
       "text": "Use getter, setter and mutation fixtures plus paired and read-only accessors",
-      "met": false
+      "met": true
     },
     {
       "text": "Check receiver binding, visibility, call count and write behavior",
-      "met": false
+      "met": true
     },
     {
       "text": "Unsupported signatures and inheritance report exact limitations",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-17T20:04:03.526Z",
-  "updatedAt": "2026-12-19T14:07:41.828Z"
+  "updatedAt": "2026-12-19T14:22:44.815Z",
+  "outcome": {
+    "summary": "Part 1 constructor parameter properties (PR 13, D085). Part 2 getters and setters (PR 15, merged a32dd50, D088): shared decl.getter/decl.setter, DSL define getter/setter, checker pairs (type, access), read/write/update rules, invalid-call, unsupported-accessor for static/abstract/interface, invalid-inheritance when an accessor replaces a field or method, construction-time rules; Python property()/@x.setter/@x.getter keeping member order.",
+    "verifiedBy": "npm test on Node 24.24.0 all suites incl. browser; test/api/accessors.test.mjs; soundness accept/accessors.lira (Node and CPython identical) and 9 reject/accessor-*.lira; Recognizer catalog 51/156 strict, 97/156 with externals"
+  },
+  "completedAt": "2026-12-19T14:22:44.788Z"
 }
