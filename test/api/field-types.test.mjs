@@ -35,3 +35,15 @@ test("fields initialized from other expressions take the checked type", () => {
   assert.deepEqual(r.issues.filter(i => i.blocking), []);
   assert.match(code(r, "py"), /_lira_str\(self\.size\)/);
 });
+
+test("a method reads the type of a field declared below it", () => {
+  // Codex review of PR 5: inference must not depend on declaration order.
+  const source = "class T {\n  heading(n: number) {\n    return this.prefix + n;\n  }\n\n  prefix = \"Ch\" + \"apter \";\n}\n";
+  const r = convert({ from: "ts", source }, { target: ["py", "facts"] });
+  assert.deepEqual(r.issues.filter(i => i.blocking), []);
+  assert.equal(facts(r).types["/body/0/members/0/body/0/value"], "string");
+  assert.match(code(r, "py"), /return \(self\.prefix \+ _lira_str\(n\)\)/);
+  const typed = fromLira({ from: "lira", source: "module m\ndefine class C\n  define method label() -> string\n    return \"n=\" + this.size\n  define property size = 2 * 3\n" }, { target: "py" });
+  assert.deepEqual(typed.issues.filter(i => i.blocking), []);
+  assert.match(code(typed, "py"), /_lira_str\(self\.size\)/);
+});

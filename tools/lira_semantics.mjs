@@ -389,7 +389,12 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       }
       declare(current, node.name, { pending: node }, node, base + "/" + i);
     });
-    nodes.forEach((node, i) => {
+    // LIRA-88: in a class body, properties are checked before methods and
+    // constructors, so a method reads the inferred type of a field declared
+    // below it. TypeScript types a class body independent of member order.
+    const order = nodes.map((node, i) => [node, i]);
+    if (members && !fn) order.sort(([a], [b]) => (a.kind !== "property") - (b.kind !== "property"));
+    order.forEach(([node, i]) => {
       const path = base + "/" + i;
       const error = (code, message, token) => report(node, path, code, message, token);
       const inStatic = !!(fn ?? node).modifiers?.static;
