@@ -38,6 +38,9 @@ const checks = {
   // D087: a method on a call result is an invoke node.
   canonical: f => f.init.expression.kind === "invoke" && f.init.expression.name === "toLowerCase" &&
     f.init.expression.receiver.callee.parts.join(".") === "key.trim",
+  // D090: try with a catch is modeled; send and queue stay unresolved names.
+  deliver: f => f.modifiers.async && f.body[0].op === "try" && f.body[0].catch.name === null &&
+    f.body[0].catch.body[0].value.callee.name === "queue" && f.body[0].finally === null,
   // D054: strict equality is Lira equality. Loose equality stays refused below.
   branches: f => f.body[0].condition.op === "==" && f.body[0].condition.right.value === 1,
 };
@@ -66,7 +69,6 @@ for (const [id, check] of Object.entries(checks)) {
 const opaque = {
   shadow: ["Block", '{ const x = "local"; log(x) }'],
   "current-user": ["Parameter", "s?: Session"],
-  deliver: ["TryStatement", "try {\n    await send(m)\n  } catch {\n    await queue(m)\n  }"],
   capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],
   fail: ["NeverKeyword", "never"],
 };

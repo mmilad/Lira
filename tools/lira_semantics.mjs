@@ -513,6 +513,10 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           error("uninitialized-name", "Use before declaration of " + name, name);
           return;
         }
+        if (binding?.kind === "caught error") {
+          error("unsupported-catch-binding", `The caught error ${name} cannot be read yet: TypeScript and Python describe errors differently.`, name);
+          return;
+        }
         if (binding?.needsInit && !flow.assigned.has(binding.needsInit)) {
           error("unassigned-read", `${name} is read before it is assigned on every path. Give it an initial value or assign it first in every branch.`, name);
         }
@@ -1255,6 +1259,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           else if (members && !node.type && known(actual) && actual !== "null") inferredFields.set(node, actual);
         }
       } else if (node.op === "return") {
+        if (scopes.some(scope => scope.finally)) error("unsupported-finally-exit", "return cannot leave a finally block: it would discard an error or an earlier return. Python 3.14 warns about it.");
         const expected = fn.returns ?? "void";
         const actual = node.value ? expression(node.value) : "void";
         if (fn.returns === null) inferring.get(fn)?.values.push(node.value ? actual : null);
@@ -1381,6 +1386,40 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         if (narrowable && !positive && exits(node.then) && fn && elseScope.get(narrowName)?.narrowed !== undefined) {
           current.set(narrowName, narrowed());
         }
+      } else if (node.op === "try") {
+        // D090: any statement of the try body may be the one that fails, so
+        // the catch and finally bodies only rely on what held before it.
+        if (!fn) error("invalid-try", "try is only allowed in the body of a function, method, accessor or constructor.");
+        widenLoopWrites([node.body, node.catch?.body ?? [], node.finally ?? []], scopes);
+        const before = flow.assigned;
+        flow.assigned = new Set(before);
+        visit(node.body, path + "/body", [...scopes, new Map()], fn, members, owner);
+        const afterTry = exits(node.body) ? null : flow.assigned;
+        let after = afterTry ?? before;
+        if (node.catch) {
+          const caught = new Map();
+          const name = node.catch.name;
+          if (name) {
+            reserved(name, node, path);
+            if (python && resolve(name)) error("unsupported-shadow", "Python cannot preserve catch shadowing of " + name, name);
+            caught.set(name, { kind: "caught error" });
+          }
+          flow.assigned = new Set(before);
+          visit(node.catch.body, path + "/catch/body", [...scopes, caught], fn, members, owner);
+          const afterCatch = exits(node.catch.body) ? null : flow.assigned;
+          after = !afterTry ? afterCatch ?? before : !afterCatch ? afterTry
+            : new Set([...afterTry].filter(x => afterCatch.has(x)));
+        }
+        if (node.finally) {
+          flow.assigned = new Set(before);
+          visit(node.finally, path + "/finally", [...scopes, Object.assign(new Map(), { finally: true })], fn, members, owner);
+          after = new Set([...after, ...flow.assigned]);
+        }
+        flow.assigned = after;
+      } else if (node.op === "break" || node.op === "continue") {
+        // D090: Python 3.14 warns when break or continue leaves a finally block.
+        const loop = scopes.findLastIndex(scope => scope.loop), fin = scopes.findLastIndex(scope => scope.finally);
+        if (fin > loop) error("unsupported-finally-exit", `${node.op} cannot leave a finally block. Python 3.14 warns about it and the result is easy to misread.`);
       } else if (node.op === "while") {
         widenLoopWrites(node.body, scopes);
         condition(node.condition, "while");

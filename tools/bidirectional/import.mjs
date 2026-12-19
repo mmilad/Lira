@@ -374,6 +374,18 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isWhileStatement(n)) {
       return mark(n, { op: "while", condition: expr(n.expression), body: branch(n.statement) });
     }
+    // D090: try with catch and/or finally. A catch binding is a plain name.
+    if (ts.isTryStatement(n)) {
+      const node = { op: "try", body: branch(n.tryBlock), catch: null, finally: null };
+      const c = n.catchClause;
+      if (c) {
+        const d = c.variableDeclaration;
+        if (d && (!ts.isIdentifier(d.name) || d.type || d.initializer)) reject(d, "A catch binding needs a plain name");
+        node.catch = d ? declare(d, { name: identifier(d.name), body: branch(c.block) }) : { name: null, body: branch(c.block) };
+      }
+      if (n.finallyBlock) node.finally = branch(n.finallyBlock);
+      return mark(n, node);
+    }
     if (ts.isThrowStatement(n)) {
       const e = n.expression;
       // LIRA-32: Error(m) and new Error(m) build the same error. The message

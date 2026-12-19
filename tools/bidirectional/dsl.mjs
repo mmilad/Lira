@@ -90,6 +90,7 @@ function statement(n) {
     case "if": return "if " + expression(n.condition);
     case "for": return "for " + n.name + " in " + expression(n.iterable);
     case "while": return "while " + expression(n.condition);
+    case "try": return "try";
     case "break": case "continue": return n.op;
     default: throw Error("Unsupported DSL statement " + n.op);
   }
@@ -130,6 +131,15 @@ function verifyDSL(ir) {
       if (n.else) {
         lines.push(pad + "else");
         write(n.else, pad + "  ", path + "/else");
+      }
+      // D090: catch and finally continue the try at its indent.
+      if (n.catch) {
+        lines.push(pad + "catch" + (n.catch.name ? " " + n.catch.name : ""));
+        write(n.catch.body, pad + "  ", path + "/catch/body");
+      }
+      if (n.finally) {
+        lines.push(pad + "finally");
+        write(n.finally, pad + "  ", path + "/finally");
       }
     });
   }

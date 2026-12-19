@@ -619,6 +619,23 @@ define class Temperature
 - Accessors are instance members of classes: static, abstract and interface accessors are refused (`unsupported-accessor`). A subclass keeps the kind of an inherited member: an accessor cannot replace a field or method, or the reverse (`invalid-inheritance`).
 - Like methods, accessors on `this` cannot run in a field initializer or in the constructor before every field is ready (D061, D086).
 
+### try, catch and finally (D090, LIRA-32)
+
+```lira
+define async function deliver(m: Mail)
+  try
+    await call send(m)
+  catch
+    await call queue(m)
+  finally
+    call print("done")
+```
+
+- `try` needs a `catch`, a `finally` or both, at the same indent. Only inside callable bodies.
+- `catch` runs when any statement of the try body fails: a `throw`, a failed position check or a failure inside a call. `catch name` binds the error, but reading it is refused for now (`unsupported-catch-binding`), because TypeScript and Python describe errors differently.
+- `finally` runs after the body and the handler in every case. `return`, and `break` or `continue` that leave the finally block, are refused there (`unsupported-finally-exit`).
+- The checker assumes the try body may stop before any of its statements: catch and finally only rely on what held before the try, and a variable is assigned after the try only if both the body and the handler assign it (or the finally does).
+
 ### Base method calls (D089)
 
 ```lira

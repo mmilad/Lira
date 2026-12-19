@@ -33,7 +33,7 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | branches | clean | pass | — | yes | yes | yes |
 | read-async | TS2304 | pass | — | yes | blocked | blocked |
 | current-user | TS2304 | pass | Parameter, PropertyAccessExpression.QuestionDotToken | yes | blocked | blocked |
-| deliver | TS2304, TS2304, TS2304 | pass | TryStatement | yes | blocked | blocked |
+| deliver | TS2304, TS2304, TS2304 | pass | — | yes | blocked | blocked |
 | capture | clean | pass | FunctionDeclaration | yes | blocked | blocked |
 | fail | clean | pass | NeverKeyword | yes | blocked | blocked |
 

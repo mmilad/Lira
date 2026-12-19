@@ -776,3 +776,14 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 - IR: an ordinary call whose callee is the member path `["super", name]`. DSL `call super.name(...)`, TypeScript `super.name(...)`, Python `super().name(...)`.
 - Allowed only in instance methods and accessors of a derived class, where both targets bind the receiver the same way. Refused in constructors (the base constructor call stays `call super(...)`), static methods (Python's static methods have no `super()`), lambdas (Python's zero-argument `super()` would look for the lambda's own first argument) and for anything but a call of a concrete, accessible instance method of the base chain (`invalid-super-call`).
+
+## D090 — try, catch and finally (LIRA-32, second step)
+
+2026-12-19, milestone 3. The Recognizer catalog has two snippets with `try`/`catch` (deliver, silent-failure); LIRA-32 step 1 (D077) only covered `throw`.
+
+- IR `{ op: "try", body, catch: { name, body } | null, finally: Statement[] | null }`; DSL `try` with `catch [name]` and `finally` at the same indent. TypeScript prints `try`/`catch`/`finally`, Python `try`/`except Exception`/`finally`.
+- What is caught: TypeScript catches every thrown value; Lira programs only fail with exceptions (D077 errors, checked positions D084, helper failures), all of which are `Exception` subclasses in Python, so `except Exception` catches the same failures. Resource limits still differ (Python's recursion limit is lower), as without try.
+- The catch binding is kept (`catch (e)` reads back unchanged) but cannot be read: TypeScript gives it `unknown`, and messages and types of runtime failures differ (RangeError vs IndexError). Typed or destructured bindings stay opaque.
+- `return` in a finally block, and `break`/`continue` leaving one, are refused (`unsupported-finally-exit`): they discard errors and Python 3.14 warns about them (PEP 765).
+- Flow: catch and finally see only what was assigned and narrowed before the try; writes anywhere in the try statement widen narrowed names first. After the statement, a variable is assigned if the body and the handler both assign it, or the finally does. A try statement always exits when its body and handler both exit, or its finally exits.
+- Python deletes an `except ... as e` name after the handler; shadowing an outer name with the binding is refused for Python (`unsupported-shadow`), so nothing visible is deleted.

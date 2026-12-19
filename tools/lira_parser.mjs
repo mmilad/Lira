@@ -36,6 +36,9 @@ const BODY_OWNER_SCOPES = new Set([
   "if_else",
   "for_body",
   "while_body",
+  "try_body",
+  "catch_body",
+  "finally_body",
 ]);
 
 const COMPARE_OPS = new Set(["==", "!=", "<=", ">=", "<", ">"]);
@@ -1021,7 +1024,9 @@ function reviewSource(text) {
 
     const indent = indentWidth(raw);
     const line = raw.trim();
-    const isElse = line === "else";
+    // D090: catch and finally continue a try at the same indent, like else.
+    const catchMatch = /^catch(?:\s+([A-Za-z_]\w*))?$/.exec(line);
+    const isElse = line === "else" || line === "finally" || !!catchMatch;
     const addModuleItem = node => { locations.set(node, idx); body.push(node); };
     const addStatement = stmt => {
       locations.set(stmt, idx);
@@ -1036,6 +1041,36 @@ function reviewSource(text) {
 
     const scope = stack.length ? stack[stack.length - 1].scope : "module";
     const owner = stack.length ? stack[stack.length - 1].node : null;
+
+    if (isElse && line !== "else") {
+      const frame = stack.length ? stack[stack.length - 1] : null;
+      const inTry = frame && frame.indent === indent && ["try_body", "catch_body"].includes(frame.scope);
+      if (!inTry || (catchMatch && frame.scope !== "try_body")) {
+        issues.push(issue(`${catchMatch ? "catch" : "finally"} without matching try`, ["D090"], idx));
+        continue;
+      }
+      if (catchMatch) {
+        frame.node.catch = { name: catchMatch[1] ?? null, body: [] };
+        frame.scope = "catch_body";
+        frame.bodyRef = frame.node.catch.body;
+      } else {
+        frame.node.finally = [];
+        frame.scope = "finally_body";
+        frame.bodyRef = frame.node.finally;
+      }
+      continue;
+    }
+
+    if (line === "try") {
+      counters.stmt += 1;
+      const tryNode = { id: `stmt_${counters.stmt}`, op: "try", body: [], catch: null, finally: null };
+      addStatement(tryNode);
+      const bodyOwner = findBodyOwner(stack);
+      if (bodyOwner && Array.isArray(bodyOwner.bodyRef) && bodyOwner.bodyRef.includes(tryNode)) {
+        stack.push({ indent, node: tryNode, scope: "try_body", bodyRef: tryNode.body });
+      }
+      continue;
+    }
 
     if (isElse) {
       const frame = stack.length ? stack[stack.length - 1] : null;

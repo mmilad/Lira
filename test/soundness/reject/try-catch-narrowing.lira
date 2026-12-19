@@ -1,0 +1,12 @@
+# expect: nullable-access
+module tcn
+define function f(start: string?) -> number
+  define variable s: string? = start
+  if s == null
+    return 0
+  try
+    assign s = null
+    throw "reset"
+  catch
+    return s.length
+  return 1

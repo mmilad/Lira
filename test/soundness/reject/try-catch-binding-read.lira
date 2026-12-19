@@ -1,0 +1,7 @@
+# expect: unsupported-catch-binding
+module tcb
+define function f()
+  try
+    throw "x"
+  catch e
+    call print(e)

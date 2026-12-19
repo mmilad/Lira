@@ -78,6 +78,16 @@ export function operations(ir) {
       case "for": child("iterable"); event("for", n.name); list("body"); break;
       case "break": case "continue": event(n.op, ""); break;
       case "while": child("condition"); event("loop", value(n.condition)); list("body"); break;
+      // D090: the try body, then the handler if it failed, then the cleanup.
+      case "try":
+        event("try", n.catch ? (n.finally ? "catch finally" : "catch") : "finally");
+        list("body");
+        if (n.catch) {
+          if (n.catch.name) event("catch", n.catch.name);
+          n.catch.body.forEach((item, i) => visit(item, at + "/catch/body/" + i, scope));
+        }
+        list("finally");
+        break;
       case "assign": child("value"); event("write", n.name); break;
       case "set":
         if (n.target.kind === "index") {
@@ -135,6 +145,14 @@ export function describe(ir, links = []) {
       if (n.else) { say("Otherwise"); many("else", depth + 1); }
     } else if (n.op === "break" || n.op === "continue") {
       say(n.op === "break" ? "Leaves the loop" : "Continues with the next iteration");
+    } else if (n.op === "try") {
+      say("Tries the following");
+      many("body", depth + 1);
+      if (n.catch) {
+        say("If it fails" + (n.catch.name ? ", as " + n.catch.name : ""));
+        n.catch.body.forEach((item, i) => visit(item, at + "/catch/body/" + i, depth + 1));
+      }
+      if (n.finally) { say("Finally, in every case"); many("finally", depth + 1); }
     } else if (n.op === "while") {
       say("Repeats while " + value(n.condition));
       nested("condition"); many("body", depth + 1);

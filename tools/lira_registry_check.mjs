@@ -99,6 +99,9 @@ expectSet("body-owner scopes", BODY_OWNER_SCOPES, [
   "if_else",
   "for_body",
   "while_body",
+  "try_body",
+  "catch_body",
+  "finally_body",
 ]);
 
 for (const mod of MODIFIER_WORDS) {

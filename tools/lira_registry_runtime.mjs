@@ -48,6 +48,9 @@ export const BODY_OWNER_SCOPES = new Set([
   "if_else",
   "for_body",
   "while_body",
+  "try_body",
+  "catch_body",
+  "finally_body",
 ]);
 
 export const MODIFIER_MATRIX = MODIFIER_COMPATIBILITY;

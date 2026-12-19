@@ -24,7 +24,6 @@ A row is disabled for py while it uses any of these keywords.
 | ts.syntax.NeverKeyword | 1 | fail |
 | ts.syntax.Parameter | 1 | current-user |
 | ts.syntax.PropertyAccessExpression.QuestionDotToken | 1 | current-user |
-| ts.syntax.TryStatement | 1 | deliver |
 
 ## Blocking keywords for lira
 
@@ -38,7 +37,6 @@ A row is disabled for lira while it uses any of these keywords.
 | ts.syntax.NeverKeyword | 1 | fail |
 | ts.syntax.Parameter | 1 | current-user |
 | ts.syntax.PropertyAccessExpression.QuestionDotToken | 1 | current-user |
-| ts.syntax.TryStatement | 1 | deliver |
 
 
 ## Python input
