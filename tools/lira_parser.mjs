@@ -820,6 +820,14 @@ function parseDefineHeader(rest) {
   header = splitType.header;
   const valueType = splitType.valueType;
 
+  // D091: define function name[T, U](...) declares type parameters.
+  let typeParams = null;
+  const generic = /^(.*\S)\[([^\]]*)\]$/.exec(header.trim());
+  if (generic) {
+    header = generic[1];
+    typeParams = generic[2].split(",").map(t => t.trim());
+    if (typeParams.some(t => !/^[A-Za-z_]\w*$/.test(t))) throw new Error("type parameters are names: name[T, U]");
+  }
   const tokens = header.split(/\s+/).filter(Boolean);
   if (!tokens.length) throw new Error("empty define");
 
@@ -869,7 +877,9 @@ function parseDefineHeader(rest) {
     throw new Error(`unexpected token in define header: ${JSON.stringify(tokens[i])}`);
   }
 
+  if (typeParams && kind !== "function") throw new Error("only functions take type parameters");
   return {
+    typeParams,
     modifiers,
     kind,
     name,
@@ -1494,6 +1504,7 @@ function reviewSource(text) {
       }
 
       const {
+        typeParams,
         modifiers,
         kind,
         name,
@@ -1552,6 +1563,7 @@ function reviewSource(text) {
         node.implements = implementsList;
         node.members = [];
       } else if (CALLABLE_KINDS.has(kind)) {
+        if (typeParams) node.typeParams = typeParams;
         // D088: a getter declares its result (or -> inferred); a setter has none.
         if (kind === "getter" && !returnType) {
           issues.push(issue("define getter needs a result type: -> T or -> inferred", ["D088"], idx));

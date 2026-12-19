@@ -1,0 +1,4 @@
+# expect: comparison-type-mismatch
+module ge
+define function same[T](a: T, b: T) -> boolean
+  return a == b

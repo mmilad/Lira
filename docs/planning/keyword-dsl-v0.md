@@ -619,6 +619,20 @@ define class Temperature
 - Accessors are instance members of classes: static, abstract and interface accessors are refused (`unsupported-accessor`). A subclass keeps the kind of an inherited member: an accessor cannot replace a field or method, or the reverse (`invalid-inheritance`).
 - Like methods, accessors on `this` cannot run in a field initializer or in the constructor before every field is ready (D061, D086).
 
+### Generic functions (D091, LIRA-33)
+
+```lira
+define function first[T](items: list[T]) -> T
+  return items[0]
+define function twice[T](x: T, f: function(T) -> T) -> T
+  return call f(call f(x))
+```
+
+- `define function name[T, U](...)` declares type parameters of a module function. Each must appear in a parameter type; every call infers them from its argument types (no explicit type arguments). Conflicting inferences (`T` both number and string) and uninferable ones are refused.
+- Inside the function a value of type `T` is opaque: it can be stored, passed, returned and put in lists, maps and records, and compared with `null`. Members, indexing, operators, `==` between two values, conditions, printing and templates are refused, because the targets differ for some types `T` can stand for.
+- A generic function can only be called, not used as a value. Methods, classes and constraints (`T extends ...`) are not generic yet.
+- Python declares each name once at module level: `T = TypeVar("T")`. A type parameter therefore cannot share a name with a module declaration.
+
 ### try, catch and finally (D090, LIRA-32)
 
 ```lira

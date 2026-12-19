@@ -1,0 +1,6 @@
+# expect: condition-type-mismatch
+module gcd
+define function f[T](x: T) -> T
+  if x
+    return x
+  return x

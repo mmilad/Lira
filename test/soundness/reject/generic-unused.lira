@@ -1,0 +1,5 @@
+# expect: unsupported-generic
+module gun
+define function make[T]() -> list[T]
+  define constant out: list[T] = list()
+  return out

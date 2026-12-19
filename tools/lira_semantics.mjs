@@ -32,6 +32,25 @@ const RESERVED_MEMBER = new Set([...pythonKeywords, "constructor", "__init__"]);
 
 // Only reject a known mismatch. Do not guess nominal subtyping or the
 // contents of a collection whose element type is unknown.
+// D091: does a type mention the type parameter t?
+function mentions(type, t) {
+  if (!type) return false;
+  if (typeof type === "string") return type === t;
+  return [type.inner, type.element, type.key, type.value, type.returns, ...(type.params ?? []), ...(type.fields ?? []).map(f => f.type)]
+    .some(x => mentions(x, t));
+}
+// Replace type parameters by their arguments.
+function substitute(type, args) {
+  if (!type) return type;
+  if (typeof type === "string") return args.has(type) ? args.get(type) : type;
+  const out = { ...type };
+  for (const k of ["inner", "element", "key", "value", "returns"]) if (type[k] !== undefined) out[k] = substitute(type[k], args);
+  if (type.params) out.params = type.params.map(p => substitute(p, args));
+  if (type.fields) out.fields = type.fields.map(f => ({ ...f, type: substitute(f.type, args) }));
+  // A nullable argument for T in T? stays one level deep.
+  if (out.kind === "nullable" && out.inner?.kind === "nullable") return out.inner;
+  return out;
+}
 function mismatch(expected, actual) {
   if (!expected || !actual || actual === "void" && expected === "void") return false;
   if (expected === actual) return false;
@@ -166,6 +185,11 @@ export function checkBindings(body, report, options = {}) {
 function checkPass(body, report, { python = false, printTypes = null, indexTypes = null, orderTypes = null, exprTypes = null, textTypes = null, recordParts = null, externals = null, listCalls = null, stdCalls = null, positions = null, legacyEquality = false } = {}, inference) {
   const indexed = new WeakMap(); // index expression -> type of its target
   const globals = new Map();
+  // D091: type parameters of generic functions. A type parameter is in scope
+  // in its function's signature and body; its values are opaque there.
+  const typeParamNames = new Set();
+  let typeScope = new Set();
+  const isTypeParam = t => typeof t === "string" && typeParamNames.has(t);
   const types = new Map(); // local class and interface declarations
   const imported = new Set();
   aliases = new Map(body.filter(n => n.op === "define" && n.kind === "type").map(n => [n.name, n.type]));
@@ -204,6 +228,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       reserved(node.name, node, path);
       declare(globals, node.name, { ...node, decl: node }, node, path);
       if (node.kind === "class" || node.kind === "interface") types.set(node.name, node);
+      for (const t of node.typeParams ?? []) typeParamNames.add(t);
     }
     if (node.op === "import") {
       if (node.style === "namespace") bind(node.alias);
@@ -284,7 +309,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
   function checkTypeNames(type, node, path) {
     if (!type) return;
     if (typeof type === "string") {
-      if (!primitive.has(type) && !types.has(type) && !imported.has(type) && !aliases.has(type)) {
+      if (!primitive.has(type) && !types.has(type) && !imported.has(type) && !aliases.has(type) && !typeScope.has(type)) {
         report(node, path, "unresolved-type", "Unknown type " + type + ". Declare or import it.", type);
       }
       return;
@@ -308,6 +333,19 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     if (type.kind === "named") checkTypeNames(type.name, node, path);
   }
 
+  function checkTypeParams(node, path) {
+    if (node.kind !== "function") {
+      report(node, path, "unsupported-generic", `Only functions can have type parameters, not ${node.kind} ${node.name}.`, node.name);
+    }
+    node.typeParams.forEach((t, k) => {
+      reserved(t, node, path);
+      if (node.typeParams.indexOf(t) !== k) report(node, path, "duplicate-name", "Duplicate type parameter " + t, t);
+      // Python declares type variables at module level, so they share the module's names.
+      if (globals.has(t) || aliases.has(t)) report(node, path, "duplicate-name", `Type parameter ${t} has the name of a module declaration. Choose another name.`, t);
+    });
+    const missing = node.typeParams.filter(t => !(node.params ?? []).some(p => mentions(p.type, t)));
+    if (missing.length) report(node, path, "unsupported-generic", `${node.name} must take ${missing.join(", ")} from a parameter, so each call can infer it.`, node.name);
+  }
   function inferable(n, path) {
     if (n.returns !== null || !n.params) return;
     if (n.kind === "constructor") report(n, path, "invalid-inferred-result", "A constructor has no result type to infer.");
@@ -320,6 +358,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
   body.forEach((node, i) => {
     const path = "/body/" + i;
     if (node.op !== "define") return;
+    if (node.typeParams) checkTypeParams(node, path);
+    typeScope = new Set(node.typeParams ?? []);
     checkTypeNames(node.type, node, path);
     checkTypeNames(node.returns, node, path);
     inferable(node, path);
@@ -327,6 +367,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       reserved(p.name, node, path);
       checkTypeNames(p.type, node, path);
     }
+    typeScope = new Set();
     if (node.kind !== "class" && node.kind !== "interface") return;
     for (const base of [node.extends, ...(node.implements ?? [])].filter(Boolean)) {
       if (!types.has(base) && !imported.has(base)) {
@@ -580,6 +621,10 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             type = field.type;
             last = { record: true };
             continue;
+          }
+          if (isTypeParam(type)) {
+            error("unresolved-member", `${parts.slice(0, k).join(".")} has the type parameter ${type}, so its members are unknown.`, text);
+            return {};
           }
           if (typeof type !== "string" || !types.has(type)) {
             // LIRA-86 part 2: length of a list or string (UTF-16 code units).
@@ -855,6 +900,58 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         checkArgs(found.member.params ?? [], e.args, what);
         return callResult(found.member, what, e);
       }
+      // D091: infer each type parameter from the argument types, then check
+      // the arguments and the result with the inferred types.
+      function genericCall(called, e) {
+        const what = e.callee.name;
+        const actual = e.args.map(expression);
+        if (called.params.length !== e.args.length) {
+          error("argument-count-mismatch", `${what} expects ${called.params.length} argument${called.params.length === 1 ? "" : "s"}, got ${e.args.length}.`);
+          return;
+        }
+        const args = new Map();
+        let conflict = null;
+        const unify = (p, a) => {
+          if (!p || !known(a)) return;
+          if (typeof p === "string") {
+            if (!called.typeParams.includes(p)) return;
+            if (args.has(p) && !sameType(args.get(p), a)) conflict ??= `${p} would be both ${display(args.get(p))} and ${display(a)}`;
+            else args.set(p, a);
+            return;
+          }
+          a = expand(a);
+          if (p.kind === "nullable") {
+            if (a === "null") return;
+            return unify(p.inner, a.kind === "nullable" ? a.inner : a);
+          }
+          if (p.kind !== a.kind) return;
+          if (p.kind === "list") unify(p.element, a.element);
+          if (p.kind === "map") { unify(p.key, a.key); unify(p.value, a.value); }
+          if (p.kind === "function" && p.params.length === a.params.length) {
+            p.params.forEach((x, k) => unify(x, a.params[k]));
+            unify(p.returns, a.returns);
+          }
+          if (p.kind === "record") for (const f of p.fields) unify(f.type, a.fields.find(g => g.name === f.name)?.type);
+        };
+        called.params.forEach((p, k) => unify(p.type, actual[k]));
+        if (conflict) {
+          error("argument-type-mismatch", `${what}: ${conflict}. TypeScript would infer a union Lira cannot express.`);
+          return;
+        }
+        const missing = called.typeParams.filter(t => !args.has(t) || !complete(args.get(t)));
+        if (missing.length) {
+          if (actual.every(known)) error("uninferable-type-argument", `Cannot infer ${missing.join(", ")} for ${what} from its arguments. Give them known element types.`, what);
+          return;
+        }
+        called.params.forEach((p, k) => {
+          const expected = substitute(p.type, args);
+          if (mismatch(expected, actual[k])) {
+            error("argument-type-mismatch", `Argument ${p.name} of ${what} expects ${display(expected)}, got ${display(actual[k])}.`);
+          }
+        });
+        const result = callResult(called, what, e);
+        return result && substitute(result, args);
+      }
       function callResult(callable, what, e) {
         if (callable.modifiers?.async) {
           const a = e && awaitedBy(e);
@@ -881,6 +978,10 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         }
         if (["list", "map"].includes(family(nonNull(type)))) {
           error("condition-type-mismatch", `${where} uses a ${display(type)} as a condition. Empty collections are true in TypeScript and false in Python. Compare explicitly.`);
+        }
+        // D091: a type parameter may stand for a list, a number or a record.
+        if (isTypeParam(nonNull(type))) {
+          error("condition-type-mismatch", `${where} uses a value of the type parameter ${nonNull(type)} as a condition. Its truth differs between the targets for lists and numbers. Compare explicitly.`);
         }
         // NaN is falsy in TypeScript and truthy in Python (D064).
         if (family(nonNull(type)) === "number") {
@@ -926,6 +1027,10 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           case "ref": {
             const b = lookup(e.name);
             if (b?.kind === "receiver") { earlyThis("uses this as a value"); return owner.name; }
+            if (b?.kind === "function" && b.typeParams?.length) {
+              error("unsupported-generic", `${e.name} is generic and can only be called, not used as a value.`, e.name);
+              return;
+            }
             return bindingType(b);
           }
           case "member": {
@@ -960,6 +1065,10 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               return;
             }
             const f = family(type);
+            if (isTypeParam(type)) {
+              error("index-type-mismatch", `A value of the type parameter ${type} cannot be indexed.`);
+              return;
+            }
             if (f === "list" || f === "string") {
               // D069: only list and string positions go through _lira_index; map keys stay values.
               indexTypes?.set(e, index);
@@ -1057,7 +1166,9 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
                 error("legacy-equality", `${e.op} meant loose equality in IR version 1 and its operand types are unknown here. Re-save the document as version 2 after checking the comparison.`);
               }
               // A null check on a nullable collection is the same in both targets.
-              if (left !== "null" && right !== "null" && (["list", "map", "record"].includes(family(l)) || ["list", "map", "record"].includes(family(r)))) {
+              if (left !== "null" && right !== "null" && (isTypeParam(l) || isTypeParam(r))) {
+                error("comparison-type-mismatch", `${e.op} on a value of a type parameter could compare lists or records, which TypeScript compares by identity and Python by contents.`);
+              } else if (left !== "null" && right !== "null" && (["list", "map", "record"].includes(family(l)) || ["list", "map", "record"].includes(family(r)))) {
                 error("comparison-type-mismatch", `${e.op} on collections and records compares identity in TypeScript and contents in Python.`);
               } else if (both && left !== "null" && right !== "null" && l && r && family(l) !== family(r) &&
                   (primitive.has(family(l)) || primitive.has(family(r)))) {
@@ -1150,6 +1261,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             if (e.callee.kind === "ref") {
               const called = lookup(e.callee.name);
               if (!called) { e.args.forEach(expression); return; }
+              if (called.kind === "function" && called.typeParams?.length) return genericCall(called, e);
               if (called.kind === "function") {
                 checkArgs(called.params, e.args, e.callee.name);
                 return callResult(called, e.callee.name, e);
@@ -1221,6 +1333,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
             });
           }
         } else if (node.params) {
+          const savedScope = typeScope;
+          if (node.typeParams) typeScope = new Set([...typeScope, ...node.typeParams]);
           const params = new Map();
           for (const p of node.params) declare(params, p.name, { kind: "parameter", type: p.type }, node, path);
           if (node.body) {
@@ -1234,6 +1348,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
               error("missing-return", `${node.name} must return ${display(returns)} on every path.`, node.name);
             }
           }
+          typeScope = savedScope;
         } else {
           const actual = expression(node.init);
           if (node.init && (node.init.kind === "call" || node.init.kind === "await") && actual === "void") {

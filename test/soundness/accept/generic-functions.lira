@@ -1,0 +1,38 @@
+module generics
+define class Box
+  define property label: string = "box"
+define function first[T](items: list[T]) -> inferred
+  return items[0]
+define function firstOrNull[T](items: list[T]) -> T?
+  if items.length == 0
+    return null
+  return items[0]
+define function twice[T](x: T, f: function(T) -> T) -> T
+  return call f(call f(x))
+define function repeat[T](x: T, n: number) -> list[T]
+  define constant out: list[T] = list()
+  define variable i = 0
+  while i < n
+    call append(out, x)
+    assign i = i + 1
+  return out
+define function pick[A, B](a: A, b: B, useFirst: boolean, show: function(A) -> string, tell: function(B) -> string) -> string
+  if useFirst
+    return call show(a)
+  return call tell(b)
+define export function main()
+  call print(call first(list(3, 4)))
+  call print(call first(list("x", "y")))
+  define constant missing = call firstOrNull(list("a"))
+  if missing != null
+    call print(missing.length)
+  define constant empty: list[number] = list()
+  define constant none = call firstOrNull(empty)
+  call print(none == null)
+  call print(call twice(5, lambda(v: number) -> number: v * 3))
+  define constant boxes = call repeat(construct Box(), 2)
+  call print(boxes.length)
+  define constant second = boxes[1]
+  call print(second.label)
+  call print(call (call repeat("ab", 3)).join("-"))
+  call print(call pick(1, "two", false, (lambda(v: number) -> string: template(v)), (lambda(v: string) -> string: v)))

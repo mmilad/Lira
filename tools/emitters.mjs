@@ -898,7 +898,8 @@ function emitTsDeclRaw(node, imported) {
     const params = emitTsParams(node.params);
     const ret = emitTsCallableReturn(node);
     const body = emitTsBody(node.body, 1);
-    return `${exp}${asy}function ${node.name}(${params})${ret} {\n${body}}\n`;
+    const generic = node.typeParams ? `<${node.typeParams.join(", ")}>` : "";
+    return `${exp}${asy}function ${node.name}${generic}(${params})${ret} {\n${body}}\n`;
   }
   if (node.kind === "variable") {
     const exp = mod(node, "export") ? "export " : "";
@@ -1205,9 +1206,12 @@ export function emitPython(ir, options = {}) {
   const imports = [];
   if (needsAbc(ir)) imports.push("from abc import ABC, abstractmethod");
   if (callable) imports.push("from collections.abc import Callable");
-  const typing = [typeChecking && "TYPE_CHECKING", needsTypingProtocol(ir) && "Protocol"].filter(Boolean);
+  // D091: one module-level TypeVar per type parameter name.
+  const typeVars = [...new Set(ir.body.flatMap(n => n.op === "define" && n.kind === "function" ? n.typeParams ?? [] : []))];
+  const typing = [typeChecking && "TYPE_CHECKING", needsTypingProtocol(ir) && "Protocol", typeVars.length && "TypeVar"].filter(Boolean);
   if (typing.length) imports.push(`from typing import ${typing.join(", ")}`);
   for (const imp of imports) lines.push(imp);
+  for (const t of typeVars) lines.push(`${t} = TypeVar(${JSON.stringify(t)})`);
   if (imports.length) lines.push("");
   if (helpers.size || ir.body.some(n => n.op === "define" && n.kind === "type")) {
     if (!imports.length) lines.push("");

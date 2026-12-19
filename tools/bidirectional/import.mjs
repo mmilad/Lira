@@ -435,7 +435,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
   function callable(n, kind, allowed, properties = false) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
-    if ((!signature && !n.body) || n.typeParameters || n.asteriskToken || n.questionToken) reject(n);
+    // D091: plain type parameters of functions; constraints and defaults stay opaque.
+    const generic = n.typeParameters && kind === "function" &&
+      n.typeParameters.every(t => !t.constraint && !t.default && !t.modifiers?.length);
+    if ((!signature && !n.body) || (n.typeParameters && !generic) || n.asteriskToken || n.questionToken) reject(n);
     if (!n.name && kind !== "constructor") reject(n, "Anonymous declaration");
     let result = n.type;
     if (modifiers.async && result) {
@@ -451,6 +454,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       modifiers, params: n.parameters.map(p => properties && p.modifiers?.length ? declare(p, { name: identifier(p.name), type: type(p.type) }) : parameter(p)),
     });
     if (kind !== "constructor" && kind !== "setter") value.returns = type(result);
+    if (generic) value.typeParams = n.typeParameters.map(t => identifier(t.name));
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
   }
