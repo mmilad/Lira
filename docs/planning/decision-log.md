@@ -686,3 +686,10 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - A name is an alias, not a nominal type: the checker expands it wherever it compares types, reads fields or applies the record rules (equality, conditions). Two names for the same fields match each other and matching record literals.
 - Only record types can be named for now; generic, union and primitive aliases stay TypeScript-only (LIRA-33). Recursive record types are refused (`recursive-type`) until structural recursion is designed.
 
+
+## D080 — Untyped properties take their initializer's type (LIRA-88)
+
+2026-12-18. Found by the Recognizer comparison (LIRA-82). `prefix = "Chapter "` had no type, so `this.prefix + n` was typed number: facts reported number, Lira accepted `-> number`, and Python emitted `self.prefix + n`, which raises TypeError.
+
+- A property without a declared type has the type of its initializer, as in TypeScript. The checker visits a class body's properties before its methods and constructor, so a method sees the type of a field declared below it, whatever the initializer (Codex review of PR 5: `prefix = "Ch" + "apter "` below the method). Properties keep their declared order among themselves, because TypeScript rejects a field initializer that reads a later field.
+- The emitted code does not change for TypeScript. Python now formats the number with `_lira_str` (D074), and writes of another type to the field are refused.

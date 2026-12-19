@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28b5f-9de3-751f-a75c-31e2c748e76e",
+  "number": 88,
+  "title": "Untyped class properties lose their initializer type",
+  "kind": "bug",
+  "description": "Found by the Recognizer comparison (LIRA-82). class T { prefix = \"Chapter \"; heading(n: number) { return this.prefix + n } }: the checker typed this.prefix as unknown, so + returned number. Facts reported number, Lira accepted -> number, and Python emitted self.prefix + n, which raises TypeError at runtime. Fix (D080): fieldType() in tools/lira_semantics.mjs uses the declared type, else a literal initializer, else the checked initializer type.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "consumer-recognizer",
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
+  "why": "An accepted Lira program must not emit Python that fails at runtime, and consumers read types from facts.",
+  "acceptance": [
+    {
+      "text": "this.field + number on a text field is text in facts and formatted with _lira_str in Python",
+      "met": true
+    },
+    {
+      "text": "A declared return type that contradicts the field type is refused",
+      "met": true
+    },
+    {
+      "text": "Writes of another type to an inferred field are refused",
+      "met": true
+    },
+    {
+      "text": "npm test passes",
+      "met": true
+    },
+    {
+      "text": "Field types do not depend on member order: a method above an untyped property with any initializer reads the property's type",
+      "met": true
+    }
+  ],
+  "createdBy": "Claude",
+  "createdAt": "2026-12-18T22:57:09.091Z",
+  "updatedAt": "2026-12-19T13:31:09.445Z",
+  "completedAt": "2026-12-19T13:31:09.445Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Claude implemented and merged under milad's 2026-12-19 rule (Claude decides and merges; Codex reviews later in a batch). Codex's order finding on dae61fb fixed in 713c4d4; Codex has not rechecked 713c4d4.",
+    "verifiedBy": "Claude: npm test on Node 24.24.0, all 8 suites 0 failures incl. browser; regression test fails on dae61fb, passes on 713c4d4; Codex repro prints 'Chapter 2' in Python.",
+    "commits": [
+      "dae61fb40b255b05e7b2be056c83a64c5f2dc975",
+      "713c4d4067a00e35ced73e478d102c57a22d06af"
+    ]
+  }
+}

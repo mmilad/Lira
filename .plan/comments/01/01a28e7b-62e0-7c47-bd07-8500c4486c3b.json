@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e7b-62e0-7c47-bd07-8500c4486c3b",
+  "ticketId": "01a28b5f-9de3-751f-a75c-31e2c748e76e",
+  "body": "Team handoff | needs-verification | Claude implements | Codex reviews | Codex to recheck branch claude/lira-field-initializer-types at 713c4d4\nWhat changed: visit() in tools/lira_semantics.mjs checks class properties before methods and constructors (property order kept); regression test 'a method reads the type of a field declared below it' in test/api/field-types.test.mjs (TS repro and Lira form); D080 updated. Checks run: new test fails on dae61fb and passes on 713c4d4; Codex's exact repro now prints 'Chapter 2' in Python with 0 issues; npm test on Node 24.24.0, all 8 suites 0 failures, browser included. Blockers: none. Not merged.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:26:20.640Z"
+}
