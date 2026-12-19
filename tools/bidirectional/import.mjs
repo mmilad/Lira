@@ -411,7 +411,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(target, "Compound assignment needs a name or a property as its target");
   }
 
-  function callable(n, kind, allowed) {
+  function callable(n, kind, allowed, properties = false) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
     if ((!signature && !n.body) || n.typeParameters || n.asteriskToken || n.questionToken) reject(n);
@@ -427,11 +427,33 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     const value = declare(n, {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
-      modifiers, params: n.parameters.map(parameter),
+      modifiers, params: n.parameters.map(p => properties && p.modifiers?.length ? declare(p, { name: identifier(p.name), type: type(p.type) }) : parameter(p)),
     });
     if (kind !== "constructor" && kind !== "setter") value.returns = type(result);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
+  }
+
+  // LIRA-26 (D085): constructor(private name: T) declares a property and
+  // assigns it from the parameter right after super(...), as TypeScript does.
+  // Lira keeps the explicit form: a property, a plain parameter and a set.
+  const extraMembers = new WeakMap();
+  function parameterProperties(n, visibility) {
+    const properties = [], writes = [];
+    for (const p of n.parameters) {
+      if (!p.modifiers?.length) continue;
+      if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer)
+        reject(p, "A parameter property needs a plain name");
+      const name = identifier(p.name);
+      properties.push(mark(p, { op: "define", kind: "property", name, modifiers: flags(p, [...visibility, "readonly"]),
+        type: type(p.type) }));
+      writes.push(mark(p, { op: "set", target: { kind: "member", parts: ["this", name] }, value: ref(p.name, { kind: "ref", name }) }));
+    }
+    const ctor = callable(n, "constructor", visibility, true);
+    const at = ctor.body[0]?.op === "super" ? 1 : 0;
+    ctor.body.splice(at, 0, ...writes);
+    extraMembers.set(ctor, properties);
+    return ctor;
   }
 
   const member = guard(modelMember, "op");
@@ -443,7 +465,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
         reject(n, "Invalid accessor signature");
       return callable(n, getter ? "getter" : "setter", [...visibility, "static"]);
     }
-    if (ts.isConstructorDeclaration(n)) return callable(n, "constructor", visibility);
+    if (ts.isConstructorDeclaration(n)) {
+      if (!n.parameters.some(p => p.modifiers?.length)) return callable(n, "constructor", visibility);
+      return parameterProperties(n, visibility);
+    }
     if (ts.isMethodSignature(n)) return callable(n, "method", []);
     if (ts.isMethodDeclaration(n)) return callable(n, "method", [...visibility, "static", "async", "abstract"]);
     if (ts.isPropertySignature(n) && !n.questionToken && n.type) {
@@ -489,7 +514,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       }
       return declare(n, { op: "define", kind: isClass ? "class" : "interface",
         name: identifier(n.name), modifiers: flags(n, isClass ? ["export", "abstract"] : ["export"]),
-        extends: base, implements: implemented, members: n.members.map(member) });
+        extends: base, implements: implemented, members: n.members.flatMap(m => { const out = member(m); return [...(extraMembers.get(out) ?? []), out]; }) });
     }
     if (ts.isImportDeclaration(n)) {
       const clause = n.importClause;
