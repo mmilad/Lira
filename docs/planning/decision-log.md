@@ -741,3 +741,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 - An instance field initializer may read `this.f` only when `f` is an own instance field with an initializer declared above it, or a field of a base class (initialized before the derived class's fields). Otherwise `unassigned-read`.
 - Calling a method on `this` or using `this` as a value in an initializer is refused while any own instance field, including the one being initialized, is not ready, because the method could read it (TypeScript would read undefined, Python fails). This mirrors the constructor rule of D061.
+
+## D085 — Constructor parameter properties (LIRA-26, first part)
+
+2026-12-19, milestone 3. Two Recognizer catalog snippets declare fields in the constructor signature: `constructor(private prefix: string) {}`.
+
+- The TypeScript reader turns each parameter with `public`, `protected`, `private` or `readonly` into a property with those modifiers and the parameter's type, a plain parameter, and `set this.name = name`. The writes come first in the constructor body, right after `call super(...)`, which is when TypeScript assigns parameter properties. The properties precede the constructor among the class members.
+- Lira, Python and TypeScript output use this explicit form; it reads back to the same IR. Field initializers still cannot read these fields, since they run before the constructor (D086).
+- Optional, defaulted, rest and destructured parameter properties stay opaque (`ts.syntax.Constructor`).
