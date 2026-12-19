@@ -5,27 +5,34 @@
   "title": "Standard and list calls used as statements bypass their Python helpers",
   "kind": "bug",
   "description": "Found while starting LIRA-31. A call statement is checked and emitted as a copy of its node ({ ...node, kind: 'call' }), so the WeakMaps keyed by the call node (listCalls from D078, stdCalls from D081) never matched. call xs.map(f) as a statement printed xs.map(...) in Python (AttributeError) and call Math.max(1, 2) printed Math.max(...) (NameError), with no diagnostic. Fix: key both maps by the callee, which the copy shares.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "An accepted Lira program must not emit Python that fails at runtime.",
   "acceptance": [
     {
       "text": "Statement calls to list callbacks and standard members use their helpers in Python",
-      "met": false
+      "met": true
     },
     {
       "text": "Regression test runs the emitted Python",
-      "met": false
+      "met": true
     },
     {
       "text": "npm test passes",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-19T13:47:58.145Z",
-  "updatedAt": "2026-12-19T13:47:58.145Z"
+  "updatedAt": "2026-12-19T13:48:39.755Z",
+  "outcome": {
+    "summary": "Call statements are checked and emitted as a copy of the node; listCalls and stdCalls are now keyed by the shared callee, so statement calls use their Python helpers.",
+    "verifiedBy": "Regression test in test/api/standard-members.test.mjs runs the emitted Python (fails before: xs.map/Math.max emitted directly); npm test on Node 24.24.0 all suites pass incl. browser. PR 8 merged at 3389e3e."
+  },
+  "completedAt": "2026-12-19T13:48:39.727Z"
 }

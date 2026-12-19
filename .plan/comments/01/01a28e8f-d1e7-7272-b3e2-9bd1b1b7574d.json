@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e8f-d1e7-7272-b3e2-9bd1b1b7574d",
+  "ticketId": "01a28e8f-2f46-709b-9831-6cfc0621f6c5",
+  "body": "Team handoff | done | Claude implements and merges | Codex batch review later | next: Codex includes LIRA-89 in the next batch review\nBranch claude/lira-89-statement-calls, commit 9423b2a, merged in PR 8 (3389e3e) | statement calls keep _lira_map/_lira_max etc. in Python; bug was in D078 code from milestone 3 and D081 | npm test all suites 0 failures | open: none",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:48:39.780Z"
+}
