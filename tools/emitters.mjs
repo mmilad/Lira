@@ -354,6 +354,15 @@ def _lira_find16(a: bytes, b: bytes, start: int) -> int:
   is_finite: `def _lira_is_finite(x: float) -> bool:
     import math
     return math.isfinite(x)`,
+  // LIRA-90: TypeScript evaluates an assignment's target, then its key, then
+  // the value; Python evaluates the value first. A call's arguments run in
+  // order, so writes whose value may have effects go through these helpers.
+  put_at: `def _lira_put_at(xs: list, i: float, v: object) -> None:
+    xs[_lira_index(i)] = v`,
+  put: `def _lira_put(target: object, key: object, v: object) -> None:
+    target[key] = v`,
+  put_attr: `def _lira_put_attr(target: object, name: str, v: object) -> None:
+    _lira_builtins.setattr(target, name, v)`,
   str: `def _lira_str(v: object) -> str:
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
@@ -390,13 +399,47 @@ def _lira_find16(a: bytes, b: bytes, start: int) -> int:
 // LIRA-86 part 2: helpers that other helpers call.
 const PY_HELPER_NEEDS = {
   str_len: ["u16"], str_includes: ["u16"], starts_with: ["u16"], ends_with: ["u16"], split: ["u16"],
-  str_slice: ["u16", "span"], list_slice: ["span"], to_fixed: ["str"],
+  str_slice: ["u16", "span"], list_slice: ["span"], to_fixed: ["str"], put_at: ["index"],
   floor: ["whole"], ceil: ["whole"], trunc: ["whole"], round: ["whole"],
 };
 function pyHelper(name) {
   for (const need of PY_HELPER_NEEDS[name] ?? []) pyContext.helpers.add(need);
   pyContext.helpers.add(name);
   return "_lira_" + name;
+}
+
+// LIRA-90: whether evaluating an expression can run code (a call, a
+// construction or an await). Lambda bodies run later, not here.
+function hasEffects(e) {
+  if (!e || typeof e !== "object") return false;
+  if (Array.isArray(e)) return e.some(hasEffects);
+  if (e.kind === "lambda") return false;
+  if (e.kind === "call" || e.kind === "construct" || e.kind === "await") return true;
+  return Object.values(e).some(v => v && typeof v === "object" && hasEffects(v));
+}
+// A write whose value may have effects, to a target Python would evaluate
+// after the value: an index, or a member of something other than a plain
+// name (a.b.c, whose a.b the value could replace). Returns null otherwise.
+function pyOrderedWrite(stmt) {
+  const { target, value } = stmt;
+  if (!pyContext || !hasEffects(value)) return null;
+  if (target.kind === "index") {
+    const object = emitPyExpr(target.target), key = emitPyExpr(target.index);
+    // A list position (D069) is checked after the value, as in TypeScript.
+    if (pyContext.indexTypes.has(target)) {
+      return `${pyHelper("put_at")}(${object}, ${key}, ${emitPyExpr(value)})`;
+    }
+    return `${pyHelper("put")}(${object}, ${key}, ${emitPyExpr(value)})`;
+  }
+  if (target.kind === "member" && target.parts.length > 2) {
+    const record = pyContext.recordParts.get(target);
+    const last = target.parts.length - 1;
+    const object = pyMember({ kind: "member", parts: target.parts.slice(0, -1) }, record);
+    const name = JSON.stringify(target.parts[last]);
+    return record?.has(last) ? `${pyHelper("put")}(${object}, ${name}, ${emitPyExpr(value)})`
+      : `${pyHelper("put_attr")}(${object}, ${name}, ${emitPyExpr(value)})`;
+  }
+  return null;
 }
 
 // LIRA-84: record fields are dict entries in Python; other parts are attributes.
@@ -604,6 +647,8 @@ function emitPyStmtRaw(stmt, indent) {
     return `${pad}${stmt.name} = ${emitPyExpr(stmt.value)}`;
   }
   if (stmt.op === "set") {
+    const ordered = pyOrderedWrite(stmt);
+    if (ordered) return pad + ordered;
     return `${pad}${emitPyExpr(stmt.target)} = ${emitPyExpr(stmt.value)}`;
   }
   if (stmt.op === "update") {
