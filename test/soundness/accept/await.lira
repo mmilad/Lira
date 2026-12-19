@@ -1,0 +1,35 @@
+module awaiting
+define async function step(name: string) -> string
+  call print("start " + name)
+  return name
+define async function twice(n: number) -> number
+  return n * 2
+define class Store
+  define property log: list[string] = list()
+  define async method add(x: string) -> number
+    call append(this.log, x)
+    return this.log.length
+  define async method addBoth(a: string, b: string) -> number
+    await call this.add(a)
+    return await call this.add(b)
+define async function run() -> string
+  call print("before")
+  define constant a = await call step("a")
+  call print("between " + a)
+  define constant bc = await call step("b") + await call step("c")
+  call print(bc)
+  if await call twice(2) > 3
+    call print("big")
+  define variable total: number = 0
+  for x in list(1, 2, 3)
+    assign total = total + await call twice(x)
+  call print(total)
+  call print(template("n=", await call twice(0.5)))
+  return "end"
+define export async function main()
+  call print("main")
+  call print(await call run())
+  define constant store = construct Store()
+  await call store.add("x")
+  call print(await call store.addBoth("y", "z"))
+  call print(call store.log.join(","))

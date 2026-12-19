@@ -262,6 +262,7 @@ function tokenizeExpr(input) {
       } else if (
         word === "construct" ||
         word === "call" ||
+        word === "await" ||
         word === "list" ||
         word === "map" ||
         word === "template" ||
@@ -405,6 +406,14 @@ function parsePostfix(p) {
   if (p.peek()?.type === "keyword" && p.peek().value === "call") {
     p.take();
     return parseCallTail(p);
+  }
+
+  // LIRA-31 (D082): await suspends on one direct call: await call load(id).
+  if (p.peek()?.type === "keyword" && p.peek().value === "await") {
+    p.take();
+    if (!(p.peek()?.type === "keyword" && p.peek().value === "call")) throw new Error("await needs a call: await call load(id)");
+    p.take();
+    return { kind: "await", expr: parseCallTail(p) };
   }
 
   if (p.peek()?.type === "keyword" && p.peek().value === "list") {
@@ -1331,6 +1340,19 @@ function reviewSource(text) {
         }
       } catch (err) {
         issues.push(issue(err.message, ["F13"], idx));
+      }
+      continue;
+    }
+
+    // LIRA-31 (D082): await call f(x) as a statement.
+    if (line.startsWith("await ")) {
+      try {
+        const expr = parseExpression(line);
+        if (expr.kind !== "await") throw new Error("an await statement is await call f(...)");
+        counters.stmt += 1;
+        addStatement({ id: `stmt_${counters.stmt}`, op: "await", value: expr.expr });
+      } catch (err) {
+        issues.push(issue(err.message, ["F4"], idx));
       }
       continue;
     }

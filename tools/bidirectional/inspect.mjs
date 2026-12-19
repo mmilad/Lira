@@ -54,6 +54,11 @@ export function operations(ir) {
       case "call":
         child("callee"); args("args"); event("call", value(n.callee)); break;
       case "super": args("args"); event("call", "super"); break;
+      // LIRA-31: the call runs first, then the caller suspends until it settles.
+      case "await":
+        if (n.op) { child("value"); event("await", value(n.value.callee)); }
+        else { child("expr"); event("await", value(n.expr.callee)); }
+        break;
       case "construct": args("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
       case "unary": child("expr"); break;
@@ -136,8 +141,10 @@ export function describe(ir, links = []) {
     } else {
       if (n.op === "call") say("Calls " + value({ ...n, kind: "call" }));
       if (n.op === "super") say("Runs the base constructor with " + (n.args.length ? n.args.map(value).join(", ") : "no arguments"));
-      if (n.op && n.op !== "call" && n.op !== "super" && !n.kind) throw Error("Unknown statement " + n.op);
+      if (n.op === "await") say("Calls " + value(n.value) + " and waits for its result");
+      if (n.op && n.op !== "call" && n.op !== "super" && n.op !== "await" && !n.kind) throw Error("Unknown statement " + n.op);
       for (const k of ["left", "right", "expr", "index", "target"]) nested(k, depth);
+      if (n.op === "await") nested("value", depth);
       many("args", depth); many("elements", depth);
     }
   }

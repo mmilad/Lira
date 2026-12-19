@@ -29,6 +29,7 @@ function expression(e) {
     case "map": return "map()";
     case "construct": return "construct " + e.type + args(e.args);
     case "call": return "call " + expression(e.callee) + args(e.args);
+    case "await": return "await " + expression(e.expr);
     case "unary": return e.op + " (" + expression(e.expr) + ")";
     case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
     // LIRA-83: always parenthesized, because the else branch extends as far as possible.
@@ -77,6 +78,7 @@ function statement(n) {
     case "set": return "set " + expression(n.target) + " = " + expression(n.value);
     case "update": return (n.target.kind === "ref" ? "assign " : "set ") + expression(n.target) + " " + n.operator + "= " + expression(n.value);
     case "call": return expression(n);
+    case "await": return "await " + expression(n.value);
     case "super": return "call super(" + n.args.map(expression).join(", ") + ")";
     case "return": return n.value ? "return " + expression(n.value) : "return";
     case "throw": return "throw " + expression(n.value);

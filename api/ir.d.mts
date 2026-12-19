@@ -30,6 +30,8 @@ export type Expression =
   | { kind: "unary"; op: "-" | "not"; expr: Expression }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
+  /** LIRA-31: suspends on one direct call inside an async callable. */
+  | { kind: "await"; expr: { kind: "call" } & Call }
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: Expression[] }
@@ -58,6 +60,7 @@ export type Statement = { id?: string } & (
   | { op: "return"; value: Expression | null }
   | { op: "throw"; value: Expression }
   | { op: "super"; args: Expression[] }
+  | { op: "await"; value: { kind: "call" } & Call }
   | { op: "assign"; name: string; value: Expression }
   | { op: "set"; target: Reference | Index; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }

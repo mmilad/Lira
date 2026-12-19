@@ -32,6 +32,9 @@ const checks = {
     links[1].binding === "/body/0/init/expression/args/0/params/0" && !links[1].capture,
   clamp: f => f.init.expression.callee.parts[1] === "min" &&
     f.init.expression.args[1].callee.parts[1] === "max",
+  // D082: await on a direct call is modeled; store stays an unresolved name.
+  "read-async": f => f.modifiers.async && f.body[0].value.kind === "await" &&
+    f.body[0].value.expr.callee.parts.join(".") === "store.read",
   // D054: strict equality is Lira equality. Loose equality stays refused below.
   branches: f => f.body[0].condition.op === "==" && f.body[0].condition.right.value === 1,
 };
@@ -60,7 +63,6 @@ for (const [id, check] of Object.entries(checks)) {
 const opaque = {
   canonical: ["CallExpression", "key.trim().toLowerCase()"],
   shadow: ["Block", '{ const x = "local"; log(x) }'],
-  "read-async": ["AwaitExpression", "await store.read(key)"],
   "current-user": ["Parameter", "s?: Session"],
   deliver: ["TryStatement", "try {\n    await send(m)\n  } catch {\n    await queue(m)\n  }"],
   capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],

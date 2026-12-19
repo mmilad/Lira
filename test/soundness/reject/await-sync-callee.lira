@@ -1,0 +1,6 @@
+# expect: invalid-await
+module asc
+define function plain() -> number
+  return 1
+define async function f() -> number
+  return await call plain()

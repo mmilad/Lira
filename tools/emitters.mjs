@@ -117,6 +117,9 @@ function emitTsExprRaw(expr) {
       return `(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
     case "conditional":
       return `(${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)})`;
+    // LIRA-31 (D082): await on one direct call.
+    case "await":
+      return `(await ${emitTsExpr(expr.expr)})`;
     case "record":
       return `{ ${expr.fields.map(f => f.shorthand ? f.name : `${f.name}: ${emitTsExpr(f.value)}`).join(", ")} }`;
     case "template":
@@ -444,6 +447,8 @@ function emitPyExprRaw(expr) {
       return `(${expr.op}${emitPyExpr(expr.expr)})`;
     case "conditional":
       return `(${emitPyExpr(expr.then)} if ${emitPyExpr(expr.condition)} else ${emitPyExpr(expr.else)})`;
+    case "await":
+      return `(await ${emitPyExpr(expr.expr)})`;
     case "template":
       if (!expr.parts.length) return '""';
       return expr.parts.length === 1 ? pyText(expr.parts[0]) : `(${expr.parts.map(pyText).join(" + ")})`;
@@ -556,6 +561,9 @@ function emitTsStmtRaw(stmt, indent) {
   if (stmt.op === "call") {
     return `${pad}${emitTsExpr({ kind: "call", callee: stmt.callee, args: stmt.args })};`;
   }
+  if (stmt.op === "await") {
+    return `${pad}await ${emitTsExpr(stmt.value)};`;
+  }
   if (stmt.op === "super") {
     return `${pad}super(${(stmt.args || []).map(emitTsExpr).join(", ")});`;
   }
@@ -607,6 +615,9 @@ function emitPyStmtRaw(stmt, indent) {
   }
   if (stmt.op === "call") {
     return `${pad}${emitPyExpr({ kind: "call", callee: stmt.callee, args: stmt.args })}`;
+  }
+  if (stmt.op === "await") {
+    return `${pad}await ${emitPyExpr(stmt.value)}`;
   }
   if (stmt.op === "super") {
     return `${pad}super().__init__(${(stmt.args || []).map(emitPyExpr).join(", ")})`;
