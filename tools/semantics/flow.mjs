@@ -7,7 +7,9 @@
 // they cannot make a function body count as returning.
 export function exits(stmts) {
   return (stmts || []).some(s => s.op === "return" || s.op === "throw" || s.op === "break" || s.op === "continue" ||
-    (s.op === "if" && s.else && exits(s.then) && exits(s.else)));
+    (s.op === "if" && s.else && exits(s.then) && exits(s.else)) ||
+    // D090: a try exits when its body and catch both exit, or its finally does.
+    (s.op === "try" && ((exits(s.body) && (!s.catch || exits(s.catch.body))) || exits(s.finally))));
 }
 
 // LIRA-65: a loop body runs again after its own writes. A name it may set

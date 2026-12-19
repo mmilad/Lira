@@ -1,0 +1,7 @@
+# expect: unsupported-finally-exit
+module trf
+define function f() -> number
+  try
+    return 1
+  finally
+    return 2

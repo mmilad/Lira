@@ -70,6 +70,8 @@ export type Statement = { id?: string } & (
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
   | { op: "while"; condition: Expression; body: Statement[] }
+  // D090: try with a catch (optional plain binding that cannot be read yet) and/or finally.
+  | { op: "try"; body: Statement[]; catch: { name: string | null; body: Statement[] } | null; finally: Statement[] | null }
   | { op: "break" } | { op: "continue" }
 ) | OpaqueStatement;
 export interface NamedItem { name: string; alias: string | null }

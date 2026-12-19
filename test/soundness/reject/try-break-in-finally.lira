@@ -1,0 +1,8 @@
+# expect: unsupported-finally-exit
+module tbf
+define function f(xs: list[number])
+  for x in xs
+    try
+      call print(x)
+    finally
+      break

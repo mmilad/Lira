@@ -1,0 +1,52 @@
+module trycatch
+define function check(s: string) -> number
+  if s == ""
+    throw "empty"
+  return s.length
+define function safeLength(s: string) -> number
+  try
+    return call check(s)
+  catch
+    return 0 - 1
+define function withCleanup(s: string, log: list[string]) -> number
+  try
+    call append(log, "try " + s)
+    return call check(s)
+  finally
+    call append(log, "cleanup " + s)
+define function firstEmpty(words: list[string], log: list[string]) -> number
+  define variable i = 0
+  for w in words
+    try
+      if w == ""
+        break
+      call append(log, "word " + w)
+    finally
+      assign i = i + 1
+  return i
+define function at(xs: list[number], i: number) -> number
+  define variable result: number
+  try
+    assign result = xs[i]
+  catch problem
+    assign result = 0 - 1
+  return result
+define export function main()
+  call print(call safeLength("abc"))
+  call print(call safeLength(""))
+  define constant log: list[string] = list()
+  call print(call withCleanup("xy", log))
+  try
+    call print(call withCleanup("", log))
+  catch
+    call append(log, "caught")
+  finally
+    call append(log, "outer done")
+  call print(call log.join(", "))
+  define constant seen: list[string] = list()
+  call print(call firstEmpty(list("a", "b", "", "c"), seen))
+  call print(call seen.join(" "))
+  define constant xs = list(10, 20, 30)
+  call print(call at(xs, 1))
+  call print(call at(xs, 5))
+  call print(call at(xs, 0 - 1))

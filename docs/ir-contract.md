@@ -64,6 +64,7 @@ The API keeps the exact input on source for Lira and TypeScript, and on jsonSour
 | nullable-access, operand-type-mismatch, comparison-type-mismatch, condition-type-mismatch, index-type-mismatch, invalid-index, throw-type-mismatch, unknown-element-type | Operand or value whose TS and Python meaning differs or cannot compile (D053) |
 | unsupported-iteration, unsupported-async-call, invalid-await, unsupported-print, unsupported-member-value, missing-super-call, invalid-super-call | Construct with no portable mapping yet (D053) |
 | immutable-binding, assignment-type-mismatch, return-type-mismatch | Invalid write or incompatible known value |
+| invalid-try, unsupported-catch-binding, unsupported-finally-exit | A try outside a callable body, a read of a catch binding, or a return, break or continue leaving a finally block (D090) |
 | invalid-accessor, unsupported-accessor | Accessor whose signature or pair is invalid, or one Python cannot express (static, abstract, interface) (D088) |
 | invalid-json, invalid-json-ir, unsupported-ir-version, legacy-equality | JSON syntax, invalid payload or incompatible exchange version |
 | ts-syntax, unsupported-typescript | Source cannot be imported (syntax errors or source directives). See tsCode or kind and original range. |

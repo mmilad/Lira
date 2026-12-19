@@ -691,6 +691,13 @@ function emitTsStmtRaw(stmt, indent) {
     const body = emitTsBody(stmt.body, indent + 1);
     return `${pad}while (${emitTsExpr(stmt.condition)}) {\n${body}${pad}}`;
   }
+  // D090: try, catch and finally.
+  if (stmt.op === "try") {
+    let out = `${pad}try {\n${emitTsBody(stmt.body, indent + 1)}${pad}}`;
+    if (stmt.catch) out += ` catch${stmt.catch.name ? ` (${stmt.catch.name})` : ""} {\n${emitTsBody(stmt.catch.body, indent + 1)}${pad}}`;
+    if (stmt.finally) out += ` finally {\n${emitTsBody(stmt.finally, indent + 1)}${pad}}`;
+    return out;
+  }
   if (stmt.op === "define") {
     return emitTsNestedDefine(stmt, indent);
   }
@@ -747,6 +754,14 @@ function emitPyStmtRaw(stmt, indent) {
   if (stmt.op === "while") {
     const body = emitPyBody(stmt.body, indent + 1);
     return `${pad}while ${emitPyExpr(stmt.condition)}:\n${body}`.replace(/\n$/, "");
+  }
+  // D090: TypeScript catches every thrown value; Lira programs only fail with
+  // exceptions, so except Exception catches the same failures.
+  if (stmt.op === "try") {
+    let out = `${pad}try:\n${emitPyBody(stmt.body, indent + 1)}`;
+    if (stmt.catch) out += `${pad}except Exception${stmt.catch.name ? ` as ${stmt.catch.name}` : ""}:\n${emitPyBody(stmt.catch.body, indent + 1)}`;
+    if (stmt.finally) out += `${pad}finally:\n${emitPyBody(stmt.finally, indent + 1)}`;
+    return out.replace(/\n$/, "");
   }
   if (stmt.op === "define") {
     return emitPyNestedDefine(stmt, indent);

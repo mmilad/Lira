@@ -105,7 +105,8 @@ export function keywordsOf(ir) {
     if (n.op === "set" || n.op === "update") expression(n.target, path + "/target");
     for (const key of ["value", "condition", "iterable"]) expression(n[key], path + "/" + key);
     (n.args ?? []).forEach((x, i) => expression(x, `${path}/args/${i}`));
-    for (const key of ["then", "else", "body"]) statements(n[key], path + "/" + key);
+    for (const key of ["then", "else", "body", "finally"]) statements(n[key], path + "/" + key);
+    if (n.catch) statements(n.catch.body, path + "/catch/body");
   }
   if (ir.module.sourceKind === "python") {
     ir.body.forEach((n, i) => {
@@ -125,7 +126,7 @@ export const SHARED = new Set([
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",
   "type.list", "type.map", "type.nullable", "type.inferred", "type.function", "type.record", "type.contextual",
-  "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.update", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.super", "stmt.await",
+  "stmt.return", "stmt.throw", "stmt.assign", "stmt.set", "stmt.update", "stmt.call", "stmt.if", "stmt.for_each", "stmt.while", "stmt.break", "stmt.continue", "stmt.try", "stmt.super", "stmt.await",
   "expr.literal.string", "expr.literal.number", "expr.literal.boolean", "expr.literal.null",
   "expr.ref", "expr.member", "expr.index", "expr.call", "expr.construct", "expr.list", "expr.map",
   "expr.unary.-", "expr.unary.not", "expr.lambda", "expr.conditional", "expr.template", "expr.record", "expr.await", "expr.invoke",

@@ -1,0 +1,6 @@
+# expect: invalid-lira
+module tcw
+define function f()
+  call print("x")
+  catch
+    call print("y")
