@@ -1,0 +1,6 @@
+# expect: duplicate-name
+module gnc
+define class Item
+  define property n: number = 1
+define function id[Item](x: Item) -> Item
+  return x

@@ -1,0 +1,4 @@
+# expect: unsupported-print
+module gp
+define function show[T](x: T)
+  call print(x)

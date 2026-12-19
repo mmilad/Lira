@@ -1,0 +1,6 @@
+# expect: argument-type-mismatch
+module gc
+define function keep[T](a: T, b: T) -> T
+  return a
+define function main()
+  call print(call keep(1, "one"))

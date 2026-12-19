@@ -1,0 +1,6 @@
+# expect: uninferable-type-argument
+module gu
+define function first[T](items: list[T]) -> T
+  return items[0]
+define function main()
+  define constant x = call first(list())

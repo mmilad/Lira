@@ -55,6 +55,8 @@ export type Callable = Declaration & {
   params: Parameter[];
   returns?: TypeRef | null;
   body: Statement[] | null;
+  /** D091: type parameters of a generic function, inferred at each call. */
+  typeParams?: string[];
 };
 export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })
   | (Declaration & { kind: "property"; type?: TypeRef | null; init?: Expression }) | OpaqueStatement;

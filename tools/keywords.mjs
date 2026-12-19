@@ -79,6 +79,8 @@ export function keywordsOf(ir) {
     for (const m of Object.keys(n.modifiers ?? {}).sort()) out.push({ keyword: "mod." + m, path });
     if (n.extends) out.push({ keyword: "rel.extends", path });
     if (n.implements?.length) out.push({ keyword: "rel.implements", path });
+    // D091: type parameters of generic functions.
+    (n.typeParams ?? []).forEach((_, i) => out.push({ keyword: "decl.type_parameter", path: `${path}/typeParams/${i}` }));
     for (const [i, p] of (n.params ?? []).entries()) param(p, `${path}/params/${i}`);
     if ("returns" in n) typeKeywords(n.returns, path + "/returns", out);
     if ("type" in n) typeKeywords(n.type, path + "/type", out);
@@ -121,7 +123,7 @@ export function keywordsOf(ir) {
 // The shared set. Each writer declares which keywords it can emit.
 export const SHARED = new Set([
   "decl.class", "decl.interface", "decl.function", "decl.method", "decl.getter", "decl.setter", "decl.constructor", "decl.property",
-  "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export", "decl.external", "decl.type",
+  "decl.variable", "decl.constant", "decl.type_parameter", "decl.import", "decl.import.namespace", "decl.export", "decl.external", "decl.type",
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
   "type.number", "type.string", "type.boolean", "type.null", "type.void", "type.named",

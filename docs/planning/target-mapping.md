@@ -43,6 +43,7 @@ Default mode for the pipeline: prefer `exact` / `compatible`. Anything `unsuppor
 | `call n.toFixed(2)` | `n.toFixed(2)` | `_lira_to_fixed(n, 2.0)` | exact | D081: exact binary value, halves away from zero |
 | `call Math.round(x)` | `Math.round(x)` | `_lira_round(x)` | exact | D081: also min, max, floor, ceil, trunc, abs, Number.isInteger, Number.isFinite; signed zeros kept |
 | `define getter g() -> T` / `define setter g(v: T)` | `get g(): T` / `set g(v: T)` | `@property` / `@g.setter` (a setter without a getter starts from `g = property()`) | exact | D088: instance accessors of classes only |
+| `define function f[T](x: T) -> T` | `function f<T>(x: T): T` | `T = TypeVar("T")` and `def f(x: T) -> T` | exact | D091: module functions; type arguments inferred at each call; values of T are opaque |
 | `try` / `catch e` / `finally` | `try { } catch (e) { } finally { }` | `try:` / `except Exception as e:` / `finally:` | exact | D090: the binding cannot be read; no return, break or continue out of finally; resource limits (recursion depth) still differ |
 | `call super.m(x)` | `super.m(x)` | `super().m(x)` | exact | D089: instance methods and accessors of derived classes; not in lambdas or static methods |
 | `call (e).m(x)` | `e.m(x)` | `e.m(x)` (standard members via helpers) | exact | D087: receiver evaluated once before the arguments; parenthesized in output only when needed |

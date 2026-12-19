@@ -1,0 +1,4 @@
+# expect: unresolved-member
+module gm
+define function name[T](x: T) -> string
+  return x.label

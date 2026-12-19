@@ -1,0 +1,4 @@
+# expect: index-type-mismatch
+module gix
+define function f[T](x: T) -> T
+  return x[0]

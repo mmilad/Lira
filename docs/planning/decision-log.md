@@ -787,3 +787,12 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - `return` in a finally block, and `break`/`continue` leaving one, are refused (`unsupported-finally-exit`): they discard errors and Python 3.14 warns about them (PEP 765).
 - Flow: catch and finally see only what was assigned and narrowed before the try; writes anywhere in the try statement widen narrowed names first. After the statement, a variable is assigned if the body and the handler both assign it, or the finally does. A try statement always exits when its body and handler both exit, or its finally exits.
 - Python deletes an `except ... as e` name after the handler; shadowing an outer name with the binding is refused for Python (`unsupported-shadow`), so nothing visible is deleted.
+
+## D091 — Generic functions with inferred type arguments (LIRA-33, first slice)
+
+2026-12-19, milestone 3. Three Recognizer catalog snippets are small generic helpers (`first<T>(items: T[])`, `last<T>`, `identityFn<T>`), and generics were the largest remaining blocker after accessors and try.
+
+- IR: a function may carry `typeParams: ["T", ...]`; types refer to a type parameter by name (`{ kind: "list", element: "T" }`). DSL `define function first[T](items: list[T])`, TypeScript `function first<T>(items: T[])`, Python `T = TypeVar("T")` once per name at module level and plain annotations.
+- Only module functions, only unconstrained parameters without defaults, and each type parameter must occur in a parameter type. Calls never write type arguments: the checker infers them structurally from the argument types (lists, maps, records, nullable and function types) and checks arguments and the result with the inferred types. Two different inferences for one parameter would make TypeScript infer a union and are refused, as are uninferable ones (`uninferable-type-argument`).
+- A value of a type parameter is opaque inside the function: no members, indexing, arithmetic, ordering, `+`, conditions, printing or templates, and no `==` between two such values (the argument could be a list, which TypeScript compares by identity and Python by contents). Comparing with `null`, storing, passing and returning are portable.
+- Using a generic function as a value is refused; TypeScript would need an instantiation expression and Python has none. Constraints, defaults, explicit type arguments, generic methods and classes stay opaque in the TypeScript reader and remain open in LIRA-33.

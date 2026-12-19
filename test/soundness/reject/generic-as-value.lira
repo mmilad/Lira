@@ -1,0 +1,6 @@
+# expect: unsupported-generic
+module gv
+define function id[T](x: T) -> T
+  return x
+define function main()
+  define constant f = id

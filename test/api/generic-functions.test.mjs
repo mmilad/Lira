@@ -1,0 +1,60 @@
+// D091: generic functions with plain type parameters. Behavior in both
+// runtimes is compared by test/soundness/accept/generic-functions.lira.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { convert } from "@mmilad/lira/typescript";
+import { convert as fromLira } from "@mmilad/lira";
+
+const code = (r, t) => r.files.find(f => f.target === t)?.code;
+const blocking = r => r.issues.filter(i => i.blocking);
+
+test("Recognizer generic functions reach Lira and Python and round-trip", () => {
+  const source = [
+    "function first<T>(items: T[]) {",
+    "  return items[0]",
+    "}",
+    "function identityFn<T>(x: T) {",
+    "  return x",
+    "}",
+    "function pair<A, B>(a: A, b: B, f: (x: A, y: B) => string): string { return f(a, b) }",
+    "function use(): number {",
+    "  const s: string = identityFn(\"hi\")",
+    "  return first([1, 2]) + s.length",
+    "}",
+  ].join("\n") + "\n";
+  const r = convert({ from: "ts", source }, { target: ["lira", "py", "ts", "ir", "keywords"] });
+  assert.deepEqual(blocking(r), []);
+  assert.deepEqual(r.ir.body[0].typeParams, ["T"]);
+  assert.deepEqual(r.ir.body[0].params[0].type, { kind: "list", element: "T" });
+  const lira = code(r, "lira");
+  assert.match(lira, /define function first\[T\]\(items: list\[T\]\) -> inferred/);
+  assert.match(lira, /define function pair\[A, B\]\(a: A, b: B, f: function\(A, B\) -> string\) -> string/);
+  const py = code(r, "py");
+  assert.match(py, /from typing import TypeVar\nT = TypeVar\("T"\)\nA = TypeVar\("A"\)\nB = TypeVar\("B"\)/);
+  assert.match(py, /def first\(items: list\[T\]\):/);
+  assert.match(code(r, "ts"), /function pair<A, B>\(a: A, b: B/);
+  assert.ok(JSON.parse(code(r, "keywords")).keywords.includes("decl.type_parameter"));
+  const back = fromLira({ from: "lira", source: lira }, { target: ["ts"] });
+  assert.deepEqual(blocking(back), []);
+  const again = convert({ from: "ts", source: code(back, "ts") }, { target: ["lira"] });
+  assert.equal(code(again, "lira"), lira);
+});
+
+test("generic forms Lira cannot keep portable are refused or stay opaque", () => {
+  const opaque = (source, syntax) => {
+    const r = convert({ from: "ts", source }, { target: ["lira"] });
+    assert.ok(blocking(r).some(i => i.keyword === "ts.syntax." + syntax), source + JSON.stringify(r.issues));
+  };
+  opaque("function f<T extends string>(x: T) { return x }\n", "FunctionDeclaration");
+  opaque("function f<T = number>(x: T) { return x }\n", "FunctionDeclaration");
+  opaque("function f<T>(x: T) { return x }\nconst y = f<number>(1)\n", "CallExpression");
+  opaque("class A { m<T>(x: T) { return x } }\n", "MethodDeclaration");
+  const refuse = (source, pattern) => {
+    const r = convert({ from: "ts", source }, { target: ["lira"] });
+    assert.ok(blocking(r).some(i => pattern.test(i.message)), source + JSON.stringify(r.issues));
+  };
+  refuse("function h<T>(a: T, b: T): T { return a }\nconst z = h(1, \"a\")\n", /T would be both number and string/);
+  refuse("function f<T>(a: T, b: T) { return a === b }\n", /type parameter could compare lists or records/);
+  refuse("function f<T>(x: T): string { return x.name }\n", /members are unknown/);
+  refuse("function make<T>(): T[] { return [] }\n", /must take T from a parameter/);
+});

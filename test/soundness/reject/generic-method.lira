@@ -1,0 +1,5 @@
+# expect: invalid-lira
+module gme
+define class A
+  define method id[T](x: T) -> T
+    return x

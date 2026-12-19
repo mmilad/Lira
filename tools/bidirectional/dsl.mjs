@@ -60,6 +60,7 @@ function header(n) {
   const modifiers = Object.keys(n.modifiers).sort();
   let s = ["define", ...modifiers, n.kind].join(" ");
   if (n.kind !== "constructor") s += " " + n.name;
+  if (n.typeParams) s += "[" + n.typeParams.join(", ") + "]";
   if (n.extends) s += " extends " + n.extends;
   if (n.implements?.length) s += " implements " + n.implements.join(", ");
   if (n.params) s += "(" + n.params.map(p => p.name + ": " + type(p.type)).join(", ") + ")";
