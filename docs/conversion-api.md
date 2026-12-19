@@ -52,7 +52,7 @@ const result = convert(input, { target: ["lira", "ts", "json", "py"], sourceMap:
 console.log(result.files, result.issues);
 ```
 
-Typed functions with simple returns, branching and arithmetic can cross the portable boundary. Use `2.0` for a float. Python integer literals, division, imports and comments block portable targets. When one target fails, inspect the issues and the other returned files. Native output reprints the IR and checks structural equality after re-import. Source formatting may change. Lezer recovery errors produce `py-syntax`. Lezer accepts some invalid Python and does not resolve names or enforce annotations. Never execute untrusted output.
+Typed functions with simple returns, branching and arithmetic can cross the portable boundary. Use `2.0` for a float. Python integer literals, division, imports and comments block portable targets. When one target fails, inspect the issues and the other returned files. Native output reprints the IR and checks structural equality after re-import. Source formatting may change. Function locals (`x: float = 1.0`, later `x = ...`), positional calls of plain names and `elif` chains are modeled too (D092). Lezer recovery errors and invalid Python that Lezer accepts but CPython rejects (inconsistent tabs, unterminated strings, `print x`, misplaced arguments, D093) produce `py-syntax` with a range. The reader does not resolve names or enforce annotations. Never execute untrusted output.
 
 ## Symbol ids (LIRA-75)
 

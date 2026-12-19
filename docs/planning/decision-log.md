@@ -796,3 +796,21 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Only module functions, only unconstrained parameters without defaults, and each type parameter must occur in a parameter type. Calls never write type arguments: the checker infers them structurally from the argument types (lists, maps, records, nullable and function types) and checks arguments and the result with the inferred types. Two different inferences for one parameter would make TypeScript infer a union and are refused, as are uninferable ones (`uninferable-type-argument`).
 - A value of a type parameter is opaque inside the function: no members, indexing, arithmetic, ordering, `+`, conditions, printing or templates, and no `==` between two such values (the argument could be a list, which TypeScript compares by identity and Python by contents). Comparing with `null`, storing, passing and returning are portable.
 - Using a generic function as a value is refused; TypeScript would need an instantiation expression and Python has none. Constraints, defaults, explicit type arguments, generic methods and classes stay opaque in the TypeScript reader and remain open in LIRA-33.
+
+## D092 — Python locals, calls and elif (LIRA-77, first step)
+
+2026-12-19, milestone 4. Typed Python functions with local variables, calls and `elif` chains were opaque, so almost no real Python function reached TypeScript.
+
+- An assignment `name = value` or `name: T = value` inside a function reads as a Lira variable definition when the name is not yet bound in the function (Python scoping is per function, not per block), and as `assign` when it is bound and the statement has no annotation. The reader keeps it native when the value is opaque, the name is re-annotated, the assignment is chained or augmented, or the name is a module-level `def` or `class` (rebinding it locally would change the meaning of other references).
+- A positional call of a plain name (`f(a, b)`) reads as a Lira call, as an expression or as a statement. Keyword, star and generator arguments, and calls of `print` and `append` outside the existing builtins, stay native.
+- `elif` reads as an `if` nested alone in the `else` branch; the writer prints such a nested `if` back as `elif`, so Python round trips keep their shape and the IR is the same as for Lira or TypeScript `else if`.
+- Python reaches TypeScript only through the shared checker, as before (D053); the test corpus runs each typed sample in CPython and Node and compares the output.
+
+## D093 — Refuse Python that CPython rejects (LIRA-77)
+
+2026-12-19, milestone 4. Lezer recovers from or accepts some invalid Python (inconsistent tabs, unterminated strings, `print x`, positional arguments after keyword arguments), so the reader could report a modeled unit for a file CPython would not even compile.
+
+- When Lezer reports no error, the reader runs its own CPython-compatible checks: a tokenizer pass (indentation stack with CPython's tab rules for 8 and 1 column tabs, unterminated strings, unmatched brackets, leading-zero decimal integers, line continuations) and tree checks (Python 2 `print`, annotated chained assignment, unparenthesized generator arguments, `*` after `**`, positional after keyword arguments, defaults before non-defaults, invalid `+=`/`del` targets).
+- A failure is a blocking `py-syntax` issue "Invalid Python: <message>." with the exact range, the same code as a Lezer error.
+- Measured: all 30 invalid samples are refused, and over 7218 CPython standard library files the checks refuse no file CPython accepts. Lezer itself still fails on 318 valid stdlib files (bare `yield` expressions, `match`, float literals such as `24.*3600.`); those are refused, never misread. All 6900 files that read produce a Python AST equal to CPython's after Python → IR → Python.
+- The checks are not a full compiler: name resolution, `return` outside functions and similar compile-time errors remain CPython's job. CPython stays a test oracle only; the reader never runs Python.

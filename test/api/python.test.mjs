@@ -148,3 +148,110 @@ for before, after in json.load(sys.stdin):
         raise AssertionError("keyword binding became legal")
 `], { input: JSON.stringify(pairs) });
 });
+
+// D092 (LIRA-77): locals, calls and elif chains reach TypeScript; both
+// runtimes compute the same results for fixed inputs.
+test("typed Python with branches, locals and calls runs the same in CPython and TypeScript", async () => {
+  const source = `def clamp(x: float, lo: float, hi: float) -> float:
+    if x < lo:
+        return lo
+    elif x > hi:
+        return hi
+    else:
+        return x
+
+
+def score(a: float, b: float) -> float:
+    total: float = a * 2.0
+    bonus = 0.0
+    if total > 10.0:
+        bonus = 5.0
+    elif total > 5.0:
+        bonus = 1.0
+    elif total > 2.5:
+        bonus = 0.5
+    total = total + bonus
+    n = 0.0
+    while n < 3.0:
+        total = total - clamp(b, 0.0, 1.0)
+        n = n + 1.0
+        if total < 0.0:
+            break
+    return clamp(total, 0.0, 100.0)
+
+
+def label(ok: bool, name: str) -> str:
+    prefix = "no "
+    if ok:
+        prefix = "yes "
+    return prefix + name
+`;
+  const r = convert(input(source), { target: ["ts", "lira", "py"] });
+  assert.deepEqual(r.issues, []);
+  assert.match(file(r, "lira"), /define variable total: number = \(a \* 2\)\n  define variable bonus = 0/);
+  assert.match(file(r, "lira"), /assign total = \(total - call clamp\(b, 0, 1\)\)/);
+  assert.equal(r.ir.body[0].body[0].else[0].op, "if");
+  // The Python writer prints the nested if as elif again and reads back the same IR.
+  assert.match(file(r, "py"), /    elif \(x > hi\):\n        return hi\n    else:/);
+  assert.deepEqual(parse(input(file(r, "py"))).ir, r.ir);
+  const calls = [["score", [1, 0.25]], ["score", [3, 0.5]], ["score", [6, 2]], ["score", [1.3, 0.1]], ["score", [0.1, 0.7]],
+    ["clamp", [5, 0, 1]], ["label", [true, "a"]], ["label", [false, "b"]]];
+  const ts = (await import("typescript")).default;
+  const js = ts.transpileModule(file(r, "ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const fns = new Function(js + "\nreturn { clamp, score, label };")();
+  const fromTs = calls.map(([f, args]) => fns[f](...args));
+  // Only this fixed test source runs in CPython.
+  const fromPy = JSON.parse(execFileSync("python3", ["-I", "-c",
+    "import json, sys\nsrc, calls = json.load(sys.stdin)\nns = {}\nexec(src, ns)\n" +
+    "print(json.dumps([ns[f](*[float(a) if type(a) is int else a for a in args]) for f, args in calls]))"],
+    { input: JSON.stringify([source, calls]) }).toString());
+  assert.deepEqual(fromTs, fromPy);
+});
+
+test("Python assignments Lira cannot keep exact stay native", () => {
+  const cases = [
+    "def f(x: float) -> float:\n    f = 2.0\n    return x\n",          // module name: Python makes it local
+    "def f(x: float) -> float:\n    x: float = 1.0\n    return x\n",      // re-annotation of a visible name
+    "def f(x: float) -> float:\n    y = 2\n    return x\n",               // int literal
+    "def f(x: float) -> float:\n    y = x\n    y += 1.0\n    return y\n", // augmented assignment
+    "def f(x: float) -> float:\n    a = b = x\n    return a\n",           // chained assignment
+    "def f(x: float) -> float:\n    print(x)\n    return x\n",            // print formats floats differently
+    "def f(x: float) -> float:\n    return g(x=x)\n",                     // keyword argument
+  ];
+  for (const source of cases) {
+    const r = convert(input(source), { target: ["py", "ts"] });
+    assert.ok(r.issues.some(i => i.keyword?.startsWith("py.syntax.")), source);
+    // Native statements keep their text; a native expression gains parentheses.
+    assert.deepEqual(parse(input(file(r, "py"))).ir, r.ir, source);
+  }
+  const scoped = convert(input("def f(x: float) -> float:\n    if x > 0.0:\n        y = 1.0\n    else:\n        y = 2.0\n    return y\n"), { target: ["ts"] });
+  assert.match(scoped.issues[0].message, /Undeclared name y/);
+});
+
+// D093 (LIRA-77): input CPython rejects is refused even where Lezer recovers.
+test("invalid Python that CPython rejects is refused with a located issue", () => {
+  const invalid = [
+    "def f():\n        return 1\n    x = 2\n", "x = 'abc\n", 'x = """abc\n', "if x:\npass\n", "x = (1,\n",
+    "def f():\n\treturn 1\n        return 2\n", "x = 0777\n", "x = 1\n  y = 2\n", "def f():\n    x = 1\n   y = 2\n",
+    "s = 'a' 'b\n", "x = [1, 2\ny = 3\n", "def f(x: float) -> float:\n    if x:\n    return x\n",
+    "f(x for x in y, 1)\n", "f(1, x for x in y)\n", "def f(a=1, b): pass\n", "x: int = 1 = 2\n", "f(**a, *b)\n",
+    "f(a=1, b)\n", "del f()\n", "(a, b) += 1\n", "print 'hi'\n", "x = )\n",
+  ];
+  const valid = [
+    "f(x for k, v in y if v)\n", "def f(a, b=g(1, 2), *c, d, e=1): pass\n", "f(a=1, *b)\n", "f(e := 1, x=2)\n",
+    "del a.b, c[1], (d, e)\n", "x[0] += 1\n", "s = 'a\\\n'\n", "x = (1,\n     2)\n", "if x:\n    pass\n# c\n  # d\nelse:\n    pass\n",
+    "x = 0\ny = 00\nz = 0.5 + 07.5 + 1e5 + 0x1F\n", "def f(\n    a,  # comment\n    b=1,\n): pass\n", "x = f'{y!r}' r'\\d'\ny = rb'\\d'\n",
+  ];
+  // Only these fixed snippets are parsed by CPython, to confirm the oracle.
+  const verdicts = JSON.parse(execFileSync("python3", ["-I", "-c",
+    "import ast, json, sys\nout = []\nfor s in json.load(sys.stdin):\n    try:\n        ast.parse(s); out.append(True)\n    except SyntaxError:\n        out.append(False)\nprint(json.dumps(out))"],
+    { input: JSON.stringify([...invalid, ...valid]) }).toString());
+  assert.deepEqual(verdicts, [...invalid.map(() => false), ...valid.map(() => true)]);
+  for (const source of invalid) {
+    const r = parse(input(source));
+    assert.equal(r.ok, false, source);
+    assert.equal(r.issues[0].code, "py-syntax", source);
+    assert.ok(r.issues[0].line >= 1, source);
+  }
+  for (const source of valid) assert.equal(parse(input(source)).ok, true, source);
+});

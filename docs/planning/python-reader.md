@@ -8,7 +8,8 @@ Use the [conversion API](../conversion-api.md#python-input) or the playground Py
 - Unsupported nodes keep source slices. A native statement can remain inside a modeled function. If indentation, comments or signature syntax make that unreliable, the enclosing declaration stays opaque. No analysis is claimed inside an opaque node. A Python-only keyword blocks Lira and TypeScript with the path of the offending node.
 - The Python writer regenerates modeled nodes, preserves opaque text and checks the result by parsing again. Editing the shared IR changes the output. Lezer detects syntax recovery, but cannot certify CPython validity, name resolution, runtime behavior or annotation correctness.
 - See [measured coverage](keyword-coverage.md#python-input). All generated fixtures contain Python-specific header comments and imports. Their round trips test retention, not universal cross-language support. Typed standalone functions are independent positive controls.
-- Deferred work includes symbol links, modeling imports, assignments and calls, broader annotations, constructors, portable classes and Python-specific scope analysis. CPython is only used as an independent test oracle.
+- Since D092, function locals (definitions and reassignment), positional calls of plain names and `elif` chains are modeled; since D093 the reader refuses invalid Python that Lezer accepts, with CPython-compatible tokenizer and tree checks.
+- Deferred work includes symbol links, modeling imports, keyword arguments, broader annotations, constructors, portable classes and Python-specific scope analysis. CPython is only used as an independent test oracle.
 
 ## Original design and future candidates
 
