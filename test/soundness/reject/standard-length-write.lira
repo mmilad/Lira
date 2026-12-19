@@ -1,0 +1,4 @@
+# expect: immutable-binding
+module slw
+define function f(xs: list[number])
+  set xs.length = 0

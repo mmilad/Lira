@@ -211,6 +211,146 @@ const PY_HELPERS = {
     for x in _lira_items(xs):
         acc = f(acc, x)
     return acc`,
+  // LIRA-86 part 2 (D081): standard members with TypeScript's results.
+  // Strings are measured, cut and searched in UTF-16 code units.
+  u16: `def _lira_u16(s: str) -> bytes:
+    return s.encode("utf-16-le", "surrogatepass")
+
+
+def _lira_from_u16(b: bytes) -> str:
+    return b.decode("utf-16-le", "surrogatepass")
+
+
+def _lira_find16(a: bytes, b: bytes, start: int) -> int:
+    # Only matches that start on a code unit boundary count.
+    i = a.find(b, start)
+    while i != -1 and i % 2:
+        i = a.find(b, i + 1)
+    return i`,
+  len: `def _lira_len(xs: list) -> float:
+    return _lira_builtins.float(_lira_builtins.len(xs))`,
+  str_len: `def _lira_str_len(s: str) -> float:
+    return _lira_builtins.float(_lira_builtins.len(_lira_u16(s)) // 2)`,
+  // TypeScript's WhiteSpace and LineTerminator characters; Python's own
+  // whitespace set differs (U+001C..U+001F, U+0085, U+FEFF).
+  trim: String.raw`def _lira_trim(s: str) -> str:
+    return s.strip("\t\n\v\f\r \xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")`,
+  lower: `def _lira_lower(s: str) -> str:
+    return s.lower()`,
+  upper: `def _lira_upper(s: str) -> str:
+    return s.upper()`,
+  str_includes: `def _lira_str_includes(s: str, part: str) -> bool:
+    return _lira_find16(_lira_u16(s), _lira_u16(part), 0) != -1`,
+  starts_with: `def _lira_starts_with(s: str, part: str) -> bool:
+    return _lira_u16(s).startswith(_lira_u16(part))`,
+  ends_with: `def _lira_ends_with(s: str, part: str) -> bool:
+    return _lira_u16(s).endswith(_lira_u16(part))`,
+  split: `def _lira_split(s: str, sep: str) -> list:
+    a, b = _lira_u16(s), _lira_u16(sep)
+    if not b:
+        return [_lira_from_u16(a[i:i + 2]) for i in _lira_builtins.range(0, _lira_builtins.len(a), 2)]
+    out, start = [], 0
+    i = _lira_find16(a, b, 0)
+    while i != -1:
+        out.append(_lira_from_u16(a[start:i]))
+        start = i + _lira_builtins.len(b)
+        i = _lira_find16(a, b, start)
+    out.append(_lira_from_u16(a[start:]))
+    return out`,
+  span: `def _lira_span(n: int, start: float, end: object) -> object:
+    # slice(start, end) positions as in TypeScript: truncated, negative
+    # values count from the end, then clamped to the length.
+    def pos(v: float) -> int:
+        if v != v:
+            return 0
+        if v in (_lira_builtins.float("inf"), _lira_builtins.float("-inf")):
+            return n if v > 0 else 0
+        v = _lira_builtins.int(v)
+        return _lira_builtins.max(n + v, 0) if v < 0 else _lira_builtins.min(v, n)
+    a = pos(start)
+    b = n if end is None else pos(end)
+    return a, _lira_builtins.max(a, b)`,
+  str_slice: `def _lira_str_slice(s: str, start: float, end: object = None) -> str:
+    a = _lira_u16(s)
+    i, j = _lira_span(_lira_builtins.len(a) // 2, start, end)
+    return _lira_from_u16(a[2 * i:2 * j])`,
+  list_slice: `def _lira_list_slice(xs: list, start: float, end: object = None) -> list:
+    i, j = _lira_span(_lira_builtins.len(xs), start, end)
+    return xs[i:j]`,
+  join: `def _lira_join(xs: list, sep: str) -> str:
+    return sep.join(xs)`,
+  list_includes: `def _lira_list_includes(xs: list, v: object) -> bool:
+    # SameValueZero: NaN is found, and 0 equals -0.
+    for x in xs:
+        if x == v or (x != x and v != v):
+            return True
+    return False`,
+  to_fixed: `def _lira_to_fixed(x: float, digits: float) -> str:
+    # Number.prototype.toFixed: the exact binary value, halves away from zero.
+    import decimal
+    import math
+    if digits != digits:
+        digits = 0.0
+    if digits in (_lira_builtins.float("inf"), _lira_builtins.float("-inf")) or not 0 <= math.trunc(digits) <= 100:
+        raise _lira_builtins.ValueError("toFixed() digits argument must be between 0 and 100")
+    f = math.trunc(digits)
+    if x != x or _lira_builtins.abs(x) >= 1e21:
+        return _lira_str(x)
+    if x == 0:
+        x = 0.0
+    q = decimal.Decimal(x).quantize(decimal.Decimal(1).scaleb(-f), rounding=decimal.ROUND_HALF_UP, context=decimal.Context(prec=250))
+    return _lira_builtins.format(q, "f")`,
+  min: `def _lira_min(*xs: float) -> float:
+    import math
+    r = _lira_builtins.float("inf")
+    for x in xs:
+        if x != x:
+            return x
+        if x < r or (x == 0 and r == 0 and math.copysign(1.0, x) < 0):
+            r = x
+    return r`,
+  max: `def _lira_max(*xs: float) -> float:
+    import math
+    r = _lira_builtins.float("-inf")
+    for x in xs:
+        if x != x:
+            return x
+        if x > r or (x == 0 and r == 0 and math.copysign(1.0, r) < 0):
+            r = x
+    return r`,
+  // Math.floor and friends keep NaN, infinities and the sign of a zero result.
+  whole: `def _lira_whole(x: float, r: object) -> float:
+    import math
+    if x != x or x in (_lira_builtins.float("inf"), _lira_builtins.float("-inf")):
+        return x
+    r = _lira_builtins.float(r)
+    return math.copysign(0.0, x) if r == 0 else r`,
+  floor: `def _lira_floor(x: float) -> float:
+    import math
+    return _lira_whole(x, math.floor(x) if math.isfinite(x) else 0)`,
+  ceil: `def _lira_ceil(x: float) -> float:
+    import math
+    return _lira_whole(x, math.ceil(x) if math.isfinite(x) else 0)`,
+  trunc: `def _lira_trunc(x: float) -> float:
+    import math
+    return _lira_whole(x, math.trunc(x) if math.isfinite(x) else 0)`,
+  round: `def _lira_round(x: float) -> float:
+    # Halves round up (toward +Infinity), as Math.round does.
+    import math
+    if not math.isfinite(x):
+        return x
+    r = math.floor(x)
+    if x - r >= 0.5:
+        r += 1
+    return _lira_whole(x, r)`,
+  abs: `def _lira_abs(x: float) -> float:
+    return _lira_builtins.abs(x)`,
+  is_integer: `def _lira_is_integer(x: float) -> bool:
+    import math
+    return math.isfinite(x) and _lira_builtins.float(x).is_integer()`,
+  is_finite: `def _lira_is_finite(x: float) -> bool:
+    import math
+    return math.isfinite(x)`,
   str: `def _lira_str(v: object) -> str:
     # Format like TypeScript's String(v) for booleans and numbers.
     if v is True or v is False:
@@ -244,6 +384,18 @@ const PY_HELPERS = {
     return _lira_builtins.str(v)`,
 };
 
+// LIRA-86 part 2: helpers that other helpers call.
+const PY_HELPER_NEEDS = {
+  str_len: ["u16"], str_includes: ["u16"], starts_with: ["u16"], ends_with: ["u16"], split: ["u16"],
+  str_slice: ["u16", "span"], list_slice: ["span"], to_fixed: ["str"],
+  floor: ["whole"], ceil: ["whole"], trunc: ["whole"], round: ["whole"],
+};
+function pyHelper(name) {
+  for (const need of PY_HELPER_NEEDS[name] ?? []) pyContext.helpers.add(need);
+  pyContext.helpers.add(name);
+  return "_lira_" + name;
+}
+
 // LIRA-84: record fields are dict entries in Python; other parts are attributes.
 function pyMember(expr, record = pyContext?.recordParts?.get(expr)) {
   return expr.parts.map((p, k) => k === 0 ? (p === "this" ? "self" : p)
@@ -275,8 +427,12 @@ function emitPyExprRaw(expr) {
       return pyFloat(expr.value);
     case "ref":
       return expr.name === "this" ? "self" : expr.name;
-    case "member":
+    case "member": {
+      // LIRA-86 part 2: xs.length and s.length (UTF-16 code units).
+      const length = pyContext?.stdCalls?.get(expr);
+      if (length) return `${pyHelper(length.helper)}(${pyMember({ kind: "member", parts: expr.parts.slice(0, -1) }, pyContext.recordParts.get(expr))})`;
       return pyMember(expr);
+    }
     case "record":
       return `{${expr.fields.map(f => `${JSON.stringify(f.name)}: ${emitPyExpr(f.value)}`).join(", ")}}`;
     case "lambda":
@@ -318,6 +474,13 @@ function emitPyExprRaw(expr) {
         if (expr.args?.length !== 2) throw Error("append requires two arguments");
         const [list, item] = expr.args || [];
         return `${emitPyExpr(list)}.append(${emitPyExpr(item)})`;
+      }
+      const standard = pyContext?.stdCalls?.get(expr);
+      if (standard) {
+        // LIRA-86 part 2: Math.max(a, b) -> _lira_max(a, b); s.trim() -> _lira_trim(s).
+        const receiver = standard.static ? []
+          : [pyMember({ kind: "member", parts: expr.callee.parts.slice(0, -1) }, pyContext.recordParts.get(expr.callee))];
+        return `${pyHelper(standard.helper)}(${[...receiver, ...expr.args.map(emitPyExpr)].join(", ")})`;
       }
       const method = pyContext?.listCalls?.get(expr);
       if (method) {
@@ -857,11 +1020,11 @@ export function emitPython(ir, options = {}) {
   // LIRA-85: Python has no portable way to receive environment-provided names.
   if (ir.module.externals?.length) throw Object.assign(Error("Python cannot know how the external " + ir.module.externals[0].name + " is provided"), { path: "/module/externals/0" });
   if (trace) trace.paths = indexPaths(ir);
-  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap(), listCalls = new WeakMap();
+  const printTypes = new WeakMap(), indexTypes = new WeakMap(), orderTypes = new WeakMap(), textTypes = new WeakMap(), recordParts = new WeakMap(), listCalls = new WeakMap(), stdCalls = new WeakMap();
   checkBindings(ir.body, (_node, path, code, message) => {
     if (code === "unsupported-shadow" || code === "unsupported-global-write" || code === "python-identifier-normalization") throw Object.assign(Error(message), { path });
-  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls });
-  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, runtime: runtimeNames(ir), typeChecking: false };
+  }, { python: true, printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, stdCalls });
+  pyContext = { helpers: new Set(), printTypes, indexTypes, orderTypes, textTypes, recordParts, listCalls, stdCalls, runtime: runtimeNames(ir), typeChecking: false };
   let declarations;
   try {
     declarations = hoistFunctions(ir.body || []).map(emitPyDecl);
@@ -886,7 +1049,8 @@ export function emitPython(ir, options = {}) {
     // Helpers and runtime type aliases need builtins before user declarations.
     lines.push(PY_BUILTINS_IMPORT, "", "");
   }
-  for (const name of ["div", "index", "utf16", "str", "list", "map", "filter", "some", "every", "reduce"]) {
+  const order = ["div", "index", "utf16", "str", "list", "map", "filter", "some", "every", "reduce"];
+  for (const name of new Set([...order, ...Object.keys(PY_HELPERS)])) {
     if (helpers.has(name)) lines.push(PY_HELPERS[name], "", "");
   }
   for (const code of declarations) {
