@@ -45,8 +45,6 @@ function expressionKeyword(e) {
   }
 }
 
-const DECL = { getter: "ts.getter", setter: "ts.setter" };
-
 /** List { keyword, path } for every node and modifier in document order. */
 export function keywordsOf(ir) {
   const out = [];
@@ -77,7 +75,7 @@ export function keywordsOf(ir) {
   }
   function define(n, path) {
     if (n.op === "opaque") return out.push({ keyword: opaqueKeyword(n), path });
-    out.push({ keyword: Object.hasOwn(DECL, n.kind) ? DECL[n.kind] : "decl." + n.kind, path });
+    out.push({ keyword: "decl." + n.kind, path });
     for (const m of Object.keys(n.modifiers ?? {}).sort()) out.push({ keyword: "mod." + m, path });
     if (n.extends) out.push({ keyword: "rel.extends", path });
     if (n.implements?.length) out.push({ keyword: "rel.implements", path });
@@ -121,7 +119,7 @@ export function keywordsOf(ir) {
 
 // The shared set. Each writer declares which keywords it can emit.
 export const SHARED = new Set([
-  "decl.class", "decl.interface", "decl.function", "decl.method", "decl.constructor", "decl.property",
+  "decl.class", "decl.interface", "decl.function", "decl.method", "decl.getter", "decl.setter", "decl.constructor", "decl.property",
   "decl.variable", "decl.constant", "decl.import", "decl.import.namespace", "decl.export", "decl.external", "decl.type",
   "mod.export", "mod.abstract", "mod.static", "mod.async", "mod.public", "mod.protected", "mod.private", "mod.readonly",
   "rel.extends", "rel.implements",
@@ -144,8 +142,6 @@ const pythonKeywords = [
 export const LANGUAGE_KEYWORDS = [
   ...pythonKeywords,
   { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
-  { id: "ts.getter", description: "A get accessor" },
-  { id: "ts.setter", description: "A set accessor" },
   { id: "ts.lambda", description: "An arrow function with a block body" },
   { id: "ts.call.ordinary", description: "An ordinary call to a function named like a Lira builtin" },
 ];
@@ -163,8 +159,6 @@ export const WRITERS = {
 
 const HINTS = {
   "ts.annotation.omitted": "Lira needs explicit parameter and field types. Try function double(x: number) { return x * 2; }",
-  "ts.getter": "Lira has no accessors yet (LIRA-26).",
-  "ts.setter": "Lira has no accessors yet (LIRA-26).",
   "ts.lambda": "Lira lambdas have one expression as their body (LIRA-27, D071).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",

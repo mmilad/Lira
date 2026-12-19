@@ -1,0 +1,8 @@
+# expect: invalid-accessor
+module apt
+define class A
+  define property raw: string = ""
+  define getter value() -> string
+    return this.raw
+  define setter value(v: number)
+    set this.raw = template(v)

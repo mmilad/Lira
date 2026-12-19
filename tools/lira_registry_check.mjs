@@ -68,6 +68,8 @@ expectSet("kinds", KIND_WORDS, [
   "interface",
   "function",
   "method",
+  "getter",
+  "setter",
   "constructor",
   "property",
   "variable",
@@ -84,12 +86,14 @@ expectSet("modifiers", MODIFIER_WORDS, [
   "readonly",
 ]);
 expectSet("visibility", VISIBILITY_WORDS, ["public", "protected", "private"]);
-expectSet("member kinds", MEMBER_KINDS, ["method", "constructor", "property"]);
+expectSet("member kinds", MEMBER_KINDS, ["method", "getter", "setter", "constructor", "property"]);
 expectSet("module-only kinds", MODULE_ONLY_KINDS, ["class", "interface", "function"]);
-expectSet("callable kinds", CALLABLE_KINDS, ["function", "method", "constructor"]);
+expectSet("callable kinds", CALLABLE_KINDS, ["function", "method", "getter", "setter", "constructor"]);
 expectSet("body-owner scopes", BODY_OWNER_SCOPES, [
   "function",
   "method",
+  "getter",
+  "setter",
   "constructor",
   "if_then",
   "if_else",
@@ -116,7 +120,7 @@ expectSet(
 expectSet(
   "class-member kinds",
   getVocabulary({ target: "ts", scope: "class", role: "kind" }),
-  ["method", "constructor", "property", "variable", "constant"].filter((word) =>
+  ["method", "getter", "setter", "constructor", "property", "variable", "constant"].filter((word) =>
     KIND_WORDS.has(word) && resolveVocabularyWord(word)?.scopes?.includes("class"),
   ),
 );

@@ -1,0 +1,9 @@
+# expect: immutable-binding
+module agow
+define class A
+  define property n: number = 1
+  define getter double() -> number
+    return this.n * 2
+define export function main()
+  define constant a = construct A()
+  set a.double = 4

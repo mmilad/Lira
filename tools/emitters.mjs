@@ -968,7 +968,7 @@ function checkInitializerScope(ctor, defaults) {
   for (const field of defaults) check(field.init);
 }
 
-function emitPyMemberRaw(member, indent, { protocol = false, defaults = [] } = {}) {
+function emitPyMemberRaw(member, indent, { protocol = false, defaults = [], accessorFirst = true } = {}) {
   const pad = "    ".repeat(indent);
   const st = mod(member, "static");
   const asy = mod(member, "async") ? "async " : "";
@@ -992,6 +992,17 @@ function emitPyMemberRaw(member, indent, { protocol = false, defaults = [] } = {
     const statements = (initializers || head) && !rest.length ? "" : emitPyBody(rest, indent + 1);
     const signature = member.forward ? "self, *args: object, **kwargs: object" : params;
     return `${pad}def __init__(${signature}) -> None:\n${head}${initializers}${statements}`;
+  }
+  // D088: an accessor is a property(). The first of a pair creates it; a
+  // setter without a getter starts from an empty property().
+  if (member.kind === "getter" || member.kind === "setter") {
+    const body = emitPyBody(member.body, indent + 1);
+    if (member.kind === "getter") {
+      const deco = accessorFirst ? "@property" : `@${member.name}.getter`;
+      return `${pad}${deco}\n${pad}def ${member.name}(${params})${ret}:\n${body}`;
+    }
+    const start = accessorFirst ? `${pad}${member.name} = property()\n\n` : "";
+    return `${start}${pad}@${member.name}.setter\n${pad}def ${member.name}(${params}) -> None:\n${body}`;
   }
   if (member.kind === "method") {
     if (member.body === null) {
@@ -1075,7 +1086,8 @@ function emitPyDeclRaw(node) {
           : { kind: "constructor", params: [], body: [], modifiers: {} });
       }
     }
-    const body = declarations.map(m => emitPyMember(m, 1, { defaults })).join("\n\n");
+    const accessorFirst = m => !members.some(o => o !== m && o.name === m.name && (o.kind === "getter" || o.kind === "setter") && members.indexOf(o) < members.indexOf(m));
+    const body = declarations.map(m => emitPyMember(m, 1, { defaults, accessorFirst: accessorFirst(m) })).join("\n\n");
     return `class ${node.name}${baseList}:\n${body}`;
   }
   if (node.kind === "function") {

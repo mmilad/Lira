@@ -1,0 +1,35 @@
+module accessors
+define class Temperature
+  define private property celsius: number = 0
+  define property writes: number = 0
+  define getter fahrenheit() -> number
+    return this.celsius * 9 / 5 + 32
+  define setter fahrenheit(f: number)
+    set this.writes = this.writes + 1
+    set this.celsius = (f - 32) * 5 / 9
+  define getter label() -> inferred
+    return template(this.celsius, " C")
+define class Log
+  define property lines: list[string] = list()
+  define setter last(line: string)
+    call append(this.lines, line)
+define class Loud extends Temperature
+  define getter label() -> string
+    return "LOUD " + template(this.writes)
+define export function main()
+  define constant t = construct Temperature()
+  call print(t.fahrenheit)
+  set t.fahrenheit = 212
+  call print(t.fahrenheit)
+  call print(t.label)
+  set t.fahrenheit += 18
+  call print(t.label)
+  call print(t.writes)
+  define constant log = construct Log()
+  set log.last = "one"
+  set log.last = "two"
+  call print(call log.lines.join(","))
+  define constant l = construct Loud()
+  set l.fahrenheit = 50
+  call print(l.label)
+  call print(l.fahrenheit)

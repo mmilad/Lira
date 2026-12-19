@@ -79,6 +79,7 @@ function display(type) {
 const nonNull = type => type?.kind === "nullable" ? type.inner : type === "null" ? undefined : type;
 const isNullable = type => type?.kind === "nullable";
 const known = type => type !== undefined && type !== null;
+const isAccessor = m => m?.kind === "getter" || m?.kind === "setter";
 
 // LIRA-86 part 2 (D081): standard members spelled as in TypeScript. Each maps
 // to a Python helper that reproduces the TypeScript result exactly (strings
@@ -245,6 +246,37 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     }
     return { member: { params: [] } };
   }
+  // D088: accessors. Python spells them with property(), which has no static
+  // or abstract form here; a pair shares its name, type and modifiers.
+  const accessorPair = (owner, name) => ({
+    getter: owner.members?.find(m => m.kind === "getter" && m.name === name),
+    setter: owner.members?.find(m => m.kind === "setter" && m.name === name),
+  });
+  const category = m => isAccessor(m) ? "accessor" : m.kind;
+  function checkAccessor(owner, m, path) {
+    const bad = message => report(m, path, "invalid-accessor", message, m.name);
+    if (owner.kind !== "class" || m.body === null || m.body === undefined || m.modifiers?.abstract) {
+      report(m, path, "unsupported-accessor", `${m.name} must be a concrete accessor of a class. Abstract and interface accessors are not supported yet.`, m.name);
+    } else if (m.modifiers?.static) {
+      report(m, path, "unsupported-accessor", `Static accessor ${m.name} has no portable Python form. Use a static method.`, m.name);
+    } else if (m.modifiers?.async) {
+      bad(`Accessor ${m.name} cannot be async.`);
+    }
+    if (m.kind === "getter") {
+      if (m.params?.length) bad(`Getter ${m.name} takes no parameters.`);
+      if (m.returns === "void") bad(`Getter ${m.name} must return a value.`);
+      return;
+    }
+    if (m.params?.length !== 1 || !m.params[0].type) bad(`Setter ${m.name} takes exactly one typed parameter.`);
+    if (m.returns !== undefined) bad(`Setter ${m.name} has no result type.`);
+    const { getter } = accessorPair(owner, m.name);
+    if (!getter) return;
+    if (getter.returns && m.params?.[0]?.type && !sameType(getter.returns, m.params[0].type)) {
+      bad(`The getter of ${m.name} returns ${display(getter.returns)}, but its setter takes ${display(m.params[0].type)}. Use one type for both.`);
+    }
+    const level = x => x.modifiers?.private ? "private" : x.modifiers?.protected ? "protected" : "public";
+    if (level(getter) !== level(m)) bad(`The getter and setter of ${m.name} need the same access level.`);
+  }
   function isSubclass(name, base) {
     return !!chain(name)?.some(c => c.name === base);
   }
@@ -317,6 +349,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
     }
     (node.members ?? []).forEach((m, j) => {
       const mpath = path + "/members/" + j;
+      if (isAccessor(m)) checkAccessor(node, m, mpath);
       if (m.kind !== "constructor") reserved(m.name, m, mpath, true);
       checkTypeNames(m.type, m, mpath);
       checkTypeNames(m.returns, m, mpath);
@@ -326,6 +359,17 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         checkTypeNames(p.type, m, mpath);
       }
     });
+    if (node.kind === "class" && node.extends) {
+      // D088: Python would replace an inherited field, accessor or method by
+      // a member of another kind without the checks TypeScript applies.
+      (node.members ?? []).forEach((m, j) => {
+        if (m.kind === "constructor") return;
+        const base = findMember(node.extends, m.name);
+        if (base?.member && (isAccessor(m) || isAccessor(base.member)) && category(base.member) !== category(m)) {
+          report(m, path + "/members/" + j, "invalid-inheritance", `${node.name}.${m.name} is ${category(m) === "accessor" ? "an accessor" : "a " + category(m)}, but ${base.owner.name}.${m.name} is ${category(base.member) === "accessor" ? "an accessor" : "a " + category(base.member)}. Keep the same kind of member.`, m.name);
+        }
+      });
+    }
     if (node.kind === "class") {
       const ctor = (node.members ?? []).findIndex(m => m.kind === "constructor");
       const first = node.members?.[ctor]?.body?.[0];
@@ -498,7 +542,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           const field = owner.members?.find(m => m.op === "define" && m.kind === "property" && m.name === parts[1] && !m.modifiers?.static);
           if (field && !ready(field)) {
             error("unassigned-read", `The initializer of ${initializing.name} reads this.${field.name}, which is ${field.init ? "initialized below it" : "only assigned in the constructor"}. Field initializers run in order, before the constructor.`, "this." + field.name);
-          } else if (!field && findMember(owner.name, parts[1])?.member?.kind === "method") {
+          } else if (!field && ["method", "getter", "setter"].includes(findMember(owner.name, parts[1])?.member?.kind)) {
             earlyThis(`calls this.${parts[1]}`);
           }
         }
@@ -568,6 +612,15 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
           last = { member, holder, static: isStatic };
           isStatic = false;
           type = member.kind === "property" ? fieldType(member) : undefined;
+          if (isAccessor(member)) {
+            const { getter, setter } = accessorPair(holder, parts[k]);
+            last.accessor = { getter, setter };
+            if (!(write && k === parts.length - 1) && !getter) {
+              error("unresolved-member", `${holder.name}.${parts[k]} has a setter but no getter, so TypeScript reads undefined. Add a getter.`, text);
+              return {};
+            }
+            type = getter ? callResult(getter, text) : setter.params?.[0]?.type;
+          }
           if (member.kind === "method" && k < parts.length - 1) return {};
         }
         return { ...last, type };
@@ -1123,7 +1176,11 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
       } else if (node.op === "define") {
         if (node.members) {
           const fields = new Map();
-          node.members.forEach((m, j) => declare(fields, m.name, m, m, path + "/members/" + j));
+          // D088: a getter and a setter of the same name form one accessor.
+          node.members.forEach((m, j) => {
+            if (isAccessor(m) && isAccessor(fields.get(m.name)) && fields.get(m.name).kind !== m.kind) return;
+            declare(fields, m.name, m, m, path + "/members/" + j);
+          });
           visit(node.members, path + "/members", scopes, null, fields, node);
           if (node.kind === "class") {
             const hasConstructor = node.members.some(m => m.kind === "constructor");
@@ -1201,9 +1258,13 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         const name = target.name ?? target.parts?.join(".") ?? "index";
         let expected;
         if (target.kind === "member") {
-          const { member, type } = memberPath(target.parts, true, target);
-          expected = type;
-          if (member && member.kind !== "property") {
+          const { member, type, accessor } = memberPath(target.parts, true, target);
+          expected = accessor?.setter ? accessor.setter.params?.[0]?.type : type;
+          if (accessor && !accessor.setter) {
+            error("immutable-binding", `Cannot assign to ${name}: it has a getter but no setter.`, name);
+          } else if (accessor && node.op === "update" && !accessor.getter) {
+            error("unresolved-member", `${name} has a setter but no getter, so it cannot be updated.`, name);
+          } else if (member && member.kind !== "property" && !accessor) {
             error("immutable-binding", `Cannot assign to ${member.kind} ${name}`, name);
           }
           if (member?.modifiers?.readonly && !(fn.kind === "constructor" && target.parts[0] === "this" && target.parts.length === 2)) {

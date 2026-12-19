@@ -19,8 +19,6 @@ A row is disabled for py while it uses any of these keywords.
 | Keyword | Rows | Ids |
 |---|---|---|
 | ts.annotation.omitted | 1 | opaque |
-| ts.getter | 1 | getter |
-| ts.setter | 1 | setter |
 | ts.syntax.Block | 1 | shadow |
 | ts.syntax.FunctionDeclaration | 1 | capture |
 | ts.syntax.NeverKeyword | 1 | fail |
@@ -35,8 +33,6 @@ A row is disabled for lira while it uses any of these keywords.
 | Keyword | Rows | Ids |
 |---|---|---|
 | ts.annotation.omitted | 1 | opaque |
-| ts.getter | 1 | getter |
-| ts.setter | 1 | setter |
 | ts.syntax.Block | 1 | shadow |
 | ts.syntax.FunctionDeclaration | 1 | capture |
 | ts.syntax.NeverKeyword | 1 | fail |

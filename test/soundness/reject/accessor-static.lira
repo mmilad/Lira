@@ -1,0 +1,5 @@
+# expect: invalid-lira
+module ast
+define class A
+  define static getter zero() -> number
+    return 0
