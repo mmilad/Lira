@@ -86,3 +86,15 @@ test("the Python helpers measure, search and cut strings in UTF-16 code units", 
   ].join("\n") + "\n";
   assert.equal(execFileSync("python3", ["-I", "-c", script], { encoding: "utf8" }).replace(/\r\n/g, "\n"), "True False\n1 True\n");
 });
+
+test("a standard call used as a statement still goes through its Python helper", async () => {
+  // Regression: call statements are checked as a copy of the node, so the
+  // helper was lost and Python ran xs.map(...) and Math.max(...) directly.
+  const { execFileSync } = await import("node:child_process");
+  const source = "module m\ndefine function f(xs: list[number]) -> number\n  call xs.map(lambda(x) -> inferred: x)\n  call Math.max(1, 2)\n  call xs.slice(0)\n  return xs.length\ndefine export function main()\n  call print(call f(list(1, 2)))\n";
+  const r = fromLira({ from: "lira", source }, { target: "py", entry: true });
+  assert.deepEqual(blocking(r), []);
+  const py = code(r, "py");
+  assert.match(py, /\n    _lira_map\(xs, \(lambda x: x\)\)\n    _lira_max\(1\.0, 2\.0\)\n    _lira_list_slice\(xs, 0\.0\)\n/);
+  assert.equal(execFileSync("python3", ["-I", "-c", py], { encoding: "utf8" }).replace(/\r\n/g, "\n"), "2\n");
+});
