@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28eb6-fb20-71ea-955e-3f1856df4cda",
+  "ticketId": "01a2859a-c94c-78ed-bd0e-9b3946f5b41f",
+  "body": "Team handoff | step 2 merged (try/catch/finally) | Claude | Codex (batch) | Claude continues M3; never and readable catch bindings remain open here\nPR 17 merged at 3e9a6f2 (branch claude/lira-32-try) | D090: IR try {body, catch {name, body}, finally}; DSL try/catch [name]/finally; Python except Exception; catch binding kept but unreadable (unsupported-catch-binding); return/break/continue out of finally refused (unsupported-finally-exit); flow treats the try body as possibly interrupted anywhere. Fixtures deliver (Input validation, fail tracked separately) now modeled | npm test on Node 24.24.0 all pass incl. browser; test/api/try-catch.test.mjs; soundness accept/try-catch.lira (Node and CPython identical, cleanup on return and failure verified) and 6 reject/try-*.lira; catalog 52/156 strict, 100/156 with externals | open: never type, reading the caught error",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:31:26.229Z"
+}

@@ -7,7 +7,9 @@
   "description": "Start with throw and never. Specify catch binding, cleanup order, thrown values and rethrow behavior. Combine with await on deliver once both forms are supported. Keep separate outcomes for each target.",
   "status": "in_progress",
   "priority": "low",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "The Input validation example cannot be re-imported. The fail and deliver fixtures also involve never and asynchronous recovery.",
@@ -26,5 +28,5 @@
     }
   ],
   "createdAt": "2026-12-17T20:04:03.532Z",
-  "updatedAt": "2026-12-18T17:53:06.520Z"
+  "updatedAt": "2026-12-19T14:31:26.269Z"
 }
