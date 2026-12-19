@@ -487,7 +487,7 @@ function pyOrderedWrite(stmt) {
 
 // LIRA-84: record fields are dict entries in Python; other parts are attributes.
 function pyMember(expr, record = pyContext?.recordParts?.get(expr)) {
-  return expr.parts.map((p, k) => k === 0 ? (p === "this" ? "self" : p)
+  return expr.parts.map((p, k) => k === 0 ? (p === "this" ? "self" : p === "super" ? "super()" : p)
     : record?.has(k) ? `[${JSON.stringify(p)}]` : "." + p).join("");
 }
 

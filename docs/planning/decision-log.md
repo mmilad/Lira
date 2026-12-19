@@ -769,3 +769,10 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Static accessors are refused (Python's property has no class form); abstract and interface accessors too, until Lira has a portable way to declare them. The DSL parser rejects `static` and `abstract` on accessors; the checker reports `unsupported-accessor` for the rest.
 - A subclass member must keep the kind of the member it replaces when either is an accessor: TypeScript refuses a field over an accessor (TS2610, TS2611), and Python's property would silently shadow or be shadowed by an instance attribute.
 - Accessors on `this` are treated like method calls during construction: refused in field initializers and before every field is assigned (D061, D086).
+
+## D089 — Base method calls through super
+
+2026-12-19, milestone 3. A Recognizer catalog snippet calls `super.title()` from an overriding method; the TypeScript reader kept it opaque.
+
+- IR: an ordinary call whose callee is the member path `["super", name]`. DSL `call super.name(...)`, TypeScript `super.name(...)`, Python `super().name(...)`.
+- Allowed only in instance methods and accessors of a derived class, where both targets bind the receiver the same way. Refused in constructors (the base constructor call stays `call super(...)`), static methods (Python's static methods have no `super()`), lambdas (Python's zero-argument `super()` would look for the lambda's own first argument) and for anything but a call of a concrete, accessible instance method of the base chain (`invalid-super-call`).

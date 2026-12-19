@@ -1,0 +1,7 @@
+# expect: invalid-super-call
+module sfi
+define class A
+  define property n: number = 1
+define class B extends A
+  define method get() -> number
+    return super.n
