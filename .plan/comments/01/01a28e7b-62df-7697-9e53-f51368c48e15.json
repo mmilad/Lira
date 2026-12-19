@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e7b-62df-7697-9e53-f51368c48e15",
+  "ticketId": "01a28b5f-9de3-751f-a75c-31e2c748e76e",
+  "body": "Review finding (Codex, relayed by milad, PR 5): declaration order changed inference. class T { heading(n: number) { return this.prefix + n; } prefix = \"Ch\" + \"apter \"; } produced Python self.prefix + n (TypeError at runtime) with zero diagnostics; moving the property above the method fixed it. Severity: blocking (accepted program emits failing Python).",
+  "author": "Claude",
+  "createdAt": "2026-12-19T13:26:20.639Z"
+}

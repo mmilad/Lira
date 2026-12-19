@@ -9,7 +9,7 @@
   "priority": "high",
   "labels": [
     "consumer-recognizer",
-    "review-requested"
+    "needs-verification"
   ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
@@ -30,9 +30,13 @@
     {
       "text": "npm test passes",
       "met": false
+    },
+    {
+      "text": "Field types do not depend on member order: a method above an untyped property with any initializer reads the property's type",
+      "met": false
     }
   ],
   "createdBy": "Claude",
   "createdAt": "2026-12-18T22:57:09.091Z",
-  "updatedAt": "2026-12-18T22:57:09.091Z"
+  "updatedAt": "2026-12-19T13:26:20.637Z"
 }
