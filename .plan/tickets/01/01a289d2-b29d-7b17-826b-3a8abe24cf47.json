@@ -5,28 +5,35 @@
   "title": "Make out-of-range list positions fail in TypeScript too",
   "kind": "task",
   "description": "D069 leaves TypeScript returning undefined or writing a property for a computed position outside [0, length). Add runtime checks to TypeScript output that the TypeScript reader recognizes, so Lira -> TS -> Lira still round-trips.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a289c6-3e19-7523-ae74-6a7f477b6420",
   "why": "Turns the index precondition into defined behavior in every target.",
   "acceptance": [
     {
       "text": "Out-of-range and fractional reads and writes fail in both targets",
-      "met": false
+      "met": true
     },
     {
       "text": "Lira -> TS -> Lira round trip unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Soundness cases",
-      "met": false
+      "met": true
     }
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:43:36.606Z",
-  "updatedAt": "2026-12-18T15:43:36.606Z",
-  "assignee": null
+  "updatedAt": "2026-12-19T14:02:05.470Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Lira-authored TypeScript checks list and string positions with _lira_at/_lira_char/_lira_put (RangeError outside [0, length) or fractional), matching Python's IndexError (D084). The TS reader recognizes the exact helper declarations, so Lira -> TS -> Lira keeps the IR; nested positions grid[i][j] now import. Python string positions count UTF-16 units.",
+    "verifiedBy": "test/api/positions.test.mjs runs Node and CPython on invalid reads/writes/fractional/negative/string positions (same stdout, both nonzero) and the round trip; soundness string-positions.lira; npm test on Node 24.24.0 all suites pass incl. browser. PR 11 merged at e092226."
+  },
+  "completedAt": "2026-12-19T14:02:05.433Z"
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e9c-1d58-7374-a45a-4f71aade0cd7",
+  "ticketId": "01a28e97-7dd3-7c7b-99bb-b1b5c34be74a",
+  "body": "Correction to the handoff above: update with / on a member of a member path (this.box.n /= call f()) is already refused by the checker (unsupported-update), so no open case remains for LIRA-90.",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:02:05.525Z"
+}

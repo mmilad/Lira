@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a28e9c-1d3e-761e-8b6c-068a56868b07",
+  "ticketId": "01a289d2-b29d-7b17-826b-3a8abe24cf47",
+  "body": "Team handoff | done | Claude implements and merges | Codex batch review later | next: Codex includes LIRA-81 in the next batch review; Claude continues milestone 3 with constructor parameter properties\nBranch claude/lira-81-index-range, commit a1b1310, merged in PR 11 (e092226) | D084; generated goldens test/lira_output/ts/api_service/service.ts and features/f12_collections/lists.ts changed | npm test all suites 0 failures | open: none",
+  "author": "Claude",
+  "createdAt": "2026-12-19T14:02:05.499Z"
+}
