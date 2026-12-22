@@ -537,9 +537,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // LIRA-26 (D085): constructor(private name: T) declares a property and
   // assigns it from the parameter right after super(...), as TypeScript does.
   // Lira keeps the explicit form: a property, a plain parameter and a set.
+  // LIRA-101: the lowered write links like its explicit form `this.x = x`:
+  // the receiver `this` binds to the constructor and the value to the
+  // parameter, in the explicit statement's order (after super(...)). The
+  // synthetic target has no source token, so it gets no span.
   const extraMembers = new WeakMap();
   function parameterProperties(n, visibility) {
-    const properties = [], writes = [];
+    const properties = [], writes = [], links = [];
     for (const p of n.parameters) {
       if (!p.modifiers?.length) continue;
       if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer)
@@ -547,11 +551,21 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const name = identifier(p.name);
       properties.push(mark(p, { op: "define", kind: "property", name, modifiers: flags(p, [...visibility, "readonly"]),
         type: type(p.type) }));
-      writes.push(mark(p, { op: "set", target: { kind: "member", parts: ["this", name] }, value: ref(p.name, { kind: "ref", name }) }));
+      const target = { kind: "member", parts: ["this", name] };
+      const value = mark(p.name, { kind: "ref", name });
+      writes.push(mark(p, { op: "set", target, value }));
+      links.push({ value: target, receiverOf: n }, { value, token: p.name, symbol: checker.getSymbolAtLocation(p.name) });
     }
+    const start = references.length;
     const ctor = callable(n, "constructor", visibility, true);
     const at = ctor.body[0]?.op === "super" ? 1 : 0;
     ctor.body.splice(at, 0, ...writes);
+    // The references of a leading super(...) statement come first.
+    let split = start;
+    const head = at ? n.body.statements[0] : null;
+    while (head && split < references.length && references[split].token &&
+      references[split].token.pos >= head.pos && references[split].token.end <= head.end) split++;
+    references.splice(split, 0, ...links);
     extraMembers.set(ctor, properties);
     return ctor;
   }
@@ -683,7 +697,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
-    const links = references.map(({ value, token, symbol }) => {
+    const links = references.map(({ value, token, symbol, receiverOf }) => {
+      // LIRA-101: a lowered parameter property's receiver (no source token).
+      if (receiverOf) return { at: paths.get(value), name: "this", binding: paths.get(scopeNames.get(receiverOf)) ?? "opaque", capture: false };
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
       const origin = receiver

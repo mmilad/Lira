@@ -5,7 +5,7 @@
   "title": "Preserve lowered TypeScript parameter-property receiver bindings",
   "kind": "bug",
   "description": "Frozen VS Code arrays.ts at 912bb683695358a54ae0c670461738984cbb5b95 (blob 9035ffd9f18229dd019830545de1b919dedbf89d) fails native roundtrip at Permutation constructor's lowered assignment. IR and diagnostic counts agree, but a receiver link only appears after emitting and re-importing the explicit assignment.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -37,5 +37,10 @@
     "actual": "structure-changed: only normalized value binding before, additional target/this binding to the constructor after."
   },
   "createdAt": "2026-12-22T19:13:17.056Z",
-  "updatedAt": "2026-12-22T19:13:17.056Z"
+  "updatedAt": "2026-12-22T19:53:46.063Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T19:53:46.028Z",
+    "expiresAt": "2026-12-22T20:53:46.028Z"
+  }
 }
