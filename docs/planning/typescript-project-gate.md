@@ -46,12 +46,12 @@ node tools/ts_project_gate.mjs measure test/frozen/typescript-slices.json --cach
 
 ## Initial measurements
 
-All six files parse with some opaque IR; five pass the strict native round trip. The count excludes neither partial support nor diagnostic warnings. Raw AST shape differs for five files (including printer-added grouping); the report does not normalize away grouping or infer semantic equivalence from similar positions.
+All six files parse with some opaque IR; all six pass the strict native round trip after LIRA-101. The count excludes neither partial support nor diagnostic warnings. Raw AST shape differs for five files (including printer-added grouping); the report does not normalize away grouping or infer semantic equivalence from similar positions.
 
 | Slice | Strict native files | Compiler diagnostics (original → generated) | Graph |
 |---|---:|---|---|
 | Ky | 2/2 | 7 → 7, exact raw identities | Equal; `isObject` links to `is.ts`. Lira's full declaration span contains the compiler variable-declaration span. Two omitted type-only imports remain opaque. |
 | Immer | 2/2 | 21 → 21, exact raw identities | Equal; the barrel path resolves but 11 exported names are unverified and no link is guessed. Ten external-to-slice barrel siblings are intentionally absent. |
-| VS Code | 1/2 | 7 → 7, exact identities in a **partial** generated map | Compared graph equal, but partial: original `arrays.ts` stands in for refused reprint. The `findFirstIdxMonotonousOrArrLen` span matches the compiler exactly; three dependencies are intentionally absent. |
+| VS Code | 2/2 | 7 → 7, canonical identities equal; raw quote spelling changes for three missing module specifiers | Equal with no original file substitutions. The `findFirstIdxMonotonousOrArrLen` span matches the compiler exactly; three dependencies are intentionally absent. |
 
-The most actionable next item is **LIRA-101**: the constructor parameter-property receiver-link drift is a concrete strict round-trip failure, even though its IR data and diagnostics agree. After that, rank the changes against the snapshot: reference/union/readonly/operator types and parameter forms dominate the larger VS Code slice; Immer's common barrel has 11 opaque exports and 11 unverified names; Ky exposes a small, distinct type-only import gap. Keep type-only import and re-export acceptance separate from runtime binding claims.
+LIRA-101 fixed the constructor parameter-property receiver-link drift (originally 5/6 strict round trips and a partial VS Code project). Coverage remains opaque. Rank the next changes against the snapshot: reference/union/readonly/operator types and parameter forms dominate the larger VS Code slice; Immer's common barrel has 11 opaque exports and 11 unverified names; Ky exposes a small, distinct type-only import gap. Keep type-only import and re-export acceptance separate from runtime binding claims.

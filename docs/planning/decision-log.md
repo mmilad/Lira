@@ -854,3 +854,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 - Three small MIT slices (Ky, Immer, VS Code) are pinned in `test/frozen/typescript-slices.json` by commit, blob SHA-1, size and SHA-256 and are fetched on demand; no third-party source is committed. Unpinned or mismatching files are not measured.
 - `tools/ts_project_gate.mjs` compiles each explicit file map with a read-only strict NodeNext TypeScript 5.9.3 host and reports original and generated project diagnostics (raw and canonical), graph and binding parity with `resolveProject`, intentional and unexpected omissions, and file and keyword coverage. It changes no reader or resolver. Details: [typescript-project-gate.md](typescript-project-gate.md).
+
+## D099 — Lowered parameter properties link like their explicit form (LIRA-101)
+
+2026-12-22. `export class P { constructor(private xs: number) {} }` failed `roundTrip` with `structure-changed`: D085 lowers the parameter property to the same IR as `private xs: number` plus `this.xs = xs`, but only the value `xs` was linked, while the reprinted explicit form also links its `this` target to the constructor.
+
+- The lowered `set` now records the receiver link `this` → constructor with `capture: false`, followed by the value link to the parameter, at the position the explicit statement has: after the references of a leading `super(...)`, before the rest of the body.
+- The synthetic target has no source token, so it has no span; the write and its value keep the parameter's spans. Explicit assignments, modifiers, member order, opaque fallbacks and portable checks are unchanged.
+- Equal IR and links make the lowered form round trip; they say nothing about raw AST shape, which still differs (the reprint is the explicit form).

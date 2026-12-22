@@ -255,7 +255,7 @@
         [
           "src/vs/base/common/arrays.ts",
           "opaque",
-          "structure-changed",
+          "equal",
           "changed"
         ],
         [
@@ -348,18 +348,14 @@
       "diagnosticParity": [
         7,
         7,
+        "changed",
         "equal",
-        "equal",
-        [
-          "src/vs/base/common/arrays.ts"
-        ]
+        []
       ],
       "graphParity": {
-        "status": "partial",
+        "status": "equal",
         "comparedMapsEqual": true,
-        "substituted": [
-          "src/vs/base/common/arrays.ts"
-        ]
+        "substituted": []
       },
       "bindings": [
         [

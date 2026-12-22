@@ -168,9 +168,9 @@ test("recorded real baseline retains known coverage gaps, not just passes", () =
   const files = Object.values(baseline.slices).flatMap(s => s.fileStatus);
   assert.equal(files.length, 6);
   assert.equal(files.filter(([,status]) => status === "opaque").length, 6);
-  assert.equal(files.filter(([, ,roundTrip]) => roundTrip === "equal").length, 5);
+  assert.equal(files.filter(([, ,roundTrip]) => roundTrip === "equal").length, 6);
   assert.deepEqual(baseline.slices["vscode-arrays"].graphParity, {
-    status: "partial", comparedMapsEqual: true, substituted: ["src/vs/base/common/arrays.ts"],
+    status: "equal", comparedMapsEqual: true, substituted: [],
   });
   assert.equal(baseline.slices["immer-common"].unresolved.unverified, 11);
   assert.equal(baseline.slices["ky-merge"].unresolved.unsupported, 2);
