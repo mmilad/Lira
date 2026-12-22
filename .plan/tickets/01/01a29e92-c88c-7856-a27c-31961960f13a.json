@@ -5,7 +5,7 @@
   "title": "Preserve callable evidence around Python comments and tuple returns",
   "kind": "bug",
   "description": "Model safe enclosing Python callables without erasing comment trivia or interpreting unsupported statements. Keep unsupported slices native and portable outputs conservative.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -38,10 +38,14 @@
     "actual": "Five of seven colorsys function declarations become opaque"
   },
   "createdAt": "2026-12-22T16:25:49.452Z",
-  "updatedAt": "2026-12-22T16:25:53.265Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T16:25:53.231Z",
-    "expiresAt": "2026-12-22T17:25:53.231Z"
-  }
+  "updatedAt": "2026-12-22T16:32:12.411Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged reviewed PR #22 to develop only; independent review complete (no batch review pending). colorsys callable identities 2/7 to 7/7 without weakening portable-output refusal.",
+    "verifiedBy": "Windows: npm test 494/494 incl Chrome, npm run test:package 1/1, fresh tarball 12/12; independent fresh package 12/12 plus 13 handcrafted AST/comment checks.",
+    "commits": [
+      "2ebdcbf3347b09383813df2092a1056b993c122c"
+    ]
+  },
+  "completedAt": "2026-12-22T16:32:12.411Z"
 }

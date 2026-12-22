@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29e98-a148-7e93-a2f7-055ab354a82a",
+  "number": 95,
+  "title": "Preserve unannotated Python class methods for analysis",
+  "kind": "bug",
+  "description": "Requests structures.py exposes no callable profiles at fe1152d. The class member reader requires a return TypeDef even though the shared callable reader can represent omitted annotations. Do not infer missing types, relax portable outputs, or remove native fallback for unsupported signatures.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e1a-7048-81f6-f422b09d3f0d",
+  "acceptance": [
+    {
+      "text": "Minimal signatures and explicit safe unsupported fallback retain native AST",
+      "met": false
+    },
+    {
+      "text": "Typed method control unchanged",
+      "met": false
+    },
+    {
+      "text": "Requests real-file corpus measured without execution",
+      "met": false
+    },
+    {
+      "text": "Portable output remains conservative",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Install the packed Lira package at fe1152d",
+      "Convert Python class C with a method def get(self, key): return key to JSON and facts",
+      "Compare typed class method and unannotated top-level function controls"
+    ],
+    "expected": "The unannotated class method has known class owner, identity, spans and modeled body evidence with unproven types unknown.",
+    "actual": "No method profile and no issue. Adding key: str and -> str exposes the method; the unannotated top-level control already works."
+  },
+  "createdAt": "2026-12-22T16:32:12.616Z",
+  "updatedAt": "2026-12-22T16:32:12.616Z"
+}
