@@ -34,23 +34,40 @@ const itemMeaning = (n, item) => n.typeOnly === true || item?.typeOnly === true 
 const serves = (meaning, lane) => meaning === "any" || meaning === "both" || meaning === lane;
 const collide = (a, b) => a === "any" || b === "any" || a === "both" || b === "both" || a === b;
 
+// Each export entry: name, local, path (the declaration, or the import or
+// re-export item that forwards it), at (the export item), meaning, and for
+// LIRA-103 `forward` ({ source, imported }: follow that module's export) and
+// `exportLane: "type"` (export type, a type item, or a type-only import:
+// TypeScript erases the name at run time, so only type uses can reach it).
+const typeLane = flag => flag ? { exportLane: "type" } : {};
 function exportsOf(ir) {
   const declared = new Map();
-  const add = (name, path, meaning) => declared.set(name, [...(declared.get(name) ?? []), { path, meaning }]);
+  const add = (name, entry) => declared.set(name, [...(declared.get(name) ?? []), entry]);
   ir.body.forEach((n, i) => {
-    if (n.op === "define" && n.name) add(n.name, "/body/" + i, meaningOf(n));
+    if (n.op === "define" && n.name) add(n.name, { path: "/body/" + i, meaning: meaningOf(n) });
     // A re-exported import points at its import item; follow the import edge from there.
-    if (n.op === "import" && n.style === "named") n.items.forEach((item, k) => add(item.alias ?? item.name, `/body/${i}/items/${k}`, itemMeaning(n, item)));
-    if (n.op === "import" && n.style === "namespace") add(n.alias, "/body/" + i, itemMeaning(n));
+    if (n.op === "import" && n.style === "named") n.items.forEach((item, k) => add(item.alias ?? item.name, {
+      path: `/body/${i}/items/${k}`, meaning: itemMeaning(n, item), forward: { source: n.source, imported: item.name },
+      ...typeLane(n.typeOnly === true || item.typeOnly === true) }));
+    // Namespace objects are not followed (namespace barrels stay separate).
+    if (n.op === "import" && n.style === "namespace") add(n.alias, { path: "/body/" + i, meaning: itemMeaning(n), ...typeLane(n.typeOnly === true) });
   });
   const out = [];
   ir.body.forEach((n, i) => {
     if (n.op === "define" && n.modifiers?.export) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
-    if (n.op === "export") n.items.forEach((item, k) => {
-      const at = `/body/${i}/items/${k}`, found = declared.get(item.name);
+    if (n.op !== "export") return;
+    n.items.forEach((item, k) => {
+      const at = `/body/${i}/items/${k}`, name = item.alias ?? item.name, type = n.typeOnly === true || item.typeOnly === true;
+      // export { a as b } from "./m.js" forwards m's export a; it binds nothing here.
+      if (typeof n.source === "string") {
+        out.push({ name, local: null, path: at, at, meaning: type ? "type" : "any", forward: { source: n.source, imported: item.name }, ...typeLane(type) });
+        return;
+      }
+      const found = declared.get(item.name);
       // export { X } exports every local meaning of X (a type and a value of the same name).
-      if (!found) out.push({ name: item.alias ?? item.name, local: item.name, path: null, at, meaning: "any" });
-      else for (const d of found) out.push({ name: item.alias ?? item.name, local: item.name, path: d.path, at, meaning: d.meaning });
+      if (!found) out.push({ name, local: item.name, path: null, at, meaning: "any", ...typeLane(type) });
+      else for (const d of found) out.push({ name, local: item.name, path: d.path, at, meaning: d.meaning,
+        ...(d.forward ? { forward: d.forward } : {}), ...typeLane(type || d.exportLane === "type") });
     });
   });
   return out;
@@ -159,6 +176,31 @@ function opaqueExportsOf(ir) {
 
 const mayProvide = (o, name) => o.names ? o.names.includes(name) : !(o.default === false && name === "default");
 
+// Some opaque top-level declarations still have a plainly spelled one-name
+// header. Only use that name to rule out unrelated opaque locals; never use
+// it as proof of a binding or namespace. Lists, imports and tricky headers
+// remain possible providers of any name.
+function opaqueLocalsOf(ir) {
+  const out = [];
+  ir.body.forEach((n, i) => {
+    if (n.op !== "opaque" || !/^(ClassDeclaration|FunctionDeclaration|TypeAliasDeclaration|InterfaceDeclaration|VariableStatement|EnumDeclaration|ModuleDeclaration|ImportDeclaration|ImportEqualsDeclaration)$/.test(n.syntax)) return;
+    const next = tokens(typeof n.text === "string" ? n.text : "");
+    let t = next();
+    while (t?.type === "name" && /^(export|default|declare|abstract|async|const)$/.test(t.value)) t = next();
+    const prefix = t?.type === "name" ? t.value : "";
+    const expected = { ClassDeclaration: ["class"], FunctionDeclaration: ["function"], TypeAliasDeclaration: ["type"],
+      InterfaceDeclaration: ["interface"], EnumDeclaration: ["enum"], ModuleDeclaration: ["namespace", "module"] }[n.syntax];
+    let names = null;
+    if (expected?.includes(prefix)) {
+      t = next();
+      if (prefix === "function" && isPunct(t, "*")) t = next();
+      if (t?.type === "name") names = [t.value];
+    }
+    out.push({ path: "/body/" + i, names });
+  });
+  return out;
+}
+
 /**
  * parsers: { lira?, ts? } single-file parse functions of the public API.
  * input: { files: Record<string, string>, entry?: string }
@@ -185,7 +227,8 @@ export function resolveProject(parsers, input) {
     }
     const unit = parse({ from: language, source });
     modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [],
-      opaqueExports: unit.ir ? opaqueExportsOf(unit.ir) : [] });
+      opaqueExports: unit.ir ? opaqueExportsOf(unit.ir) : [],
+      opaqueLocals: unit.ir && language === "ts" ? opaqueLocalsOf(unit.ir) : [] });
     if (!unit.ir) issues.push(problem(file, "unreadable-module", unit.issues[0]?.message ?? "The file could not be read."));
   }
   for (const m of modules.values()) {
@@ -198,7 +241,13 @@ export function resolveProject(parsers, input) {
           !seen.some(s => s.name === e.name && (s.at ?? s.path) === where))
         issues.push(problem(m.file, "duplicate-export", `${e.name} is exported twice.`, { path: where }));
       seen.push(e);
-      if (e.path === null) issues.push(problem(m.file, "unresolved-export", `${e.local} is exported but not declared in this module.`, { path: e.at }));
+      if (e.path === null) {
+        const opaque = m.opaqueLocals.filter(o => mayProvide(o, e.local)).map(o => o.path);
+        if (opaque.length) issues.push(problem(m.file, "import-unverified",
+          e.local + " is exported but its local declaration may be opaque.",
+          { path: e.at, blocking: false, to: m.file, opaque }));
+        else issues.push(problem(m.file, "unresolved-export", e.local + " is exported but not declared in this module.", { path: e.at }));
+      }
     }
   }
 
@@ -218,6 +267,105 @@ export function resolveProject(parsers, input) {
     const to = candidates.find(c => modules.has(c));
     return to ? { status: "resolved", to } : { status: "missing", tried: candidates };
   };
+
+  // LIRA-103: what `name` means in `file` for one lane, following explicit
+  // named exports (local forwarding of imports and `export { } from`) to
+  // the declaration. Outcomes:
+  // - found: { file, path, meaning, name, via } (via lists each forwarding hop);
+  // - type-as-value: the name is only reachable by type uses;
+  // - not-exported;
+  // - unverified, with a reason: ambiguous (several possible declarations),
+  //   opaque (opaque export text may provide it), cycle (a lookup key of
+  //   lane, file and name repeats) or unresolved (a hop names a missing,
+  //   external or unreadable module, or a name its module does not export;
+  //   that hop reports its own issue).
+  // Nothing is guessed: any unproven hop leaves the whole lookup unverified.
+  const lookup = (file, name, lane, stack) => {
+    const m = modules.get(file);
+    if (!m.unit.ir) return { kind: "unverified", reason: "unresolved" };
+    const seen = stack.findIndex(s => s.lane === lane && s.file === file && s.name === name);
+    if (seen >= 0) return { kind: "unverified", reason: "cycle", cycle: stack.slice(seen).map(s => s.file) };
+    const named = m.exports.filter(e => e.name === name);
+    const opaque = m.opaqueExports.filter(o => mayProvide(o, name)).map(o => o.path);
+    // Lira has no lanes and no re-export syntax: its first export is the binding.
+    if (m.language !== "ts") {
+      const e = named[0];
+      return e?.path ? { kind: "found", file, path: e.path, meaning: e.meaning, name: e.local ?? e.name, via: [] }
+        : opaque.length ? { kind: "unverified", reason: "opaque", opaque } : { kind: "not-exported" };
+    }
+    // A type-only alias may refer to a type or, through typeof, to a value:
+    // with an opaque export that may provide the name, nothing is proven.
+    if (lane === "type" && opaque.length) return { kind: "unverified", reason: "opaque", opaque };
+    const inner = [...stack, { lane, file, name }];
+    const found = [];
+    let typeOnly = false;
+    for (const e of named) {
+      // export type, a type item or a type-only import: erased at run time.
+      if (lane === "value" && e.exportLane === "type") { typeOnly = true; continue; }
+      const x = expand(m, e, lane, inner);
+      if (x.kind === "type-as-value") typeOnly = true;
+      else if (x.kind !== "found") return x;
+      else if (lane === "value" && !serves(x.meaning, "value")) typeOnly = true;
+      else found.push(x);
+    }
+    // Without usage-specific linking, a known type and a known value of one
+    // name are both viable for a type use; distinct declarations stay unverified.
+    const distinct = [...new Map(found.map(x => [x.file + "\n" + x.path, x])).values()];
+    if (distinct.length > 1) return { kind: "unverified", reason: "ambiguous" };
+    if (distinct.length) return distinct[0];
+    if (opaque.length) return { kind: "unverified", reason: "opaque", opaque };
+    return { kind: typeOnly ? "type-as-value" : "not-exported" };
+  };
+  const expand = (m, e, lane, stack) => {
+    const opaque = e.at && e.local ? m.opaqueLocals.filter(o => mayProvide(o, e.local)).map(o => o.path) : [];
+    if (opaque.length) return { kind: "unverified", reason: "opaque", opaque };
+    if (!e.path) return { kind: "unverified", reason: "unresolved" };
+    if (!e.forward) return { kind: "found", file: m.file, path: e.path, meaning: e.meaning, name: e.local ?? e.name, via: [] };
+    const r = resolveSource(m.file, e.forward.source);
+    if (r.status !== "resolved") return { kind: "unverified", reason: "unresolved" };
+    const x = lookup(r.to, e.forward.imported, lane, stack);
+    if (x.kind === "found") return { ...x, via: [{ file: m.file, path: e.path }, ...x.via] };
+    if (x.kind === "not-exported") return { kind: "unverified", reason: "unresolved" };
+    // Opaque paths belong to the deeper module; the reason is enough here.
+    if (x.kind === "unverified") return { kind: "unverified", reason: x.reason, ...(x.cycle ? { cycle: x.cycle } : {}) };
+    return x;
+  };
+  // Resolve one TypeScript import item (binding "export") or named re-export
+  // item (binding "reexport", which binds no local name) against module `to`.
+  // `to` and `declaration` stay the first hop, as before LIRA-103; a link
+  // that reaches its declaration through forwarding hops adds `origin`
+  // (the declaration's file, path and name) and `via` (each hop's file and
+  // export entry path, starting with `to` and `declaration`).
+  const bind = (m, at, item, lane, to, binding, stack) => {
+    const x = lookup(to, item.name, lane, stack);
+    const name = item.name, verb = binding === "reexport" ? "re-export" : "import";
+    if (x.kind === "found") {
+      const first = x.via[0] ?? { file: x.file, path: x.path };
+      links.push({ from: m.file, at, name: item.alias ?? item.name, to, binding, imported: name,
+        ...(first.path ? { declaration: first.path } : {}),
+        ...(lane === "type" ? { lane: "type", meaning: x.meaning } : {}),
+        ...(x.via.length ? { origin: { file: x.file, ...(x.path ? { declaration: x.path } : {}), name: x.name }, via: x.via } : {}) });
+      return;
+    }
+    if (x.kind === "not-exported") {
+      issues.push(problem(m.file, "import-not-exported", to + " does not export " + name + ".", { path: at }));
+    } else if (x.kind === "type-as-value") {
+      issues.push(problem(m.file, "import-type-as-value", name + " is only a type in " + to + "; " + verb + " it with " + verb.replace("re-", "") + " type or a type specifier.",
+        { path: at, blocking: false, to }));
+    } else if (x.reason === "ambiguous") {
+      issues.push(problem(m.file, "import-unverified", to + " has multiple possible declarations for " + name + "; the " + verb + " is not verified.",
+        { path: at, blocking: false, to }));
+    } else if (x.reason === "opaque") {
+      issues.push(problem(m.file, "import-unverified", to + " does not prove a declaration for " + name + " in this lane; an opaque export may provide it.",
+        { path: at, blocking: false, to, ...(x.opaque ? { opaque: x.opaque } : { reason: "opaque" }) }));
+    } else if (x.reason === "cycle") {
+      issues.push(problem(m.file, "import-unverified", name + " is re-exported in a cycle (" + [...x.cycle, x.cycle[0]].join(" -> ") + "); the " + verb + " is not verified.",
+        { path: at, blocking: false, to, reason: "cycle", cycle: x.cycle }));
+    } else {
+      issues.push(problem(m.file, "import-unverified", to + " forwards " + name + " through a re-export that does not resolve to a declaration; the " + verb + " is not verified.",
+        { path: at, blocking: false, to, reason: x.reason }));
+    }
+  };
   for (const m of modules.values()) {
     if (!m.unit.ir) continue;
     m.unit.ir.body.forEach((n, i) => {
@@ -225,6 +373,24 @@ export function resolveProject(parsers, input) {
       if (n.op === "opaque" && /^(ImportDeclaration|ExportDeclaration|ImportEqualsDeclaration|ExportAssignment)$/.test(n.syntax)) {
         edges.push({ from: m.file, path, source: null, status: "opaque", syntax: n.syntax });
         issues.push(problem(m.file, "unsupported-import", `${n.language}.syntax.${n.syntax} is kept as text; its edge is not resolved.`, { path, blocking: false }));
+        return;
+      }
+      // LIRA-103: `export { a as b } from "./m.js"`. Like an import, a whole
+      // `export type` list is erased with its module load; an ordinary list
+      // loads the module even when every item is a type (`export {} from`).
+      if (n.op === "export" && typeof n.source === "string") {
+        const r = resolveSource(m.file, n.source);
+        const typeEdge = n.typeOnly === true;
+        edges.push({ from: m.file, path, source: n.source, status: r.status, ...(r.to ? { to: r.to } : {}), ...(typeEdge ? { lane: "type" } : {}) });
+        if (r.status === "outside") issues.push(problem(m.file, "import-outside-project", `${n.source} leaves the project root.`, { path }));
+        if (r.status === "missing") issues.push(problem(m.file, "import-missing", `${n.source} is not in the file map (tried ${r.tried.join(", ")}).`, { path }));
+        if (r.status !== "resolved" || !modules.get(r.to).unit.ir) return;
+        n.items.forEach((item, k) => {
+          const lane = typeEdge || item.typeOnly === true ? "type" : "value";
+          // The re-exported name itself starts the chain, so a self or
+          // longer re-export cycle is found at its first repeated key.
+          bind(m, `${path}/items/${k}`, item, lane, r.to, "reexport", [{ lane, file: m.file, name: item.alias ?? item.name }]);
+        });
         return;
       }
       if (n.op !== "import") return;
@@ -245,31 +411,15 @@ export function resolveProject(parsers, input) {
       n.items.forEach((item, k) => {
         const at = `${path}/items/${k}`;
         const lane = typeEdge || item.typeOnly === true ? "type" : "value";
-        const named = target.exports.filter(e => e.name === item.name);
-        const typed = m.language === "ts" && target.language === "ts";
-        const matches = typed ? named.filter(e => serves(e.meaning, lane)) : named.slice(0, 1);
+        // LIRA-103: TypeScript follows explicit named export chains (lookup).
+        if (m.language === "ts" && target.language === "ts") return bind(m, at, item, lane, r.to, "export", []);
+        // A Lira file on either side has no lanes: the first export is the binding.
+        const exported = target.exports.find(e => e.name === item.name);
         const opaque = target.opaqueExports.filter(o => mayProvide(o, item.name)).map(o => o.path);
-        // A type-only alias may refer to a type or, through typeof, to a
-        // value. Without usage-specific linking a known type and a known
-        // value of one name are both viable, so they stay unverified below
-        // instead of preferring the type. An opaque export that may provide
-        // the same name also leaves both meanings unverified.
-        const candidates = !typed || lane !== "type" ? matches
-          : opaque.length ? [] : named;
-        const distinct = new Map(candidates.map(e => [e.path, e]));
-        if (distinct.size > 1) {
-          issues.push(problem(m.file, "import-unverified", r.to + " has multiple possible declarations for " + item.name + "; the import is not verified.",
-            { path: at, blocking: false, to: r.to }));
-          return;
-        }
-        const exported = distinct.values().next().value;
         if (!exported) {
           if (opaque.length) {
             issues.push(problem(m.file, "import-unverified", r.to + " does not prove a declaration for " + item.name + " in this lane; an opaque export may provide it.",
               { path: at, blocking: false, to: r.to, opaque }));
-          } else if (typed && lane === "value" && named.some(e => e.meaning === "type")) {
-            issues.push(problem(m.file, "import-type-as-value", item.name + " is only a type in " + r.to + "; import it with import type or a type specifier.",
-              { path: at, blocking: false, to: r.to }));
           } else {
             issues.push(problem(m.file, "import-not-exported", r.to + " does not export " + item.name + ".", { path: at }));
           }

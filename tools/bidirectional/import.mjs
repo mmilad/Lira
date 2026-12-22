@@ -655,17 +655,24 @@ function analyze(source, moduleName, { externals = false } = {}) {
       return mark(n, { op: "import", source, style: "named", ...whole, items });
     }
     if (ts.isExportDeclaration(n)) {
-      if (n.isTypeOnly || n.moduleSpecifier || !n.exportClause || !ts.isNamedExports(n.exportClause))
+      // LIRA-103: `export type { A }` (whole list, erased) and `type` on one
+      // item keep their exact form as typeOnly flags, like imports (LIRA-102).
+      // A static named re-export `export { a as b } from "./m.js"` records
+      // its source. `export *`, `export * as ns`, an empty list, attributes
+      // and `default` re-exports stay opaque.
+      const from = n.moduleSpecifier;
+      if (!n.exportClause || !ts.isNamedExports(n.exportClause) || n.attributes || (from && !ts.isStringLiteral(from)))
         reject(n, "Only export { name } lists are supported");
-      return mark(n, { op: "export", items: n.exportClause.elements.map(e => {
-        // export { type A } erases A at runtime; a plain export item would
-        // make it a value export in every target.
-        if (e.isTypeOnly) reject(e, "Type-only export specifiers are outside the subset");
-        return mark(e, {
-        name: identifier(e.propertyName ?? e.name),
-        alias: e.propertyName ? identifier(e.name) : null,
+      if (from && !n.exportClause.elements.length) reject(n, "Empty re-export");
+      const items = n.exportClause.elements.map(e => {
+        // `export type { type A }` is a TypeScript error (TS2207).
+        if (e.isTypeOnly && n.isTypeOnly) reject(e, "A type modifier inside export type is not allowed");
+        const item = { name: identifier(e.propertyName ?? e.name), alias: e.propertyName ? identifier(e.name) : null,
+          ...(e.isTypeOnly ? { typeOnly: true } : {}) };
+        if (from && (item.name === "default" || item.alias === "default")) reject(e, "Default re-exports are outside the subset");
+        return mark(e, item);
       });
-      }) });
+      return mark(n, { op: "export", ...(from ? { source: from.text } : {}), ...(n.isTypeOnly ? { typeOnly: true } : {}), items });
     }
     reject(n);
   }

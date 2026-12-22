@@ -197,13 +197,16 @@ function nativeGraph(project, files) {
       const typeOnly = ts.isImportDeclaration(statement) ? !!statement.importClause?.isTypeOnly : statement.isTypeOnly;
       edges.push({ from, start: statement.getStart(), end: statement.end, specifier: specifier.text, kind: ts.SyntaxKind[statement.kind], typeOnly,
         native: inProject ?? (resolved ? "outside-map" : null) });
-      const named = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : null;
-      if (!named || !ts.isNamedImports(named)) continue;
+      // LIRA-103: named re-export items are bindings too; the compiler
+      // resolves their alias chain to the final declarations.
+      const reexport = ts.isExportDeclaration(statement);
+      const named = reexport ? statement.exportClause : statement.importClause?.namedBindings;
+      if (!named || !(reexport ? ts.isNamedExports(named) : ts.isNamedImports(named))) continue;
       for (const element of named.elements) {
         const symbol = checker.getSymbolAtLocation(element.name);
         const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : null;
         bindings.push({ from, name: element.name.text, imported: (element.propertyName ?? element.name).text, at: { start: element.getStart(), end: element.end },
-          typeOnly: typeOnly || element.isTypeOnly, declarations: (target?.declarations ?? []).map(span) });
+          typeOnly: typeOnly || element.isTypeOnly, declarations: (target?.declarations ?? []).map(span), ...(reexport ? { binding: "reexport" } : {}) });
       }
     }
   }
@@ -224,15 +227,19 @@ function graphReport(files, project, omitted) {
     return { ...e, lira: { status, to: liraTo, path: l?.path ?? null }, parity };
   });
   const issueList = code => lira.issues.filter(i => i.code === code).map(i => ({ file: i.file, path: i.path ?? null, span: i.path ? spanOf(i.file, i.path) : null, message: i.message }));
-  const bindings = lira.links.filter(l => l.binding === "export").map(l => {
-    const at = spanOf(l.from, l.at), declaration = l.declaration ? spanOf(l.to, l.declaration) : null;
+  // LIRA-103: a forwarded link is compared at its origin, like the compiler's alias resolution.
+  const bindings = lira.links.filter(l => l.binding === "export" || l.binding === "reexport").map(l => {
+    const at = spanOf(l.from, l.at);
+    const file = l.origin ? l.origin.file : l.to, path = l.origin ? l.origin.declaration : l.declaration;
+    const declaration = path ? spanOf(file, path) : null;
     const n = native.bindings.find(b => b.from === l.from && at && b.at.start === at.start);
-    const decl = declaration && { file: l.to, ...declaration };
+    const decl = declaration && { file, ...declaration };
     const parity = !n ? "native-absent" : !decl ? "lira-no-declaration"
       : n.declarations.some(d => d.file === decl.file && d.start === decl.start && d.end === decl.end) ? "exact"
       : n.declarations.some(d => d.file === decl.file && decl.start <= d.start && d.end <= decl.end) ? "contains" : "different";
     return { from: l.from, name: l.name, imported: l.imported, at, lira: decl, native: n?.declarations ?? null, parity,
-      ...(l.lane ? { lane: l.lane, meaning: l.meaning } : {}) };
+      ...(l.lane ? { lane: l.lane, meaning: l.meaning } : {}), ...(l.binding === "reexport" ? { binding: "reexport" } : {}),
+      ...(l.via ? { via: l.via.map(v => v.file) } : {}) };
   });
   const nativeOnly = native.bindings.filter(b => !bindings.some(x => x.from === b.from && x.at?.start === b.at.start));
   const unresolved = edges.filter(e => !e.native);
@@ -265,7 +272,7 @@ export function categoryOf({ keyword, path: at }, ir) {
   const segments = at.split("/").slice(1);
   if (keyword.startsWith("type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
   if (EXPRESSION.test(keyword)) return "expression";
-  if (/^(decl|mod|rel)\./.test(keyword) || keyword === "ts.import.type") return "declaration";
+  if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.type|export\.(type|from))$/.test(keyword)) return "declaration";
   const node = segments.reduce((v, k) => v?.[k], ir);
   const parent = segments.at(-2);
   if (node && typeof node === "object" && "op" in node) return (segments.length === 2 && parent === "body") || parent === "members" ? "declaration" : "statement";

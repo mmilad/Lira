@@ -21,8 +21,9 @@ test("unsupported portable type-only and deferred module syntax never becomes a 
     assert.ok(r.ir, source);
     assert.equal(out(r, "py"), null, source);
     assert.equal(out(r, "lira"), null, source);
-    // LIRA-102: type-only imports are modeled with the ts.import.type keyword.
-    assert.ok(blockers(r, "py").some(k => /^ts\.syntax\.(Export|Import)Declaration$|^ts\.import\.type$/.test(k)), source);
+    // LIRA-102/103: type-only imports and exports are modeled with the
+    // ts.import.type and ts.export.type keywords.
+    assert.ok(blockers(r, "py").some(k => /^ts\.syntax\.(Export|Import)Declaration$|^ts\.(import|export)\.type$/.test(k)), source);
     // TypeScript output keeps the exact text.
     const ts = out(r, "ts");
     assert.ok(ts.includes(source.split("\n").find(l => /^(import|export) /.test(l) && !/function/.test(l))), source);
