@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29fd3-5359-76e9-94c8-268e264fd35b",
+  "number": 109,
+  "title": "Structure constrained and defaulted TypeScript type parameters",
+  "kind": "feature",
+  "description": "Follow-up LIRA-108 plain generic callable support. Compiler-valid export const id = <T extends {id:string} = {id:string}>(x:T):T => x; currently round-trips but remains opaque. Preserve only proven declaration constraints/default syntax and exact scoping, no instantiation or type identity guessing.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T22:15:56.505Z",
+  "updatedAt": "2026-12-22T22:15:58.062Z",
+  "why": "Generic constraints/defaults have distinct precedence, type scope, and compiler semantics best reviewed separately.",
+  "acceptance": [
+    {
+      "text": "Model narrowly proven constraints/default types and source order, strict TypeScript AST/diagnostic/graph parity, portable refusal, negative unsupported variance/modifier/overload controls",
+      "met": false
+    }
+  ]
+}
