@@ -632,22 +632,27 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isImportDeclaration(n)) {
       const clause = n.importClause;
-      // `import defer` and `import type` change when or whether the module
-      // loads; a plain import would make it eager (LIRA-58).
-      if (!clause || clause.isTypeOnly || clause.phaseModifier || clause.name || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
+      // `import defer` changes when the module loads; a plain import would
+      // make it eager (LIRA-58). LIRA-102: `import type` (whole clause,
+      // erased with the module load) and `type` on single items (the module
+      // still loads) keep their exact form as typeOnly flags.
+      if (!clause || (clause.phaseModifier && clause.phaseModifier !== K.TypeKeyword) || clause.name || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
         reject(n, "Only named or namespace imports are supported");
       const source = n.moduleSpecifier.text;
       const bindings = clause.namedBindings;
+      const whole = clause.isTypeOnly ? { typeOnly: true } : {};
       if (ts.isNamespaceImport(bindings)) {
-        return declare(bindings, { op: "import", source, style: "namespace", alias: identifier(bindings.name) });
+        return declare(bindings, { op: "import", source, style: "namespace", ...whole, alias: identifier(bindings.name) });
       }
       const items = bindings.elements.map(e => {
-        if (e.isTypeOnly) reject(e, "Type-only imports are outside the subset");
-        const item = { name: identifier(e.propertyName ?? e.name), alias: e.propertyName ? identifier(e.name) : null };
+        // `import type { type A }` is a TypeScript error (TS2206).
+        if (e.isTypeOnly && clause.isTypeOnly) reject(e, "A type modifier inside import type is not allowed");
+        const item = { name: identifier(e.propertyName ?? e.name), alias: e.propertyName ? identifier(e.name) : null,
+          ...(e.isTypeOnly ? { typeOnly: true } : {}) };
         return declare(e, item);
       });
       if (!items.length) reject(n, "Empty import");
-      return mark(n, { op: "import", source, style: "named", items });
+      return mark(n, { op: "import", source, style: "named", ...whole, items });
     }
     if (ts.isExportDeclaration(n)) {
       if (n.isTypeOnly || n.moduleSpecifier || !n.exportClause || !ts.isNamedExports(n.exportClause))

@@ -96,7 +96,11 @@ export function keywordsOf(ir) {
       case "opaque": return out.push({ keyword: opaqueKeyword(n), path });
       case "define": return define(n, path);
       case "import":
-        return out.push({ keyword: n.style === "namespace" ? "decl.import.namespace" : "decl.import", path });
+        out.push({ keyword: n.style === "namespace" ? "decl.import.namespace" : "decl.import", path });
+        // LIRA-102: TypeScript type-only imports, whole clause or per item.
+        if (n.typeOnly === true) out.push({ keyword: "ts.import.type", path });
+        (n.items ?? []).forEach((item, i) => { if (item.typeOnly === true) out.push({ keyword: "ts.import.type", path: `${path}/items/${i}` }); });
+        return;
       case "export": return out.push({ keyword: "decl.export", path });
       case "for": out.push({ keyword: "stmt.for_each", path }); break;
       case "call":
@@ -147,6 +151,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
   { id: "ts.lambda", description: "An arrow function with a block body" },
   { id: "ts.call.ordinary", description: "An ordinary call to a function named like a Lira builtin" },
+  { id: "ts.import.type", description: "A TypeScript type-only import (import type, or type on one imported name)" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -166,6 +171,7 @@ const HINTS = {
   "py.syntax.Comment": "Comments inside a Python function are kept as Python text; Lira and TypeScript output cannot carry them yet (D094).",
   "ts.lambda": "Lira lambdas have one expression as their body (LIRA-27, D071).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
+  "ts.import.type": "Lira has no type-only import yet: a plain import would load the module or bind a value that TypeScript erases (LIRA-102).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",

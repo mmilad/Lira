@@ -60,13 +60,19 @@ export interface ProjectModule {
   issues: Issue[]; links: Link[]; spans: Record<string, Span>;
   exports: { name: string; path: string | null }[];
 }
+/** LIRA-102: lane "type" marks an `import type` edge; it is not part of the runtime graph, cycles or reachable. */
 export interface ProjectEdge {
   from: string; path: string; source: string | null; to?: string;
-  status: "resolved" | "external" | "missing" | "outside" | "opaque"; syntax?: string;
+  status: "resolved" | "external" | "missing" | "outside" | "opaque"; syntax?: string; lane?: "type";
 }
+/**
+ * LIRA-102: a link with lane "type" comes from a type-only import; meaning is
+ * what the declaration provides ("value" can be queried through typeof, "any" a namespace
+ * or re-exported import). Links without lane are value links.
+ */
 export interface ProjectLink {
   from: string; at: string; name: string; to: string; binding: "export" | "namespace";
-  imported?: string; declaration?: string;
+  imported?: string; declaration?: string; lane?: "type"; meaning?: "type" | "value" | "both" | "any";
 }
 export interface Project {
   ok: boolean; issues: ProjectIssue[]; modules: ProjectModule[]; edges: ProjectEdge[]; links: ProjectLink[];

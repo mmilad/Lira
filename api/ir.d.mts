@@ -76,12 +76,15 @@ export type Statement = { id?: string } & (
   | { op: "try"; body: Statement[]; catch: { name: string | null; body: Statement[] } | null; finally: Statement[] | null }
   | { op: "break" } | { op: "continue" }
 ) | OpaqueStatement;
+/** LIRA-102: typeOnly marks `type` on one imported name (TypeScript only). */
 export interface NamedItem { name: string; alias: string | null }
+export interface NamedImportItem extends NamedItem { typeOnly?: true }
 export type ModuleItem = Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "class" | "interface"; extends: string | null; implements: string[]; members: Member[] })
   | (Declaration & { kind: "type"; type: { kind: "record"; fields: { name: string; type: TypeRef }[] } })
-  | { id?: string; op: "import"; source: string; style: "namespace"; alias: string }
-  | { id?: string; op: "import"; source: string; style: "named"; items: NamedItem[] }
+  // LIRA-102: typeOnly marks a whole-clause `import type` (TypeScript only).
+  | { id?: string; op: "import"; source: string; style: "namespace"; typeOnly?: true; alias: string }
+  | { id?: string; op: "import"; source: string; style: "named"; typeOnly?: true; items: NamedImportItem[] }
   | { id?: string; op: "export"; items: NamedItem[] } | OpaqueStatement;
 export interface IR {
   module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];

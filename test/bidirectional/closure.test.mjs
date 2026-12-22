@@ -91,7 +91,8 @@ function f(s: Stack): void { s.push(1) }` });
     "class Log { log(x: number) {} }\nfunction f(console: Log, q: Log) { console.log(1); q.push; }":
       ["ExpressionStatement", "/body/1/body/1"],
     'import d from "x";': ["ImportDeclaration", "/body/0"],
-    'import type { T } from "x";': ["ImportDeclaration", "/body/0"],
+    // LIRA-102 models import type { T }; a type-only default import stays opaque.
+    'import type T from "x";': ["ImportDeclaration", "/body/0"],
     'export { a } from "x";': ["ExportDeclaration", "/body/0"],
     'function f(): void { throw "x" }': ["ThrowStatement", "/body/0/body/0"],
     // LIRA-32: Error with a computed message is modeled; other error classes stay opaque.

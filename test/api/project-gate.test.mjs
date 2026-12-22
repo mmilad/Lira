@@ -108,17 +108,25 @@ test("project measurement separates diagnostics, graph, bindings, omissions and 
   // Graph parity with the compiler's own resolution.
   assert.deepEqual(m.graph.edges.map(e => [e.from, e.specifier, e.typeOnly, e.native, e.lira.status, e.lira.to, e.parity]), [
     ["lib/main.ts", "./is.js", false, "lib/is.ts", "resolved", "lib/is.ts", "equal"],
-    ["lib/main.ts", "./types.js", true, "lib/types.ts", "opaque", null, "lira-unsupported"],
+    // LIRA-102: the whole-clause type import is modeled and resolved.
+    ["lib/main.ts", "./types.js", true, "lib/types.ts", "resolved", "lib/types.ts", "equal"],
     ["lib/main.ts", "./gone.js", false, null, "missing", null, "equal-unresolved"],
   ]);
   assert.deepEqual(m.graph.edges.map(e => MAIN.slice(e.start, e.end)), MAIN.split("\n").slice(0, 3));
-  // Bindings: Lira's declaration span is the compiler's declaration span.
-  const fnEnd = FILES["lib/is.ts"].indexOf("}") + 1;
-  assert.deepEqual(m.graph.bindings, [{ from: "lib/main.ts", name: "id", imported: "id",
-    at: { start: 9, end: 11 }, lira: { file: "lib/is.ts", start: 0, end: fnEnd }, native: [{ file: "lib/is.ts", start: 0, end: fnEnd }], parity: "exact" }]);
-  assert.deepEqual(m.graph.nativeOnly.map(b => [b.name, b.typeOnly]), [["Options", true], ["gone", false]]);
+  // Bindings: Lira's declaration span is the compiler's declaration span,
+  // in the value lane and in the type lane.
+  const fnEnd = FILES["lib/is.ts"].indexOf("}") + 1, ifaceEnd = FILES["lib/types.ts"].lastIndexOf("}") + 1;
+  const optionsAt = MAIN.indexOf("Options");
+  assert.deepEqual(m.graph.bindings, [
+    { from: "lib/main.ts", name: "id", imported: "id", at: { start: 9, end: 11 }, lira: { file: "lib/is.ts", start: 0, end: fnEnd },
+      native: [{ file: "lib/is.ts", start: 0, end: fnEnd }], parity: "exact" },
+    { from: "lib/main.ts", name: "Options", imported: "Options", at: { start: optionsAt, end: optionsAt + 7 },
+      lira: { file: "lib/types.ts", start: 0, end: ifaceEnd }, native: [{ file: "lib/types.ts", start: 0, end: ifaceEnd }], parity: "exact",
+      lane: "type", meaning: "type" },
+  ]);
+  assert.deepEqual(m.graph.nativeOnly.map(b => [b.name, b.typeOnly]), [["gone", false]]);
   assert.deepEqual(m.graph.lira.missing.map(i => [i.file, i.path]), [["lib/main.ts", "/body/2"]]);
-  assert.deepEqual(m.graph.lira.unsupported.map(i => [i.file, i.path]), [["lib/main.ts", "/body/1"]]);
+  assert.deepEqual(m.graph.lira.unsupported, []);
   assert.deepEqual([m.graph.lira.unverified, m.graph.lira.notExported, m.graph.lira.ambiguous.count], [[], [], null]);
   // Omissions: listed, unlisted and stale entries are separate.
   assert.deepEqual(m.graph.omitted.supplied, Object.keys(FILES));
@@ -128,12 +136,12 @@ test("project measurement separates diagnostics, graph, bindings, omissions and 
   assert.deepEqual(measureProject(FILES).graph.omitted.unexpected.map(o => [o.from, o.specifier]), [["lib/main.ts", "./gone.js"]]);
   // Coverage: file status and per-category counts.
   assert.ok(m.coverage.files.modeled.includes("lib/is.ts"));
-  assert.ok(m.coverage.files.opaque.includes("lib/main.ts"));
+  assert.ok(m.coverage.files.modeled.includes("lib/main.ts"));
   assert.deepEqual(m.coverage.files.refused, []);
   const main = m.files.find(f => f.file === "lib/main.ts");
   assert.equal(main.roundTrip, "equal");
-  assert.equal(main.categories.declaration.opaque, 1);
-  assert.ok(m.coverage.topOpaque.some(f => f.family === "declaration ts.syntax.ImportDeclaration" && f.count === 1));
+  assert.equal(main.categories.declaration.opaque, 0);
+  assert.ok(!m.coverage.topOpaque.some(f => f.family === "declaration ts.syntax.ImportDeclaration"));
   const is = m.files.find(f => f.file === "lib/is.ts");
   assert.deepEqual([is.status, is.nativeAst, is.categories.expression.opaque, is.categories.type.opaque], ["modeled", "equal", 0, 0]);
 });
@@ -173,5 +181,6 @@ test("recorded real baseline retains known coverage gaps, not just passes", () =
     status: "equal", comparedMapsEqual: true, substituted: [],
   });
   assert.equal(baseline.slices["immer-common"].unresolved.unverified, 11);
-  assert.equal(baseline.slices["ky-merge"].unresolved.unsupported, 2);
+  assert.equal(baseline.slices["ky-merge"].unresolved.unsupported, 0);
+  assert.equal(baseline.slices["ky-merge"].unresolved.missing, 2);
 });

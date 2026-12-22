@@ -103,17 +103,17 @@ test("explicit and extensionless relative imports resolve as before", () => {
   assert.equal(missing.issues[0].message, "./is is not in the file map (tried lib/is.lira, lib/is.ts, lib/is.mts).");
 });
 
-test("type-only imports stay unsupported and unresolved; packages and outside paths keep their diagnostics", () => {
+test("type-only imports resolve as type edges (LIRA-102); packages and outside paths keep their diagnostics", () => {
   const p = resolveProject({ files: {
     "lib/main.ts": "import type { T } from './types.js'\nimport { x } from 'pkg/index.js'\nimport { y } from '../../up.js'\n",
     "lib/types.ts": "export interface T { x: number }\n",
   } });
   assert.deepEqual(codes(p), [
-    ["lib/main.ts", "unsupported-import", "/body/0", false],
     ["lib/main.ts", "import-outside-project", "/body/2", true],
   ]);
-  assert.deepEqual(p.edges.map(e => [e.source, e.status]), [[null, "opaque"], ["pkg/index.js", "external"], ["../../up.js", "outside"]]);
-  assert.deepEqual(p.links, []);
+  assert.deepEqual(p.edges.map(e => [e.source, e.status, e.lane]), [["./types.js", "resolved", "type"], ["pkg/index.js", "external", undefined], ["../../up.js", "outside", undefined]]);
+  assert.deepEqual(p.links, [{ from: "lib/main.ts", at: "/body/0/items/0", name: "T", to: "lib/types.ts", binding: "export", imported: "T",
+    declaration: "/body/0", lane: "type", meaning: "type" }]);
 });
 
 test("the Lira-only entry does not read TypeScript sources for a .js specifier", () => {

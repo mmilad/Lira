@@ -118,10 +118,10 @@ export function loadSlice(slice, readBytes) {
 const ROOT = "/project/", LIB = "/typescript-lib/";
 const key = name => name.startsWith(ROOT) ? name.slice(ROOT.length) : name;
 
-export function compileProject(files, { packageType = "module", lib = ["lib.es2022.d.ts"] } = {}) {
+export function compileProject(files, { packageType = "module", lib = ["lib.es2022.d.ts"], verbatimModuleSyntax = false } = {}) {
   const options = {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    strict: true, noEmit: true, skipLibCheck: true, types: [], lib, allowJs: false, libReplacement: false,
+    strict: true, noEmit: true, skipLibCheck: true, types: [], lib, allowJs: false, verbatimModuleSyntax, libReplacement: false,
   };
   const texts = new Map(Object.entries(files).map(([k, v]) => [ROOT + k, v]));
   texts.set(ROOT + "package.json", JSON.stringify({ type: packageType }));
@@ -231,7 +231,8 @@ function graphReport(files, project, omitted) {
     const parity = !n ? "native-absent" : !decl ? "lira-no-declaration"
       : n.declarations.some(d => d.file === decl.file && d.start === decl.start && d.end === decl.end) ? "exact"
       : n.declarations.some(d => d.file === decl.file && decl.start <= d.start && d.end <= decl.end) ? "contains" : "different";
-    return { from: l.from, name: l.name, imported: l.imported, at, lira: decl, native: n?.declarations ?? null, parity };
+    return { from: l.from, name: l.name, imported: l.imported, at, lira: decl, native: n?.declarations ?? null, parity,
+      ...(l.lane ? { lane: l.lane, meaning: l.meaning } : {}) };
   });
   const nativeOnly = native.bindings.filter(b => !bindings.some(x => x.from === b.from && x.at?.start === b.at.start));
   const unresolved = edges.filter(e => !e.native);
@@ -264,7 +265,7 @@ export function categoryOf({ keyword, path: at }, ir) {
   const segments = at.split("/").slice(1);
   if (keyword.startsWith("type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
   if (EXPRESSION.test(keyword)) return "expression";
-  if (/^(decl|mod|rel)\./.test(keyword)) return "declaration";
+  if (/^(decl|mod|rel)\./.test(keyword) || keyword === "ts.import.type") return "declaration";
   const node = segments.reduce((v, k) => v?.[k], ir);
   const parent = segments.at(-2);
   if (node && typeof node === "object" && "op" in node) return (segments.length === 2 && parent === "body") || parent === "members" ? "declaration" : "statement";
