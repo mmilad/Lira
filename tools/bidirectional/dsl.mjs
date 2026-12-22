@@ -204,7 +204,14 @@ export function hasEquality(value) {
   if (value.kind === "binary" && (value.op === "==" || value.op === "!=")) return true;
   return Object.values(value).some(hasEquality);
 }
-export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) ? 2 : IR_VERSION;
+// LIRA-107: TypeScript-only type kinds (ts.any, ts.union, ...) were opaque
+// types before, so they keep needing version 2; a version 1 reader cannot know them.
+export function hasTsTypes(value) {
+  if (!value || typeof value !== "object") return false;
+  if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;
+  return Object.values(value).some(hasTsTypes);
+}
+export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) || hasTsTypes(ir) ? 2 : IR_VERSION;
 
 // JSON may represent any frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
@@ -217,6 +224,9 @@ export function readJSON(source, onDSL, onTypeScript, onPython) {
     }
     if (document.version === 1 && hasOpaque(document.ir)) {
       throw Object.assign(Error("Opaque nodes require IR version 2."), { code: "unsupported-ir-version" });
+    }
+    if (document.version === 1 && hasTsTypes(document.ir)) {
+      throw Object.assign(Error("TypeScript-only type kinds require IR version 2."), { code: "unsupported-ir-version" });
     }
     if (!Object.hasOwn(document, "ir") || Object.keys(document).length !== 2) {
       throw Error("A versioned document must contain only version and ir.");

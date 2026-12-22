@@ -31,8 +31,8 @@
           "opaque": 6
         },
         "type": {
-          "modeled": 1,
-          "opaque": 4
+          "modeled": 6,
+          "opaque": 1
         }
       },
       "topOpaque": [
@@ -42,10 +42,6 @@
         },
         {
           "family": "expression ts.syntax.NewExpression",
-          "count": 2
-        },
-        {
-          "family": "type ts.syntax.TypeReference",
           "count": 2
         },
         {
@@ -78,10 +74,6 @@
         },
         {
           "family": "type ts.syntax.TypePredicate",
-          "count": 1
-        },
-        {
-          "family": "type ts.syntax.UnknownKeyword",
           "count": 1
         }
       ],
@@ -156,15 +148,11 @@
           "opaque": 8
         },
         "type": {
-          "modeled": 17,
-          "opaque": 24
+          "modeled": 41,
+          "opaque": 3
         }
       },
       "topOpaque": [
-        {
-          "family": "type ts.syntax.AnyKeyword",
-          "count": 20
-        },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
           "count": 4
@@ -214,11 +202,7 @@
           "count": 1
         },
         {
-          "family": "type ts.syntax.TypeReference",
-          "count": 1
-        },
-        {
-          "family": "type ts.syntax.UnionType",
+          "family": "type ts.syntax.UndefinedKeyword",
           "count": 1
         }
       ],
@@ -275,18 +259,14 @@
           "opaque": 14
         },
         "type": {
-          "modeled": 240,
-          "opaque": 77
+          "modeled": 400,
+          "opaque": 27
         }
       },
       "topOpaque": [
         {
-          "family": "type ts.syntax.TypeReference",
-          "count": 33
-        },
-        {
-          "family": "type ts.syntax.UnionType",
-          "count": 23
+          "family": "type ts.syntax.UndefinedKeyword",
+          "count": 22
         },
         {
           "family": "declaration ts.syntax.Parameter",
@@ -295,10 +275,6 @@
         {
           "family": "statement ts.syntax.ForStatement",
           "count": 16
-        },
-        {
-          "family": "type ts.syntax.TypeOperator",
-          "count": 14
         },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
@@ -338,6 +314,14 @@
         },
         {
           "family": "declaration ts.syntax.InterfaceDeclaration",
+          "count": 1
+        },
+        {
+          "family": "declaration ts.syntax.ModuleDeclaration",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.ArrowFunction",
           "count": 1
         }
       ],

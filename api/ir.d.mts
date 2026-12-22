@@ -13,7 +13,16 @@ export type OpaqueStatement = Opaque & { id?: string; op: "opaque" };
 export type TypeRef = string | { kind: "list"; element: TypeRef }
   | { kind: "map"; key: TypeRef; value: TypeRef } | { kind: "nullable"; inner: TypeRef }
   | { kind: "function"; params: TypeRef[]; returns: TypeRef }
-  | { kind: "record"; fields: { name: string; type: TypeRef }[] } | OpaqueType;
+  | { kind: "record"; fields: { name: string; type: TypeRef }[] }
+  // LIRA-107 (TypeScript only, with source spans): explicit any and unknown,
+  // Name<A, B> (Record<K, V> stays a map), unions other than T | null with
+  // their members in source order, and readonly T[]. Below these kinds,
+  // parentheses are explicit ts.paren groups and every part reprints as written.
+  | { kind: "ts.any" } | { kind: "ts.unknown" }
+  | { kind: "ts.generic"; name: string; args: TypeRef[] }
+  | { kind: "ts.union"; types: TypeRef[] }
+  | { kind: "ts.readonly"; element: TypeRef }
+  | { kind: "ts.paren"; type: TypeRef } | OpaqueType;
 export type Parameter = { name: string; type: TypeRef | null } | (Opaque & { kind: "opaque" });
 export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
 export type Index = { kind: "index"; target: Expression; index: Expression };
