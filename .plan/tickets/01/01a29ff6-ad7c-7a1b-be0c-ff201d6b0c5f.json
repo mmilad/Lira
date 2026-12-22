@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29ff6-ad7c-7a1b-be0c-ff201d6b0c5f",
+  "number": 113,
+  "title": "Structure non-executable TypeScript overload signatures",
+  "kind": "feature",
+  "description": "Represent native top-level function signatures separately from implementations, with exact source identity/order and no fabricated runtime facts.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T22:54:33.340Z",
+  "updatedAt": "2026-12-22T22:54:35.077Z",
+  "why": "The frozen Immer and VS Code slices expose eleven existing opaque overload signatures, without representing executable bodies that already exist independently.",
+  "acceptance": [
+    {
+      "text": "Native overload order, modifiers, grammar and compiler/strict IR parity",
+      "met": false
+    },
+    {
+      "text": "Separate non-executable declaration kind with authentic spans and no duplicate runtime facts or links",
+      "met": false
+    },
+    {
+      "text": "Exact frozen delta and full Windows Chrome/fresh packed validation",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T22:54:35.038Z",
+    "expiresAt": "2026-12-23T00:24:35.038Z"
+  }
+}
