@@ -5,18 +5,14 @@
   "title": "Resolve static TypeScript star re-export barrels",
   "kind": "feature",
   "description": "Model export * and export type * in native TS, distinguish runtime/type module edges, exclude default, preserve explicit-name override, distinguish same-origin diamonds from collisions, terminate cycles without false absence, propagate missing and opaque dependencies without guessed links, prove exact final declaration spans. End-to-end frozen Immer partial slice and complete bounded pinned companion. Namespace barrels separate unless independently bounded.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-22T20:37:33.156Z",
-  "updatedAt": "2026-12-22T20:37:46.682Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T20:37:34.834Z",
-    "expiresAt": "2026-12-22T22:07:34.834Z"
-  },
+  "updatedAt": "2026-12-22T20:49:55.294Z",
+  "assignee": null,
   "why": "Frozen Immer has eleven opaque star export edges; a supplied source must allow exact origins with no fabricated links for ten omitted siblings.",
   "acceptance": [
     {
@@ -39,5 +35,13 @@
       "text": "full frozen and installed package checks",
       "met": false
     }
-  ]
+  ],
+  "outcome": {
+    "summary": "Develop-only PR #30 merged from exact independently approved c12e56f; native static value and type star graph honors proven origins without false flattening or guessing.",
+    "verifiedBy": "Windows 565/565 with Chrome, fresh install 71/71 and strict TS public types, package 1/1; independent combined 71/71; frozen 6/6; exact TypeScript compiler fixture ThingB [0,27], 4/4; Immer 10 missing and 11 unverified names with zero invented links.",
+    "commits": [
+      "076ad79eeb71c6d222b97ff33f4d6d1ac68bc035"
+    ]
+  },
+  "completedAt": "2026-12-22T20:49:55.294Z"
 }
