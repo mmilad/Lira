@@ -47,6 +47,11 @@ test("a default reading this.x keeps the constructor's parameter properties, wit
   const trip = exact(source);
   assert.ok(trip.code.includes("constructor(private x: number, y: number = this.x) {}"), trip.code);
   assert.ok(!read(trip.code).diagnostics.some(d => d.code === 2565));
+  const facts = JSON.parse(convert({ from: "ts", source }, { target: "facts" }).files[0].code);
+  const at = "/body/0/members/0", span = facts.spans[at];
+  assert.deepEqual(facts.operations.map(({ action, name }) => [action, name]), [["class", "P"], ["opaque", "ts.Constructor"]]);
+  assert.equal(source.slice(span.start, span.end), members[0].text);
+  assert.deepEqual(facts.links, []);
 });
 
 test("derived constructors, arrow and nested captures and super reads keep their text and their own diagnostics", () => {
@@ -84,6 +89,17 @@ test("receiver use in indexed, optional and nested defaults also prevents loweri
     const r = read(source);
     assert.deepEqual(r.diagnostics, []);
     assert.equal(r.ir.body[0].members[0].syntax, "Constructor");
+    exact(source);
+  }
+});
+
+test("the conservative guard preserves both lexical and ordinary-function receiver defaults without guessing a capture", () => {
+  for (const expression of ["() => this.x", "function (this: { x: number }): number { return this.x }"]) {
+    const source = `export class P {\n  constructor(private x: number, callback: (this: { x: number }) => number = ${expression}) {}\n}\n`;
+    const r = read(source);
+    assert.deepEqual(r.diagnostics, []);
+    assert.equal(r.ir.body[0].members[0].syntax, "Constructor");
+    assert.deepEqual(r.links, []);
     exact(source);
   }
 });
