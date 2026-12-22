@@ -200,6 +200,75 @@ test("VS Code-shaped probes: tail with a default count and equals with a default
   assert.ok(trip.code.includes("= (a, b) => "), trip.code);
 });
 
+test("a parenthesized opaque default keeps the whole parameter as text; structured defaults stay modeled", () => {
+  const source = "function a(): number {\n  return 1\n}\nexport function f(x: number = (a(), 2)): number {\n  return x\n}\n";
+  const r = read(source);
+  assert.deepEqual(r.diagnostics, []);
+  const [x] = r.ir.body[1].params;
+  assert.deepEqual([x.kind, x.syntax, x.text], ["opaque", "Parameter", "x: number = (a(), 2)"]);
+  const trip = exact(source);
+  assert.ok(trip.code.includes("(x: number = (a(), 2))"), trip.code);
+  // Paired control: without parentheses the default is an ordinary call.
+  const plain = read("function a(): number {\n  return 1\n}\nexport function f(x: number = a()): number {\n  return x\n}\n");
+  assert.deepEqual([plain.ir.body[1].params[0].default.kind, plain.diagnostics], ["call", []]);
+  exact("function a(): number {\n  return 1\n}\nexport function f(x: number = a()): number {\n  return x\n}\n");
+  const grouped = "export function f(x: number = (1 + 2)): number {\n  return x\n}\n";
+  assert.equal(read(grouped).ir.body[0].params[0].default.kind, "binary");
+  stable(grouped);
+});
+
+// LIRA-108: links of a constructor with parameter properties follow
+// TypeScript's order: parameter defaults, a leading super(...), the lowered
+// writes, then the rest of the body. The reprint (explicit form) links the same.
+function constructorLinks(source, at) {
+  const r = read(source);
+  assert.deepEqual(r.diagnostics, []);
+  const trip = stable(source);
+  const again = read(trip.code);
+  assert.deepEqual(again.diagnostics, []);
+  assert.deepEqual(again.links, r.links);
+  const mine = r.links.filter(l => l.at.startsWith(at + "/"));
+  // Every link with a source token has its authentic range; the lowered receiver has none.
+  for (const l of mine) {
+    if (l.name === "this") assert.equal(r.spans[l.at], undefined, l.at);
+    else assert.equal(slice(source, r.spans[l.at]), l.name, l.at);
+  }
+  return { r, mine };
+}
+
+test("a default reading a parameter property's parameter links before super(...) and the lowered write", () => {
+  const base = "export class P {\n  constructor(private x: number, y: number = x) {\n  }\n}\n";
+  const one = constructorLinks(base, "/body/0/members/1");
+  assert.deepEqual(one.mine.map(l => [l.name, l.at, l.binding, l.capture]), [
+    ["x", "/body/0/members/1/params/1/default", "/body/0/members/1/params/0", false],
+    ["this", "/body/0/members/1/body/0/target", "/body/0/members/1", false],
+    ["x", "/body/0/members/1/body/0/value", "/body/0/members/1/params/0", false],
+  ]);
+  // The default's range is the read inside the parameter list, not the property's name.
+  assert.equal(one.r.spans["/body/0/members/1/params/1/default"].start, base.indexOf("= x") + 2);
+
+  const derived = "class Base {\n  constructor(z: number) {\n  }\n}\n" +
+    "export class P extends Base {\n  constructor(private x: number, y: number = x) {\n    super(y)\n  }\n}\n";
+  const two = constructorLinks(derived, "/body/1/members/1");
+  assert.deepEqual(two.mine.map(l => [l.name, l.at]), [
+    ["x", "/body/1/members/1/params/1/default"], ["y", "/body/1/members/1/body/0/args/0"],
+    ["this", "/body/1/members/1/body/1/target"], ["x", "/body/1/members/1/body/1/value"],
+  ]);
+});
+
+test("several defaults and parameter properties keep their order, bindings and captures", () => {
+  const source = "export class Q {\n  constructor(private a: number, b: number = a, protected c: string, d: string = c, e: () => number = () => a) {\n" +
+    "    const q = b\n  }\n}\n";
+  const { mine } = constructorLinks(source, "/body/0/members/2");
+  const ctor = "/body/0/members/2";
+  assert.deepEqual(mine.map(l => [l.name, l.binding, l.capture]), [
+    ["a", ctor + "/params/0", false], ["c", ctor + "/params/2", false], ["a", ctor + "/params/0", true],
+    ["this", ctor, false], ["a", ctor + "/params/0", false], ["this", ctor, false], ["c", ctor + "/params/2", false],
+    ["b", ctor + "/params/1", false],
+  ]);
+  assert.deepEqual(mine.slice(0, 3).map(l => l.at), [ctor + "/params/1/default", ctor + "/params/3/default", ctor + "/params/4/default/expression"]);
+});
+
 test("Immer-shaped probe: original<T>(value: T): T | undefined", () => {
   const source = "export function original<T>(value: T): T | undefined {\n  return undefined\n}\n";
   const r = read(source);

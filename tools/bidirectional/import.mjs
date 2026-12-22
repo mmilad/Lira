@@ -316,7 +316,14 @@ function analyze(source, moduleName, { externals = false } = {}) {
     const value = declare(n, { name: identifier(n.name), type: type(n.type) });
     if (n.dotDotDotToken) value.rest = true;
     if (n.questionToken) value.optional = true;
-    if (n.initializer) value.default = expr(n.initializer);
+    if (n.initializer) {
+      value.default = expr(n.initializer);
+      // Opaque text starts inside parentheses; printing it bare can turn a
+      // comma expression into two parameters. Keep the whole parameter in
+      // that case; structured defaults may receive safe printer grouping.
+      if (ts.isParenthesizedExpression(n.initializer) && value.default.kind === "opaque")
+        reject(n, "A parenthesized opaque default keeps its text");
+    }
     return value;
   }
 
@@ -622,8 +629,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
     const ctor = callable(n, "constructor", visibility, true);
     const at = ctor.body[0]?.op === "super" ? 1 : 0;
     ctor.body.splice(at, 0, ...writes);
-    // The references of a leading super(...) statement come first.
+    // LIRA-108: the references of parameter defaults come first, as
+    // TypeScript evaluates them before the body; then those of a leading
+    // super(...) statement, then the lowered writes.
     let split = start;
+    while (split < references.length && references[split].token && references[split].token.end <= n.body.pos) split++;
+    // The references of a leading super(...) statement come next.
     const head = at ? n.body.statements[0] : null;
     while (head && split < references.length && references[split].token &&
       references[split].token.pos >= head.pos && references[split].token.end <= head.end) split++;
