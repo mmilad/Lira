@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f2a-76ec-7a80-95df-cc7a65d95956",
+  "ticketId": "01a29f1b-1b05-7e1e-8156-fbfdc91aa496",
+  "body": "Reviewed and merged PR #25 exclusively to develop at 1921a82. Packed frozen Ky single-file canonical identity now roundtrips; raw TS2792 quote/spans and raw shape separately tracked. True TS2345 raw drift still blocks. Exact pair NodeNext strict context retained all diagnostics (7 ES-only, 2 with DOM) and resolves real isObject. Independent review complete.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T19:11:30.028Z"
+}
