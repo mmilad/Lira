@@ -73,8 +73,12 @@ test("typed methods, control flow and native opaque code have stable structure",
   const empty = convert(input("def noop() -> None:\n    pass"), { target: ["lira", "py"] });
   assert.deepEqual(empty.ir.body[0].body, []);
   assert.match(file(empty, "py"), /pass/);
-  const opaque = "def untyped(x):\n    return f'hi {x}'\n";
-  assert.equal(file(convert(input(opaque), { target: "py" }), "py"), opaque);
+  // An unannotated definition is modeled with unknown types; its native return
+  // value keeps its text and gains parentheses, like in annotated functions.
+  const untyped = convert(input("def untyped(x):\n    return f'hi {x}'\n"), { target: "py" });
+  assert.equal(untyped.ir.body[0].op, "define");
+  assert.equal(file(untyped, "py"), "def untyped(x):\n    return (f'hi {x}')\n");
+  assert.deepEqual(parse(input(file(untyped, "py"))).ir, untyped.ir);
 });
 
 test("all checked-in Python goldens round trip, remain valid Python and keep exact opaque slices", () => {

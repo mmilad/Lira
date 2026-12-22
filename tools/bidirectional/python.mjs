@@ -7,6 +7,11 @@ const types = new Map([["float", "number"], ["bool", "boolean"], ["str", "string
   ["None", "void"], ["int", "py.int"]]);
 const spelling = new Map([...types].map(([k, v]) => [v, k]));
 const unsupported = Symbol("preserve declaration");
+// A parameter or result written without an annotation. Its type is unknown:
+// the reader never guesses one. As an opaque py type it keeps Python output
+// and blocks TypeScript and Lira (py.syntax.OmittedAnnotation).
+const omitted = () => ({ kind: "opaque", language: "py", syntax: "OmittedAnnotation", text: "" });
+const isOmittedAnnotation =t => t?.kind === "opaque" && t.language === "py" && t.syntax === "OmittedAnnotation";
 function expect(condition) {
   if (!condition) throw unsupported;
 }
@@ -312,12 +317,19 @@ export function importPython(source, name = "input") {
     mark(type, path);
     return types.get(text(type)) ?? { kind: "opaque", language: "py", syntax: "Annotation", text: text(type) };
   }
+  // The omitted annotation is located where it would be written: the
+  // parameter name, or an empty range after the parameter list.
+  function missing(start, end, path) {
+    spans[path] = { start, end };
+    pending.push(path);
+    return omitted();
+  }
   function callable(n, path, method = false) {
     mark(n, path);
     const parts = children(n);
-    expect(n.name === "FunctionDefinition" && parts.length === 5 && parts[0].name === "def");
-    const [, id, args, result, suite] = parts;
-    expect(args.name === "ParamList");
+    expect(n.name === "FunctionDefinition" && [4, 5].includes(parts.length) && parts[0].name === "def");
+    const [, id, args] = parts, result = parts.length === 5 ? parts[3] : null, suite = parts.at(-1);
+    expect(args.name === "ParamList" && (!result || result.name === "TypeDef"));
     // Lezer may omit positional-only "/" from the children. Never
     // reconstruct a signature if any non-whitespace token is unaccounted for.
     const tokens = children(args);
@@ -334,13 +346,15 @@ export function importPython(source, name = "input") {
       expect(p.name === "VariableName");
       mark(p, at);
       const self = method && !params.length && text(p) === "self";
-      const type = self ? "py.self" : annotation(items[i++], at + "/type");
+      const type = self ? "py.self" : items[i]?.name === "TypeDef" ? annotation(items[i++], at + "/type")
+        : missing(p.from, p.to, at + "/type");
       params.push({ name: text(p), type });
       if (i < items.length) expect(items[i++].name === ",");
     }
     scopes = [new Set(params.map(p => p.name))];
+    const returns = result ? annotation(result, path + "/returns") : missing(args.to, args.to, path + "/returns");
     return { op: "define", kind: method ? "method" : "function", name: text(id), modifiers: {},
-      params, returns: annotation(result, path + "/returns"), body: block(suite, path + "/body", method ? 2 : 1) };
+      params, returns, body: block(suite, path + "/body", method ? 2 : 1) };
   }
   function declaration(n, path) {
     if (n.name === "FunctionDefinition") return callable(n, path);
@@ -409,8 +423,9 @@ function write(n, pad = "") {
     case "define": {
       if (n.kind === "variable") return pad + n.name + (n.type ? ": " + typeName(n.type) : "") + " = " + expression(n.init);
       if (n.kind === "class") return pad + "class " + n.name + ":\n" + suite(n.members);
-      const args = n.params.map(p => p.type === "py.self" ? "self" : p.name + ": " + typeName(p.type));
-      return pad + `def ${n.name}(${args.join(", ")}) -> ${typeName(n.returns)}:\n` + suite(n.body);
+      const args = n.params.map(p => p.type === "py.self" ? "self" : isOmittedAnnotation(p.type) ? p.name : p.name + ": " + typeName(p.type));
+      const returns = isOmittedAnnotation(n.returns) ? "" : " -> " + typeName(n.returns);
+      return pad + `def ${n.name}(${args.join(", ")})${returns}:\n` + suite(n.body);
     }
     case "return": return pad + "return" + (n.value ? " " + expression(n.value) : "");
     case "break": case "continue": return pad + n.op;
