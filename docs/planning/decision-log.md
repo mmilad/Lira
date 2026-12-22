@@ -960,3 +960,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Facts visit each clause once, in source order: init, condition, a `loop` event, body, update. They claim no iteration counts or runtime effects.
 - Lira and Python refuse `ts.for` at its path. These documents are exchange version 2, as their opaque form was, and version 1 refuses them. A saved document with an opaque `for` that the reader now models is refused as modelable text (D059); save it again.
 - The frozen run records the delta. The runtime tests run only authored sources and their reprints.
+
+## D109 — A parameter-property constructor whose default reads this keeps its text (LIRA-110)
+
+2026-12-22. TypeScript evaluates parameter defaults before it assigns parameter properties, and `constructor(private x: number, y: number = this.x) {}` has no diagnostic. The explicit lowering (D085), with a declared field and `this.x = x` in the body, makes the same read a use before assignment (TS2565). That changes the native program's diagnostics and structure.
+
+- A constructor with parameter properties keeps its exact text, as an opaque member, when any parameter default contains `this` or `super`. This covers direct reads and reads inside arrows; nested functions are included conservatively.
+- Every other parameter-property constructor keeps the lowering, with its link order (LIRA-101, LIRA-108) and its portable form. Constructors without parameter properties are unchanged.
+- No diagnostics are changed or suppressed. Field initializers that read parameter properties are not part of this decision.
