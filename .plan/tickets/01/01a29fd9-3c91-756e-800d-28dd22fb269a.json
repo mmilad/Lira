@@ -5,12 +5,17 @@
   "title": "Preserve parameter-property initialization semantics in native TS",
   "kind": "bug",
   "description": "Separate pre-existing receiver/default lowering gap: export class P { constructor(private x:number,y:number=this.x) {} } has no input TS diagnostics but generated explicit lowering adds TS2565 after converting a parameter property to field plus body assignment. Do not mix with LIRA-108 default link-order fix. Compare exact compiler semantics and preserve original or conservatively retain syntax.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-22T22:22:23.889Z",
-  "updatedAt": "2026-12-22T22:22:25.403Z",
-  "why": "Explicit lowering may change TypeScript initialization diagnostics in a default expression."
+  "updatedAt": "2026-12-22T22:42:43.878Z",
+  "why": "Explicit lowering may change TypeScript initialization diagnostics in a default expression.",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T22:42:43.840Z",
+    "expiresAt": "2026-12-23T00:12:43.840Z"
+  }
 }
