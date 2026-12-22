@@ -45,8 +45,9 @@ function exportsOf(ir) {
   const add = (name, entry) => declared.set(name, [...(declared.get(name) ?? []), entry]);
   ir.body.forEach((n, i) => {
     if (n.op === "define" && n.name) add(n.name, { path: "/body/" + i, meaning: meaningOf(n) });
-    // A re-exported import points at its import item; follow the import edge from there.
-    if (n.op === "import" && n.style === "named") n.items.forEach((item, k) => add(item.alias ?? item.name, {
+    // A re-exported import points at its import item; follow the import edge
+    // from there. LIRA-106: so does `import type D from` (item name "default").
+    if (n.op === "import" && (n.style === "named" || n.style === "default")) n.items.forEach((item, k) => add(item.alias ?? item.name, {
       path: `/body/${i}/items/${k}`, meaning: itemMeaning(n, item), forward: { source: n.source, imported: item.name },
       ...typeLane(n.typeOnly === true || item.typeOnly === true) }));
     // Namespace objects are not followed (namespace barrels stay separate).
@@ -55,6 +56,11 @@ function exportsOf(ir) {
   const out = [];
   ir.body.forEach((n, i) => {
     if (n.op === "define" && n.modifiers?.export) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
+    // LIRA-106: `export default class|interface|function` kept as opaque
+    // text is still a default declaration of a known kind (typeProof: it
+    // proves the default for type uses only; value uses stay as before).
+    const kind = opaqueDefaultKind(n);
+    if (kind) out.push({ name: "default", local: null, path: "/body/" + i, meaning: kind, typeProof: true });
     if (n.op !== "export") return;
     // LIRA-105: `export * as ns from "./m.js"` exports one name, m's
     // namespace object; it is never flattened to m's member names. path is
@@ -168,6 +174,18 @@ function exportedNames(text) {
   }
 }
 
+// LIRA-106: the kind of a default declaration kept as opaque text. The
+// compiler's statement kind fixes what the declaration means (a class is a
+// type and a value, an interface a type, a function a value); the text must
+// start with `export default` (decorators allowed). Anything else, including
+// `export default <expression>`, is not a proven default.
+const DEFAULT_KINDS = { ClassDeclaration: "both", InterfaceDeclaration: "type", FunctionDeclaration: "value" };
+function opaqueDefaultKind(n) {
+  if (n.op !== "opaque" || n.language !== "ts" || !Object.hasOwn(DEFAULT_KINDS, n.syntax)) return null;
+  const found = exportedNames(typeof n.text === "string" ? n.text : "");
+  return found?.names?.length === 1 && found.names[0] === "default" ? DEFAULT_KINDS[n.syntax] : null;
+}
+
 // Top-level opaque text that may add exports the IR does not list, such as
 // `export { f as g } from "./a"`, `export * from`, `export =` or an exported
 // declaration the reader could not model.
@@ -253,6 +271,9 @@ export function resolveProject(parsers, input) {
   for (const m of modules.values()) {
     const seen = [];
     for (const e of m.exports) {
+      // LIRA-106: opaque default declarations keep their compiler
+      // diagnostics (overloads and merges are legal, TS2528 is reported natively).
+      if (e.typeProof) continue;
       // LIRA-102: a type and a value may share a name; two exports of one
       // meaning (or of one export item) may not.
       const where = e.at ?? e.path;
@@ -327,8 +348,11 @@ export function resolveProject(parsers, input) {
   const lookupOnce = (file, name, lane, stack, entered) => {
     const m = modules.get(file);
     if (!m.unit.ir) return { kind: "unverified", reason: "unresolved" };
-    const named = m.exports.filter(e => e.name === name);
-    const opaque = m.opaqueExports.filter(o => mayProvide(o, name)).map(o => o.path);
+    // LIRA-106: an opaque default declaration proves the default only for
+    // type uses; for value uses its text stays an unproven opaque export.
+    const named = m.exports.filter(e => e.name === name && (lane === "type" || !e.typeProof));
+    const proven = new Set(named.filter(e => e.typeProof).map(e => e.path));
+    const opaque = m.opaqueExports.filter(o => mayProvide(o, name) && !proven.has(o.path)).map(o => o.path);
     // Lira has no lanes and no re-export syntax: its first export is the binding.
     if (m.language !== "ts") {
       const e = named[0];
@@ -531,7 +555,7 @@ export function resolveProject(parsers, input) {
         // LIRA-103: TypeScript follows explicit named export chains (lookup).
         if (m.language === "ts" && target.language === "ts") return bind(m, at, item, lane, r.to, "export", []);
         // A Lira file on either side has no lanes: the first export is the binding.
-        const exported = target.exports.find(e => e.name === item.name);
+        const exported = target.exports.find(e => e.name === item.name && !e.typeProof);
         const opaque = target.opaqueExports.filter(o => mayProvide(o, item.name)).map(o => o.path);
         if (!exported) {
           if (opaque.length) {
@@ -596,7 +620,8 @@ export function resolveProject(parsers, input) {
     issues: sortedIssues,
     modules: [...modules.values()].map(m => ({ file: m.file, language: m.language, ok: m.unit.ok, ir: m.unit.ir,
       issues: m.unit.issues, links: m.unit.links, spans: m.unit.spans,
-      exports: m.exports.map(({ name, path }) => ({ name, path })) })),
+      // LIRA-106: type-only proofs of opaque defaults are not listed (the list is unchanged).
+      exports: m.exports.filter(e => !e.typeProof).map(({ name, path }) => ({ name, path })) })),
     edges, links, ...(reachable ? { reachable } : {}),
   };
 }

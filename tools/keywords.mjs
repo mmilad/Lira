@@ -99,6 +99,8 @@ export function keywordsOf(ir) {
         out.push({ keyword: n.style === "namespace" ? "decl.import.namespace" : "decl.import", path });
         // LIRA-102: TypeScript type-only imports, whole clause or per item.
         if (n.typeOnly === true) out.push({ keyword: "ts.import.type", path });
+        // LIRA-106: a default import (import type D from) has its own keyword.
+        if (n.style === "default") out.push({ keyword: "ts.import.default", path });
         (n.items ?? []).forEach((item, i) => { if (item.typeOnly === true) out.push({ keyword: "ts.import.type", path: `${path}/items/${i}` }); });
         return;
       case "export":
@@ -165,6 +167,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.export.type", description: "A TypeScript type-only export (export type, or type on one exported name)" },
   { id: "ts.export.from", description: "A TypeScript named re-export (export { name } from a module)" },
   { id: "ts.export.star", description: "A TypeScript star re-export (export * from a module, or export type * from)" },
+  { id: "ts.import.default", description: "A TypeScript default import (import type D from a module)" },
   { id: "ts.export.namespace", description: "A TypeScript namespace re-export (export * as ns from a module, or export type * as ns from)" },
 ];
 
@@ -189,6 +192,7 @@ const HINTS = {
   "ts.export.type": "Lira has no type-only export yet: a plain export would make a name TypeScript erases a runtime export (LIRA-103).",
   "ts.export.from": "Lira has no re-export from another module yet; a plain export would name a binding this module does not declare (LIRA-103).",
   "ts.export.star": "Lira has no star re-export yet; a plain export would drop every name the other module provides (LIRA-104).",
+  "ts.import.default": "Lira has no default imports yet (D013); a named import would bind a different export of the module (LIRA-106).",
   "ts.export.namespace": "Lira has no namespace re-export yet; a plain export would name a binding this module does not declare instead of the other module's namespace object (LIRA-105).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",

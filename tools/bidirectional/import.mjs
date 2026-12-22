@@ -636,11 +636,25 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // make it eager (LIRA-58). LIRA-102: `import type` (whole clause,
       // erased with the module load) and `type` on single items (the module
       // still loads) keep their exact form as typeOnly flags.
-      if (!clause || (clause.phaseModifier && clause.phaseModifier !== K.TypeKeyword) || clause.name || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
+      if (!clause || (clause.phaseModifier && clause.phaseModifier !== K.TypeKeyword) || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
         reject(n, "Only named or namespace imports are supported");
       const source = n.moduleSpecifier.text;
       const bindings = clause.namedBindings;
       const whole = clause.isTypeOnly ? { typeOnly: true } : {};
+      // LIRA-106: whole-clause `import type D from "./m.js"` binds the
+      // module's default export for type uses (style "default", one item
+      // { name: "default", alias: D }). The item's span is the local name;
+      // the clause declares it for references. A runtime default import, and
+      // a type default next to named or namespace bindings (TS1363), stay
+      // opaque.
+      if (clause.name) {
+        if (!clause.isTypeOnly || bindings) reject(n, "Only type-only default imports without other bindings are supported");
+        const item = { name: "default", alias: identifier(clause.name) };
+        scopeNames.set(clause, item);
+        declaredNodes.push(clause);
+        mark(clause.name, item);
+        return mark(n, { op: "import", source, style: "default", typeOnly: true, items: [item] });
+      }
       if (ts.isNamespaceImport(bindings)) {
         return declare(bindings, { op: "import", source, style: "namespace", ...whole, alias: identifier(bindings.name) });
       }

@@ -866,6 +866,8 @@ function emitTsDeclRaw(node, imported) {
     if (node.style === "namespace") {
       return `import ${whole}* as ${node.alias} from ${JSON.stringify(from)};`;
     }
+    // LIRA-106: `import type D from`.
+    if (node.style === "default") return `import ${whole}${node.items[0].alias} from ${JSON.stringify(from)};`;
     const parts = node.items.map((it) =>
       (it.typeOnly === true ? "type " : "") + (it.alias ? `${it.name} as ${it.alias}` : it.name),
     );

@@ -91,8 +91,9 @@ function f(s: Stack): void { s.push(1) }` });
     "class Log { log(x: number) {} }\nfunction f(console: Log, q: Log) { console.log(1); q.push; }":
       ["ExpressionStatement", "/body/1/body/1"],
     'import d from "x";': ["ImportDeclaration", "/body/0"],
-    // LIRA-102 models import type { T }; a type-only default import stays opaque.
-    'import type T from "x";': ["ImportDeclaration", "/body/0"],
+    // LIRA-102 models import type { T }, LIRA-106 import type T from "x";
+    // a default import next to named bindings stays opaque.
+    'import d, { e } from "x";': ["ImportDeclaration", "/body/0"],
     // LIRA-103 models export { a } from "x", LIRA-104 export * from "x",
     // LIRA-105 export * as ns from "x"; string and default namespace names stay opaque.
     'export * as "n s" from "x";': ["ExportDeclaration", "/body/0"],
