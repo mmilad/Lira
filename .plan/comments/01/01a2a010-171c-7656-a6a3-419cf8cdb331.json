@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a010-171c-7656-a6a3-419cf8cdb331",
+  "ticketId": "01a2a003-dfd2-7cde-ba84-99b3db3f70fe",
+  "body": "Exact #40 reviewed and integrated; eight predicate spans structured, callback fallback preserves compiler diagnostics, runtime links unchanged.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T23:22:18.780Z"
+}
