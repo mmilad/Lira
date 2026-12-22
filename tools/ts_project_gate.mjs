@@ -205,8 +205,11 @@ function nativeGraph(project, files) {
       for (const element of named.elements) {
         const symbol = checker.getSymbolAtLocation(element.name);
         const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : null;
+        // LIRA-105: through `export * as ns`, the alias chain ends at a module symbol (its source file).
+        const moduleFile = target && target.flags & ts.SymbolFlags.ValueModule ? target.declarations?.find(ts.isSourceFile) : null;
         bindings.push({ from, name: element.name.text, imported: (element.propertyName ?? element.name).text, at: { start: element.getStart(), end: element.end },
-          typeOnly: typeOnly || element.isTypeOnly, declarations: (target?.declarations ?? []).map(span), ...(reexport ? { binding: "reexport" } : {}) });
+          typeOnly: typeOnly || element.isTypeOnly, declarations: (target?.declarations ?? []).map(span), ...(reexport ? { binding: "reexport" } : {}),
+          ...(moduleFile ? { module: key(moduleFile.fileName) } : {}) });
       }
     }
   }
@@ -234,12 +237,15 @@ function graphReport(files, project, omitted) {
     const declaration = path ? spanOf(file, path) : null;
     const n = native.bindings.find(b => b.from === l.from && at && b.at.start === at.start);
     const decl = declaration && { file, ...declaration };
-    const parity = !n ? "native-absent" : !decl ? "lira-no-declaration"
+    // LIRA-105: a namespace link is compared by the module it names, not by a declaration span.
+    const parity = !n ? "native-absent" : l.namespaceModule ? (n.module === l.namespaceModule ? "exact" : "different")
+      : !decl ? "lira-no-declaration"
       : n.declarations.some(d => d.file === decl.file && d.start === decl.start && d.end === decl.end) ? "exact"
       : n.declarations.some(d => d.file === decl.file && decl.start <= d.start && d.end <= decl.end) ? "contains" : "different";
     return { from: l.from, name: l.name, imported: l.imported, at, lira: decl, native: n?.declarations ?? null, parity,
       ...(l.lane ? { lane: l.lane, meaning: l.meaning } : {}), ...(l.binding === "reexport" ? { binding: "reexport" } : {}),
-      ...(l.via ? { via: l.via.map(v => v.file) } : {}) };
+      ...(l.via ? { via: l.via.map(v => v.file) } : {}),
+      ...(l.namespaceModule ? { namespaceModule: l.namespaceModule, nativeModule: n?.module ?? null } : {}) };
   });
   const nativeOnly = native.bindings.filter(b => !bindings.some(x => x.from === b.from && x.at?.start === b.at.start));
   const unresolved = edges.filter(e => !e.native);
@@ -272,7 +278,7 @@ export function categoryOf({ keyword, path: at }, ir) {
   const segments = at.split("/").slice(1);
   if (keyword.startsWith("type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
   if (EXPRESSION.test(keyword)) return "expression";
-  if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.type|export\.(type|from|star))$/.test(keyword)) return "declaration";
+  if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.type|export\.(type|from|star|namespace))$/.test(keyword)) return "declaration";
   const node = segments.reduce((v, k) => v?.[k], ir);
   const parent = segments.at(-2);
   if (node && typeof node === "object" && "op" in node) return (segments.length === 2 && parent === "body") || parent === "members" ? "declaration" : "statement";

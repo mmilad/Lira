@@ -1,6 +1,6 @@
 // LIRA-104: static TypeScript star re-exports `export * from "./m.js"` and
 // whole `export type * from "./m.js"`. Namespace forms (`export * as ns`,
-// `export type * as ns`) stay opaque. Pinned to TypeScript 5.9.3 NodeNext,
+// `export type * as ns`) are LIRA-105. Pinned to TypeScript 5.9.3 NodeNext,
 // with and without verbatimModuleSyntax; compiler output is transpiled or
 // type checked as a whole map, never run.
 import test from "node:test";
@@ -38,9 +38,9 @@ test("star and type star re-exports keep their exact form, spans and JSON", () =
   const expected = ['export * from "./a.js";', "export const k = 1;"];
   assert.deepEqual(exportLines(source), expected);
   assert.deepEqual(exportLines(trip.code), expected);
-  // Namespace stars stay opaque.
-  for (const opaque of ['export * as ns from "./a.js"\n', 'export type * as ns from "./a.js"\n']) {
-    assert.equal(importTypeScript(opaque).ir.body[0].op, "opaque", opaque);
+  // Namespace stars are a separate form (LIRA-105, namespace-reexports.test.mjs).
+  for (const source of ['export * as ns from "./a.js"\n', 'export type * as ns from "./a.js"\n']) {
+    assert.equal(importTypeScript(source).ir.body[0].style, "namespace", source);
   }
 });
 
@@ -190,7 +190,8 @@ test("missing, external and opaque star dependencies are uncertainty, unless an 
     "m.ts": 'export * from "./gone.js"\nexport * from "./a.js"\n', "mu.ts": 'import { y } from "./m.js"\n',
     "ext.ts": 'export * from "pkg"\nexport * from "./a.js"\n', "eu.ts": 'import { y } from "./ext.js"\n',
     "mo.ts": 'export * from "./gone.js"\nexport const y: number = 5\n', "mou.ts": 'import { y } from "./mo.js"\n',
-    "od.ts": 'export * as z from "./b.js"\n', "deep.ts": 'export * from "./od.js"\nexport * from "./b.js"\n', "du.ts": 'import { z, x } from "./deep.js"\n',
+    // LIRA-105 models export * as z; an attributed one stays opaque.
+    "od.ts": 'export * as z from "./b.js" with { type: "json" }\n', "deep.ts": 'export * from "./od.js"\nexport * from "./b.js"\n', "du.ts": 'import { z, x } from "./deep.js"\n',
   });
   assert.deepEqual(issues(p), [
     ["du.ts", "import-unverified", "/body/0/items/0", false, "opaque"],

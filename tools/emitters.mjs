@@ -877,6 +877,8 @@ function emitTsDeclRaw(node, imported) {
     const from = typeof node.source === "string" ? ` from ${JSON.stringify(emitTsImportSpecifier(node.source))}` : "";
     // LIRA-104: `export * from` and `export type * from`.
     if (node.style === "star") return `export ${whole}*${from};`;
+    // LIRA-105: `export * as ns from` and `export type * as ns from`.
+    if (node.style === "namespace") return `export ${whole}* as ${node.namespace.name}${from};`;
     const parts = node.items.map((it) =>
       (it.typeOnly === true ? "type " : "") + (it.alias ? `${it.name} as ${it.alias}` : it.name),
     );

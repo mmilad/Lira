@@ -90,7 +90,11 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   // typeOnly on an item is `export { type A }`.
   | { id?: string; op: "export"; source?: string; style?: never; typeOnly?: true; items: NamedImportItem[] }
   // LIRA-104 (TypeScript only): `export * from` or, with typeOnly, `export type * from`.
-  | { id?: string; op: "export"; source: string; style: "star"; typeOnly?: true; items: [] } | OpaqueStatement;
+  | { id?: string; op: "export"; source: string; style: "star"; typeOnly?: true; items: [] }
+  // LIRA-105 (TypeScript only): `export * as ns from` or, with typeOnly,
+  // `export type * as ns from`. `namespace` is the `* as ns` clause; ns
+  // names the other module's namespace object and binds nothing locally.
+  | { id?: string; op: "export"; source: string; style: "namespace"; typeOnly?: true; namespace: { name: string }; items: [] } | OpaqueStatement;
 export interface IR {
   module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];
     /** LIRA-85: names the environment provides; their types and members are unknown. */

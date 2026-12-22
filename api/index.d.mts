@@ -72,7 +72,8 @@ export interface ProjectModule {
 /**
  * LIRA-102: lane "type" marks an `import type` (LIRA-103: or `export type { } from`)
  * edge; it is not part of the runtime graph, cycles or reachable. path is the
- * import or named re-export statement.
+ * import or re-export statement (LIRA-104/105: also star and namespace
+ * re-exports; `export type *` and `export type * as ns` are type edges).
  */
 export interface ProjectEdge {
   from: string; path: string; source: string | null; to?: string;
@@ -87,12 +88,17 @@ export interface ProjectEdge {
  * the name (a re-exported import or a named re-export), origin is the proven
  * declaration and via lists each forwarding hop, starting with to/declaration.
  * LIRA-104: through `export * from`, the hop path is the star statement.
+ * LIRA-105: a name defined by `export * as ns from` (or `export type * as ns
+ * from`) has namespaceModule, the module whose namespace object it names.
+ * Its declaration (or origin.declaration) is the defining export statement,
+ * not a declaration in namespaceModule; no member of the namespace is linked.
  */
 export interface ProjectLink {
   from: string; at: string; name: string; to: string; binding: "export" | "namespace" | "reexport";
   imported?: string; declaration?: string; lane?: "type"; meaning?: "type" | "value" | "both" | "any";
   origin?: { file: string; declaration?: string; name: string };
   via?: { file: string; path: string }[];
+  namespaceModule?: string;
 }
 export interface Project {
   ok: boolean; issues: ProjectIssue[]; modules: ProjectModule[]; edges: ProjectEdge[]; links: ProjectLink[];
