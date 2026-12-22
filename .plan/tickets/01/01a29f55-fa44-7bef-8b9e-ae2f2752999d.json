@@ -5,7 +5,7 @@
   "title": "Model TypeScript type-only imports independently of runtime imports",
   "kind": "feature",
   "description": "Model whole-clause import type and per-item type in mixed named imports, including aliases. Preserve proven type/value/both declarations, exact names and spans. Type edges must not be used as runtime edges or cycles. Preserve the value lane of mixed imports. Type-only typeof can refer to a value without creating runtime import. Local type exports may be included if bounded; remote named re-exports and barrels stay separate.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -42,10 +42,14 @@
     }
   ],
   "createdAt": "2026-12-22T19:59:01.700Z",
-  "updatedAt": "2026-12-22T19:59:04.525Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T19:59:04.490Z",
-    "expiresAt": "2026-12-22T20:59:04.490Z"
-  }
+  "updatedAt": "2026-12-22T20:15:25.641Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reviewed and merged exact PR #28 only into develop at 5a200aa. Named/namespace whole-clause and mixed TypeScript imports, explicit type edges and runtime side-effect semantics; ambiguous type/value and possible opaque alternatives stay unverified without guessed links. Ky type omissions explicit; exact isObject link unchanged. Independent review complete.",
+    "verifiedBy": "Windows: npm test 538/538 incl Chrome zero skips, focused 44/44, fresh installed 31/31, package 1/1; independent installed 31/31 and exact ambiguity/unique controls; frozen baseline matches.",
+    "commits": [
+      "5a200aab36c5c74a3abbbf24fbd280e61fe7a6a6"
+    ]
+  },
+  "completedAt": "2026-12-22T20:15:25.641Z"
 }

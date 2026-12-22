@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f64-fdeb-7e3b-b1ba-3076fa3c2bb9",
+  "ticketId": "01a29f55-fa44-7bef-8b9e-ae2f2752999d",
+  "body": "Reviewed and merged exact PR #28 only into develop at 5a200aa. Named/namespace whole-clause and mixed TypeScript imports, explicit type edges and runtime side-effect semantics; ambiguous type/value and possible opaque alternatives stay unverified without guessed links. Ky type omissions explicit; exact isObject link unchanged. Independent review complete.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T20:15:25.675Z"
+}
