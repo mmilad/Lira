@@ -101,7 +101,13 @@ export function keywordsOf(ir) {
         if (n.typeOnly === true) out.push({ keyword: "ts.import.type", path });
         (n.items ?? []).forEach((item, i) => { if (item.typeOnly === true) out.push({ keyword: "ts.import.type", path: `${path}/items/${i}` }); });
         return;
-      case "export": return out.push({ keyword: "decl.export", path });
+      case "export":
+        out.push({ keyword: "decl.export", path });
+        // LIRA-103: TypeScript type-only exports and static named re-exports.
+        if (typeof n.source === "string") out.push({ keyword: "ts.export.from", path });
+        if (n.typeOnly === true) out.push({ keyword: "ts.export.type", path });
+        (n.items ?? []).forEach((item, i) => { if (item.typeOnly === true) out.push({ keyword: "ts.export.type", path: `${path}/items/${i}` }); });
+        return;
       case "for": out.push({ keyword: "stmt.for_each", path }); break;
       case "call":
         out.push({ keyword: "stmt.call", path });
@@ -152,6 +158,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.lambda", description: "An arrow function with a block body" },
   { id: "ts.call.ordinary", description: "An ordinary call to a function named like a Lira builtin" },
   { id: "ts.import.type", description: "A TypeScript type-only import (import type, or type on one imported name)" },
+  { id: "ts.export.type", description: "A TypeScript type-only export (export type, or type on one exported name)" },
+  { id: "ts.export.from", description: "A TypeScript named re-export (export { name } from a module)" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -172,6 +180,8 @@ const HINTS = {
   "ts.lambda": "Lira lambdas have one expression as their body (LIRA-27, D071).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
   "ts.import.type": "Lira has no type-only import yet: a plain import would load the module or bind a value that TypeScript erases (LIRA-102).",
+  "ts.export.type": "Lira has no type-only export yet: a plain export would make a name TypeScript erases a runtime export (LIRA-103).",
+  "ts.export.from": "Lira has no re-export from another module yet; a plain export would name a binding this module does not declare (LIRA-103).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",

@@ -1561,7 +1561,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
 
       } else if (node.op === "export") {
         for (const item of node.items) {
-          lookup(item.name);
+          // LIRA-103: a re-export names a binding of another module.
+          if (typeof node.source !== "string") lookup(item.name);
           if (item.alias) reserved(item.alias, node, path);
         }
       }

@@ -54,13 +54,26 @@ export interface ProjectInput { files: Record<string, string>; entry?: string }
  * unreadable-module and missing-entry have none. import-unverified names the
  * imported module (to) and the IR paths of its opaque export text (opaque).
  */
-export interface ProjectIssue extends Issue { file: string; cycle?: string[]; to?: string; opaque?: string[] }
+export interface ProjectIssue extends Issue {
+  file: string; cycle?: string[]; to?: string; opaque?: string[];
+  /**
+   * LIRA-103: why an import-unverified through re-exports is not proven: cycle
+   * (also sets cycle), unresolved (a hop's module or name is missing, external
+   * or unreadable; that hop has its own issue) or opaque (opaque export text in
+   * a deeper module; opaque is set only for the imported module itself).
+   */
+  reason?: "cycle" | "unresolved" | "opaque";
+}
 export interface ProjectModule {
   file: string; language: "lira" | "ts"; ok: boolean; ir: IR | null;
   issues: Issue[]; links: Link[]; spans: Record<string, Span>;
   exports: { name: string; path: string | null }[];
 }
-/** LIRA-102: lane "type" marks an `import type` edge; it is not part of the runtime graph, cycles or reachable. */
+/**
+ * LIRA-102: lane "type" marks an `import type` (LIRA-103: or `export type { } from`)
+ * edge; it is not part of the runtime graph, cycles or reachable. path is the
+ * import or named re-export statement.
+ */
 export interface ProjectEdge {
   from: string; path: string; source: string | null; to?: string;
   status: "resolved" | "external" | "missing" | "outside" | "opaque"; syntax?: string; lane?: "type";
@@ -69,10 +82,16 @@ export interface ProjectEdge {
  * LIRA-102: a link with lane "type" comes from a type-only import; meaning is
  * what the declaration provides ("value" can be queried through typeof, "any" a namespace
  * or re-exported import). Links without lane are value links.
+ * LIRA-103: binding "reexport" is an item of `export { } from`; it binds no
+ * local name. to and declaration are the first hop. When that hop forwards
+ * the name (a re-exported import or a named re-export), origin is the proven
+ * declaration and via lists each forwarding hop, starting with to/declaration.
  */
 export interface ProjectLink {
-  from: string; at: string; name: string; to: string; binding: "export" | "namespace";
+  from: string; at: string; name: string; to: string; binding: "export" | "namespace" | "reexport";
   imported?: string; declaration?: string; lane?: "type"; meaning?: "type" | "value" | "both" | "any";
+  origin?: { file: string; declaration?: string; name: string };
+  via?: { file: string; path: string }[];
 }
 export interface Project {
   ok: boolean; issues: ProjectIssue[]; modules: ProjectModule[]; edges: ProjectEdge[]; links: ProjectLink[];

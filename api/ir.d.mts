@@ -85,7 +85,10 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   // LIRA-102: typeOnly marks a whole-clause `import type` (TypeScript only).
   | { id?: string; op: "import"; source: string; style: "namespace"; typeOnly?: true; alias: string }
   | { id?: string; op: "import"; source: string; style: "named"; typeOnly?: true; items: NamedImportItem[] }
-  | { id?: string; op: "export"; items: NamedItem[] } | OpaqueStatement;
+  // LIRA-103 (TypeScript only): source makes a static named re-export
+  // (`export { a as b } from "./m.js"`); typeOnly is `export type { }`, and
+  // typeOnly on an item is `export { type A }`.
+  | { id?: string; op: "export"; source?: string; typeOnly?: true; items: NamedImportItem[] } | OpaqueStatement;
 export interface IR {
   module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];
     /** LIRA-85: names the environment provides; their types and members are unknown. */

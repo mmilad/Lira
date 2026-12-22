@@ -88,7 +88,7 @@ export function checkInitOrder(body, report) {
       if (n.extends) roots.add(n.extends);
       for (const m of n.members ?? []) if (m.kind === "property" && m.modifiers?.static && m.init) expressionNames(m.init, roots, []);
     }
-    if (n.op === "export") for (const it of n.items) if (it.alias && it.alias !== it.name) roots.add(it.name);
+    if (n.op === "export" && typeof n.source !== "string") for (const it of n.items) if (it.alias && it.alias !== it.name) roots.add(it.name);
     if (!roots.size) return;
     const direct = [...roots].filter(r => index.has(r));
     for (const name of reach(direct)) {
