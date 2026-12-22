@@ -88,6 +88,10 @@ export interface ProjectEdge {
  * the name (a re-exported import or a named re-export), origin is the proven
  * declaration and via lists each forwarding hop, starting with to/declaration.
  * LIRA-104: through `export * from`, the hop path is the star statement.
+ * LIRA-106: `import type D from` links D (lane "type", imported "default") to
+ * the default declaration: `export { X as default }`, or an `export default`
+ * class, interface or function statement (kept as opaque text, its path is
+ * the statement). Such opaque defaults prove nothing for value imports.
  * LIRA-105: a name defined by `export * as ns from` (or `export type * as ns
  * from`) has namespaceModule, the module whose namespace object it names.
  * Its declaration (or origin.declaration) is the defining export statement,

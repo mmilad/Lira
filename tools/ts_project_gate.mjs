@@ -200,6 +200,15 @@ function nativeGraph(project, files) {
       // LIRA-103: named re-export items are bindings too; the compiler
       // resolves their alias chain to the final declarations.
       const reexport = ts.isExportDeclaration(statement);
+      // LIRA-106: the default binding of `import type D from` (the form Lira
+      // models); runtime default imports stay out of the native list.
+      const clause = reexport ? null : statement.importClause;
+      if (clause?.name && clause.isTypeOnly && !clause.namedBindings) {
+        const symbol = checker.getSymbolAtLocation(clause.name);
+        const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : null;
+        bindings.push({ from, name: clause.name.text, imported: "default", at: { start: clause.name.getStart(), end: clause.name.end },
+          typeOnly: true, declarations: (target?.declarations ?? []).map(span) });
+      }
       const named = reexport ? statement.exportClause : statement.importClause?.namedBindings;
       if (!named || !(reexport ? ts.isNamedExports(named) : ts.isNamedImports(named))) continue;
       for (const element of named.elements) {
@@ -278,7 +287,7 @@ export function categoryOf({ keyword, path: at }, ir) {
   const segments = at.split("/").slice(1);
   if (keyword.startsWith("type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
   if (EXPRESSION.test(keyword)) return "expression";
-  if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.type|export\.(type|from|star|namespace))$/.test(keyword)) return "declaration";
+  if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.(type|default)|export\.(type|from|star|namespace))$/.test(keyword)) return "declaration";
   const node = segments.reduce((v, k) => v?.[k], ir);
   const parent = segments.at(-2);
   if (node && typeof node === "object" && "op" in node) return (segments.length === 2 && parent === "body") || parent === "members" ? "declaration" : "statement";
