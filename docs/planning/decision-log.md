@@ -847,3 +847,10 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - `roundTrip` compares diagnostics by `[code, message, excerpt]` with multiplicity, as before, except for TS2307 and TS2792 when the diagnostic spans exactly the string literal that is the module specifier of an import or export declaration and the excerpt is that literal's raw text. Such a diagnostic is identified by code, message, the specifier's value and the declaration's syntax shape (kinds, names, literal values, type-only and phase flags), not by quote style. The literal is found in the parsed source and in the parsed output, never by matching excerpt text.
 - A different module, binding list, declaration kind or type-only flag, a different count, a diagnostic on any other string or span, and any other code still count as changed. Public diagnostics keep their exact text and spans in each text.
 - This is diagnostic identity only, not a semantic proof. `tools/ts_directive_gate.mjs` reports the raw AST shape, the raw diagnostic identity and the canonical identity separately. Diagnostics that depend on project context (other files, resolution settings) are outside this single-file comparison; a project-level checker would be separate work.
+
+## D098 — Frozen TypeScript project slices are measured, not vendored (LIRA-100)
+
+2026-12-22. LIRA-99 needs a native TypeScript baseline on real multi-file source before any readiness claim.
+
+- Three small MIT slices (Ky, Immer, VS Code) are pinned in `test/frozen/typescript-slices.json` by commit, blob SHA-1, size and SHA-256 and are fetched on demand; no third-party source is committed. Unpinned or mismatching files are not measured.
+- `tools/ts_project_gate.mjs` compiles each explicit file map with a read-only strict NodeNext TypeScript 5.9.3 host and reports original and generated project diagnostics (raw and canonical), graph and binding parity with `resolveProject`, intentional and unexpected omissions, and file and keyword coverage. It changes no reader or resolver. Details: [typescript-project-gate.md](typescript-project-gate.md).

@@ -72,6 +72,12 @@ function difference(left, right) {
 }
 
 export function gate(source) {
+  return evaluate(source).report;
+}
+
+// The report plus the IR and the checked TypeScript output (null unless the
+// round trip passed), for the project gate (LIRA-100).
+export function evaluate(source) {
   const file = ts.createSourceFile("input.ts", source, ts.ScriptTarget.ES2022, true);
   const plan = directivePlan(file);
   const line = at => file.getLineAndCharacterOfPosition(at).line + 1;
@@ -109,7 +115,7 @@ export function gate(source) {
       out.rawDiagnostics.after = located(r.after.diagnostics, r.after.source);
     }
   }
-  return out;
+  return { report: out, ir: r.before.ir, spans: r.before.spans ?? null, code: r.ok ? r.code : null };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
