@@ -5,13 +5,13 @@
   "title": "Preserve unannotated Python callables for read-only analysis",
   "kind": "bug",
   "description": "Recognizers need identities, source spans and known direct body evidence for Python functions with omitted parameter or return annotations. Do not infer missing types or relax portable emission. Verify minimal examples and the installed package.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a289c6-3e1a-7048-81f6-f422b09d3f0d",
   "createdAt": "2026-12-22T15:10:16.570Z",
-  "updatedAt": "2026-12-22T15:10:25.345Z",
+  "updatedAt": "2026-12-22T15:22:24.113Z",
   "acceptance": [
     {
       "text": "Unannotated and partially annotated signatures preserve native output",
@@ -34,9 +34,13 @@
     "expected": "Callable identity, useful spans and observed body evidence with unproven types unknown; portable output remains refused",
     "actual": "Opaque FunctionDefinition, no structured callable or coverage issue"
   },
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T15:10:25.310Z",
-    "expiresAt": "2026-12-22T16:10:25.310Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged PR #21 as fe1152d05c3c849fd2b692bbcb5ac287bca1154e. Independent review of ea4de7a completed for this delta; no batch-review pending. Colorsys has two structured and five opaque functions; TS/Lira portability remains refused.",
+    "verifiedBy": "Windows: npm test 487 plus Chromium 1; npm run test:package 1; fresh tarball 6; independent tarball 6 plus 13 handcrafted AST checks.",
+    "commits": [
+      "fe1152d05c3c849fd2b692bbcb5ac287bca1154e"
+    ]
+  },
+  "completedAt": "2026-12-22T15:22:24.113Z"
 }

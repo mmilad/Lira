@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29e58-b814-723b-9338-367cbae38faa",
+  "ticketId": "01a29e4d-9dfa-78c0-a5a8-33862cb0676a",
+  "body": "Merged PR #21 as fe1152d05c3c849fd2b692bbcb5ac287bca1154e. Independent review of ea4de7a completed for this delta; no batch-review pending. Colorsys has two structured and five opaque functions; TS/Lira portability remains refused.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T15:22:24.148Z"
+}
