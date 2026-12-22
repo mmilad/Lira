@@ -632,10 +632,15 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(e, "Unsupported for clause");
   }
   // A clause value the writer prints bare: parentheses there would be dropped,
-  // so a parenthesized value keeps the loop opaque.
+  // so a parenthesized value keeps the loop opaque. So does a value the reader
+  // cannot model at the root of a clause (a?.[0], i in a): the writer would
+  // parenthesize its text, and the reprint would read back differently. An
+  // unmodeled part below a modeled value is still opaque text there.
   function clauseValue(e) {
     if (ts.isParenthesizedExpression(e)) reject(e, "A parenthesized for clause keeps its text");
-    return expr(e);
+    const value = expr(e);
+    if (value.kind === "opaque") reject(e, "An unmodeled for clause keeps the loop's text");
+    return value;
   }
 
   function update(target, operator, value) {

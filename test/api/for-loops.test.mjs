@@ -145,6 +145,32 @@ test("var, destructuring, labels, parenthesized clause values and unsupported st
   sameRuns(source, [["f", [[[1, 0, 2], [3, 4]]], 3]]);
 });
 
+test("an unmodeled value at the root of init, test or update keeps the whole loop as authentic text", () => {
+  const wrap = header => `export function f(a: number[]): number {\n  for (${header}) {\n    return i\n  }\n  return 0\n}\n`;
+  for (const header of ["let i = a?.[0]; i !== undefined;", "let i = 0; i in a; i++", "let i = 0; a?.[i]; i++", "let i = 0; i < 1; i = a?.[0]"]) {
+    const source = wrap(header);
+    const r = read(source);
+    assert.deepEqual(r.diagnostics, [], source);
+    const loop = r.ir.body[0].body[0];
+    assert.deepEqual([loop.op, loop.syntax, loop.text], ["opaque", "ForStatement", source.slice(source.indexOf("for ("), source.indexOf("\n  return 0"))], source);
+    exact(source);
+  }
+});
+
+test("unmodeled parts below a modeled clause value stay modeled loops; grouped ordinary clauses keep their meaning", () => {
+  const source = "export function f(a: number[]): number {\n  for (let i = 0; i < (a?.length ?? 0); i++) {\n    return i\n  }\n  return 0\n}\n" +
+    "export function g(a: number[]): number {\n  let n = 0\n  for (let i = 0, j = a.length - 1; i < j && a[i] !== 0; i += 1, j -= 1) {\n    n += 1\n  }\n  return n\n}\n";
+  const r = read(source);
+  assert.deepEqual(r.diagnostics, []);
+  const f = r.ir.body[0].body[0], g = r.ir.body[1].body[1];
+  assert.deepEqual([f.op, f.condition.kind, f.condition.right.kind, f.condition.right.text], ["ts.for", "binary", "opaque", "a?.length ?? 0"]);
+  assert.deepEqual([g.op, g.condition.op, g.update.length], ["ts.for", "and", 2]);
+  // The opaque part keeps its parentheses, so f reprints exactly; g's nested groups gain parentheses only.
+  const trip = sameRuns(source, [["f", [[5]], 0], ["f", [[]], 0], ["g", [[1, 2, 3, 4, 5]], 2], ["g", [[1, 0, 3]], 1]]);
+  assert.ok(trip.code.includes("for (let i = 0; i < (a?.length ?? 0); i++) {"), trip.code);
+  assert.equal(gate("export function f(a: number[]): number {\n  for (let i = 0; i < (a?.length ?? 0); i++) {\n    return i\n  }\n  return 0\n}\n").nativeAst, "equal");
+});
+
 test("invalid loops keep their compiler diagnostics in the exact reprint", () => {
   for (const [source, code] of [
     ["export function f(): void {\n  for (const i = 0; i < 3; i++) {\n  }\n}\n", 2588],
