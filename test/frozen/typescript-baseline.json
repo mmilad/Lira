@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "slices": {
+    "ky-merge": {
+      "commit": "3ba40cc6333cf1847c02c51744e22ab7c04407f5",
+      "fileStatus": [
+        [
+          "source/utils/is.ts",
+          "opaque",
+          "equal",
+          "changed"
+        ],
+        [
+          "source/utils/merge.ts",
+          "opaque",
+          "equal",
+          "changed"
+        ]
+      ],
+      "categories": {
+        "declaration": {
+          "modeled": 14,
+          "opaque": 8
+        },
+        "statement": {
+          "modeled": 4,
+          "opaque": 2
+        },
+        "expression": {
+          "modeled": 42,
+          "opaque": 6
+        },
+        "type": {
+          "modeled": 1,
+          "opaque": 4
+        }
+      },
+      "topOpaque": [
+        {
+          "family": "declaration ts.syntax.Parameter",
+          "count": 5
+        },
+        {
+          "family": "declaration ts.syntax.ImportDeclaration",
+          "count": 2
+        },
+        {
+          "family": "expression ts.syntax.NewExpression",
+          "count": 2
+        },
+        {
+          "family": "type ts.syntax.TypeReference",
+          "count": 2
+        },
+        {
+          "family": "declaration ts.syntax.FunctionDeclaration",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.ArrowFunction",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.SpreadElement",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.TypeOfExpression",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.ForOfStatement",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.ThrowStatement",
+          "count": 1
+        },
+        {
+          "family": "type ts.syntax.TypePredicate",
+          "count": 1
+        },
+        {
+          "family": "type ts.syntax.UnknownKeyword",
+          "count": 1
+        }
+      ],
+      "diagnosticParity": [
+        7,
+        7,
+        "equal",
+        "equal",
+        []
+      ],
+      "graphParity": {
+        "status": "equal",
+        "comparedMapsEqual": true,
+        "substituted": []
+      },
+      "bindings": [
+        [
+          "source/utils/merge.ts",
+          "isObject",
+          {
+            "file": "source/utils/is.ts",
+            "start": 57,
+            "end": 162
+          },
+          [
+            {
+              "file": "source/utils/is.ts",
+              "start": 70,
+              "end": 161
+            }
+          ],
+          "contains"
+        ]
+      ],
+      "unresolved": {
+        "missing": 0,
+        "unverified": 0,
+        "unsupported": 2,
+        "ambiguous": "unmeasured",
+        "intentional": 2,
+        "unexpected": 0,
+        "stale": 0
+      }
+    },
+    "immer-common": {
+      "commit": "e2d222bd4fb26abded04075c936290715e9ee335",
+      "fileStatus": [
+        [
+          "src/internal.ts",
+          "opaque",
+          "equal",
+          "equal"
+        ],
+        [
+          "src/utils/common.ts",
+          "opaque",
+          "equal",
+          "changed"
+        ]
+      ],
+      "categories": {
+        "declaration": {
+          "modeled": 45,
+          "opaque": 16
+        },
+        "statement": {
+          "modeled": 49,
+          "opaque": 4
+        },
+        "expression": {
+          "modeled": 232,
+          "opaque": 8
+        },
+        "type": {
+          "modeled": 17,
+          "opaque": 24
+        }
+      },
+      "topOpaque": [
+        {
+          "family": "type ts.syntax.AnyKeyword",
+          "count": 20
+        },
+        {
+          "family": "declaration ts.syntax.ExportDeclaration",
+          "count": 11
+        },
+        {
+          "family": "declaration ts.syntax.FunctionDeclaration",
+          "count": 4
+        },
+        {
+          "family": "statement ts.syntax.ExpressionStatement",
+          "count": 3
+        },
+        {
+          "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
+          "count": 2
+        },
+        {
+          "family": "type ts.syntax.TypePredicate",
+          "count": 2
+        },
+        {
+          "family": "declaration ts.syntax.Parameter",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.BinaryExpression.EqualsEqualsToken",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.BinaryExpression.EqualsToken",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.ElementAccessExpression.QuestionDotToken",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.ObjectLiteralExpression",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.PropertyAccessExpression",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.TypeOfExpression",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.ForStatement",
+          "count": 1
+        },
+        {
+          "family": "type ts.syntax.TypeReference",
+          "count": 1
+        }
+      ],
+      "diagnosticParity": [
+        21,
+        21,
+        "equal",
+        "equal",
+        []
+      ],
+      "graphParity": {
+        "status": "equal",
+        "comparedMapsEqual": true,
+        "substituted": []
+      },
+      "bindings": [],
+      "unresolved": {
+        "missing": 0,
+        "unverified": 11,
+        "unsupported": 11,
+        "ambiguous": "unmeasured",
+        "intentional": 10,
+        "unexpected": 0,
+        "stale": 0
+      }
+    },
+    "vscode-arrays": {
+      "commit": "912bb683695358a54ae0c670461738984cbb5b95",
+      "fileStatus": [
+        [
+          "src/vs/base/common/arrays.ts",
+          "opaque",
+          "structure-changed",
+          "changed"
+        ],
+        [
+          "src/vs/base/common/arraysFind.ts",
+          "opaque",
+          "equal",
+          "changed"
+        ]
+      ],
+      "categories": {
+        "declaration": {
+          "modeled": 236,
+          "opaque": 35
+        },
+        "statement": {
+          "modeled": 163,
+          "opaque": 20
+        },
+        "expression": {
+          "modeled": 661,
+          "opaque": 14
+        },
+        "type": {
+          "modeled": 240,
+          "opaque": 77
+        }
+      },
+      "topOpaque": [
+        {
+          "family": "type ts.syntax.TypeReference",
+          "count": 33
+        },
+        {
+          "family": "type ts.syntax.UnionType",
+          "count": 23
+        },
+        {
+          "family": "declaration ts.syntax.Parameter",
+          "count": 16
+        },
+        {
+          "family": "statement ts.syntax.ForStatement",
+          "count": 16
+        },
+        {
+          "family": "type ts.syntax.TypeOperator",
+          "count": 14
+        },
+        {
+          "family": "declaration ts.syntax.FunctionDeclaration",
+          "count": 9
+        },
+        {
+          "family": "declaration ts.syntax.ClassDeclaration",
+          "count": 3
+        },
+        {
+          "family": "declaration ts.syntax.TypeAliasDeclaration",
+          "count": 3
+        },
+        {
+          "family": "expression ts.syntax.TypeOfExpression",
+          "count": 3
+        },
+        {
+          "family": "type ts.syntax.TypePredicate",
+          "count": 3
+        },
+        {
+          "family": "declaration ts.syntax.MethodDeclaration",
+          "count": 2
+        },
+        {
+          "family": "expression ts.syntax.BinaryExpression.BarToken",
+          "count": 2
+        },
+        {
+          "family": "expression ts.syntax.NewExpression",
+          "count": 2
+        },
+        {
+          "family": "expression ts.syntax.SpreadElement",
+          "count": 2
+        },
+        {
+          "family": "declaration ts.syntax.InterfaceDeclaration",
+          "count": 1
+        }
+      ],
+      "diagnosticParity": [
+        7,
+        7,
+        "equal",
+        "equal",
+        [
+          "src/vs/base/common/arrays.ts"
+        ]
+      ],
+      "graphParity": {
+        "status": "partial",
+        "comparedMapsEqual": true,
+        "substituted": [
+          "src/vs/base/common/arrays.ts"
+        ]
+      },
+      "bindings": [
+        [
+          "src/vs/base/common/arrays.ts",
+          "findFirstIdxMonotonousOrArrLen",
+          {
+            "file": "src/vs/base/common/arraysFind.ts",
+            "start": 2851,
+            "end": 3179
+          },
+          [
+            {
+              "file": "src/vs/base/common/arraysFind.ts",
+              "start": 2851,
+              "end": 3179
+            }
+          ],
+          "exact"
+        ]
+      ],
+      "unresolved": {
+        "missing": 3,
+        "unverified": 1,
+        "unsupported": 0,
+        "ambiguous": "unmeasured",
+        "intentional": 3,
+        "unexpected": 0,
+        "stale": 0
+      }
+    }
+  }
+}

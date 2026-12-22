@@ -1,0 +1,57 @@
+# Frozen TypeScript project gate (LIRA-100)
+
+A measurement baseline for native TypeScript under LIRA-99. It is not a claim that Lira reads all TypeScript or that any slice is ready.
+
+## Slices
+
+[`test/frozen/typescript-slices.json`](../../test/frozen/typescript-slices.json) pins three small MIT-licensed slices by commit, git blob SHA-1, byte count and SHA-256. No third-party source is committed.
+
+| Slice | Repository and commit | Files |
+|---|---|---|
+| `ky-merge` | sindresorhus/ky `3ba40cc` | `source/utils/merge.ts`, `source/utils/is.ts` |
+| `immer-common` | immerjs/immer `e2d222b` | `src/utils/common.ts`, `src/internal.ts` |
+| `vscode-arrays` | microsoft/vscode `912bb68` | `src/vs/base/common/arrays.ts`, `src/vs/base/common/arraysFind.ts` |
+
+Everything else a slice imports is left out on purpose. The report lists each unresolved specifier as `intentional` (listed in the slice's `omitted`), `unexpected` (not listed) or `stale` (listed but not unresolved).
+
+## Commands
+
+```sh
+node tools/ts_project_gate.mjs fetch test/frozen/typescript-slices.json --cache .cache/ts-slices
+node tools/ts_project_gate.mjs measure test/frozen/typescript-slices.json --cache .cache/ts-slices --baseline test/frozen/typescript-baseline.json
+```
+
+`fetch` is the only network step. It downloads `https://raw.githubusercontent.com/<repo>/<commit>/<path>` for the license and every file, prints their hashes and writes only verified bytes. `measure` reads only the cache paths named by the manifest. It refuses any file whose blob, size or SHA-256 differs, and reports unreadable files without analyzing them. The optional baseline comparison returns a nonzero exit code for changed observations; update the snapshot only after reviewing the change.
+
+## What is measured
+
+- **Compiler caps:** TypeScript 5.9.3 with `strict`, `module` and `moduleResolution` set to `NodeNext`, the manifest's `lib` list, `types: []`, no emit and `skipLibCheck`. The host serves only the file map, the installed standard library and a synthetic `package.json` with the manifest's `packageType`. Immer uses `commonjs` so its extensionless relative imports resolve as in CommonJS. There is no disk or project search, no `node_modules` and no dependency install. Source is never executed.
+- **Diagnostics:**
+  - Project diagnostics of the original files and of the generated project, where each file is replaced by its checked Lira TypeScript output. Each diagnostic carries its exact file, span, line and column.
+  - Files without output keep their original text and are listed under `substituted`.
+  - Raw identity `[file, code, message, excerpt]` and canonical identity (`diagnosticIdentity`, D097) are compared separately, with multiplicity.
+- **Per file:** `modeled`, `opaque` or `refused`, with the outcome of the strict single-file round trip (IR, links and canonical diagnostics in the isolated compiler) kept separate from the raw AST shape (`nativeAst`).
+- **Keyword counts:** modeled and opaque counts for declaration, statement, expression and type positions (by IR path), and the most frequent opaque syntax families.
+- **Graph:** the compiler's own module resolution for every import and export declaration is compared with the `resolveProject` edges. Parity is `equal`, `equal-unresolved`, `different`, `lira-unsupported` (an opaque import such as `import type`) or `lira-absent`.
+- **Bindings:**
+  - Each Lira link's declaration span is compared with the compiler's aliased declarations. Parity is `exact`, `contains` (the Lira declaration encloses the compiler's, as for a `const` statement) or `different`.
+  - Compiler bindings without a Lira link are listed under `nativeOnly`.
+- **Import outcomes:** Lira's `missing`, `unverified`, `unsupported`, `notExported` and `outside` are listed separately. `resolveProject` has no ambiguity outcome, so `ambiguous` is reported as unmeasured, not assumed zero.
+
+## Limits
+
+- The compiler caps are fixed by the manifest, not read from each project's own configuration. Diagnostics caused by those caps or by omitted files are real for these caps, not for the upstream build.
+- Equal canonical diagnostics and an equal AST shape are not a semantic proof.
+- The unit tests use an offline fixture with a mocked loader. The full baseline command above uses the real pinned slice bytes.
+
+## Initial measurements
+
+All six files parse with some opaque IR; five pass the strict native round trip. The count excludes neither partial support nor diagnostic warnings. Raw AST shape differs for five files (including printer-added grouping); the report does not normalize away grouping or infer semantic equivalence from similar positions.
+
+| Slice | Strict native files | Compiler diagnostics (original → generated) | Graph |
+|---|---:|---|---|
+| Ky | 2/2 | 7 → 7, exact raw identities | Equal; `isObject` links to `is.ts`. Lira's full declaration span contains the compiler variable-declaration span. Two omitted type-only imports remain opaque. |
+| Immer | 2/2 | 21 → 21, exact raw identities | Equal; the barrel path resolves but 11 exported names are unverified and no link is guessed. Ten external-to-slice barrel siblings are intentionally absent. |
+| VS Code | 1/2 | 7 → 7, exact identities in a **partial** generated map | Compared graph equal, but partial: original `arrays.ts` stands in for refused reprint. The `findFirstIdxMonotonousOrArrLen` span matches the compiler exactly; three dependencies are intentionally absent. |
+
+The most actionable next item is **LIRA-101**: the constructor parameter-property receiver-link drift is a concrete strict round-trip failure, even though its IR data and diagnostics agree. After that, rank the changes against the snapshot: reference/union/readonly/operator types and parameter forms dominate the larger VS Code slice; Immer's common barrel has 11 opaque exports and 11 unverified names; Ky exposes a small, distinct type-only import gap. Keep type-only import and re-export acceptance separate from runtime binding claims.

@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "note": "LIRA-100. Frozen TypeScript project slices fetched by exact commit and verified independently against GitHub's exact-revision Git blob plus SHA-256 and byte count. No third-party source is committed.",
+  "slices": [
+    {
+      "id": "ky-merge",
+      "repository": "sindresorhus/ky",
+      "commit": "3ba40cc6333cf1847c02c51744e22ab7c04407f5",
+      "license": {
+        "spdx": "MIT",
+        "path": "license",
+        "gitBlob": "fa7ceba3eb4a9657a9db7f3ffca4e4e97a9019de"
+      },
+      "compiler": {
+        "packageType": "module",
+        "lib": [
+          "lib.es2022.d.ts"
+        ]
+      },
+      "files": [
+        {
+          "path": "source/utils/merge.ts",
+          "gitBlob": "525d49b5628428da986ffd32845a9d98cb542ee9",
+          "bytes": 2584,
+          "sha256": "21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755"
+        },
+        {
+          "path": "source/utils/is.ts",
+          "gitBlob": "b8dead96b23f8fd041101bb2c6a7c4134487922c",
+          "bytes": 163,
+          "sha256": "de6d7f57390949b8bdf4f9e3cbf36dfc90a2ed98c79f3be7e2c97a0938bcbff9"
+        }
+      ],
+      "omitted": [
+        {
+          "from": "source/utils/merge.ts",
+          "specifier": "../types/options.js",
+          "reason": "Type-only dependencies outside the frozen value-import slice"
+        },
+        {
+          "from": "source/utils/merge.ts",
+          "specifier": "../types/hooks.js",
+          "reason": "Type-only dependencies outside the frozen value-import slice"
+        }
+      ]
+    },
+    {
+      "id": "immer-common",
+      "repository": "immerjs/immer",
+      "commit": "e2d222bd4fb26abded04075c936290715e9ee335",
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "gitBlob": "c01411588adb07c56b6bb0cbf50aa112589df1eb"
+      },
+      "compiler": {
+        "packageType": "commonjs",
+        "lib": [
+          "lib.es2022.d.ts"
+        ]
+      },
+      "files": [
+        {
+          "path": "src/utils/common.ts",
+          "gitBlob": "692157b7e7022f16b56b1896bdb3e07243e20397",
+          "bytes": 5866,
+          "sha256": "d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88"
+        },
+        {
+          "path": "src/internal.ts",
+          "gitBlob": "de7236a6f02dd6a23480d8fcf0285fbc6afa5108",
+          "bytes": 355,
+          "sha256": "3d8f2bd0bc4379a9f6709a907029d02029c93cad75fed586cfbab88060a35896"
+        }
+      ],
+      "omitted": [
+        {
+          "from": "src/internal.ts",
+          "specifier": "./utils/env",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./utils/errors",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./types/types-external",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./types/types-internal",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./utils/plugins",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./core/scope",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./core/finalize",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./core/proxy",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./core/immerClass",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        },
+        {
+          "from": "src/internal.ts",
+          "specifier": "./core/current",
+          "reason": "Barrel sibling outside the two-file common/internal slice"
+        }
+      ]
+    },
+    {
+      "id": "vscode-arrays",
+      "repository": "microsoft/vscode",
+      "commit": "912bb683695358a54ae0c670461738984cbb5b95",
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE.txt",
+        "gitBlob": "0ac28ee234d232ac0691f39cebf95bf6b2a763a5"
+      },
+      "compiler": {
+        "packageType": "module",
+        "lib": [
+          "lib.es2022.d.ts"
+        ]
+      },
+      "files": [
+        {
+          "path": "src/vs/base/common/arrays.ts",
+          "gitBlob": "9035ffd9f18229dd019830545de1b919dedbf89d",
+          "bytes": 26489,
+          "sha256": "3d020bc93c949375fcc25df594482f1ca31937325d3df0219b2a5ae21674053c"
+        },
+        {
+          "path": "src/vs/base/common/arraysFind.ts",
+          "gitBlob": "176d5e69b1b889b52808f422afd0c001fd20867f",
+          "bytes": 6504,
+          "sha256": "26be6962f8931dd2b3e5dd3260e9893e4174cade7dfea6013a63c30bd1df046f"
+        }
+      ],
+      "omitted": [
+        {
+          "from": "src/vs/base/common/arrays.ts",
+          "specifier": "./cancellation.js",
+          "reason": "Sibling dependency outside the frozen arrays/arraysFind slice"
+        },
+        {
+          "from": "src/vs/base/common/arrays.ts",
+          "specifier": "./errors.js",
+          "reason": "Sibling dependency outside the frozen arrays/arraysFind slice"
+        },
+        {
+          "from": "src/vs/base/common/arrays.ts",
+          "specifier": "./sequence.js",
+          "reason": "Sibling dependency outside the frozen arrays/arraysFind slice"
+        }
+      ]
+    }
+  ]
+}
