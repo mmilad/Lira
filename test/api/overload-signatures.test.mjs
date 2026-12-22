@@ -52,7 +52,8 @@ test("VS Code-shaped overloads: isNonEmptyArray and range keep each signature, i
   const [first, second] = r.ir.body;
   assert.deepEqual([first.name, first.modifiers, first.typeParams], ["isNonEmptyArray", { export: true }, ["T"]]);
   assert.deepEqual(first.params, [{ name: "obj", type: { kind: "ts.union", types: [{ kind: "list", element: "T" }, { kind: "ts.undefined" }, "null"] } }]);
-  assert.deepEqual([first.returns.kind, first.returns.syntax, first.returns.text], ["opaque", "TypePredicate", "obj is T[]"]);
+  // LIRA-114 (D112): the predicate is modeled, with an exact operand.
+  assert.deepEqual(first.returns, { kind: "ts.predicate", parameter: "obj", type: { kind: "list", element: "T" } });
   assert.deepEqual(second.params[0].type.types[0], { kind: "ts.readonly", element: "T" });
   assert.deepEqual(r.ir.body[4].params.map(p => p.name), ["from", "to"]);
   assert.equal(r.ir.body[5].params[1].optional, true);

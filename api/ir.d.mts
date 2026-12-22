@@ -27,7 +27,15 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
   | { kind: "ts.paren"; type: TypeRef }
   // LIRA-112 (D110): keyof T and T[K], operands as written (exact parts).
   | { kind: "ts.keyof"; type: TypeRef }
-  | { kind: "ts.indexed"; object: TypeRef; index: TypeRef } | OpaqueType;
+  | { kind: "ts.indexed"; object: TypeRef; index: TypeRef }
+  // LIRA-114 (D112): only as the `returns` of a function, method, lambda or
+  // ts.signature: `x is T` (parameter), `this is T` (receiver), `asserts x`
+  // and `asserts x is T`. The subject is a parameter of that same callable.
+  | ({ kind: "ts.predicate" } & PredicateSubject & PredicateClaim) | OpaqueType;
+/** LIRA-114 (D112): a predicate names exactly one subject: a parameter or the receiver. */
+export type PredicateSubject = { parameter: string; receiver?: never } | { receiver: true; parameter?: never };
+/** LIRA-114 (D112): `x is T` needs its type; an assertion may omit it (`asserts x`). */
+export type PredicateClaim = { asserts?: never; type: TypeRef } | { asserts: true; type?: TypeRef };
 /**
  * LIRA-108 (D106): TypeScript-only parameter forms of an identifier
  * parameter: `...name` (rest), `name?` (optional) and `name = value`

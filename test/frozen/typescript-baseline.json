@@ -31,7 +31,7 @@
           "opaque": 12
         },
         "type": {
-          "modeled": 31,
+          "modeled": 32,
           "opaque": 1
         }
       },
@@ -69,7 +69,7 @@
           "count": 1
         },
         {
-          "family": "type ts.syntax.TypePredicate",
+          "family": "type ts.syntax.ObjectKeyword",
           "count": 1
         }
       ],
@@ -144,8 +144,8 @@
           "opaque": 8
         },
         "type": {
-          "modeled": 54,
-          "opaque": 3
+          "modeled": 58,
+          "opaque": 1
         }
       },
       "topOpaque": [
@@ -155,10 +155,6 @@
         },
         {
           "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
-          "count": 2
-        },
-        {
-          "family": "type ts.syntax.TypePredicate",
           "count": 2
         },
         {
@@ -247,15 +243,11 @@
           "opaque": 14
         },
         "type": {
-          "modeled": 510,
-          "opaque": 12
+          "modeled": 528,
+          "opaque": 7
         }
       },
       "topOpaque": [
-        {
-          "family": "type ts.syntax.TypePredicate",
-          "count": 5
-        },
         {
           "family": "declaration ts.syntax.ClassDeclaration",
           "count": 3
@@ -310,6 +302,10 @@
         },
         {
           "family": "expression ts.syntax.ElementAccessExpression",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
           "count": 1
         }
       ],

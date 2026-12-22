@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a003-dfd2-7cde-ba84-99b3db3f70fe",
+  "number": 114,
+  "title": "Structure native TypeScript predicate and assertion annotations",
+  "kind": "feature",
+  "description": "Represent callable return predicates and assertions as native syntax with proven parameter/receiver context and without claiming analysis of narrowing or runtime effects.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T23:08:58.194Z",
+  "updatedAt": "2026-12-22T23:08:59.957Z",
+  "why": "The frozen real TypeScript slices now expose eight predicate and assertion leaves across Ky, Immer and VS Code.",
+  "acceptance": [
+    {
+      "text": "Exact native predicate/assertion syntax and type operands with source spans",
+      "met": false
+    },
+    {
+      "text": "Proven lexical parameter or receiver context only, no runtime reads or inferred narrowing",
+      "met": false
+    },
+    {
+      "text": "Native roundtrip, compiler diagnostics and exact frozen graph/opacity parity",
+      "met": false
+    },
+    {
+      "text": "Portable refusal, fresh package and full Windows Chrome",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T23:08:59.917Z",
+    "expiresAt": "2026-12-23T00:38:59.917Z"
+  }
+}

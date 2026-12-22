@@ -64,6 +64,15 @@ function emitTsType(t) {
     // LIRA-112 (D110): operands are exact parts, so they print as written.
     if (t.kind === "ts.keyof") return `keyof ${emitTsType(t.type)}`;
     if (t.kind === "ts.indexed") return `${emitTsType(t.object)}[${emitTsType(t.index)}]`;
+    // LIRA-114 (D112): a result type predicate; its operand is an exact part.
+    if (t.kind === "ts.predicate") {
+      // A malformed predicate is refused, never printed as another type.
+      if ((t.receiver === true) === (typeof t.parameter === "string") || (t.asserts !== true && t.type === undefined) ||
+          (t.asserts !== undefined && t.asserts !== true) || (t.receiver !== undefined && t.receiver !== true))
+        throw Error("A type predicate names one parameter or the receiver, and has a type unless it asserts");
+      const subject = (t.asserts ? "asserts " : "") + (t.receiver ? "this" : t.parameter);
+      return t.type === undefined ? subject : `${subject} is ${emitTsType(t.type)}`;
+    }
     if (t.kind === "map") {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }
