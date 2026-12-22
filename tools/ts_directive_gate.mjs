@@ -8,8 +8,11 @@
 // - directives: every compiler directive with its line and whether it was
 //   kept (with the index of its opaque top-level statement) or refused.
 // - roundTrip: "equal" when TS -> IR -> TS keeps IR, links and the native
-//   diagnostics (code, message and text; see compiler.mjs fingerprint),
-//   otherwise the failing check and the diagnostics that differ.
+//   diagnostics by canonical identity (compiler.mjs canonicalFingerprint),
+//   otherwise the failing check.
+// - nativeAst, rawDiagnostics ([code, message, excerpt]) and
+//   canonicalDiagnostics are reported separately whenever output was
+//   reimported, with the diagnostics that differ (LIRA-98).
 // Usage: node tools/ts_directive_gate.mjs <file-or-dir>...
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -17,7 +20,7 @@ import { pathToFileURL } from "node:url";
 import { roundTrip } from "@mmilad/lira/typescript";
 import { ts } from "./bidirectional/platform.mjs";
 import { directivePlan } from "./bidirectional/import.mjs";
-import { fingerprint } from "./bidirectional/compiler.mjs";
+import { canonicalFingerprint, fingerprint } from "./bidirectional/compiler.mjs";
 
 function countCoverage(ir) {
   let modeledOps = 0, opaqueOps = 0, opaqueExpressions = 0;
@@ -82,20 +85,29 @@ export function gate(source) {
   const native = r.before.diagnostics.map(d => ({ code: d.code, message: d.message, line: line(d.start) }));
   const out = { status, coverage, directives, nativeDiagnostics: native,
     errors: r.before.ir ? [] : r.before.errors.map(({ code, kind, message, start, end }) => ({ code, kind, message, start, end, line: line(start) })) };
-  if (r.ok) {
-    out.roundTrip = "equal";
-    const emitted = ts.createSourceFile("input.ts", r.code, ts.ScriptTarget.ES2022, true);
+  if (r.ok) out.roundTrip = "equal";
+  else if (!r.before.ir) out.roundTrip = "not-read";
+  else if (!r.after) out.roundTrip = "blocked: " + r.errors.map(e => e.message).join("; ");
+  else out.roundTrip = r.errors[0].code;
+  if (r.after) {
+    // Three separate answers (LIRA-98): the raw AST shape, the raw diagnostic
+    // identity [code, message, excerpt] and the canonical diagnostic identity
+    // roundTrip uses. Equal canonical diagnostics are not a semantic proof.
+    const emitted = ts.createSourceFile("input.ts", r.after.source, ts.ScriptTarget.ES2022, true);
     const differ = firstShapeDifference(astShape(file), astShape(emitted));
     out.nativeAst = differ ? "changed" : "equal";
     if (differ) out.firstNativeAstDifference = differ;
-  }
-  else if (!r.before.ir) out.roundTrip = "not-read";
-  else if (!r.after) out.roundTrip = "blocked: " + r.errors.map(e => e.message).join("; ");
-  else {
-    out.roundTrip = r.errors[0].code;
-    const before = fingerprint(r.before.diagnostics), after = fingerprint(r.after.diagnostics);
-    out.onlyBefore = difference(before, after);
-    out.onlyAfter = difference(after, before);
+    const located = (list, text) => list.map(d => ({ code: d.code, message: d.message, text: d.text, start: d.start, end: d.end,
+      line: text.slice(0, d.start).split("\n").length }));
+    for (const [key, fp] of [["rawDiagnostics", fingerprint], ["canonicalDiagnostics", canonicalFingerprint]]) {
+      const before = fp(r.before.diagnostics, source), after = fp(r.after.diagnostics, r.after.source);
+      const onlyBefore = difference(before, after), onlyAfter = difference(after, before);
+      out[key] = onlyBefore.length || onlyAfter.length ? { status: "changed", onlyBefore, onlyAfter } : { status: "equal" };
+    }
+    if (out.rawDiagnostics.status === "changed") {
+      out.rawDiagnostics.before = located(r.before.diagnostics, source);
+      out.rawDiagnostics.after = located(r.after.diagnostics, r.after.source);
+    }
   }
   return out;
 }

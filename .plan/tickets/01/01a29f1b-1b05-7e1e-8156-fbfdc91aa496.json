@@ -5,7 +5,7 @@
   "title": "Explain native TypeScript diagnostic drift on Ky merge.ts",
   "kind": "bug",
   "description": "On the frozen Ky slice, parse and conversion expose JSON facts and native TS, but roundTrip reports diagnostics-changed. Reproduce separately from ESM project link success and directive refusal. Explain exact before/after diagnostic codes/locations and fix only with same bounded cause or independent evidence.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -42,5 +42,10 @@
     "actual": "diagnostics-changed"
   },
   "createdAt": "2026-12-22T18:54:43.461Z",
-  "updatedAt": "2026-12-22T18:56:20.097Z"
+  "updatedAt": "2026-12-22T19:04:55.037Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T19:04:55.002Z",
+    "expiresAt": "2026-12-22T20:04:55.002Z"
+  }
 }

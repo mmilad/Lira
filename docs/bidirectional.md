@@ -54,7 +54,7 @@ See the [diagnostic contract](ir-contract.md#diagnostic-contract) for issues, bl
 | `importJSON(text)` | Validates portable IR by Lira reparse and rebuilds IDs. TS units must survive checked re-import. |
 | `serializeIR(ir)` | Validates and writes a [versioned JSON document](ir-contract.md). The CLI equivalent is `json`. Both wrapped and legacy JSON can be read. |
 | `emit(ir, target, { entry }?)` | Returns code or null plus errors. Authored Lira uses the portable backends. Imported TS must survive structural re-import for code targets. Lira output must reparse. Entry defaults to false. |
-| `roundTrip(source, moduleName?)` | Compares serialized and reimported TS structure, binding edges and diagnostic fingerprints. Returns ok, before, code, errors and after when available. |
+| `roundTrip(source, moduleName?)` | Compares serialized and reimported TS structure, binding edges and diagnostic fingerprints (code, message and excerpt, with multiplicity; a module-not-found diagnostic on an import or export specifier compares the specifier value and declaration shape instead of its quote style, D097). Returns ok, before, code, errors and after when available. |
 | `semanticView(unit)` | Extracts source IR and ordered reference edges for comparison. Spans, trivia and compiler identities are excluded. |
 | `operations(ir)` | Derives scoped structural events for reads, writes, calls, construction, branches and returns. Both branches can appear. This is a static traversal, not an execution trace. |
 | `describe(ir, links?)` | Renders deterministic English from structure. Supply the returned links to include capture names. Descriptions are summaries. Use the DSL for text input. |
