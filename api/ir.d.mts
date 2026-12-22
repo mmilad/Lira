@@ -32,6 +32,11 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
  */
 export type Parameter = { name: string; type: TypeRef | null; rest?: true; optional?: true; default?: Expression }
   | (Opaque & { kind: "opaque" });
+/**
+ * LIRA-109 (D107): `T extends constraint = default`, aligned with typeParams.
+ * A plain type parameter in the same list has an empty bound. TypeScript only.
+ */
+export type TypeBound = { constraint?: TypeRef; default?: TypeRef };
 export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
 export type Index = { kind: "index"; target: Expression; index: Expression };
 export type Operator = "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "and" | "or";
@@ -57,7 +62,7 @@ export type Expression =
   | { kind: "list"; elements: Expression[] }
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
-  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[] }
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] }
       & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
@@ -78,6 +83,8 @@ export type Callable = Declaration & {
    * LIRA-108: also plain type parameters of a TypeScript method (TypeScript only).
    */
   typeParams?: string[];
+  /** LIRA-109 (D107): one bound per type parameter when any has a constraint or default (TypeScript only). */
+  typeBounds?: TypeBound[];
 };
 export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })
   | (Declaration & { kind: "property"; type?: TypeRef | null; init?: Expression }) | OpaqueStatement;

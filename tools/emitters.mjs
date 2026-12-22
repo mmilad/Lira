@@ -670,7 +670,12 @@ function emitTsDefault(expr) {
   return emitTsDefaultTraced(expr);
 }
 
-const emitTsTypeParams = node => node.typeParams?.length ? `<${node.typeParams.join(", ")}>` : "";
+// LIRA-109 (D107): `T extends C = D`, in declaration order.
+const emitTsTypeParam = (name, bound) => name +
+  (bound?.constraint !== undefined ? ` extends ${emitTsType(bound.constraint)}` : "") +
+  (bound?.default !== undefined ? ` = ${emitTsType(bound.default)}` : "");
+const emitTsTypeParams = node => node.typeParams?.length
+  ? `<${node.typeParams.map((t, i) => emitTsTypeParam(t, node.typeBounds?.[i])).join(", ")}>` : "";
 
 function emitPyParams(params, { staticMethod = false, isCtor = false } = {}) {
   const ps = (params || []).map((p) => `${p.name}: ${emitPyType(p.type)}`);

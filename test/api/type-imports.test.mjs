@@ -200,7 +200,7 @@ test("an opaque same-name type does not fall back to a known unrelated value", (
 test("an opaque same-name value also prevents a proven interface from being guessed", () => {
   const sources = {
     "a.ts": 'import type { X } from "./both.js"\nexport type Shape = typeof X;\n',
-    "both.ts": "export interface X { a: number }\nexport function X<T extends number>(x: T): T { return x }\n",
+    "both.ts": "export interface X { a: number }\nexport function X<const T extends number>(x: T): T { return x }\n",
   };
   assert.deepEqual(compileProject(sources, { verbatimModuleSyntax: true }).diagnostics, []);
   const p = files(sources);

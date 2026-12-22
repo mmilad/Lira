@@ -213,6 +213,8 @@ export function hasTsTypes(value) {
   if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;
   if (typeof value.name === "string" && (value.rest === true || value.optional === true || Object.hasOwn(value, "default"))) return true;
   if (value.typeParams && (value.kind === "lambda" || value.kind === "method")) return true;
+  // LIRA-109: type parameter constraints and defaults (also on module functions).
+  if (value.typeBounds) return true;
   return Object.values(value).some(hasTsTypes);
 }
 export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) || hasTsTypes(ir) ? 2 : IR_VERSION;

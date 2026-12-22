@@ -91,10 +91,12 @@ test("plain type parameters on arrows and methods; constraints, defaults and mod
   const kept = read("export function c<T extends string>(x: T): T {\n  return x\n}\n" +
     "export const d = <T = number>(x: T): T => x\nexport const e = <const T>(x: T): T => x\n" +
     "export class K {\n  m<T extends object>(x: T): void {\n  }\n}\n");
-  assert.equal(kept.ir.body[0].op, "opaque");
-  assert.ok(opaqueAt(kept.ir.body[1].init, "ArrowFunction"));
+  // LIRA-109 (D107): constraints and defaults are modeled bounds; a modifier stays opaque.
+  assert.deepEqual(kept.ir.body[0].typeBounds, [{ constraint: "string" }]);
+  assert.deepEqual(kept.ir.body[1].init.typeBounds, [{ default: "number" }]);
   assert.ok(opaqueAt(kept.ir.body[2].init, "ArrowFunction"));
-  assert.equal(kept.ir.body[3].members[0].op, "opaque");
+  const [{ constraint }] = kept.ir.body[3].members[0].typeBounds;
+  assert.deepEqual([constraint.kind, constraint.text], ["opaque", "object"]);
 });
 
 test("destructuring, this, modifiers and invalid combinations stay opaque with their diagnostics", () => {

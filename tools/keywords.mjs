@@ -62,6 +62,7 @@ export function keywordsOf(ir) {
       // refuses it anywhere else).
       // LIRA-108: plain type parameters of a lambda are TypeScript only.
       (e.typeParams ?? []).forEach((_, i) => out.push({ keyword: "ts.type_parameter", path: `${path}/typeParams/${i}` }));
+      typeBounds(e, path);
       for (const [i, p] of (e.params ?? []).entries()) {
         if (p.type === null) {
           out.push({ keyword: "type.contextual", path: `${path}/params/${i}/type` });
@@ -83,6 +84,16 @@ export function keywordsOf(ir) {
     typeKeywords(p.type, path + "/type", out);
     paramForm(p, path);
   }
+  // LIRA-109 (D107): type parameter constraints and defaults are TypeScript only.
+  function typeBounds(n, path) {
+    (n.typeBounds ?? []).forEach((b, i) => {
+      for (const key of ["constraint", "default"]) {
+        if (b[key] === undefined) continue;
+        out.push({ keyword: "ts.type_parameter." + key, path: `${path}/typeBounds/${i}/${key}` });
+        typeKeywords(b[key], `${path}/typeBounds/${i}/${key}`, out);
+      }
+    });
+  }
   // LIRA-108 (D106): rest, optional and default parameters are TypeScript only.
   function paramForm(p, path) {
     if (p.rest === true) out.push({ keyword: "ts.param.rest", path });
@@ -102,6 +113,7 @@ export function keywordsOf(ir) {
     // LIRA-108 (D106): type parameters of a method are TypeScript only.
     const typeParameter = n.kind === "function" ? "decl.type_parameter" : "ts.type_parameter";
     (n.typeParams ?? []).forEach((_, i) => out.push({ keyword: typeParameter, path: `${path}/typeParams/${i}` }));
+    typeBounds(n, path);
     for (const [i, p] of (n.params ?? []).entries()) param(p, `${path}/params/${i}`);
     if ("returns" in n) typeKeywords(n.returns, path + "/returns", out);
     if ("type" in n) typeKeywords(n.type, path + "/type", out);
@@ -201,6 +213,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.param.default", description: "A TypeScript parameter with a default value (x: T = value)" },
   { id: "ts.param.rest", description: "A TypeScript rest parameter (...xs: T[])" },
   { id: "ts.type_parameter", description: "A TypeScript type parameter of a method or an arrow function" },
+  { id: "ts.type_parameter.constraint", description: "A TypeScript type parameter constraint (T extends C)" },
+  { id: "ts.type_parameter.default", description: "A TypeScript type parameter default (T = D)" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -237,6 +251,8 @@ const HINTS = {
   "ts.param.default": "Lira has no default parameter values yet; callers would have to pass every argument (LIRA-108).",
   "ts.param.rest": "Lira has no rest parameters yet; a list parameter would change how callers pass arguments (LIRA-108).",
   "ts.type_parameter": "Lira type parameters belong to module functions only (D091); methods and lambdas cannot declare them yet (LIRA-108).",
+  "ts.type_parameter.constraint": "Lira type parameters take any type; a constraint has no portable meaning yet (LIRA-109).",
+  "ts.type_parameter.default": "Lira infers type parameters at each call and has no type parameter defaults yet (LIRA-109).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
