@@ -686,6 +686,14 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // synthetic target has no source token, so it gets no span.
   const extraMembers = new WeakMap();
   function parameterProperties(n, visibility) {
+    // LIRA-110: a parameter default that reads `this` or `super` (directly or
+    // in a nested function or arrow) runs before the parameter properties are
+    // assigned. In the explicit form the same read is checked against a
+    // declared field (TS2565 for `this.x`), so the lowering would change the
+    // program's diagnostics. Such a constructor keeps its exact text.
+    const usesReceiver = node => node.kind === K.ThisKeyword || node.kind === K.SuperKeyword || !!ts.forEachChild(node, usesReceiver);
+    if (n.parameters.some(p => p.initializer && usesReceiver(p.initializer)))
+      reject(n, "A parameter default that reads this keeps the constructor's parameter properties");
     const properties = [], writes = [], links = [];
     for (const p of n.parameters) {
       if (!p.modifiers?.length) continue;
