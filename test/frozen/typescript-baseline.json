@@ -132,27 +132,23 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 71,
-          "opaque": 4
+          "modeled": 78,
+          "opaque": 1
         },
         "statement": {
           "modeled": 56,
           "opaque": 3
         },
         "expression": {
-          "modeled": 265,
+          "modeled": 269,
           "opaque": 8
         },
         "type": {
-          "modeled": 44,
-          "opaque": 2
+          "modeled": 54,
+          "opaque": 3
         }
       },
       "topOpaque": [
-        {
-          "family": "declaration ts.syntax.FunctionDeclaration",
-          "count": 4
-        },
         {
           "family": "statement ts.syntax.ExpressionStatement",
           "count": 3
@@ -164,6 +160,10 @@
         {
           "family": "type ts.syntax.TypePredicate",
           "count": 2
+        },
+        {
+          "family": "declaration ts.syntax.FunctionDeclaration",
+          "count": 1
         },
         {
           "family": "expression ts.syntax.BinaryExpression.EqualsEqualsToken",
@@ -187,6 +187,10 @@
         },
         {
           "family": "expression ts.syntax.TypeOfExpression",
+          "count": 1
+        },
+        {
+          "family": "type ts.syntax.FunctionType",
           "count": 1
         }
       ],
@@ -231,26 +235,26 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 283,
-          "opaque": 17
+          "modeled": 299,
+          "opaque": 9
         },
         "statement": {
           "modeled": 223,
           "opaque": 4
         },
         "expression": {
-          "modeled": 998,
+          "modeled": 1005,
           "opaque": 14
         },
         "type": {
-          "modeled": 477,
-          "opaque": 5
+          "modeled": 510,
+          "opaque": 12
         }
       },
       "topOpaque": [
         {
-          "family": "declaration ts.syntax.FunctionDeclaration",
-          "count": 9
+          "family": "type ts.syntax.TypePredicate",
+          "count": 5
         },
         {
           "family": "declaration ts.syntax.ClassDeclaration",
@@ -265,7 +269,11 @@
           "count": 3
         },
         {
-          "family": "type ts.syntax.TypePredicate",
+          "family": "type ts.syntax.FunctionType",
+          "count": 3
+        },
+        {
+          "family": "type ts.syntax.TypeLiteral",
           "count": 3
         },
         {
@@ -279,6 +287,10 @@
         {
           "family": "expression ts.syntax.SpreadElement",
           "count": 2
+        },
+        {
+          "family": "declaration ts.syntax.FunctionDeclaration",
+          "count": 1
         },
         {
           "family": "declaration ts.syntax.InterfaceDeclaration",
@@ -298,14 +310,6 @@
         },
         {
           "family": "expression ts.syntax.ElementAccessExpression",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.PropertyAccessExpression.QuestionDotToken",
           "count": 1
         }
       ],

@@ -172,6 +172,8 @@ function blockersFor(keyword, target) {
       init: { kind: "lambda", receiver: "lexical", typeParams: ["T"], params: [{ name: "x", type: "T" }], returns: "T", expression: { kind: "ref", name: "x" } } }] }),
     "ts.type.keyof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.keyof", type: "Box" } }], "void")] }),
     "ts.type.indexed": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.indexed", object: "Box", index: "K" } }], "void")] }),
+    "ts.signature": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "ts.signature", name: "f", modifiers: {}, params: [{ name: "x", type: "number" }], returns: "void" }, fn([{ name: "x", type: "number" }], "void")] }),
+    "ts.declare": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "ts.signature", name: "g", modifiers: { declare: true }, params: [], returns: "void" }] }),
     "ts.for": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([], "void"),
       body: [{ op: "ts.for", init: [], condition: null, update: [], body: [{ op: "break" }] }] }] }),
     "ts.type_parameter.constraint": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ constraint: "string" }] }] }),

@@ -295,6 +295,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // model it are rolled back, so links never point into a discarded tree.
   const declaredNodes = [];
   const opaqueNodes = new Set();
+  const signatureNodes = new Set();
   const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
   function guard(model, key) {
     return n => {
@@ -327,18 +328,20 @@ function analyze(source, moduleName, { externals = false } = {}) {
     });
   }
 
-  const parameter = guard(modelParameter, "kind");
+  const parameter = guard(n => modelParameter(n), "kind");
+  // LIRA-113 (D111): a signature's parameters have exactly read types.
+  const exactParameter = guard(n => modelParameter(n, true), "kind");
   // LIRA-108 (D106): an identifier parameter may be optional (`x?: T`),
   // have a default (`x: T = value`) or collect the rest (`...xs: T[]`);
   // these are TypeScript-only flags. Destructuring, `this`, modifiers and
   // combinations TypeScript rejects stay opaque. The default is read as an
   // ordinary expression after the parameter name is declared; its reads
   // link like any other read, and facts never evaluate it.
-  function modelParameter(n) {
+  function modelParameter(n, exact = false) {
     if (n.modifiers || !ts.isIdentifier(n.name) || n.name.getText() === "this" ||
         (n.questionToken && n.initializer) || (n.dotDotDotToken && (n.questionToken || n.initializer)))
       reject(n, "Expected a plain parameter");
-    const value = declare(n, { name: identifier(n.name), type: type(n.type) });
+    const value = declare(n, { name: identifier(n.name), type: type(n.type, exact) });
     if (n.dotDotDotToken) value.rest = true;
     if (n.questionToken) value.optional = true;
     if (n.initializer) {
@@ -767,7 +770,29 @@ function analyze(source, moduleName, { externals = false } = {}) {
   }
 
   const declaration = guard(modelDeclaration, "op");
+  // LIRA-113 (D111): a top-level function signature without a body (an
+  // overload or a `declare function`) is a non-executable ts.signature in
+  // source order. It is never merged with its implementation and declares
+  // no binding; reads of the name bind to the implementation (see links).
+  // `default`, `async`, generators, parameter initializers (TS2371) and
+  // type parameter modifiers keep the signature opaque.
+  // Its types are read exactly, so the writer reprints them as written: a
+  // function type stays text (D071 would rename its parameters, which a
+  // type predicate such as `input is string` refers to). `declare export`
+  // (TS1029) keeps its text, since the writer prints `export declare`.
+  function signature(n) {
+    const modifiers = flags(n, ["export", "declare"]);
+    const order = (n.modifiers ?? []).map(t => t.getText());
+    if (!n.name || n.asteriskToken || n.parameters.some(p => p.initializer) ||
+        (n.typeParameters && !simpleTypeParameters(n)) ||
+        (order.includes("declare") && order.indexOf("declare") < order.indexOf("export"))) reject(n, "Unsupported signature");
+    const value = { op: "ts.signature", name: identifier(n.name), modifiers, params: n.parameters.map(exactParameter), returns: type(n.type, true) };
+    if (n.typeParameters) typeParameters(n, value);
+    signatureNodes.add(n);
+    return mark(n, value);
+  }
   function modelDeclaration(n) {
+    if (ts.isFunctionDeclaration(n) && !n.body) return signature(n);
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
     // LIRA-84: type User = { ... } names a record type.
@@ -907,12 +932,21 @@ function analyze(source, moduleName, { externals = false } = {}) {
       if (receiverOf) return { at: paths.get(value), name: "this", binding: paths.get(scopeNames.get(receiverOf)) ?? "opaque", capture: false };
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
-      const origin = receiver
+      let origin = receiver
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
         : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
+      // LIRA-113 (D111): a function with overloads binds to its one
+      // implementation (the compiler symbol's only declaration with a body),
+      // never to a signature. With none (declare function, TS2389, TS2391)
+      // or several (TS2393) the binding is "signature": nothing is guessed.
+      if (origin && signatureNodes.has(origin)) {
+        const bodies = symbol.declarations.filter(d => ts.isFunctionDeclaration(d) && d.body);
+        if (bodies.length === 1) origin = bodies[0];
+      }
       const target = scopeNames.get(origin);
       // A name declared inside opaque text is "opaque", never "external".
       const binding = target ? paths.get(target) ?? "opaque"
+        : signatureNodes.has(origin) ? "signature"
         : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
       const capture = !!(target && owner && ts.isArrowFunction(owner) && localOwner && owner !== localOwner);

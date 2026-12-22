@@ -142,7 +142,12 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   // LIRA-105 (TypeScript only): `export * as ns from` or, with typeOnly,
   // `export type * as ns from`. `namespace` is the `* as ns` clause; ns
   // names the other module's namespace object and binds nothing locally.
-  | { id?: string; op: "export"; source: string; style: "namespace"; typeOnly?: true; namespace: { name: string }; items: [] } | OpaqueStatement;
+  | { id?: string; op: "export"; source: string; style: "namespace"; typeOnly?: true; namespace: { name: string }; items: [] }
+  // LIRA-113 (D111, TypeScript only): a top-level function signature without
+  // a body (an overload or a `declare function`). It is not executable: it
+  // declares no binding and is never merged with an implementation.
+  | { id?: string; op: "ts.signature"; name: string; modifiers: { export?: true; declare?: true };
+      params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] } | OpaqueStatement;
 export interface IR {
   module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];
     /** LIRA-85: names the environment provides; their types and members are unknown. */
