@@ -874,10 +874,12 @@ function emitTsDeclRaw(node, imported) {
   if (node.op === "export") {
     // LIRA-103: `export type`, per-item `type` and `from` keep their form.
     const whole = node.typeOnly === true ? "type " : "";
+    const from = typeof node.source === "string" ? ` from ${JSON.stringify(emitTsImportSpecifier(node.source))}` : "";
+    // LIRA-104: `export * from` and `export type * from`.
+    if (node.style === "star") return `export ${whole}*${from};`;
     const parts = node.items.map((it) =>
       (it.typeOnly === true ? "type " : "") + (it.alias ? `${it.name} as ${it.alias}` : it.name),
     );
-    const from = typeof node.source === "string" ? ` from ${JSON.stringify(emitTsImportSpecifier(node.source))}` : "";
     return `export ${whole}{ ${parts.join(", ")} }${from};`;
   }
   if (node.op !== "define") throw Error("Unsupported TS operation " + node.op);

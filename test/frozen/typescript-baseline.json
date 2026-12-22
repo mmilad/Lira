@@ -131,7 +131,7 @@
       "fileStatus": [
         [
           "src/internal.ts",
-          "opaque",
+          "modeled",
           "equal",
           "equal"
         ],
@@ -144,8 +144,8 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 45,
-          "opaque": 16
+          "modeled": 67,
+          "opaque": 5
         },
         "statement": {
           "modeled": 49,
@@ -164,10 +164,6 @@
         {
           "family": "type ts.syntax.AnyKeyword",
           "count": 20
-        },
-        {
-          "family": "declaration ts.syntax.ExportDeclaration",
-          "count": 11
         },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
@@ -220,6 +216,10 @@
         {
           "family": "type ts.syntax.TypeReference",
           "count": 1
+        },
+        {
+          "family": "type ts.syntax.UnionType",
+          "count": 1
         }
       ],
       "diagnosticParity": [
@@ -236,9 +236,9 @@
       },
       "bindings": [],
       "unresolved": {
-        "missing": 0,
+        "missing": 10,
         "unverified": 11,
-        "unsupported": 11,
+        "unsupported": 0,
         "ambiguous": "unmeasured",
         "intentional": 10,
         "unexpected": 0,

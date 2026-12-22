@@ -236,6 +236,9 @@ export function resolveProject(parsers, input) {
     const unit = parse({ from: language, source });
     modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [],
       opaqueExports: unit.ir ? opaqueExportsOf(unit.ir) : [],
+      // LIRA-104: `export * from` and `export type * from`, in source order.
+      stars: unit.ir && language === "ts" ? unit.ir.body.flatMap((n, i) => n.op === "export" && n.style === "star"
+        ? [{ path: "/body/" + i, source: n.source, typeOnly: n.typeOnly === true }] : []) : [],
       opaqueLocals: unit.ir && language === "ts" ? opaqueLocalsOf(unit.ir) : [] });
     if (!unit.ir) issues.push(problem(file, "unreadable-module", unit.issues[0]?.message ?? "The file could not be read."));
   }
@@ -288,11 +291,28 @@ export function resolveProject(parsers, input) {
   //   external or unreadable module, or a name its module does not export;
   //   that hop reports its own issue).
   // Nothing is guessed: any unproven hop leaves the whole lookup unverified.
-  const lookup = (file, name, lane, stack) => {
+  // LIRA-104: a finished lookup is memoized only when no lookup key on the
+  // stack was hit while computing it; a result that depends on an
+  // in-progress key (a cycle) is recomputed, so the order of lookups never
+  // changes an outcome.
+  const memo = new Map();
+  let stackHits = 0;
+  const onStack = (stack, lane, file, name) => stack.findIndex(s => s.lane === lane && s.file === file && s.name === name);
+  // Each stack frame records how it was entered: `star` through a star
+  // export, otherwise through an import, named re-export or seed item.
+  const lookup = (file, name, lane, stack, entered = "named") => {
+    const seen = onStack(stack, lane, file, name);
+    if (seen >= 0) { stackHits++; return { kind: "unverified", reason: "cycle", cycle: stack.slice(seen).map(s => s.file) }; }
+    const key = lane + "\n" + file + "\n" + name;
+    if (memo.has(key)) return memo.get(key);
+    const hits = stackHits;
+    const result = lookupOnce(file, name, lane, stack, entered);
+    if (stackHits === hits) memo.set(key, result);
+    return result;
+  };
+  const lookupOnce = (file, name, lane, stack, entered) => {
     const m = modules.get(file);
     if (!m.unit.ir) return { kind: "unverified", reason: "unresolved" };
-    const seen = stack.findIndex(s => s.lane === lane && s.file === file && s.name === name);
-    if (seen >= 0) return { kind: "unverified", reason: "cycle", cycle: stack.slice(seen).map(s => s.file) };
     const named = m.exports.filter(e => e.name === name);
     const opaque = m.opaqueExports.filter(o => mayProvide(o, name)).map(o => o.path);
     // Lira has no lanes and no re-export syntax: its first export is the binding.
@@ -304,7 +324,7 @@ export function resolveProject(parsers, input) {
     // A type-only alias may refer to a type or, through typeof, to a value:
     // with an opaque export that may provide the name, nothing is proven.
     if (lane === "type" && opaque.length) return { kind: "unverified", reason: "opaque", opaque };
-    const inner = [...stack, { lane, file, name }];
+    const inner = [...stack, { lane, file, name, entered }];
     const found = [];
     let typeOnly = false;
     for (const e of named) {
@@ -322,7 +342,64 @@ export function resolveProject(parsers, input) {
     if (distinct.length > 1) return { kind: "unverified", reason: "ambiguous" };
     if (distinct.length) return distinct[0];
     if (opaque.length) return { kind: "unverified", reason: "opaque", opaque };
+    // LIRA-104: an explicit export of the name (in any lane) shadows every
+    // star export, and `export *` never provides `default`.
+    if (!named.length && name !== "default" && m.stars.length) {
+      const x = starLookup(m, name, lane, inner);
+      if (x) return x;
+    }
     return { kind: typeOnly ? "type-as-value" : "not-exported" };
+  };
+  // What the star exports of m provide for name: found (one proven origin;
+  // via starts with the star statement), type-as-value, unverified or null
+  // (no star provides it). Every star is consulted: one known origin is not
+  // proof while another star's module is missing, external, unreadable or
+  // uncertain. Stars reaching the same declaration (a diamond) are one
+  // origin, with the via of the first star in source order; distinct
+  // origins are ambiguous. A star that leads back to a lookup on the stack
+  // provides nothing on that path (ECMAScript resolveSet), so pure star
+  // cycles terminate and still find origins reachable from them. Only a
+  // route made of star frames is skipped: when a named re-export, import or
+  // seed item lies on the repeated route, the cycle stays unverified.
+  // A value lookup that reaches a declaration only through `export type *`
+  // is type-as-value with internal `starOrigin` (the declaration's identity),
+  // so the same declaration reached by a runtime star is one origin, not a
+  // collision. Explicit type-only names (`export type { }`) carry no origin
+  // and stay conservative.
+  const starLookup = (m, name, lane, stack) => {
+    const found = [], typeHits = [];
+    let uncertain = null;
+    const at = x => x.file + "\n" + x.path;
+    for (const s of m.stars) {
+      const r = resolveSource(m.file, s.source);
+      const t = r.status === "resolved" ? modules.get(r.to) : null;
+      if (!t?.unit.ir || t.language !== "ts") { uncertain ??= { kind: "unverified", reason: "unresolved" }; continue; }
+      // export type * provides only type uses; a type use may reach a value through typeof.
+      const sub = s.typeOnly ? "type" : lane;
+      const seen = onStack(stack, sub, r.to, name);
+      if (seen >= 0) {
+        stackHits++;
+        if (stack.slice(seen + 1).every(f => f.entered === "star")) continue;
+        uncertain ??= { kind: "unverified", reason: "cycle", cycle: stack.slice(seen).map(f => f.file) };
+        continue;
+      }
+      const x = lookup(r.to, name, sub, stack, "star");
+      if (x.kind === "found") {
+        if (lane === "value" && s.typeOnly) typeHits.push(at(x));
+        else found.push({ ...x, via: [{ file: m.file, path: s.path }, ...x.via] });
+      } else if (x.kind === "type-as-value") typeHits.push(x.starOrigin ?? null); // null: a type of unknown origin
+      else if (x.kind !== "not-exported") uncertain ??= { kind: "unverified", reason: x.reason, ...(x.cycle ? { cycle: x.cycle } : {}) };
+    }
+    const distinct = [];
+    for (const x of found) if (!distinct.some(d => at(d) === at(x))) distinct.push(x);
+    // A type-only provider of another declaration next to a value provider
+    // is a star conflict as well: TypeScript excludes the name.
+    if (distinct.length > 1 || (distinct.length && typeHits.some(k => k !== at(distinct[0])))) return { kind: "unverified", reason: "ambiguous" };
+    if (uncertain) return uncertain;
+    if (distinct.length) return distinct[0];
+    if (!typeHits.length) return null;
+    const origin = typeHits[0] !== null && typeHits.every(k => k === typeHits[0]) ? { starOrigin: typeHits[0] } : {};
+    return { kind: "type-as-value", ...origin };
   };
   const expand = (m, e, lane, stack) => {
     const opaque = e.at && e.local ? m.opaqueLocals.filter(o => mayProvide(o, e.local)).map(o => o.path) : [];
@@ -386,6 +463,8 @@ export function resolveProject(parsers, input) {
       // LIRA-103: `export { a as b } from "./m.js"`. Like an import, a whole
       // `export type` list is erased with its module load; an ordinary list
       // loads the module even when every item is a type (`export {} from`).
+      // LIRA-104: a star re-export is an edge without items: `export type *`
+      // is a type edge, `export *` a runtime edge, whatever it provides.
       if (n.op === "export" && typeof n.source === "string") {
         const r = resolveSource(m.file, n.source);
         const typeEdge = n.typeOnly === true;

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f79-3f64-7af5-a381-687b9180559d",
+  "number": 104,
+  "title": "Resolve static TypeScript star re-export barrels",
+  "kind": "feature",
+  "description": "Model export * and export type * in native TS, distinguish runtime/type module edges, exclude default, preserve explicit-name override, distinguish same-origin diamonds from collisions, terminate cycles without false absence, propagate missing and opaque dependencies without guessed links, prove exact final declaration spans. End-to-end frozen Immer partial slice and complete bounded pinned companion. Namespace barrels separate unless independently bounded.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T20:37:33.156Z",
+  "updatedAt": "2026-12-22T20:37:46.682Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T20:37:34.834Z",
+    "expiresAt": "2026-12-22T22:07:34.834Z"
+  },
+  "why": "Frozen Immer has eleven opaque star export edges; a supplied source must allow exact origins with no fabricated links for ten omitted siblings.",
+  "acceptance": [
+    {
+      "text": "Preserve native TS and erasure/runtime evaluation",
+      "met": false
+    },
+    {
+      "text": "exact same-origin diamond and explicit override",
+      "met": false
+    },
+    {
+      "text": "distinct/unknown origins do not get a link",
+      "met": false
+    },
+    {
+      "text": "cycles terminate, preserving known reachable origin with no other uncertainty",
+      "met": false
+    },
+    {
+      "text": "full frozen and installed package checks",
+      "met": false
+    }
+  ]
+}

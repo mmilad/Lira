@@ -86,6 +86,7 @@ export interface ProjectEdge {
  * local name. to and declaration are the first hop. When that hop forwards
  * the name (a re-exported import or a named re-export), origin is the proven
  * declaration and via lists each forwarding hop, starting with to/declaration.
+ * LIRA-104: through `export * from`, the hop path is the star statement.
  */
 export interface ProjectLink {
   from: string; at: string; name: string; to: string; binding: "export" | "namespace" | "reexport";

@@ -175,12 +175,21 @@ test("recorded real baseline retains known coverage gaps, not just passes", () =
   assert.deepEqual(Object.keys(baseline.slices), MANIFEST.slices.map(s => s.id));
   const files = Object.values(baseline.slices).flatMap(s => s.fileStatus);
   assert.equal(files.length, 6);
-  assert.equal(files.filter(([,status]) => status === "opaque").length, 6);
+  // LIRA-104: Immer's src/internal.ts is eleven `export * from` lines, now modeled.
+  assert.equal(files.filter(([,status]) => status === "opaque").length, 5);
+  assert.deepEqual(baseline.slices["immer-common"].fileStatus.find(([file]) => file === "src/internal.ts").slice(0, 2), ["src/internal.ts", "modeled"]);
   assert.equal(files.filter(([, ,roundTrip]) => roundTrip === "equal").length, 6);
   assert.deepEqual(baseline.slices["vscode-arrays"].graphParity, {
     status: "equal", comparedMapsEqual: true, substituted: [],
   });
+  // One star resolves to the supplied src/utils/common.ts; the ten omitted
+  // siblings stay missing, so every import through the barrel stays
+  // unverified and no binding is fabricated.
   assert.equal(baseline.slices["immer-common"].unresolved.unverified, 11);
+  assert.equal(baseline.slices["immer-common"].unresolved.unsupported, 0);
+  assert.equal(baseline.slices["immer-common"].unresolved.missing, 10);
+  assert.equal(baseline.slices["immer-common"].unresolved.intentional, 10);
+  assert.deepEqual(baseline.slices["immer-common"].bindings, []);
   assert.equal(baseline.slices["ky-merge"].unresolved.unsupported, 0);
   assert.equal(baseline.slices["ky-merge"].unresolved.missing, 2);
 });

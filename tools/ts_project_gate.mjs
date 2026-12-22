@@ -272,7 +272,7 @@ export function categoryOf({ keyword, path: at }, ir) {
   const segments = at.split("/").slice(1);
   if (keyword.startsWith("type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
   if (EXPRESSION.test(keyword)) return "expression";
-  if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.type|export\.(type|from))$/.test(keyword)) return "declaration";
+  if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.type|export\.(type|from|star))$/.test(keyword)) return "declaration";
   const node = segments.reduce((v, k) => v?.[k], ir);
   const parent = segments.at(-2);
   if (node && typeof node === "object" && "op" in node) return (segments.length === 2 && parent === "body") || parent === "members" ? "declaration" : "statement";

@@ -58,3 +58,9 @@ LIRA-101 fixed the constructor parameter-property receiver-link drift (originall
 ### Named re-export companion check (LIRA-103)
 
 The six-file measurement above is unchanged by named forwarding; Immer's star barrel stays opaque. A separate Ky check at the manifest's exact revision used `source/index.ts` (blob `600b447997be71bf3d9218477138885289774442`), `source/errors/TimeoutError.ts` (`c99c9f9d8d538e44d5a0faea274de64fa29fedd6`) and `source/errors/HTTPError.ts` (`8f59a357027c19db9f3a87e2dcbfef70599b4674`). A synthetic consumer imported both names through the real index: `TimeoutError` reached the class at `/body/1`, source offsets [53,281]; the opaque generic `HTTPError` remained unverified, with no guessed link. Six intentionally absent type re-export clauses were reported missing. All three native round trips passed, but this partial sample does not validate the full upstream package. Complete synthetic multihop, alias, side-effect and cycle cases are in `test/api/named-reexports.test.mjs`.
+
+### Static star barrels (LIRA-104)
+
+The Immer slice now models all 11 star statements in `src/internal.ts`; that file leaves the opaque bucket (five of the six frozen files still contain opaque IR). The compiler and Lira agree on 2 resolved and 10 intentionally unresolved module edges across the slice, and the original and regenerated graphs agree. All ten omitted siblings are reported missing, not unsupported. The 11 consumer names remain unverified, with no fabricated links. Diagnostics remain exactly 21 → 21 and all six frozen files continue to pass strict native round trips. Declaration keyword counts in Immer move from 45 modeled / 16 opaque to 67 modeled / 5 opaque; every star adds `decl.export` and `ts.export.star`. Ky and VS Code are unchanged.
+
+See [the exact TypeScript compiler fixture](typescript-star-fixture.md) for a separate complete positive graph with a verified origin. Namespace star barrels are not modeled by LIRA-104.

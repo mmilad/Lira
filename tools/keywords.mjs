@@ -104,7 +104,9 @@ export function keywordsOf(ir) {
       case "export":
         out.push({ keyword: "decl.export", path });
         // LIRA-103: TypeScript type-only exports and static named re-exports.
-        if (typeof n.source === "string") out.push({ keyword: "ts.export.from", path });
+        // LIRA-104: a star re-export has its own keyword.
+        if (n.style === "star") out.push({ keyword: "ts.export.star", path });
+        else if (typeof n.source === "string") out.push({ keyword: "ts.export.from", path });
         if (n.typeOnly === true) out.push({ keyword: "ts.export.type", path });
         (n.items ?? []).forEach((item, i) => { if (item.typeOnly === true) out.push({ keyword: "ts.export.type", path: `${path}/items/${i}` }); });
         return;
@@ -160,6 +162,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.import.type", description: "A TypeScript type-only import (import type, or type on one imported name)" },
   { id: "ts.export.type", description: "A TypeScript type-only export (export type, or type on one exported name)" },
   { id: "ts.export.from", description: "A TypeScript named re-export (export { name } from a module)" },
+  { id: "ts.export.star", description: "A TypeScript star re-export (export * from a module, or export type * from)" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -182,6 +185,7 @@ const HINTS = {
   "ts.import.type": "Lira has no type-only import yet: a plain import would load the module or bind a value that TypeScript erases (LIRA-102).",
   "ts.export.type": "Lira has no type-only export yet: a plain export would make a name TypeScript erases a runtime export (LIRA-103).",
   "ts.export.from": "Lira has no re-export from another module yet; a plain export would name a binding this module does not declare (LIRA-103).",
+  "ts.export.star": "Lira has no star re-export yet; a plain export would drop every name the other module provides (LIRA-104).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
