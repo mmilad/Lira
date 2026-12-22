@@ -5,7 +5,7 @@
   "title": "Preserve TypeScript source directives and trivia safely",
   "kind": "bug",
   "description": "Real pinned Immer common.ts is refused wholesale at its // @ts-ignore; false refusal also occurs for a string containing @ts-ignore. Locate actual compiler/trivia tokens, preserve native placement and diagnostic semantics, and report genuinely unsupported directives explicitly. Validate whole-file accepted/opaque/refused and compiler diagnostic equivalence without executing corpus input.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -42,10 +42,14 @@
     "actual": "Both are entirely refused."
   },
   "createdAt": "2026-12-22T18:54:40.931Z",
-  "updatedAt": "2026-12-22T18:55:15.142Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T18:55:15.106Z",
-    "expiresAt": "2026-12-22T19:55:15.106Z"
-  }
+  "updatedAt": "2026-12-22T19:04:50.402Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reviewed and merged PR #24 to develop only at 39a7ddf. Frozen Immer keeps supported directive inside exact opaque statement; strict IR, links and diagnostic roundtrip passes, raw AST shape tracked separately. Independent review complete. Ky excerpt drift is separate LIRA-98.",
+    "verifiedBy": "Windows: npm test 507/507 incl Chrome without skips, package 1/1, fresh tarball 4/4; independent installed 4/4 plus pinned Immer and additional directive/filter controls.",
+    "commits": [
+      "39a7ddf0ebb8649c92aab178bd9d5cf0471636f7"
+    ]
+  },
+  "completedAt": "2026-12-22T19:04:50.402Z"
 }
