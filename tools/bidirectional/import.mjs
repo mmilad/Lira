@@ -658,14 +658,24 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // LIRA-103: `export type { A }` (whole list, erased) and `type` on one
       // item keep their exact form as typeOnly flags, like imports (LIRA-102).
       // A static named re-export `export { a as b } from "./m.js"` records
-      // its source. `export *`, `export * as ns`, an empty list, attributes
-      // and `default` re-exports stay opaque.
+      // its source. An empty list, attributes and `default` re-exports stay
+      // opaque.
       const from = n.moduleSpecifier;
       // LIRA-104: static `export * from "./m.js"` and whole `export type *
-      // from` are star re-exports (style "star", no items). `export * as ns`
-      // (a namespace export) stays opaque.
+      // from` are star re-exports (style "star", no items).
       if (!n.exportClause && from && ts.isStringLiteral(from) && !n.attributes) {
         return mark(n, { op: "export", source: from.text, style: "star", ...(n.isTypeOnly ? { typeOnly: true } : {}), items: [] });
+      }
+      // LIRA-105: `export * as ns from "./m.js"` and `export type * as ns
+      // from` export one name, the namespace object of m (style "namespace",
+      // no items). `namespace` keeps the `* as ns` clause and its span; ns
+      // binds nothing in this module. A string or escaped name, `as default`
+      // and attributes stay opaque.
+      if (n.exportClause && ts.isNamespaceExport(n.exportClause) && from && ts.isStringLiteral(from) && !n.attributes) {
+        const name = identifier(n.exportClause.name);
+        if (name === "default") reject(n, "Default re-exports are outside the subset");
+        return mark(n, { op: "export", source: from.text, style: "namespace", ...(n.isTypeOnly ? { typeOnly: true } : {}),
+          namespace: mark(n.exportClause, { name }), items: [] });
       }
       if (!n.exportClause || !ts.isNamedExports(n.exportClause) || n.attributes || (from && !ts.isStringLiteral(from)))
         reject(n, "Only export { name } lists are supported");
