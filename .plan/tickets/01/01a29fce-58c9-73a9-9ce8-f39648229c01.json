@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29fce-58c9-73a9-9ce8-f39648229c01",
+  "number": 108,
+  "title": "Structure native TypeScript callable signatures",
+  "kind": "feature",
+  "description": "Model proven callable type parameters and simple optional/default/rest declarations; preserve native evaluation, spans and identities, quantify frozen evidence. Keep complex destructuring/overloads unsupported.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T22:10:30.217Z",
+  "updatedAt": "2026-12-22T22:10:31.914Z",
+  "why": "Frozen corpus has opaque parameter/declaration families in Ky and VS Code; 22 residual undefined type leaves.",
+  "acceptance": [
+    {
+      "text": "Preserve exact native compiler behavior, lexical scopes and capture",
+      "met": false
+    },
+    {
+      "text": "no fake facts or portable lowering",
+      "met": false
+    },
+    {
+      "text": "real frozen deltas and full installed validation",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T22:10:31.877Z",
+    "expiresAt": "2026-12-22T23:40:31.877Z"
+  }
+}
