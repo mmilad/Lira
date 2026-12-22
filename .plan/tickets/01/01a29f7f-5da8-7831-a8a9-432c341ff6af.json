@@ -5,18 +5,23 @@
   "title": "Model TypeScript namespace re-export barrels",
   "kind": "feature",
   "description": "Separate from LIRA-104 static stars. Model export * as ns and export type * as ns while preserving TS diagnostics and runtime module loads versus erased type-only module dependencies. Prove what the namespace binding means without claiming a flat symbol or guessing members across incomplete graphs.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-22T20:44:14.120Z",
-  "updatedAt": "2026-12-22T20:44:15.617Z",
+  "updatedAt": "2026-12-22T20:50:12.914Z",
   "why": "Namespace exports bind a module namespace, not flattened stars; graph correctness needs a separate contract.",
   "acceptance": [
     {
       "text": "Native ESM roundtrip, precise namespace binding and proven member scope, absent/opaque unknown, separate type/value lane, no invented portable output",
       "met": false
     }
-  ]
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T20:50:12.876Z",
+    "expiresAt": "2026-12-22T22:20:12.876Z"
+  }
 }
