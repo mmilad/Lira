@@ -661,6 +661,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // its source. `export *`, `export * as ns`, an empty list, attributes
       // and `default` re-exports stay opaque.
       const from = n.moduleSpecifier;
+      // LIRA-104: static `export * from "./m.js"` and whole `export type *
+      // from` are star re-exports (style "star", no items). `export * as ns`
+      // (a namespace export) stays opaque.
+      if (!n.exportClause && from && ts.isStringLiteral(from) && !n.attributes) {
+        return mark(n, { op: "export", source: from.text, style: "star", ...(n.isTypeOnly ? { typeOnly: true } : {}), items: [] });
+      }
       if (!n.exportClause || !ts.isNamedExports(n.exportClause) || n.attributes || (from && !ts.isStringLiteral(from)))
         reject(n, "Only export { name } lists are supported");
       if (from && !n.exportClause.elements.length) reject(n, "Empty re-export");

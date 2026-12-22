@@ -44,8 +44,10 @@ test("whole, per-item, aliased and local type exports and named re-exports keep 
   assert.equal(convert({ from: "json", source: json }, { target: "ts" }).files[0].code, trip.code);
 });
 
-test("star, namespace, empty, default, attributed and invalid re-exports stay opaque", () => {
-  for (const source of ['export * from "./a.js"\n', 'export * as ns from "./a.js"\n', 'export type * from "./a.js"\n', 'export {} from "./a.js"\n',
+// LIRA-104 models export * from and export type * from (star-reexports.test.mjs).
+test("namespace, empty, default, attributed and invalid re-exports stay opaque", () => {
+  for (const source of ['export * as ns from "./a.js"\n', 'export type * as ns from "./a.js"\n', 'export {} from "./a.js"\n',
+    'export * from "./a.json" with { type: "json" }\n',
     'export { default } from "./a.js"\n', 'export { x as default } from "./a.js"\n', 'export { x } from "./a.json" with { type: "json" }\n',
     'export type { type A } from "./a.js"\n']) {
     const r = importTypeScript(source);
@@ -246,7 +248,8 @@ test("absent, supplied and opaque hops: only proven chains link", () => {
   assert.deepEqual(issues(supplied), []);
   assert.deepEqual(supplied.links.find(l => l.from === "fu.ts").origin, { file: "gone.ts", declaration: "/body/0", name: "gone" });
   const opaque = project({
-    "core.ts": CHAIN["core.ts"], "oa.ts": 'export * from "./core.js"\n', "ob.ts": 'export { f } from "./oa.js"\n', "ou.ts": 'import { f } from "./ob.js"\n',
+    // LIRA-104 models export *; a namespace re-export named f stays opaque.
+    "core.ts": CHAIN["core.ts"], "oa.ts": 'export * as f from "./core.js"\n', "ob.ts": 'export { f } from "./oa.js"\n', "ou.ts": 'import { f } from "./ob.js"\n',
   });
   assert.deepEqual(issues(opaque), [
     ["oa.ts", "unsupported-import", "/body/0", false],

@@ -154,6 +154,7 @@ function blockersFor(keyword, target) {
     "ts.call.ordinary": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "call", callee: { kind: "ref", name: "print", ordinary: true }, args: [] }] }),
     "ts.import.type": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "import", source: "./a.js", style: "named", typeOnly: true, items: [{ name: "T", alias: null }] }] }),
     "ts.export.type": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "define", kind: "interface", name: "T", modifiers: {}, extends: null, implements: [], members: [] }, { op: "export", typeOnly: true, items: [{ name: "T", alias: null }] }] }),
+    "ts.export.star": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "star", items: [] }] }),
     "ts.export.from": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", items: [{ name: "f", alias: null }] }] }),
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);

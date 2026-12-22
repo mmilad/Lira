@@ -58,7 +58,7 @@ test("project paths must stay inside the map and nothing is read from disk", () 
 });
 
 // LIRA-103: static named re-exports are modeled (they were opaque before);
-// export * and export * as ns stay opaque below.
+// export * as ns stays opaque below (export * is modeled since LIRA-104).
 test("an import through a named re-export links the re-export and its origin", () => {
   const p = resolveTs({ entry: "c.ts", files: {
     "a.ts": "export function f(): number { return 1 }\n",
@@ -76,7 +76,8 @@ test("an import through a named re-export links the re-export and its origin", (
   assert.deepEqual(p.reachable, ["a.ts", "b.ts", "c.ts"]);
 });
 
-test("export * and exported declarations kept as opaque text also leave imports unverified", () => {
+// LIRA-104: export * is modeled (it was opaque before); its import links the origin.
+test("export * links its origin; exported declarations kept as opaque text leave imports unverified", () => {
   const p = resolveTs({ files: {
     "a.ts": "export function f(): number { return 1 }\n",
     "star.ts": 'export * from "./a"\n',
@@ -85,7 +86,9 @@ test("export * and exported declarations kept as opaque text also leave imports 
   } });
   assert.equal(p.ok, true);
   assert.deepEqual(p.issues.filter(i => i.file === "use.ts").map(i => [i.code, i.path, i.blocking]),
-    [["import-unverified", "/body/0/items/0", false], ["import-unverified", "/body/1/items/0", false]]);
+    [["import-unverified", "/body/1/items/0", false]]);
+  assert.deepEqual(p.links.find(l => l.from === "use.ts" && l.name === "f"), { from: "use.ts", at: "/body/0/items/0", name: "f", to: "star.ts",
+    binding: "export", imported: "f", declaration: "/body/0", origin: { file: "a.ts", declaration: "/body/0", name: "f" }, via: [{ file: "star.ts", path: "/body/0" }] });
 });
 
 test("a genuinely missing export stays blocking next to unrelated opaque code", () => {
@@ -144,17 +147,18 @@ test("finite re-export lists, type specifiers and namespace re-exports name exac
   ]);
 });
 
-test("export * leaves any name but default unverified", () => {
+test("export * of a known module provides exactly its names but default", () => {
   const p = resolveTs({ files: {
-    "a.ts": "export function f(): number { return 1 }\n",
+    "a.ts": "export function f(): number { return 1 }\nexport default 1\n",
     "star.ts": 'export * from "./a"\n',
-    "use.ts": 'import { anything, default as d } from "./star"\n',
+    "use.ts": 'import { anything, default as d, f } from "./star"\n',
   } });
   assert.equal(p.ok, false);
   assert.deepEqual(fileIssues(p, "use.ts"), [
-    ["import-unverified", "/body/0/items/0", false],
+    ["import-not-exported", "/body/0/items/0", true],
     ["import-not-exported", "/body/0/items/1", true],
   ]);
+  assert.deepEqual(p.links.map(l => [l.from, l.name, l.origin?.declaration]), [["use.ts", "f", "/body/0"]]);
 });
 
 test("export default separated by comments still provides only default", () => {
