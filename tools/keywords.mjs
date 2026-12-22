@@ -23,7 +23,12 @@ function typeKeywords(type, path, out) {
   out.push({ keyword: type.kind.startsWith("ts.") ? "ts.type." + type.kind.slice(3) : "type." + type.kind, path });
   (type.args ?? []).forEach((a, i) => typeKeywords(a, `${path}/args/${i}`, out));
   (type.types ?? []).forEach((m, i) => typeKeywords(m, `${path}/types/${i}`, out));
-  if (type.kind === "ts.paren") typeKeywords(type.type, path + "/type", out);
+  if (type.kind === "ts.paren" || type.kind === "ts.keyof") typeKeywords(type.type, path + "/type", out);
+  // LIRA-112: T[K] has an object and an index type.
+  if (type.kind === "ts.indexed") {
+    typeKeywords(type.object, path + "/object", out);
+    typeKeywords(type.index, path + "/index", out);
+  }
   (type.params ?? []).forEach((p, i) => typeKeywords(p, `${path}/params/${i}`, out));
   if (type.kind === "function") typeKeywords(type.returns, path + "/returns", out);
   typeKeywords(type.inner, path + "/inner", out);
@@ -222,6 +227,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type_parameter.constraint", description: "A TypeScript type parameter constraint (T extends C)" },
   { id: "ts.type_parameter.default", description: "A TypeScript type parameter default (T = D)" },
   { id: "ts.for", description: "A TypeScript C-style for loop (for (init; condition; update))" },
+  { id: "ts.type.keyof", description: "A TypeScript keyof type (keyof T)" },
+  { id: "ts.type.indexed", description: "A TypeScript indexed access type (T[K])" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -260,6 +267,8 @@ const HINTS = {
   "ts.type_parameter": "Lira type parameters belong to module functions only (D091); methods and lambdas cannot declare them yet (LIRA-108).",
   "ts.type_parameter.constraint": "Lira type parameters take any type; a constraint has no portable meaning yet (LIRA-109).",
   "ts.type_parameter.default": "Lira infers type parameters at each call and has no type parameter defaults yet (LIRA-109).",
+  "ts.type.keyof": "Lira types have no key-set operator; keyof has no portable meaning yet (LIRA-112).",
+  "ts.type.indexed": "Lira types cannot look up a property type by key yet; write the property's type instead (LIRA-112).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",

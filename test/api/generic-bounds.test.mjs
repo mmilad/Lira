@@ -41,8 +41,9 @@ test("constraints and defaults keep declaration order, exact text and the range 
   assert.deepEqual(f.typeParams, ["T", "K", "D"]);
   assert.equal(f.typeBounds.length, 3);
   assert.deepEqual(f.typeBounds[0], {});
-  assert.deepEqual([Object.keys(f.typeBounds[1]), opaqueText(f.typeBounds[1].constraint)], [["constraint"], "keyof T"]);
-  assert.deepEqual([Object.keys(f.typeBounds[2]), opaqueText(f.typeBounds[2].default)], [["default"], "T[K]"]);
+  // LIRA-112 (D110): keyof T and T[K] are modeled TypeScript-only kinds.
+  assert.deepEqual(f.typeBounds[1], { constraint: { kind: "ts.keyof", type: "T" } });
+  assert.deepEqual(f.typeBounds[2], { default: { kind: "ts.indexed", object: "T", index: "K" } });
   assert.deepEqual([0, 1, 2].map(i => slice(source, r.spans[`/body/0/typeBounds/${i}`])), ["T", "K extends keyof T", "D = T[K]"]);
   const trip = exact(source);
   assert.ok(trip.code.includes("pick<T, K extends keyof T, D = T[K]>("), trip.code);
