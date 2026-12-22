@@ -206,9 +206,13 @@ export function hasEquality(value) {
 }
 // LIRA-107: TypeScript-only type kinds (ts.any, ts.union, ...) were opaque
 // types before, so they keep needing version 2; a version 1 reader cannot know them.
+// LIRA-108: so do rest, optional and default parameters and type parameters
+// of lambdas and methods, which were opaque parameters or callables before.
 export function hasTsTypes(value) {
   if (!value || typeof value !== "object") return false;
   if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;
+  if (typeof value.name === "string" && (value.rest === true || value.optional === true || Object.hasOwn(value, "default"))) return true;
+  if (value.typeParams && (value.kind === "lambda" || value.kind === "method")) return true;
   return Object.values(value).some(hasTsTypes);
 }
 export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) || hasTsTypes(ir) ? 2 : IR_VERSION;

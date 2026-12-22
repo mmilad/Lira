@@ -164,6 +164,12 @@ function blockersFor(keyword, target) {
     "ts.type.paren": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.paren", type: "number" } }], "void")] }),
     "ts.import.default": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "import", source: "./a.js", style: "default", typeOnly: true, items: [{ name: "default", alias: "D" }] }] }),
     "ts.export.namespace": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "namespace", namespace: { name: "ns" }, items: [] }] }),
+    "ts.type.undefined": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.undefined" } }], "void")] }),
+    "ts.param.optional": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: "number", optional: true }], "void")] }),
+    "ts.param.default": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: "number", default: { kind: "literal", type: "number", value: 1 } }], "void")] }),
+    "ts.param.rest": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "xs", type: { kind: "list", element: "number" }, rest: true }], "void")] }),
+    "ts.type_parameter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "id", modifiers: {}, type: null,
+      init: { kind: "lambda", receiver: "lexical", typeParams: ["T"], params: [{ name: "x", type: "T" }], returns: "T", expression: { kind: "ref", name: "x" } } }] }),
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);
   const found = blockers(ir(), target).filter(b => b.keyword === keyword);

@@ -74,3 +74,9 @@ See [the exact TypeScript compiler fixture](typescript-star-fixture.md) for a se
 On the exact frozen sources, opaque type-keyword counts fall from 4 to 1 in Ky, 24 to 3 in Immer, and 77 to 27 in VS Code. Structured type-keyword counts rise 1→6, 17→41 and 240→400. All six strict native round trips, compiler diagnostic comparisons, and project binding and omission checks remain equal to the prior gate. These are keyword counts; structured parents can still contain opaque children.
 
 In VS Code `arrays.ts`, `tail` now exposes `ArrayLike<T>` and the ordered `T | undefined` syntax. Its defaulted parameter and the `undefined` leaf stay opaque; the new nodes do not invent type-parameter bindings or runtime reads. Immer `isDraft` now exposes explicit `any`; the whole `get(AnyMap | AnyObject, …)` declaration remains opaque. `UndefinedKeyword` (22 in VS Code) is a visible remaining leaf family after the surrounding unions become structured; this milestone does not claim generic callable or whole-file completeness.
+
+### Callable signatures (LIRA-108)
+
+Opaque declaration keyword counts in the exact frozen slices fell Ky 6→1, Immer 5→4, and VS Code 35→17; opaque type counts are 1→1, 3→2, and 27→5. A newly structured parent can expose still-opaque children (Ky expression opacity rises 6→11); these are keyword counts, not a feature-readiness percentage. All six strict native round trips, compiler diagnostics and cross-file binding/omission assertions remain equal.
+
+Both Ky `validateAndMerge` and `deepMerge` expose a real rest parameter, with `deepMerge` now also exposing its plain generic lambda. VS Code `tail` exposes a literal default and `equals` its default callback. Immer `original` and `each` still retain opaque overload declarations separately from their implementations. Default initializer structure and links do not constitute an unconditional runtime read or proven rest forwarding; no source in the frozen corpus was executed.

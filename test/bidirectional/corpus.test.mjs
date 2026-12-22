@@ -68,7 +68,8 @@ for (const [id, check] of Object.entries(checks)) {
 // other target is refused with its ts.syntax keyword at that path.
 const opaque = {
   shadow: ["Block", '{ const x = "local"; log(x) }'],
-  "current-user": ["Parameter", "s?: Session"],
+  // LIRA-108 (D106): the optional parameter is modeled; optional access stays opaque.
+  "current-user": ["PropertyAccessExpression.QuestionDotToken", "s?.user"],
   capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],
   fail: ["NeverKeyword", "never"],
 };

@@ -19,29 +19,37 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 18,
-          "opaque": 6
+          "modeled": 27,
+          "opaque": 1
         },
         "statement": {
-          "modeled": 4,
-          "opaque": 2
+          "modeled": 17,
+          "opaque": 3
         },
         "expression": {
-          "modeled": 42,
-          "opaque": 6
+          "modeled": 74,
+          "opaque": 11
         },
         "type": {
-          "modeled": 6,
+          "modeled": 22,
           "opaque": 1
         }
       },
       "topOpaque": [
         {
-          "family": "declaration ts.syntax.Parameter",
-          "count": 5
+          "family": "expression ts.syntax.PropertyAccessExpression",
+          "count": 4
+        },
+        {
+          "family": "expression ts.syntax.SpreadElement",
+          "count": 3
         },
         {
           "family": "expression ts.syntax.NewExpression",
+          "count": 2
+        },
+        {
+          "family": "statement ts.syntax.ForOfStatement",
           "count": 2
         },
         {
@@ -49,23 +57,11 @@
           "count": 1
         },
         {
-          "family": "expression ts.syntax.ArrowFunction",
-          "count": 1
-        },
-        {
           "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
           "count": 1
         },
         {
-          "family": "expression ts.syntax.SpreadElement",
-          "count": 1
-        },
-        {
           "family": "expression ts.syntax.TypeOfExpression",
-          "count": 1
-        },
-        {
-          "family": "statement ts.syntax.ForOfStatement",
           "count": 1
         },
         {
@@ -136,20 +132,20 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 67,
-          "opaque": 5
+          "modeled": 68,
+          "opaque": 4
         },
         "statement": {
           "modeled": 49,
           "opaque": 4
         },
         "expression": {
-          "modeled": 232,
+          "modeled": 233,
           "opaque": 8
         },
         "type": {
-          "modeled": 41,
-          "opaque": 3
+          "modeled": 43,
+          "opaque": 2
         }
       },
       "topOpaque": [
@@ -168,10 +164,6 @@
         {
           "family": "type ts.syntax.TypePredicate",
           "count": 2
-        },
-        {
-          "family": "declaration ts.syntax.Parameter",
-          "count": 1
         },
         {
           "family": "expression ts.syntax.BinaryExpression.EqualsEqualsToken",
@@ -199,10 +191,6 @@
         },
         {
           "family": "statement ts.syntax.ForStatement",
-          "count": 1
-        },
-        {
-          "family": "type ts.syntax.UndefinedKeyword",
           "count": 1
         }
       ],
@@ -247,31 +235,23 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 236,
-          "opaque": 35
+          "modeled": 257,
+          "opaque": 17
         },
         "statement": {
-          "modeled": 163,
+          "modeled": 165,
           "opaque": 20
         },
         "expression": {
-          "modeled": 661,
+          "modeled": 706,
           "opaque": 14
         },
         "type": {
-          "modeled": 400,
-          "opaque": 27
+          "modeled": 475,
+          "opaque": 5
         }
       },
       "topOpaque": [
-        {
-          "family": "type ts.syntax.UndefinedKeyword",
-          "count": 22
-        },
-        {
-          "family": "declaration ts.syntax.Parameter",
-          "count": 16
-        },
         {
           "family": "statement ts.syntax.ForStatement",
           "count": 16
@@ -297,10 +277,6 @@
           "count": 3
         },
         {
-          "family": "declaration ts.syntax.MethodDeclaration",
-          "count": 2
-        },
-        {
           "family": "expression ts.syntax.BinaryExpression.BarToken",
           "count": 2
         },
@@ -322,6 +298,18 @@
         },
         {
           "family": "expression ts.syntax.ArrowFunction",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.CallExpression",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.ElementAccessExpression",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
           "count": 1
         }
       ],

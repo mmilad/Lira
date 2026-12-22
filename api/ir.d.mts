@@ -19,11 +19,19 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
   // their members in source order, and readonly T[]. Below these kinds,
   // parentheses are explicit ts.paren groups and every part reprints as written.
   | { kind: "ts.any" } | { kind: "ts.unknown" }
+  // LIRA-108: explicit undefined, distinct from "null", "void" and an omitted type (null).
+  | { kind: "ts.undefined" }
   | { kind: "ts.generic"; name: string; args: TypeRef[] }
   | { kind: "ts.union"; types: TypeRef[] }
   | { kind: "ts.readonly"; element: TypeRef }
   | { kind: "ts.paren"; type: TypeRef } | OpaqueType;
-export type Parameter = { name: string; type: TypeRef | null } | (Opaque & { kind: "opaque" });
+/**
+ * LIRA-108 (D106): TypeScript-only parameter forms of an identifier
+ * parameter: `...name` (rest), `name?` (optional) and `name = value`
+ * (default, read after the parameter name; never evaluated by facts).
+ */
+export type Parameter = { name: string; type: TypeRef | null; rest?: true; optional?: true; default?: Expression }
+  | (Opaque & { kind: "opaque" });
 export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
 export type Index = { kind: "index"; target: Expression; index: Expression };
 export type Operator = "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "and" | "or";
@@ -48,7 +56,8 @@ export type Expression =
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: Expression[] }
   | { kind: "map"; entries: [] }
-  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null }
+  // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[] }
       & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
@@ -64,7 +73,10 @@ export type Callable = Declaration & {
   params: Parameter[];
   returns?: TypeRef | null;
   body: Statement[] | null;
-  /** D091: type parameters of a generic function, inferred at each call. */
+  /**
+   * D091: type parameters of a generic function, inferred at each call.
+   * LIRA-108: also plain type parameters of a TypeScript method (TypeScript only).
+   */
   typeParams?: string[];
 };
 export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })

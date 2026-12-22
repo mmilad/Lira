@@ -54,6 +54,7 @@ function emitTsType(t) {
     // LIRA-107: TypeScript-only structural annotations.
     if (t.kind === "ts.any") return "any";
     if (t.kind === "ts.unknown") return "unknown";
+    if (t.kind === "ts.undefined") return "undefined";
     if (t.kind === "ts.generic") return `${t.name}<${t.args.map(emitTsType).join(", ")}>`;
     if (t.kind === "ts.union") return t.types.map(emitTsType).join(" | ");
     if (t.kind === "ts.readonly") return `readonly ${emitTsType(t.element)}[]`;
@@ -102,18 +103,22 @@ function emitTsBinaryOp(op) {
   return op;
 }
 
+function emitTsLambda(expr) {
+  // LIRA-108 (D106): plain type parameters `<T>(...) =>` (TypeScript only).
+  const signature = `${emitTsTypeParams(expr)}(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
+  // LIRA-84: an object literal body needs parentheses, or it reads as a block.
+  const body = expr.expression ? (expr.expression.kind === "record" ? `(${emitTsExpr(expr.expression)})` : emitTsExpr(expr.expression)) : `{\n${emitTsBody(expr.body, 1)}}`;
+  return signature + body;
+}
+
 function emitTsExprRaw(expr) {
   if (!expr) return "undefined";
   switch (expr.kind) {
     case "opaque":
       // Spread and holes are list syntax, not expressions: never wrap them.
       return ["SpreadElement", "OmittedExpression"].includes(expr.syntax) ? expr.text : `(${expr.text})`;
-    case "lambda": {
-      const signature = `(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
-      // LIRA-84: an object literal body needs parentheses, or it reads as a block.
-      const body = expr.expression ? (expr.expression.kind === "record" ? `(${emitTsExpr(expr.expression)})` : emitTsExpr(expr.expression)) : `{\n${emitTsBody(expr.body, 1)}}`;
-      return `(${signature}${body})`;
-    }
+    case "lambda":
+      return `(${emitTsLambda(expr)})`;
     case "literal":
       if (expr.type === "string") return JSON.stringify(expr.value);
       if (expr.type === "null") return "null";
@@ -644,9 +649,28 @@ function emitPyExprRaw(expr) {
 
 function emitTsParams(params) {
   return (params || [])
-    .map((p) => p.kind === "opaque" ? p.text : p.type === null ? p.name : `${p.name}: ${emitTsType(p.type)}`)
+    .map((p) => {
+      if (p.kind === "opaque") return p.text;
+      // LIRA-108 (D106): TypeScript-only rest, optional and default parameters.
+      const head = `${p.rest === true ? "..." : ""}${p.name}${p.optional === true ? "?" : ""}`;
+      const typed = p.type === null ? head : `${head}: ${emitTsType(p.type)}`;
+      return p.default ? `${typed} = ${emitTsDefault(p.default)}` : typed;
+    })
     .join(", ");
 }
+
+// A default is an initializer: opaque text and a lambda are valid there as
+// they are, so the writer adds no parentheses of its own around them.
+function emitTsDefaultRaw(expr) {
+  if (expr.kind === "opaque" && !["SpreadElement", "OmittedExpression"].includes(expr.syntax)) return expr.text;
+  if (expr.kind === "lambda") return emitTsLambda(expr);
+  return emitTsExprRaw(expr);
+}
+function emitTsDefault(expr) {
+  return emitTsDefaultTraced(expr);
+}
+
+const emitTsTypeParams = node => node.typeParams?.length ? `<${node.typeParams.join(", ")}>` : "";
 
 function emitPyParams(params, { staticMethod = false, isCtor = false } = {}) {
   const ps = (params || []).map((p) => `${p.name}: ${emitPyType(p.type)}`);
@@ -850,11 +874,13 @@ function emitTsMemberRaw(member, indent, imported) {
     return `${pad}${vis}constructor(${params}) {\n${body}${pad}}`;
   }
   if (member.kind === "method") {
+    // LIRA-108 (D106): plain method type parameters (TypeScript only).
+    const generic = emitTsTypeParams(member);
     if (member.body === null) {
-      return `${pad}${vis}${abs}${st}${asy}${member.name}(${params})${ret};`;
+      return `${pad}${vis}${abs}${st}${asy}${member.name}${generic}(${params})${ret};`;
     }
     const body = emitTsBody(member.body, indent + 1);
-    return `${pad}${vis}${st}${asy}${member.name}(${params})${ret} {\n${body}${pad}}`;
+    return `${pad}${vis}${st}${asy}${member.name}${generic}(${params})${ret} {\n${body}${pad}}`;
   }
   if (member.kind === "property") {
     // A field with neither type nor value is declared unknown in both profiles (D042).
@@ -921,7 +947,7 @@ function emitTsDeclRaw(node, imported) {
     const params = emitTsParams(node.params);
     const ret = emitTsCallableReturn(node);
     const body = emitTsBody(node.body, 1);
-    const generic = node.typeParams ? `<${node.typeParams.join(", ")}>` : "";
+    const generic = emitTsTypeParams(node);
     return `${exp}${asy}function ${node.name}${generic}(${params})${ret} {\n${body}}\n`;
   }
   if (node.kind === "variable") {
@@ -1287,6 +1313,7 @@ const traced = emit => (node, ...rest) => {
   return lead + OPEN + path + MID + out.slice(lead.length, out.length - tail.length) + CLOSE + tail;
 };
 const emitTsExpr = traced(emitTsExprRaw), emitPyExpr = traced(emitPyExprRaw);
+const emitTsDefaultTraced = traced(emitTsDefaultRaw);
 const emitTsStmt = traced(emitTsStmtRaw), emitPyStmt = traced(emitPyStmtRaw);
 const emitTsMember = traced(emitTsMemberRaw), emitPyMember = traced(emitPyMemberRaw);
 const emitTsDecl = traced(emitTsDeclRaw), emitPyDecl = traced(emitPyDeclRaw);

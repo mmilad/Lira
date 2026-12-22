@@ -60,9 +60,13 @@ export function keywordsOf(ir) {
     if (e.kind === "lambda") {
       // LIRA-86: an untyped lambda parameter is typed by its call (the checker
       // refuses it anywhere else).
+      // LIRA-108: plain type parameters of a lambda are TypeScript only.
+      (e.typeParams ?? []).forEach((_, i) => out.push({ keyword: "ts.type_parameter", path: `${path}/typeParams/${i}` }));
       for (const [i, p] of (e.params ?? []).entries()) {
-        if (p.type === null) out.push({ keyword: "type.contextual", path: `${path}/params/${i}/type` });
-        else param(p, `${path}/params/${i}`);
+        if (p.type === null) {
+          out.push({ keyword: "type.contextual", path: `${path}/params/${i}/type` });
+          paramForm(p, `${path}/params/${i}`);
+        } else param(p, `${path}/params/${i}`);
       }
       typeKeywords(e.returns, path + "/returns", out);
       if (e.expression) expression(e.expression, path + "/expression");
@@ -75,8 +79,18 @@ export function keywordsOf(ir) {
     for (const key of ["args", "elements", "parts"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
   }
   function param(p, path) {
-    if (p.kind === "opaque") out.push({ keyword: opaqueKeyword(p), path });
-    else typeKeywords(p.type, path + "/type", out);
+    if (p.kind === "opaque") return out.push({ keyword: opaqueKeyword(p), path });
+    typeKeywords(p.type, path + "/type", out);
+    paramForm(p, path);
+  }
+  // LIRA-108 (D106): rest, optional and default parameters are TypeScript only.
+  function paramForm(p, path) {
+    if (p.rest === true) out.push({ keyword: "ts.param.rest", path });
+    if (p.optional === true) out.push({ keyword: "ts.param.optional", path });
+    if (p.default) {
+      out.push({ keyword: "ts.param.default", path });
+      expression(p.default, path + "/default");
+    }
   }
   function define(n, path) {
     if (n.op === "opaque") return out.push({ keyword: opaqueKeyword(n), path });
@@ -85,7 +99,9 @@ export function keywordsOf(ir) {
     if (n.extends) out.push({ keyword: "rel.extends", path });
     if (n.implements?.length) out.push({ keyword: "rel.implements", path });
     // D091: type parameters of generic functions.
-    (n.typeParams ?? []).forEach((_, i) => out.push({ keyword: "decl.type_parameter", path: `${path}/typeParams/${i}` }));
+    // LIRA-108 (D106): type parameters of a method are TypeScript only.
+    const typeParameter = n.kind === "function" ? "decl.type_parameter" : "ts.type_parameter";
+    (n.typeParams ?? []).forEach((_, i) => out.push({ keyword: typeParameter, path: `${path}/typeParams/${i}` }));
     for (const [i, p] of (n.params ?? []).entries()) param(p, `${path}/params/${i}`);
     if ("returns" in n) typeKeywords(n.returns, path + "/returns", out);
     if ("type" in n) typeKeywords(n.type, path + "/type", out);
@@ -180,6 +196,11 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.paren", description: "Explicit parentheses inside a TypeScript-only type, such as (A | B) | C" },
   { id: "ts.import.default", description: "A TypeScript default import (import type D from a module)" },
   { id: "ts.export.namespace", description: "A TypeScript namespace re-export (export * as ns from a module, or export type * as ns from)" },
+  { id: "ts.type.undefined", description: "An explicit TypeScript undefined annotation" },
+  { id: "ts.param.optional", description: "A TypeScript optional parameter (x?: T)" },
+  { id: "ts.param.default", description: "A TypeScript parameter with a default value (x: T = value)" },
+  { id: "ts.param.rest", description: "A TypeScript rest parameter (...xs: T[])" },
+  { id: "ts.type_parameter", description: "A TypeScript type parameter of a method or an arrow function" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -211,6 +232,11 @@ const HINTS = {
   "ts.type.paren": "These parentheses group part of a TypeScript-only type that Lira cannot express (LIRA-107).",
   "ts.import.default": "Lira has no default imports yet (D013); a named import would bind a different export of the module (LIRA-106).",
   "ts.export.namespace": "Lira has no namespace re-export yet; a plain export would name a binding this module does not declare instead of the other module's namespace object (LIRA-105).",
+  "ts.type.undefined": "Lira has no undefined type; null is a different value and void a missing result (LIRA-108).",
+  "ts.param.optional": "Lira parameters are always passed; an optional parameter has no portable meaning yet (LIRA-108).",
+  "ts.param.default": "Lira has no default parameter values yet; callers would have to pass every argument (LIRA-108).",
+  "ts.param.rest": "Lira has no rest parameters yet; a list parameter would change how callers pass arguments (LIRA-108).",
+  "ts.type_parameter": "Lira type parameters belong to module functions only (D091); methods and lambdas cannot declare them yet (LIRA-108).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
