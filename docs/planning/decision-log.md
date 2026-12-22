@@ -822,3 +822,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - An own-line comment at its suite's indentation becomes an opaque `py.syntax.Comment` statement with the exact text. A comment after code stays in that statement's native text, which keeps it on its line. A comment inside brackets keeps the enclosing expression or statement as exact native text, so boolean grouping, chained comparisons and argument lists are never rebuilt around it. Every other placement keeps the declaration opaque, as before.
 - `return` with several items or a trailing comma stays a native statement.
 - Comments carry no semantics: CPython parses the Python output to the same AST, and the reparse check refuses a forged or moved Comment statement. They are not translated: Lira and TypeScript are refused at the comment's path. Facts show an `opaque py.Comment` event and never guess types (LIRA-93 rules apply unchanged).
+
+## D095 — TypeScript ESM `.js` specifiers name their `.ts` source (LIRA-96)
+
+2026-12-22. TypeScript ESM projects such as Ky import `./is.js` for the source `is.ts`. `resolveProject` appended extensions to the written path, so it reported `import-missing` with the real `is.ts` present and would link a file named `is.js.ts`.
+
+- A relative specifier ending in `.js` names exactly `<stem>.ts`, one ending in `.mjs` exactly `<stem>.mts`, in the explicit file map. No extension is appended to such a specifier, and nothing else is tried: a decoy `is.js.ts` is never the source, with or without the real file, and without `is.ts` the import stays `import-missing` naming the one candidate.
+- This follows TypeScript's ESM (`node16`/`nodenext`) rule for the two extensions Lira reads. `.cjs`/`.cts`, `.jsx`/`.tsx`, `.d.ts`, `paths`, package `exports` and directory indexes are not resolved; nothing is read from disk, and a `.js` file in the map stays an unsupported project file.
+- Written `.ts`/`.mts` paths, extensionless and dotted extensionless specifiers keep their earlier candidates. Type-only imports stay opaque `unsupported-import` edges.

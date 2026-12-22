@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f19-b3c7-7fc7-b478-6ea7f929ed63",
+  "ticketId": "01a29e98-a6f8-72e7-b1e1-545847128f11",
+  "body": "Team handoff | needs independent review | Claude | Codex/Pixel | TS-only develop PR. Real/both cases link lib/is.ts exported id at /body/0, decoy-only/neither report missing. Packed real Ky merge.ts links isObject to is.ts /body/0; unrelated two type-only imports remain opaque. Windows project tests 22/22, packed ESM 9/9, package 1/1 and full suite incl Chrome green.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T18:53:11.495Z"
+}
