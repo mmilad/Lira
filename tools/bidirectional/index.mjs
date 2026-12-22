@@ -2,7 +2,7 @@ import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
-import { fingerprint } from "./compiler.mjs";
+import { canonicalFingerprint } from "./compiler.mjs";
 import { blockerIssues } from "../keywords.mjs";
 
 import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mjs";
@@ -91,7 +91,9 @@ export function roundTrip(source, moduleName) {
   if (!output.code) return { ok: false, before, ...output };
   const after = importTypeScript(output.code, moduleName);
   const same = equalData(semanticView(before), semanticView(after));
-  const stable = equalData(fingerprint(before.diagnostics), fingerprint(after.diagnostics));
+  // LIRA-98: module specifiers are reprinted with double quotes; see
+  // canonicalFingerprint. Public diagnostics keep their exact text and spans.
+  const stable = equalData(canonicalFingerprint(before.diagnostics, before.source), canonicalFingerprint(after.diagnostics, output.code));
   if (!same || !stable) {
     const errors = [issue("emitter", same ? "diagnostics-changed" : "structure-changed",
       "TypeScript round trip changed " + (same ? "diagnostics" : "structure"), { target: "ts" })];
