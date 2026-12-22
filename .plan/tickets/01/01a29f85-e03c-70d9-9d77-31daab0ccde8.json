@@ -5,13 +5,13 @@
   "title": "Model TypeScript default type imports and proven default bindings",
   "kind": "feature",
   "description": "A valid default type import import type Foo from './a.js' is native-preserved but still opaque. Start from export default class Foo {} plus a type-only consuming file, verify zero NodeNext verbatim diagnostics and no runtime load. Default import/default export origin modeling is distinct from namespace barrel syntax.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-22T20:51:20.764Z",
-  "updatedAt": "2026-12-22T21:44:19.881Z",
+  "updatedAt": "2026-12-22T21:55:45.027Z",
   "why": "Default imports and their export correspondences use separate positional grammar and origin proofs.",
   "acceptance": [
     {
@@ -31,9 +31,13 @@
       "met": false
     }
   ],
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T21:44:19.843Z",
-    "expiresAt": "2026-12-22T23:14:19.843Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Develop-only PR #32 exact approved default type import erasure and proven default declarations.",
+    "verifiedBy": "589/589 Windows Chrome, fresh 95/95 independently reproduced, standard package 1/1, frozen 6/6, pinned compiler fixture exact [0,25] and zero diagnostics.",
+    "commits": [
+      "ed19c19ea2647cd94d41b1a2b2ea01c930e14e19"
+    ]
+  },
+  "completedAt": "2026-12-22T21:55:45.027Z"
 }
