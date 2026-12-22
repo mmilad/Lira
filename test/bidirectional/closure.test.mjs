@@ -104,7 +104,8 @@ function f(s: Stack): void { s.push(1) }` });
     "function f(xs: number[]): void { for (let x of xs) {} }": ["ForOfStatement", "/body/0/body/0"],
     // LIRA-84: plain fields are records now; quoted keys stay opaque.
     'function f(): void { const m = { "a": 1 } }': ["ObjectLiteralExpression", "/body/0/body/0/init"],
-    "function f(x: string | number): void {}": ["UnionType", "/body/0/params/0/type"],
+    // LIRA-107 models unions (TypeScript only); an intersection stays opaque.
+    "function f(x: string & number): void {}": ["IntersectionType", "/body/0/params/0/type"],
     "class C { x: unknown = 1 }": ["PropertyDeclaration", "/body/0/members/0"],
     "async function f(): Note { return null }": ["FunctionDeclaration", "/body/0"],
     "function f(x: number): boolean { return x == 1 }": ["BinaryExpression.EqualsEqualsToken", "/body/0/body/0/value"],

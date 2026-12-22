@@ -38,14 +38,26 @@ function isAppendCallee(callee) {
 // Opaque TypeScript keeps its exact text (D059). Parenthesize it where an
 // operator could bind into it; the reader removes the parentheses again.
 const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
+// `T | null[]` would mean a union with an array of null (LIRA-64); the same
+// holds for any union, and `readonly T[][]` differs from `(readonly T[])[]`.
+// LIRA-107: below a TypeScript-only kind the reader keeps parentheses as
+// explicit ts.paren groups, so such parts are printed as they are.
+const grouped = t => t?.kind === "ts.union" || t?.kind === "nullable";
+const arrayElement = t => grouped(t) || t?.kind === "ts.readonly" ? `(${emitTsType(t)})` : wrapOpaque(t);
 
 function emitTsType(t) {
   if (!t) return "void";
   if (typeof t === "object" && t) {
     if (t.kind === "opaque") return t.text;
-    if (t.kind === "nullable") return `${wrapOpaque(t.inner)} | null`;
-    // `T | null[]` would mean a union with an array of null (LIRA-64).
-    if (t.kind === "list") return t.element?.kind === "nullable" ? `(${emitTsType(t.element)})[]` : `${wrapOpaque(t.element)}[]`;
+    if (t.kind === "nullable") return `${grouped(t.inner) ? `(${emitTsType(t.inner)})` : wrapOpaque(t.inner)} | null`;
+    if (t.kind === "list") return `${arrayElement(t.element)}[]`;
+    // LIRA-107: TypeScript-only structural annotations.
+    if (t.kind === "ts.any") return "any";
+    if (t.kind === "ts.unknown") return "unknown";
+    if (t.kind === "ts.generic") return `${t.name}<${t.args.map(emitTsType).join(", ")}>`;
+    if (t.kind === "ts.union") return t.types.map(emitTsType).join(" | ");
+    if (t.kind === "ts.readonly") return `readonly ${emitTsType(t.element)}[]`;
+    if (t.kind === "ts.paren") return `(${emitTsType(t.type)})`;
     if (t.kind === "map") {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }

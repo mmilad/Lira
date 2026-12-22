@@ -68,3 +68,9 @@ See [the exact TypeScript compiler fixture](typescript-star-fixture.md) for a se
 ### Namespace re-exports (LIRA-105)
 
 `export * as ns from` and `export type * as ns from` are modeled (D103). A link to `ns` is compared with the compiler by the module its alias chain ends at (`namespaceModule` against the native module symbol's source file), not by declaration span; the defining statement is Lira's declaration. The exact six-file frozen run is unchanged: none of the pinned slice files contains a namespace re-export. This validates non-regression, not namespace breadth. See [the pinned namespace companion](typescript-namespace-fixture.md) and `test/api/namespace-reexports.test.mjs`.
+
+### Structural TypeScript annotations (LIRA-107)
+
+On the exact frozen sources, opaque type-keyword counts fall from 4 to 1 in Ky, 24 to 3 in Immer, and 77 to 27 in VS Code. Structured type-keyword counts rise 1→6, 17→41 and 240→400. All six strict native round trips, compiler diagnostic comparisons, and project binding and omission checks remain equal to the prior gate. These are keyword counts; structured parents can still contain opaque children.
+
+In VS Code `arrays.ts`, `tail` now exposes `ArrayLike<T>` and the ordered `T | undefined` syntax. Its defaulted parameter and the `undefined` leaf stay opaque; the new nodes do not invent type-parameter bindings or runtime reads. Immer `isDraft` now exposes explicit `any`; the whole `get(AnyMap | AnyObject, …)` declaration remains opaque. `UndefinedKeyword` (22 in VS Code) is a visible remaining leaf family after the surrounding unions become structured; this milestone does not claim generic callable or whole-file completeness.

@@ -122,10 +122,21 @@ function identifier(n) {
 // D059: an unmodeled type is kept as an opaque type with its original text.
 // The analysis that is running records its source range (synchronous only).
 let typeOrigins = null;
-function type(n) {
+// LIRA-107: TypeScript-only type kinds (`ts.` prefix) record their exact
+// source range; portable kinds keep their earlier, span-free form.
+// Everything below a TypeScript-only kind is read `exact`: the writer must
+// reprint the same native syntax there. Parentheses become an explicit group
+// (ts.paren), and a form the writer would respell (a function type, whose
+// parameter names it renames, or a list or nullable type with an opaque
+// part, which it would parenthesize) stays opaque text instead.
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.generic", "ts.union", "ts.readonly", "ts.paren"]);
+function type(n, exact = false) {
   if (!n) return null;
   try {
-    return modeledType(n);
+    const value = modeledType(n, exact);
+    // Outside exact parts a parenthesized type keeps the range inside the parentheses.
+    if (TS_TYPE_KINDS.has(value?.kind) && !typeOrigins?.has(value)) typeOrigins?.set(value, n);
+    return value;
   } catch (error) {
     if (!(error instanceof Unsupported)) throw error;
     const value = opaque(n, "kind");
@@ -134,27 +145,57 @@ function type(n) {
   }
 }
 
-function modeledType(n) {
+function modeledType(n, exact) {
+  const part = c => type(c, exact);
+  // A list or nullable part kept as opaque text would be parenthesized by
+  // the writer; below a TypeScript-only kind the whole list or nullable stays opaque.
+  const plain = (c, owner) => {
+    const value = part(c);
+    if (exact && value?.kind === "opaque") reject(owner, "Exact type part kept as text");
+    return value;
+  };
+  // LIRA-107: explicit parentheses below a TypeScript-only kind.
+  if (exact && ts.isParenthesizedTypeNode(n)) return { kind: "ts.paren", type: part(n.type) };
+  if (exact && ts.isFunctionTypeNode(n)) reject(n, "A function type inside a TypeScript-only type keeps its text");
   if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
   if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName) && n.typeName.text === "Record" &&
       n.typeArguments?.length === 2) {
-    return { kind: "map", key: type(n.typeArguments[0]), value: type(n.typeArguments[1]) };
+    return { kind: "map", key: part(n.typeArguments[0]), value: part(n.typeArguments[1]) };
   }
-  if (ts.isArrayTypeNode(n)) return { kind: "list", element: type(n.elementType) };
+  // LIRA-107: Name<A, B> keeps its plain name and ordered arguments
+  // (TypeScript only; Array<T> stays distinct from T[]). A qualified name
+  // stays opaque; an argument the reader cannot model is an opaque argument.
+  if (ts.isTypeReferenceNode(n) && n.typeArguments?.length) {
+    return { kind: "ts.generic", name: identifier(n.typeName), args: n.typeArguments.map(a => type(a, true)) };
+  }
+  if (ts.isArrayTypeNode(n)) return { kind: "list", element: plain(n.elementType, n) };
+  // LIRA-107: `readonly T[]` (TypeScript only). Other readonly operands
+  // (tuples) and other type operators (keyof, unique) stay opaque.
+  if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isArrayTypeNode(n.type)) {
+    return { kind: "ts.readonly", element: type(n.type.elementType, true) };
+  }
   // T | null is the only union with a portable meaning (nullable).
   if (ts.isUnionTypeNode(n) && n.types.length === 2 && ts.isLiteralTypeNode(n.types[1]) &&
       n.types[1].literal.kind === K.NullKeyword && !ts.isUnionTypeNode(n.types[0])) {
-    const inner = type(n.types[0]);
+    const inner = plain(n.types[0], n);
     if (inner === "void") reject(n, "Unsupported type void | null");
     return { kind: "nullable", inner };
   }
+  // LIRA-107: any other union keeps its members in source order (TypeScript
+  // only). The parser makes `A | B | C` one union; a parenthesized member is
+  // an explicit ts.paren group.
+  if (ts.isUnionTypeNode(n)) return { kind: "ts.union", types: n.types.map(m => type(m, true)) };
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
+  // LIRA-107: explicit any and unknown (TypeScript only); an omitted
+  // annotation stays null. An untyped field is still `name: unknown` (D042).
+  if (n.kind === K.AnyKeyword) return { kind: "ts.any" };
+  if (n.kind === K.UnknownKeyword) return { kind: "ts.unknown" };
   // LIRA-84: { a: T; b: U } with plain required fields is a record type.
   if (ts.isTypeLiteralNode(n) && n.members.length) {
     return { kind: "record", fields: n.members.map(m => {
       if (!ts.isPropertySignature(m) || m.questionToken || m.modifiers?.length || !m.type || !ts.isIdentifier(m.name))
         reject(m, "Record type fields are required, plain and typed");
-      return { name: identifier(m.name), type: type(m.type) };
+      return { name: identifier(m.name), type: part(m.type) };
     }) };
   }
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);

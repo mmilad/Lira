@@ -18,7 +18,12 @@ function typeKeywords(type, path, out) {
     out.push({ keyword: PRIMITIVES.has(type) ? "type." + type : "type.named", path });
     return;
   }
-  out.push({ keyword: "type." + type.kind, path });
+  // LIRA-107: TypeScript-only kinds (ts.any, ts.unknown, ts.generic,
+  // ts.union, ts.readonly, ts.paren) have language keywords.
+  out.push({ keyword: type.kind.startsWith("ts.") ? "ts.type." + type.kind.slice(3) : "type." + type.kind, path });
+  (type.args ?? []).forEach((a, i) => typeKeywords(a, `${path}/args/${i}`, out));
+  (type.types ?? []).forEach((m, i) => typeKeywords(m, `${path}/types/${i}`, out));
+  if (type.kind === "ts.paren") typeKeywords(type.type, path + "/type", out);
   (type.params ?? []).forEach((p, i) => typeKeywords(p, `${path}/params/${i}`, out));
   if (type.kind === "function") typeKeywords(type.returns, path + "/returns", out);
   typeKeywords(type.inner, path + "/inner", out);
@@ -167,6 +172,12 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.export.type", description: "A TypeScript type-only export (export type, or type on one exported name)" },
   { id: "ts.export.from", description: "A TypeScript named re-export (export { name } from a module)" },
   { id: "ts.export.star", description: "A TypeScript star re-export (export * from a module, or export type * from)" },
+  { id: "ts.type.any", description: "An explicit TypeScript any annotation" },
+  { id: "ts.type.unknown", description: "An explicit TypeScript unknown annotation (outside an untyped field)" },
+  { id: "ts.type.generic", description: "A TypeScript type reference with type arguments, such as Map<K, V> or Array<T>" },
+  { id: "ts.type.union", description: "A TypeScript union other than T | null, with its members in source order" },
+  { id: "ts.type.readonly", description: "A TypeScript readonly array type (readonly T[])" },
+  { id: "ts.type.paren", description: "Explicit parentheses inside a TypeScript-only type, such as (A | B) | C" },
   { id: "ts.import.default", description: "A TypeScript default import (import type D from a module)" },
   { id: "ts.export.namespace", description: "A TypeScript namespace re-export (export * as ns from a module, or export type * as ns from)" },
 ];
@@ -192,6 +203,12 @@ const HINTS = {
   "ts.export.type": "Lira has no type-only export yet: a plain export would make a name TypeScript erases a runtime export (LIRA-103).",
   "ts.export.from": "Lira has no re-export from another module yet; a plain export would name a binding this module does not declare (LIRA-103).",
   "ts.export.star": "Lira has no star re-export yet; a plain export would drop every name the other module provides (LIRA-104).",
+  "ts.type.any": "Lira has no any type; checks would silently stop at this value. Give it a concrete type (LIRA-107).",
+  "ts.type.unknown": "Lira has no unknown type outside an untyped field (D042). Give the value a concrete type (LIRA-107).",
+  "ts.type.generic": "Lira has no generic type references yet; only list, map (Record<K, V>) and nullable types take type arguments (LIRA-107).",
+  "ts.type.union": "Lira's only union is T | null (a nullable type); other unions have no portable meaning yet (LIRA-107).",
+  "ts.type.readonly": "Lira lists are mutable; a plain list would drop the readonly guarantee (LIRA-107).",
+  "ts.type.paren": "These parentheses group part of a TypeScript-only type that Lira cannot express (LIRA-107).",
   "ts.import.default": "Lira has no default imports yet (D013); a named import would bind a different export of the module (LIRA-106).",
   "ts.export.namespace": "Lira has no namespace re-export yet; a plain export would name a binding this module does not declare instead of the other module's namespace object (LIRA-105).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29fc1-10fb-72ad-b7d7-9cf292920d8c",
+  "number": 107,
+  "title": "Structure high-opacity TypeScript annotations",
+  "kind": "feature",
+  "description": "Model recursive named references, ordered unions, readonly array syntax and distinct explicit any/unknown/omitted in native TS, with exact source evidence and no false type/runtime facts. Measure VS Code and Immer frozen slices. Keep generic callable expansion separate.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T21:55:59.867Z",
+  "updatedAt": "2026-12-22T21:56:01.610Z",
+  "why": "Frozen VS Code exposes 33 opaque type references and 23 unions; Immer has 20 opaque explicit any.",
+  "acceptance": [
+    {
+      "text": "Native strict AST/IR/diagnostic parity, no fake identity or runtime links, preserve portable support/refuse TS-only new forms, measured frozen delta",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T21:56:01.573Z",
+    "expiresAt": "2026-12-22T23:26:01.573Z"
+  }
+}

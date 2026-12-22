@@ -285,7 +285,7 @@ const EXPRESSION = /^(expr\.|builtin\.|ts\.call\.ordinary$|ts\.lambda$)/;
 // decl/mod/rel keyword), statements below; parameters count as declarations.
 export function categoryOf({ keyword, path: at }, ir) {
   const segments = at.split("/").slice(1);
-  if (keyword.startsWith("type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
+  if (keyword.startsWith("type.") || keyword.startsWith("ts.type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
   if (EXPRESSION.test(keyword)) return "expression";
   if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.(type|default)|export\.(type|from|star|namespace))$/.test(keyword)) return "declaration";
   const node = segments.reduce((v, k) => v?.[k], ir);

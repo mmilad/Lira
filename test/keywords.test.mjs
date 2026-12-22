@@ -156,6 +156,12 @@ function blockersFor(keyword, target) {
     "ts.export.type": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "define", kind: "interface", name: "T", modifiers: {}, extends: null, implements: [], members: [] }, { op: "export", typeOnly: true, items: [{ name: "T", alias: null }] }] }),
     "ts.export.star": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "star", items: [] }] }),
     "ts.export.from": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", items: [{ name: "f", alias: null }] }] }),
+    "ts.type.any": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.any" } }], "void")] }),
+    "ts.type.unknown": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], "void")] }),
+    "ts.type.generic": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.generic", name: "Box", args: ["number"] } }], "void")] }),
+    "ts.type.union": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.union", types: ["string", "number"] } }], "void")] }),
+    "ts.type.readonly": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.readonly", element: "number" } }], "void")] }),
+    "ts.type.paren": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.paren", type: "number" } }], "void")] }),
     "ts.import.default": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "import", source: "./a.js", style: "default", typeOnly: true, items: [{ name: "default", alias: "D" }] }] }),
     "ts.export.namespace": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "namespace", namespace: { name: "ns" }, items: [] }] }),
   }[keyword];
