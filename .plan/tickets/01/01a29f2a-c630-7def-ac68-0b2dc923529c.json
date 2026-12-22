@@ -5,7 +5,7 @@
   "title": "Freeze the first three TypeScript project slices and coverage report",
   "kind": "feature",
   "description": "Pin small Ky, Immer and VS Code slices with exact commit/blob identity and explicit omitted dependencies. Read-only compiler and IR/graph coverage report with stable known gaps, not a release readiness claim.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -34,10 +34,14 @@
     }
   ],
   "createdAt": "2026-12-22T19:11:50.320Z",
-  "updatedAt": "2026-12-22T19:12:17.635Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T19:12:17.599Z",
-    "expiresAt": "2026-12-22T20:12:17.599Z"
-  }
+  "updatedAt": "2026-12-22T19:53:41.173Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reviewed and merged PR #26 to develop only at 23f21f4. Exact frozen Ky/Immer/VS Code baseline: six opaque files, five strict roundtrips; VS Code generated project explicitly partial. LIRA-99 remains open. LIRA-101 tracks real parameter-property receiver-link drift.",
+    "verifiedBy": "Windows: npm test 521/521 incl Chrome, fresh installed gate 9/9, package 1/1; full pinned baseline matches from source checkout and packed API; independent installed 9/9 and six exact sources. No production code change.",
+    "commits": [
+      "23f21f475c0f351a190db65f57c09e487babddcc"
+    ]
+  },
+  "completedAt": "2026-12-22T19:53:41.173Z"
 }
