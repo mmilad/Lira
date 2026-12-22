@@ -98,13 +98,51 @@ test("classes serve both lanes, a type and a value may share a name, and typeof 
     "a.ts": 'import type { C, Foo, x } from "./d.js"\nimport { C as K, Foo as Bar } from "./d.js"\n',
     "d.ts": "export class C {\n}\nexport interface Foo {\n  a: number\n}\nexport const Foo: number = 1\nexport function x(): number {\n  return 1\n}\n",
   });
-  assert.deepEqual(p.issues, []);
+  // The type-only Foo may name the interface or, through typeof, the const:
+  // it is not verified. The value import Foo can only be the const.
+  assert.deepEqual(p.issues.map(i => [i.file, i.code, i.path, i.blocking, i.to]), [["a.ts", "import-unverified", "/body/0/items/1", false, "d.ts"]]);
   assert.deepEqual(p.links.map(l => [l.name, l.declaration, l.lane ?? "value", l.meaning ?? null]), [
-    ["C", "/body/0", "type", "both"], ["Foo", "/body/1", "type", "type"], ["x", "/body/3", "type", "value"],
+    ["C", "/body/0", "type", "both"], ["x", "/body/3", "type", "value"],
     ["K", "/body/0", "value", null], ["Bar", "/body/2", "value", null],
   ]);
   // Only the type-only declaration edge stays out of the runtime graph.
   assert.deepEqual(p.edges.map(e => e.lane), ["type", undefined]);
+});
+
+test("a same-name type and value stay unverified for type-only imports, under typeof and plain type use", () => {
+  const defs = "export interface Foo { a: number }\nexport const Foo: number = 1;\nexport class C {}\nexport const only: number = 1;\n";
+  const sources = {
+    "defs.ts": defs,
+    // Valid strict NodeNext code: typeof reaches the const, a plain use the interface.
+    "shape.ts": "import type { Foo } from './defs.js';\nexport type Shape = typeof Foo;\n",
+    "use.ts": "import type { Foo } from './defs.js';\nexport type Use = Foo;\n",
+    "item.ts": "import { type Foo } from './defs.js';\nexport type Item = typeof Foo;\n",
+    // Controls: a single dual class, a single value through typeof, the value lane of the pair.
+    "dual.ts": "import type { C, only } from './defs.js';\nexport type Dual = { c: C; o: typeof only };\n",
+    "value.ts": "import { Foo } from './defs.js';\nexport const n: number = Foo;\n",
+  };
+  assert.deepEqual(compileProject(sources, { verbatimModuleSyntax: true }).diagnostics, []);
+  const p = resolveProject({ files: sources, entry: "shape.ts" });
+  assert.deepEqual(p.issues.map(i => [i.file, i.code, i.path, i.blocking, i.to]), [
+    ["item.ts", "import-unverified", "/body/0/items/0", false, "defs.ts"],
+    ["shape.ts", "import-unverified", "/body/0/items/0", false, "defs.ts"],
+    ["use.ts", "import-unverified", "/body/0/items/0", false, "defs.ts"],
+  ]);
+  assert.deepEqual(p.links.map(l => [l.from, l.name, l.declaration, l.lane ?? "value", l.meaning ?? null]), [
+    ["dual.ts", "C", "/body/2", "type", "both"], ["dual.ts", "only", "/body/3", "type", "value"],
+    ["value.ts", "Foo", "/body/1", "value", null],
+  ]);
+  // No type-only import creates a runtime link or edge; the per-item clause still loads defs.ts.
+  assert.deepEqual(p.edges.map(e => [e.from, e.lane]), [["dual.ts", "type"], ["item.ts", undefined], ["shape.ts", "type"], ["use.ts", "type"], ["value.ts", undefined]]);
+});
+
+test("a per-item opaque same-name type does not fall back to a known value either", () => {
+  const p = files({
+    "a.ts": 'import { type X } from "./both.js"\n',
+    "both.ts": "export type X = string | number;\nexport const X: number = 1;\n",
+  });
+  assert.deepEqual(p.issues.map(i => [i.code, i.path, i.blocking]), [["import-unverified", "/body/0/items/0", false]]);
+  assert.deepEqual(p.links, []);
 });
 
 test("a value import of a type is reported without a value link; opaque and missing targets are not guessed", () => {
@@ -157,4 +195,15 @@ test("an opaque same-name type does not fall back to a known unrelated value", (
   });
   assert.deepEqual(p.issues.map(i => [i.code, i.blocking]), [["import-unverified", false]]);
   assert.deepEqual(p.links, []);
+});
+
+test("an opaque same-name value also prevents a proven interface from being guessed", () => {
+  const sources = {
+    "a.ts": 'import type { X } from "./both.js"\nexport type Shape = typeof X;\n',
+    "both.ts": "export interface X { a: number }\nexport function X<T extends number>(x: T): T { return x }\n",
+  };
+  assert.deepEqual(compileProject(sources, { verbatimModuleSyntax: true }).diagnostics, []);
+  const p = files(sources);
+  assert.deepEqual(p.links, []);
+  assert.deepEqual(p.issues.map(i => [i.code, i.opaque, i.blocking]), [["import-unverified", ["/body/1"], false]]);
 });

@@ -249,11 +249,13 @@ export function resolveProject(parsers, input) {
         const typed = m.language === "ts" && target.language === "ts";
         const matches = typed ? named.filter(e => serves(e.meaning, lane)) : named.slice(0, 1);
         const opaque = target.opaqueExports.filter(o => mayProvide(o, item.name)).map(o => o.path);
-        // A type-only alias may refer to a value declaration (for example
-        // via typeof). This does not claim how the consumer uses the alias,
-        // and it never creates a value link.
-        const candidates = matches.length || lane !== "type" || opaque.length
-          ? matches : named.filter(e => e.meaning === "value");
+        // A type-only alias may refer to a type or, through typeof, to a
+        // value. Without usage-specific linking a known type and a known
+        // value of one name are both viable, so they stay unverified below
+        // instead of preferring the type. An opaque export that may provide
+        // the same name also leaves both meanings unverified.
+        const candidates = !typed || lane !== "type" ? matches
+          : opaque.length ? [] : named;
         const distinct = new Map(candidates.map(e => [e.path, e]));
         if (distinct.size > 1) {
           issues.push(problem(m.file, "import-unverified", r.to + " has multiple possible declarations for " + item.name + "; the import is not verified.",
