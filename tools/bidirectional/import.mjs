@@ -939,13 +939,18 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // implementation (the compiler symbol's only declaration with a body),
       // never to a signature. With none (declare function, TS2389, TS2391)
       // or several (TS2393) the binding is "signature": nothing is guessed.
-      if (origin && signatureNodes.has(origin)) {
+      // This holds whenever the symbol has a modeled signature, whichever
+      // declaration comes first (a body before its signatures included).
+      let unresolvedOverload = false;
+      if (!receiver && symbol?.declarations?.some(d => signatureNodes.has(d))) {
         const bodies = symbol.declarations.filter(d => ts.isFunctionDeclaration(d) && d.body);
         if (bodies.length === 1) origin = bodies[0];
+        else unresolvedOverload = true;
       }
-      const target = scopeNames.get(origin);
+      const target = unresolvedOverload ? undefined : scopeNames.get(origin);
       // A name declared inside opaque text is "opaque", never "external".
-      const binding = target ? paths.get(target) ?? "opaque"
+      const binding = unresolvedOverload ? "signature"
+        : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
         : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));

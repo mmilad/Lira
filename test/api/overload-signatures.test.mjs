@@ -124,6 +124,50 @@ test("invalid overload groups keep their compiler diagnostics in the exact repri
   assert.ok(!codes(read(cases[0][1])).includes(2391));
 });
 
+test("several bodies bind to 'signature' in every declaration order; one body is the implementation; plain functions are unchanged", () => {
+  const use = "export function u(): void {\n  d(\"a\")\n}\n";
+  const sig = "export function d(x: string): void;\n", body = "export function d(x: any): void {\n}\n";
+  for (const [label, order] of [
+    ["signature first", [sig, body, body]],
+    ["body first", [body, sig, body]],
+    ["bodies first", [body, body, sig]],
+  ]) {
+    const source = order.join("") + use;
+    const r = read(source);
+    assert.ok(codes(r).includes(2393), label + JSON.stringify(r.diagnostics));
+    assert.deepEqual(ops(r), order.map(p => p === sig ? "ts.signature" : "function").concat("function"), label);
+    assert.deepEqual(r.links.filter(l => l.name === "d").map(l => [l.binding, l.capture]), [["signature", false]], label);
+    // No callable is synthesized: the executable functions are the bodies and u.
+    assert.equal(executable(r), 3, label);
+    assert.deepEqual(operations(r.ir).filter(e => order.some((p, i) => p === sig && e.at.startsWith(`/body/${i}`))), [], label);
+    exact(source);
+  }
+  // Exactly one body binds to it, also when it comes before its signature.
+  for (const [source, at] of [
+    [sig + body + use, "/body/1"],
+    [body + sig + use, "/body/0"],
+  ]) {
+    const r = read(source);
+    assert.deepEqual(r.links.filter(l => l.name === "d").map(l => l.binding), [at], source);
+    exact(source);
+  }
+  // Without a signature nothing changes: a sole body is local, duplicate bodies keep the earlier binding.
+  const plain = read(body + use);
+  assert.deepEqual(plain.links.filter(l => l.name === "d").map(l => l.binding), ["/body/0"]);
+  const twice = read(body + body + use);
+  assert.ok(codes(twice).includes(2393));
+  assert.deepEqual(twice.links.filter(l => l.name === "d").map(l => l.binding), ["/body/0"]);
+  exact(body + body + use);
+});
+
+test("a duplicate modifier keeps the whole signature as text, with TS1030", () => {
+  const source = "export export function d(x: string): void;\nexport function d(x: any): void {\n}\n";
+  const r = read(source);
+  assert.deepEqual([r.ir.body[0].op, r.ir.body[0].syntax, r.ir.body[0].text], ["opaque", "FunctionDeclaration", "export export function d(x: string): void;"]);
+  assert.ok(codes(r).includes(1030), JSON.stringify(r.diagnostics));
+  exact(source);
+});
+
 test("a reversed declare export keeps the whole signature as text, with TS1029", () => {
   const source = "declare export function pick(x: number): number;\nexport function use(): number {\n  return pick(1)\n}\n";
   const r = read(source);
