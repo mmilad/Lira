@@ -80,3 +80,9 @@ In VS Code `arrays.ts`, `tail` now exposes `ArrayLike<T>` and the ordered `T | u
 Opaque declaration keyword counts in the exact frozen slices fell Ky 6→1, Immer 5→4, and VS Code 35→17; opaque type counts are 1→1, 3→2, and 27→5. A newly structured parent can expose still-opaque children (Ky expression opacity rises 6→11); these are keyword counts, not a feature-readiness percentage. All six strict native round trips, compiler diagnostics and cross-file binding/omission assertions remain equal.
 
 Both Ky `validateAndMerge` and `deepMerge` expose a real rest parameter, with `deepMerge` now also exposing its plain generic lambda. VS Code `tail` exposes a literal default and `equals` its default callback. Immer `original` and `each` still retain opaque overload declarations separately from their implementations. Default initializer structure and links do not constitute an unconditional runtime read or proven rest forwarding; no source in the frozen corpus was executed.
+
+### Constrained and defaulted callable type parameters (LIRA-109)
+
+In the exact Ky slice, `newHookValue<K extends keyof Hooks>` is now a modeled function with declaration-ordered bound metadata. Its `keyof Hooks` constraint and indexed return remain opaque leaves. Opaque declaration keywords fall from 1 to 0; opaque type keywords rise from 1 to 2 as previously hidden annotation text becomes visible. Immer and VS Code coverage counts are unchanged. In particular, the `original` and `each` overloads remain separate opaque declarations, and generic class declarations are not handled by this milestone.
+
+All six frozen files retain strict native round trips, compiler diagnostic parity, and existing project bindings. Structured bounds do not assert type instantiation or add runtime reads.

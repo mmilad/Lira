@@ -211,9 +211,10 @@ function modeledType(n, exact) {
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
 
-// D091, LIRA-108: `<T, U>` with no constraint, default or modifier (in, out, const).
-const plainTypeParameters = n => n.typeParameters.length > 0 &&
-  n.typeParameters.every(t => !t.constraint && !t.default && !t.modifiers?.length);
+// D091, LIRA-108: `<T, U>`; LIRA-109: also `<T extends C = D>`. A modifier
+// (in, out, const) keeps the callable opaque.
+const simpleTypeParameters = n => n.typeParameters.length > 0 &&
+  n.typeParameters.every(t => !t.modifiers?.length);
 
 function flags(n, allowed) {
   const result = {};
@@ -300,6 +301,22 @@ function analyze(source, moduleName, { externals = false } = {}) {
         return mark(n, opaque(n, key));
       }
     };
+  }
+
+  // LIRA-109 (D107): type parameter names in declaration order (typeParams,
+  // as before) and, when any has a constraint or a default, one bound per
+  // type parameter (typeBounds). A bound spans its whole declaration; its
+  // types are read exactly, so grouping reprints as written. Bounds are
+  // annotations only: they add no reads, links or instantiations.
+  function typeParameters(n, value) {
+    value.typeParams = n.typeParameters.map(t => identifier(t.name));
+    if (!n.typeParameters.some(t => t.constraint || t.default)) return;
+    value.typeBounds = n.typeParameters.map(t => {
+      const bound = {};
+      if (t.constraint) bound.constraint = type(t.constraint, true);
+      if (t.default) bound.default = type(t.default, true);
+      return mark(t, bound);
+    });
   }
 
   const parameter = guard(modelParameter, "kind");
@@ -396,13 +413,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
     if (ts.isArrowFunction(n)) {
-      // LIRA-108 (D106): plain type parameters `<T, U>(...) =>` are TypeScript only;
-      // constraints, defaults and modifiers keep the lambda opaque.
-      if (n.modifiers || (n.typeParameters && !plainTypeParameters(n))) reject(n, "Generic or modified lambda");
+      // LIRA-108 (D106): type parameters `<T, U>(...) =>` are TypeScript only;
+      // LIRA-109 (D107): with constraints and defaults too; modifiers keep the lambda opaque.
+      if (n.modifiers || (n.typeParameters && !simpleTypeParameters(n))) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
         kind: "lambda", receiver: "lexical", params: n.parameters.map(parameter), returns: type(n.type),
       });
-      if (n.typeParameters) lambda.typeParams = n.typeParameters.map(t => identifier(t.name));
+      if (n.typeParameters) typeParameters(n, lambda);
       if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
       else lambda.expression = expr(n.body);
       return lambda;
@@ -579,9 +596,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
   function callable(n, kind, allowed, properties = false) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
-    // D091: plain type parameters of functions; constraints and defaults stay opaque.
+    // D091: plain type parameters of functions.
     // LIRA-108 (D106): methods too (TypeScript only), with or without a body.
-    const generic = n.typeParameters && (kind === "function" || kind === "method") && plainTypeParameters(n);
+    // LIRA-109 (D107): constraints and defaults are kept as typeBounds.
+    const generic = n.typeParameters && (kind === "function" || kind === "method") && simpleTypeParameters(n);
     if ((!signature && !n.body) || (n.typeParameters && !generic) || n.asteriskToken || n.questionToken) reject(n);
     if (!n.name && kind !== "constructor") reject(n, "Anonymous declaration");
     let result = n.type;
@@ -598,7 +616,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       modifiers, params: n.parameters.map(p => properties && p.modifiers?.length ? declare(p, { name: identifier(p.name), type: type(p.type) }) : parameter(p)),
     });
     if (kind !== "constructor" && kind !== "setter") value.returns = type(result);
-    if (generic) value.typeParams = n.typeParameters.map(t => identifier(t.name));
+    if (generic) typeParameters(n, value);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
   }

@@ -293,7 +293,7 @@ test("an absent or opaque local export never gives its consumer a pathless link"
   assert.ok(absent.issues.some(i => i.file === "consumer.ts" && i.code === "import-unverified" && i.reason === "unresolved"));
   const opaque = resolveProject({ files: {
     "consumer.ts": 'import { possible } from "./barrel.js";',
-    "barrel.ts": "function hidden<T extends number>(x: T): T { return x }\nexport { hidden as possible };",
+    "barrel.ts": "function hidden<const T extends number>(x: T): T { return x }\nexport { hidden as possible };",
   } });
   assert.deepEqual(opaque.links, []);
   assert.ok(opaque.issues.some(i => i.file === "barrel.ts" && i.code === "import-unverified"));
@@ -305,7 +305,7 @@ test("a same-name opaque local alternative blocks a false direct type origin, bu
   const entry = 'import type { Foo } from "./barrel.js"; export type Shape = typeof Foo;';
   const same = {
     "consumer.ts": entry,
-    "barrel.ts": "interface Foo { a: number }\nfunction Foo<T extends number>(x: T): T { return x }\nexport { Foo };",
+    "barrel.ts": "interface Foo { a: number }\nfunction Foo<const T extends number>(x: T): T { return x }\nexport { Foo };",
   };
   assert.deepEqual(compileProject(same, { verbatimModuleSyntax: true }).diagnostics, []);
   const unresolved = resolveProject({ files: same });
@@ -313,7 +313,7 @@ test("a same-name opaque local alternative blocks a false direct type origin, bu
   assert.ok(unresolved.issues.some(i => i.file === "consumer.ts" && i.code === "import-unverified"));
   const distinct = resolveProject({ files: {
     "consumer.ts": 'import type { Foo } from "./barrel.js"; export type Shape = Foo;',
-    "barrel.ts": "interface Foo { a: number }\nfunction Else<T extends number>(x: T): T { return x }\nexport type { Foo };",
+    "barrel.ts": "interface Foo { a: number }\nfunction Else<const T extends number>(x: T): T { return x }\nexport type { Foo };",
   } });
   assert.deepEqual(distinct.links.map(l => [l.name, l.lane, l.declaration]), [["Foo", "type", "/body/0"]]);
 });
@@ -355,7 +355,7 @@ test("a non-ASCII opaque local name fails closed; plain ASCII headers still rule
   // Fo\u0301o (with a combining accent) is a different TypeScript name than Foo,
   // but the resolver does not trust its own Unicode tables to prove that.
   const unicode = {
-    "b.ts": "interface Foo { x: number }\nfunction Fo\u0301o<T extends number>(x: T): T { return x; }\nexport type { Foo };\n",
+    "b.ts": "interface Foo { x: number }\nfunction Fo\u0301o<const T extends number>(x: T): T { return x; }\nexport type { Foo };\n",
     "c.ts": 'import type { Foo } from "./b.js";\nexport type S = Foo;\n',
   };
   assert.deepEqual(compileProject(unicode, { verbatimModuleSyntax: true }).diagnostics, []);
@@ -365,7 +365,7 @@ test("a non-ASCII opaque local name fails closed; plain ASCII headers still rule
   // Controls: unrelated plain names followed by <, extends or ( are ruled out.
   const plain = {
     "b.ts": "interface Foo { x: number }\nclass Other<T> {}\ninterface Base { y: number }\ninterface Wide extends Base, Foo {}\n" +
-      "function Else<T extends number>(x: T): T { return x; }\nexport type { Foo };\n",
+      "function Else<const T extends number>(x: T): T { return x; }\nexport type { Foo };\n",
     "c.ts": 'import type { Foo } from "./b.js";\nexport type S = Foo;\n',
   };
   assert.deepEqual(compileProject(plain, { verbatimModuleSyntax: true }).diagnostics, []);

@@ -19,20 +19,20 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 27,
-          "opaque": 1
+          "modeled": 29,
+          "opaque": 0
         },
         "statement": {
-          "modeled": 17,
+          "modeled": 18,
           "opaque": 3
         },
         "expression": {
-          "modeled": 74,
-          "opaque": 11
+          "modeled": 87,
+          "opaque": 13
         },
         "type": {
-          "modeled": 22,
-          "opaque": 1
+          "modeled": 25,
+          "opaque": 2
         }
       },
       "topOpaque": [
@@ -53,11 +53,11 @@
           "count": 2
         },
         {
-          "family": "declaration ts.syntax.FunctionDeclaration",
+          "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
           "count": 1
         },
         {
-          "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
+          "family": "expression ts.syntax.CallExpression",
           "count": 1
         },
         {
@@ -65,7 +65,15 @@
           "count": 1
         },
         {
+          "family": "expression ts.syntax.TypeOperator",
+          "count": 1
+        },
+        {
           "family": "statement ts.syntax.ThrowStatement",
+          "count": 1
+        },
+        {
+          "family": "type ts.syntax.IndexedAccessType",
           "count": 1
         },
         {
