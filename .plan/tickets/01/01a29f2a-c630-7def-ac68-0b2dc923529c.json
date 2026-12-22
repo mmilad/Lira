@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f2a-c630-7def-ac68-0b2dc923529c",
+  "number": 100,
+  "title": "Freeze the first three TypeScript project slices and coverage report",
+  "kind": "feature",
+  "description": "Pin small Ky, Immer and VS Code slices with exact commit/blob identity and explicit omitted dependencies. Read-only compiler and IR/graph coverage report with stable known gaps, not a release readiness claim.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Prioritize actual TypeScript behavior gaps on reproducible real source, not synthetic counts or guessed roles.",
+  "acceptance": [
+    {
+      "text": "Three immutable source manifests with license provenance and byte hash verification",
+      "met": false
+    },
+    {
+      "text": "Fixture-only explicit graph and compiler caps",
+      "met": false
+    },
+    {
+      "text": "Same-source and generated diagnostics plus AST metrics and per-kind opaque counts",
+      "met": false
+    },
+    {
+      "text": "Exact positive and omitted-link controls",
+      "met": false
+    },
+    {
+      "text": "Reproducible report tests distinguish known failures from regression",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-22T19:11:50.320Z",
+  "updatedAt": "2026-12-22T19:12:17.635Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T19:12:17.599Z",
+    "expiresAt": "2026-12-22T20:12:17.599Z"
+  }
+}
