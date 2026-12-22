@@ -211,12 +211,64 @@ function modeledType(n, exact) {
   }
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);
   // D071: (a: number) => number. Parameter names in a type carry no meaning.
+  // LIRA-114 (D112): a function type whose result is a type predicate or an
+  // assertion keeps its exact text; renaming its parameters (p0) would leave
+  // the predicate naming a parameter that no longer exists.
   if (ts.isFunctionTypeNode(n)) {
+    if (n.type && ts.isTypePredicateNode(n.type)) reject(n, "A function type with a type predicate keeps its text");
     if (n.typeParameters || n.parameters.some(p => p.dotDotDotToken || p.questionToken || p.initializer || !p.type ||
         !ts.isIdentifier(p.name) || p.name.text === "this")) reject(n, "Unsupported function type");
     return { kind: "function", params: n.parameters.map(p => type(p.type)), returns: type(n.type) };
   }
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
+}
+
+// LIRA-114 (D112): the result type of a function, method, arrow function or
+// signature (`owner`) may be a type predicate: `x is T`, `asserts x`,
+// `asserts x is T` or `this is T`. It is { kind: "ts.predicate", parameter
+// or receiver, asserts?, type? } with an exact operand, only when the
+// compiler grammar holds and the subject is proven: a parameter of this
+// same callable, by its unique plain name (not a rest element, not a name
+// inside a destructuring pattern, never an outer or global name), or `this`
+// in a non-static method of a class or interface (never a function, an arrow
+// with a lexical this, or a static method). Anything else stays opaque text,
+// as before, so its diagnostics reprint unchanged. Nothing is read at runtime:
+// the predicate adds no references, facts or narrowing.
+const boundNames = name => ts.isIdentifier(name) ? [name.text]
+  : name.elements.flatMap(e => ts.isOmittedExpression(e) ? [] : boundNames(e.name));
+function returnType(owner, n, exact = false) {
+  if (!n || !ts.isTypePredicateNode(n)) return type(n, exact);
+  let value;
+  try {
+    value = predicate(owner, n);
+  } catch (error) {
+    if (!(error instanceof Unsupported)) throw error;
+    value = opaque(n, "kind");
+  }
+  typeOrigins?.set(value, n);
+  return value;
+}
+function predicate(owner, n) {
+  if (n.parent !== owner || owner.type !== n) reject(n, "A type predicate outside a result type");
+  const value = { kind: "ts.predicate" };
+  const subject = n.parameterName;
+  if (ts.isThisTypeNode(subject)) {
+    const host = owner.parent;
+    if (!(ts.isMethodDeclaration(owner) || ts.isMethodSignature(owner)) ||
+        !(ts.isClassLike(host) || ts.isInterfaceDeclaration(host)) ||
+        (owner.modifiers ?? []).some(m => m.kind === K.StaticKeyword)) reject(n, "A this predicate needs a non-static method");
+    value.receiver = true;
+  } else {
+    const name = subject.text;
+    const own = owner.parameters.filter(p => boundNames(p.name).includes(name));
+    if (subject.getText() !== name || own.length !== 1 || !ts.isIdentifier(own[0].name) || own[0].dotDotDotToken)
+      reject(n, "A predicate names one plain parameter of its own callable");
+    value.parameter = name;
+  }
+  if (n.assertsModifier) value.asserts = true;
+  if (n.type) value.type = type(n.type, true);
+  else if (!n.assertsModifier) reject(n, "A predicate needs a type");
+  return value;
 }
 
 // D091, LIRA-108: `<T, U>`; LIRA-109: also `<T extends C = D>`. A modifier
@@ -428,7 +480,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // LIRA-109 (D107): with constraints and defaults too; modifiers keep the lambda opaque.
       if (n.modifiers || (n.typeParameters && !simpleTypeParameters(n))) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
-        kind: "lambda", receiver: "lexical", params: n.parameters.map(parameter), returns: type(n.type),
+        kind: "lambda", receiver: "lexical", params: n.parameters.map(parameter), returns: returnType(n, n.type),
       });
       if (n.typeParameters) typeParameters(n, lambda);
       if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
@@ -682,7 +734,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
       modifiers, params: n.parameters.map(p => properties && p.modifiers?.length ? declare(p, { name: identifier(p.name), type: type(p.type) }) : parameter(p)),
     });
-    if (kind !== "constructor" && kind !== "setter") value.returns = type(result);
+    // LIRA-114 (D112): a function or method result may be a type predicate;
+    // an accessor's or an async result's predicate stays opaque.
+    if (kind !== "constructor" && kind !== "setter") {
+      value.returns = result === n.type && (kind === "function" || kind === "method") ? returnType(n, result) : type(result);
+    }
     if (generic) typeParameters(n, value);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
@@ -786,7 +842,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (!n.name || n.asteriskToken || n.parameters.some(p => p.initializer) ||
         (n.typeParameters && !simpleTypeParameters(n)) ||
         (order.includes("declare") && order.indexOf("declare") < order.indexOf("export"))) reject(n, "Unsupported signature");
-    const value = { op: "ts.signature", name: identifier(n.name), modifiers, params: n.parameters.map(exactParameter), returns: type(n.type, true) };
+    const value = { op: "ts.signature", name: identifier(n.name), modifiers, params: n.parameters.map(exactParameter), returns: returnType(n, n.type, true) };
     if (n.typeParameters) typeParameters(n, value);
     signatureNodes.add(n);
     return mark(n, value);

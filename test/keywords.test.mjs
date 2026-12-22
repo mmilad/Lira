@@ -178,6 +178,8 @@ function blockersFor(keyword, target) {
       body: [{ op: "ts.for", init: [], condition: null, update: [], body: [{ op: "break" }] }] }] }),
     "ts.type_parameter.constraint": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ constraint: "string" }] }] }),
     "ts.type_parameter.default": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ default: "number" }] }] }),
+    "ts.type.predicate": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], { kind: "ts.predicate", parameter: "x", type: "string" })] }),
+    "ts.type.asserts": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], { kind: "ts.predicate", parameter: "x", asserts: true })] }),
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);
   const found = blockers(ir(), target).filter(b => b.keyword === keyword);

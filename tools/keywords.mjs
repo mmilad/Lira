@@ -24,6 +24,11 @@ function typeKeywords(type, path, out) {
   (type.args ?? []).forEach((a, i) => typeKeywords(a, `${path}/args/${i}`, out));
   (type.types ?? []).forEach((m, i) => typeKeywords(m, `${path}/types/${i}`, out));
   if (type.kind === "ts.paren" || type.kind === "ts.keyof") typeKeywords(type.type, path + "/type", out);
+  // LIRA-114 (D112): a type predicate, an assertion, and its optional operand.
+  if (type.kind === "ts.predicate") {
+    if (type.asserts === true) out.push({ keyword: "ts.type.asserts", path });
+    typeKeywords(type.type, path + "/type", out);
+  }
   // LIRA-112: T[K] has an object and an index type.
   if (type.kind === "ts.indexed") {
     typeKeywords(type.object, path + "/object", out);
@@ -241,6 +246,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.declare", description: "The TypeScript declare modifier (an ambient declaration)" },
   { id: "ts.type.keyof", description: "A TypeScript keyof type (keyof T)" },
   { id: "ts.type.indexed", description: "A TypeScript indexed access type (T[K])" },
+  { id: "ts.type.predicate", description: "A TypeScript type predicate result (x is T, this is T)" },
+  { id: "ts.type.asserts", description: "A TypeScript assertion result (asserts x, asserts x is T)" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -283,6 +290,8 @@ const HINTS = {
   "ts.declare": "Lira has no ambient declarations; a declared name has no definition in this module (LIRA-113).",
   "ts.type.keyof": "Lira types have no key-set operator; keyof has no portable meaning yet (LIRA-112).",
   "ts.type.indexed": "Lira types cannot look up a property type by key yet; write the property's type instead (LIRA-112).",
+  "ts.type.predicate": "Lira functions return values and have no type predicates; a boolean result would drop the narrowing callers rely on (LIRA-114).",
+  "ts.type.asserts": "Lira has no assertion functions; a void result would drop the narrowing after the call (LIRA-114).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
