@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29fe1-aa2c-78f8-a160-8d934588eee2",
+  "number": 111,
+  "title": "Structure native TypeScript C-style loops",
+  "kind": "feature",
+  "description": "Model bounded C-style for loops without rewriting or inference, preserve init/test/update/body order, type and lexical scope, precise captures and supported controls. Quantify frozen arrays sample. Keep complex forms explicitly opaque.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T22:31:36.236Z",
+  "updatedAt": "2026-12-22T22:31:37.900Z",
+  "why": "Frozen VS Code arrays slice has 16 opaque C-style ForStatement nodes; preserve native iteration and lexical identity before extending portable support.",
+  "acceptance": [
+    {
+      "text": "Native compiler and runtime parity on authored loop fixtures, exact facts/links/scopes, structured counts and unsupported controls on frozen corpus",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T22:31:37.861Z",
+    "expiresAt": "2026-12-23T00:01:37.861Z"
+  }
+}

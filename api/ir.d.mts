@@ -88,6 +88,11 @@ export type Callable = Declaration & {
 };
 export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })
   | (Declaration & { kind: "property"; type?: TypeRef | null; init?: Expression }) | OpaqueStatement;
+/** LIRA-111 (D108): one step of a C-style for clause. */
+export type ForStep = { op: "assign"; name: string; value: Expression }
+  | { op: "set"; target: Reference; value: Expression }
+  | { op: "call"; callee: Reference; args: Expression[] }
+  | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression; form?: "prefix" | "postfix" };
 export type Statement = { id?: string } & (
   | Binding | ({ op: "call" } & Call)
   | { op: "return"; value: Expression | null }
@@ -100,6 +105,15 @@ export type Statement = { id?: string } & (
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
   | { op: "while"; condition: Expression; body: Statement[] }
+  /**
+   * LIRA-111 (D108): for (init; condition; update) body, TypeScript only.
+   * init is [] (missing), let/const declarators (define nodes of kind
+   * variable or constant, all of one kind) or steps; update is [] or steps.
+   * A step is an assign, set, call or update; an update spelled ++ or -- has
+   * form "prefix" or "postfix" there.
+   */
+  | { op: "ts.for"; init: Binding[] | ForStep[];
+      condition: Expression | null; update: ForStep[]; body: Statement[] }
   // D090: try with a catch (optional plain binding that cannot be read yet) and/or finally.
   | { op: "try"; body: Statement[]; catch: { name: string | null; body: Statement[] } | null; finally: Statement[] | null }
   | { op: "break" } | { op: "continue" }

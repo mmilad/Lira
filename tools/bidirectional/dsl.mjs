@@ -215,6 +215,8 @@ export function hasTsTypes(value) {
   if (value.typeParams && (value.kind === "lambda" || value.kind === "method")) return true;
   // LIRA-109: type parameter constraints and defaults (also on module functions).
   if (value.typeBounds) return true;
+  // LIRA-111: TypeScript-only statements (ts.for), which were opaque before.
+  if (typeof value.op === "string" && value.op.startsWith("ts.")) return true;
   return Object.values(value).some(hasTsTypes);
 }
 export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) || hasTsTypes(ir) ? 2 : IR_VERSION;

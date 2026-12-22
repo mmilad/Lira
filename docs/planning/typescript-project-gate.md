@@ -86,3 +86,9 @@ Both Ky `validateAndMerge` and `deepMerge` expose a real rest parameter, with `d
 In the exact Ky slice, `newHookValue<K extends keyof Hooks>` is now a modeled function with declaration-ordered bound metadata. Its `keyof Hooks` constraint and indexed return remain opaque leaves. Opaque declaration keywords fall from 1 to 0; opaque type keywords rise from 1 to 2 as previously hidden annotation text becomes visible. Immer and VS Code coverage counts are unchanged. In particular, the `original` and `each` overloads remain separate opaque declarations, and generic class declarations are not handled by this milestone.
 
 All six frozen files retain strict native round trips, compiler diagnostic parity, and existing project bindings. Structured bounds do not assert type instantiation or add runtime reads.
+
+### Native C-style loops (LIRA-111)
+
+The exact frozen VS Code arrays slice now models all 16 previously opaque C-style loop roots: 12 in `arrays.ts` (including `equals` with two declarators) and four in `arraysFind.ts`. Opaque statement keywords fall from 20 to 4, while structured statement keywords rise from 165 to 223. Immer's `shallowCopy` exposes its C-style loop, reducing opaque statements from 4 to 3. Ky has no C-style loops in this slice; its destructured for-of controls are unchanged. These are keyword counts, not a percent-complete claim.
+
+All six files still pass the strict native round trip and preserve compiler diagnostics, cross-file bindings and omission outcomes. No frozen code was executed. Separate trusted authored runtime controls compare effect ordering, nested loop control, closure values from distinct iterations and a labeled opaque fallback.

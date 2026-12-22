@@ -148,6 +148,12 @@ export function keywordsOf(ir) {
         (n.items ?? []).forEach((item, i) => { if (item.typeOnly === true) out.push({ keyword: "ts.export.type", path: `${path}/items/${i}` }); });
         return;
       case "for": out.push({ keyword: "stmt.for_each", path }); break;
+      // LIRA-111 (D108): a C-style for loop and its clauses; ++ and -- keep their form.
+      case "ts.for":
+        out.push({ keyword: "ts.for", path });
+        statements(n.init, path + "/init");
+        statements(n.update, path + "/update");
+        break;
       case "call":
         out.push({ keyword: "stmt.call", path });
         return expression({ ...n, kind: "call" }, path);
@@ -215,6 +221,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type_parameter", description: "A TypeScript type parameter of a method or an arrow function" },
   { id: "ts.type_parameter.constraint", description: "A TypeScript type parameter constraint (T extends C)" },
   { id: "ts.type_parameter.default", description: "A TypeScript type parameter default (T = D)" },
+  { id: "ts.for", description: "A TypeScript C-style for loop (for (init; condition; update))" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -253,6 +260,7 @@ const HINTS = {
   "ts.type_parameter": "Lira type parameters belong to module functions only (D091); methods and lambdas cannot declare them yet (LIRA-108).",
   "ts.type_parameter.constraint": "Lira type parameters take any type; a constraint has no portable meaning yet (LIRA-109).",
   "ts.type_parameter.default": "Lira infers type parameters at each call and has no type parameter defaults yet (LIRA-109).",
+  "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
