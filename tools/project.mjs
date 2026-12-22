@@ -186,7 +186,14 @@ export function resolveProject(parsers, input) {
     if (!source.startsWith("./") && !source.startsWith("../")) return { status: "external" };
     const base = normalize((dirname(from) ? dirname(from) + "/" : "") + source);
     if (base === null) return { status: "outside" };
-    const candidates = languageOf(base) ? [base] : [".lira", ".ts", ".mts"].map(ext => base + ext);
+    // LIRA-96: TypeScript ESM writes the emitted name (`./is.js`) for the
+    // source `./is.ts` (`.mjs` for `.mts`). Such a specifier names exactly
+    // that source of the map; no extension is appended (`is.js.ts` is a
+    // different file), and nothing else is looked up.
+    const emitted = /\.m?js$/.exec(base)?.[0];
+    const candidates = languageOf(base) ? [base]
+      : emitted ? [base.slice(0, -emitted.length) + (emitted === ".mjs" ? ".mts" : ".ts")]
+      : [".lira", ".ts", ".mts"].map(ext => base + ext);
     const to = candidates.find(c => modules.has(c));
     return to ? { status: "resolved", to } : { status: "missing", tried: candidates };
   };

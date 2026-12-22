@@ -62,7 +62,7 @@ Typed functions with simple returns, branching and arithmetic can cross the port
 
 `resolveProject({ files, entry? })` from `@mmilad/lira` (`.lira` files) or `@mmilad/lira/typescript` (also `.ts` and `.mts`) resolves imports between the files of an explicit map. Keys are project-relative POSIX paths. Nothing is read from disk or the network, and each file is parsed alone, as by `parse`.
 
-- `./` and `../` imports resolve to a file of the map, trying the written path, then `.lira`, `.ts` and `.mts`. Other sources are `external` edges and are not resolved.
+- `./` and `../` imports resolve to a file of the map, trying the written path, then `.lira`, `.ts` and `.mts`. A specifier ending in `.js` or `.mjs` (TypeScript ESM style, `./is.js`) names exactly the source `is.ts` or `is.mts` of the map; no extension is appended, so `is.js.ts` is never its source (D095). Other sources are `external` edges and are not resolved.
 - Every project issue has `file`. It also has an IR `path` into that file when one exists. Do not require one: `invalid-project-path`, `unreadable-module`, `missing-entry`, `unsupported-project-file` and `import-cycle` have none, and `missing-entry` names a `file` that may not be in the map.
 - Blocking: `import-missing`, `import-outside-project`, `import-not-exported`, `duplicate-export` and `unresolved-export` (all with `path`), and `unreadable-module`, `invalid-project-path` and `missing-entry`.
 - Non-blocking: `import-cycle` (with `cycle`), `unsupported-import` for an import or export kept as opaque text (for example `import type` or `export { x } from`), `unsupported-project-file` and `import-unverified`.
