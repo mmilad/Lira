@@ -93,10 +93,10 @@ function f(s: Stack): void { s.push(1) }` });
     'import d from "x";': ["ImportDeclaration", "/body/0"],
     // LIRA-102 models import type { T }; a type-only default import stays opaque.
     'import type T from "x";': ["ImportDeclaration", "/body/0"],
-    // LIRA-103 models export { a } from "x", LIRA-104 export * from "x";
-    // namespace re-exports stay opaque.
-    'export * as ns from "x";': ["ExportDeclaration", "/body/0"],
-    'export type * as ns from "x";': ["ExportDeclaration", "/body/0"],
+    // LIRA-103 models export { a } from "x", LIRA-104 export * from "x",
+    // LIRA-105 export * as ns from "x"; string and default namespace names stay opaque.
+    'export * as "n s" from "x";': ["ExportDeclaration", "/body/0"],
+    'export type * as default from "x";': ["ExportDeclaration", "/body/0"],
     'function f(): void { throw "x" }': ["ThrowStatement", "/body/0/body/0"],
     // LIRA-32: Error with a computed message is modeled; other error classes stay opaque.
     'function f(m: string): void { throw new TypeError(m) }': ["ThrowStatement", "/body/0/body/0"],

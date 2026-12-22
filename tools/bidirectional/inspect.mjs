@@ -160,7 +160,7 @@ export function describe(ir, links = []) {
       say("Iterates over " + value(n.iterable) + " as " + n.name);
       nested("iterable"); many("body", depth + 1);
     } else if (n.op === "import" || n.op === "export") {
-      say(n.op === "import" ? "Imports from " + n.source : "Exports " + (n.style === "star" ? "everything" : n.items.map(i => i.name).join(", ")) + (typeof n.source === "string" ? " from " + n.source : ""));
+      say(n.op === "import" ? "Imports from " + n.source : "Exports " + (n.style === "star" ? "everything" : n.style === "namespace" ? "the namespace " + n.namespace.name : n.items.map(i => i.name).join(", ")) + (typeof n.source === "string" ? " from " + n.source : ""));
     } else {
       if (n.op === "call") say("Calls " + value({ ...n, kind: "call" }));
       if (n.op === "super") say("Runs the base constructor with " + (n.args.length ? n.args.map(value).join(", ") : "no arguments"));

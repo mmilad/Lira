@@ -58,7 +58,7 @@ test("project paths must stay inside the map and nothing is read from disk", () 
 });
 
 // LIRA-103: static named re-exports are modeled (they were opaque before);
-// export * as ns stays opaque below (export * is modeled since LIRA-104).
+// export * is modeled since LIRA-104 and export * as ns since LIRA-105.
 test("an import through a named re-export links the re-export and its origin", () => {
   const p = resolveTs({ entry: "c.ts", files: {
     "a.ts": "export function f(): number { return 1 }\n",
@@ -131,19 +131,19 @@ test("finite re-export lists, type specifiers and namespace re-exports name exac
   } });
   assert.equal(p.ok, false);
   // f and h are linked through b; U is a type-only re-export (no value
-  // binding); ns comes only from the opaque export * as ns.
+  // binding); LIRA-105: ns is the namespace of a.ts, defined by b's
+  // export * as ns (it does not flatten T into b).
   assert.deepEqual(fileIssues(p, "c.ts"), [
     ["import-type-as-value", "/body/0/items/2", false],
-    ["import-unverified", "/body/0/items/3", false],
     ["import-not-exported", "/body/0/items/4", true],
     ["import-not-exported", "/body/0/items/5", true],
   ]);
-  assert.deepEqual(p.issues.filter(i => i.code === "import-unverified").map(i => i.opaque), [["/body/1"]]);
-  // export * as ns and the empty export {} from stay opaque.
-  assert.deepEqual(fileIssues(p, "b.ts"), [["unsupported-import", "/body/1", false], ["unsupported-import", "/body/2", false]]);
-  assert.deepEqual(p.links.map(l => [l.from, l.name, l.lane ?? "value", l.origin?.declaration ?? l.declaration]), [
-    ["b.ts", "f", "value", "/body/0"], ["b.ts", "h", "value", "/body/0"], ["b.ts", "U", "type", "/body/1"],
-    ["c.ts", "f", "value", "/body/0"], ["c.ts", "h", "value", "/body/0"],
+  assert.deepEqual(p.issues.filter(i => i.code === "import-unverified"), []);
+  // The empty export {} from stays opaque.
+  assert.deepEqual(fileIssues(p, "b.ts"), [["unsupported-import", "/body/2", false]]);
+  assert.deepEqual(p.links.map(l => [l.from, l.name, l.lane ?? "value", l.origin?.declaration ?? l.declaration, l.namespaceModule ?? null]), [
+    ["b.ts", "f", "value", "/body/0", null], ["b.ts", "h", "value", "/body/0", null], ["b.ts", "U", "type", "/body/1", null],
+    ["c.ts", "f", "value", "/body/0", null], ["c.ts", "h", "value", "/body/0", null], ["c.ts", "ns", "value", "/body/1", "a.ts"],
   ]);
 });
 

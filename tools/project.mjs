@@ -56,6 +56,14 @@ function exportsOf(ir) {
   ir.body.forEach((n, i) => {
     if (n.op === "define" && n.modifiers?.export) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
     if (n.op !== "export") return;
+    // LIRA-105: `export * as ns from "./m.js"` exports one name, m's
+    // namespace object; it is never flattened to m's member names. path is
+    // the defining statement; nothing in m is a declaration of ns.
+    if (n.style === "namespace") {
+      out.push({ name: n.namespace.name, local: null, path: "/body/" + i, at: `/body/${i}/namespace`, meaning: "any",
+        namespace: { source: n.source }, ...typeLane(n.typeOnly === true) });
+      return;
+    }
     n.items.forEach((item, k) => {
       const at = `/body/${i}/items/${k}`, name = item.alias ?? item.name, type = n.typeOnly === true || item.typeOnly === true;
       // export { a as b } from "./m.js" forwards m's export a; it binds nothing here.
@@ -282,7 +290,9 @@ export function resolveProject(parsers, input) {
   // LIRA-103: what `name` means in `file` for one lane, following explicit
   // named exports (local forwarding of imports and `export { } from`) to
   // the declaration. Outcomes:
-  // - found: { file, path, meaning, name, via } (via lists each forwarding hop);
+  // - found: { file, path, meaning, name, via } (via lists each forwarding hop;
+  //   LIRA-105: for a namespace export, path is its statement and
+  //   namespaceModule the module it names);
   // - type-as-value: the name is only reachable by type uses;
   // - not-exported;
   // - unverified, with a reason: ambiguous (several possible declarations),
@@ -297,6 +307,10 @@ export function resolveProject(parsers, input) {
   // changes an outcome.
   const memo = new Map();
   let stackHits = 0;
+  // What a found result denotes. LIRA-105: every namespace export of one
+  // module denotes that module's namespace object, as the compiler resolves
+  // both aliases to the same module symbol; other results are their declaration.
+  const identity = x => x.namespaceModule ? "namespace\n" + x.namespaceModule : x.file + "\n" + x.path;
   const onStack = (stack, lane, file, name) => stack.findIndex(s => s.lane === lane && s.file === file && s.name === name);
   // Each stack frame records how it was entered: `star` through a star
   // export, otherwise through an import, named re-export or seed item.
@@ -338,7 +352,7 @@ export function resolveProject(parsers, input) {
     }
     // Without usage-specific linking, a known type and a known value of one
     // name are both viable for a type use; distinct declarations stay unverified.
-    const distinct = [...new Map(found.map(x => [x.file + "\n" + x.path, x])).values()];
+    const distinct = [...new Map(found.map(x => [identity(x), x])).values()];
     if (distinct.length > 1) return { kind: "unverified", reason: "ambiguous" };
     if (distinct.length) return distinct[0];
     if (opaque.length) return { kind: "unverified", reason: "opaque", opaque };
@@ -369,7 +383,7 @@ export function resolveProject(parsers, input) {
   const starLookup = (m, name, lane, stack) => {
     const found = [], typeHits = [];
     let uncertain = null;
-    const at = x => x.file + "\n" + x.path;
+    const at = identity;
     for (const s of m.stars) {
       const r = resolveSource(m.file, s.source);
       const t = r.status === "resolved" ? modules.get(r.to) : null;
@@ -395,6 +409,11 @@ export function resolveProject(parsers, input) {
     // A type-only provider of another declaration next to a value provider
     // is a star conflict as well: TypeScript excludes the name.
     if (distinct.length > 1 || (distinct.length && typeHits.some(k => k !== at(distinct[0])))) return { kind: "unverified", reason: "ambiguous" };
+    // LIRA-105: an erased and a runtime route to one module's namespace are
+    // distinct aliases, and the compiler keeps the one it meets first (type
+    // first: TS1485/TS1362 for a value use). That order is not modeled, so
+    // the choice stays unverified.
+    if (distinct[0]?.namespaceModule && typeHits.length) return { kind: "unverified", reason: "ambiguous" };
     if (uncertain) return uncertain;
     if (distinct.length) return distinct[0];
     if (!typeHits.length) return null;
@@ -405,6 +424,14 @@ export function resolveProject(parsers, input) {
     const opaque = e.at && e.local ? m.opaqueLocals.filter(o => mayProvide(o, e.local)).map(o => o.path) : [];
     if (opaque.length) return { kind: "unverified", reason: "opaque", opaque };
     if (!e.path) return { kind: "unverified", reason: "unresolved" };
+    // LIRA-105: a namespace export is found at its statement and names the
+    // resolved module (namespaceModule). A missing, external, outside or
+    // unreadable module proves nothing: no target is synthesized.
+    if (e.namespace) {
+      const r = resolveSource(m.file, e.namespace.source);
+      if (r.status !== "resolved" || !modules.get(r.to).unit.ir) return { kind: "unverified", reason: "unresolved" };
+      return { kind: "found", file: m.file, path: e.path, meaning: e.meaning, name: e.name, via: [], namespaceModule: r.to };
+    }
     if (!e.forward) return { kind: "found", file: m.file, path: e.path, meaning: e.meaning, name: e.local ?? e.name, via: [] };
     const r = resolveSource(m.file, e.forward.source);
     if (r.status !== "resolved") return { kind: "unverified", reason: "unresolved" };
@@ -429,7 +456,8 @@ export function resolveProject(parsers, input) {
       links.push({ from: m.file, at, name: item.alias ?? item.name, to, binding, imported: name,
         ...(first.path ? { declaration: first.path } : {}),
         ...(lane === "type" ? { lane: "type", meaning: x.meaning } : {}),
-        ...(x.via.length ? { origin: { file: x.file, ...(x.path ? { declaration: x.path } : {}), name: x.name }, via: x.via } : {}) });
+        ...(x.via.length ? { origin: { file: x.file, ...(x.path ? { declaration: x.path } : {}), name: x.name }, via: x.via } : {}),
+        ...(x.namespaceModule ? { namespaceModule: x.namespaceModule } : {}) });
       return;
     }
     if (x.kind === "not-exported") {
@@ -465,6 +493,8 @@ export function resolveProject(parsers, input) {
       // loads the module even when every item is a type (`export {} from`).
       // LIRA-104: a star re-export is an edge without items: `export type *`
       // is a type edge, `export *` a runtime edge, whatever it provides.
+      // LIRA-105: likewise `export type * as ns` (type) and `export * as ns`
+      // (runtime: it loads the module even when only types are used).
       if (n.op === "export" && typeof n.source === "string") {
         const r = resolveSource(m.file, n.source);
         const typeEdge = n.typeOnly === true;
@@ -512,9 +542,23 @@ export function resolveProject(parsers, input) {
           }
           return;
         }
+        // LIRA-105: a namespace export names a module, not a declaration; link it only when that module resolves.
+        // A portable value import must not revive an erased TS namespace.
+        if (exported.namespace && exported.exportLane === "type" && lane === "value") {
+          issues.push(problem(m.file, "import-type-as-value", item.name + " is only a type in " + r.to + ".",
+            { path: at, blocking: false, to: r.to }));
+          return;
+        }
+        const ns = exported.namespace ? resolveSource(r.to, exported.namespace.source) : null;
+        if (ns && (ns.status !== "resolved" || !modules.get(ns.to).unit.ir)) {
+          issues.push(problem(m.file, "import-unverified", r.to + " forwards " + item.name + " through a re-export that does not resolve to a declaration; the import is not verified.",
+            { path: at, blocking: false, to: r.to, reason: "unresolved" }));
+          return;
+        }
         links.push({ from: m.file, at, name: item.alias ?? item.name, to: r.to, binding: "export",
           imported: item.name, ...(exported.path ? { declaration: exported.path } : {}),
-          ...(lane === "type" ? { lane: "type", meaning: exported.meaning } : {}) });
+          ...(lane === "type" ? { lane: "type", meaning: exported.meaning } : {}),
+          ...(ns ? { namespaceModule: ns.to } : {}) });
       });
     });
   }
