@@ -129,7 +129,7 @@ let typeOrigins = null;
 // (ts.paren), and a form the writer would respell (a function type, whose
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
-const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.generic", "ts.union", "ts.readonly", "ts.paren"]);
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren"]);
 function type(n, exact = false) {
   if (!n) return null;
   try {
@@ -190,6 +190,9 @@ function modeledType(n, exact) {
   // annotation stays null. An untyped field is still `name: unknown` (D042).
   if (n.kind === K.AnyKeyword) return { kind: "ts.any" };
   if (n.kind === K.UnknownKeyword) return { kind: "ts.unknown" };
+  // LIRA-108 (D106): explicit `undefined` (TypeScript only), distinct from
+  // null, void (a missing result) and an omitted annotation (null).
+  if (n.kind === K.UndefinedKeyword) return { kind: "ts.undefined" };
   // LIRA-84: { a: T; b: U } with plain required fields is a record type.
   if (ts.isTypeLiteralNode(n) && n.members.length) {
     return { kind: "record", fields: n.members.map(m => {
@@ -207,6 +210,10 @@ function modeledType(n, exact) {
   }
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
+
+// D091, LIRA-108: `<T, U>` with no constraint, default or modifier (in, out, const).
+const plainTypeParameters = n => n.typeParameters.length > 0 &&
+  n.typeParameters.every(t => !t.constraint && !t.default && !t.modifiers?.length);
 
 function flags(n, allowed) {
   const result = {};
@@ -296,10 +303,28 @@ function analyze(source, moduleName, { externals = false } = {}) {
   }
 
   const parameter = guard(modelParameter, "kind");
+  // LIRA-108 (D106): an identifier parameter may be optional (`x?: T`),
+  // have a default (`x: T = value`) or collect the rest (`...xs: T[]`);
+  // these are TypeScript-only flags. Destructuring, `this`, modifiers and
+  // combinations TypeScript rejects stay opaque. The default is read as an
+  // ordinary expression after the parameter name is declared; its reads
+  // link like any other read, and facts never evaluate it.
   function modelParameter(n) {
-    if (n.modifiers || n.dotDotDotToken || n.questionToken || n.initializer || n.name.getText() === "this")
+    if (n.modifiers || !ts.isIdentifier(n.name) || n.name.getText() === "this" ||
+        (n.questionToken && n.initializer) || (n.dotDotDotToken && (n.questionToken || n.initializer)))
       reject(n, "Expected a plain parameter");
-    return declare(n, { name: identifier(n.name), type: type(n.type) });
+    const value = declare(n, { name: identifier(n.name), type: type(n.type) });
+    if (n.dotDotDotToken) value.rest = true;
+    if (n.questionToken) value.optional = true;
+    if (n.initializer) {
+      value.default = expr(n.initializer);
+      // Opaque text starts inside parentheses; printing it bare can turn a
+      // comma expression into two parameters. Keep the whole parameter in
+      // that case; structured defaults may receive safe printer grouping.
+      if (ts.isParenthesizedExpression(n.initializer) && value.default.kind === "opaque")
+        reject(n, "A parenthesized opaque default keeps its text");
+    }
+    return value;
   }
 
   function access(n) {
@@ -371,10 +396,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
     if (ts.isArrowFunction(n)) {
-      if (n.typeParameters || n.modifiers) reject(n, "Generic or modified lambda");
+      // LIRA-108 (D106): plain type parameters `<T, U>(...) =>` are TypeScript only;
+      // constraints, defaults and modifiers keep the lambda opaque.
+      if (n.modifiers || (n.typeParameters && !plainTypeParameters(n))) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
         kind: "lambda", receiver: "lexical", params: n.parameters.map(parameter), returns: type(n.type),
       });
+      if (n.typeParameters) lambda.typeParams = n.typeParameters.map(t => identifier(t.name));
       if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
       else lambda.expression = expr(n.body);
       return lambda;
@@ -552,8 +580,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
     // D091: plain type parameters of functions; constraints and defaults stay opaque.
-    const generic = n.typeParameters && kind === "function" &&
-      n.typeParameters.every(t => !t.constraint && !t.default && !t.modifiers?.length);
+    // LIRA-108 (D106): methods too (TypeScript only), with or without a body.
+    const generic = n.typeParameters && (kind === "function" || kind === "method") && plainTypeParameters(n);
     if ((!signature && !n.body) || (n.typeParameters && !generic) || n.asteriskToken || n.questionToken) reject(n);
     if (!n.name && kind !== "constructor") reject(n, "Anonymous declaration");
     let result = n.type;
@@ -601,8 +629,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
     const ctor = callable(n, "constructor", visibility, true);
     const at = ctor.body[0]?.op === "super" ? 1 : 0;
     ctor.body.splice(at, 0, ...writes);
-    // The references of a leading super(...) statement come first.
+    // LIRA-108: the references of parameter defaults come first, as
+    // TypeScript evaluates them before the body; then those of a leading
+    // super(...) statement, then the lowered writes.
     let split = start;
+    while (split < references.length && references[split].token && references[split].token.end <= n.body.pos) split++;
+    // The references of a leading super(...) statement come next.
     const head = at ? n.body.statements[0] : null;
     while (head && split < references.length && references[split].token &&
       references[split].token.pos >= head.pos && references[split].token.end <= head.end) split++;
