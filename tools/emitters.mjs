@@ -861,13 +861,15 @@ function emitTsDeclRaw(node, imported) {
   if (node.op === "define" && node.kind === "type") return `${node.modifiers?.export ? "export " : ""}type ${node.name} = ${emitTsType(node.type)};`;
   if (node.op === "import") {
     const from = emitTsImportSpecifier(node.source);
+    // LIRA-102: whole-clause `import type` and per-item `type` keep their form.
+    const whole = node.typeOnly === true ? "type " : "";
     if (node.style === "namespace") {
-      return `import * as ${node.alias} from ${JSON.stringify(from)};`;
+      return `import ${whole}* as ${node.alias} from ${JSON.stringify(from)};`;
     }
     const parts = node.items.map((it) =>
-      it.alias ? `${it.name} as ${it.alias}` : it.name,
+      (it.typeOnly === true ? "type " : "") + (it.alias ? `${it.name} as ${it.alias}` : it.name),
     );
-    return `import { ${parts.join(", ")} } from ${JSON.stringify(from)};`;
+    return `import ${whole}{ ${parts.join(", ")} } from ${JSON.stringify(from)};`;
   }
   if (node.op === "export") {
     const parts = node.items.map((it) =>

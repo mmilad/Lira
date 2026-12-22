@@ -19,8 +19,8 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 14,
-          "opaque": 8
+          "modeled": 18,
+          "opaque": 6
         },
         "statement": {
           "modeled": 4,
@@ -39,10 +39,6 @@
         {
           "family": "declaration ts.syntax.Parameter",
           "count": 5
-        },
-        {
-          "family": "declaration ts.syntax.ImportDeclaration",
-          "count": 2
         },
         {
           "family": "expression ts.syntax.NewExpression",
@@ -92,7 +88,7 @@
       "diagnosticParity": [
         7,
         7,
-        "equal",
+        "changed",
         "equal",
         []
       ],
@@ -121,9 +117,9 @@
         ]
       ],
       "unresolved": {
-        "missing": 0,
+        "missing": 2,
         "unverified": 0,
-        "unsupported": 2,
+        "unsupported": 0,
         "ambiguous": "unmeasured",
         "intentional": 2,
         "unexpected": 0,

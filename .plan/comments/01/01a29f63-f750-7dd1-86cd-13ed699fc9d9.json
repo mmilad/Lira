@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f63-f750-7dd1-86cd-13ed699fc9d9",
+  "ticketId": "01a29f55-fa44-7bef-8b9e-ae2f2752999d",
+  "body": "Team handoff | narrowed review-fix | Claude | Independent reviewer. Whole and per-item imported type aliases with viable interface and same-name value declarations now unverified without a guessed link; opaque viable alternative either direction also unverified, unique type/value/class controls retain links. Exact typeof and worker controls have no compiler errors. Windows full including Chrome, focused 44/44, fresh installed 31/31, package 1/1; both real pinned baseline replays unchanged.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T20:14:18.448Z"
+}

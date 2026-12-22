@@ -862,3 +862,12 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - The lowered `set` now records the receiver link `this` → constructor with `capture: false`, followed by the value link to the parameter, at the position the explicit statement has: after the references of a leading `super(...)`, before the rest of the body.
 - The synthetic target has no source token, so it has no span; the write and its value keep the parameter's spans. Explicit assignments, modifiers, member order, opaque fallbacks and portable checks are unchanged.
 - Equal IR and links make the lowered form round trip; they say nothing about raw AST shape, which still differs (the reprint is the explicit form).
+
+## D100 — TypeScript type-only imports are modeled with a separate type lane (LIRA-102)
+
+2026-12-22. `import type { T }`, `import { type T, x }`, aliases and `import type * as ns` were kept as opaque text, so the project resolver saw no edge or link for them. Their meaning is pinned to TypeScript 5.9.3 with NodeNext and `verbatimModuleSyntax`, checked with `transpileModule` output only (nothing is executed).
+
+- The reader records `typeOnly: true` on the whole import or on one named item; the TypeScript writer reprints exactly that syntax. Default type imports and `import type { type T }` stay opaque. Lira and Python refuse the feature with keyword `ts.import.type`.
+- A whole `import type` clause emits nothing, so its edge has `lane: "type"` and is left out of cycles and `reachable`. A clause whose items are all `type` emits `import {} from`: it still loads the module, so it stays a runtime edge and cycle candidate with no value links. A mixed clause keeps its value edge.
+- Type links carry `lane: "type"` and the exported declaration's meaning: interface and type alias are `type`, const and function `value` (a type may use it through `typeof`), class `both`. A same-name type and value do not count as a duplicate export. A value import picks the value; a type-only import of such a pair (or of any name with several possible declarations) is `import-unverified` without a link, because it may mean either (`typeof Foo` or `Foo`) and links are not usage-specific yet.
+- A TypeScript value import of a type-only export does not create a value link and adds the non-blocking `import-type-as-value`. Opaque or missing targets get the existing diagnostics and no guessed link. Remote named re-exports, `export type` and star barrels are not modeled.
