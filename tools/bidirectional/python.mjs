@@ -20,6 +20,11 @@ function children(node) {
   for (let c = node.firstChild; c; c = c.nextSibling) result.push(c);
   return result;
 }
+// D094: a comment inside brackets is a child of the node around it.
+function hasComment(node) {
+  for (let c = node.firstChild; c; c = c.nextSibling) if (c.name === "Comment" || hasComment(c)) return true;
+  return false;
+}
 
 // D093 (LIRA-77): Lezer recovers from some input CPython rejects. These
 // checks refuse it: indentation and tabs, unterminated strings and bracket
@@ -175,6 +180,10 @@ export function importPython(source, name = "input") {
       return literal("string", raw.slice(1, -1));
     }
     if (n.name === "ParenthesizedExpression" && parts.length === 3) return expr(parts[1], path);
+    // D094: an expression with a comment keeps its exact text. The structure
+    // checks below (boolean grouping, chained comparisons) would misread it.
+    // This follows the unwrap above: the writer adds parentheses around opaque text.
+    if (hasComment(n)) return { kind: "opaque", language: "py", syntax: n.name, text: raw };
     // D092: a positional call of a plain name. print and append stay native:
     // Lira's builtins format and mutate differently from Python's.
     const call = callParts(n);
@@ -209,7 +218,7 @@ export function importPython(source, name = "input") {
   }
 
   function callParts(n) {
-    if (n?.name !== "CallExpression") return null;
+    if (n?.name !== "CallExpression" || hasComment(n)) return null;
     const [callee, list, ...rest] = children(n);
     if (rest.length || callee?.name !== "VariableName" || list?.name !== "ArgList") return null;
     const name = text(callee);
@@ -231,8 +240,9 @@ export function importPython(source, name = "input") {
 
   // A native statement can stay inside a modeled suite when moving it
   // cannot change indentation inside its text (including multiline strings).
-  function native(n, path, depth) {
-    const raw = text(n).replace(/[\r\n]+$/, "");
+  // end extends the text over a comment on the statement's last line (D094).
+  function native(n, path, depth, end = n.to) {
+    const raw = source.slice(n.from, end).replace(/[\r\n]+$/, "");
     if (/[\r\n]/.test(raw)) {
       const start = source.lastIndexOf("\n", n.from - 1) + 1;
       expect(source.slice(start, n.from) === "    ".repeat(depth));
@@ -267,10 +277,38 @@ export function importPython(source, name = "input") {
     expect(n?.name === "Body");
     const statements = children(n).slice(1);
     if (statements.length === 1 && statements[0].name === "PassStatement") return [];
+    // D094: Lezer places a comment line between two statements of a suite
+    // into its Body, and a comment after code into the Body that holds that
+    // line. A comment on its own line at the suite's indentation becomes an
+    // opaque Comment statement; a comment after a statement stays in that
+    // statement's native text. Any other placement (after a header colon,
+    // another column, before else) keeps the declaration opaque.
+    const first = statements.find(s => s.name !== "Comment");
+    expect(first);
+    const lineStart = at => Math.max(source.lastIndexOf("\n", at - 1), source.lastIndexOf("\r", at - 1)) + 1;
+    const indent = source.slice(lineStart(first.from), first.from);
+    const items = [];
+    for (const s of statements) {
+      if (s.name !== "Comment") { items.push({ node: s, end: null }); continue; }
+      const prefix = source.slice(lineStart(s.from), s.from);
+      if (!/\S/.test(prefix)) { expect(prefix === indent); items.push({ comment: s }); continue; }
+      const prev = items.at(-1);
+      expect(prev?.node && prev.end === null);
+      const between = source.slice(prev.node.from + text(prev.node).trimEnd().length, s.from);
+      expect(!/\S|[\r\n]/.test(between));
+      prev.end = s.to;
+    }
     scopes.push(new Set());
-    const out = statements.map((s, i) => {
+    const out = items.map((item, i) => {
       const at = path + "/" + i;
+      if (item.comment) {
+        spans[at] = { start: item.comment.from, end: item.comment.to };
+        pending.push(at);
+        return { op: "opaque", language: "py", syntax: "Comment", text: text(item.comment) };
+      }
+      const s = item.node;
       mark(s, at);
+      if (item.end !== null) return native(s, at, depth, item.end);
       const parts = children(s);
       switch (s.name) {
         case "AssignStatement": {
@@ -296,7 +334,9 @@ export function importPython(source, name = "input") {
           return { op: "call", callee: e.callee, args: e.args };
         }
         case "ReturnStatement":
-          expect(parts.length <= 2);
+          // D094: return a, b has no single value node (Lezer lists the
+          // items); the statement keeps its exact text.
+          if (parts.length > 2) return native(s, at, depth);
           return { op: "return", value: parts[1] ? expr(parts[1], at + "/value") : null };
         case "BreakStatement": return { op: "break" };
         case "ContinueStatement": return { op: "continue" };
@@ -330,6 +370,8 @@ export function importPython(source, name = "input") {
     expect(n.name === "FunctionDefinition" && [4, 5].includes(parts.length) && parts[0].name === "def");
     const [, id, args] = parts, result = parts.length === 5 ? parts[3] : null, suite = parts.at(-1);
     expect(args.name === "ParamList" && (!result || result.name === "TypeDef"));
+    // The writer regenerates the signature, so a comment in it would be lost.
+    expect(!hasComment(args) && !(result && hasComment(result)));
     // Lezer may omit positional-only "/" from the children. Never
     // reconstruct a signature if any non-whitespace token is unaccounted for.
     const tokens = children(args);
@@ -361,6 +403,9 @@ export function importPython(source, name = "input") {
     expect(n.name === "ClassDefinition");
     const parts = children(n);
     expect(parts.length === 3 && parts[2].name === "Body");
+    // D094: comments directly in a class body keep the class opaque; comments
+    // inside method bodies and native members are handled there.
+    expect(!children(parts[2]).some(m => m.name === "Comment"));
     return { op: "define", kind: "class", name: text(parts[1]), modifiers: {}, extends: null,
       implements: [], members: children(parts[2]).slice(1).map((m, i) => {
         const at = path + "/members/" + i;
@@ -386,7 +431,6 @@ export function importPython(source, name = "input") {
     end = n.from + raw.length;
     pending = [];
     try {
-      expect(!raw.includes("#"));
       body.push(declaration(n, path));
     } catch (e) {
       if (e !== unsupported) throw e;

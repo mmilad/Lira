@@ -163,6 +163,7 @@ export const WRITERS = {
 const HINTS = {
   "ts.annotation.omitted": "Lira needs explicit parameter and field types. Try function double(x: number) { return x * 2; }",
   "py.syntax.OmittedAnnotation": "Without an annotation the type is unknown; Lira needs explicit parameter and result types. Try def double(x: float) -> float:",
+  "py.syntax.Comment": "Comments inside a Python function are kept as Python text; Lira and TypeScript output cannot carry them yet (D094).",
   "ts.lambda": "Lira lambdas have one expression as their body (LIRA-27, D071).",
   "ts.call.ordinary": "The call would collide with a Lira builtin of the same name.",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",

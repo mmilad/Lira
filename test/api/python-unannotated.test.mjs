@@ -138,7 +138,12 @@ test("real colorsys yields callable profiles without guessed types or portable o
   assert.ok(r.ir, JSON.stringify(r.issues[0]));
   const modeled = r.ir.body.map((n, i) => [n, "/body/" + i]).filter(([n]) => n.op === "define" && n.kind === "function");
   assert.ok(modeled.length >= 1, "colorsys has at least one modeled callable");
+  // D094: comments and return a, b no longer hide functions; every module
+  // level def is modeled (CPython 3.12: two before D094, all seven after).
+  assert.deepEqual(modeled.map(([n]) => n.name), [...source.matchAll(/^def (\w+)\(/gm)].map(m => m[1]));
+  assert.ok(!r.ir.body.some(n => n.op === "opaque" && n.syntax === "FunctionDefinition"));
   const facts = JSON.parse(file(r, "facts"));
+  assert.ok(facts.operations.some(o => o.action === "opaque" && o.name === "py.Comment" && o.scope !== ""));
   for (const [n, at] of modeled) {
     assert.ok(slice(source, r.spans[at]).startsWith("def " + n.name + "("), n.name);
     assert.ok(facts.operations.some(o => o.action === "function" && o.name === n.name && o.at === at), n.name);

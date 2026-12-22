@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29e92-c88c-7856-a27c-31961960f13a",
+  "number": 94,
+  "title": "Preserve callable evidence around Python comments and tuple returns",
+  "kind": "bug",
+  "description": "Model safe enclosing Python callables without erasing comment trivia or interpreting unsupported statements. Keep unsupported slices native and portable outputs conservative.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e1a-7048-81f6-f422b09d3f0d",
+  "acceptance": [
+    {
+      "text": "Minimal comment and implicit tuple return examples retain source evidence",
+      "met": false
+    },
+    {
+      "text": "Machine-check native AST parity and comment retention",
+      "met": false
+    },
+    {
+      "text": "No new portable emission of unsupported functions",
+      "met": false
+    },
+    {
+      "text": "Installed package and full regression suite pass",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Pack Lira and install it as a consumer",
+      "Read CPython 3.12 colorsys source without importing it",
+      "Convert Python to JSON facts and Python"
+    ],
+    "expected": "Preserved callable identities and modeled body evidence; identical native AST and retained comments",
+    "actual": "Five of seven colorsys function declarations become opaque"
+  },
+  "createdAt": "2026-12-22T16:25:49.452Z",
+  "updatedAt": "2026-12-22T16:25:53.265Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T16:25:53.231Z",
+    "expiresAt": "2026-12-22T17:25:53.231Z"
+  }
+}

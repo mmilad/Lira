@@ -814,3 +814,11 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - A failure is a blocking `py-syntax` issue "Invalid Python: <message>." with the exact range, the same code as a Lezer error.
 - Measured: all 30 invalid samples are refused, and over 7218 CPython standard library files the checks refuse no file CPython accepts. Lezer itself still fails on 318 valid stdlib files (bare `yield` expressions, `match`, float literals such as `24.*3600.`); those are refused, never misread. All 6900 files that read produce a Python AST equal to CPython's after Python → IR → Python.
 - The checks are not a full compiler: name resolution, `return` outside functions and similar compile-time errors remain CPython's job. CPython stays a test oracle only; the reader never runs Python.
+
+## D094 — Comments and tuple returns keep Python functions modeled
+
+2026-12-22. Any `#` inside a top-level declaration made the whole declaration opaque, and so did `return a, b`. In CPython 3.12 `colorsys` only `rgb_to_yiq` and `_v` were modeled; the other five functions were opaque because of ordinary comments or tuple returns.
+
+- An own-line comment at its suite's indentation becomes an opaque `py.syntax.Comment` statement with the exact text. A comment after code stays in that statement's native text, which keeps it on its line. A comment inside brackets keeps the enclosing expression or statement as exact native text, so boolean grouping, chained comparisons and argument lists are never rebuilt around it. Every other placement keeps the declaration opaque, as before.
+- `return` with several items or a trailing comma stays a native statement.
+- Comments carry no semantics: CPython parses the Python output to the same AST, and the reparse check refuses a forged or moved Comment statement. They are not translated: Lira and TypeScript are refused at the comment's path. Facts show an `opaque py.Comment` event and never guess types (LIRA-93 rules apply unchanged).
