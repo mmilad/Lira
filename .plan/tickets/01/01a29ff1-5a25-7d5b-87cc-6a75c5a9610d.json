@@ -5,13 +5,13 @@
   "title": "Structure TypeScript keyof and indexed access types",
   "kind": "feature",
   "description": "Represent the two opaque type leaves in the real Ky newHookValue signature, preserving TypeScript-native type syntax, order and precedence.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-22T22:48:44.325Z",
-  "updatedAt": "2026-12-22T22:48:57.449Z",
+  "updatedAt": "2026-12-22T22:54:08.995Z",
   "why": "The frozen Ky newHookValue signature exposes both opaque forms even after generic bounds are modeled.",
   "acceptance": [
     {
@@ -31,9 +31,13 @@
       "met": false
     }
   ],
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T22:48:57.411Z",
-    "expiresAt": "2026-12-23T00:18:57.411Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Closed after independent approval of PR #38 exact bcda23d. Native keyof and indexed-access type nodes preserve syntax/grouping, no invented type/runtime links. Ky modeled types 25 to 31 and two opaque leaves eliminated from original generic bound and return.",
+    "verifiedBy": "Windows/Chrome 644/644; packed 152/152, independent 156/156; frozen six strict unchanged diagnostics and graph; standard package smoke 1/1",
+    "commits": [
+      "88ade008d53b4a41c7deb9768eac61426dfae6ff"
+    ]
+  },
+  "completedAt": "2026-12-22T22:54:08.995Z"
 }
