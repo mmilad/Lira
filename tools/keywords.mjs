@@ -121,6 +121,7 @@ export function keywordsOf(ir) {
     if (n.implements?.length) out.push({ keyword: "rel.implements", path });
     // D091: type parameters of generic functions.
     // LIRA-108 (D106): type parameters of a method are TypeScript only.
+    // LIRA-115 (D113): so are those of a class.
     const typeParameter = n.kind === "function" ? "decl.type_parameter" : "ts.type_parameter";
     (n.typeParams ?? []).forEach((_, i) => out.push({ keyword: typeParameter, path: `${path}/typeParams/${i}` }));
     typeBounds(n, path);
@@ -238,7 +239,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.param.optional", description: "A TypeScript optional parameter (x?: T)" },
   { id: "ts.param.default", description: "A TypeScript parameter with a default value (x: T = value)" },
   { id: "ts.param.rest", description: "A TypeScript rest parameter (...xs: T[])" },
-  { id: "ts.type_parameter", description: "A TypeScript type parameter of a method or an arrow function" },
+  { id: "ts.type_parameter", description: "A TypeScript type parameter of a class, a method or an arrow function" },
   { id: "ts.type_parameter.constraint", description: "A TypeScript type parameter constraint (T extends C)" },
   { id: "ts.type_parameter.default", description: "A TypeScript type parameter default (T = D)" },
   { id: "ts.for", description: "A TypeScript C-style for loop (for (init; condition; update))" },
@@ -283,7 +284,7 @@ const HINTS = {
   "ts.param.optional": "Lira parameters are always passed; an optional parameter has no portable meaning yet (LIRA-108).",
   "ts.param.default": "Lira has no default parameter values yet; callers would have to pass every argument (LIRA-108).",
   "ts.param.rest": "Lira has no rest parameters yet; a list parameter would change how callers pass arguments (LIRA-108).",
-  "ts.type_parameter": "Lira type parameters belong to module functions only (D091); methods and lambdas cannot declare them yet (LIRA-108).",
+  "ts.type_parameter": "Lira type parameters belong to module functions only (D091); classes, methods and lambdas cannot declare them yet (LIRA-108, LIRA-115).",
   "ts.type_parameter.constraint": "Lira type parameters take any type; a constraint has no portable meaning yet (LIRA-109).",
   "ts.type_parameter.default": "Lira infers type parameters at each call and has no type parameter defaults yet (LIRA-109).",
   "ts.signature": "Lira has no overloads or bodyless function declarations yet; each function has one signature and a body (LIRA-113).",

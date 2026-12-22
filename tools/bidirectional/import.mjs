@@ -761,6 +761,15 @@ function analyze(source, moduleName, { externals = false } = {}) {
     const usesReceiver = node => node.kind === K.ThisKeyword || node.kind === K.SuperKeyword || !!ts.forEachChild(node, usesReceiver);
     if (n.parameters.some(p => p.initializer && usesReceiver(p.initializer)))
       reject(n, "A parameter default that reads this keeps the constructor's parameter properties");
+    // LIRA-115 (D113): in a generic class (TypeScript only, never portable)
+    // a constructor with parameter properties keeps its exact text. The
+    // explicit lowering would move the parameter properties' fields to the
+    // constructor's position, which changes own-key order and the field
+    // initializers' view of them (TS2729 and its runtime read under
+    // useDefineForClassFields). No field or write is synthesized; the other
+    // members stay modeled. Non-generic classes keep the lowering (LIRA-116
+    // tracks their pre-existing order drift separately).
+    if (n.parent.typeParameters) reject(n, "A generic class keeps its parameter-property constructor's text");
     const properties = [], writes = [], links = [];
     for (const p of n.parameters) {
       if (!p.modifiers?.length) continue;
@@ -858,7 +867,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
       const isClass = ts.isClassDeclaration(n);
-      if (!n.name || n.typeParameters) reject(n);
+      // LIRA-115 (D113): a class may declare plain, constrained and defaulted
+      // type parameters (TypeScript only); modifiers (in, out, const) and
+      // generic interfaces keep the declaration opaque. A heritage clause
+      // with type arguments stays opaque too (below).
+      if (!n.name || (n.typeParameters && (!isClass || !simpleTypeParameters(n)))) reject(n);
       let base = null;
       const implemented = [];
       for (const clause of n.heritageClauses ?? []) {
@@ -870,9 +883,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
           else reject(h, "Interfaces cannot extend in Lira yet");
         }
       }
-      return declare(n, { op: "define", kind: isClass ? "class" : "interface",
+      // Members are read first, as before, so declarations keep their order.
+      const members = n.members.flatMap(m => { const out = member(m); return [...(extraMembers.get(out) ?? []), out]; });
+      const value = declare(n, { op: "define", kind: isClass ? "class" : "interface",
         name: identifier(n.name), modifiers: flags(n, isClass ? ["export", "abstract"] : ["export"]),
-        extends: base, implements: implemented, members: n.members.flatMap(m => { const out = member(m); return [...(extraMembers.get(out) ?? []), out]; }) });
+        extends: base, implements: implemented, members });
+      if (n.typeParameters) typeParameters(n, value);
+      return value;
     }
     if (ts.isImportDeclaration(n)) {
       const clause = n.importClause;

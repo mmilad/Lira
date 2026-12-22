@@ -944,7 +944,7 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Bound types are read exactly, as below TypeScript-only kinds (D105). Explicit parentheses are `ts.paren`, and parts the writer would respell are opaque text. Operators such as `keyof T`, indexed access `T[K]`, literal types and `object` are opaque subnodes, reprinted verbatim. The writer prints `T extends C = D` in order.
 - Bounds are annotations only. A bound naming an earlier type parameter, or an outer one shadowed by a nested callable, stays a plain name. No type identity, inferred type, instantiation, read or link is recorded. Value links are those of the unbounded form.
 - Invalid bounds (TS2706, TS2313, TS2344) are modeled and keep their diagnostics in the native reprint.
-- Still opaque: type parameter modifiers (`const`, `in`, `out`), generic classes, generic type aliases and overload declarations. An overload's implementation is modeled on its own; signatures are never merged. Immer's `each` overloads stay opaque declarations (since D111 they are non-executable signatures).
+- Still opaque: type parameter modifiers (`const`, `in`, `out`), generic classes (modeled since D113), generic type aliases and overload declarations. An overload's implementation is modeled on its own; signatures are never merged. Immer's `each` overloads stay opaque declarations (since D111 they are non-executable signatures).
 - Lira and Python refuse `ts.type_parameter.constraint` and `ts.type_parameter.default` at their paths. Documents with bounds are exchange version 2, and version 1 refuses them.
 - The frozen run records the delta. Nothing here claims complete generic support.
 
@@ -1005,4 +1005,19 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Ordinary functions, arrows, methods and LIRA-113 signatures keep their identity, order and non-executable semantics. A function type whose direct result is a predicate or an assertion, such as a callback parameter `cb: (x: unknown) => x is string`, stays its whole exact text. D071 would rename `x` to `p0` while the predicate still names `x`. Its parameter is not modeled or inferred. Other function types keep D071, and for a signature D111 already keeps every function type as text.
 - A predicate names exactly one subject (`parameter` or `receiver`) and has a `type` unless it asserts. The TypeScript writer refuses any other shape, so a version 2 document with a malformed predicate is refused rather than printed as another type.
 - Lira and Python refuse `ts.type.predicate` and `ts.type.asserts`. These documents are exchange version 2, and version 1 refuses them.
+- The frozen run records the measured delta.
+
+## D113 — Generic classes are TypeScript-only class type parameters (LIRA-115)
+
+2026-12-23. Generic classes were whole opaque declarations in the frozen slices (VS Code `ArrayQueue<T>`, `CallbackIterable<T>` and `MonotonousArray<T>`). This decision models them, pinned to TypeScript 5.9.3.
+
+- A class declaration may have `typeParams` and `typeBounds` (D091, D106, D107): plain, constrained and defaulted type parameters. The bounds are read exactly, with their own source ranges. Type parameters are annotations only. They add no references, links, facts or type identity, and nothing reads them at runtime.
+- Members keep their order and their static and instance scope. Inheritance, `super` and receiver links are unchanged. A generic class may extend or implement plain names.
+- Still opaque, as the whole class declaration:
+  - a heritage clause with type arguments (`extends Base<T>`, `implements Face<T>`), since the IR names a base only by its name;
+  - type parameter modifiers (`const`, `in`, `out`);
+  - generic interfaces.
+- Parameter properties in a generic class: a constructor with parameter properties keeps its exact text as an opaque member. The other members stay modeled. No field, write or receiver link is synthesized, and a read such as `this.items` stays an unproven member access. The explicit lowering (D085) would declare the fields at the constructor's position. That changes own-key order (`Object.keys` of `Box<T> { a = 1; b = 2; constructor(public value: T) {} }` is `value, a, b` in TypeScript under every class-field configuration) and how field initializers see the parameter properties. For example, `private lastIdx = this.items.length` next to `constructor(private readonly items: readonly T[])` has TS2729 and a runtime TypeError only with ES2022 define semantics, and none under ES2015 or assignment semantics. The kept text preserves all four configurations. A generic class constructor without parameter properties stays modeled.
+- Non-generic classes keep the D085 lowering and their portable form unchanged. Their pre-existing own-key order drift is tracked separately (LIRA-116).
+- Lira and Python refuse class type parameters with `ts.type_parameter` (and the bound keywords). These documents are exchange version 2, and version 1 refuses them. Non-generic classes keep version 1 and their portable form.
 - The frozen run records the measured delta.
