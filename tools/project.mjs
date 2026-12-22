@@ -194,7 +194,15 @@ function opaqueLocalsOf(ir) {
     if (expected?.includes(prefix)) {
       t = next();
       if (prefix === "function" && isPunct(t, "*")) t = next();
-      if (t?.type === "name") names = [t.value];
+      // The name only rules others out when it is a complete plain ASCII
+      // token. An escape (`F\u006fo` is `Foo` to TypeScript) stops the name
+      // pattern early, and non-ASCII identifier tables may differ from
+      // TypeScript's: such a prefix proves nothing, so the text stays a
+      // possible provider of any name. The next token must start cleanly
+      // (`extends`, `<`, `=`, `{`, `(`...): the scanner yields null at an
+      // escape, and a non-ASCII character there may continue the name.
+      const after = t?.type === "name" && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(t.value) ? next() : null;
+      if (after && !(after.type === "punct" && after.value.charCodeAt(0) >= 0x80)) names = [t.value];
     }
     out.push({ path: "/body/" + i, names });
   });

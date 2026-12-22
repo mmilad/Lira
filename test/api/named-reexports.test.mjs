@@ -312,3 +312,59 @@ test("a same-name opaque local alternative blocks a false direct type origin, bu
   } });
   assert.deepEqual(distinct.links.map(l => [l.name, l.lane, l.declaration]), [["Foo", "type", "/body/0"]]);
 });
+
+// An opaque header name only rules out other names when it is a complete
+// plain ASCII token. `F\u006fo` is `Foo` to TypeScript, but the text pattern
+// stops at the escape; non-ASCII names fail closed as well.
+const escapedFoo = "F\\u006fo";
+test("an escaped opaque local name is never read as a different prefix", () => {
+  const alias = {
+    "b.ts": `type ${escapedFoo} = string | number;\nexport type { Foo };\n`,
+    "c.ts": 'import type { Foo } from "./b.js";\nexport type T = Foo;\n',
+  };
+  assert.deepEqual(compileProject(alias, { verbatimModuleSyntax: true }).diagnostics, []);
+  assert.deepEqual(compileProject(alias).diagnostics, []);
+  const p = resolveProject({ files: alias });
+  assert.equal(p.ok, true);
+  assert.deepEqual(issues(p), [
+    ["b.ts", "import-unverified", "/body/1/items/0", false],
+    ["c.ts", "import-unverified", "/body/0/items/0", false],
+  ]);
+  assert.ok(!p.issues.some(i => i.code === "unresolved-export"));
+  assert.deepEqual(p.issues.map(i => [i.file, i.to, i.opaque]), [["b.ts", "b.ts", ["/body/0"]], ["c.ts", "b.ts", ["/body/0"]]]);
+  assert.deepEqual(p.links, []);
+
+  const merged = {
+    "b.ts": `interface Foo { x: number }\nfunction ${escapedFoo}<T extends number>(x: T): T { return x; }\nexport type { Foo };\n`,
+    "c.ts": 'import type { Foo } from "./b.js";\nexport type S = typeof Foo;\n',
+  };
+  assert.deepEqual(compileProject(merged, { verbatimModuleSyntax: true }).diagnostics, []);
+  assert.deepEqual(compileProject(merged).diagnostics, []);
+  const q = resolveProject({ files: merged });
+  assert.deepEqual(issues(q), [["c.ts", "import-unverified", "/body/0/items/0", false]]);
+  assert.deepEqual(q.issues[0].opaque, ["/body/1"]);
+  assert.deepEqual(q.links, [], "the interface is not guessed for typeof Foo");
+});
+
+test("a non-ASCII opaque local name fails closed; plain ASCII headers still rule out other names", () => {
+  // Fo\u0301o (with a combining accent) is a different TypeScript name than Foo,
+  // but the resolver does not trust its own Unicode tables to prove that.
+  const unicode = {
+    "b.ts": "interface Foo { x: number }\nfunction Fo\u0301o<T extends number>(x: T): T { return x; }\nexport type { Foo };\n",
+    "c.ts": 'import type { Foo } from "./b.js";\nexport type S = Foo;\n',
+  };
+  assert.deepEqual(compileProject(unicode, { verbatimModuleSyntax: true }).diagnostics, []);
+  const p = resolveProject({ files: unicode });
+  assert.deepEqual(issues(p), [["c.ts", "import-unverified", "/body/0/items/0", false]]);
+  assert.deepEqual(p.links, []);
+  // Controls: unrelated plain names followed by <, extends or ( are ruled out.
+  const plain = {
+    "b.ts": "interface Foo { x: number }\nclass Other<T> {}\ninterface Base { y: number }\ninterface Wide extends Base, Foo {}\n" +
+      "function Else<T extends number>(x: T): T { return x; }\nexport type { Foo };\n",
+    "c.ts": 'import type { Foo } from "./b.js";\nexport type S = Foo;\n',
+  };
+  assert.deepEqual(compileProject(plain, { verbatimModuleSyntax: true }).diagnostics, []);
+  const q = resolveProject({ files: plain });
+  assert.deepEqual(issues(q), []);
+  assert.deepEqual(q.links.map(l => [l.from, l.name, l.lane, l.declaration]), [["c.ts", "Foo", "type", "/body/0"]]);
+});
