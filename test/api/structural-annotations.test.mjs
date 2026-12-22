@@ -72,20 +72,22 @@ test("grouping and precedence survive: explicit parentheses below TypeScript-onl
     "e: Promise<(string | number) | null>", "f: string | (() => void)"]) assert.ok(trip.code.includes(text), text + "\n" + trip.code);
 });
 
-test("mapped, indexed, conditional, operator, query, tuple and qualified forms stay opaque, also inside TypeScript-only kinds", () => {
+test("mapped, conditional, other operator, query, tuple and qualified forms stay opaque, also inside TypeScript-only kinds", () => {
   const source = "interface Box {\n  a: number\n}\ndeclare namespace N {\n  interface G<T> {\n    v: T\n  }\n}\nconst y: number = 1\n" +
     "export function h(a: keyof Box, b: Box[\"a\"], c: { [K in \"a\"]: number }, d: Box extends object ? 1 : 2, e: readonly [number], " +
     "f: typeof y, g: N.G<number>, i: \"a\" | \"b\", j: string | Box[\"a\"][], k: Array<keyof Box | null>, l: Map<string, (x: number) => void>): void {\n}\n";
   const r = read(source);
   const types = typesOf(r, 3);
-  assert.deepEqual(types.slice(0, 7).map(t => [t.kind, t.syntax]), [
-    ["opaque", "TypeOperator"], ["opaque", "IndexedAccessType"], ["opaque", "MappedType"], ["opaque", "ConditionalType"],
+  // LIRA-112 (D110): keyof and indexed access are modeled; their literal index stays opaque.
+  const literal = text => ({ kind: "opaque", language: "ts", syntax: "LiteralType", text });
+  assert.deepEqual(types.slice(0, 2), [{ kind: "ts.keyof", type: "Box" }, { kind: "ts.indexed", object: "Box", index: literal('"a"') }]);
+  assert.deepEqual(types.slice(2, 7).map(t => [t.kind, t.syntax]), [
+    ["opaque", "MappedType"], ["opaque", "ConditionalType"],
     ["opaque", "TypeOperator"], ["opaque", "TypeQuery"], ["opaque", "TypeReference"],
   ]);
-  assert.deepEqual(types[7], { kind: "ts.union", types: ['"a"', '"b"'].map(text => ({ kind: "opaque", language: "ts", syntax: "LiteralType", text })) });
-  // Below a TypeScript-only kind, a part the writer would respell keeps its text.
-  assert.deepEqual(types[8], { kind: "ts.union", types: ["string", { kind: "opaque", language: "ts", syntax: "ArrayType", text: 'Box["a"][]' }] });
-  assert.deepEqual(types[9], { kind: "ts.generic", name: "Array", args: [{ kind: "opaque", language: "ts", syntax: "UnionType", text: "keyof Box | null" }] });
+  assert.deepEqual(types[7], { kind: "ts.union", types: ['"a"', '"b"'].map(literal) });
+  assert.deepEqual(types[8], { kind: "ts.union", types: ["string", { kind: "list", element: { kind: "ts.indexed", object: "Box", index: literal('"a"') } }] });
+  assert.deepEqual(types[9], { kind: "ts.generic", name: "Array", args: [{ kind: "nullable", inner: { kind: "ts.keyof", type: "Box" } }] });
   assert.deepEqual(types[10], { kind: "ts.generic", name: "Map", args: ["string", { kind: "opaque", language: "ts", syntax: "FunctionType", text: "(x: number) => void" }] });
   exact(source);
 });

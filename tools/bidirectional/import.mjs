@@ -129,7 +129,7 @@ let typeOrigins = null;
 // (ts.paren), and a form the writer would respell (a function type, whose
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
-const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren"]);
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed"]);
 function type(n, exact = false) {
   if (!n) return null;
   try {
@@ -173,6 +173,14 @@ function modeledType(n, exact) {
   // (tuples) and other type operators (keyof, unique) stay opaque.
   if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isArrayTypeNode(n.type)) {
     return { kind: "ts.readonly", element: type(n.type.elementType, true) };
+  }
+  // LIRA-112 (D110): `keyof T` and `T[K]` (TypeScript only), with exact
+  // operands: `keyof (A | B)` keeps its group, `keyof A | keyof B` is a union
+  // of two keyof types, and `T[K][J]` nests indexed types. No keys or
+  // property types are computed. Other type operators (unique) stay opaque.
+  if (ts.isTypeOperatorNode(n) && n.operator === K.KeyOfKeyword) return { kind: "ts.keyof", type: type(n.type, true) };
+  if (ts.isIndexedAccessTypeNode(n)) {
+    return { kind: "ts.indexed", object: type(n.objectType, true), index: type(n.indexType, true) };
   }
   // T | null is the only union with a portable meaning (nullable).
   if (ts.isUnionTypeNode(n) && n.types.length === 2 && ts.isLiteralTypeNode(n.types[1]) &&

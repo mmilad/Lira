@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29ff1-5a25-7d5b-87cc-6a75c5a9610d",
+  "number": 112,
+  "title": "Structure TypeScript keyof and indexed access types",
+  "kind": "feature",
+  "description": "Represent the two opaque type leaves in the real Ky newHookValue signature, preserving TypeScript-native type syntax, order and precedence.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T22:48:44.325Z",
+  "updatedAt": "2026-12-22T22:48:57.449Z",
+  "why": "The frozen Ky newHookValue signature exposes both opaque forms even after generic bounds are modeled.",
+  "acceptance": [
+    {
+      "text": "Native precedence and strict structural/diagnostic parity for keyof and indexed access",
+      "met": false
+    },
+    {
+      "text": "Exact Ky opacity delta, no invented type identity nor runtime evidence",
+      "met": false
+    },
+    {
+      "text": "Explicit portable refusal and conservative authentic opaque unsupported forms",
+      "met": false
+    },
+    {
+      "text": "Packed and full Windows Chrome validation",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T22:48:57.411Z",
+    "expiresAt": "2026-12-23T00:18:57.411Z"
+  }
+}

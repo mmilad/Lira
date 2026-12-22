@@ -28,11 +28,11 @@
         },
         "expression": {
           "modeled": 87,
-          "opaque": 13
+          "opaque": 12
         },
         "type": {
-          "modeled": 25,
-          "opaque": 2
+          "modeled": 31,
+          "opaque": 1
         }
       },
       "topOpaque": [
@@ -65,15 +65,7 @@
           "count": 1
         },
         {
-          "family": "expression ts.syntax.TypeOperator",
-          "count": 1
-        },
-        {
           "family": "statement ts.syntax.ThrowStatement",
-          "count": 1
-        },
-        {
-          "family": "type ts.syntax.IndexedAccessType",
           "count": 1
         },
         {

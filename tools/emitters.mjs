@@ -43,7 +43,9 @@ const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
 // LIRA-107: below a TypeScript-only kind the reader keeps parentheses as
 // explicit ts.paren groups, so such parts are printed as they are.
 const grouped = t => t?.kind === "ts.union" || t?.kind === "nullable";
-const arrayElement = t => grouped(t) || t?.kind === "ts.readonly" ? `(${emitTsType(t)})` : wrapOpaque(t);
+// LIRA-112: `(keyof T)[]` differs from `keyof T[]`; above TypeScript-only
+// kinds the reader drops parentheses, so the writer restores them.
+const arrayElement = t => grouped(t) || t?.kind === "ts.readonly" || t?.kind === "ts.keyof" ? `(${emitTsType(t)})` : wrapOpaque(t);
 
 function emitTsType(t) {
   if (!t) return "void";
@@ -59,6 +61,9 @@ function emitTsType(t) {
     if (t.kind === "ts.union") return t.types.map(emitTsType).join(" | ");
     if (t.kind === "ts.readonly") return `readonly ${emitTsType(t.element)}[]`;
     if (t.kind === "ts.paren") return `(${emitTsType(t.type)})`;
+    // LIRA-112 (D110): operands are exact parts, so they print as written.
+    if (t.kind === "ts.keyof") return `keyof ${emitTsType(t.type)}`;
+    if (t.kind === "ts.indexed") return `${emitTsType(t.object)}[${emitTsType(t.index)}]`;
     if (t.kind === "map") {
       return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
     }

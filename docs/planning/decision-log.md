@@ -920,7 +920,7 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 
 - New TypeScript-only kinds: `ts.any`, `ts.unknown`, `ts.generic` (`Name<A, B>` with a plain name and recursive, ordered arguments; `Array<T>` stays distinct from `T[]`), `ts.union` (every union except `T | null`, members in source order) and `ts.readonly` (`readonly T[]` only). Portable contracts are unchanged: primitives, names, `T | null` (nullable), `T[]`, `Record<K, V>` (map), records and function types. Explicit `any`, explicit `unknown` and an omitted annotation (`null`, `ts.annotation.omitted`) are three different things; an untyped field keeps D042's `name: unknown`.
 - Exactness: the native reprint must have the same syntax tree as the source. Below a TypeScript-only kind, explicit parentheses are a `ts.paren` group (that is how a union keeps grouping such as `(A | B) | C`), and a part the writer would respell stays opaque text: a function type (the writer renames its parameters and adds parentheses) and a list or nullable type with an opaque part (the writer would parenthesize it). Above them, the earlier handling stays: parentheses are dropped, and the writer adds the ones grouping needs (`(A | B)[]`, `(A | B) | null`, `(readonly T[])[]`).
-- Still opaque: qualified references (`N.G<T>`), mapped, indexed, conditional, query, tuple and other operator types (`keyof`, `readonly [T]`), literal types and every other unmodeled kind, also as union members or arguments.
+- Still opaque: qualified references (`N.G<T>`), mapped, indexed, conditional, query, tuple and other operator types (`keyof`, `readonly [T]`), literal types and every other unmodeled kind, also as union members or arguments. (`keyof` and indexed access types: D110.)
 - These kinds carry source spans; portable types keep their earlier span-free form. Names stay names: a function's own type parameter is visible through its `typeParams` (D091), and a reference the compiler cannot find keeps its diagnostic and, when asked, becomes a module external (LIRA-85). Nothing is inferred and no reads are added. Lira and Python refuse each kind with `ts.type.<kind>`; Python gets no new mapping.
 - These documents stay exchange version 2, as their opaque form was, and version 1 refuses them.
 - The frozen slices are a measurement (VS Code references and unions, Immer `any`); forms such as qualified or function-typed arguments may remain opaque there. The frozen run records the delta.
@@ -968,3 +968,13 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - A constructor with parameter properties keeps its exact text, as an opaque member, when any parameter default contains `this` or `super`. This covers direct reads and reads inside arrows; nested functions are included conservatively.
 - Every other parameter-property constructor keeps the lowering, with its link order (LIRA-101, LIRA-108) and its portable form. Constructors without parameter properties are unchanged.
 - No diagnostics are changed or suppressed. Field initializers that read parameter properties are not part of this decision.
+
+## D110 — keyof and indexed access types are TypeScript-only kinds with exact operands (LIRA-112)
+
+2026-12-22. In the frozen Ky slice, `newHookValue<K extends keyof Hooks>` and its result `Required<Hooks>[K]` were the remaining opaque type leaves of that declaration. This decision extends D105, pinned to TypeScript 5.9.3.
+
+- `keyof T` is `{ kind: "ts.keyof", type }` and `T[K]` is `{ kind: "ts.indexed", object, index }`. Their operands are read exactly, as below the other TypeScript-only kinds. Explicit parentheses are `ts.paren` and parts the writer would respell stay opaque text, so `keyof (A | B)`, `keyof A | keyof B`, `keyof A[]`, `(keyof A)["length"]` and chains such as `Box["a"]["b"]` reprint as written.
+- Above them, in portable kinds, parentheses are dropped as before (D105). The writer restores the ones a list needs, for example `(keyof A)[]`.
+- No key set, property type or identity is computed; names stay names. Literal index types (`A["k"]`) stay opaque operands. Mapped, conditional and query types, `unique symbol`, readonly tuples and literal types stay opaque, as operands too.
+- Lira and Python refuse `ts.type.keyof` and `ts.type.indexed`. These documents are exchange version 2, and version 1 refuses them.
+- The frozen run records the measured delta; this decision claims no other readiness.
