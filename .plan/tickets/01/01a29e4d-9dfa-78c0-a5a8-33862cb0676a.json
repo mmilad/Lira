@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29e4d-9dfa-78c0-a5a8-33862cb0676a",
+  "number": 93,
+  "title": "Preserve unannotated Python callables for read-only analysis",
+  "kind": "bug",
+  "description": "Recognizers need identities, source spans and known direct body evidence for Python functions with omitted parameter or return annotations. Do not infer missing types or relax portable emission. Verify minimal examples and the installed package.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e1a-7048-81f6-f422b09d3f0d",
+  "createdAt": "2026-12-22T15:10:16.570Z",
+  "updatedAt": "2026-12-22T15:10:25.345Z",
+  "acceptance": [
+    {
+      "text": "Unannotated and partially annotated signatures preserve native output",
+      "met": false
+    },
+    {
+      "text": "Lira and TypeScript conversion remain refused",
+      "met": false
+    },
+    {
+      "text": "Installed package and regression tests pass",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Install the local packed package",
+      "Call convert from @mmilad/lira/python on def f(x): return x with targets json and facts"
+    ],
+    "expected": "Callable identity, useful spans and observed body evidence with unproven types unknown; portable output remains refused",
+    "actual": "Opaque FunctionDefinition, no structured callable or coverage issue"
+  },
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T15:10:25.310Z",
+    "expiresAt": "2026-12-22T16:10:25.310Z"
+  }
+}
