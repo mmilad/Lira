@@ -5,11 +5,11 @@
   "title": "Preserve TypeScript source directives and trivia safely",
   "kind": "bug",
   "description": "Real pinned Immer common.ts is refused wholesale at its // @ts-ignore; false refusal also occurs for a string containing @ts-ignore. Locate actual compiler/trivia tokens, preserve native placement and diagnostic semantics, and report genuinely unsupported directives explicitly. Validate whole-file accepted/opaque/refused and compiler diagnostic equivalence without executing corpus input.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
-  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "parentId": null,
   "acceptance": [
     {
       "text": "Controls for ignore expect-error check no-check triple slash and source maps",
@@ -42,5 +42,10 @@
     "actual": "Both are entirely refused."
   },
   "createdAt": "2026-12-22T18:54:40.931Z",
-  "updatedAt": "2026-12-22T18:54:40.931Z"
+  "updatedAt": "2026-12-22T18:55:15.142Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T18:55:15.106Z",
+    "expiresAt": "2026-12-22T19:55:15.106Z"
+  }
 }

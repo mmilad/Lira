@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "number": 99,
+  "title": "Verify native TypeScript readiness before expanding languages",
+  "kind": "feature",
+  "description": "TypeScript-first release gate: explicit multi-file resolution, structured IR/facts including known scopes and opaque evidence, syntax/types/control-flow and native compiler diagnostic integrity. Reuse LIRA-27, LIRA-33, LIRA-84, LIRA-29, LIRA-32 and LIRA-87 as applicable. Shared Lira DSL/Python portability is tracked separately and is not required for native TS analysis.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "acceptance": [
+    {
+      "text": "Freeze at least three multi-file project slices at exact source revisions",
+      "met": false
+    },
+    {
+      "text": "Report accepted opaque and refused files declarations and bodies separately",
+      "met": false
+    },
+    {
+      "text": "Verify exact file and declaration links including missing ambiguous and type-only controls",
+      "met": false
+    },
+    {
+      "text": "Verify native reparse AST and compiler diagnostic equivalence and trusted semantic fixtures",
+      "met": false
+    },
+    {
+      "text": "Validate in Recognizer only after the native TS gate",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-22T18:55:13.202Z",
+  "updatedAt": "2026-12-22T18:55:20.293Z",
+  "why": "Milad prioritizes a trustworthy native TypeScript pipeline before other language expansion or Recognizer integration."
+}

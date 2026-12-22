@@ -9,7 +9,7 @@
   "priority": "normal",
   "labels": [],
   "properties": {},
-  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "parentId": null,
   "acceptance": [
     {
       "text": "Pin exact source and Lira revisions",
@@ -30,5 +30,5 @@
     "actual": "diagnostics-changed"
   },
   "createdAt": "2026-12-22T18:54:43.461Z",
-  "updatedAt": "2026-12-22T18:54:43.461Z"
+  "updatedAt": "2026-12-22T18:55:14.962Z"
 }
