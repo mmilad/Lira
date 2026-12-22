@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a010-65fe-7513-82d3-52d6adf064c5",
+  "number": 115,
+  "title": "Structure native TypeScript generic classes",
+  "kind": "feature",
+  "description": "Represent native class type parameters while preserving exact instance/static and constructor behavior.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T23:22:38.974Z",
+  "updatedAt": "2026-12-22T23:22:40.737Z",
+  "why": "The frozen VS Code arrays slice has three opaque generic classes: ArrayQueue, CallbackIterable, MonotonousArray.",
+  "acceptance": [
+    {
+      "text": "Exact normalized native classes, scopes and generic constraints/defaults",
+      "met": false
+    },
+    {
+      "text": "No constructor, receiver, inheritance or runtime behavior drift",
+      "met": false
+    },
+    {
+      "text": "Frozen real spans and honest opacity deltas",
+      "met": false
+    },
+    {
+      "text": "Portable refusals, fresh package and full Windows Chrome",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-22T23:22:40.695Z",
+    "expiresAt": "2026-12-23T00:52:40.695Z"
+  }
+}
