@@ -5,13 +5,13 @@
   "title": "Structure constrained and defaulted TypeScript type parameters",
   "kind": "feature",
   "description": "Follow-up LIRA-108 plain generic callable support. Compiler-valid export const id = <T extends {id:string} = {id:string}>(x:T):T => x; currently round-trips but remains opaque. Preserve only proven declaration constraints/default syntax and exact scoping, no instantiation or type identity guessing.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-22T22:15:56.505Z",
-  "updatedAt": "2026-12-22T22:25:44.063Z",
+  "updatedAt": "2026-12-22T22:31:18.636Z",
   "why": "Generic constraints/defaults have distinct precedence, type scope, and compiler semantics best reviewed separately.",
   "acceptance": [
     {
@@ -19,9 +19,13 @@
       "met": false
     }
   ],
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T22:25:44.024Z",
-    "expiresAt": "2026-12-22T23:55:44.024Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Develop-only PR #35 exact independently approved constraint/default metadata.",
+    "verifiedBy": "620/620 Windows Chrome, installed 128/128 independently reproduced, smoke 1/1; frozen 6/6 and exact diagnostics/graph; grouped defaults and nested shadowing authored controls.",
+    "commits": [
+      "a5e8fd286516bd8940f3b072f2e4c49fd9f48b1c"
+    ]
+  },
+  "completedAt": "2026-12-22T22:31:18.636Z"
 }
