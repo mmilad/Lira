@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f22-e424-7583-994c-2c598be5da02",
+  "ticketId": "01a29f1b-1123-7466-8af1-e5cd05063e8e",
+  "body": "Team handoff | needs independent review | Claude | Independent reviewer | Windows full 507/507 incl Chrome without skips; packed directive 4/4; package 1/1. Frozen Immer common.ts import now opaque not refused; line 106 directive retained, strict native IR/links/diagnostics roundtrip equal, separate AST shape differs (printer parentheses). Ky diagnostic excerpt drift remains separate LIRA-98.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T19:03:13.700Z"
+}
