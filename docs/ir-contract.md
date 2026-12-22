@@ -68,7 +68,7 @@ The API keeps the exact input on source for Lira and TypeScript, and on jsonSour
 | invalid-try, unsupported-catch-binding, unsupported-finally-exit | A try outside a callable body, a read of a catch binding, or a return, break or continue leaving a finally block (D090) |
 | invalid-accessor, unsupported-accessor | Accessor whose signature or pair is invalid, or one Python cannot express (static, abstract, interface) (D088) |
 | invalid-json, invalid-json-ir, unsupported-ir-version, legacy-equality | JSON syntax, invalid payload or incompatible exchange version |
-| ts-syntax, unsupported-typescript | Source cannot be imported (syntax errors or source directives). See tsCode or kind and original range. |
+| ts-syntax, unsupported-typescript | Source cannot be imported (syntax errors, or source directives that cannot be kept in place, D096). See tsCode or kind and original range. |
 | ts-diagnostic | A pre-existing compiler diagnostic. Analysis can continue. |
 | unsupported-output | This target cannot preserve the requested input. No partial code is returned. When the cause is a keyword the target's writer lacks, `keyword` names it and there is one issue per use (D056). |
 | structure-changed, diagnostics-changed | A round trip failed its verification step. |

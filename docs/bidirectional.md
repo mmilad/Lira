@@ -49,7 +49,7 @@ See the [diagnostic contract](ir-contract.md#diagnostic-contract) for issues, bl
 
 | Function | Contract |
 |---|---|
-| `importTypeScript(source, moduleName?)` | Returns original source, fileName, ir, diagnostics and errors. Success includes spans and links. On syntax errors or source directives, ir is null and no partial program can be emitted. Any other construct the reader does not model is kept as an opaque node with its exact text (D059). |
+| `importTypeScript(source, moduleName?)` | Returns original source, fileName, ir, diagnostics and errors. Success includes spans and links. On syntax errors or a source directive that cannot be kept (D096), ir is null and no partial program can be emitted; a `@ts-ignore` or `@ts-expect-error` inside one top-level statement keeps that statement opaque instead. Any other construct the reader does not model is kept as an opaque node with its exact text (D059). |
 | `importDSL(source)` | Returns normalized Lira IR including derived IDs. Only TS imports carry module.sourceKind. See [D044](planning/decision-log.md#d044--select-validation-by-input-language). |
 | `importJSON(text)` | Validates portable IR by Lira reparse and rebuilds IDs. TS units must survive checked re-import. |
 | `serializeIR(ir)` | Validates and writes a [versioned JSON document](ir-contract.md). The CLI equivalent is `json`. Both wrapped and legacy JSON can be read. |
@@ -78,3 +78,7 @@ See the [diagnostic contract](ir-contract.md#diagnostic-contract) for issues, bl
 Run `npm run check:baseline` for the 28 original fixtures, `npm run test:source` for source tests, or `npm test` for all checks including the committed report. The evaluation passed twice offline on Node 24.24.0 with TypeScript 5.9.3. All 20 positive rows preserved their diagnostic fingerprints. Seven of those 20 have pre-existing diagnostics. Eight further rows were refused at the expected source ranges.
 
 The next useful DSL decision is how to express inferred annotations independently of the legacy void default. This would let ordinary functions such as numeric cross the DSL boundary without fabricating a result type. Accessor spelling, lambda syntax and wider Python mappings can follow separately.
+
+### Inspect native TypeScript coverage
+
+Run `node tools/ts_directive_gate.mjs path/to/file.ts path/to/project` from the checkout. The report distinguishes fully modeled files, files with opaque IR, and refusals; it counts modeled and opaque nodes and lists retained or refused directives. It reports strict IR/link/diagnostic round-trip parity separately from native AST shape. Shape changes can include parentheses added by the printer; neither result alone proves semantic equivalence. This command reads source and never executes input.

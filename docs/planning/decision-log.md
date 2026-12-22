@@ -498,7 +498,7 @@ Accepted 2026-12-18 for LIRA-54, implementing phase 2 of D056. The TypeScript re
 - The TypeScript writer prints opaque text verbatim, wrapping an expression in parentheses (spread and holes excepted). The checked TS emitter still reparses its output and requires equal IR, so forged, modelable or position-dependent text is refused rather than emitted.
 - Every other writer lacks `ts.syntax.*` keywords, so Lira and Python are refused with one located issue per opaque node (D056). Loose equality keeps the D054 hint.
 - Exchange version 2 is written only when the IR contains an opaque node; version 1 documents keep their meaning and reject opaque nodes.
-- Source directives and syntax errors still fail the whole read.
+- Source directives and syntax errors still fail the whole read (directives narrowed by D096).
 
 Breaking changes: TS inputs that used to fail with `unsupported-typescript` now import, round-trip to TypeScript and report target refusals instead. All 28 corpus rows import; the seven former refusals are kept as opaque nodes at the same source ranges. Opaque text hides references from analysis; consumers that rename must treat it as a possible use.
 
@@ -830,3 +830,12 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - A relative specifier ending in `.js` names exactly `<stem>.ts`, one ending in `.mjs` exactly `<stem>.mts`, in the explicit file map. No extension is appended to such a specifier, and nothing else is tried: a decoy `is.js.ts` is never the source, with or without the real file, and without `is.ts` the import stays `import-missing` naming the one candidate.
 - This follows TypeScript's ESM (`node16`/`nodenext`) rule for the two extensions Lira reads. `.cjs`/`.cts`, `.jsx`/`.tsx`, `.d.ts`, `paths`, package `exports` and directory indexes are not resolved; nothing is read from disk, and a `.js` file in the map stays an unsupported project file.
 - Written `.ts`/`.mts` paths, extensionless and dotted extensionless specifiers keep their earlier candidates. Type-only imports stay opaque `unsupported-import` edges.
+
+## D096 — TypeScript directives come from compiler tokens (LIRA-97)
+
+2026-12-22. The reader refused a whole file when any text matched `@ts-`, `@jsx`, `#!`, `///<` or `@sourceMappingURL`, including strings and ordinary comments. Immer's `src/utils/common.ts` was unreadable because of one `// @ts-ignore` inside `get()`.
+
+- Directives are what TypeScript 5.9.3 itself records: comment directives from its scanner (`@ts-ignore`, `@ts-expect-error`), pragmas from the file's leading comments (`/// <reference>`, `amd-*`, `@ts-check`, `@ts-nocheck`, `@jsx*`), the shebang, and source map comments among real comment tokens. Strings, templates and other comments are never directives.
+- A `@ts-ignore` or `@ts-expect-error` is kept when it and the line it governs (the checker's rule: the next line that is neither blank nor a `//` line) lie inside the text of one top-level statement. That statement becomes an opaque node with its exact text, so the directive governs the same code in TypeScript output and native diagnostics (including TS2578 for an unused `@ts-expect-error`) round trip unchanged. Siblings stay modeled. Lira and Python refuse the opaque statement as for any opaque TypeScript.
+- Every other directive is refused at its own range with `unsupported-typescript` and the comment kind: file pragmas and the shebang have no place in the IR, a directive in leading trivia is not part of any statement's text, and one that governs code outside its statement could govern different code after regeneration. All refusals of a file are reported.
+- `tools/ts_directive_gate.mjs` reports per file whether it is accepted, read with kept directives (`opaque`) or refused, every directive with its line and outcome, the native diagnostics and whether the TypeScript round trip keeps IR, links and diagnostics.
