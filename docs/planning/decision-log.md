@@ -947,3 +947,16 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Still opaque: type parameter modifiers (`const`, `in`, `out`), generic classes, generic type aliases and overload declarations. An overload's implementation is modeled on its own; signatures are never merged. Immer's `each` overloads stay opaque declarations.
 - Lira and Python refuse `ts.type_parameter.constraint` and `ts.type_parameter.default` at their paths. Documents with bounds are exchange version 2, and version 1 refuses them.
 - The frozen run records the delta. Nothing here claims complete generic support.
+
+## D108 — C-style for loops are a TypeScript-only statement kept clause by clause (LIRA-111)
+
+2026-12-22. Opaque `ForStatement`s are the most frequent opaque statements in the frozen VS Code slice. This slice models their common simple form, pinned to TypeScript 5.9.3, as the TypeScript-only statement `ts.for`.
+
+- The loop keeps `init`, `condition`, `update` and `body` as written. It is not desugared into a `while` loop, because `continue` runs the update, and a `let` declarator gets a new binding for each iteration that closures keep.
+- `init` is missing (`[]`), one or more `let` or `const` declarators with plain names, or a comma list of steps. Declarators are `define` nodes, so reads in the loop link to them through the existing scope resolution, captures included. Same names in sibling or nested loops bind to their own declarators.
+- A step is `++` or `--` with its prefix or postfix form, a compound or plain assignment to a name or a property, or a call. The form is recorded only in for clauses; a statement `i++` keeps its existing LIRA-83 form (`i += 1`).
+- The writer prints clause values without the outer parentheses it adds elsewhere. A clause value that had explicit parentheses keeps the whole loop opaque, so grouping never changes.
+- Still opaque: `var` (function scope), destructuring, a missing `const` value, labeled loops and labeled `break`/`continue`, element-access and logical-assignment steps, `for await`, `for in`, and every non-plain `for of`. Unlabeled `break` and `continue` inside a modeled loop keep their existing support.
+- Facts visit each clause once, in source order: init, condition, a `loop` event, body, update. They claim no iteration counts or runtime effects.
+- Lira and Python refuse `ts.for` at its path. These documents are exchange version 2, as their opaque form was, and version 1 refuses them. A saved document with an opaque `for` that the reader now models is refused as modelable text (D059); save it again.
+- The frozen run records the delta. The runtime tests run only authored sources and their reprints.

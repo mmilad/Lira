@@ -670,6 +670,34 @@ function emitTsDefault(expr) {
   return emitTsDefaultTraced(expr);
 }
 
+// LIRA-111 (D108): a for clause value is printed without the outer
+// parentheses the writer adds elsewhere (the reader keeps a loop whose clause
+// had its own parentheses opaque); opaque text keeps its parentheses.
+function emitTsClauseValueRaw(expr) {
+  if (expr.kind === "binary") return `${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)}`;
+  if (expr.kind === "conditional") return `${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)}`;
+  if (expr.kind === "lambda") return emitTsLambda(expr);
+  return emitTsExprRaw(expr);
+}
+function emitTsClauseValue(expr) {
+  return emitTsClauseValueTraced(expr);
+}
+// One step of a for clause, as written: i++, ++i, i += n, i = v, o.p = v, f().
+function emitTsForStepRaw(step) {
+  if (step.op === "update" && step.form) {
+    const op = step.operator === "+" ? "++" : "--";
+    return step.form === "prefix" ? op + emitTsExpr(step.target) : emitTsExpr(step.target) + op;
+  }
+  if (step.op === "update") return `${emitTsExpr(step.target)} ${step.operator}= ${emitTsClauseValue(step.value)}`;
+  if (step.op === "assign") return `${step.name} = ${emitTsClauseValue(step.value)}`;
+  if (step.op === "set") return `${emitTsExpr(step.target)} = ${emitTsClauseValue(step.value)}`;
+  if (step.op === "call") return emitTsExpr({ kind: "call", callee: step.callee, args: step.args });
+  throw Error("Unsupported TS for clause " + step.op);
+}
+function emitTsForStep(step) {
+  return emitTsForStepTraced(step);
+}
+
 // LIRA-109 (D107): `T extends C = D`, in declaration order.
 const emitTsTypeParam = (name, bound) => name +
   (bound?.constraint !== undefined ? ` extends ${emitTsType(bound.constraint)}` : "") +
@@ -731,6 +759,18 @@ function emitTsStmtRaw(stmt, indent) {
   if (stmt.op === "while") {
     const body = emitTsBody(stmt.body, indent + 1);
     return `${pad}while (${emitTsExpr(stmt.condition)}) {\n${body}${pad}}`;
+  }
+  // LIRA-111 (D108): for (init; condition; update), clauses as written.
+  if (stmt.op === "ts.for") {
+    const declared = stmt.init[0]?.op === "define";
+    const init = declared
+      ? `${stmt.init[0].kind === "constant" ? "const" : "let"} ${stmt.init.map(d =>
+        d.name + (d.type ? `: ${emitTsType(d.type)}` : "") + (d.init ? ` = ${emitTsClauseValue(d.init)}` : "")).join(", ")}`
+      : stmt.init.map(emitTsForStep).join(", ");
+    const condition = stmt.condition ? ` ${emitTsClauseValue(stmt.condition)}` : "";
+    const update = stmt.update.length ? ` ${stmt.update.map(emitTsForStep).join(", ")}` : "";
+    const body = emitTsBody(stmt.body, indent + 1);
+    return `${pad}for (${init};${condition};${update}) {\n${body}${pad}}`;
   }
   // D090: try, catch and finally.
   if (stmt.op === "try") {
@@ -1319,6 +1359,7 @@ const traced = emit => (node, ...rest) => {
 };
 const emitTsExpr = traced(emitTsExprRaw), emitPyExpr = traced(emitPyExprRaw);
 const emitTsDefaultTraced = traced(emitTsDefaultRaw);
+const emitTsClauseValueTraced = traced(emitTsClauseValueRaw), emitTsForStepTraced = traced(emitTsForStepRaw);
 const emitTsStmt = traced(emitTsStmtRaw), emitPyStmt = traced(emitPyStmtRaw);
 const emitTsMember = traced(emitTsMemberRaw), emitPyMember = traced(emitPyMemberRaw);
 const emitTsDecl = traced(emitTsDeclRaw), emitPyDecl = traced(emitPyDeclRaw);

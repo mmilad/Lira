@@ -140,19 +140,19 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 68,
+          "modeled": 71,
           "opaque": 4
         },
         "statement": {
-          "modeled": 49,
-          "opaque": 4
+          "modeled": 56,
+          "opaque": 3
         },
         "expression": {
-          "modeled": 233,
+          "modeled": 265,
           "opaque": 8
         },
         "type": {
-          "modeled": 43,
+          "modeled": 44,
           "opaque": 2
         }
       },
@@ -195,10 +195,6 @@
         },
         {
           "family": "expression ts.syntax.TypeOfExpression",
-          "count": 1
-        },
-        {
-          "family": "statement ts.syntax.ForStatement",
           "count": 1
         }
       ],
@@ -243,27 +239,23 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 257,
+          "modeled": 283,
           "opaque": 17
         },
         "statement": {
-          "modeled": 165,
-          "opaque": 20
+          "modeled": 223,
+          "opaque": 4
         },
         "expression": {
-          "modeled": 706,
+          "modeled": 998,
           "opaque": 14
         },
         "type": {
-          "modeled": 475,
+          "modeled": 477,
           "opaque": 5
         }
       },
       "topOpaque": [
-        {
-          "family": "statement ts.syntax.ForStatement",
-          "count": 16
-        },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
           "count": 9
@@ -318,6 +310,10 @@
         },
         {
           "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.PropertyAccessExpression.QuestionDotToken",
           "count": 1
         }
       ],

@@ -170,6 +170,8 @@ function blockersFor(keyword, target) {
     "ts.param.rest": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "xs", type: { kind: "list", element: "number" }, rest: true }], "void")] }),
     "ts.type_parameter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "id", modifiers: {}, type: null,
       init: { kind: "lambda", receiver: "lexical", typeParams: ["T"], params: [{ name: "x", type: "T" }], returns: "T", expression: { kind: "ref", name: "x" } } }] }),
+    "ts.for": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([], "void"),
+      body: [{ op: "ts.for", init: [], condition: null, update: [], body: [{ op: "break" }] }] }] }),
     "ts.type_parameter.constraint": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ constraint: "string" }] }] }),
     "ts.type_parameter.default": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ default: "number" }] }] }),
   }[keyword];

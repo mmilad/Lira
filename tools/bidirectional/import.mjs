@@ -529,6 +529,30 @@ function analyze(source, moduleName, { externals = false } = {}) {
       loop.body = branch(n.statement);
       return mark(n, loop);
     }
+    // LIRA-111 (D108): for (init; condition; update) body, TypeScript only.
+    // A let or const initializer declares its names as define nodes (links
+    // bind to them; TypeScript gives each iteration its own let binding).
+    // Clauses are kept as written, never desugared into a while loop.
+    if (ts.isForStatement(n)) {
+      const loop = { op: "ts.for", init: [], condition: null, update: [], body: [] };
+      const init = n.initializer;
+      if (init && ts.isVariableDeclarationList(init)) {
+        const token = init.getFirstToken();
+        if (![K.LetKeyword, K.ConstKeyword].includes(token.kind)) reject(init, "Expected let or const");
+        const kind = token.kind === K.ConstKeyword ? "constant" : "variable";
+        loop.init = init.declarations.map(d => {
+          if (!ts.isIdentifier(d.name) || d.exclamationToken || (kind === "constant" && !d.initializer)) reject(d, "Expected a plain declarator");
+          const value = declare(d, { op: "define", kind, name: identifier(d.name), modifiers: {} });
+          if (d.type) value.type = type(d.type);
+          if (d.initializer) value.init = clauseValue(d.initializer);
+          return value;
+        });
+      } else if (init) loop.init = forClause(init);
+      if (n.condition) loop.condition = clauseValue(n.condition);
+      if (n.incrementor) loop.update = forClause(n.incrementor);
+      loop.body = branch(n.statement);
+      return mark(n, loop);
+    }
     if ((ts.isBreakStatement(n) || ts.isContinueStatement(n)) && !n.label) {
       return mark(n, { op: ts.isBreakStatement(n) ? "break" : "continue" });
     }
@@ -585,6 +609,33 @@ function analyze(source, moduleName, { externals = false } = {}) {
       }
     }
     reject(n);
+  }
+
+  // LIRA-111 (D108): a for clause is a comma list of simple steps in source
+  // order: ++ and -- (with their prefix or postfix form), compound and plain
+  // assignment and calls. Anything else, and explicit parentheses, keep the
+  // whole loop opaque.
+  function forClause(e) {
+    if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.CommaToken) return [...forClause(e.left), ...forClause(e.right)];
+    const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
+    if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && [K.PlusPlusToken, K.MinusMinusToken].includes(e.operator)) {
+      const step = update(e.operand, e.operator === K.PlusPlusToken ? "+" : "-", { kind: "literal", type: "number", value: 1 });
+      return [mark(e, { ...step, form: ts.isPrefixUnaryExpression(e) ? "prefix" : "postfix" })];
+    }
+    if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind]) return [mark(e, update(e.left, compound[e.operatorToken.kind], clauseValue(e.right)))];
+    if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
+      if (ts.isIdentifier(e.left)) return [mark(e, ref(e.left, { op: "assign", name: identifier(e.left), value: clauseValue(e.right) }))];
+      if (ts.isPropertyAccessExpression(e.left) && !e.left.questionDotToken)
+        return [mark(e, { op: "set", target: access(e.left), value: clauseValue(e.right) })];
+    }
+    if (ts.isCallExpression(e) && e.expression.kind !== K.SuperKeyword) return [mark(e, call(e, true))];
+    reject(e, "Unsupported for clause");
+  }
+  // A clause value the writer prints bare: parentheses there would be dropped,
+  // so a parenthesized value keeps the loop opaque.
+  function clauseValue(e) {
+    if (ts.isParenthesizedExpression(e)) reject(e, "A parenthesized for clause keeps its text");
+    return expr(e);
   }
 
   function update(target, operator, value) {

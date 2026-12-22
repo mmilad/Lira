@@ -78,6 +78,10 @@ export function operations(ir) {
       case "for": child("iterable"); event("for", n.name); list("body"); break;
       case "break": case "continue": event(n.op, ""); break;
       case "while": child("condition"); event("loop", value(n.condition)); list("body"); break;
+      // LIRA-111 (D108): the clauses and body in schematic execution order, once each. The
+      // facts do not unroll iterations or claim how often a part runs.
+      case "ts.for":
+        list("init"); child("condition"); event("loop", n.condition ? value(n.condition) : ""); list("body"); list("update"); break;
       // D090: the try body, then the handler if it failed, then the cleanup.
       case "try":
         event("try", n.catch ? (n.finally ? "catch finally" : "catch") : "finally");
@@ -156,6 +160,13 @@ export function describe(ir, links = []) {
     } else if (n.op === "while") {
       say("Repeats while " + value(n.condition));
       nested("condition"); many("body", depth + 1);
+    } else if (n.op === "ts.for") {
+      // LIRA-111 (D108): a C-style loop, described clause by clause.
+      say("Loops" + (n.condition ? " while " + value(n.condition) : " until it is left"));
+      if (n.init.length) { say("First"); many("init", depth + 1); }
+      nested("condition");
+      say("Each time"); many("body", depth + 1);
+      if (n.update.length) { say("Then, before testing again"); many("update", depth + 1); }
     } else if (n.op === "for") {
       say("Iterates over " + value(n.iterable) + " as " + n.name);
       nested("iterable"); many("body", depth + 1);
