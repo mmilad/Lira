@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f1b-1b05-7e1e-8156-fbfdc91aa496",
+  "number": 98,
+  "title": "Explain native TypeScript diagnostic drift on Ky merge.ts",
+  "kind": "bug",
+  "description": "On the frozen Ky slice, parse and conversion expose JSON facts and native TS, but roundTrip reports diagnostics-changed. Reproduce separately from ESM project link success and directive refusal. Explain exact before/after diagnostic codes/locations and fix only with same bounded cause or independent evidence.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "acceptance": [
+    {
+      "text": "Pin exact source and Lira revisions",
+      "met": false
+    },
+    {
+      "text": "Retain separate multi-file ESM success and type-only coverage observations",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Pack develop",
+      "Run native TypeScript roundTrip on corpus/typescript/ky/merge.ts",
+      "Compare compiler diagnostics"
+    ],
+    "expected": "Equivalent diagnostics or a precise actionable refusal",
+    "actual": "diagnostics-changed"
+  },
+  "createdAt": "2026-12-22T18:54:43.461Z",
+  "updatedAt": "2026-12-22T18:54:43.461Z"
+}

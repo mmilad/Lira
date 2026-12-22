@@ -5,7 +5,7 @@
   "title": "Resolve TypeScript ESM .js specifiers to explicit .ts sources",
   "kind": "bug",
   "description": "Real Ky corpus found a TS ESM project resolution gap at fe1152d. Support only defensible resolution with explicit file inputs; preserve missing and ambiguous diagnostics, and do not read external files implicitly.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -34,10 +34,14 @@
     "actual": "Present and absent sibling both report import-missing and zero links."
   },
   "createdAt": "2026-12-22T16:32:14.072Z",
-  "updatedAt": "2026-12-22T18:48:54.844Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T18:48:54.809Z",
-    "expiresAt": "2026-12-22T19:48:54.809Z"
-  }
+  "updatedAt": "2026-12-22T18:54:40.735Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reviewed and merged PR #23 to develop at 85ab6d8. Real Ky isObject resolves exact export. Decoy-only and missing both report missing; unrelated type-only diagnostics unchanged. Independent review complete.",
+    "verifiedBy": "Windows: npm test 503/503 incl Chrome, focused 22/22, fresh tarball 9/9, package 1/1; independent tarball 9/9, focused 22/22 and real Ky.",
+    "commits": [
+      "85ab6d8be88779e99d50af701ac5520aab597a63"
+    ]
+  },
+  "completedAt": "2026-12-22T18:54:40.735Z"
 }

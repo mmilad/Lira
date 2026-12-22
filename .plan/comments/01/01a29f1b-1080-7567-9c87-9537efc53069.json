@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f1b-1080-7567-9c87-9537efc53069",
+  "ticketId": "01a29e98-a6f8-72e7-b1e1-545847128f11",
+  "body": "Reviewed and merged PR #23 to develop at 85ab6d8. Real Ky isObject resolves exact export. Decoy-only and missing both report missing; unrelated type-only diagnostics unchanged. Independent review complete.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T18:54:40.768Z"
+}
