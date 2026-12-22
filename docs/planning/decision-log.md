@@ -944,7 +944,7 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - Bound types are read exactly, as below TypeScript-only kinds (D105). Explicit parentheses are `ts.paren`, and parts the writer would respell are opaque text. Operators such as `keyof T`, indexed access `T[K]`, literal types and `object` are opaque subnodes, reprinted verbatim. The writer prints `T extends C = D` in order.
 - Bounds are annotations only. A bound naming an earlier type parameter, or an outer one shadowed by a nested callable, stays a plain name. No type identity, inferred type, instantiation, read or link is recorded. Value links are those of the unbounded form.
 - Invalid bounds (TS2706, TS2313, TS2344) are modeled and keep their diagnostics in the native reprint.
-- Still opaque: type parameter modifiers (`const`, `in`, `out`), generic classes, generic type aliases and overload declarations. An overload's implementation is modeled on its own; signatures are never merged. Immer's `each` overloads stay opaque declarations.
+- Still opaque: type parameter modifiers (`const`, `in`, `out`), generic classes, generic type aliases and overload declarations. An overload's implementation is modeled on its own; signatures are never merged. Immer's `each` overloads stay opaque declarations (since D111 they are non-executable signatures).
 - Lira and Python refuse `ts.type_parameter.constraint` and `ts.type_parameter.default` at their paths. Documents with bounds are exchange version 2, and version 1 refuses them.
 - The frozen run records the delta. Nothing here claims complete generic support.
 
@@ -978,3 +978,18 @@ The design draft proposed sharing float division. D066 returns Infinity or NaN f
 - No key set, property type or identity is computed; names stay names. Literal index types (`A["k"]`) stay opaque operands. Mapped, conditional and query types, `unique symbol`, readonly tuples and literal types stay opaque, as operands too.
 - Lira and Python refuse `ts.type.keyof` and `ts.type.indexed`. These documents are exchange version 2, and version 1 refuses them.
 - The frozen run records the measured delta; this decision claims no other readiness.
+
+## D111 — Top-level bodyless function signatures are non-executable TypeScript-only items (LIRA-113)
+
+2026-12-22. Overload signatures were opaque text in the frozen slices (VS Code `isNonEmptyArray`, `range` and similar; Immer `original`, `each`, `freeze`). This decision models them, pinned to TypeScript 5.9.3, as `ts.signature`.
+
+- A top-level `function` declaration without a body becomes `{ op: "ts.signature", name, modifiers, params, returns, typeParams?, typeBounds? }`, in source order and with its own source range. Annotations, rest and optional parameters, and type parameters with bounds reuse D105–D110. Type predicates and assertions stay opaque leaves.
+- A signature's parameter and result types are read exactly, as below a TypeScript-only kind (LIRA-107): a function type, also nested, stays its verbatim text, so its parameter names are not renamed (D071 would rename them to `p0`, while a predicate `input is string` inside still names `input`). This adds opaque type leaves, which the type opacity census reports. Ordinary function types outside signatures are unchanged.
+- It is not executable. It is not a `define`: it declares no binding, adds no facts or runtime, and is never merged with the implementation. The number of executable functions is unchanged.
+- Links: a read of an overloaded function binds to its implementation, the one declaration with a body in the compiler's symbol; before, it bound to the opaque first signature. Without exactly one body (`declare function`, a signature at the end (TS2391), an adjacent body with another name (TS2389), or duplicate bodies (TS2393)), the binding is `"signature"`. The rule applies whenever the symbol has a modeled signature, whichever declaration comes first, so a body before its signatures does not win. Functions without signatures keep their earlier binding. Nothing is guessed beyond the compiler's symbol.
+- Modifiers: only `export` and `declare`, in this order. The invalid order `declare export` (TS1029) keeps the whole signature as opaque text, so the reprint keeps the diagnostic. `export default`, `async`, generators, parameter initializers (TS2371) and type parameter modifiers keep the signature opaque.
+- Invalid groups are modeled and keep their diagnostics in the exact reprint: a missing or non-adjacent implementation (TS2391), a wrong implementation name (TS2389), duplicate implementations (TS2393), mixed export (TS2383) and incompatible signatures (TS2394). Call-site overload selection stays the compiler's (TS2769).
+- Project resolution treats a signature exactly as its opaque text before: an exported signature is a possible provider of its name and proves no binding.
+- Method, constructor and nested function signatures keep their existing behavior. Abstract methods and interface method signatures are unchanged.
+- Lira and Python refuse `ts.signature` and `ts.declare`. These documents are exchange version 2, and version 1 refuses them.
+- The frozen run records the measured delta.

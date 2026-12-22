@@ -104,6 +104,8 @@ export function operations(ir) {
         if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
         event("read", value(n.target)); child("value"); event("write", value(n.target)); break;
       case "import": case "export": event(n.op, n.source ?? n.items.map(i => i.name).join(", ")); break;
+      // LIRA-113 (D111): a bodyless signature runs nothing and declares no binding.
+      case "ts.signature": break;
       default: throw Error("Unknown operation " + (n.kind ?? n.op));
     }
   }
@@ -160,6 +162,9 @@ export function describe(ir, links = []) {
     } else if (n.op === "while") {
       say("Repeats while " + value(n.condition));
       nested("condition"); many("body", depth + 1);
+    } else if (n.op === "ts.signature") {
+      // LIRA-113 (D111): types only; it runs nothing.
+      say("Declares a signature of " + n.name + params(n) + " without a body");
     } else if (n.op === "ts.for") {
       // LIRA-111 (D108): a C-style loop, described clause by clause.
       say("Loops" + (n.condition ? " while " + value(n.condition) : " until it is left"));

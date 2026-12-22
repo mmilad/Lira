@@ -974,6 +974,12 @@ function emitTsDeclRaw(node, imported) {
     );
     return `export ${whole}{ ${parts.join(", ")} }${from};`;
   }
+  // LIRA-113 (D111): a bodyless function signature, printed as declared.
+  if (node.op === "ts.signature") {
+    const mods = (node.modifiers?.export ? "export " : "") + (node.modifiers?.declare ? "declare " : "");
+    const ret = node.returns === null ? "" : `: ${emitTsType(node.returns)}`;
+    return `${mods}function ${node.name}${emitTsTypeParams(node)}(${emitTsParams(node.params)})${ret};`;
+  }
   if (node.op !== "define") throw Error("Unsupported TS operation " + node.op);
 
   if (node.kind === "interface") {

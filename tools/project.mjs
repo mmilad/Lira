@@ -192,6 +192,9 @@ function opaqueDefaultKind(n) {
 function opaqueExportsOf(ir) {
   const out = [];
   ir.body.forEach((n, i) => {
+    // LIRA-113 (D111): an exported bodyless signature provides its name as
+    // its opaque text did before; it proves no binding on its own.
+    if (n.op === "ts.signature" && n.modifiers?.export) return out.push({ path: "/body/" + i, names: [n.name] });
     if (n.op !== "opaque") return;
     const declared = /^(ExportDeclaration|ExportAssignment)$/.test(n.syntax);
     const found = exportedNames(typeof n.text === "string" ? n.text : "") ?? (declared ? ANY : undefined);
@@ -209,6 +212,8 @@ const mayProvide = (o, name) => o.names ? o.names.includes(name) : !(o.default =
 function opaqueLocalsOf(ir) {
   const out = [];
   ir.body.forEach((n, i) => {
+    // LIRA-113 (D111): a bodyless signature names one local, as its opaque text did.
+    if (n.op === "ts.signature") return out.push({ path: "/body/" + i, names: [n.name] });
     if (n.op !== "opaque" || !/^(ClassDeclaration|FunctionDeclaration|TypeAliasDeclaration|InterfaceDeclaration|VariableStatement|EnumDeclaration|ModuleDeclaration|ImportDeclaration|ImportEqualsDeclaration)$/.test(n.syntax)) return;
     const next = tokens(typeof n.text === "string" ? n.text : "");
     let t = next();

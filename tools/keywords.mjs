@@ -153,6 +153,16 @@ export function keywordsOf(ir) {
         (n.items ?? []).forEach((item, i) => { if (item.typeOnly === true) out.push({ keyword: "ts.export.type", path: `${path}/items/${i}` }); });
         return;
       case "for": out.push({ keyword: "stmt.for_each", path }); break;
+      // LIRA-113 (D111): a bodyless function signature with its annotations.
+      case "ts.signature":
+        out.push({ keyword: "ts.signature", path });
+        if (n.modifiers?.export) out.push({ keyword: "mod.export", path });
+        if (n.modifiers?.declare) out.push({ keyword: "ts.declare", path });
+        (n.typeParams ?? []).forEach((_, i) => out.push({ keyword: "ts.type_parameter", path: `${path}/typeParams/${i}` }));
+        typeBounds(n, path);
+        n.params.forEach((p, i) => param(p, `${path}/params/${i}`));
+        typeKeywords(n.returns, path + "/returns", out);
+        return;
       // LIRA-111 (D108): a C-style for loop and its clauses; ++ and -- keep their form.
       case "ts.for":
         out.push({ keyword: "ts.for", path });
@@ -227,6 +237,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type_parameter.constraint", description: "A TypeScript type parameter constraint (T extends C)" },
   { id: "ts.type_parameter.default", description: "A TypeScript type parameter default (T = D)" },
   { id: "ts.for", description: "A TypeScript C-style for loop (for (init; condition; update))" },
+  { id: "ts.signature", description: "A TypeScript function signature without a body (an overload or a declare function)" },
+  { id: "ts.declare", description: "The TypeScript declare modifier (an ambient declaration)" },
   { id: "ts.type.keyof", description: "A TypeScript keyof type (keyof T)" },
   { id: "ts.type.indexed", description: "A TypeScript indexed access type (T[K])" },
 ];
@@ -267,6 +279,8 @@ const HINTS = {
   "ts.type_parameter": "Lira type parameters belong to module functions only (D091); methods and lambdas cannot declare them yet (LIRA-108).",
   "ts.type_parameter.constraint": "Lira type parameters take any type; a constraint has no portable meaning yet (LIRA-109).",
   "ts.type_parameter.default": "Lira infers type parameters at each call and has no type parameter defaults yet (LIRA-109).",
+  "ts.signature": "Lira has no overloads or bodyless function declarations yet; each function has one signature and a body (LIRA-113).",
+  "ts.declare": "Lira has no ambient declarations; a declared name has no definition in this module (LIRA-113).",
   "ts.type.keyof": "Lira types have no key-set operator; keyof has no portable meaning yet (LIRA-112).",
   "ts.type.indexed": "Lira types cannot look up a property type by key yet; write the property's type instead (LIRA-112).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",

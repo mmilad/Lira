@@ -22,6 +22,11 @@ export interface Issue extends Partial<Span> {
   kind?: string;
   rules?: string[];
 }
+/**
+ * binding is an IR path or "external", "unresolved" or "opaque". LIRA-113:
+ * a function with overload signatures binds to its implementation; with no
+ * implementation in the file (declare function, or TS2391) it is "signature".
+ */
 export interface Link { at: string; name: string; binding: string; capture: boolean }
 /**
  * One generated range (half-open UTF-16 offsets into File.code) and the IR
