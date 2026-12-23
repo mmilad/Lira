@@ -5,30 +5,47 @@
   "title": "Execute fixed TypeScript feature-matrix receipt checks at exact clean SHA",
   "kind": "task",
   "description": "Bundle independently reviewed receipt runner 9da5594fd861094b021a8dd6725c51990edc3637. Five fixed named authored tests, fixture blob and TS version checks, strict TAP 1/1 no skip and deterministic digest; execution receipts are not semantic attestation or release readiness.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-23T23:55:46.016Z",
-  "updatedAt": "2026-12-23T23:56:24.612Z",
+  "updatedAt": "2026-12-23T23:58:54.262Z",
   "why": "Separate test execution evidence from semantic and release attestation.",
   "acceptance": [
     {
       "text": "Exact clean SHA and fixture blob checked",
-      "met": false
+      "met": true
     },
     {
       "text": "Five allowlisted authored receipts each run exactly one passing test",
-      "met": false
+      "met": true
     },
     {
       "text": "No command execution from untrusted matrix",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact runner review and combined gates",
-      "met": false
+      "met": true
     }
-  ]
+  ],
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on same reviewed PR merge into develop, not yet published or merged. Exact independently reviewed runner 9da5594fd861094b021a8dd6725c51990edc3637, preserved unmodified in combined 3268e7d8c9b92aaff2c31026a371246b88e87f0c. Receipts only establish execution, not semantic/release attestation.",
+    "verifiedBy": "Independent runner 9/9 combined focused; five actual fixed named receipts 1/1 each at clean exact 3268e7d (zero skips and TAP digest), lint/report pass 47 families/298 cases/25 declared, ready exit1. Combined npm test 750/750 zero skips, package1/1, frozen baseline exit0, independent combined review 45/45.",
+    "changedFiles": [
+      ".plan/tickets/01/01a2a555-13e0-7993-9380-1789a8b29e6f.json",
+      "docs/ir-contract.md",
+      "test/api/for-loops.test.mjs",
+      "test/api/generic-classes.test.mjs",
+      "test/api/generic-functions.test.mjs",
+      "test/api/native-expressions.test.mjs"
+    ],
+    "commits": [
+      "3268e7d8c9b92aaff2c31026a371246b88e87f0c"
+    ]
+  },
+  "completedAt": "2026-12-23T23:58:54.262Z"
 }
