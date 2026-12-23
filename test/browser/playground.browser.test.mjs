@@ -56,13 +56,12 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   await until(() => document.querySelector("#validation").classList.contains("error"));
   assert.match(await page.textContent("#validation"), /^Line 3, column \d+ · and returns one of its operands/);
 
-  // TypeScript input runs the compiler in the worker; opaque syntax keeps TS
-  // output and refuses Python with the keyword.
+  // The native optional call stays in TypeScript and blocks Python (LIRA-120).
   await page.selectOption("#language", "ts");
   await edit("export function f(xs: number[]): void { xs?.push(5) }");
   assert.match(await show("ts", "xs?.push"), /xs\?\.push\(5\)/);
-  await page.check('input[name="target"][value="py"]');
-  await until(() => /ts\.syntax\./.test(document.querySelector("#generated").textContent));
+  const refusal = await show("py", "ts.expression");
+  assert.ok(refusal.includes("This call statement requires TypeScript receiver semantics (LIRA-120)."));
 
   await page.selectOption("#language", "py");
   await edit("def triple(x: float) -> float:\n    return x * 3.0");
