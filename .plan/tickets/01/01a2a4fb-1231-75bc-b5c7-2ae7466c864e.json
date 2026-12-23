@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a4fb-1231-75bc-b5c7-2ae7466c864e",
+  "number": 117,
+  "title": "Compare native TypeScript import evidence with virtual project links",
+  "kind": "feature",
+  "description": "Opt-in bounded-map compiler evidence with explicit module resolution options; accurate target paths/declaration spans and verified/mismatch/missing/unverified statuses, native diagnostics distinct from virtual graph stability. NodeNext .mts controls, aliases/reexports/omissions, public API/package and frozen report. Preserve default mixed dialect virtual map.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-23T22:17:27.345Z",
+  "updatedAt": "2026-12-23T22:17:35.287Z",
+  "why": "Graph stability can preserve a native mismatch; published compiler control shows extensionless ESM binding is only virtual.",
+  "acceptance": [
+    {
+      "text": "Default mixed map unchanged",
+      "met": false
+    },
+    {
+      "text": "Opt-in explicit compiler options and virtual-only host, source identity and native diagnostics",
+      "met": false
+    },
+    {
+      "text": "Native evidence separates verified mismatch missing and unverified with exact declaration spans",
+      "met": false
+    },
+    {
+      "text": "NodeNext .mts controls, decoys absent declaration aliases reexports omissions and public package verification",
+      "met": false
+    },
+    {
+      "text": "Frozen gate separates measured native comparison from graph stability with full tests",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-23T22:17:35.187Z",
+    "expiresAt": "2026-12-24T01:17:35.187Z"
+  }
+}
