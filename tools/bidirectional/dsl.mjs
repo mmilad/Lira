@@ -63,6 +63,9 @@ function header(n) {
   if (n.typeParams) s += "[" + n.typeParams.join(", ") + "]";
   if (n.extends) s += " extends " + n.extends;
   if (n.implements?.length) s += " implements " + n.implements.join(", ");
+  // D115: a TypeScript parameter property has no Lira form (ts.param.property);
+  // the keyword check refuses it first, and this writer never drops its modifiers.
+  if (n.params?.some(p => p.kind === "ts.parameter_property")) throw Error("Lira cannot express ts.param.property (D115)");
   if (n.params) s += "(" + n.params.map(p => p.name + ": " + type(p.type)).join(", ") + ")";
   // Lira spells a void result by omitting the arrow (legacy default, D039).
   // An inferred result (D060) is spelled -> inferred.
@@ -208,6 +211,11 @@ export function hasEquality(value) {
 // types before, so they keep needing version 2; a version 1 reader cannot know them.
 // LIRA-108: so do rest, optional and default parameters and type parameters
 // of lambdas and methods, which were opaque parameters or callables before.
+// D115: a ts.parameter_property parameter (kind prefix ts.) is version 2 as
+// well, like the opaque constructor it replaces. Version 2 suffices: a reader
+// of the prior package checks a TypeScript-profile document by printing and
+// re-reading it, and its reader keeps the constructor opaque, so the IR
+// differs and the document is refused; its Lira writer re-parses and refuses too.
 export function hasTsTypes(value) {
   if (!value || typeof value !== "object") return false;
   if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;

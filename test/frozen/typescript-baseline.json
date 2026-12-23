@@ -231,8 +231,8 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 347,
-          "opaque": 10
+          "modeled": 355,
+          "opaque": 6
         },
         "statement": {
           "modeled": 281,
@@ -243,15 +243,11 @@
           "opaque": 17
         },
         "type": {
-          "modeled": 625,
+          "modeled": 636,
           "opaque": 8
         }
       },
       "topOpaque": [
-        {
-          "family": "declaration ts.syntax.Constructor",
-          "count": 4
-        },
         {
           "family": "expression ts.syntax.NewExpression",
           "count": 4
@@ -306,6 +302,10 @@
         },
         {
           "family": "expression ts.syntax.NonNullExpression",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
           "count": 1
         }
       ],

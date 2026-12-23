@@ -5,35 +5,39 @@
   "title": "Structure native TypeScript generic classes",
   "kind": "feature",
   "description": "Represent native class type parameters while preserving exact instance/static and constructor behavior.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-22T23:22:38.974Z",
-  "updatedAt": "2026-12-22T23:22:40.737Z",
+  "updatedAt": "2026-12-23T22:13:43.833Z",
   "why": "The frozen VS Code arrays slice has three opaque generic classes: ArrayQueue, CallbackIterable, MonotonousArray.",
   "acceptance": [
     {
       "text": "Exact normalized native classes, scopes and generic constraints/defaults",
-      "met": false
+      "met": true
     },
     {
       "text": "No constructor, receiver, inheritance or runtime behavior drift",
-      "met": false
+      "met": true
     },
     {
       "text": "Frozen real spans and honest opacity deltas",
-      "met": false
+      "met": true
     },
     {
       "text": "Portable refusals, fresh package and full Windows Chrome",
-      "met": false
+      "met": true
     }
   ],
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-22T23:22:40.695Z",
-    "expiresAt": "2026-12-23T00:52:40.695Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "PR #41 merged to develop e89c8db; exact reviewed head 4b9172fd includes generic declarations and native constructor preservation.",
+    "verifiedBy": "Independent LIRA-115 approval exact edda4f5; integrated LIRA-116 validation 690/690 and package, six frozen strict.",
+    "commits": [
+      "e89c8dbb48905ea43b6ead2eba1aa71c2b494061"
+    ]
+  },
+  "completedAt": "2026-12-23T22:13:43.833Z"
 }

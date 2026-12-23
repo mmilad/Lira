@@ -712,7 +712,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(target, "Compound assignment needs a name or a property as its target");
   }
 
-  function callable(n, kind, allowed) {
+  function callable(n, kind, allowed, readParameter = parameter) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
     // D091: plain type parameters of functions.
@@ -732,7 +732,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     const value = declare(n, {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
-      modifiers, params: n.parameters.map(parameter),
+      modifiers, params: n.parameters.map(readParameter),
     });
     // LIRA-114 (D112): a function or method result may be a type predicate;
     // an accessor's or an async result's predicate stays opaque.
@@ -756,6 +756,52 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // proves those away, so no field, write, link or fact is synthesized.
   // Lira and Python refuse the kept constructor (ts.syntax.Constructor).
   // Saved documents in the explicit form are ordinary classes and still load.
+  //
+  // D115: a constructor implementation whose parameter properties have a
+  // supported native form is modeled as written instead. Each such parameter
+  // is { kind: "ts.parameter_property", name, type, modifiers, optional?,
+  // default? } with its modifiers in source order; the TypeScript writer
+  // prints them back in the actual constructor signature, so the program
+  // keeps TypeScript's own initialization semantics in every configuration.
+  // Still nothing is synthesized: no field, no write, no write fact; a
+  // `this.x` read links only its receiver, and reads of `x` link to the real
+  // parameter. The whole constructor keeps its exact text (D114) when any
+  // part is outside that form or not fully modeled: a decorator, a
+  // destructured, rest or `this` parameter, another modifier or order
+  // (`override`, `readonly public`, a repeated one), a default reading
+  // `this` or `super` (LIRA-110, conservatively also inside nested
+  // functions), an overload signature, or any opaque type, default or body
+  // part, whose reprint could not be proven to be the same native program.
+  const PROPERTY_ORDERS = new Set(["public", "protected", "private", "readonly",
+    "public readonly", "protected readonly", "private readonly"]);
+  function readsReceiver(n) {
+    if (n.kind === K.ThisKeyword || n.kind === K.SuperKeyword) return true;
+    return !!ts.forEachChild(n, c => readsReceiver(c) || undefined);
+  }
+  const containsOpaque = value => !!value && typeof value === "object" &&
+    (value.kind === "opaque" || value.op === "opaque" || Object.values(value).some(containsOpaque));
+  function modelParameterProperty(n) {
+    if (n.modifiers.some(m => m.kind === K.Decorator)) reject(n, "A decorated parameter keeps its constructor's text");
+    const modifiers = n.modifiers.map(m => m.getText());
+    if (!PROPERTY_ORDERS.has(modifiers.join(" "))) reject(n, "Unsupported parameter-property modifiers");
+    if (!ts.isIdentifier(n.name) || n.name.getText() === "this" || n.dotDotDotToken || (n.questionToken && n.initializer))
+      reject(n, "Expected a plain parameter property");
+    const value = declare(n, { kind: "ts.parameter_property", name: identifier(n.name), type: type(n.type), modifiers });
+    if (n.questionToken) value.optional = true;
+    if (n.initializer) value.default = expr(n.initializer);
+    return value;
+  }
+  // Only plain parameters and supported parameter properties; anything else
+  // makes the parameter opaque, which keeps the whole constructor as text.
+  const constructorParameter = guard(n => n.modifiers?.length ? modelParameterProperty(n) : modelParameter(n), "kind");
+  function parameterPropertyConstructor(n, visibility) {
+    if (!n.body) reject(n, "A constructor signature cannot have parameter properties");
+    if (n.parameters.some(p => p.initializer && readsReceiver(p.initializer)))
+      reject(n, "A parameter-property constructor whose default reads this or super keeps its exact text");
+    const value = callable(n, "constructor", visibility, constructorParameter);
+    if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
+    return value;
+  }
 
   const member = guard(modelMember, "op");
   function modelMember(n) {
@@ -768,7 +814,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isConstructorDeclaration(n)) {
       if (!n.parameters.some(p => p.modifiers?.length)) return callable(n, "constructor", visibility);
-      reject(n, "A constructor with parameter properties keeps its exact text");
+      return parameterPropertyConstructor(n, visibility);
     }
     if (ts.isMethodSignature(n)) return callable(n, "method", []);
     if (ts.isMethodDeclaration(n)) return callable(n, "method", [...visibility, "static", "async", "abstract"]);

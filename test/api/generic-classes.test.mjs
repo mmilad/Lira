@@ -2,10 +2,12 @@
 // parameters (TypeScript only), with the exact type nodes of D105-D110.
 // Heritage clauses with type arguments, type parameter modifiers and generic
 // interfaces keep the declaration opaque. In a generic class a constructor
-// with parameter properties keeps its exact text: no field or write is
-// synthesized, so own-key order and field initializers stay TypeScript's
-// under every class-field configuration. Since LIRA-116 (D114) non-generic
-// classes keep that text too (see parameter-property-order.test.mjs).
+// with parameter properties kept its exact text (D113, and since LIRA-116,
+// D114, in every class). D115 models it as written, with ts.parameter_property
+// parameters printed back in the constructor signature: still no field or
+// write is synthesized, so own-key order and field initializers stay
+// TypeScript's under every class-field configuration (see also
+// parameter-property-order.test.mjs).
 // Sources are authored shapes of the named VS Code classes;
 // runtime checks run only these authored sources and their reprints.
 import test from "node:test";
@@ -80,8 +82,17 @@ function noSynthesis(r, cls, names) {
   assert.ok(r.links.every(l => typeof l.at === "string"));
   assert.deepEqual(operations(r.ir).filter(e => names.includes(e.name) && e.action !== "read"), []);
 }
+// D115: the constructor is modeled; each parameter property keeps its exact
+// declaration span (modifiers included) and its modifiers in source order.
+function properties(source, r, path) {
+  const [classAt, memberAt] = path.match(/\d+/g).map(Number);
+  const ctor = r.ir.body[classAt].members[memberAt];
+  assert.deepEqual([ctor.op, ctor.kind], ["define", "constructor"], path);
+  return ctor.params.flatMap((p, i) => p.kind === "ts.parameter_property"
+    ? [[p.name, p.modifiers, slice(source, r.spans[`${path}/params/${i}`])]] : []);
+}
 
-test("ArrayQueue<T>: the parameter-property constructor keeps its exact text; TS2729 only under ES2022 define", () => {
+test("ArrayQueue<T>: the parameter-property constructor is modeled as written; TS2729 only under ES2022 define", () => {
   const source = "export class ArrayQueue<T> {\n  private firstIdx = 0\n  private lastIdx = this.items.length\n" +
     "  constructor(private readonly items: readonly T[]) {\n  }\n" +
     "  get length(): number {\n    return this.lastIdx\n  }\n" +
@@ -90,13 +101,14 @@ test("ArrayQueue<T>: the parameter-property constructor keeps its exact text; TS
   const cls = r.ir.body[0];
   assert.deepEqual([cls.kind, cls.name, cls.typeParams, cls.typeBounds], ["class", "ArrayQueue", ["T"], undefined]);
   assert.deepEqual(shape(cls.members), [
-    ["property", "firstIdx", "private"], ["property", "lastIdx", "private"], ["opaque", "Constructor"],
+    ["property", "firstIdx", "private"], ["property", "lastIdx", "private"], ["constructor", "constructor", ""],
     ["getter", "length", ""], ["method", "peek", ""],
   ]);
-  assert.equal(cls.members[2].text, "constructor(private readonly items: readonly T[]) {\n  }");
+  assert.deepEqual(properties(source, r, "/body/0/members/2"), [["items", ["private", "readonly"], "private readonly items: readonly T[]"]]);
+  assert.deepEqual(cls.members[2].body, []);
   assert.deepEqual(cls.members[1].init, { kind: "member", parts: ["this", "items", "length"] });
   noSynthesis(r, cls, ["items"]);
-  // `this` binds to the class or the method; `items` is declared only in the kept text and has no link.
+  // `this` binds to the class or the method; `this.items` is an unproven member read, so `items` has no link.
   assert.deepEqual(r.links.filter(l => l.name === "items"), []);
   assert.deepEqual(r.links.filter(l => l.at.startsWith("/body/0/members/1/")).map(l => [l.name, l.binding]), [["this", "/body/0"]]);
   // The reader pins ES2022 with define semantics.
@@ -121,8 +133,9 @@ test("Box<T>: own-key order stays TypeScript's in all four modes; no field or wr
   const r = read(source);
   assert.deepEqual(codes(r), []);
   const cls = r.ir.body[0];
-  assert.deepEqual(shape(cls.members), [["property", "a", ""], ["property", "b", ""], ["opaque", "Constructor"], ["method", "get", ""]]);
-  assert.equal(cls.members[2].text, "constructor(public value: T) {\n  }");
+  assert.deepEqual(shape(cls.members), [["property", "a", ""], ["property", "b", ""], ["constructor", "constructor", ""], ["method", "get", ""]]);
+  assert.deepEqual(cls.members[2].params, [{ kind: "ts.parameter_property", name: "value", type: "T", modifiers: ["public"] }]);
+  assert.deepEqual(properties(source, r, "/body/0/members/2"), [["value", ["public"], "public value: T"]]);
   noSynthesis(r, cls, ["value"]);
   // A read of this.value stays an unproven member access: only the receiver links.
   assert.deepEqual(r.links.filter(l => l.at.startsWith("/body/0/members/3/")).map(l => [l.name, l.binding]), [["this", "/body/0/members/3"]]);
@@ -138,14 +151,17 @@ test("Box<T>: own-key order stays TypeScript's in all four modes; no field or wr
   }
 });
 
-test("a generic subclass keeps super order and its parameter-property text; the plain base keeps its members", () => {
+test("a generic subclass keeps super order and its parameter properties as written; the plain base keeps its members", () => {
   const source = "export class Base {\n  order: string[] = []\n  constructor(tag: string) {\n    this.order.push(tag)\n  }\n}\n" +
     "export class Child<T> extends Base {\n  extra = 1\n  constructor(public value: T) {\n    super(\"base\")\n    this.order.push(\"child\")\n  }\n}\n" +
     "export function run(): string[] {\n  return Object.keys(new Child(5))\n}\n";
   const r = read(source);
   assert.deepEqual(codes(r), []);
   assert.deepEqual([r.ir.body[1].extends, r.ir.body[1].typeParams], ["Base", ["T"]]);
-  assert.deepEqual(shape(r.ir.body[1].members), [["property", "extra", ""], ["opaque", "Constructor"]]);
+  assert.deepEqual(shape(r.ir.body[1].members), [["property", "extra", ""], ["constructor", "constructor", ""]]);
+  assert.deepEqual(properties(source, r, "/body/1/members/1"), [["value", ["public"], "public value: T"]]);
+  // The authored body: super("base"), then the push; no write of value.
+  assert.deepEqual(r.ir.body[1].members[1].body.map(s => s.op), ["super", "call"]);
   noSynthesis(r, r.ir.body[1], ["value"]);
   const trip = same(source);
   assert.deepEqual(nodeNext(source), []);
@@ -170,8 +186,9 @@ test("CallbackIterable<T>: static and instance members keep their order, scope a
   assert.deepEqual(codes(r), []);
   const cls = r.ir.body[0];
   assert.deepEqual(cls.typeParams, ["T"]);
-  assert.deepEqual(shape(cls.members), [["property", "empty", "public readonly static"], ["opaque", "Constructor"], ["method", "forEach", ""]]);
-  assert.equal(cls.members[1].text, "constructor(public readonly iterate: (callback: (item: T) => boolean) => void) {\n  }");
+  assert.deepEqual(shape(cls.members), [["property", "empty", "public readonly static"], ["constructor", "constructor", ""], ["method", "forEach", ""]]);
+  assert.deepEqual(properties(source, r, "/body/0/members/1"),
+    [["iterate", ["public", "readonly"], "public readonly iterate: (callback: (item: T) => boolean) => void"]]);
   // A construction with type arguments stays opaque text.
   assert.deepEqual([cls.members[0].init.kind, cls.members[0].init.syntax], ["opaque", "NewExpression"]);
   noSynthesis(r, cls, ["iterate"]);
@@ -201,8 +218,9 @@ test("MonotonousArray<T>: a static read binds to the class, instance writes to t
   const cls = r.ir.body[0];
   assert.deepEqual(shape(cls.members), [
     ["property", "assertInvariants", "public static"], ["property", "_findLastMonotonousLastIdx", "private"],
-    ["property", "_prevFindLastPredicate", "private"], ["opaque", "Constructor"], ["method", "findLastMonotonous", ""],
+    ["property", "_prevFindLastPredicate", "private"], ["constructor", "constructor", ""], ["method", "findLastMonotonous", ""],
   ]);
+  assert.deepEqual(properties(source, r, "/body/0/members/3"), [["_array", ["private", "readonly"], "private readonly _array: readonly T[]"]]);
   noSynthesis(r, cls, ["_array"]);
   // A function type inside a TypeScript-only union keeps its text.
   const paren = cls.members[2].type.types[0];
@@ -252,14 +270,15 @@ test("generic heritage, type parameter modifiers and generic interfaces keep the
 });
 
 // LIRA-116 (D114) split the former non-generic control: natively every
-// parameter-property constructor keeps its text and Lira and Python refuse
+// parameter-property constructor kept its text and Lira and Python refuse
 // it with a reason; the portable path is the explicit form in the source.
-test("non-generic native: initialized fields above the constructor keep its exact text and their own-key order", () => {
+// D115 models the native form as written; the refusal is ts.param.property.
+test("non-generic native: initialized fields above the modeled constructor keep their own-key order", () => {
   const source = "export class Plain {\n  prefix: number = 1\n  copy: number = this.prefix\n  constructor(public x: number) {\n  }\n}\n";
   const r = read(source);
   const cls = r.ir.body[0];
-  assert.deepEqual(shape(cls.members), [["property", "prefix", ""], ["property", "copy", ""], ["opaque", "Constructor"]]);
-  assert.equal(cls.members[2].text, "constructor(public x: number) {\n  }");
+  assert.deepEqual(shape(cls.members), [["property", "prefix", ""], ["property", "copy", ""], ["constructor", "constructor", ""]]);
+  assert.deepEqual(properties(source, r, "/body/0/members/2"), [["x", ["public"], "public x: number"]]);
   noSynthesis(r, cls, ["x"]);
   const trip = exact(source);
   assert.deepEqual(nodeNext(source), []);
@@ -274,23 +293,23 @@ test("non-generic native: initialized fields above the constructor keep its exac
   const out = convert({ from: "ts", source }, { target: ["lira", "py", "ts"] });
   assert.deepEqual(out.files.map(f => f.target), ["ts"]);
   for (const target of ["lira", "py"]) {
-    const found = out.issues.filter(i => i.target === target && i.blocking && i.keyword === "ts.syntax.Constructor");
-    assert.deepEqual(found.map(i => i.path), ["/body/0/members/2"], target);
-    assert.match(found[0].message, /LIRA-116/, target);
+    const found = out.issues.filter(i => i.target === target && i.blocking && i.keyword === "ts.param.property");
+    assert.deepEqual(found.map(i => i.path), ["/body/0/members/2/params/0"], target);
+    assert.match(found[0].message, /D115/, target);
   }
 });
 
-test("non-generic native: a class whose state is only its parameter properties keeps its text too", () => {
+test("non-generic native: a class whose state is only its parameter properties is modeled too", () => {
   const source = "export class Plain {\n  constructor(public x: number) {\n  }\n  twice(): number {\n    return this.x * 2\n  }\n}\n";
   const r = read(source);
-  assert.deepEqual(shape(r.ir.body[0].members), [["opaque", "Constructor"], ["method", "twice", ""]]);
+  assert.deepEqual(shape(r.ir.body[0].members), [["constructor", "constructor", ""], ["method", "twice", ""]]);
   noSynthesis(r, r.ir.body[0], ["x"]);
-  assert.equal(r.ir.body[0].members[0].text, "constructor(public x: number) {\n  }");
-  assert.equal(slice(source, r.spans["/body/0/members/0"]), r.ir.body[0].members[0].text);
+  assert.deepEqual(properties(source, r, "/body/0/members/0"), [["x", ["public"], "public x: number"]]);
+  assert.equal(slice(source, r.spans["/body/0/members/0"]), "constructor(public x: number) {\n  }");
   // same(), not exact(): the writer parenthesizes the modeled `this.x * 2`
   // (a known printer normalization), so only the raw AST of that return differs.
   const trip = same(source);
-  assert.ok(trip.code.includes("constructor(public x: number) {\n  }"), trip.code);
+  assert.ok(trip.code.includes("  constructor(public x: number) {\n"), trip.code);
   for (const [label, target, define] of MODES) {
     for (const code of [source, trip.code]) {
       const { Plain } = load(code, ["Plain"], target, define);
@@ -332,11 +351,13 @@ test("Lira and Python refuse class type parameters; version 2; non-generic class
     ["ts.type_parameter", "ts.type_parameter", "ts.type_parameter.constraint", "type.string"]);
   assert.equal(JSON.parse(serializeIR(r.ir).code).version, 2);
   assert.equal(importJSON(JSON.stringify({ version: 1, ir: r.ir })).errors[0].code, "unsupported-ir-version");
-  // LIRA-116 (D114): a non-generic parameter-property constructor is opaque
-  // (version 2, refused by Lira); the explicit form stays version 1 and portable.
+  // D115: a non-generic parameter-property constructor is modeled with a
+  // ts.parameter_property (version 2, refused by Lira); the explicit form
+  // stays version 1 and portable.
   const kept = read("export class P {\n  constructor(private x: number) {\n  }\n}\n");
   assert.equal(JSON.parse(serializeIR(kept.ir).code).version, 2);
-  assert.ok(convert({ from: "ts", source: "class P {\n  constructor(private x: number) {\n  }\n}\n" }, { target: ["lira"] }).issues.some(i => i.blocking && i.keyword === "ts.syntax.Constructor"));
+  assert.equal(importJSON(JSON.stringify({ version: 1, ir: kept.ir })).errors[0].code, "unsupported-ir-version");
+  assert.ok(convert({ from: "ts", source: "class P {\n  constructor(private x: number) {\n  }\n}\n" }, { target: ["lira"] }).issues.some(i => i.blocking && i.keyword === "ts.param.property"));
   const explicit = "class P {\n  private x: number\n  constructor(x: number) {\n    this.x = x\n  }\n}\n";
   assert.equal(JSON.parse(serializeIR(read(explicit).ir).code).version, 1);
   assert.deepEqual(convert({ from: "ts", source: explicit }, { target: ["lira"] }).issues.filter(i => i.blocking), []);

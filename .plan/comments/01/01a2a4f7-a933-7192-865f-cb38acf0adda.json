@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a4f7-a933-7192-865f-cb38acf0adda",
+  "ticketId": "01a2a010-65fe-7513-82d3-52d6adf064c5",
+  "body": "PR #41 merged to develop e89c8db; exact reviewed head 4b9172fd includes generic declarations and native constructor preservation.",
+  "author": "Pixel",
+  "createdAt": "2026-12-23T22:13:43.859Z"
+}

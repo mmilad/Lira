@@ -168,6 +168,8 @@ function blockersFor(keyword, target) {
     "ts.param.optional": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: "number", optional: true }], "void")] }),
     "ts.param.default": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: "number", default: { kind: "literal", type: "number", value: 1 } }], "void")] }),
     "ts.param.rest": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "xs", type: { kind: "list", element: "number" }, rest: true }], "void")] }),
+    "ts.param.property": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [],
+      members: [{ op: "define", kind: "constructor", name: "constructor", modifiers: {}, params: [{ kind: "ts.parameter_property", name: "x", type: "number", modifiers: ["private"] }], body: [] }] }] }),
     "ts.type_parameter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "id", modifiers: {}, type: null,
       init: { kind: "lambda", receiver: "lexical", typeParams: ["T"], params: [{ name: "x", type: "T" }], returns: "T", expression: { kind: "ref", name: "x" } } }] }),
     "ts.type.keyof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.keyof", type: "Box" } }], "void")] }),

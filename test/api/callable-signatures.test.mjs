@@ -8,6 +8,7 @@
 // TypeScript 5.9.3; sources are authored shapes, never executed.
 import test from "node:test";
 import assert from "node:assert/strict";
+import ts from "typescript";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
 import { importJSON, importTypeScript, serializeIR } from "../../tools/bidirectional/index.mjs";
 import { keywordsOf } from "../../tools/keywords.mjs";
@@ -108,8 +109,10 @@ test("destructuring, this, modifiers and invalid combinations stay opaque with t
   assert.deepEqual(params.map(p => p.kind === "opaque" ? p.text : p.name), ["this: P", "{ a }: { a: number }", "b?: number = 1", "...c: number[] = []"]);
   // TS1015 (question mark and initializer) and TS1048 (rest initializer) are kept.
   assert.deepEqual(r.diagnostics.map(d => d.code).filter(c => c === 1015 || c === 1048).sort(), [1015, 1048]);
-  // An optional parameter property keeps its opaque form (LIRA-26).
-  assert.ok(JSON.stringify(r.ir.body[0]).includes("private x?: number"), JSON.stringify(r.ir.body[0]));
+  // An optional parameter property was opaque (LIRA-26, D114); D115 models it
+  // with its modifier and optional flag, and the writer prints it as written.
+  assert.deepEqual(r.ir.body[0].members[0].params, [{ kind: "ts.parameter_property", name: "x", type: "number", modifiers: ["private"], optional: true }]);
+  assert.ok(roundTrip(source).code.includes("constructor(private x?: number) {"));
   const g = gate(source);
   assert.equal(g.roundTrip, "equal");
 });
@@ -220,10 +223,11 @@ test("a parenthesized opaque default keeps the whole parameter as text; structur
 });
 
 // LIRA-108: links of a constructor follow TypeScript's order: parameter
-// defaults, a leading super(...), then the body. Since LIRA-116 (D114) a
-// constructor with parameter properties keeps its text and has no links, so
-// the order is checked on the explicit form, which the lowering used to
-// produce; the parameter-property sources are checked as kept text.
+// defaults, a leading super(...), then the body. LIRA-116 (D114) kept a
+// constructor with parameter properties as text; D115 models it as written,
+// so its links are checked directly: only the reads in the source, bound to
+// the real parameters, and no receiver or value link of a write the source
+// does not contain. The explicit form keeps its own links.
 function constructorLinks(source, at) {
   const r = read(source);
   assert.deepEqual(r.diagnostics, []);
@@ -239,20 +243,51 @@ function constructorLinks(source, at) {
   }
   return { r, mine };
 }
-function keptText(source, at) {
-  const r = read(source);
+// The native AST shape with parenthesized type nodes unwrapped, otherwise as
+// strict as the gate's shape. The tree nesting still encodes any grouping that
+// matters (`(A | B)[]` versus `A | B[]`), so only redundant type parentheses
+// are ignored; expression parentheses still count.
+function typeParenShape(n) {
+  if (ts.isParenthesizedTypeNode(n)) return typeParenShape(n.type);
+  const shape = [n.kind];
+  if (typeof n.text === "string" && !ts.isSourceFile(n)) shape.push(n.text);
+  if (ts.isTemplateLiteralToken(n)) shape.push(n.rawText);
+  if (ts.isVariableDeclarationList(n)) shape.push(n.flags & ts.NodeFlags.BlockScoped);
+  ts.forEachChild(n, child => { shape.push(typeParenShape(child)); });
+  return shape;
+}
+const parse = code => ts.createSourceFile("a.ts", code, ts.ScriptTarget.ES2022, true);
+// D115: a modeled parameter-property constructor; returns its links. With
+// typeParens, the only allowed reprint difference is the writer's known
+// grouping of a function type (D071 prints `(() => number)`); the reprint
+// must still read back to the same IR, links and diagnostics (stable,
+// constructorLinks) and have the same AST up to those type parentheses.
+function structured(source, at, { typeParens = false } = {}) {
+  const { r, mine } = constructorLinks(source, at);
   const [classAt, memberAt] = at.match(/\d+/g).map(Number);
   const ctor = r.ir.body[classAt].members[memberAt];
-  assert.deepEqual([ctor.op, ctor.syntax], ["opaque", "Constructor"], source);
-  assert.equal(slice(source, r.spans[at]), ctor.text);
-  assert.deepEqual(r.links.filter(l => l.at.startsWith(at + "/")), []);
-  exact(source);
+  assert.deepEqual([ctor.op, ctor.kind], ["define", "constructor"], source);
+  assert.ok(ctor.params.some(p => p.kind === "ts.parameter_property"), source);
+  if (!typeParens) exact(source);
+  else {
+    const g = gate(source);
+    assert.deepEqual([g.roundTrip, g.nativeAst], ["equal", "changed"], source);
+    assert.equal(g.firstNativeAstDifference.after, ts.SyntaxKind.ParenthesizedType, JSON.stringify(g.firstNativeAstDifference));
+    const trip = stable(source);
+    assert.deepEqual(typeParenShape(parse(trip.code)), typeParenShape(parse(source)));
+  }
+  return mine.map(l => [l.name, l.at, l.binding, l.capture]);
 }
 
 test("a default reading a parameter property's parameter links before super(...) and the write", () => {
-  keptText("export class P {\n  constructor(private x: number, y: number = x) {\n  }\n}\n", "/body/0/members/0");
-  keptText("class Base {\n  constructor(z: number) {\n  }\n}\n" +
-    "export class P extends Base {\n  constructor(private x: number, y: number = x) {\n    super(y)\n  }\n}\n", "/body/1/members/0");
+  const first = "/body/0/members/0";
+  assert.deepEqual(structured("export class P {\n  constructor(private x: number, y: number = x) {\n  }\n}\n", first),
+    [["x", first + "/params/1/default", first + "/params/0", false]]);
+  const second = "/body/1/members/0";
+  assert.deepEqual(structured("class Base {\n  constructor(z: number) {\n  }\n}\n" +
+    "export class P extends Base {\n  constructor(private x: number, y: number = x) {\n    super(y)\n  }\n}\n", second), [
+    ["x", second + "/params/1/default", second + "/params/0", false], ["y", second + "/body/0/args/0", second + "/params/1", false],
+  ]);
   const base = "export class P {\n  private x: number\n  constructor(x: number, y: number = x) {\n    this.x = x\n  }\n}\n";
   const one = constructorLinks(base, "/body/0/members/1");
   assert.deepEqual(one.mine.map(l => [l.name, l.at, l.binding, l.capture]), [
@@ -273,8 +308,21 @@ test("a default reading a parameter property's parameter links before super(...)
 });
 
 test("several defaults and explicit field writes keep their order, bindings and captures", () => {
-  keptText("export class Q {\n  constructor(private a: number, b: number = a, protected c: string, d: string = c, e: () => number = () => a) {\n" +
-    "    const q = b\n  }\n}\n", "/body/0/members/0");
+  const native = "/body/0/members/0";
+  const nativeSource = "export class Q {\n  constructor(private a: number, b: number = a, protected c: string, d: string = c, e: () => number = () => a) {\n" +
+    "    const q = b\n  }\n}\n";
+  // The arrow default captures the real parameter a (capture: true).
+  assert.deepEqual(structured(nativeSource, native, { typeParens: true }), [
+    ["a", native + "/params/1/default", native + "/params/0", false], ["c", native + "/params/3/default", native + "/params/2", false],
+    ["a", native + "/params/4/default/expression", native + "/params/0", true], ["b", native + "/body/0/init", native + "/params/1", false],
+  ]);
+  // The reprint keeps the native signature apart from that grouping, and the same runtime keys and values.
+  const reprint = roundTrip(nativeSource).code;
+  assert.ok(reprint.includes("constructor(private a: number, b: number = a, protected c: string, d: string = c, e: (() => number) = () => a) {"), reprint);
+  const load = code => new Function("exports", ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText + "\nreturn Q;")({});
+  const probe = Q => { const q = new Q(5, undefined, "c"); return [Q.length, Object.keys(q), q.a, q.c]; };
+  assert.deepEqual(probe(load(reprint)), probe(load(nativeSource)));
+  assert.deepEqual(probe(load(nativeSource)), [1, ["a", "c"], 5, "c"]);
   const source = "export class Q {\n  private a: number\n  protected c: string\n" +
     "  constructor(a: number, b: number = a, c: string, d: string = c, e: () => number = () => a) {\n" +
     "    this.a = a\n    this.c = c\n    const q = b\n  }\n}\n";
