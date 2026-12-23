@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a54d-5bd0-7578-8d83-4f05bf4b5402",
+  "number": 122,
+  "title": "Model native TypeScript type-erased assertions and generic invocations",
+  "kind": "feature",
+  "description": "Represent native as, non-null, satisfies, const/angle assertions and generic call/new syntax without type runtime reads or lowering; preserve receiver/evaluation and grouping boundaries.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Ky merge and VS Code arrays contain exact remaining assertion, generic call and qualified construction roots.",
+  "acceptance": [
+    {
+      "text": "Recover targeted frozen root forms with original spans",
+      "met": false
+    },
+    {
+      "text": "Native receiver, evaluation, type narrowing and compiler diagnostic/runtime controls",
+      "met": false
+    },
+    {
+      "text": "TypeScript-only variants with exact JSON and previous-reader refusal",
+      "met": false
+    },
+    {
+      "text": "Frozen six strict plus truthful native evidence and remaining opacity, package and independent review",
+      "met": false
+    },
+    {
+      "text": "Matrix case axes updated only from exact literal fixture evidence",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-23T23:47:20.143Z",
+  "updatedAt": "2026-12-23T23:47:23.026Z",
+  "assignee": {
+    "agent": "Codex",
+    "claimedAt": "2026-12-23T23:47:22.885Z",
+    "expiresAt": "2026-12-24T02:47:22.885Z"
+  }
+}
