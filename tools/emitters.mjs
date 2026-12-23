@@ -661,12 +661,32 @@ function emitPyExprRaw(expr) {
   }
 }
 
-function emitTsParams(params) {
+// D115: a parameter property keeps its modifiers in source order: one
+// accessibility modifier, then readonly, as TypeScript requires (TS1029).
+const PARAMETER_PROPERTY_MODIFIERS = ["public", "protected", "private", "readonly"];
+const PARAMETER_PROPERTY_ORDERS = new Set(["public", "protected", "private", "readonly",
+  "public readonly", "protected readonly", "private readonly"]);
+function emitTsParameterProperty(p, inConstructor) {
+  // TS2369: only a constructor implementation declares parameter properties.
+  if (!inConstructor) throw Error("A ts.parameter_property belongs only to a constructor implementation");
+  const { modifiers } = p;
+  if (!Array.isArray(modifiers) || !modifiers.every(m => PARAMETER_PROPERTY_MODIFIERS.includes(m)) ||
+      !PARAMETER_PROPERTY_ORDERS.has(modifiers.join(" ")))
+    throw Error("A ts.parameter_property has an ordered public, protected or private modifier and/or readonly");
+  if (typeof p.name !== "string" || p.name === "this" || !/^[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*$/u.test(p.name) ||
+      !Object.hasOwn(p, "type") || p.rest !== undefined || (p.optional !== undefined && p.optional !== true) ||
+      (p.optional === true && p.default !== undefined))
+    throw Error("A ts.parameter_property is a named, typed parameter: neither rest nor both optional and defaulted");
+  return modifiers.join(" ") + " ";
+}
+
+function emitTsParams(params, inConstructor = false) {
   return (params || [])
     .map((p) => {
       if (p.kind === "opaque") return p.text;
+      const property = p.kind === "ts.parameter_property" ? emitTsParameterProperty(p, inConstructor) : "";
       // LIRA-108 (D106): TypeScript-only rest, optional and default parameters.
-      const head = `${p.rest === true ? "..." : ""}${p.name}${p.optional === true ? "?" : ""}`;
+      const head = `${property}${p.rest === true ? "..." : ""}${p.name}${p.optional === true ? "?" : ""}`;
       const typed = p.type === null ? head : `${head}: ${emitTsType(p.type)}`;
       return p.default ? `${typed} = ${emitTsDefault(p.default)}` : typed;
     })
@@ -919,7 +939,8 @@ function emitTsMemberRaw(member, indent, imported) {
   const st = mod(member, "static") ? "static " : "";
   const asy = mod(member, "async") ? "async " : "";
   const ro = mod(member, "readonly") ? "readonly " : "";
-  const params = emitTsParams(member.params);
+  // D115: parameter properties only in a constructor implementation.
+  const params = emitTsParams(member.params, member.kind === "constructor" && Array.isArray(member.body));
   const ret = emitTsCallableReturn(member);
 
   if (member.kind === "getter" || member.kind === "setter") {

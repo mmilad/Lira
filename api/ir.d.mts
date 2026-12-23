@@ -41,8 +41,21 @@ export type PredicateClaim = { asserts?: never; type: TypeRef } | { asserts: tru
  * parameter: `...name` (rest), `name?` (optional) and `name = value`
  * (default, read after the parameter name; never evaluated by facts).
  */
-export type Parameter = { name: string; type: TypeRef | null; rest?: true; optional?: true; default?: Expression }
-  | (Opaque & { kind: "opaque" });
+export type Parameter = { kind?: never; name: string; type: TypeRef | null; rest?: true; optional?: true; default?: Expression }
+  | ParameterProperty | (Opaque & { kind: "opaque" });
+/**
+ * D115 (TypeScript only): a constructor parameter property as written,
+ * `private readonly x?: T` or `public x: T = value`, with its modifiers in
+ * source order (one of public, protected, private, then readonly). Only in
+ * the params of a class constructor implementation; it declares the real
+ * parameter and nothing else in the IR (no field, write or fact). Lira and
+ * Python refuse it (`ts.param.property`); it needs exchange version 2.
+ */
+export type ParameterProperty = {
+  kind: "ts.parameter_property"; name: string; type: TypeRef | null;
+  modifiers: ["public" | "protected" | "private"] | ["readonly"] | ["public" | "protected" | "private", "readonly"];
+  optional?: true; default?: Expression;
+} & ({ optional?: never } | { default?: never });
 /**
  * LIRA-109 (D107): `T extends constraint = default`, aligned with typeParams.
  * A plain type parameter in the same list has an empty bound. TypeScript only.
