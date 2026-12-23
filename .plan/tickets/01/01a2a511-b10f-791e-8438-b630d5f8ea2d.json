@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a511-b10f-791e-8438-b630d5f8ea2d",
+  "number": 119,
+  "title": "Model native TypeScript typeof and instanceof expressions",
+  "kind": "feature",
+  "description": "Structured native type tests preserving precedence, typeof unresolved and TDZ semantics, instanceof Symbol.hasInstance, genuine links and spans. No portable guessing.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Eight exact pinned type-test expression roots remain opaque.",
+  "acceptance": [
+    {
+      "text": "Recover eight pinned type-test roots and exact source spans",
+      "met": false
+    },
+    {
+      "text": "Native precedence diagnostics and authored runtime checks, no invented bindings",
+      "met": false
+    },
+    {
+      "text": "Explicit portable refusal and version compatibility",
+      "met": false
+    },
+    {
+      "text": "Frozen tests and package, independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-23T22:42:09.807Z",
+  "updatedAt": "2026-12-23T22:42:12.034Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-23T22:42:11.985Z",
+    "expiresAt": "2026-12-24T01:42:11.985Z"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a511-a95c-7e92-80f1-44f3e481dc6e",
+  "number": 118,
+  "title": "Preserve native TypeScript receiver and optional access chains as structured expressions",
+  "kind": "feature",
+  "description": "Represent chain segments, optional/nonoptional and grouping boundaries; preserve receiver/evaluation exactly, native-only unsupported portable refusal.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Immer and VS Code contain opaque optional element, nested element and optional property roots.",
+  "acceptance": [
+    {
+      "text": "Recover actual frozen access roots with exact spans",
+      "met": false
+    },
+    {
+      "text": "Preserve optional evaluation and receiver, group boundaries, compiler diagnostics",
+      "met": false
+    },
+    {
+      "text": "TS-only structured IR and safe portable refusal with old JSON compatibility",
+      "met": false
+    },
+    {
+      "text": "Four-mode effects or native runtime fixture controls, installed package, frozen gate and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-23T22:42:07.835Z",
+  "updatedAt": "2026-12-23T22:42:11.843Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-23T22:42:11.744Z",
+    "expiresAt": "2026-12-24T01:42:11.744Z"
+  }
+}
