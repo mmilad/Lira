@@ -105,7 +105,7 @@ export function evaluateMatrix(m, options = {}) {
     if (missing.length || failed.length || !structured) blocked.push({id:c.id, priority:p, classification:c.classification, missing, failed, structured});
     else group.verifiedRequired++;
   }
-  return {profile:m.profile.id, baselineCommit:m.profile.baselineCommit, typescript:m.profile.typescript, families:m.families.length, cases:m.cases.length, evidenceCases:m.cases.filter(c=>c.evidence.length).length, priorities, excluded, blocked, caseEvidenceReady:blocked.length===0, ready:false, readinessNote:'Case evidence is necessary but not sufficient: real-project, exact published commit and independent-review release gates are external to this catalog evaluator.'};
+  return {profile:m.profile.id, baselineCommit:m.profile.baselineCommit, typescript:m.profile.typescript, families:m.families.length, cases:m.cases.length, evidenceCases:m.cases.filter(c=>c.evidence.length).length, priorities, excluded, blocked, caseEvidenceReady:blocked.length===0, releaseReady:null, readinessNote:'Case evidence is necessary but not sufficient: real-project, exact published commit and independent-review release gates are external to this catalog evaluator.'};
 }
 
 export function main(args = process.argv.slice(2), {root=ROOT, out=console.log, err=console.error}={}) {

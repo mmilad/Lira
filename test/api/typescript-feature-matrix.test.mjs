@@ -19,9 +19,14 @@ test('current catalog validates and does not infer a feature is supported from f
     assert.equal(Object.values(p.classification).reduce((a,b)=>a+b,0),p.cases);
     for(const axis of [...Object.values(p.native),p.portable]) assert.equal(Object.values(axis).reduce((a,b)=>a+b,0),p.cases);
   }
-  assert.ok(r.blocked.some(c=>c.id==='LEX-01.identifier-unicode' && c.missing.includes('structuredIr')));
-  assert.equal(r.caseEvidenceReady,false);
-  assert.equal(r.ready,false);
+  assert.equal(r.caseEvidenceReady,r.blocked.length===0);
+  assert.equal(r.releaseReady,null);
+  const incomplete=clone();
+  const target=incomplete.cases.find(c=>c.id==='LEX-01.identifier-unicode');
+  target.axes={}; target.evidence=[]; delete target.exclusion; target.classification='inventory_pending';
+  const pending=evaluateMatrix(incomplete,{root});
+  assert.ok(pending.blocked.some(c=>c.id===target.id && c.missing.includes('structuredIr')));
+  assert.equal(pending.caseEvidenceReady,false);
   assert.deepEqual(r,evaluateMatrix(matrix,{root}));
 });
 test('duplicate cases, owners and dangling aliases are rejected',()=>{
@@ -46,6 +51,6 @@ test('CLI lint passes, report is deterministic, readiness gate fails on missing 
   const lint=run('lint'); assert.equal(lint.status,0,lint.stderr);
   const report=run('report'); assert.equal(report.status,0,report.stderr);
   assert.equal(run('report').stdout,report.stdout);
-  const ready=run('ready'); assert.equal(ready.status,1,ready.stderr); assert.equal(ready.stdout,report.stdout);
+  const ready=run('ready'); assert.equal(ready.status,JSON.parse(report.stdout).caseEvidenceReady ? 0 : 1,ready.stderr); assert.equal(ready.stdout,report.stdout);
   assert.equal(run('bogus').status,2);
 });
