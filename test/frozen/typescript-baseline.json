@@ -231,23 +231,27 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 351,
-          "opaque": 9
+          "modeled": 347,
+          "opaque": 10
         },
         "statement": {
-          "modeled": 282,
+          "modeled": 281,
           "opaque": 4
         },
         "expression": {
-          "modeled": 1201,
+          "modeled": 1199,
           "opaque": 17
         },
         "type": {
-          "modeled": 629,
+          "modeled": 625,
           "opaque": 8
         }
       },
       "topOpaque": [
+        {
+          "family": "declaration ts.syntax.Constructor",
+          "count": 4
+        },
         {
           "family": "expression ts.syntax.NewExpression",
           "count": 4
@@ -255,10 +259,6 @@
         {
           "family": "type ts.syntax.FunctionType",
           "count": 4
-        },
-        {
-          "family": "declaration ts.syntax.Constructor",
-          "count": 3
         },
         {
           "family": "declaration ts.syntax.TypeAliasDeclaration",

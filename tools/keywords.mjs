@@ -296,7 +296,7 @@ const HINTS = {
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
-  "ts.syntax.Constructor": "This constructor keeps its TypeScript text. Its signature has no Lira form, for example parameter properties whose explicit fields would change TypeScript's initialization order, own-key order or diagnostics (D085, LIRA-110, LIRA-115, LIRA-116).",
+  "ts.syntax.Constructor": "This constructor keeps its TypeScript text. Its signature has no Lira form; parameter properties in particular have no exact explicit form, since declared fields and writes would change TypeScript's initialization order, own keys, diagnostics or property definitions (D114, LIRA-116).",
   "ts.syntax.BinaryExpression.EqualsEqualsToken": "Loose equality coerces its operands; write === instead (D054).",
   "ts.syntax.BinaryExpression.ExclamationEqualsToken": "Loose inequality coerces its operands; write !== instead (D054).",
 };

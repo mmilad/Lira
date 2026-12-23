@@ -4,9 +4,9 @@
 // interfaces keep the declaration opaque. In a generic class a constructor
 // with parameter properties keeps its exact text: no field or write is
 // synthesized, so own-key order and field initializers stay TypeScript's
-// under every class-field configuration. Non-generic classes keep the
-// lowering (D085) only where it is exact (LIRA-116, D114; see
-// parameter-property-order.test.mjs). Sources are authored shapes of the named VS Code classes;
+// under every class-field configuration. Since LIRA-116 (D114) non-generic
+// classes keep that text too (see parameter-property-order.test.mjs).
+// Sources are authored shapes of the named VS Code classes;
 // runtime checks run only these authored sources and their reprints.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -251,10 +251,9 @@ test("generic heritage, type parameter modifiers and generic interfaces keep the
   assert.deepEqual(nodeNext(plainBase), []);
 });
 
-// LIRA-116 (D114) split the former non-generic control: initialized fields
-// above the constructor make the lowering inexact, so that constructor keeps
-// its text natively and Lira and Python refuse it with a reason; a class
-// whose state is only its parameter properties keeps the portable lowering.
+// LIRA-116 (D114) split the former non-generic control: natively every
+// parameter-property constructor keeps its text and Lira and Python refuse
+// it with a reason; the portable path is the explicit form in the source.
 test("non-generic native: initialized fields above the constructor keep its exact text and their own-key order", () => {
   const source = "export class Plain {\n  prefix: number = 1\n  copy: number = this.prefix\n  constructor(public x: number) {\n  }\n}\n";
   const r = read(source);
@@ -281,10 +280,31 @@ test("non-generic native: initialized fields above the constructor keep its exac
   }
 });
 
-test("non-generic portable: a class whose state is only its parameter properties keeps the lowering", () => {
+test("non-generic native: a class whose state is only its parameter properties keeps its text too", () => {
   const source = "export class Plain {\n  constructor(public x: number) {\n  }\n  twice(): number {\n    return this.x * 2\n  }\n}\n";
   const r = read(source);
-  assert.deepEqual(shape(r.ir.body[0].members), [["property", "x", "public"], ["constructor", "constructor", ""], ["method", "twice", ""]]);
+  assert.deepEqual(shape(r.ir.body[0].members), [["opaque", "Constructor"], ["method", "twice", ""]]);
+  noSynthesis(r, r.ir.body[0], ["x"]);
+  assert.equal(r.ir.body[0].members[0].text, "constructor(public x: number) {\n  }");
+  assert.equal(slice(source, r.spans["/body/0/members/0"]), r.ir.body[0].members[0].text);
+  // same(), not exact(): the writer parenthesizes the modeled `this.x * 2`
+  // (a known printer normalization), so only the raw AST of that return differs.
+  const trip = same(source);
+  assert.ok(trip.code.includes("constructor(public x: number) {\n  }"), trip.code);
+  for (const [label, target, define] of MODES) {
+    for (const code of [source, trip.code]) {
+      const { Plain } = load(code, ["Plain"], target, define);
+      assert.deepEqual([Object.keys(new Plain(3)), new Plain(3).twice()], [["x"], 6], label);
+    }
+  }
+  const out = convert({ from: "ts", source }, { target: ["lira", "py", "ts"] });
+  assert.deepEqual(out.files.map(f => f.target), ["ts"]);
+});
+
+test("non-generic portable: the explicit form written in the source reaches Lira and Python", () => {
+  const source = "export class Plain {\n  x: number\n  constructor(x: number) {\n    this.x = x\n  }\n  twice(): number {\n    return this.x * 2\n  }\n}\n";
+  const r = read(source);
+  assert.deepEqual(shape(r.ir.body[0].members), [["property", "x", ""], ["constructor", "constructor", ""], ["method", "twice", ""]]);
   const out = convert({ from: "ts", source }, { target: ["lira", "py", "ts"] });
   assert.deepEqual(out.files.map(f => f.target).sort(), ["lira", "py", "ts"]);
   assert.deepEqual(out.issues.filter(i => i.blocking), []);
@@ -312,7 +332,12 @@ test("Lira and Python refuse class type parameters; version 2; non-generic class
     ["ts.type_parameter", "ts.type_parameter", "ts.type_parameter.constraint", "type.string"]);
   assert.equal(JSON.parse(serializeIR(r.ir).code).version, 2);
   assert.equal(importJSON(JSON.stringify({ version: 1, ir: r.ir })).errors[0].code, "unsupported-ir-version");
-  const plain = read("export class P {\n  constructor(private x: number) {\n  }\n}\n");
-  assert.equal(JSON.parse(serializeIR(plain.ir).code).version, 1);
-  assert.deepEqual(convert({ from: "ts", source: "class P {\n  constructor(private x: number) {\n  }\n}\n" }, { target: ["lira"] }).issues.filter(i => i.blocking), []);
+  // LIRA-116 (D114): a non-generic parameter-property constructor is opaque
+  // (version 2, refused by Lira); the explicit form stays version 1 and portable.
+  const kept = read("export class P {\n  constructor(private x: number) {\n  }\n}\n");
+  assert.equal(JSON.parse(serializeIR(kept.ir).code).version, 2);
+  assert.ok(convert({ from: "ts", source: "class P {\n  constructor(private x: number) {\n  }\n}\n" }, { target: ["lira"] }).issues.some(i => i.blocking && i.keyword === "ts.syntax.Constructor"));
+  const explicit = "class P {\n  private x: number\n  constructor(x: number) {\n    this.x = x\n  }\n}\n";
+  assert.equal(JSON.parse(serializeIR(read(explicit).ir).code).version, 1);
+  assert.deepEqual(convert({ from: "ts", source: explicit }, { target: ["lira"] }).issues.filter(i => i.blocking), []);
 });

@@ -3,9 +3,8 @@
 // default before it assigns the parameter properties; the explicit lowering
 // (D085) would check the same read against a declared field and report
 // TS2565, so the native reprint keeps the parameter-property syntax instead.
-// Other parameter-property constructors keep the lowering and its
-// LIRA-101 and LIRA-108 link order. Runtime checks run only the authored
-// sources below and their reprints.
+// Since LIRA-116 (D114) every parameter-property constructor keeps its text.
+// Runtime checks run only the authored sources below and their reprints.
 import test from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
@@ -67,19 +66,12 @@ test("derived constructors, arrow and nested captures and super reads keep their
     const r = read(source);
     const cls = r.ir.body.at(-1);
     const ctor = cls.members.find(m => m.op === "opaque" || m.kind === "constructor");
-    if (source.includes("function ()")) {
-      // This nested default has no receiver read: the previous lowering
-      // stays, so raw native shape differs but strict regeneration succeeds.
-      assert.equal(ctor.kind, "constructor", source);
-      const trip = roundTrip(source);
-      assert.equal(trip.ok, true, JSON.stringify(trip.issues));
-      assert.deepEqual(codes(read(trip.code)), codes(r));
-    } else {
-      assert.equal(ctor.op, "opaque", source);
-      // The opaque text is the authentic constructor, parameter properties included.
-      assert.ok(ctor.text.startsWith("constructor(") && source.includes(ctor.text), source);
-      exact(source);
-    }
+    // Since LIRA-116 (D114) every one of them, the nested function default
+    // without a receiver read included, keeps its exact text.
+    assert.equal(ctor.op, "opaque", source);
+    // The opaque text is the authentic constructor, parameter properties included.
+    assert.ok(ctor.text.startsWith("constructor(") && source.includes(ctor.text), source);
+    exact(source);
   }
 });
 
@@ -117,18 +109,21 @@ test("default evaluation order: the default reads this.x before the parameter pr
   }
 });
 
-test("controls: defaults without this keep the lowering, its link order and its portable form", () => {
+test("controls: defaults without this keep the text too (LIRA-116); plain constructors and the explicit form stay modeled", () => {
   const plain = "export class P {\n  constructor(private x: number, y: number = x) {\n  }\n}\n";
   const r = read(plain);
-  assert.deepEqual(r.ir.body[0].members.map(m => [m.kind, m.name]), [["property", "x"], ["constructor", "constructor"]]);
-  assert.deepEqual(r.links.filter(l => l.at.startsWith("/body/0/members/1/")).map(l => l.name), ["x", "this", "x"]);
+  assert.deepEqual(r.ir.body[0].members.map(m => [m.op, m.syntax]), [["opaque", "Constructor"]]);
+  assert.deepEqual(r.links, []);
+  exact(plain);
   // A constructor without parameter properties may read this in a default as before.
   const ordinary = "export class Q {\n  z: number = 1\n  constructor(y: number = this.z) {\n  }\n}\n";
   const q = read(ordinary);
   assert.equal(q.ir.body[0].members[1].kind, "constructor");
   assert.equal(q.ir.body[0].members[1].params[0].default.kind, "member");
   assert.deepEqual(gate(ordinary).roundTrip, "equal");
-  // The supported parameter-property form still reaches Lira.
-  const portable = convert({ from: "ts", source: "class A {\n  constructor(private x: number) {\n  }\n}\n" }, { target: ["lira"] });
+  // A parameter-property constructor is refused by Lira; the explicit form reaches it.
+  const kept = convert({ from: "ts", source: "class A {\n  constructor(private x: number) {\n  }\n}\n" }, { target: ["lira"] });
+  assert.ok(kept.issues.some(i => i.blocking && i.keyword === "ts.syntax.Constructor"));
+  const portable = convert({ from: "ts", source: "class A {\n  private x: number\n  constructor(x: number) {\n    this.x = x\n  }\n}\n" }, { target: ["lira"] });
   assert.deepEqual(portable.issues.filter(i => i.blocking), []);
 });

@@ -219,9 +219,11 @@ test("a parenthesized opaque default keeps the whole parameter as text; structur
   stable(grouped);
 });
 
-// LIRA-108: links of a constructor with parameter properties follow
-// TypeScript's order: parameter defaults, a leading super(...), the lowered
-// writes, then the rest of the body. The reprint (explicit form) links the same.
+// LIRA-108: links of a constructor follow TypeScript's order: parameter
+// defaults, a leading super(...), then the body. Since LIRA-116 (D114) a
+// constructor with parameter properties keeps its text and has no links, so
+// the order is checked on the explicit form, which the lowering used to
+// produce; the parameter-property sources are checked as kept text.
 function constructorLinks(source, at) {
   const r = read(source);
   assert.deepEqual(r.diagnostics, []);
@@ -230,27 +232,39 @@ function constructorLinks(source, at) {
   assert.deepEqual(again.diagnostics, []);
   assert.deepEqual(again.links, r.links);
   const mine = r.links.filter(l => l.at.startsWith(at + "/"));
-  // Every link with a source token has its authentic range; the lowered receiver has none.
+  // Every link has its authentic range; a receiver's range is its member target.
   for (const l of mine) {
-    if (l.name === "this") assert.equal(r.spans[l.at], undefined, l.at);
+    if (l.name === "this") assert.ok(slice(source, r.spans[l.at]).startsWith("this."), l.at);
     else assert.equal(slice(source, r.spans[l.at]), l.name, l.at);
   }
   return { r, mine };
 }
+function keptText(source, at) {
+  const r = read(source);
+  const [classAt, memberAt] = at.match(/\d+/g).map(Number);
+  const ctor = r.ir.body[classAt].members[memberAt];
+  assert.deepEqual([ctor.op, ctor.syntax], ["opaque", "Constructor"], source);
+  assert.equal(slice(source, r.spans[at]), ctor.text);
+  assert.deepEqual(r.links.filter(l => l.at.startsWith(at + "/")), []);
+  exact(source);
+}
 
-test("a default reading a parameter property's parameter links before super(...) and the lowered write", () => {
-  const base = "export class P {\n  constructor(private x: number, y: number = x) {\n  }\n}\n";
+test("a default reading a parameter property's parameter links before super(...) and the write", () => {
+  keptText("export class P {\n  constructor(private x: number, y: number = x) {\n  }\n}\n", "/body/0/members/0");
+  keptText("class Base {\n  constructor(z: number) {\n  }\n}\n" +
+    "export class P extends Base {\n  constructor(private x: number, y: number = x) {\n    super(y)\n  }\n}\n", "/body/1/members/0");
+  const base = "export class P {\n  private x: number\n  constructor(x: number, y: number = x) {\n    this.x = x\n  }\n}\n";
   const one = constructorLinks(base, "/body/0/members/1");
   assert.deepEqual(one.mine.map(l => [l.name, l.at, l.binding, l.capture]), [
     ["x", "/body/0/members/1/params/1/default", "/body/0/members/1/params/0", false],
     ["this", "/body/0/members/1/body/0/target", "/body/0/members/1", false],
     ["x", "/body/0/members/1/body/0/value", "/body/0/members/1/params/0", false],
   ]);
-  // The default's range is the read inside the parameter list, not the property's name.
+  // The default's range is the read inside the parameter list.
   assert.equal(one.r.spans["/body/0/members/1/params/1/default"].start, base.indexOf("= x") + 2);
 
   const derived = "class Base {\n  constructor(z: number) {\n  }\n}\n" +
-    "export class P extends Base {\n  constructor(private x: number, y: number = x) {\n    super(y)\n  }\n}\n";
+    "export class P extends Base {\n  private x: number\n  constructor(x: number, y: number = x) {\n    super(y)\n    this.x = x\n  }\n}\n";
   const two = constructorLinks(derived, "/body/1/members/1");
   assert.deepEqual(two.mine.map(l => [l.name, l.at]), [
     ["x", "/body/1/members/1/params/1/default"], ["y", "/body/1/members/1/body/0/args/0"],
@@ -258,9 +272,12 @@ test("a default reading a parameter property's parameter links before super(...)
   ]);
 });
 
-test("several defaults and parameter properties keep their order, bindings and captures", () => {
-  const source = "export class Q {\n  constructor(private a: number, b: number = a, protected c: string, d: string = c, e: () => number = () => a) {\n" +
-    "    const q = b\n  }\n}\n";
+test("several defaults and explicit field writes keep their order, bindings and captures", () => {
+  keptText("export class Q {\n  constructor(private a: number, b: number = a, protected c: string, d: string = c, e: () => number = () => a) {\n" +
+    "    const q = b\n  }\n}\n", "/body/0/members/0");
+  const source = "export class Q {\n  private a: number\n  protected c: string\n" +
+    "  constructor(a: number, b: number = a, c: string, d: string = c, e: () => number = () => a) {\n" +
+    "    this.a = a\n    this.c = c\n    const q = b\n  }\n}\n";
   const { mine } = constructorLinks(source, "/body/0/members/2");
   const ctor = "/body/0/members/2";
   assert.deepEqual(mine.map(l => [l.name, l.binding, l.capture]), [
