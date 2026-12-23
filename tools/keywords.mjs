@@ -92,10 +92,13 @@ export function keywordsOf(ir) {
       expression(e.base, path + "/base");
       (e.segments ?? []).forEach((s, i) => {
         expression(s?.index, `${path}/segments/${i}/index`);
+        (s?.typeArgs ?? []).forEach((a,k) => typeKeywords(a.type, `${path}/segments/${i}/typeArgs/${k}/type`, out));
         (s?.args ?? []).forEach((x, k) => expression(x, `${path}/segments/${i}/args/${k}`));
       });
       return;
     }
+    if (e.annotation) typeKeywords(e.annotation.type, path + "/annotation/type", out);
+    (e.typeArgs ?? []).forEach((a,i) => typeKeywords(a.type, `${path}/typeArgs/${i}/type`, out));
     for (const key of ["expr", "receiver", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
     (e.kind === "record" ? e.fields : []).forEach((f, i) => expression(f.value, `${path}/fields/${i}/value`));
     for (const key of ["args", "elements", "parts"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
@@ -285,6 +288,11 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.predicate", description: "A TypeScript type predicate result (x is T, this is T)" },
   { id: "ts.type.asserts", description: "A TypeScript assertion result (asserts x, asserts x is T)" },
   { id: "ts.chain", description: "A TypeScript access chain with optional (?.) or computed segments, such as a?.b, f()[0] or (a?.b).c" },
+  { id: "ts.as", description: "TypeScript as assertion" },
+  { id: "ts.satisfies", description: "TypeScript satisfies constraint" },
+  { id: "ts.angle", description: "TypeScript angle bracket assertion" },
+  { id: "ts.non_null", description: "TypeScript non-null assertion" },
+  { id: "ts.new", description: "TypeScript native generic or qualified construction" },
   { id: "ts.typeof", description: "A TypeScript typeof expression (typeof x)" },
   { id: "ts.instanceof", description: "A TypeScript instanceof expression (x instanceof C)" },
 ];
@@ -337,6 +345,11 @@ const HINTS = {
   "ts.for_of": "This loop requires TypeScript iteration and destructuring semantics (LIRA-120).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
   "ts.chain": "Lira has no optional access and no access on a call or index result yet; a plain member, index or call would drop the short-circuit or evaluate differently (LIRA-118).",
+  "ts.as": "TypeScript assertion preserves compile-time type information without a runtime conversion (LIRA-122).",
+  "ts.satisfies": "TypeScript satisfies retains native compile-time checking (LIRA-122).",
+  "ts.angle": "TypeScript angle assertion preserves compile-time type information (LIRA-122).",
+  "ts.non_null": "TypeScript non-null assertion is erased, not a runtime null check (LIRA-122).",
+  "ts.new": "TypeScript generic and qualified constructor syntax is native-only (LIRA-122).",
   "ts.typeof": "Lira has no runtime type test; typeof answers with TypeScript's own type names and reads undeclared names without throwing (LIRA-119).",
   "ts.instanceof": "Lira has no instanceof; TypeScript checks the prototype chain or a custom Symbol.hasInstance, which Python's isinstance does not (LIRA-119).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",

@@ -10,7 +10,8 @@ export function segment(s) {
   const q = s.optional ? "?." : "";
   if (s.segment === "property") return (s.optional ? "?." : ".") + s.name;
   if (s.segment === "element") return q + "[" + value(s.index) + "]";
-  return q + "(" + s.args.map(value).join(", ") + ")";
+  if (s.segment === "non-null") return "!";
+  return q + (s.typeArgs ? "<type arguments>" : "") + "(" + s.args.map(value).join(", ") + ")";
 }
 
 /** @param {{params: import("../../api/ir.mjs").Parameter[]}} n */
@@ -45,6 +46,9 @@ export function value(e) {
     // LIRA-118: the chain as written; a group keeps its parentheses.
     case "ts.chain": return (e.base.kind === "ts.chain" ? "(" + value(e.base) + ")" : value(e.base)) + e.segments.map(segment).join("");
     // LIRA-119: native type tests.
+    case "ts.as": case "ts.satisfies": case "ts.angle": return value(e.expr) + " (" + e.kind.slice(3) + " type)";
+    case "ts.non_null": return value(e.expr) + "!";
+    case "ts.new": return "new " + value(e.target) + (e.typeArgs ? "<type arguments>" : "") + "(" + args(e.args) + ")";
     case "ts.typeof": return "typeof " + value(e.expr);
     case "ts.instanceof": return "(" + value(e.left) + " instanceof " + value(e.right) + ")";
     default: return unhandled(e);
