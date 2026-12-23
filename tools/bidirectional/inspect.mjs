@@ -1,4 +1,4 @@
-import { params, value } from "./value.mjs";
+import { params, value, segment } from "./value.mjs";
 import { checkBindings, displayType } from "../lira_semantics.mjs";
 
 // Facts describe syntax and lexical ownership, never a guess about a role.
@@ -14,6 +14,38 @@ export function operations(ir) {
     if (root !== null && (root === "this" || inputs.has(root))) events.push({ action: "forward", name: value(arg), at, scope: currentScope });
   };
   let currentScope = "";
+  // LIRA-118 (D117): a native chain in evaluation order: the base once, then
+  // each segment (an element's index, a call's arguments) followed by its
+  // read or call of the prefix so far. From the first optional segment on,
+  // those events carry conditional: true, since a nullish value skips the
+  // rest of the chain; nothing claims they run. Arguments of an
+  // unconditional call segment are forwarded like other call arguments. As
+  // an assignment target, the last segment is the write, not a read.
+  function chain(n, at, scope, target = false) {
+    visit(n.base, at + "/base", scope);
+    currentScope = scope;
+    const root = n.base.kind === "ref" ? n.base.name : null;
+    let prefix = n.base.kind === "ts.chain" ? "(" + value(n.base) + ")" : value(n.base);
+    let conditional = false;
+    n.segments.forEach((s, i) => {
+      const where = at + "/segments/" + i;
+      conditional ||= s.optional === true;
+      // Events of an index or arguments after an optional segment may be skipped too.
+      const from = events.length;
+      if (s.segment === "element") visit(s.index, where + "/index", scope);
+      if (s.segment === "call") s.args.forEach((arg, k) => {
+        visit(arg, where + "/args/" + k, scope);
+        currentScope = scope;
+        if (!conditional) forwards(arg, where + "/args/" + k);
+      });
+      if (conditional) for (const e of events.slice(from)) e.conditional = true;
+      currentScope = scope;
+      prefix += segment(s);
+      if (target && i === n.segments.length - 1) return;
+      events.push({ action: s.segment === "call" ? "call" : "read", name: prefix, at: where, scope,
+        ...(root !== null && externals.has(root) ? { external: true } : {}), ...(conditional ? { conditional: true } : {}) });
+    });
+  }
   function visit(n, at, scope) {
     if (!n) return;
     currentScope = scope;
@@ -66,6 +98,13 @@ export function operations(ir) {
       }
       case "construct": args("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
+      case "ts.chain": chain(n, at, scope); break;
+      // LIRA-119 (D118): the operand, then the test. typeof of an undeclared
+      // name reads nothing at runtime; the read event is syntactic, as
+      // everywhere. instanceof may run a custom Symbol.hasInstance; facts do
+      // not claim which code runs.
+      case "ts.typeof": child("expr"); event("typeof", value(n.expr)); break;
+      case "ts.instanceof": child("left"); child("right"); event("instanceof", value(n)); break;
       case "unary": child("expr"); break;
       case "binary": child("left"); child("right"); break;
       case "conditional": child("condition"); child("then"); child("else"); break;
@@ -98,6 +137,7 @@ export function operations(ir) {
           visit(n.target.target, at + "/target/target", scope);
           visit(n.target.index, at + "/target/index", scope);
         } else if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
+        else if (n.target.kind === "ts.chain") { chain(n.target, at + "/target", scope, true); currentScope = scope; }
         child("value"); event("write", value(n.target)); break;
       // LIRA-83: an update reads its target, then writes it.
       case "update":
@@ -182,9 +222,14 @@ export function describe(ir, links = []) {
       if (n.op === "super") say("Runs the base constructor with " + (n.args.length ? n.args.map(value).join(", ") : "no arguments"));
       if (n.op === "await") say("Calls " + value(n.value) + " and waits for its result");
       if (n.op && n.op !== "call" && n.op !== "super" && n.op !== "await" && !n.kind) throw Error("Unknown statement " + n.op);
-      for (const k of ["left", "right", "expr", "receiver", "index", "target"]) nested(k, depth);
+      for (const k of ["left", "right", "expr", "receiver", "index", "target", "base"]) nested(k, depth);
       if (n.op === "await") nested("value", depth);
       many("args", depth); many("elements", depth);
+      // LIRA-118: lambdas inside a chain's indices and arguments are described too.
+      if (n.kind === "ts.chain") n.segments.forEach((s, i) => {
+        if (s.segment === "element") visit(s.index, at + "/segments/" + i + "/index", depth);
+        if (s.segment === "call") s.args.forEach((x, k) => visit(x, at + "/segments/" + i + "/args/" + k, depth));
+      });
     }
   }
   ir.body.forEach((n, i) => visit(n, "/body/" + i, 0));

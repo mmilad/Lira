@@ -147,13 +147,27 @@ test("var, destructuring, labels, parenthesized clause values and unsupported st
 
 test("an unmodeled value at the root of init, test or update keeps the whole loop as authentic text", () => {
   const wrap = header => `export function f(a: number[]): number {\n  for (${header}) {\n    return i\n  }\n  return 0\n}\n`;
-  for (const header of ["let i = a?.[0]; i !== undefined;", "let i = 0; i in a; i++", "let i = 0; a?.[i]; i++", "let i = 0; i < 1; i = a?.[0]"]) {
+  // LIRA-118: a?.[0] was such a value; it is a modeled ts.chain now (below).
+  for (const header of ["let i = 0; i in a; i++", "let i = a![0]; i !== undefined;", "let i = 0; a![i]; i++", "let i = 0; i < 1; i = a![0]"]) {
     const source = wrap(header);
     const r = read(source);
     assert.deepEqual(r.diagnostics, [], source);
     const loop = r.ir.body[0].body[0];
     assert.deepEqual([loop.op, loop.syntax, loop.text], ["opaque", "ForStatement", source.slice(source.indexOf("for ("), source.indexOf("\n  return 0"))], source);
     exact(source);
+  }
+  // LIRA-118 (D117): the optional element accesses at a clause root are
+  // native chains, printed bare, so the loop is modeled and reprints exactly.
+  for (const [header, at] of [["let i = a?.[0]; i !== undefined;", "/init/0/init"], ["let i = 0; a?.[i]; i++", "/condition"], ["let i = 0; i < 1; i = a?.[0]", "/update/0/value"]]) {
+    const source = wrap(header);
+    const r = read(source);
+    assert.deepEqual(r.diagnostics, [], source);
+    const loop = r.ir.body[0].body[0];
+    assert.equal(loop.op, "ts.for", source);
+    const value = at.split("/").slice(1).reduce((v, k) => v[k], loop);
+    assert.deepEqual([value.kind, value.base, value.segments.map(s => [s.segment, s.optional])], ["ts.chain", { kind: "ref", name: "a" }, [["element", true]]], source);
+    const trip = exact(source);
+    assert.ok(trip.code.includes(`for (${header}) {`), trip.code);
   }
 });
 

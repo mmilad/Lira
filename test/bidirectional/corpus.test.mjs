@@ -43,6 +43,12 @@ const checks = {
     f.body[0].catch.body[0].value.callee.name === "queue" && f.body[0].finally === null,
   // D054: strict equality is Lira equality. Loose equality stays refused below.
   branches: f => f.body[0].condition.op === "==" && f.body[0].condition.right.value === 1,
+  // LIRA-108 (D106): the optional parameter is modeled. LIRA-118 (D117): so
+  // is the optional access, as a TypeScript-only chain (refused below).
+  "current-user": (f, links) => f.init.expression.kind === "ts.chain" && f.init.params[0].optional === true &&
+    f.init.expression.base.name === "s" && f.init.expression.segments.length === 1 &&
+    f.init.expression.segments[0].segment === "property" && f.init.expression.segments[0].name === "user" &&
+    f.init.expression.segments[0].optional === true && links[0].binding === "/body/0/init/params/0",
 };
 
 for (const [id, check] of Object.entries(checks)) {
@@ -68,8 +74,6 @@ for (const [id, check] of Object.entries(checks)) {
 // other target is refused with its ts.syntax keyword at that path.
 const opaque = {
   shadow: ["Block", '{ const x = "local"; log(x) }'],
-  // LIRA-108 (D106): the optional parameter is modeled; optional access stays opaque.
-  "current-user": ["PropertyAccessExpression.QuestionDotToken", "s?.user"],
   capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],
   fail: ["NeverKeyword", "never"],
 };
@@ -95,6 +99,22 @@ test("strict equality round trips as === and loose equality stays opaque at its 
     assert.deepEqual([path, node.syntax, node.text], ["/body/0/body/0/value", "BinaryExpression." + token, `n ${op} 1`]);
     const refusal = emit(r.before.ir, "py").errors.find(e => e.path === path);
     assert.match(refusal.message, /coerces/);
+  }
+});
+// LIRA-118 (D117): the current-user row's optional access was opaque; it is
+// now a ts.chain with the same exact span, and DSL and Python still refuse it there.
+test("current-user keeps its optional access as a TypeScript-only chain that other targets refuse", () => {
+  const { source } = cases.find(c => c.id === "current-user");
+  const r = roundTrip(source);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.deepEqual(opaqueNodes(r.before.ir), []);
+  const path = "/body/0/init/expression";
+  assert.equal(source.slice(r.before.spans[path].start, r.before.spans[path].end), "s?.user");
+  assert.match(r.code, /s\?\.user/);
+  for (const target of ["dsl", "py"]) {
+    const refused = emit(r.before.ir, target);
+    assert.equal(refused.code, null);
+    assert.ok(refused.errors.some(e => e.keyword === "ts.chain" && e.path === path), target);
   }
 });
 for (const [id, [syntax, text]] of Object.entries(opaque)) {

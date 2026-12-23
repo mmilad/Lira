@@ -190,11 +190,65 @@ function emitTsExprRaw(expr) {
     case "index": {
       const position = tsContext?.positions.get(expr);
       if (position) return `${tsHelper(position === "list" ? "_lira_at" : "_lira_char")}(${emitTsExpr(expr.target)}, ${emitTsExpr(expr.index)})`;
-      return `${emitTsExpr(expr.target)}[${emitTsExpr(expr.index)}]`;
+      // LIRA-118: a chain target is bare only where the reader reads the
+      // index back as an index on it; anything else keeps its own value.
+      const target = expr.target?.kind === "ts.chain" ? chainOperand(expr.target, ["element"])
+        : ["ts.typeof", "ts.instanceof"].includes(expr.target?.kind) ? `(${emitTsExpr(expr.target)})` : emitTsExpr(expr.target);
+      return `${target}[${emitTsExpr(expr.index)}]`;
     }
+    // LIRA-118 (D117): a native access chain, reprinted as written.
+    case "ts.chain":
+      return emitTsChain(expr);
+    // LIRA-119 (D118): native type tests. typeof binds tighter than every
+    // operand the writer prints bare; instanceof is parenthesized like binary.
+    case "ts.typeof":
+      if (!expr.expr || typeof expr.expr !== "object") throw Error("typeof needs an operand");
+      return `typeof ${emitTsExpr(expr.expr)}`;
+    case "ts.instanceof":
+      if (!expr.left || typeof expr.left !== "object" || !expr.right || typeof expr.right !== "object") throw Error("instanceof needs two operands");
+      return `(${emitTsExpr(expr.left)} instanceof ${emitTsExpr(expr.right)})`;
     default:
       throw Error("Unsupported TS expression " + expr.kind);
   }
+}
+
+// LIRA-118 (D117): base, then each segment in order. A base that is itself a
+// chain is a group and always keeps its parentheses. A malformed chain is
+// refused, never printed as another program.
+const CHAIN_NAME = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*$/u;
+const CHAIN_KEYS = { property: ["segment", "name", "optional"], element: ["segment", "index", "optional"], call: ["segment", "args", "optional"] };
+function emitTsChain(chain) {
+  const { base, segments } = chain;
+  if (!Array.isArray(segments) || !segments.length) throw Error("A chain needs at least one segment");
+  let out;
+  if (base?.kind === "ts.chain") out = `(${emitTsExpr(base)})`;
+  else if (base?.kind === "ref" && typeof base.name === "string" && CHAIN_NAME.test(base.name) && !base.ordinary) out = emitTsExpr(base);
+  else throw Error("A chain starts at a name, this or a parenthesized chain");
+  for (const s of segments) {
+    const keys = CHAIN_KEYS[s?.segment];
+    if (!keys || Object.keys(s).length !== keys.length || !keys.every(k => Object.hasOwn(s, k)) || typeof s.optional !== "boolean")
+      throw Error("A chain segment is a property, element or call with an explicit optional flag");
+    const q = s.optional ? "?." : "";
+    if (s.segment === "property") {
+      if (typeof s.name !== "string" || !CHAIN_NAME.test(s.name)) throw Error("A property segment needs a plain name");
+      out += (s.optional ? "?." : ".") + s.name;
+    } else if (s.segment === "element") {
+      if (!s.index || typeof s.index !== "object") throw Error("An element segment needs an index");
+      out += `${q}[${emitTsExpr(s.index)}]`;
+    } else {
+      if (!Array.isArray(s.args)) throw Error("A call segment needs arguments");
+      out += `${q}(${s.args.map(emitTsExpr).join(", ")})`;
+    }
+  }
+  return out;
+}
+// A chain used as a receiver or index target: bare only when it has no
+// optional segment (which would extend the short-circuit) and ends with a
+// segment after which the reader keeps the outer node separate.
+function chainOperand(chain, ends) {
+  const text = emitTsExpr(chain);
+  const segments = Array.isArray(chain.segments) ? chain.segments : [];
+  return segments.some(s => s?.optional === true) || !ends.includes(segments.at(-1)?.segment) ? `(${text})` : text;
 }
 
 // LIRA-81 (D084): TypeScript returns undefined for a list or string position
@@ -477,6 +531,9 @@ function pyHelper(name) {
 // LIRA-29: a receiver that is not a call, name or index is parenthesized,
 // so 1.5 or a * b keep their meaning before ".method(...)".
 function chainReceiver(receiver, emit) {
+  // LIRA-118: a native chain receiver (TypeScript only) is bare only when
+  // the reader reads the method call back as an invoke on it.
+  if (receiver.kind === "ts.chain" && emit === emitTsExpr) return chainOperand(receiver, ["element", "call"]);
   const text = emit(receiver);
   // Binary and conditional expressions are always printed in parentheses.
   return ["call", "invoke", "ref", "member", "index", "binary", "conditional"].includes(receiver.kind) ? text : `(${text})`;
@@ -710,6 +767,8 @@ function emitTsDefault(expr) {
 function emitTsClauseValueRaw(expr) {
   if (expr.kind === "binary") return `${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)}`;
   if (expr.kind === "conditional") return `${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)}`;
+  // LIRA-119: instanceof at the root of a clause, like binary, without its parentheses.
+  if (expr.kind === "ts.instanceof") return `${emitTsExpr(expr.left)} instanceof ${emitTsExpr(expr.right)}`;
   if (expr.kind === "lambda") return emitTsLambda(expr);
   return emitTsExprRaw(expr);
 }

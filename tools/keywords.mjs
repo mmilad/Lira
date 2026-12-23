@@ -56,7 +56,9 @@ function expressionKeyword(e) {
         return e.callee.ordinary ? "ts.call.ordinary" : "builtin." + e.callee.name;
       }
       return "expr.call";
-    default: return "expr." + e.kind;
+    // LIRA-118, LIRA-119: TypeScript-only expressions (ts.chain, ts.typeof,
+    // ts.instanceof) are their own language keywords.
+    default: return typeof e.kind === "string" && e.kind.startsWith("ts.") ? e.kind : "expr." + e.kind;
   }
 }
 
@@ -85,6 +87,15 @@ export function keywordsOf(ir) {
       return;
     }
     if (e.kind === "call" && e.callee.kind === "member") out.push({ keyword: "expr.member", path: path + "/callee" });
+    // LIRA-118 (D117): the base, then each segment's index or arguments.
+    if (e.kind === "ts.chain") {
+      expression(e.base, path + "/base");
+      (e.segments ?? []).forEach((s, i) => {
+        expression(s?.index, `${path}/segments/${i}/index`);
+        (s?.args ?? []).forEach((x, k) => expression(x, `${path}/segments/${i}/args/${k}`));
+      });
+      return;
+    }
     for (const key of ["expr", "receiver", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
     (e.kind === "record" ? e.fields : []).forEach((f, i) => expression(f.value, `${path}/fields/${i}/value`));
     for (const key of ["args", "elements", "parts"]) (e[key] ?? []).forEach((x, i) => expression(x, `${path}/${key}/${i}`));
@@ -252,6 +263,9 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.indexed", description: "A TypeScript indexed access type (T[K])" },
   { id: "ts.type.predicate", description: "A TypeScript type predicate result (x is T, this is T)" },
   { id: "ts.type.asserts", description: "A TypeScript assertion result (asserts x, asserts x is T)" },
+  { id: "ts.chain", description: "A TypeScript access chain with optional (?.) or computed segments, such as a?.b, f()[0] or (a?.b).c" },
+  { id: "ts.typeof", description: "A TypeScript typeof expression (typeof x)" },
+  { id: "ts.instanceof", description: "A TypeScript instanceof expression (x instanceof C)" },
 ];
 
 const without = (set, ...removed) => new Set([...set].filter(k => !removed.includes(k)));
@@ -298,6 +312,9 @@ const HINTS = {
   "ts.type.predicate": "Lira functions return values and have no type predicates; a boolean result would drop the narrowing callers rely on (LIRA-114).",
   "ts.type.asserts": "Lira has no assertion functions; a void result would drop the narrowing after the call (LIRA-114).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
+  "ts.chain": "Lira has no optional access and no access on a call or index result yet; a plain member, index or call would drop the short-circuit or evaluate differently (LIRA-118).",
+  "ts.typeof": "Lira has no runtime type test; typeof answers with TypeScript's own type names and reads undeclared names without throwing (LIRA-119).",
+  "ts.instanceof": "Lira has no instanceof; TypeScript checks the prototype chain or a custom Symbol.hasInstance, which Python's isinstance does not (LIRA-119).",
   "decl.import.namespace": "Python has no namespace package mapping yet (D041).",
   "decl.external": "Python cannot know how a name the environment provides is defined, for example whether a value is an object or a dict (LIRA-85).",
   "ts.syntax.Constructor": "This constructor keeps its TypeScript text. Its signature has no Lira form; parameter properties in particular have no exact explicit form, since declared fields and writes would change TypeScript's initialization order, own keys, diagnostics or property definitions (D114, LIRA-116).",

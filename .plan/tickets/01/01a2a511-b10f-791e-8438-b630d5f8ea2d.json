@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a511-b10f-791e-8438-b630d5f8ea2d",
+  "number": 119,
+  "title": "Model native TypeScript typeof and instanceof expressions",
+  "kind": "feature",
+  "description": "Structured native type tests preserving precedence, typeof unresolved and TDZ semantics, instanceof Symbol.hasInstance, genuine links and spans. No portable guessing.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Eight exact pinned type-test expression roots remain opaque.",
+  "acceptance": [
+    {
+      "text": "Recover eight pinned type-test roots and exact source spans",
+      "met": true
+    },
+    {
+      "text": "Native precedence diagnostics and authored runtime checks, no invented bindings",
+      "met": true
+    },
+    {
+      "text": "Explicit portable refusal and version compatibility",
+      "met": true
+    },
+    {
+      "text": "Frozen tests and package, independent review",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-23T22:42:09.807Z",
+  "updatedAt": "2026-12-23T23:19:54.387Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact code d6515bdae0fb647650a97a8da0f46c5014a1d538 independently approved; completion is effective only on reviewed PR merge into verified develop f16c791334e83e1cac52b4cdb5ee44e0cb155bdb. No merge or remote publication asserted. Eight exact typeof/instanceof roots modeled, native-only semantics and refusal.",
+    "verifiedBy": "Windows 725/725 full including Chromium no skips, package 1/1; independent 85 focused tests, all 12 actual frozen roots exact, 29 independent authored variants (28 equal runtime outcomes, 1 invalid safely refused), previous reader refusals and frozen/native gate.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/conversion-api.md",
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/lira-001-results.md",
+      "test/api/chained-calls.test.mjs",
+      "test/api/for-loops.test.mjs",
+      "test/api/native-expressions.test.mjs",
+      "test/bidirectional/core.test.mjs",
+      "test/bidirectional/corpus.test.mjs",
+      "test/bidirectional/issues.test.mjs",
+      "test/bidirectional/report.mjs",
+      "test/bidirectional/version.test.mjs",
+      "test/frozen/typescript-baseline.json",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "test/playground_browser.py",
+      "tools/bidirectional/dsl.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/value.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs",
+      "tools/ts_project_gate.mjs"
+    ],
+    "commits": [
+      "d6515bdae0fb647650a97a8da0f46c5014a1d538"
+    ]
+  },
+  "completedAt": "2026-12-23T23:19:54.387Z"
+}

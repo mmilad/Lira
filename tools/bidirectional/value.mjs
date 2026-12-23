@@ -4,6 +4,14 @@ function unhandled(expression) {
   throw Error("Unknown expression " + JSON.stringify(expression));
 }
 
+/** LIRA-118: one chain segment as written. @param {import("../../api/ir.mjs").ChainSegment} s @returns {string} */
+export function segment(s) {
+  const q = s.optional ? "?." : "";
+  if (s.segment === "property") return (s.optional ? "?." : ".") + s.name;
+  if (s.segment === "element") return q + "[" + value(s.index) + "]";
+  return q + "(" + s.args.map(value).join(", ") + ")";
+}
+
 /** @param {{params: import("../../api/ir.mjs").Parameter[]}} n */
 export function params(n) {
   return "(" + n.params.map(p => "name" in p ? p.name : p.text).join(", ") + ")";
@@ -31,6 +39,11 @@ export function value(e) {
     case "conditional": return "(if " + value(e.condition) + " then " + value(e.then) + " else " + value(e.else) + ")";
     case "lambda": return "a function " + params(e);
     case "opaque": return e.text;
+    // LIRA-118: the chain as written; a group keeps its parentheses.
+    case "ts.chain": return (e.base.kind === "ts.chain" ? "(" + value(e.base) + ")" : value(e.base)) + e.segments.map(segment).join("");
+    // LIRA-119: native type tests.
+    case "ts.typeof": return "typeof " + value(e.expr);
+    case "ts.instanceof": return "(" + value(e.left) + " instanceof " + value(e.right) + ")";
     default: return unhandled(e);
   }
 }

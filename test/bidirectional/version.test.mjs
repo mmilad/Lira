@@ -37,9 +37,13 @@ test("source IR restores type omission, module kind, lexical links and captures"
     assert.deepEqual(semanticView(restored), semanticView(original));
     assert.equal(serializeIR(restored.ir).code, saved.code);
     // D059: opaque nodes need exchange version 2, and so does equality
-    // (LIRA-60); everything else stays 1.
+    // (LIRA-60), and so do the TypeScript-only chain and type-test kinds
+    // (LIRA-118/119, D117/D118); everything else stays 1.
     const flat = JSON.stringify(original.ir);
-    assert.equal(JSON.parse(saved.code).version, /"opaque"|"op":"[=!]="/.test(flat) ? 2 : 1, source);
+    const native = /"kind":"ts\.(chain|typeof|instanceof)"/.test(flat);
+    assert.equal(JSON.parse(saved.code).version, native || /"opaque"|"op":"[=!]="/.test(flat) ? 2 : 1, source);
+    // Version 1 control: a document with those kinds is refused there.
+    if (native) assert.equal(importJSON(JSON.stringify({ version: 1, ir: original.ir })).errors[0].code, "unsupported-ir-version", source);
     count++;
   }
   assert.equal(count, inputs.length);

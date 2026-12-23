@@ -135,7 +135,8 @@ test("formatting is incidental, unlike receiver, order, accessor and binding", (
 
 test("nested unmodeled syntax stays opaque at the smallest enclosing node", () => {
   for (const [code, syntax, path] of [
-    ["function f(u: User) { return u?.name }", "PropertyAccessExpression.QuestionDotToken", "/body/1/body/0/value"],
+    // LIRA-118: optional access is now a ts.chain (below); a non-null assertion stays opaque.
+    ["function f(u: User) { return u!.name }", "PropertyAccessExpression", "/body/1/body/0/value"],
     ["function f() { throw 42 }", "ThrowStatement", "/body/1/body/0"],
     ["function f() { return [1, ...xs] }", "SpreadElement", "/body/1/body/0/value/elements/1"],
     ["function f() { return a ?? b }", "BinaryExpression.QuestionQuestionToken", "/body/1/body/0/value"],
@@ -148,6 +149,14 @@ test("nested unmodeled syntax stays opaque at the smallest enclosing node", () =
     assert.deepEqual(keywordsOf(r.before.ir).filter(k => isOpaqueKeyword(k.keyword)), [{ keyword: "ts.syntax." + syntax, path }], code);
     assert.equal(emit(r.before.ir, "py").code, null, code);
   }
+  // LIRA-118 (D117): the former opaque optional access is a TypeScript-only
+  // chain at the same path; Python is still refused there, with ts.chain.
+  const r = roundTrip(typed + "\nfunction f(u: User) { return u?.name }");
+  assert.ok(r.ok);
+  assert.deepEqual(r.before.ir.body[1].body[0].value, { kind: "ts.chain", base: { kind: "ref", name: "u" },
+    segments: [{ segment: "property", name: "name", optional: true }] });
+  assert.deepEqual(keywordsOf(r.before.ir).filter(k => isOpaqueKeyword(k.keyword)), []);
+  assert.ok(emit(r.before.ir, "py").errors.some(e => e.keyword === "ts.chain" && e.path === "/body/1/body/0/value"));
 });
 
 test("a reference into opaque text is bound as opaque, never as external", () => {

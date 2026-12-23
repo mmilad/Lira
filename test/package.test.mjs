@@ -148,6 +148,47 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     bindings: [["id", "verified", null, "exact", "resolved", "linked"], ["other", "mismatch", "native-module-missing", null, "module-missing", "linked"]],
     counts: { verified: 1, mismatch: 1, missing: 0, unverified: 0 }, virtual: 2, refused: "refused",
   });
+  // LIRA-118/119: a strict consumer of the TypeScript-only expression kinds.
+  // It walks the published types with exhaustive switches and only reads
+  // results; the converted source is never executed.
+  const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
+    "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
+  writeFileSync(join(full, "expressions.mts"), [
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf } from "@mmilad/lira/typescript";',
+    "const segment = (s: ChainSegment): string => {",
+    "  switch (s.segment) {",
+    '    case "property": return (s.optional ? "?." : ".") + s.name;',
+    '    case "element": return (s.optional ? "?." : "") + "[" + s.index.kind + "]";',
+    '    case "call": return (s.optional ? "?." : "") + "(" + s.args.length + ")";',
+    "    default: { const never: never = s; return never; }",
+    "  }",
+    "};",
+    'const chain = (c: NativeChain): string => (c.base.kind === "ref" ? c.base.name : "(" + chain(c.base) + ")") + c.segments.map(segment).join("");',
+    "const found: string[] = [];",
+    "function walk(e: Expression): void {",
+    "  switch (e.kind) {",
+    '    case "ts.chain": found.push(chain(e)); e.segments.forEach(s => s.segment === "element" ? walk(s.index) : s.segment === "call" ? s.args.forEach(walk) : undefined); break;',
+    '    case "ts.typeof": { const t: NativeTypeOf = e; found.push("typeof " + t.expr.kind); walk(t.expr); break; }',
+    '    case "ts.instanceof": { const i: NativeInstanceOf = e; found.push(i.left.kind + " instanceof " + i.right.kind); break; }',
+    '    case "binary": walk(e.left); walk(e.right); break;',
+    '    case "unary": walk(e.expr); break;',
+    "    default: break;",
+    "  }",
+    "}",
+    "const r = convert({ from: \"ts\", source: " + JSON.stringify(nativeSource) + " }, { target: [\"json\", \"py\"] });",
+    'const fn = r.ir?.body[0];',
+    'if (!fn || !("body" in fn) || !fn.body) throw Error("Expected a function");',
+    'const ret = fn.body[0];',
+    'if (!ret || ret.op !== "return" || !ret.value) throw Error("Expected a return");',
+    "walk(ret.value);",
+    "console.log(JSON.stringify({ found, version: JSON.parse(r.files[0]?.code ?? \"{}\").version, targets: r.files.map(f => f.target),",
+    "  refused: r.issues.filter(i => i.target === \"py\" && i.blocking).map(i => i.keyword).filter(k => k?.startsWith(\"ts.chain\") || k === \"ts.typeof\" || k === \"ts.instanceof\") }));",
+  ].join("\n"));
+  tsc("expressions.mts");
+  assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {
+    found: ["o?.a[literal]", "typeof ref", "ref instanceof ref"], version: 2, targets: ["json"],
+    refused: ["ts.chain", "ts.typeof", "ts.instanceof"],
+  });
   assert.equal(consumer.py.code, pySource);
   // TS names are resolved; Python input currently reports no links at all.
   assert.deepEqual(consumer.ts.links.filter(l => l.at.startsWith("/body/2/")),

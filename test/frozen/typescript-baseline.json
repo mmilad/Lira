@@ -27,8 +27,8 @@
           "opaque": 3
         },
         "expression": {
-          "modeled": 87,
-          "opaque": 12
+          "modeled": 92,
+          "opaque": 10
         },
         "type": {
           "modeled": 32,
@@ -53,15 +53,7 @@
           "count": 2
         },
         {
-          "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
-          "count": 1
-        },
-        {
           "family": "expression ts.syntax.CallExpression",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.TypeOfExpression",
           "count": 1
         },
         {
@@ -250,8 +242,8 @@
           "opaque": 3
         },
         "expression": {
-          "modeled": 269,
-          "opaque": 8
+          "modeled": 283,
+          "opaque": 3
         },
         "type": {
           "modeled": 58,
@@ -262,10 +254,6 @@
         {
           "family": "statement ts.syntax.ExpressionStatement",
           "count": 3
-        },
-        {
-          "family": "expression ts.syntax.BinaryExpression.InstanceOfKeyword",
-          "count": 2
         },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
@@ -280,19 +268,7 @@
           "count": 1
         },
         {
-          "family": "expression ts.syntax.ElementAccessExpression.QuestionDotToken",
-          "count": 1
-        },
-        {
           "family": "expression ts.syntax.ObjectLiteralExpression",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.PropertyAccessExpression",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.TypeOfExpression",
           "count": 1
         },
         {
@@ -615,11 +591,11 @@
           "opaque": 4
         },
         "expression": {
-          "modeled": 1199,
-          "opaque": 17
+          "modeled": 1214,
+          "opaque": 12
         },
         "type": {
-          "modeled": 636,
+          "modeled": 638,
           "opaque": 8
         }
       },
@@ -634,10 +610,6 @@
         },
         {
           "family": "declaration ts.syntax.TypeAliasDeclaration",
-          "count": 3
-        },
-        {
-          "family": "expression ts.syntax.TypeOfExpression",
           "count": 3
         },
         {
@@ -673,15 +645,19 @@
           "count": 1
         },
         {
-          "family": "expression ts.syntax.ElementAccessExpression",
-          "count": 1
-        },
-        {
           "family": "expression ts.syntax.NonNullExpression",
           "count": 1
         },
         {
           "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.ExpressionStatement",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.FunctionDeclaration",
           "count": 1
         }
       ],

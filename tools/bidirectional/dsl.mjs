@@ -224,6 +224,9 @@ export function hasTsTypes(value) {
   if (value.typeParams && (value.kind === "lambda" || value.kind === "method" || value.kind === "class")) return true;
   // LIRA-109: type parameter constraints and defaults (also on module functions).
   if (value.typeBounds) return true;
+  // LIRA-118, LIRA-119: TypeScript-only expressions (ts.chain, ts.typeof,
+  // ts.instanceof) are covered by the kind prefix above; they were opaque
+  // expressions before, which needed version 2 too.
   // LIRA-111: TypeScript-only statements (ts.for), which were opaque before.
   if (typeof value.op === "string" && value.op.startsWith("ts.")) return true;
   return Object.values(value).some(hasTsTypes);

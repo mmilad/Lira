@@ -67,6 +67,30 @@ export type Operator = "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">" | "<=" | 
 export interface Call { callee: Reference; args: Expression[] }
 /** LIRA-29: a method called on a computed receiver (a call result or a parenthesized value). */
 export interface Invoke { kind: "invoke"; receiver: Expression; name: string; args: Expression[] }
+/**
+ * LIRA-118 (D117, TypeScript only): one segment of a native access chain, in
+ * source and evaluation order. `optional` is true for `?.` (`a?.b`,
+ * `a?.[i]`, `f?.()`) and false otherwise; it is always present.
+ */
+export type ChainSegment =
+  | { segment: "property"; name: string; optional: boolean }
+  | { segment: "element"; index: Expression; optional: boolean }
+  | { segment: "call"; args: Expression[]; optional: boolean };
+/**
+ * LIRA-118 (D117, TypeScript only): a property access, element access or
+ * call the ordinary forms cannot express, and every optional chain, as
+ * written. `base` is the name or `this` the chain starts at, or a nested
+ * chain, which is always the parenthesized group `( ... )` that ends that
+ * chain's short-circuit: `a?.b.c` is one chain, `(a?.b).c` a chain on a
+ * group. Only the base name and names inside indices and arguments are
+ * linked; no member or call target is resolved. Lira and Python refuse it
+ * (`ts.chain`); it needs exchange version 2.
+ */
+export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: string } | NativeChain; segments: [ChainSegment, ...ChainSegment[]] }
+/** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
+export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression }
+/** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
+export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression }
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -81,6 +105,7 @@ export type Expression =
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
+  | NativeChain | NativeTypeOf | NativeInstanceOf
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: Expression[] }
@@ -124,7 +149,8 @@ export type Statement = { id?: string } & (
   | { op: "super"; args: Expression[] }
   | { op: "await"; value: ({ kind: "call" } & Call) | Invoke }
   | { op: "assign"; name: string; value: Expression }
-  | { op: "set"; target: Reference | Index; value: Expression }
+  /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */
+  | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
