@@ -347,8 +347,17 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // model it are rolled back, so links never point into a discarded tree.
   const declaredNodes = [];
   const opaqueNodes = new Set();
+  // LIRA-118: opaque nodes in the order they were added, so a discarded
+  // modeling attempt can remove the ones it added (see ordinaryOrChain).
+  const opaqueOrder = [];
   const signatureNodes = new Set();
   const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
+  const checkpoint = () => ({ refs: references.length, decls: declaredNodes.length, kept: opaqueOrder.length });
+  function rollback({ refs, decls, kept }) {
+    references.length = refs;
+    for (const d of declaredNodes.splice(decls)) scopeNames.delete(d);
+    for (const o of opaqueOrder.splice(kept)) opaqueNodes.delete(o);
+  }
   function guard(model, key) {
     return n => {
       const refs = references.length, decls = declaredNodes.length;
@@ -359,6 +368,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
         references.length = refs;
         for (const d of declaredNodes.splice(decls)) scopeNames.delete(d);
         opaqueNodes.add(n);
+        opaqueOrder.push(n);
         return mark(n, opaque(n, key));
       }
     };
@@ -461,7 +471,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     // LIRA-29 (D087): a method on a computed receiver (a call, an index or a
     // parenthesized value) is an invoke node; a name path stays a callee.
-    if (ts.isPropertyAccessExpression(target) && !target.questionDotToken && isComputed(target.expression)) {
+    // LIRA-118: never inside an optional chain (`a?.[0].m()`, `a?.b().m()`):
+    // an invoke would evaluate the receiver as a value and drop the
+    // short-circuit, so such a call is read as one ts.chain instead.
+    if (ts.isPropertyAccessExpression(target) && !chained && !target.questionDotToken && isComputed(target.expression)) {
       if (standalone) reject(n, "A chained call cannot be a statement yet");
       return mark(n, { kind: "invoke", receiver: expr(target.expression), name: identifier(target.name), args: n.arguments.map(expr) });
     }
@@ -471,6 +484,58 @@ function analyze(source, moduleName, { externals = false } = {}) {
       ...(standalone ? { op: "call" } : { kind: "call" }),
       callee, args: n.arguments.map(expr),
     });
+  }
+
+  // LIRA-118 (D117): native access chains. A property access, element
+  // access or call that the ordinary forms (ref, member, call, invoke,
+  // index) cannot express, and every node of an optional chain, is
+  //   { kind: "ts.chain", base, segments }
+  // read purely from the syntax tree. `base` is the name or `this` the chain
+  // starts at, or a parenthesized optional chain: a nested ts.chain base is
+  // always a group `( ... )`, the boundary where a short-circuit ends. Each
+  // segment is { segment: "property", name } | { segment: "element", index }
+  // | { segment: "call", args }, with `optional` true for `?.` and false
+  // otherwise, in source (evaluation) order. One chain is one short-circuit
+  // unit, exactly as TypeScript parses it: `a?.b.c` is one chain with an
+  // optional and a plain segment, `(a?.b).c` a plain segment on a group. The
+  // writer reprints the same native syntax, so the receiver of a call, the
+  // single evaluation of the base, indices and arguments, and the skipped
+  // rest of the chain stay TypeScript's. No member, target or call result
+  // is resolved: only the base name and names inside indices and arguments
+  // link. A generic call (`f<T>()`), `super`, a non-null assertion, a
+  // private name, a tagged template and any other base keep their text.
+  function ordinaryOrChain(n, ordinary) {
+    if (!ts.isOptionalChain(n)) {
+      const before = checkpoint();
+      try {
+        return ordinary();
+      } catch (error) {
+        if (!(error instanceof Unsupported)) throw error;
+        rollback(before);
+      }
+    }
+    return chain(n);
+  }
+  function chain(n) {
+    const steps = [];
+    let node = n;
+    while (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) || ts.isCallExpression(node)) {
+      steps.unshift(node);
+      node = node.expression;
+    }
+    if (!steps.length) reject(n, "Expected an access chain");
+    let base;
+    if (ts.isIdentifier(node) || node.kind === K.ThisKeyword) base = access(node);
+    else if (ts.isParenthesizedExpression(node) && ts.isOptionalChain(skipParens(node))) base = chain(skipParens(node));
+    else reject(node, "A chain starts at a name, this or a parenthesized optional chain");
+    const segments = steps.map(step => {
+      const optional = !!step.questionDotToken;
+      if (ts.isPropertyAccessExpression(step)) return mark(step, { segment: "property", name: identifier(step.name), optional });
+      if (ts.isElementAccessExpression(step)) return mark(step, { segment: "element", index: expr(step.argumentExpression), optional });
+      if (step.typeArguments) reject(step, "A generic call keeps its text");
+      return mark(step, { segment: "call", args: step.arguments.map(expr), optional });
+    });
+    return mark(n, { kind: "ts.chain", base, segments });
   }
 
   const expr = guard(modelExpr, "kind");
@@ -494,8 +559,26 @@ function analyze(source, moduleName, { externals = false } = {}) {
       if (ts.isCallExpression(operand)) return mark(n, { kind: "await", expr: call(operand) });
       reject(n, "await needs a direct call");
     }
-    if (ts.isIdentifier(n) || ts.isPropertyAccessExpression(n) || n.kind === K.ThisKeyword) return access(n);
-    if (ts.isCallExpression(n)) return call(n);
+    if (ts.isIdentifier(n) || n.kind === K.ThisKeyword) return access(n);
+    // LIRA-118 (D117): a property access, element access or call keeps its
+    // ordinary form when the reader models it as before; otherwise (and
+    // always inside an optional chain) it is one native ts.chain.
+    if (ts.isPropertyAccessExpression(n)) return ordinaryOrChain(n, () => access(n));
+    if (ts.isCallExpression(n)) return ordinaryOrChain(n, () => call(n));
+    if (ts.isElementAccessExpression(n)) {
+      return ordinaryOrChain(n, () => {
+        // LIRA-81: a nested position (grid[i][j]) indexes the inner result.
+        const target = ts.isElementAccessExpression(n.expression) ? expr(n.expression) : access(n.expression);
+        return mark(n, { kind: "index", target, index: expr(n.argumentExpression) });
+      });
+    }
+    // LIRA-119 (D118): native type tests, kept as written. `typeof x` reads
+    // its operand as an ordinary expression, so a name links to the
+    // compiler's symbol (or stays unresolved); nothing is evaluated here.
+    if (ts.isTypeOfExpression(n)) return mark(n, { kind: "ts.typeof", expr: expr(n.expression) });
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind === K.InstanceOfKeyword) {
+      return mark(n, { kind: "ts.instanceof", left: expr(n.left), right: expr(n.right) });
+    }
     if (ts.isNewExpression(n) && !n.typeArguments) {
       return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
     }
@@ -512,11 +595,6 @@ function analyze(source, moduleName, { externals = false } = {}) {
         reject(p, "Record fields are name: value or a shorthand name");
       });
       return mark(n, { kind: "record", fields });
-    }
-    if (ts.isElementAccessExpression(n) && !n.questionDotToken) {
-      // LIRA-81: a nested position (grid[i][j]) indexes the inner result.
-      const target = ts.isElementAccessExpression(n.expression) ? expr(n.expression) : access(n.expression);
-      return mark(n, { kind: "index", target, index: expr(n.argumentExpression) });
     }
     if (ts.isStringLiteral(n)) return mark(n, { kind: "literal", type: "string", value: n.text });
     if (ts.isNumericLiteral(n) && Number.isFinite(Number(n.text)))

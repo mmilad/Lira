@@ -32,9 +32,9 @@ Since D059, syntax outside the modeled subset is kept as an opaque node with its
 | shadow | TS2304 | pass | Block | yes | blocked | blocked |
 | branches | clean | pass | — | yes | yes | yes |
 | read-async | TS2304 | pass | — | yes | blocked | blocked |
-| current-user | TS2304 | pass | PropertyAccessExpression.QuestionDotToken | yes | blocked | blocked |
+| current-user | TS2304 | pass | — | yes | blocked | blocked |
 | deliver | TS2304, TS2304, TS2304 | pass | — | yes | blocked | blocked |
 | capture | clean | pass | FunctionDeclaration | yes | blocked | blocked |
 | fail | clean | pass | NeverKeyword | yes | blocked | blocked |
 
-The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. 13 of the 20 positive catalog rows reach DSL v0 and Python; the others use block-bodied lambdas or omitted parameter types, or the checker refuses them (unresolved names). The current-user row models the optional parameter but keeps optional access opaque. The fail row keeps the never annotation as opaque text. Separate controls cover optional access and throwing values other than an Error with a string message.
+The original 28 DSL pipeline goldens are a separate set. The shared [typed addition control](../../examples/bidirectional/math_demo.ts) has TS, DSL and Python outputs. 13 of the 20 positive catalog rows reach DSL v0 and Python; the others use block-bodied lambdas or omitted parameter types, or the checker refuses them (unresolved names). The current-user row models the optional parameter and the optional access, the latter as a TypeScript-only chain (D117) that DSL v0 and Python refuse. The fail row keeps the never annotation as opaque text. Separate controls cover optional access and throwing values other than an Error with a string message.

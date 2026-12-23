@@ -182,6 +182,12 @@ function blockersFor(keyword, target) {
     "ts.type_parameter.default": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ default: "number" }] }] }),
     "ts.type.predicate": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], { kind: "ts.predicate", parameter: "x", type: "string" })] }),
     "ts.type.asserts": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], { kind: "ts.predicate", parameter: "x", asserts: true })] }),
+    "ts.chain": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null),
+      body: [{ op: "return", value: { kind: "ts.chain", base: { kind: "ref", name: "x" }, segments: [{ segment: "property", name: "length", optional: true }] } }] }] }),
+    "ts.typeof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null),
+      body: [{ op: "return", value: { kind: "ts.typeof", expr: { kind: "ref", name: "x" } } }] }] }),
+    "ts.instanceof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: { kind: "ts.unknown" } }], null),
+      body: [{ op: "return", value: { kind: "ts.instanceof", left: { kind: "ref", name: "x" }, right: { kind: "ref", name: "Map" } } }] }] }),
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);
   const found = blockers(ir(), target).filter(b => b.keyword === keyword);

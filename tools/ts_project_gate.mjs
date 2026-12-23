@@ -282,7 +282,8 @@ function graphReport(files, project, omitted) {
 
 // ---- Lira coverage ----
 
-const EXPRESSION = /^(expr\.|builtin\.|ts\.call\.ordinary$|ts\.lambda$)/;
+// LIRA-118/119: native chains and type tests are expressions, like the opaque roots they replace.
+const EXPRESSION = /^(expr\.|builtin\.|ts\.call\.ordinary$|ts\.lambda$|ts\.chain$|ts\.typeof$|ts\.instanceof$)/;
 // Categories follow the IR path: any type or returns segment is a type
 // position; op nodes are declarations at module or member level (and every
 // decl/mod/rel keyword), statements below; parameters count as declarations.

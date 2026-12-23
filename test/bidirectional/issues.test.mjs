@@ -58,14 +58,15 @@ test("UTF-16 spans survive astral characters, CRLF and non-ASCII text", () => {
     assert.ok(d.path.startsWith("/body/0/body/0"));
   }
   assert.deepEqual(preview(lira).issues, importDSL(lira).issues);
-  // D059: unmodeled syntax is kept as opaque text; its span locates the
-  // target refusal in the original source.
+  // D059: syntax without a portable form keeps its span, which locates the
+  // target refusal in the original source. LIRA-118 (D117): optional access
+  // is a TypeScript-only chain now (it was opaque text), refused as ts.chain.
   const bad = 'function f(): string {\n  return "🙂" + x?.name\n}';
   const result = roundTrip(bad);
   assert.ok(result.ok);
   assert.deepEqual(result.issues.map(i => [i.blocking, i.tsCode]), [[false, 2304]]);
   const [refusal] = emit(result.before.ir, "py").issues;
-  assert.equal(refusal.keyword, "ts.syntax.PropertyAccessExpression.QuestionDotToken");
+  assert.equal(refusal.keyword, "ts.chain");
   const span = result.before.spans[refusal.path];
   assert.equal(span.start, bad.indexOf("x?."));
   assert.equal(bad.slice(span.start, span.end), "x?.name");
