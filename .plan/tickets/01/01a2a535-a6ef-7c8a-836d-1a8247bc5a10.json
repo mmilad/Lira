@@ -5,7 +5,7 @@
   "title": "Model native TypeScript binding patterns and destructured for-of and parameters",
   "kind": "feature",
   "description": "Represent recursive array/object binding patterns, genuine BindingElement leaf declarations, destructured const/let for-of and callable parameters; native expression statements for computed calls without lowering.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,26 +14,33 @@
   "acceptance": [
     {
       "text": "Recover exact Ky two loops and Immer destructured callback with authentic spans and lexical links",
-      "met": false
+      "met": true
     },
     {
       "text": "Preserve iteration RHS outer scope, const/let, closure and parameter/default semantics in native runtime authored tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Explicit native-only variants with portable refusal and v2 compatibility",
-      "met": false
+      "met": true
     },
     {
       "text": "Frozen six strict plus truthful native evidence and new opacity, package and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-23T23:21:26.511Z",
-  "updatedAt": "2026-12-23T23:27:37.107Z",
-  "assignee": {
-    "agent": "Codex",
-    "claimedAt": "2026-12-23T23:27:37.049Z",
-    "expiresAt": "2026-12-24T02:27:37.049Z"
-  }
+  "updatedAt": "2026-12-23T23:45:38.913Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact code e6215b4085147088cf7db88efbe9a513fbe797ad and final combined candidate 619b9e5501720ac57df89b51b35b82c8258b5cac independently approved. Completion effective only on reviewed PR merge into verified develop 1aca86154f4898790fce099a5cf3389838aa9133; no merge or publication asserted. All target roots recovered with real lexical links; two unrelated newly exposed Ky opaque expressions retained.",
+    "verifiedBy": "Windows full 739/739 no skips incl actual Chromium and frozen cache, package 1/1; all six strict frozen, native evidence and graph/canonical diagnostics unchanged. Independent 34/34 + actual browser 1/1, earlier 49/49 and 12 authored runtime controls; previous installed reader rejects all new variants. Matrix 18 declared evidence cases not attested; ready exit 1.",
+    "changedFiles": [
+      "test/browser/playground.browser.test.mjs"
+    ],
+    "commits": [
+      "619b9e5501720ac57df89b51b35b82c8258b5cac"
+    ]
+  },
+  "completedAt": "2026-12-23T23:45:38.913Z"
 }
