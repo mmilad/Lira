@@ -1,3 +1,5 @@
+import { bindingLeaves } from "./bidirectional/binding-leaves.mjs";
+
 // Stable symbol ids (LIRA-75). An IR path changes when anything is inserted
 // above a node; a symbol id changes only when the symbol or one of its
 // containers is renamed, or a same-named sibling is added before it.
@@ -6,15 +8,6 @@
 // so locals belong to their callable. Nothing inside opaque text is listed.
 
 const CALLABLE = new Set(["function", "method", "constructor", "getter", "setter"]);
-
-/** @param {import("../api/ir.mjs").BindingPattern | import("../api/ir.mjs").BindingName} node
- * @param {string} path
- * @returns {{name: string, path: string}[]} */
-export function bindingLeaves(node, path) {
-  if (node.kind === "ts.binding_name") return [{ name: node.name, path }];
-  return node.elements.flatMap((e, i) => e.kind === "ts.hole" ? []
-    : bindingLeaves(e.target, path + "/elements/" + i + "/target"));
-}
 
 export function symbolsOf(ir) {
   if (!ir?.module || !Array.isArray(ir.body)) throw TypeError("Expected Lira IR");

@@ -1,4 +1,4 @@
-import { bindingLeaves } from "../symbols.mjs";
+import { bindingLeaves } from "./binding-leaves.mjs";
 import { params, value, segment } from "./value.mjs";
 import { checkBindings, displayType } from "../lira_semantics.mjs";
 

@@ -1,5 +1,5 @@
 // @ts-check
-import { bindingLeaves } from "../symbols.mjs";
+import { bindingLeaves } from "./binding-leaves.mjs";
 /** @param {never} expression @returns {never} */
 function unhandled(expression) {
   throw Error("Unknown expression " + JSON.stringify(expression));
