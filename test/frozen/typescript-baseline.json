@@ -27,33 +27,29 @@
           "opaque": 1
         },
         "expression": {
-          "modeled": 121,
-          "opaque": 12
+          "modeled": 143,
+          "opaque": 7
         },
         "type": {
-          "modeled": 32,
-          "opaque": 1
+          "modeled": 44,
+          "opaque": 3
         }
       },
       "topOpaque": [
-        {
-          "family": "expression ts.syntax.PropertyAccessExpression",
-          "count": 4
-        },
         {
           "family": "expression ts.syntax.SpreadElement",
           "count": 3
         },
         {
-          "family": "expression ts.syntax.NewExpression",
+          "family": "expression ts.syntax.BinaryExpression.QuestionQuestionToken",
+          "count": 2
+        },
+        {
+          "family": "type ts.syntax.LiteralType",
           "count": 2
         },
         {
           "family": "expression ts.syntax.BinaryExpression.InKeyword",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.CallExpression",
           "count": 1
         },
         {
@@ -595,19 +591,15 @@
           "opaque": 4
         },
         "expression": {
-          "modeled": 1214,
-          "opaque": 12
+          "modeled": 1235,
+          "opaque": 6
         },
         "type": {
-          "modeled": 638,
-          "opaque": 8
+          "modeled": 647,
+          "opaque": 9
         }
       },
       "topOpaque": [
-        {
-          "family": "expression ts.syntax.NewExpression",
-          "count": 4
-        },
         {
           "family": "type ts.syntax.FunctionType",
           "count": 4
@@ -645,14 +637,6 @@
           "count": 1
         },
         {
-          "family": "expression ts.syntax.CallExpression",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.NonNullExpression",
-          "count": 1
-        },
-        {
           "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
           "count": 1
         },
@@ -662,6 +646,18 @@
         },
         {
           "family": "statement ts.syntax.FunctionDeclaration",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.ThrowStatement",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.VariableStatement",
+          "count": 1
+        },
+        {
+          "family": "type ts.syntax.NeverKeyword",
           "count": 1
         }
       ],

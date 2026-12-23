@@ -189,8 +189,9 @@ test("CallbackIterable<T>: static and instance members keep their order, scope a
   assert.deepEqual(shape(cls.members), [["property", "empty", "public readonly static"], ["constructor", "constructor", ""], ["method", "forEach", ""]]);
   assert.deepEqual(properties(source, r, "/body/0/members/1"),
     [["iterate", ["public", "readonly"], "public readonly iterate: (callback: (item: T) => boolean) => void"]]);
-  // A construction with type arguments stays opaque text.
-  assert.deepEqual([cls.members[0].init.kind, cls.members[0].init.syntax], ["opaque", "NewExpression"]);
+  // LIRA-122: construction with type arguments uses native structured syntax.
+  assert.equal(cls.members[0].init.kind, "ts.new");
+  assert.equal(cls.members[0].init.typeArgs.length, 1);
   noSynthesis(r, cls, ["iterate"]);
   const forEach = "/body/0/members/2";
   assert.deepEqual(r.links.filter(l => l.at.startsWith(forEach + "/")).map(l => [l.name, l.binding]), [

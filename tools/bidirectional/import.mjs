@@ -551,10 +551,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     return chain(n);
   }
+  function typeUse(n) { return mark(n, { type: type(n, true) }); }
+  const assertionNode = n => ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isTypeAssertionExpression(n);
   function chain(n) {
     const steps = [];
     let node = n;
-    while (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) || ts.isCallExpression(node)) {
+    while (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) || ts.isCallExpression(node) || ts.isNonNullExpression(node)) {
       steps.unshift(node);
       node = node.expression;
     }
@@ -562,13 +564,14 @@ function analyze(source, moduleName, { externals = false } = {}) {
     let base;
     if (ts.isIdentifier(node) || node.kind === K.ThisKeyword) base = access(node);
     else if (ts.isParenthesizedExpression(node) && ts.isOptionalChain(skipParens(node))) base = chain(skipParens(node));
+    else if (ts.isParenthesizedExpression(node) && assertionNode(skipParens(node))) base = expr(skipParens(node));
     else reject(node, "A chain starts at a name, this or a parenthesized optional chain");
     const segments = steps.map(step => {
       const optional = !!step.questionDotToken;
       if (ts.isPropertyAccessExpression(step)) return mark(step, { segment: "property", name: identifier(step.name), optional });
       if (ts.isElementAccessExpression(step)) return mark(step, { segment: "element", index: expr(step.argumentExpression), optional });
-      if (step.typeArguments) reject(step, "A generic call keeps its text");
-      return mark(step, { segment: "call", args: step.arguments.map(expr), optional });
+      if (ts.isNonNullExpression(step)) return mark(step, { segment: "non-null", optional: false });
+      return mark(step, { segment: "call", ...(step.typeArguments ? { typeArgs: step.typeArguments.map(typeUse) } : {}), args: step.arguments.map(expr), optional });
     });
     return mark(n, { kind: "ts.chain", base, segments });
   }
@@ -610,12 +613,16 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // LIRA-119 (D118): native type tests, kept as written. `typeof x` reads
     // its operand as an ordinary expression, so a name links to the
     // compiler's symbol (or stays unresolved); nothing is evaluated here.
+    if (assertionNode(n)) return mark(n, { kind: ts.isAsExpression(n) ? "ts.as" : ts.isSatisfiesExpression(n) ? "ts.satisfies" : "ts.angle", expr: expr(n.expression), annotation: typeUse(n.type) });
+    if (ts.isNonNullExpression(n)) return ts.isOptionalChain(n) ? chain(n) : mark(n, { kind: "ts.non_null", expr: expr(n.expression) });
     if (ts.isTypeOfExpression(n)) return mark(n, { kind: "ts.typeof", expr: expr(n.expression) });
     if (ts.isBinaryExpression(n) && n.operatorToken.kind === K.InstanceOfKeyword) {
       return mark(n, { kind: "ts.instanceof", left: expr(n.left), right: expr(n.right) });
     }
-    if (ts.isNewExpression(n) && !n.typeArguments) {
-      return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
+    if (ts.isNewExpression(n)) {
+      if (!n.typeArguments && ts.isIdentifier(n.expression)) return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
+      if (!ts.isIdentifier(n.expression) && !ts.isPropertyAccessExpression(n.expression)) reject(n);
+      return mark(n, { kind: "ts.new", target: access(n.expression), ...(n.typeArguments ? { typeArgs: n.typeArguments.map(typeUse) } : {}), args: (n.arguments ?? []).map(expr), parens: !!n.arguments });
     }
     if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
     if (ts.isObjectLiteralExpression(n)) {

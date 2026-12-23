@@ -53,7 +53,7 @@ test("generic forms Lira cannot keep portable are refused or stay opaque", () =>
   bound("function f<T extends string>(x: T) { return x }\n", "ts.type_parameter.constraint", "/body/0/typeBounds/0/constraint");
   bound("function f<T = number>(x: T) { return x }\n", "ts.type_parameter.default", "/body/0/typeBounds/0/default");
   opaque("function f<const T>(x: T) { return x }\n", "FunctionDeclaration");
-  opaque("function f<T>(x: T) { return x }\nconst y = f<number>(1)\n", "CallExpression");
+  bound("function f<T>(x: T) { return x }\nconst y = f<number>(1)\n", "ts.chain", "/body/1/init");
   // LIRA-108 (D106): a plain generic method is modeled, with a TypeScript-only type parameter.
   const method = convert({ from: "ts", source: "class A { m<T>(x: T) { return x } }\n" }, { target: ["lira"] });
   assert.ok(blocking(method).some(i => i.keyword === "ts.type_parameter" && i.path === "/body/0/members/0/typeParams/0"), JSON.stringify(method.issues));

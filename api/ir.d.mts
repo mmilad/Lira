@@ -95,7 +95,8 @@ export interface Invoke { kind: "invoke"; receiver: Expression; name: string; ar
 export type ChainSegment =
   | { segment: "property"; name: string; optional: boolean }
   | { segment: "element"; index: Expression; optional: boolean }
-  | { segment: "call"; args: Expression[]; optional: boolean };
+  | { segment: "call"; args: Expression[]; optional: boolean; typeArgs?: NativeTypeUse[] }
+  | { segment: "non-null"; optional: false };
 /**
  * LIRA-118 (D117, TypeScript only): a property access, element access or
  * call the ordinary forms cannot express, and every optional chain, as
@@ -106,7 +107,11 @@ export type ChainSegment =
  * linked; no member or call target is resolved. Lira and Python refuse it
  * (`ts.chain`); it needs exchange version 2.
  */
-export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: string } | NativeChain; segments: [ChainSegment, ...ChainSegment[]] }
+export interface NativeTypeUse { type: TypeRef }
+export interface NativeAssertion { kind: "ts.as" | "ts.satisfies" | "ts.angle"; expr: Expression; annotation: NativeTypeUse }
+export interface NativeNonNull { kind: "ts.non_null"; expr: Expression }
+export interface NativeNew { kind: "ts.new"; target: Reference; typeArgs?: NativeTypeUse[]; args: Expression[]; parens: boolean }
+export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: string } | NativeChain | NativeAssertion; segments: [ChainSegment, ...ChainSegment[]] }
 /** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
 export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression }
 /** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
@@ -125,7 +130,7 @@ export type Expression =
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
-  | NativeChain | NativeTypeOf | NativeInstanceOf
+  | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: Expression[] }

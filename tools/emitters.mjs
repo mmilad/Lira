@@ -199,6 +199,16 @@ function emitTsExprRaw(expr) {
     // LIRA-118 (D117): a native access chain, reprinted as written.
     case "ts.chain":
       return emitTsChain(expr);
+    case "ts.as": case "ts.satisfies": case "ts.angle": {
+      if (!expr.annotation?.type) throw Error("Missing assertion type");
+      const operand = emitTsExpr(expr.expr), annotation = emitTsType(expr.annotation.type);
+      return expr.kind === "ts.angle" ? `(<${annotation}>${operand})` : `(${operand} ${expr.kind === "ts.as" ? "as" : "satisfies"} ${annotation})`;
+    }
+    case "ts.non_null": return `${emitTsExpr(expr.expr)}!`;
+    case "ts.new": {
+      if (!["ref", "member"].includes(expr.target?.kind) || typeof expr.parens !== "boolean" || !Array.isArray(expr.args) || (!expr.parens && expr.args.length)) throw Error("Invalid native construction");
+      return `new ${emitTsExpr(expr.target)}${emitNativeTypeArgs(expr.typeArgs)}${expr.parens ? `(${expr.args.map(emitTsExpr).join(", ")})` : ""}`;
+    }
     // LIRA-119 (D118): native type tests. typeof binds tighter than every
     // operand the writer prints bare; instanceof is parenthesized like binary.
     case "ts.typeof":
@@ -216,20 +226,29 @@ function emitTsExprRaw(expr) {
 // chain is a group and always keeps its parentheses. A malformed chain is
 // refused, never printed as another program.
 const CHAIN_NAME = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*$/u;
-const CHAIN_KEYS = { property: ["segment", "name", "optional"], element: ["segment", "index", "optional"], call: ["segment", "args", "optional"] };
+const CHAIN_KEYS = { property: ["segment", "name", "optional"], element: ["segment", "index", "optional"], call: ["segment", "args", "optional"], "non-null": ["segment", "optional"] };
+function emitNativeTypeArgs(args) {
+  if (args === undefined) return "";
+  if (!Array.isArray(args) || !args.length || args.some(a => !a?.type || Object.keys(a).length !== 1)) throw Error("Invalid generic type arguments");
+  return `<${args.map(a => emitTsType(a.type)).join(", ")}>`;
+}
 function emitTsChain(chain) {
   const { base, segments } = chain;
   if (!Array.isArray(segments) || !segments.length) throw Error("A chain needs at least one segment");
   let out;
   if (base?.kind === "ts.chain") out = `(${emitTsExpr(base)})`;
+  else if (["ts.as", "ts.satisfies", "ts.angle"].includes(base?.kind)) out = emitTsExpr(base);
   else if (base?.kind === "ref" && typeof base.name === "string" && CHAIN_NAME.test(base.name) && !base.ordinary) out = emitTsExpr(base);
   else throw Error("A chain starts at a name, this or a parenthesized chain");
   for (const s of segments) {
-    const keys = CHAIN_KEYS[s?.segment];
+    const keys = s?.segment === "call" && Object.hasOwn(s, "typeArgs") ? [...CHAIN_KEYS.call, "typeArgs"] : CHAIN_KEYS[s?.segment];
     if (!keys || Object.keys(s).length !== keys.length || !keys.every(k => Object.hasOwn(s, k)) || typeof s.optional !== "boolean")
       throw Error("A chain segment is a property, element or call with an explicit optional flag");
     const q = s.optional ? "?." : "";
-    if (s.segment === "property") {
+    if (s.segment === "non-null") {
+      if (s.optional) throw Error("Non-null assertion is not optional");
+      out += "!";
+    } else if (s.segment === "property") {
       if (typeof s.name !== "string" || !CHAIN_NAME.test(s.name)) throw Error("A property segment needs a plain name");
       out += (s.optional ? "?." : ".") + s.name;
     } else if (s.segment === "element") {
@@ -237,7 +256,7 @@ function emitTsChain(chain) {
       out += `${q}[${emitTsExpr(s.index)}]`;
     } else {
       if (!Array.isArray(s.args)) throw Error("A call segment needs arguments");
-      out += `${q}(${s.args.map(emitTsExpr).join(", ")})`;
+      out += `${q}${emitNativeTypeArgs(s.typeArgs)}(${s.args.map(emitTsExpr).join(", ")})`;
     }
   }
   return out;

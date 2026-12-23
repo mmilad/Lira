@@ -44,7 +44,7 @@ export function operations(ir) {
       if (conditional) for (const e of events.slice(from)) e.conditional = true;
       currentScope = scope;
       prefix += segment(s);
-      if (target && i === n.segments.length - 1) return;
+      if (s.segment === "non-null" || (target && i === n.segments.length - 1)) return;
       events.push({ action: s.segment === "call" ? "call" : "read", name: prefix, at: where, scope,
         ...(root !== null && externals.has(root) ? { external: true } : {}), ...(conditional ? { conditional: true } : {}) });
     });
@@ -115,6 +115,8 @@ export function operations(ir) {
       // name reads nothing at runtime; the read event is syntactic, as
       // everywhere. instanceof may run a custom Symbol.hasInstance; facts do
       // not claim which code runs.
+      case "ts.as": case "ts.satisfies": case "ts.angle": case "ts.non_null": child("expr"); break;
+      case "ts.new": child("target"); args("args"); event("construct", value(n.target)); break;
       case "ts.typeof": child("expr"); event("typeof", value(n.expr)); break;
       case "ts.instanceof": child("left"); child("right"); event("instanceof", value(n)); break;
       case "unary": child("expr"); break;

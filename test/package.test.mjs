@@ -154,16 +154,17 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
     "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
   writeFileSync(join(full, "expressions.mts"), [
-    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf } from "@mmilad/lira/typescript";',
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew } from "@mmilad/lira/typescript";',
     "const segment = (s: ChainSegment): string => {",
     "  switch (s.segment) {",
     '    case "property": return (s.optional ? "?." : ".") + s.name;',
     '    case "element": return (s.optional ? "?." : "") + "[" + s.index.kind + "]";',
     '    case "call": return (s.optional ? "?." : "") + "(" + s.args.length + ")";',
+    '    case "non-null": return "!";',
     "    default: { const never: never = s; return never; }",
     "  }",
     "};",
-    'const chain = (c: NativeChain): string => (c.base.kind === "ref" ? c.base.name : "(" + chain(c.base) + ")") + c.segments.map(segment).join("");',
+    'const chain = (c: NativeChain): string => (c.base.kind === "ref" ? c.base.name : c.base.kind === "ts.chain" ? "(" + chain(c.base) + ")" : c.base.kind) + c.segments.map(segment).join("");',
     "const found: string[] = [];",
     "function walk(e: Expression): void {",
     "  switch (e.kind) {",
@@ -192,6 +193,14 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'if (cb?.kind !== "lambda" || cb.params[0]?.kind !== "ts.binding_parameter") throw Error("Missing callback pattern");',
     "console.log(JSON.stringify({ found, version: JSON.parse(r.files[0]?.code ?? \"{}\").version, targets: r.files.map(f => f.target),",
     "  refused: r.issues.filter(i => i.target === \"py\" && i.blocking).map(i => i.keyword).filter(k => k?.startsWith(\"ts.chain\") || k === \"ts.typeof\" || k === \"ts.instanceof\") }));",
+    'const native = convert({ from: "ts", source: "const a = 1 as const; const b = a!; const c = new Set<number>(); const d = c.has<number>(1);" }, { target: "json" });',
+    'const first = native.ir?.body[0], second = native.ir?.body[1], third = native.ir?.body[2];',
+    'if (!first || !("init" in first) || first.init?.kind !== "ts.as") throw Error("Missing assertion");',
+    'const assertion: NativeAssertion = first.init; if (assertion.annotation.type !== "const") throw Error("Expected const assertion");',
+    'if (!second || !("init" in second) || second.init?.kind !== "ts.non_null") throw Error("Missing non-null");',
+    'const nn: NativeNonNull = second.init; if (nn.expr.kind !== "ref") throw Error("Expected operand");',
+    'if (!third || !("init" in third) || third.init?.kind !== "ts.new") throw Error("Missing native new");',
+    'const construct: NativeNew = third.init; if (construct.typeArgs?.[0]?.type !== "number") throw Error("Expected generic construct");',
   ].join("\n"));
   tsc("expressions.mts");
   assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {
