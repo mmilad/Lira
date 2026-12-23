@@ -18,7 +18,7 @@ const mappings = [
   ['API-03.host-isolation',['nativeProjectResolution'],"the host never reads outside the map: an authored file on disk is not found or touched"],
   ['MOD-03.named-reexport',['nativeProjectResolution'],"aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart"],
 ];
-export const manifest = Object.freeze(mappings.map(([caseId,axes,test])=>Object.freeze({caseId,axes:Object.freeze(axes),fixture:FIXTURE,fixtureBlob:BLOB,test,compiler:COMPILER,compilerBasis:'Fixture blob reviewed: NODENEXT module/resolution supplied to compareNativeImports; exact comparator defaults asserted in first test. Other mappings use this same run helper; no inference from test name.'}))); 
+export const manifest = Object.freeze(mappings.map(([caseId,axes,test])=>Object.freeze({caseId,axes:Object.freeze(axes),fixture:FIXTURE,fixtureBlob:BLOB,test,compiler:COMPILER,compilerBasis:'Fixture blob reviewed: NODENEXT module/resolution supplied to compareNativeImports; exact comparator defaults asserted in first test. Other mappings use this same run helper; no inference from test name.'})));
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
@@ -89,7 +89,7 @@ export function receipt(expected,caseId,{root=ROOT}={}) {
   const result=spawnSync(process.execPath,argv,{cwd:root,env,encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
   const measured=parseRun(result,m.test);
   assertClean(root,expected);assertFixture(root,expected,m);
-  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,test:m.test,compiler:m.compiler,compilerBasis:m.compilerBasis,installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran.'};
+  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,test:m.test,compiler:m.compiler,compilerBasis:m.compilerBasis,installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}) {
   if(args.length===1&&args[0]==='list'){out(JSON.stringify({manifestVersion:VERSION,mappings:manifest},null,2));return 0;}
