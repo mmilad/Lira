@@ -460,11 +460,19 @@ test("ordinary members, calls, invokes and indices keep their shared, portable f
   assert.deepEqual([body[1].init.target.kind, body[4].value.right.kind], ["index", "member"]);
   assert.deepEqual(keywordsOf(r.ir).filter(k => NATIVE.includes(k.keyword)), []);
   assert.ok(!JSON.stringify(r.ir).includes("\"ts.chain\""));
-  // Generic calls and non-null assertions keep their text.
-  const kept = read("function id<T>(x: T): T {\n  return x\n}\nexport function g(a: number[] | null): number {\n  return id<number[]>(a!)[0] + a!.length\n}\n");
-  assert.deepEqual(opaqueKeywords(kept.ir).filter(k => k.path.startsWith("/body/1/body/0/value")).map(k => [k.keyword, k.path]),
-    [["ts.syntax.ElementAccessExpression", "/body/1/body/0/value/left"], ["ts.syntax.PropertyAccessExpression", "/body/1/body/0/value/right"]]);
-  stable("function id<T>(x: T): T {\n  return x\n}\nexport function g(a: number[] | null): number {\n  return id<number[]>(a!)[0] + a!.length\n}\n");
+  // LIRA-122: generic calls and non-null assertions are native chain segments.
+  const keptSource = "function id<T>(x: T): T {\n  return x\n}\nexport function g(a: number[] | null): number {\n  return id<number[]>(a!)[0] + a!.length\n}\n";
+  const kept = read(keptSource);
+  assert.deepEqual(opaqueKeywords(kept.ir).filter(k => k.path.startsWith("/body/1/body/0/value")).map(k => [k.keyword, k.path]), []);
+  const val = kept.ir.body[1].body[0].value;
+  assert.equal(val.left.kind, "ts.chain");
+  assert.equal(val.right.kind, "ts.chain");
+  assert.deepEqual(val.right.segments.map(s=>s.segment), ["non-null", "property"]);
+  assert.equal(slice(keptSource, kept.spans["/body/1/body/0/value/left"]), "id<number[]>(a!)[0]");
+  assert.equal(slice(keptSource, kept.spans["/body/1/body/0/value/right"]), "a!.length");
+  const trip = stable(keptSource);
+  for (const code of [keptSource, trip.code]) { const {g} = load(code); assert.equal(g([7, 2]), 9); assert.throws(() => g(null), TypeError); }
+  for (const target of ["py", "lira"]) assert.equal(emit(kept.ir, target).code, null);
   assert.equal(emit(read("export function h(o: { a: number } | null): number | undefined {\n  return o?.a\n}\n").ir, "py").code, null);
 });
 
