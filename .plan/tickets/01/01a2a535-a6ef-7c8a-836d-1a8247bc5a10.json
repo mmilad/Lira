@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a535-a6ef-7c8a-836d-1a8247bc5a10",
+  "number": 120,
+  "title": "Model native TypeScript binding patterns and destructured for-of and parameters",
+  "kind": "feature",
+  "description": "Represent recursive array/object binding patterns, genuine BindingElement leaf declarations, destructured const/let for-of and callable parameters; native expression statements for computed calls without lowering.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Ky merge and Immer common have real destructured loops and callback roots still opaque.",
+  "acceptance": [
+    {
+      "text": "Recover exact Ky two loops and Immer destructured callback with authentic spans and lexical links",
+      "met": false
+    },
+    {
+      "text": "Preserve iteration RHS outer scope, const/let, closure and parameter/default semantics in native runtime authored tests",
+      "met": false
+    },
+    {
+      "text": "Explicit native-only variants with portable refusal and v2 compatibility",
+      "met": false
+    },
+    {
+      "text": "Frozen six strict plus truthful native evidence and new opacity, package and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-23T23:21:26.511Z",
+  "updatedAt": "2026-12-23T23:21:28.908Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-23T23:21:28.789Z",
+    "expiresAt": "2026-12-24T02:21:28.789Z"
+  }
+}
