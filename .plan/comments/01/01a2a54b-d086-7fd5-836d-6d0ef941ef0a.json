@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a54b-d086-7fd5-836d-6d0ef941ef0a",
+  "ticketId": "01a2a535-a6ef-7c8a-836d-1a8247bc5a10",
+  "body": "Exact code e6215b4085147088cf7db88efbe9a513fbe797ad and final combined candidate 619b9e5501720ac57df89b51b35b82c8258b5cac independently approved. Completion effective only on reviewed PR merge into verified develop 1aca86154f4898790fce099a5cf3389838aa9133; no merge or publication asserted. All target roots recovered with real lexical links; two unrelated newly exposed Ky opaque expressions retained.",
+  "author": "Pixel",
+  "createdAt": "2026-12-23T23:45:38.950Z"
+}

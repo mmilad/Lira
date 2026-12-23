@@ -501,6 +501,9 @@ test("frozen: the pinned access and type-test roots are modeled with exact spans
     t.diagnostic(`${s.id}: ${JSON.stringify({ files: report.files.map(f => [f.file, f.status, f.roundTrip, f.nativeAst]),
       diagnostics: [report.diagnostics.raw.status, report.diagnostics.canonical.status], graph: report.graphRoundTrip.status,
       native: report.nativeEvidence.status === "measured" ? report.nativeEvidence.counts : report.nativeEvidence.status })}`);
+    assert.equal(report.diagnostics.canonical.status, "equal", s.id);
+    assert.equal(report.graphRoundTrip.status, "equal", s.id);
+    assert.equal(report.nativeEvidence.status, "measured", s.id);
     for (const [file, text] of Object.entries(loaded.files)) {
       const unit = importTypeScript(text);
       assert.ok(unit.ir, `${s.id} ${file}`);
@@ -508,6 +511,51 @@ test("frozen: the pinned access and type-test roots are modeled with exact spans
     }
   }
   assert.equal(units.size, 6);
+  // LIRA-120. Count each recovered statement once, even when it exposes
+  // smaller opaque children. Frozen sources are parsed and never executed.
+  const ky = units.get("ky-merge source/utils/merge.ts");
+  const immer = units.get("immer-common src/utils/common.ts");
+  const roots = [
+    [ky, "/body/4/init/body/3", "const", 787, 978, 798, 810, 799, 802, 804, 809],
+    [ky, "/body/7/init/body/3/body/0/else/0/then/0", "let", 2061, 2271, 2070, 2082, 2071, 2074, 2076, 2081],
+    [immer, "/body/20/body/3/then/0", "callback", 5655, 5721, 5684, 5696, 5685, 5688, 5690, 5695],
+  ];
+  for (const [{ unit, text }, root, mode, start, end, a, b, k, l, v, w] of roots) {
+    const node = at(unit.ir, root);
+    const range = (p, x, y) => assert.deepEqual(unit.spans[p], { start: x, end: y }, p);
+    range(root, start, end);
+    const callback = mode === "callback";
+    assert.equal(node.op, callback ? "ts.expression" : "ts.for_of");
+    if (callback) {
+      assert.equal(node.value.kind, "invoke");
+      assert.equal(node.value.name, "forEach");
+      assert.equal(node.value.args[0].params[0].kind, "ts.binding_parameter");
+    } else assert.equal(node.mode, mode);
+    const pattern = root + (callback ? "/value/args/0/params/0" : "") + "/pattern";
+    range(pattern, a, b);
+    assert.equal(at(unit.ir, pattern).kind, "ts.array_pattern");
+    for (const [i, name, x, y] of [[0, "key", k, l], [1, "value", v, w]]) {
+      const element = pattern + "/elements/" + i;
+      range(element, x, y);
+      const leaf = element + "/target";
+      range(leaf, x, y);
+      assert.deepEqual(at(unit.ir, leaf), { kind: "ts.binding_name", name });
+      assert.equal(text.slice(x, y), name);
+      const uses = unit.links.filter(link => link.binding === leaf);
+      if (name === "value") assert.ok(uses.length, leaf);
+      if (mode === "let" && name === "value") assert.ok(uses.some(link => at(unit.ir, link.at).op === "assign"));
+    }
+    const inside = opaqueKeywords(unit.ir).filter(o => o.path.startsWith(root + "/"))
+      .map(o => [o.path, o.keyword, unit.spans[o.path]]);
+    t.diagnostic("Recovered " + root + " with opaque descendants " + JSON.stringify(inside));
+  }
+  for (const { unit, file } of units.values()) {
+    const statements = Object.entries(unit.spans).filter(([p]) =>
+      ["ts.for_of", "ts.expression"].includes(at(unit.ir, p)?.op));
+    const exposed = opaqueKeywords(unit.ir).filter(o => statements.some(([p]) => o.path.startsWith(p + "/")))
+      .map(o => [o.path, o.keyword, unit.spans[o.path]]);
+    t.diagnostic(file + " native statements and exposed opacity " + JSON.stringify({ statements, exposed }));
+  }
   const recovered = [];
   for (const [id, file, p, start, end, kind, text] of ROOTS) {
     const candidates = [...units.values()].filter(u => u.slice === id && (!file || u.file === file));

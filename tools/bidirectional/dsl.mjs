@@ -44,6 +44,7 @@ function expression(e) {
     case "record": return "record(" + e.fields.map(f => f.shorthand ? f.name : f.name + ": " + expression(f.value)).join(", ") + ")";
     case "conditional": return `(if ${expression(e.condition)} then ${expression(e.then)} else ${expression(e.else)})`;
     case "lambda":
+      if (e.params.some(p => p.kind === "ts.binding_parameter")) throw Error("Lira cannot express ts.binding_parameter");
       // D071: always parenthesized, because the body extends as far as possible.
       if (!e.expression) throw Error("Lira lambdas have one expression as their body (LIRA-27)");
       return `(lambda(${e.params.map(p => p.type === null ? p.name : p.name + ": " + type(p.type)).join(", ")}) -> ${e.returns === null ? "inferred" : type(e.returns)}: ${expression(e.expression)})`;
@@ -65,6 +66,7 @@ function header(n) {
   if (n.implements?.length) s += " implements " + n.implements.join(", ");
   // D115: a TypeScript parameter property has no Lira form (ts.param.property);
   // the keyword check refuses it first, and this writer never drops its modifiers.
+  if (n.params?.some(p => p.kind === "ts.binding_parameter")) throw Error("Lira cannot express ts.binding_parameter");
   if (n.params?.some(p => p.kind === "ts.parameter_property")) throw Error("Lira cannot express ts.param.property (D115)");
   if (n.params) s += "(" + n.params.map(p => p.name + ": " + type(p.type)).join(", ") + ")";
   // Lira spells a void result by omitting the arrow (legacy default, D039).

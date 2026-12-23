@@ -737,13 +737,27 @@ function emitTsParameterProperty(p, inConstructor) {
   return modifiers.join(" ") + " ";
 }
 
+function emitTsPattern(pattern) {
+  if (pattern.kind === "ts.binding_name") return pattern.name;
+  const array = pattern.kind === "ts.array_pattern";
+  const items = pattern.elements.map(e => {
+    if (e.kind === "ts.hole") return "";
+    const key = e.computed ? "[" + emitTsDefault(e.computed) + "]" : e.key;
+    return (e.rest ? "..." : "") + (key ? key + ": " : "") + emitTsPattern(e.target) +
+      (e.default ? " = " + emitTsDefault(e.default) : "");
+  });
+  const tail = pattern.elements.at(-1)?.kind === "ts.hole" ? "," : "";
+  return array ? "[" + items.join(", ") + tail + "]" : "{" + items.join(", ") + "}";
+}
+
 function emitTsParams(params, inConstructor = false) {
   return (params || [])
     .map((p) => {
       if (p.kind === "opaque") return p.text;
       const property = p.kind === "ts.parameter_property" ? emitTsParameterProperty(p, inConstructor) : "";
       // LIRA-108 (D106): TypeScript-only rest, optional and default parameters.
-      const head = `${property}${p.rest === true ? "..." : ""}${p.name}${p.optional === true ? "?" : ""}`;
+      const name = p.kind === "ts.binding_parameter" ? emitTsPattern(p.pattern) : p.name;
+      const head = `${property}${p.rest === true ? "..." : ""}${name}${p.optional === true ? "?" : ""}`;
       const typed = p.type === null ? head : `${head}: ${emitTsType(p.type)}`;
       return p.default ? `${typed} = ${emitTsDefault(p.default)}` : typed;
     })
@@ -843,6 +857,11 @@ function emitTsStmtRaw(stmt, indent) {
       out += ` else {\n${elseBody}${pad}}`;
     }
     return out;
+  }
+  if (stmt.op === "ts.expression") return pad + emitTsExpr(stmt.value) + ";";
+  if (stmt.op === "ts.for_of") {
+    const body = emitTsBody(stmt.body, indent + 1);
+    return `${pad}for (${stmt.mode} ${emitTsPattern(stmt.pattern)} of ${emitTsExpr(stmt.iterable)}) {\n${body}${pad}}`;
   }
   if (stmt.op === "for") {
     const body = emitTsBody(stmt.body, indent + 1);
