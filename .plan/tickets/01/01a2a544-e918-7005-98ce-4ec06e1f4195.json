@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a544-e918-7005-98ce-4ec06e1f4195",
+  "number": 121,
+  "title": "Validate and report TypeScript feature-matrix evidence without claiming readiness",
+  "kind": "feature",
+  "description": "Reviewed read-only deterministic lint/report/ready CLI validates case IDs, exact historical named test evidence and independent readiness axes. No trusted run attestation or approved exclusions implemented; ready fails closed.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The system-wide TS process requires stable catalog validation separate from implementation changes and no false readiness inferences.",
+  "acceptance": [
+    {
+      "text": "Read-only lint and report validate stable IDs, SHA and test evidence",
+      "met": false
+    },
+    {
+      "text": "Readiness fail-closed without attestations",
+      "met": false
+    },
+    {
+      "text": "Independent review exact validator SHA",
+      "met": false
+    },
+    {
+      "text": "Full combined tests and evidence remain bounded",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-23T23:38:06.488Z",
+  "updatedAt": "2026-12-23T23:38:06.488Z"
+}
