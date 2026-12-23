@@ -1,6 +1,7 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CATALOG = 'docs/planning/typescript-feature-matrix.json';
@@ -25,12 +26,37 @@ function evidenceFile(root, ref) {
   } catch { return null; }
 }
 
+// Fixed, read-only Git operations. Catalog strings are never shell commands.
+// A real historical test declaration is still only a reference, not a run receipt.
+function commitExists(root, id) {
+  if (!sha(id)) return false;
+  const r=spawnSync('git',['cat-file','-t',id],{cwd:root,encoding:'utf8',windowsHide:true});
+  if(r.status!==0 || r.stdout.trim()!=='commit') return false;
+  return spawnSync('git',['merge-base','--is-ancestor',id,'HEAD'],{cwd:root,windowsHide:true}).status===0;
+}
+function historicalTest(root, id, fixture, name, exists, catalog) {
+  if (!exists(id) || !/^test\/[\w./-]+\.test\.mjs$/.test(fixture ?? '') || fixture.split('/').includes('..') || !nonempty(name)) return false;
+  const key=id+':'+fixture;
+  if (!catalog.has(key)) { const r=spawnSync('git',['show',key],{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024}); catalog.set(key,r.status===0?r.stdout:null); }
+  const content=catalog.get(key); if(content===null) return false;
+  if (!/from\s+['"]node:test['"]/.test(content)) return false;
+  // Deliberately limited to static, top-level literal declarations. The
+  // catalog can identify such tests, but a future runner must attest execution.
+  return [...content.matchAll(/^test\(\s*(?:"([^"\r\n]*)"|'([^'\r\n]*)')\s*,/gm)].some(m=>(m[1]??m[2])===name);
+}
+function knownMode(mode,m) {
+  // Existing named fixtures document options inline; no mode is thereby proven.
+  if(mode==='as authored in fixture; runtime checks use explicit compiler options') return true;
+  if(!record(mode) || !['ES2015','ES2022'].includes(mode.target) || typeof mode.useDefineForClassFields !== 'boolean') return false;
+  return list(m.profile?.runtimeControlModes).some(x=>x.target===mode.target && x.useDefineForClassFields===mode.useDefineForClassFields && Object.keys(mode).length===2);
+}
 export function validateMatrix(m, { root = ROOT } = {}) {
-  const errors = [];
+  const errors = [], commits = new Map(), historicalFiles = new Map();
+  const exists = id => { if (!commits.has(id)) commits.set(id,commitExists(root,id)); return commits.get(id); };
   const check = (condition, label) => { if (!condition) errors.push(label); };
   if (!record(m)) return ['catalog must be an object'];
   check(m.schemaVersion === 1, 'unsupported schemaVersion');
-  check(record(m.profile) && nonempty(m.profile.id) && sha(m.profile.baselineCommit) && sha(m.profile.codeEvidenceCommit) && nonempty(m.profile.typescript), 'invalid profile or baseline SHA');
+  check(record(m.profile) && nonempty(m.profile.id) && exists(m.profile.baselineCommit) && exists(m.profile.codeEvidenceCommit) && nonempty(m.profile.typescript), 'invalid profile or baseline SHA');
   check(record(m.axisDefinitions) && Object.keys(m.axisDefinitions).length === AXES.length && AXES.every(a => nonempty(m.axisDefinitions[a])), 'unknown/missing axis definitions');
   check(Array.isArray(m.axisStates) && unique(m.axisStates) && STATES.every(s => m.axisStates.includes(s)) && m.axisStates.length === STATES.length, 'invalid axisStates');
   check(record(m.stateDefinitions) && CLASSIFICATIONS.every(s => nonempty(m.stateDefinitions[s])), 'invalid classification definitions');
@@ -64,13 +90,14 @@ export function validateMatrix(m, { root = ROOT } = {}) {
     }
     for (const e of evidence) {
       if (!record(e)) { errors.push(`${label}: invalid evidence record`); continue; }
-      check(sha(e.codeSha) && e.typescript === m.profile?.typescript && nonempty(e.mode) && nonempty(e.command), `${label}: invalid evidence SHA/compiler/mode/command`);
+      check(exists(e.codeSha) && e.typescript === m.profile?.typescript && knownMode(e.mode,m) && e.command === 'node --test '+e.fixture, `${label}: invalid evidence SHA/compiler/mode/command`);
       check(['verified','failed','not_applicable'].includes(e.status), `${label}: invalid evidence status`);
       check(Array.isArray(e.axes) && e.axes.length > 0 && unique(e.axes) && e.axes.every(a => AXES.includes(a) && axes[a] === e.status), `${label}: evidence axes/status conflict`);
       const content = evidenceFile(root, e.fixture);
-      check(content !== null && nonempty(e.test) && content.includes(e.test), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
+      check(e.status !== 'not_applicable' || (nonempty(e.reason) && list(e.axes).length===1), `${label}: not_applicable requires an explanation`);
+      check(content !== null && historicalTest(root,e.codeSha,e.fixture,e.test,exists,historicalFiles), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
     }
-    if (c.exclusion !== undefined) check(record(c.exclusion) && nonempty(c.exclusion.reason) && sha(c.exclusion.approvedCommit) && nonempty(c.exclusion.profile) && c.exclusion.profile === m.profile?.id, `${label}: invalid explicit profile exclusion`);
+    if (c.exclusion !== undefined) check(record(c.exclusion) && nonempty(c.exclusion.reason) && exists(c.exclusion.approvedCommit) && nonempty(c.exclusion.profile) && c.exclusion.profile === m.profile?.id, `${label}: invalid explicit profile exclusion`);
   }
   for (const id of owners.keys()) check(cids.has(id), `missing canonical case ${id}`);
   for (const f of families.filter(record)) {
@@ -86,10 +113,10 @@ export function evaluateMatrix(m, options = {}) {
   if (errors.length) throw new Error(errors.join('\n'));
   const owners = new Map(m.families.map(f => [f.id, f]));
   const nativeAxes = AXES.filter(a => a !== 'portableConversion');
-  const priorities = Object.create(null), blocked = [], excluded = [];
+  const priorities = Object.create(null), blocked = [], declaredExclusions = [];
   for (const c of [...m.cases].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
     const p = owners.get(c.family).priority;
-    const group = priorities[p] ??= { cases: 0, evidenceCases: 0, classification: Object.fromEntries(CLASSIFICATIONS.map(s => [s, 0])), native: Object.fromEntries(nativeAxes.map(a => [a, emptyCounts()])), portable: emptyCounts(), required: 0, verifiedRequired: 0, excludedRequired: 0 };
+    const group = priorities[p] ??= { cases: 0, evidenceCases: 0, classification: Object.fromEntries(CLASSIFICATIONS.map(s => [s, 0])), native: Object.fromEntries(nativeAxes.map(a => [a, emptyCounts()])), portable: emptyCounts(), required: 0, declaredCompleteRequired: 0, attestedRequired: 0, declaredExclusions: 0 };
     group.cases++; group.classification[c.classification]++;
     if (c.evidence.length) group.evidenceCases++;
     const state = a => c.axes[a] ?? c.defaultAxisState;
@@ -97,15 +124,17 @@ export function evaluateMatrix(m, options = {}) {
     group.portable[state('portableConversion')]++;
     if (p > 1) continue;
     group.required++;
-    if (c.exclusion) { group.excludedRequired++; excluded.push({id:c.id, reason:c.exclusion.reason, approvedCommit:c.exclusion.approvedCommit}); continue; }
+    if (c.exclusion) { group.declaredExclusions++; declaredExclusions.push({id:c.id, reason:c.exclusion.reason, approvedCommit:c.exclusion.approvedCommit, status:'unapproved_declaration'}); }
     const missing = nativeAxes.filter(a => state(a) === 'untested');
     const failed = nativeAxes.filter(a => state(a) === 'failed');
     // Require concrete native structured evidence, not family support or all-N/A axes.
     const structured = c.classification === 'structured_subset' && state('parseValidation') === 'verified' && state('structuredIr') === 'verified';
-    if (missing.length || failed.length || !structured) blocked.push({id:c.id, priority:p, classification:c.classification, missing, failed, structured});
-    else group.verifiedRequired++;
+    const declaredComplete = missing.length===0 && failed.length===0 && structured;
+    if(declaredComplete) group.declaredCompleteRequired++;
+    blocked.push({id:c.id, priority:p, classification:c.classification, missing, failed, structured, declaredComplete, status:c.exclusion?'unapproved_exclusion':'unattested_evidence'});
+
   }
-  return {profile:m.profile.id, baselineCommit:m.profile.baselineCommit, typescript:m.profile.typescript, families:m.families.length, cases:m.cases.length, evidenceCases:m.cases.filter(c=>c.evidence.length).length, priorities, excluded, blocked, caseEvidenceReady:blocked.length===0, releaseReady:null, readinessNote:'Case evidence is necessary but not sufficient: real-project, exact published commit and independent-review release gates are external to this catalog evaluator.'};
+  return {evidenceStatus:'declared_only', profile:m.profile.id, baselineCommit:m.profile.baselineCommit, typescript:m.profile.typescript, families:m.families.length, cases:m.cases.length, evidenceCases:m.cases.filter(c=>c.evidence.length).length, priorities, declaredExclusions, blocked, requiredCases:blocked.length, declaredCaseEvidenceComplete:blocked.length>0 && blocked.every(c=>c.declaredComplete && c.status!=='unapproved_exclusion'), caseEvidenceReady:false, releaseReady:null, readinessNote:'Axis counts are catalog declarations, not independently verified executions. No trusted test-run receipts or approved exclusion records are implemented; readiness fails closed, including an empty required set. A future bounded runner and independent review must attest case evidence.'};
 }
 
 export function main(args = process.argv.slice(2), {root=ROOT, out=console.log, err=console.error}={}) {
