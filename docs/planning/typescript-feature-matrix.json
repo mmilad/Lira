@@ -1,0 +1,1523 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "id": "TS-Native-1",
+    "baselineCommit": "a5814737c6c1ce8548c086729acd14faf48c8b8e",
+    "codeEvidenceCommit": "d6515bdae0fb647650a97a8da0f46c5014a1d538",
+    "typescript": "5.9.3",
+    "sourceExtensions": [
+      ".ts",
+      ".mts",
+      ".d.ts",
+      ".d.mts"
+    ],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "runtimeControlModes": [
+      {
+        "target": "ES2015",
+        "useDefineForClassFields": false
+      },
+      {
+        "target": "ES2015",
+        "useDefineForClassFields": true
+      },
+      {
+        "target": "ES2022",
+        "useDefineForClassFields": false
+      },
+      {
+        "target": "ES2022",
+        "useDefineForClassFields": true
+      }
+    ],
+    "included": "Ordinary native TypeScript analysis, explicit maps, common application and library patterns; P0/P1 required cases must be verified or explicitly excluded by approved profile change.",
+    "deferred": [
+      "JS/JSX/TSX",
+      "other module systems/config/build references",
+      "decorator metadata and transform hooks",
+      "declaration emit",
+      "other languages and consumer integration"
+    ],
+    "pending": [
+      "LIRA-120; not counted as complete"
+    ]
+  },
+  "axisDefinitions": {
+    "parseValidation": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "structuredIr": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "sourceSpans": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "lexicalLinks": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "facts": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "nativeReprintIr": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "nativeAst": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "nativeDiagnostics": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "runtimeSemantics": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "nativeProjectResolution": "Separate applicable evidence; unknown/untested until a named exact fixture is verified.",
+    "portableConversion": "Separate applicable evidence; unknown/untested until a named exact fixture is verified."
+  },
+  "stateDefinitions": {
+    "inventory_pending": "A case seed, not proof or a commitment of code support.",
+    "structured_subset": "Structured subset evidenced, not blanket family support.",
+    "opaque_subset": "Authentic source preserved, no structured claim.",
+    "refused_subset": "Explicit refusal.",
+    "untested_or_unknown_subset": "No applicable evidence yet."
+  },
+  "axisStates": [
+    "verified",
+    "failed",
+    "untested",
+    "not_applicable"
+  ],
+  "evidencePolicy": "Only named tests or exact recorded gates with code SHA and compiler mode may verify a case axis. Family observations are not case evidence. Never infer native agreement from graph equality, nor structured support from opaque reprint. Portability separate from native readiness. Every case declares defaultAxisState=untested; unlisted axes inherit it. Case axes are overrides only. Related case IDs point to canonical cases, not extra counts.",
+  "families": [
+    {
+      "id": "LEX-01",
+      "title": "identifiers Unicode, escapes; literal strings, numbers, booleans, null; raw spans/CRLF",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "P/?",
+      "notes": "`sourcemap`, `issues`, `diagnostic-identity`; escaped keyword/property forms and numeric separators/hex/negative zero need separate cases",
+      "evidenceRefs": [
+        "test/api/sourcemap.test.mjs",
+        "test/api/diagnostic-identity.test.mjs",
+        "test/bidirectional/issues.test.mjs"
+      ],
+      "caseIds": [
+        "LEX-01.identifier-unicode",
+        "LEX-01.identifier-escape",
+        "LEX-01.string-literal",
+        "LEX-01.numeric-literal",
+        "LEX-01.boolean-null",
+        "LEX-01.unicode-range",
+        "LEX-01.crlf-range",
+        "LEX-01.numeric-separators",
+        "LEX-01.hex-negative-zero"
+      ]
+    },
+    {
+      "id": "LEX-02",
+      "title": "BigInt, regex, undefined, NaN, Infinity, numeric precision",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "explicit undefined type distinct; values and literal forms need exact authored TS controls; `structural-annotations`",
+      "evidenceRefs": [
+        "test/api/structural-annotations.test.mjs"
+      ],
+      "caseIds": [
+        "LEX-02.bigint",
+        "LEX-02.regex",
+        "LEX-02.undefined",
+        "LEX-02.nan-infinity",
+        "LEX-02.number-precision"
+      ]
+    },
+    {
+      "id": "LEX-03",
+      "title": "comments, shebang, TS directives, triple-slash refs, JSDoc",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "refused_subset"
+      ],
+      "portableEligibility": "?",
+      "notes": "`directives`, `diagnostic-identity`; directives authentic preservation; docs/comments not full structural metadata, project references not native evidence",
+      "evidenceRefs": [
+        "test/api/directives.test.mjs",
+        "test/api/diagnostic-identity.test.mjs"
+      ],
+      "caseIds": [
+        "LEX-03.comments",
+        "LEX-03.shebang",
+        "LEX-03.ts-directives",
+        "LEX-03.triple-slash",
+        "LEX-03.jsdoc"
+      ]
+    },
+    {
+      "id": "MOD-01",
+      "title": "named imports aliases, namespace imports, relative emitted .js/.mjs",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`project`, `project-esm`, `native-imports`; native module/decl separate, explicit map",
+      "evidenceRefs": [
+        "test/api/project.test.mjs",
+        "test/api/project-esm.test.mjs",
+        "test/api/native-imports.test.mjs"
+      ],
+      "caseIds": [
+        "MOD-01.named-import-alias",
+        "MOD-01.namespace-import",
+        "MOD-01.emitted-js-mjs"
+      ]
+    },
+    {
+      "id": "MOD-02",
+      "title": "type-only clause/items, default type imports, type/value lanes",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "`type-imports`, `default-type-imports`; runtime default/mixed/default-plus-namespace and string import names not complete",
+      "evidenceRefs": [
+        "test/api/type-imports.test.mjs",
+        "test/api/default-type-imports.test.mjs"
+      ],
+      "caseIds": [
+        "MOD-02.type-only-clause",
+        "MOD-02.type-only-item",
+        "MOD-02.default-type-import",
+        "MOD-02.type-value-lanes",
+        "MOD-02.mixed-default-import",
+        "MOD-02.string-import-name"
+      ]
+    },
+    {
+      "id": "MOD-03",
+      "title": "local exports aliases, named/star/namespace reexports, cycles/ambiguity",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "`named-reexports`, `star-reexports`, `namespace-reexports`, `native-imports`; exact origin, conservative ambiguity, not universal export surfaces",
+      "evidenceRefs": [
+        "test/api/named-reexports.test.mjs",
+        "test/api/star-reexports.test.mjs",
+        "test/api/namespace-reexports.test.mjs",
+        "test/api/native-imports.test.mjs"
+      ],
+      "caseIds": [
+        "MOD-03.local-export-alias",
+        "MOD-03.named-reexport",
+        "MOD-03.star-reexport",
+        "MOD-03.namespace-reexport",
+        "MOD-03.cycles",
+        "MOD-03.ambiguity"
+      ]
+    },
+    {
+      "id": "MOD-04",
+      "title": "runtime default export/import, export assignment/import=require, side effects, attribute/assertion clauses",
+      "priority": 1,
+      "nativeSupport": [
+        "opaque_subset",
+        "structured_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "`native-imports` actual compiler evidence includes opaque runtime default/import-equals; no assumed full structured support",
+      "evidenceRefs": [
+        "test/api/native-imports.test.mjs"
+      ],
+      "caseIds": [
+        "MOD-04.runtime-default-import",
+        "MOD-04.runtime-default-export",
+        "MOD-04.export-assignment",
+        "MOD-04.import-equals",
+        "MOD-04.side-effect-import",
+        "MOD-04.import-attributes"
+      ]
+    },
+    {
+      "id": "MOD-05",
+      "title": "dynamic import(), import-types, import.meta, require, top-level await",
+      "priority": 2,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "native import evidence explicitly excludes dynamic/type import; add independent fixtures",
+      "evidenceRefs": [],
+      "caseIds": [
+        "MOD-05.dynamic-import",
+        "MOD-05.import-type-expression",
+        "MOD-05.import-meta",
+        "MOD-05.require",
+        "MOD-05.top-level-await"
+      ]
+    },
+    {
+      "id": "MOD-06",
+      "title": "package.json type/exports, declarations, external modules and omitted deps",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "`native-imports`, project-gate; virtual map .lira precedence is deliberate; measured native NodeNext only; actual `.d.ts` structure varies",
+      "evidenceRefs": [
+        "test/api/native-imports.test.mjs"
+      ],
+      "caseIds": [
+        "MOD-06.package-type",
+        "MOD-06.package-exports",
+        "MOD-06.declaration-files",
+        "MOD-06.ambient-module",
+        "MOD-06.omitted-dependency"
+      ]
+    },
+    {
+      "id": "MOD-07",
+      "title": "TS config paths/baseUrl, Bundler/Node16/CJS variants, @types discovery, project references, module augmentation",
+      "priority": 3,
+      "nativeSupport": [
+        "refused_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "?",
+      "notes": "compareNativeImports validates explicit option allowlist; no disk/npm discovery; defer as named compiler/profile scope",
+      "evidenceRefs": [],
+      "caseIds": [
+        "MOD-07.paths-baseurl",
+        "MOD-07.bundler",
+        "MOD-07.node16",
+        "MOD-07.cjs-variants",
+        "MOD-07.types-discovery",
+        "MOD-07.project-references",
+        "MOD-07.module-augmentation"
+      ]
+    },
+    {
+      "id": "BIND-01",
+      "title": "const/let declarations, assignment, lexical shadowing/captures, declaration vs value",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "P/?",
+      "notes": "`facts`, `symbols`, `sourcemap`, `fields`, `scope`; simple single declarations; multi-declarator, var, hoisting/TDZ proof gaps",
+      "evidenceRefs": [
+        "test/api/facts.test.mjs",
+        "test/api/symbols.test.mjs",
+        "test/api/sourcemap.test.mjs",
+        "test/bidirectional/fields.test.mjs",
+        "test/bidirectional/scope.test.mjs"
+      ],
+      "caseIds": [
+        "BIND-01.const",
+        "BIND-01.let",
+        "BIND-01.assignment",
+        "BIND-01.lexical-shadowing",
+        "BIND-01.capture",
+        "BIND-01.multi-declarator",
+        "BIND-01.var",
+        "BIND-01.hoisting-tdz"
+      ]
+    },
+    {
+      "id": "BIND-02",
+      "title": "array/object binding patterns, default/rest/nested/alias, const/let for-of, destructured params",
+      "priority": 1,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "F Ky/Immer exact LIRA-120 pending; per-leaf identity + iterator semantics, no lowering",
+      "evidenceRefs": [],
+      "caseIds": [
+        "BIND-02.array-binding",
+        "BIND-02.object-binding",
+        "BIND-02.defaults",
+        "BIND-02.rest",
+        "BIND-02.nested",
+        "BIND-02.alias",
+        "BIND-02.for-of-const-pattern",
+        "BIND-02.for-of-let-pattern",
+        "BIND-02.destructured-parameter"
+      ]
+    },
+    {
+      "id": "BIND-03",
+      "title": "destructuring assignment, pattern in catch/for-init, var/global semantics, computed keys",
+      "priority": 1,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "no coverage proof; separate from actual declarations, side-effect/order and TDZ tests",
+      "evidenceRefs": [],
+      "caseIds": [
+        "BIND-03.destructuring-assignment",
+        "BIND-03.catch-pattern",
+        "BIND-03.for-init-pattern",
+        "BIND-03.var-global",
+        "BIND-03.computed-binding-key"
+      ]
+    },
+    {
+      "id": "FUNC-01",
+      "title": "module function, method, constructor/accessors, plain params, return inference, overload declarations",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`callable-signatures`, `overload-signatures`, `accessors`, `returns`; actual implementation binding and ambiguous signatures",
+      "evidenceRefs": [
+        "test/api/callable-signatures.test.mjs",
+        "test/api/overload-signatures.test.mjs",
+        "test/api/accessors.test.mjs",
+        "test/bidirectional/returns.test.mjs"
+      ],
+      "caseIds": [
+        "FUNC-01.function",
+        "FUNC-01.method",
+        "FUNC-01.constructor",
+        "FUNC-01.getter",
+        "FUNC-01.setter",
+        "FUNC-01.plain-parameter",
+        "FUNC-01.return-inference",
+        "FUNC-01.overload"
+      ]
+    },
+    {
+      "id": "FUNC-02",
+      "title": "optional/default/rest, param property, typed this parameter, signatures without implementation",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "`callable-signatures`, `parameter-property-structured`, `parameter-property-order`; parameter property preserves native modifier syntax; decorators/override/destructure unsupported fallback",
+      "evidenceRefs": [
+        "test/api/callable-signatures.test.mjs",
+        "test/api/parameter-property-structured.test.mjs",
+        "test/api/parameter-property-order.test.mjs"
+      ],
+      "caseIds": [
+        "FUNC-02.optional-parameter",
+        "FUNC-02.default-parameter",
+        "FUNC-02.rest-parameter",
+        "FUNC-02.parameter-property",
+        "FUNC-02.typed-this",
+        "FUNC-02.signature-no-body"
+      ]
+    },
+    {
+      "id": "FUNC-03",
+      "title": "arrows expression/block, lexical this, ordinary function expressions/IIFE, arguments, self-recursion",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "P/X/?",
+      "notes": "`lambdas`, `list-callbacks`, `chained-calls`, `facts`; ordinary function expression/dynamic this/IIFE and async arrows partly opaque",
+      "evidenceRefs": [
+        "test/api/lambdas.test.mjs",
+        "test/api/list-callbacks.test.mjs",
+        "test/api/chained-calls.test.mjs",
+        "test/api/facts.test.mjs"
+      ],
+      "caseIds": [
+        "FUNC-03.expression-arrow",
+        "FUNC-03.block-arrow",
+        "FUNC-03.lexical-this",
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-03.iife",
+        "FUNC-03.arguments",
+        "FUNC-03.self-recursion"
+      ]
+    },
+    {
+      "id": "FUNC-04",
+      "title": "generics type parameters, constraints/defaults, generic calls/new, instantiation expressions",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "`generic-functions`, `generic-bounds`, `generic-classes`; actual generic call/native new remaining F; modifiers const/in/out not proven",
+      "evidenceRefs": [
+        "test/api/generic-functions.test.mjs",
+        "test/api/generic-bounds.test.mjs",
+        "test/api/generic-classes.test.mjs"
+      ],
+      "caseIds": [
+        "FUNC-04.generic-function",
+        "FUNC-04.generic-method",
+        "FUNC-04.constraint",
+        "FUNC-04.default-type-param",
+        "FUNC-04.instantiation-expression",
+        "FUNC-04.variance-const-modifiers"
+      ],
+      "relatedCaseIds": [
+        "CLASS-02.generic-class",
+        "EXPR-04.generic-call",
+        "EXPR-04.generic-new"
+      ]
+    },
+    {
+      "id": "FUNC-05",
+      "title": "async functions, await expressions, async arrow, async iterator/generator",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/P/?",
+      "notes": "`await`, `callable-signatures`; direct await and simple forms; actual VS Code async IIFE opaque",
+      "evidenceRefs": [
+        "test/api/await.test.mjs",
+        "test/api/callable-signatures.test.mjs"
+      ],
+      "caseIds": [
+        "FUNC-05.async-function",
+        "FUNC-05.await-expression",
+        "FUNC-05.async-arrow",
+        "FUNC-05.async-iterable",
+        "FUNC-05.async-generator"
+      ]
+    },
+    {
+      "id": "FUNC-06",
+      "title": "generator function/method, yield/yield*, generator delegation and return/throw",
+      "priority": 2,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "F VSCode `groupAdjacentBy`; native iterator protocol, suspension/finally, delegated return; separate milestone",
+      "evidenceRefs": [],
+      "caseIds": [
+        "FUNC-06.generator-function",
+        "FUNC-06.generator-method",
+        "FUNC-06.yield",
+        "FUNC-06.yield-star",
+        "FUNC-06.generator-abrupt-completion"
+      ]
+    },
+    {
+      "id": "CLASS-01",
+      "title": "class instance/static fields, methods/getters/setters, constructor, visibility, readonly, abstract",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`field-types`, `accessors`, `parameter-property-order`, `generic-classes`; class field ordering native, computed/static blocks/private `#` not proven",
+      "evidenceRefs": [
+        "test/api/field-types.test.mjs",
+        "test/api/accessors.test.mjs",
+        "test/api/parameter-property-order.test.mjs",
+        "test/api/generic-classes.test.mjs"
+      ],
+      "caseIds": [
+        "CLASS-01.instance-field",
+        "CLASS-01.static-field",
+        "CLASS-01.method",
+        "CLASS-01.accessor",
+        "CLASS-01.constructor",
+        "CLASS-01.visibility-readonly-abstract",
+        "CLASS-01.computed-member"
+      ],
+      "relatedCaseIds": [
+        "CLASS-03.private-field",
+        "CLASS-04.static-block-initialization"
+      ]
+    },
+    {
+      "id": "CLASS-02",
+      "title": "generic classes, plain extends/implements, super constructor and call, parameterized heritage",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "`generic-classes`, `super-calls`; generic extends/implements, generic interface heritage F opaque; mixin/class expressions not modeled",
+      "evidenceRefs": [
+        "test/api/generic-classes.test.mjs",
+        "test/api/super-calls.test.mjs"
+      ],
+      "caseIds": [
+        "CLASS-02.generic-class",
+        "CLASS-02.plain-heritage",
+        "CLASS-02.super-constructor",
+        "CLASS-02.super-method",
+        "CLASS-02.generic-heritage",
+        "CLASS-02.generic-interface-heritage",
+        "CLASS-02.mixin"
+      ]
+    },
+    {
+      "id": "CLASS-03",
+      "title": "overloads, abstract/declare members, definite assignment/assertions, auto-accessor, class expressions, private `#`",
+      "priority": 2,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "tests basic signatures; native forms not complete; prioritize actual uses, initialization/compiler mode controls",
+      "evidenceRefs": [],
+      "caseIds": [
+        "CLASS-03.member-overload",
+        "CLASS-03.abstract-declare-member",
+        "CLASS-03.definite-assignment",
+        "CLASS-03.auto-accessor",
+        "CLASS-03.class-expression",
+        "CLASS-03.private-field"
+      ]
+    },
+    {
+      "id": "CLASS-04",
+      "title": "decorators legacy/modern, decorator metadata, static blocks",
+      "priority": 3,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "decorators explicit constructor fallback; config-specific semantics and initialization separate profile",
+      "evidenceRefs": [],
+      "caseIds": [
+        "CLASS-04.legacy-decorator",
+        "CLASS-04.modern-decorator",
+        "CLASS-04.metadata",
+        "CLASS-04.static-block-initialization"
+      ]
+    },
+    {
+      "id": "TYPE-01",
+      "title": "primitive, any/unknown/undefined, nullable/union, readonly arrays, named references/generic arguments, grouping",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`structural-annotations`, `generic-bounds`, `field-types`; type positions/opaque children; primitive `object` F opaque, never/symbol/bigint unproven",
+      "evidenceRefs": [
+        "test/api/structural-annotations.test.mjs",
+        "test/api/generic-bounds.test.mjs",
+        "test/api/field-types.test.mjs"
+      ],
+      "caseIds": [
+        "TYPE-01.primitives",
+        "TYPE-01.any",
+        "TYPE-01.unknown",
+        "TYPE-01.undefined",
+        "TYPE-01.never-symbol-bigint",
+        "TYPE-01.nullable",
+        "TYPE-01.union",
+        "TYPE-01.readonly-array",
+        "TYPE-01.named-type",
+        "TYPE-01.generic-reference",
+        "TYPE-01.type-grouping",
+        "TYPE-01.object-keyword"
+      ]
+    },
+    {
+      "id": "TYPE-02",
+      "title": "literal types, tuple labels/rest/optional, array vs tuple, intersection, readonly tuple",
+      "priority": 1,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "VSCode tuple F [854,862]; distinguish type shape, native diagnostics",
+      "evidenceRefs": [],
+      "caseIds": [
+        "TYPE-02.literal-type",
+        "TYPE-02.tuple",
+        "TYPE-02.labelled-tuple",
+        "TYPE-02.optional-rest-tuple",
+        "TYPE-02.intersection",
+        "TYPE-02.readonly-tuple"
+      ]
+    },
+    {
+      "id": "TYPE-03",
+      "title": "type aliases arbitrary RHS, generic aliases, recursive types, type/namespace merging",
+      "priority": 1,
+      "nativeSupport": [
+        "opaque_subset",
+        "structured_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "shared record alias subset; F Compare<T>, Comparator<T>, CompareResult+namespace; type and value meanings distinct",
+      "evidenceRefs": [],
+      "caseIds": [
+        "TYPE-03.type-alias",
+        "TYPE-03.generic-alias",
+        "TYPE-03.recursive-alias",
+        "TYPE-03.type-namespace-merge"
+      ]
+    },
+    {
+      "id": "TYPE-04",
+      "title": "interfaces generic/heritage, member/index/call/construct signatures, type literal/index signatures",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "`generic-classes` plain; F generic interface and index signatures; exact callback names/parameter labels",
+      "evidenceRefs": [
+        "test/api/generic-classes.test.mjs"
+      ],
+      "caseIds": [
+        "TYPE-04.generic-interface",
+        "TYPE-04.parameterized-heritage",
+        "TYPE-04.index-signature",
+        "TYPE-04.member-signature",
+        "TYPE-04.call-signature",
+        "TYPE-04.construct-signature",
+        "TYPE-04.type-literal"
+      ]
+    },
+    {
+      "id": "TYPE-05",
+      "title": "function types including callback unions/default/rest/this/generics and predicates",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "`structural-annotations`, `callable-signatures`, `predicate-annotations`; native predicate functions supported, callback predicates/ordinary function types F opaque",
+      "evidenceRefs": [
+        "test/api/structural-annotations.test.mjs",
+        "test/api/callable-signatures.test.mjs",
+        "test/api/predicate-annotations.test.mjs"
+      ],
+      "caseIds": [
+        "TYPE-05.function-type",
+        "TYPE-05.callback-union",
+        "TYPE-05.callback-default-rest-this",
+        "TYPE-05.generic-function-type",
+        "TYPE-05.predicate",
+        "TYPE-05.assertion",
+        "TYPE-05.callback-predicate"
+      ]
+    },
+    {
+      "id": "TYPE-06",
+      "title": "keyof/indexed access, type queries (`typeof` type), conditional/infer, mapped type/key remap, template literal types",
+      "priority": 2,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "`indexed-keyof`; runtime typeof independent of type query; mapped/conditional/type query not complete",
+      "evidenceRefs": [
+        "test/api/indexed-keyof.test.mjs"
+      ],
+      "caseIds": [
+        "TYPE-06.keyof",
+        "TYPE-06.indexed-access",
+        "TYPE-06.type-query",
+        "TYPE-06.conditional",
+        "TYPE-06.infer",
+        "TYPE-06.mapped",
+        "TYPE-06.key-remap",
+        "TYPE-06.template-literal-type"
+      ]
+    },
+    {
+      "id": "TYPE-07",
+      "title": "assertions as/angle, satisfies, non-null, const assertions, variance and const type parameters",
+      "priority": 1,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "F Ky `(source as any).hooks`, VSCode `result!`, `keyFn!()`; avoid dropping compile-time semantics or grouping",
+      "evidenceRefs": [],
+      "caseIds": [
+        "TYPE-07.as-assertion",
+        "TYPE-07.angle-assertion",
+        "TYPE-07.satisfies",
+        "TYPE-07.non-null",
+        "TYPE-07.const-assertion",
+        "TYPE-07.variance",
+        "TYPE-07.const-type-param"
+      ]
+    },
+    {
+      "id": "EXPR-01",
+      "title": "shared arithmetic/comparison/logical unary, conditional, templates, strict eq",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`conditional-update`, `templates`, `core`, `corpus`, `string-order`; loose eq intentionally opaque; no assume native coercion parity from portable checker",
+      "evidenceRefs": [
+        "test/api/conditional-update.test.mjs",
+        "test/api/templates.test.mjs",
+        "test/api/string-order.test.mjs",
+        "test/bidirectional/core.test.mjs",
+        "test/bidirectional/corpus.test.mjs"
+      ],
+      "caseIds": [
+        "EXPR-01.arithmetic",
+        "EXPR-01.strict-equality",
+        "EXPR-01.relational",
+        "EXPR-01.logical",
+        "EXPR-01.unary",
+        "EXPR-01.conditional",
+        "EXPR-01.template",
+        "EXPR-01.loose-equality"
+      ]
+    },
+    {
+      "id": "EXPR-02",
+      "title": "member/call/index/optional chains, computed receivers, grouped calls/this, optional/normal short-circuit",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "`native-expressions` LIRA-118 exact 4 recovered roots; generic/private/super/non-null/unrecognized bases opaque; standalone optional call fallback",
+      "evidenceRefs": [
+        "test/api/native-expressions.test.mjs"
+      ],
+      "caseIds": [
+        "EXPR-02.member",
+        "EXPR-02.call",
+        "EXPR-02.index",
+        "EXPR-02.optional-chain",
+        "EXPR-02.computed-receiver",
+        "EXPR-02.grouped-optional-call",
+        "EXPR-02.group-boundary",
+        "EXPR-02.optional-index-effects",
+        "EXPR-02.nullish-vs-falsy",
+        "EXPR-02.generic-private-super-non-null-fallback",
+        "EXPR-02.standalone-optional-call"
+      ]
+    },
+    {
+      "id": "EXPR-03",
+      "title": "runtime typeof / instanceof, TDZ/undeclared, Symbol.hasInstance",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "`native-expressions` LIRA-119 8 recovered roots; native operator semantics, not portable",
+      "evidenceRefs": [
+        "test/api/native-expressions.test.mjs"
+      ],
+      "caseIds": [
+        "EXPR-03.typeof-tdz-undeclared",
+        "EXPR-03.typeof-precedence",
+        "EXPR-03.instanceof-hasinstance",
+        "EXPR-03.instanceof-precedence-shadowing"
+      ]
+    },
+    {
+      "id": "EXPR-04",
+      "title": "generic call/new, spread args/array, object spread/computed keys/shorthand, destructuring assignment",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "`records`, `list-callbacks`; F spread/new generic/computed object. Spread evaluation/iterators and descriptors cannot lower casually",
+      "evidenceRefs": [
+        "test/api/records.test.mjs",
+        "test/api/list-callbacks.test.mjs"
+      ],
+      "caseIds": [
+        "EXPR-04.generic-call",
+        "EXPR-04.generic-new",
+        "EXPR-04.spread-args",
+        "EXPR-04.spread-array",
+        "EXPR-04.object-spread",
+        "EXPR-04.computed-object-key",
+        "EXPR-04.shorthand"
+      ],
+      "relatedCaseIds": [
+        "BIND-03.destructuring-assignment"
+      ]
+    },
+    {
+      "id": "EXPR-05",
+      "title": "nullish coalesce/logical assignment, loose equality, in, delete, void, bitwise, remainder/power, comma, update/compound assignment expressions",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/P",
+      "notes": "known F `in`, delete, bitwise OR, chained assignment, seed++; simple statement update separate from expression update",
+      "evidenceRefs": [],
+      "caseIds": [
+        "EXPR-05.nullish",
+        "EXPR-05.logical-assignment",
+        "EXPR-05.in",
+        "EXPR-05.delete",
+        "EXPR-05.void",
+        "EXPR-05.bitwise",
+        "EXPR-05.remainder-power",
+        "EXPR-05.comma",
+        "EXPR-05.update-expression",
+        "EXPR-05.compound-assignment-expression"
+      ],
+      "relatedCaseIds": [
+        "EXPR-01.loose-equality"
+      ]
+    },
+    {
+      "id": "EXPR-06",
+      "title": "tagged template, new.target, super property, private names, import.meta",
+      "priority": 2,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "`super-calls` direct safe subset; templates untagged; native identity/receiver tests",
+      "evidenceRefs": [
+        "test/api/super-calls.test.mjs"
+      ],
+      "caseIds": [
+        "EXPR-06.tagged-template",
+        "EXPR-06.new-target",
+        "EXPR-06.super-property",
+        "EXPR-06.private-name"
+      ],
+      "relatedCaseIds": [
+        "MOD-05.import-meta"
+      ]
+    },
+    {
+      "id": "STMT-01",
+      "title": "return/throw Error/call/assign/set/update, simple block/control flow",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`throw`, `conditional-update`, `core`; non-Error throw e.g. TypeError F opaque; expression statements not complete",
+      "evidenceRefs": [
+        "test/api/throw.test.mjs",
+        "test/api/conditional-update.test.mjs",
+        "test/bidirectional/core.test.mjs"
+      ],
+      "caseIds": [
+        "STMT-01.return",
+        "STMT-01.throw-error",
+        "STMT-01.arbitrary-throw",
+        "STMT-01.call-statement",
+        "STMT-01.assign",
+        "STMT-01.set",
+        "STMT-01.update",
+        "STMT-01.block",
+        "STMT-01.expression-statement"
+      ]
+    },
+    {
+      "id": "STMT-02",
+      "title": "if/else, while, for-of const name, C-style for, break/continue, per-iteration let",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`for-loops`, `core`; C-style supported safe bounded header, `var`, labels, destructuring etc fallback",
+      "evidenceRefs": [
+        "test/api/for-loops.test.mjs",
+        "test/bidirectional/core.test.mjs"
+      ],
+      "caseIds": [
+        "STMT-02.if-else",
+        "STMT-02.while",
+        "STMT-02.for-of-plain-const",
+        "STMT-02.c-style-for",
+        "STMT-02.per-iteration-let",
+        "STMT-02.break-continue"
+      ]
+    },
+    {
+      "id": "STMT-03",
+      "title": "for-in, for-await-of, do/while, switch/case/default fallthrough, labels",
+      "priority": 2,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X/?",
+      "notes": "no structured/semantic evidence; iterator/order/abrupt completion/labels tests",
+      "evidenceRefs": [],
+      "caseIds": [
+        "STMT-03.for-in",
+        "STMT-03.for-await",
+        "STMT-03.do-while",
+        "STMT-03.switch-fallthrough",
+        "STMT-03.labels"
+      ]
+    },
+    {
+      "id": "STMT-04",
+      "title": "try/catch/finally, catch binding/destructure, arbitrary throw, debugger/empty statement",
+      "priority": 1,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`try-catch`, `throw`; complete abrupt completion/async/disposal not proven",
+      "evidenceRefs": [
+        "test/api/try-catch.test.mjs",
+        "test/api/throw.test.mjs"
+      ],
+      "caseIds": [
+        "STMT-04.try-catch-finally",
+        "STMT-04.catch-binding",
+        "STMT-04.abrupt-completion",
+        "STMT-04.debugger",
+        "STMT-04.empty-statement"
+      ],
+      "relatedCaseIds": [
+        "BIND-03.catch-pattern"
+      ]
+    },
+    {
+      "id": "STMT-05",
+      "title": "using/await using, explicit resource management/disposal stack",
+      "priority": 3,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "TS 5.9 supports resource management, profile-dependent emit/lib; defer until practical corpus motivates",
+      "evidenceRefs": [],
+      "caseIds": [
+        "STMT-05.using",
+        "STMT-05.await-using",
+        "STMT-05.disposal-stack"
+      ]
+    },
+    {
+      "id": "DECL-01",
+      "title": "enum/const enum, namespace/module declaration, ambient augmentation and global declaration",
+      "priority": 2,
+      "nativeSupport": [
+        "opaque_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "F namespace CompareResult; ambient declarations bounded function signatures and module native evidence only; enum runtime/export semantics separate",
+      "evidenceRefs": [],
+      "caseIds": [
+        "DECL-01.enum",
+        "DECL-01.const-enum",
+        "DECL-01.namespace",
+        "DECL-01.ambient-module",
+        "DECL-01.augmentation",
+        "DECL-01.global-declaration"
+      ]
+    },
+    {
+      "id": "JSX-01",
+      "title": "TSX/JSX generics, fragments, spreads, JSX runtime modes",
+      "priority": 3,
+      "nativeSupport": [
+        "refused_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "X",
+      "notes": "`.tsx` outside compareNativeImports supported extension profile; JSX runtime config separate target",
+      "evidenceRefs": [],
+      "caseIds": [
+        "JSX-01.tsx",
+        "JSX-01.jsx-element",
+        "JSX-01.fragment",
+        "JSX-01.jsx-spread",
+        "JSX-01.jsx-runtime"
+      ]
+    },
+    {
+      "id": "API-01",
+      "title": "versioned IR schema validation and backwards compatibility; TS v2 native variants",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "refused_subset"
+      ],
+      "portableEligibility": "P/X",
+      "notes": "`version`, `conversion`, package tests, malformed IR, previous reader rejects new nodes, old opaque documents can require source reimport; never silently migrate",
+      "evidenceRefs": [
+        "test/api/conversion.test.mjs",
+        "test/bidirectional/version.test.mjs"
+      ],
+      "caseIds": [
+        "API-01.versioned-schema",
+        "API-01.malformed-json",
+        "API-01.legacy-v1",
+        "API-01.previous-v2-reader",
+        "API-01.explicit-migration-refusal"
+      ]
+    },
+    {
+      "id": "API-02",
+      "title": "UTF16 source spans, lexical declaration links/captures, symbols and operation facts",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset"
+      ],
+      "portableEligibility": "N/A",
+      "notes": "`sourcemap`, `symbols`, `facts`, `parameter-property-links`, `native-expressions`; no inferred member target; opaque has no invented facts",
+      "evidenceRefs": [
+        "test/api/sourcemap.test.mjs",
+        "test/api/symbols.test.mjs",
+        "test/api/facts.test.mjs",
+        "test/api/parameter-property-links.test.mjs",
+        "test/api/native-expressions.test.mjs"
+      ],
+      "caseIds": [
+        "API-02.utf16-spans",
+        "API-02.lexical-target",
+        "API-02.lexical-capture",
+        "API-02.stable-symbols",
+        "API-02.authentic-facts",
+        "API-02.opaque-unverified"
+      ]
+    },
+    {
+      "id": "API-03",
+      "title": "project graph: exact files/declarations, type/value, missing/ambiguous, native vs virtual",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "opaque_subset",
+        "refused_subset"
+      ],
+      "portableEligibility": "N/A",
+      "notes": "`native-imports` LIRA-117; only NodeNext explicit map, exact/contains/module relation; native-only/virtual-only/omission counters; no claim whole graph native",
+      "evidenceRefs": [
+        "test/api/native-imports.test.mjs"
+      ],
+      "caseIds": [
+        "API-03.exact-native-declaration",
+        "API-03.contains-native-declaration",
+        "API-03.namespace-module",
+        "API-03.nodenext-extensionless",
+        "API-03.missing-decoy-case-ambiguity",
+        "API-03.type-value-lanes",
+        "API-03.external-ambient",
+        "API-03.host-isolation"
+      ]
+    },
+    {
+      "id": "API-04",
+      "title": "project/full corpus reproducibility, measured configured compiler options, diagnostic equivalence",
+      "priority": 0,
+      "nativeSupport": [
+        "structured_subset",
+        "untested_or_unknown_subset"
+      ],
+      "portableEligibility": "N/A",
+      "notes": "`project-gate`, frozen baseline and frozen native report; only sampled slices, expand to closed multi-file projects and modes",
+      "evidenceRefs": [
+        "test/api/project-gate.test.mjs"
+      ],
+      "caseIds": [
+        "API-04.frozen-slices",
+        "API-04.closed-real-maps",
+        "API-04.compiler-config-variants",
+        "API-04.diagnostic-equivalence",
+        "API-04.graph-native-separate"
+      ]
+    }
+  ],
+  "cases": [
+    {"id":"LEX-01.identifier-unicode","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.identifier-escape","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.string-literal","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.numeric-literal","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.boolean-null","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.unicode-range","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.crlf-range","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.numeric-separators","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-01.hex-negative-zero","family":"LEX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-02.bigint","family":"LEX-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-02.regex","family":"LEX-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-02.undefined","family":"LEX-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-02.nan-infinity","family":"LEX-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-02.number-precision","family":"LEX-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-03.comments","family":"LEX-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-03.shebang","family":"LEX-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-03.ts-directives","family":"LEX-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-03.triple-slash","family":"LEX-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"LEX-03.jsdoc","family":"LEX-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-01.named-import-alias","family":"MOD-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-01.namespace-import","family":"MOD-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-01.emitted-js-mjs","family":"MOD-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-02.type-only-clause","family":"MOD-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-02.type-only-item","family":"MOD-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-02.default-type-import","family":"MOD-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-02.type-value-lanes","family":"MOD-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-02.mixed-default-import","family":"MOD-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-02.string-import-name","family":"MOD-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-03.local-export-alias","family":"MOD-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-03.named-reexport","family":"MOD-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-03.star-reexport","family":"MOD-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-03.namespace-reexport","family":"MOD-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-03.cycles","family":"MOD-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-03.ambiguity","family":"MOD-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-04.runtime-default-import","family":"MOD-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-04.runtime-default-export","family":"MOD-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-04.export-assignment","family":"MOD-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-04.import-equals","family":"MOD-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-04.side-effect-import","family":"MOD-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-04.import-attributes","family":"MOD-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-05.dynamic-import","family":"MOD-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-05.import-type-expression","family":"MOD-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-05.import-meta","family":"MOD-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-05.require","family":"MOD-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-05.top-level-await","family":"MOD-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-06.package-type","family":"MOD-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-06.package-exports","family":"MOD-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-06.declaration-files","family":"MOD-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-06.ambient-module","family":"MOD-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-06.omitted-dependency","family":"MOD-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-07.paths-baseurl","family":"MOD-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-07.bundler","family":"MOD-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-07.node16","family":"MOD-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-07.cjs-variants","family":"MOD-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-07.types-discovery","family":"MOD-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-07.project-references","family":"MOD-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"MOD-07.module-augmentation","family":"MOD-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.const","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.let","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.assignment","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.lexical-shadowing","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.capture","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.multi-declarator","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.var","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-01.hoisting-tdz","family":"BIND-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.array-binding","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.object-binding","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.defaults","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.rest","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.nested","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.alias","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.for-of-const-pattern","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.for-of-let-pattern","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-02.destructured-parameter","family":"BIND-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-03.destructuring-assignment","family":"BIND-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-03.catch-pattern","family":"BIND-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-03.for-init-pattern","family":"BIND-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-03.var-global","family":"BIND-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"BIND-03.computed-binding-key","family":"BIND-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.function","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.method","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.constructor","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.getter","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.setter","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.plain-parameter","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.return-inference","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-01.overload","family":"FUNC-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-02.optional-parameter","family":"FUNC-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-02.default-parameter","family":"FUNC-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-02.rest-parameter","family":"FUNC-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-02.parameter-property","family":"FUNC-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-02.typed-this","family":"FUNC-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-02.signature-no-body","family":"FUNC-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-03.expression-arrow","family":"FUNC-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-03.block-arrow","family":"FUNC-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-03.lexical-this","family":"FUNC-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-03.ordinary-function-expression","family":"FUNC-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-03.iife","family":"FUNC-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-03.arguments","family":"FUNC-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-03.self-recursion","family":"FUNC-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-04.generic-function","family":"FUNC-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-04.generic-method","family":"FUNC-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-04.constraint","family":"FUNC-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-04.default-type-param","family":"FUNC-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-04.instantiation-expression","family":"FUNC-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-04.variance-const-modifiers","family":"FUNC-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-05.async-function","family":"FUNC-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-05.await-expression","family":"FUNC-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-05.async-arrow","family":"FUNC-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-05.async-iterable","family":"FUNC-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-05.async-generator","family":"FUNC-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-06.generator-function","family":"FUNC-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-06.generator-method","family":"FUNC-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-06.yield","family":"FUNC-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-06.yield-star","family":"FUNC-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"FUNC-06.generator-abrupt-completion","family":"FUNC-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-01.instance-field","family":"CLASS-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-01.static-field","family":"CLASS-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-01.method","family":"CLASS-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-01.accessor","family":"CLASS-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-01.constructor","family":"CLASS-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-01.visibility-readonly-abstract","family":"CLASS-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-01.computed-member","family":"CLASS-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-02.generic-class","family":"CLASS-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-02.plain-heritage","family":"CLASS-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-02.super-constructor","family":"CLASS-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-02.super-method","family":"CLASS-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-02.generic-heritage","family":"CLASS-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-02.generic-interface-heritage","family":"CLASS-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-02.mixin","family":"CLASS-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-03.member-overload","family":"CLASS-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-03.abstract-declare-member","family":"CLASS-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-03.definite-assignment","family":"CLASS-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-03.auto-accessor","family":"CLASS-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-03.class-expression","family":"CLASS-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-03.private-field","family":"CLASS-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-04.legacy-decorator","family":"CLASS-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-04.modern-decorator","family":"CLASS-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-04.metadata","family":"CLASS-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"CLASS-04.static-block-initialization","family":"CLASS-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.primitives","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.any","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.unknown","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.undefined","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.never-symbol-bigint","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.nullable","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.union","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.readonly-array","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.named-type","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.generic-reference","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.type-grouping","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-01.object-keyword","family":"TYPE-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-02.literal-type","family":"TYPE-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-02.tuple","family":"TYPE-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-02.labelled-tuple","family":"TYPE-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-02.optional-rest-tuple","family":"TYPE-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-02.intersection","family":"TYPE-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-02.readonly-tuple","family":"TYPE-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-03.type-alias","family":"TYPE-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-03.generic-alias","family":"TYPE-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-03.recursive-alias","family":"TYPE-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-03.type-namespace-merge","family":"TYPE-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-04.generic-interface","family":"TYPE-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-04.parameterized-heritage","family":"TYPE-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-04.index-signature","family":"TYPE-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-04.member-signature","family":"TYPE-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-04.call-signature","family":"TYPE-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-04.construct-signature","family":"TYPE-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-04.type-literal","family":"TYPE-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-05.function-type","family":"TYPE-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-05.callback-union","family":"TYPE-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-05.callback-default-rest-this","family":"TYPE-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-05.generic-function-type","family":"TYPE-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-05.predicate","family":"TYPE-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-05.assertion","family":"TYPE-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-05.callback-predicate","family":"TYPE-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.keyof","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.indexed-access","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.type-query","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.conditional","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.infer","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.mapped","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.key-remap","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-06.template-literal-type","family":"TYPE-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-07.as-assertion","family":"TYPE-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-07.angle-assertion","family":"TYPE-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-07.satisfies","family":"TYPE-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-07.non-null","family":"TYPE-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-07.const-assertion","family":"TYPE-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-07.variance","family":"TYPE-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"TYPE-07.const-type-param","family":"TYPE-07","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.arithmetic","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.strict-equality","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.relational","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.logical","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.unary","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.conditional","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.template","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-01.loose-equality","family":"EXPR-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.member","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.call","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.index","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.optional-chain","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.computed-receiver","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.grouped-optional-call","family":"EXPR-02","classification":"structured_subset","axes":{"parseValidation":"verified","structuredIr":"verified","nativeReprintIr":"verified","runtimeSemantics":"verified"},"evidence":[{"codeSha":"d6515bdae0fb647650a97a8da0f46c5014a1d538","typescript":"5.9.3","fixture":"test/api/native-expressions.test.mjs","test":"a group keeps the receiver of a call through it and never short-circuits the code after it","axes":["parseValidation","structuredIr","nativeReprintIr","runtimeSemantics"],"status":"verified","command":"node --test test/api/native-expressions.test.mjs","mode":"as authored in fixture; runtime checks use explicit compiler options"}],"notes":"Verified only for the exact authored fixture and axes listed.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.group-boundary","family":"EXPR-02","classification":"structured_subset","axes":{"parseValidation":"verified","structuredIr":"verified","nativeReprintIr":"verified","runtimeSemantics":"verified"},"evidence":[{"codeSha":"d6515bdae0fb647650a97a8da0f46c5014a1d538","typescript":"5.9.3","fixture":"test/api/native-expressions.test.mjs","test":"a parenthesized optional chain is a group: (o?.a).b throws where o?.a.b short-circuits","axes":["parseValidation","structuredIr","nativeReprintIr","runtimeSemantics"],"status":"verified","command":"node --test test/api/native-expressions.test.mjs","mode":"as authored in fixture; runtime checks use explicit compiler options"}],"notes":"Verified only for the exact authored fixture and axes listed.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.optional-index-effects","family":"EXPR-02","classification":"structured_subset","axes":{"parseValidation":"verified","structuredIr":"verified","nativeReprintIr":"verified","runtimeSemantics":"verified"},"evidence":[{"codeSha":"d6515bdae0fb647650a97a8da0f46c5014a1d538","typescript":"5.9.3","fixture":"test/api/native-expressions.test.mjs","test":"optional chains short-circuit on null and undefined only, skip the rest and evaluate each part once","axes":["parseValidation","structuredIr","nativeReprintIr","runtimeSemantics"],"status":"verified","command":"node --test test/api/native-expressions.test.mjs","mode":"as authored in fixture; runtime checks use explicit compiler options"}],"notes":"Verified only for the exact authored fixture and axes listed.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.nullish-vs-falsy","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.generic-private-super-non-null-fallback","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-02.standalone-optional-call","family":"EXPR-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-03.typeof-tdz-undeclared","family":"EXPR-03","classification":"structured_subset","axes":{"parseValidation":"verified","structuredIr":"verified","lexicalLinks":"verified","nativeReprintIr":"verified","runtimeSemantics":"verified"},"evidence":[{"codeSha":"d6515bdae0fb647650a97a8da0f46c5014a1d538","typescript":"5.9.3","fixture":"test/api/native-expressions.test.mjs","test":"typeof keeps precedence, reads undeclared names without throwing, keeps the TDZ and binds shadowing names","axes":["parseValidation","structuredIr","nativeReprintIr","runtimeSemantics","lexicalLinks"],"status":"verified","command":"node --test test/api/native-expressions.test.mjs","mode":"as authored in fixture; runtime checks use explicit compiler options"}],"notes":"Verified only for the exact authored fixture and axes listed.","defaultAxisState":"untested"},
+    {"id":"EXPR-03.typeof-precedence","family":"EXPR-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-03.instanceof-hasinstance","family":"EXPR-03","classification":"structured_subset","axes":{"parseValidation":"verified","structuredIr":"verified","nativeReprintIr":"verified","nativeDiagnostics":"verified","runtimeSemantics":"verified"},"evidence":[{"codeSha":"d6515bdae0fb647650a97a8da0f46c5014a1d538","typescript":"5.9.3","fixture":"test/api/native-expressions.test.mjs","test":"instanceof keeps precedence, a custom Symbol.hasInstance, shadowing constructors and its diagnostics","axes":["parseValidation","structuredIr","nativeReprintIr","runtimeSemantics","nativeDiagnostics"],"status":"verified","command":"node --test test/api/native-expressions.test.mjs","mode":"as authored in fixture; runtime checks use explicit compiler options"}],"notes":"Verified only for the exact authored fixture and axes listed.","defaultAxisState":"untested"},
+    {"id":"EXPR-03.instanceof-precedence-shadowing","family":"EXPR-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-04.generic-call","family":"EXPR-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-04.generic-new","family":"EXPR-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-04.spread-args","family":"EXPR-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-04.spread-array","family":"EXPR-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-04.object-spread","family":"EXPR-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-04.computed-object-key","family":"EXPR-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-04.shorthand","family":"EXPR-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.nullish","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.logical-assignment","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.in","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.delete","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.void","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.bitwise","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.remainder-power","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.comma","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.update-expression","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-05.compound-assignment-expression","family":"EXPR-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-06.tagged-template","family":"EXPR-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-06.new-target","family":"EXPR-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-06.super-property","family":"EXPR-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"EXPR-06.private-name","family":"EXPR-06","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.return","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.throw-error","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.arbitrary-throw","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.call-statement","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.assign","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.set","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.update","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.block","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-01.expression-statement","family":"STMT-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-02.if-else","family":"STMT-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-02.while","family":"STMT-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-02.for-of-plain-const","family":"STMT-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-02.c-style-for","family":"STMT-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-02.per-iteration-let","family":"STMT-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-02.break-continue","family":"STMT-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-03.for-in","family":"STMT-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-03.for-await","family":"STMT-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-03.do-while","family":"STMT-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-03.switch-fallthrough","family":"STMT-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-03.labels","family":"STMT-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-04.try-catch-finally","family":"STMT-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-04.catch-binding","family":"STMT-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-04.abrupt-completion","family":"STMT-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-04.debugger","family":"STMT-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-04.empty-statement","family":"STMT-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-05.using","family":"STMT-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-05.await-using","family":"STMT-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"STMT-05.disposal-stack","family":"STMT-05","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"DECL-01.enum","family":"DECL-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"DECL-01.const-enum","family":"DECL-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"DECL-01.namespace","family":"DECL-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"DECL-01.ambient-module","family":"DECL-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"DECL-01.augmentation","family":"DECL-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"DECL-01.global-declaration","family":"DECL-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"JSX-01.tsx","family":"JSX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"JSX-01.jsx-element","family":"JSX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"JSX-01.fragment","family":"JSX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"JSX-01.jsx-spread","family":"JSX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"JSX-01.jsx-runtime","family":"JSX-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-01.versioned-schema","family":"API-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-01.malformed-json","family":"API-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-01.legacy-v1","family":"API-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-01.previous-v2-reader","family":"API-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-01.explicit-migration-refusal","family":"API-01","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-02.utf16-spans","family":"API-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-02.lexical-target","family":"API-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-02.lexical-capture","family":"API-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-02.stable-symbols","family":"API-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-02.authentic-facts","family":"API-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-02.opaque-unverified","family":"API-02","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-03.exact-native-declaration","family":"API-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-03.contains-native-declaration","family":"API-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-03.namespace-module","family":"API-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-03.nodenext-extensionless","family":"API-03","classification":"structured_subset","axes":{"nativeDiagnostics":"verified","nativeProjectResolution":"verified"},"evidence":[{"codeSha":"1e6365a54a37f2ccfb4392ed25560aea9e256866","typescript":"5.9.3","fixture":"test/api/native-imports.test.mjs","test":"extensionless ./dep: TS2835 and no native target, although the virtual map links dep.ts","axes":["nativeProjectResolution","nativeDiagnostics"],"status":"verified","command":"node --test test/api/native-imports.test.mjs","mode":"as authored in fixture; runtime checks use explicit compiler options"}],"notes":"Verified only for the exact authored fixture and axes listed.","defaultAxisState":"untested"},
+    {"id":"API-03.missing-decoy-case-ambiguity","family":"API-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-03.type-value-lanes","family":"API-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-03.external-ambient","family":"API-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-03.host-isolation","family":"API-03","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-04.frozen-slices","family":"API-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-04.closed-real-maps","family":"API-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-04.compiler-config-variants","family":"API-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-04.diagnostic-equivalence","family":"API-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"},
+    {"id":"API-04.graph-native-separate","family":"API-04","classification":"inventory_pending","axes":{},"evidence":[],"notes":"Candidate case: all axes untested; family observations do not verify this particular case.","defaultAxisState":"untested"}
+  ],
+  "frozenEvidence": {
+    "manifest": "test/frozen/typescript-slices.json",
+    "baseline": "test/frozen/typescript-baseline.json",
+    "codeSha": "d6515bdae0fb647650a97a8da0f46c5014a1d538",
+    "command": "node tools/ts_project_gate.mjs measure test/frozen/typescript-slices.json --cache <verified-cache> --baseline test/frozen/typescript-baseline.json",
+    "status": "verified",
+    "files": 6,
+    "strictRoundtrips": 6,
+    "fullyModeledFiles": 1,
+    "opaqueFiles": 5,
+    "rawNativeAstChangedFiles": 5,
+    "canonicalDiagnostics": "equal",
+    "virtualGraph": "equal",
+    "nativeCompilerEvidence": "separate; actual baseline report",
+    "recoveredExactRootsLira118119": 12,
+    "slices": [
+      {
+        "id": "ky-merge",
+        "verifiedEdges": 1,
+        "verifiedBindings": 1,
+        "missingEdges": 2,
+        "missingBindings": 3,
+        "diagnostics": 7
+      },
+      {
+        "id": "immer-common",
+        "verifiedEdges": 2,
+        "verifiedBindings": 0,
+        "missingEdges": 10,
+        "unverifiedBindings": 11,
+        "diagnostics": 21
+      },
+      {
+        "id": "vscode-arrays",
+        "verifiedEdges": 2,
+        "verifiedBindings": 1,
+        "missingEdges": 3,
+        "missingBindings": 3,
+        "unverifiedBindings": 1,
+        "diagnostics": 7
+      }
+    ]
+  },
+  "relatedTickets": [
+    "LIRA-99",
+    "LIRA-120",
+    "LIRA-52"
+  ],
+  "evaluator": "Proposed distinct bounded follow-up after catalog review; not implemented. Maintain case/axis evidence and deterministic report, no new ticket number in this isolated plan to avoid concurrent assignment."
+}
