@@ -1,5 +1,8 @@
 // LIRA-26 (D085): constructor parameter properties become a property, a
 // plain parameter and an assignment after super(...).
+// LIRA-116 (D114): only where that lowering is exact. The portable source
+// declares `count` after the constructor without an initializer; the
+// earlier shape (`count: number = 1` above it) keeps the constructor text.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
@@ -18,11 +21,11 @@ const source = `class Base {
   describe(): string { return "base " + this.id }
 }
 class Tagged extends Base {
-  count: number = 1
   constructor(id: number, private tag: string, protected weight: number) {
     super(id)
-    this.count = this.count + weight
+    this.count = 1 + weight
   }
+  count: number
   label(): string { return this.tag + "#" + this.id + " x" + this.count }
 }
 export function main(): void {
@@ -66,4 +69,18 @@ test("parameter properties that Lira cannot express stay opaque", () => {
   // A field initializer may not read a parameter property: it runs first.
   const early = convert({ from: "ts", source: "class A { y: number = this.x + 1; constructor(private x: number) {} }\n" }, { target: ["lira"] });
   assert.ok(blocking(early).length > 0);
+});
+
+test("the earlier Tagged shape, with an initialized field above the constructor, is refused with its reason", () => {
+  const earlier = source.replace("  constructor(id: number, private tag", "  count: number = 1\n  constructor(id: number, private tag")
+    .replace("    this.count = 1 + weight\n  }\n  count: number\n", "    this.count = this.count + weight\n  }\n");
+  assert.ok(earlier.includes("count: number = 1\n  constructor(") && !earlier.includes("  count: number\n"), earlier);
+  const r = convert({ from: "ts", source: earlier }, { target: ["lira", "py", "ts", "ir"] });
+  assert.deepEqual(r.files.map(f => f.target).sort(), ["ir", "ts"]);
+  const refused = blocking(r).filter(i => i.keyword === "ts.syntax.Constructor");
+  assert.deepEqual(refused.map(i => [i.target, i.path]).sort(), [["lira", "/body/1/members/1"], ["py", "/body/1/members/1"]]);
+  assert.equal(r.ir.body[1].members[1].text, "constructor(id: number, private tag: string, protected weight: number) {\n    super(id)\n    this.count = this.count + weight\n  }");
+  for (const i of refused) assert.match(i.message, /LIRA-116/);
+  // Base's own lowering is exact and stays modeled.
+  assert.deepEqual(r.ir.body[0].members.map(m => m.kind), ["property", "constructor", "method"]);
 });

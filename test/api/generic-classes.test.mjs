@@ -5,7 +5,8 @@
 // with parameter properties keeps its exact text: no field or write is
 // synthesized, so own-key order and field initializers stay TypeScript's
 // under every class-field configuration. Non-generic classes keep the
-// lowering (D085). Sources are authored shapes of the named VS Code classes;
+// lowering (D085) only where it is exact (LIRA-116, D114; see
+// parameter-property-order.test.mjs). Sources are authored shapes of the named VS Code classes;
 // runtime checks run only these authored sources and their reprints.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -250,14 +251,50 @@ test("generic heritage, type parameter modifiers and generic interfaces keep the
   assert.deepEqual(nodeNext(plainBase), []);
 });
 
-test("non-generic classes keep the portable lowering, also with a field initializer that reads this", () => {
+// LIRA-116 (D114) split the former non-generic control: initialized fields
+// above the constructor make the lowering inexact, so that constructor keeps
+// its text natively and Lira and Python refuse it with a reason; a class
+// whose state is only its parameter properties keeps the portable lowering.
+test("non-generic native: initialized fields above the constructor keep its exact text and their own-key order", () => {
   const source = "export class Plain {\n  prefix: number = 1\n  copy: number = this.prefix\n  constructor(public x: number) {\n  }\n}\n";
   const r = read(source);
-  assert.deepEqual(shape(r.ir.body[0].members), [["property", "prefix", ""], ["property", "copy", ""], ["property", "x", "public"], ["constructor", "constructor", ""]]);
+  const cls = r.ir.body[0];
+  assert.deepEqual(shape(cls.members), [["property", "prefix", ""], ["property", "copy", ""], ["opaque", "Constructor"]]);
+  assert.equal(cls.members[2].text, "constructor(public x: number) {\n  }");
+  noSynthesis(r, cls, ["x"]);
+  const trip = exact(source);
+  assert.deepEqual(nodeNext(source), []);
+  for (const [label, target, define] of MODES) {
+    for (const code of [source, trip.code]) {
+      assert.deepEqual(diagnose(code, target, define), [], label);
+      const { Plain } = load(code, ["Plain"], target, define);
+      const p = new Plain(5);
+      assert.deepEqual([Object.keys(p), p.copy], [["x", "prefix", "copy"], 1], label);
+    }
+  }
+  const out = convert({ from: "ts", source }, { target: ["lira", "py", "ts"] });
+  assert.deepEqual(out.files.map(f => f.target), ["ts"]);
+  for (const target of ["lira", "py"]) {
+    const found = out.issues.filter(i => i.target === target && i.blocking && i.keyword === "ts.syntax.Constructor");
+    assert.deepEqual(found.map(i => i.path), ["/body/0/members/2"], target);
+    assert.match(found[0].message, /LIRA-116/, target);
+  }
+});
+
+test("non-generic portable: a class whose state is only its parameter properties keeps the lowering", () => {
+  const source = "export class Plain {\n  constructor(public x: number) {\n  }\n  twice(): number {\n    return this.x * 2\n  }\n}\n";
+  const r = read(source);
+  assert.deepEqual(shape(r.ir.body[0].members), [["property", "x", "public"], ["constructor", "constructor", ""], ["method", "twice", ""]]);
   const out = convert({ from: "ts", source }, { target: ["lira", "py", "ts"] });
   assert.deepEqual(out.files.map(f => f.target).sort(), ["lira", "py", "ts"]);
   assert.deepEqual(out.issues.filter(i => i.blocking), []);
-  same(source);
+  const trip = same(source);
+  for (const [label, target, define] of MODES) {
+    for (const code of [source, trip.code]) {
+      const { Plain } = load(code, ["Plain"], target, define);
+      assert.deepEqual([Object.keys(new Plain(3)), new Plain(3).twice()], [["x"], 6], label);
+    }
+  }
 });
 
 test("Lira and Python refuse class type parameters; version 2; non-generic classes stay version 1", () => {

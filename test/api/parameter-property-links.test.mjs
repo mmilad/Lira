@@ -54,14 +54,23 @@ test("in a derived constructor the receiver link follows super(...)", () => {
   assert.deepEqual(a.ir.body[1].members[0].modifiers, { readonly: true });
 });
 
-test("a property initializer and an explicit write keep their links next to the lowered ones", () => {
+// LIRA-116 (D114): a field after the constructor without an initializer
+// keeps the lowering exact; an initialized field above it keeps the text.
+test("a later field and an explicit write keep their links next to the lowered ones", () => {
   const a = sameAsExplicit(
-    "export class Q {\n  count: number = 1\n  constructor(private step: number) {\n    this.count = this.count + step\n  }\n}\n",
-    "export class Q {\n  count: number = 1\n  private step: number\n  constructor(step: number) {\n    this.step = step\n    this.count = this.count + step\n  }\n}\n");
-  const ctor = "/body/0/members/2";
+    "export class Q {\n  constructor(private step: number) {\n    this.count = step + 1\n    this.count = this.count + step\n  }\n  count: number\n}\n",
+    "export class Q {\n  private step: number\n  constructor(step: number) {\n    this.step = step\n    this.count = step + 1\n    this.count = this.count + step\n  }\n  count: number\n}\n");
+  const ctor = "/body/0/members/1";
   assert.deepEqual(a.links.filter(l => l.name === "this").map(l => [l.at, l.binding]), [
-    [ctor + "/body/0/target", ctor], [ctor + "/body/1/target", ctor], [ctor + "/body/1/value/left", ctor],
+    [ctor + "/body/0/target", ctor], [ctor + "/body/1/target", ctor], [ctor + "/body/2/target", ctor], [ctor + "/body/2/value/left", ctor],
   ]);
+});
+
+test("an initialized field above the constructor keeps its text and adds no synthetic links", () => {
+  const r = importTypeScript("export class Q {\n  count: number = 1\n  constructor(private step: number) {\n    this.count = this.count + step\n  }\n}\n");
+  assert.ok(r.ir);
+  assert.deepEqual(r.ir.body[0].members.map(m => m.op === "opaque" ? m.syntax : m.kind), ["property", "Constructor"]);
+  assert.deepEqual(r.links.filter(l => l.name === "this" || l.name === "step"), []);
 });
 
 test("parameter properties that stay opaque add no synthetic links", () => {

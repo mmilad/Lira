@@ -752,6 +752,80 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // parameter, in the explicit statement's order (after super(...)). The
   // synthetic target has no source token, so it gets no span.
   const extraMembers = new WeakMap();
+  // LIRA-116 (D114): TypeScript assigns parameter properties right after
+  // super(...) and before any instance field initializer runs; under
+  // useDefineForClassFields with ES2022 it also declares their fields ahead
+  // of every other instance field. The explicit lowering declares them at
+  // the constructor's position and assigns them in the body, after the
+  // field initializers. Both agree in all four configurations (ES2015 or
+  // ES2022, define or assignment semantics) only when no instance field
+  // runs or is defined before the constructor body: every instance field
+  // that is not `declare` comes after the constructor, has no initializer
+  // and is no auto-accessor. A derived constructor must start with its
+  // super(...) call, and no instance member of the class or its base may
+  // share a parameter property's name (an accessor there would see a
+  // definition in one form and an assignment in the other). Computed
+  // instance member names cannot be compared and keep the text too.
+  // Returns the reason to keep the constructor's text, or null.
+  function parameterPropertyHazard(n) {
+    const cls = n.parent;
+    const names = n.parameters.filter(p => p.modifiers?.length && ts.isIdentifier(p.name)).map(p => p.name.text);
+    const has = (m, kind) => !!m.modifiers?.some(t => t.kind === kind);
+    for (const m of cls.members) {
+      if (m === n || ts.isConstructorDeclaration(m) || ts.isClassStaticBlockDeclaration(m) || ts.isSemicolonClassElement(m) ||
+          ts.isIndexSignatureDeclaration(m) || has(m, K.StaticKeyword)) continue;
+      if (m.name && ts.isComputedPropertyName(m.name)) return "A computed instance member name keeps the parameter-property constructor's text";
+      if (m.name && names.includes(m.name.text)) return "An instance member named like a parameter property keeps the constructor's text";
+      if (!ts.isPropertyDeclaration(m) || (has(m, K.DeclareKeyword) && !m.initializer)) continue;
+      if (m.initializer || has(m, K.AccessorKeyword) || m.pos < n.pos)
+        return "An instance field that runs before the parameter properties are assigned keeps the constructor's text";
+    }
+    if (cls.heritageClauses?.some(c => c.token === K.ExtendsKeyword)) {
+      const first = n.body?.statements[0];
+      if (!first || !ts.isExpressionStatement(first) || !ts.isCallExpression(first.expression) || first.expression.expression.kind !== K.SuperKeyword)
+        return "A derived constructor with parameter properties keeps its text unless it starts with super(...)";
+      if (!ordinaryAncestry(cls))
+        return "A parameter property whose receiver may come from an unproven base constructor keeps the constructor's text";
+      const symbol = cls.name && checker.getSymbolAtLocation(cls.name);
+      const bases = symbol ? checker.getBaseTypes(checker.getDeclaredTypeOfSymbol(symbol)) : [];
+      if (!bases.length || bases.some(b => b.flags & ts.TypeFlags.Any))
+        return "A parameter property over an unresolved base class keeps the constructor's text";
+      if (bases.some(b => names.some(name => checker.getPropertyOfType(b, name))))
+        return "A parameter property that redeclares an inherited member keeps the constructor's text";
+    }
+    return null;
+  }
+  // LIRA-116 (D114): with ES2015 define semantics TypeScript defines a
+  // parameter property once with its value, while the lowering defines it as
+  // undefined and then assigns it. Only an exotic receiver can tell these
+  // apart, for example a Proxy that a base constructor returns. The receiver
+  // is the ordinary object of the root class only when every ancestor is a
+  // non-ambient, undecorated class declaration of this file, reached through
+  // plain names the checker resolves to exactly that declaration, and no
+  // ancestor constructor contains a `return` with a value (nested functions
+  // included, conservatively). Anything else, including imported, opaque
+  // or unresolved bases, is not proven.
+  function ordinaryAncestry(cls) {
+    const file = cls.getSourceFile(), seen = new Set();
+    const returnsValue = node => (ts.isReturnStatement(node) && !!node.expression) || !!ts.forEachChild(node, returnsValue);
+    for (let c = cls; ;) {
+      if (seen.has(c)) return false;
+      seen.add(c);
+      if (c.modifiers?.some(m => m.kind === K.Decorator || m.kind === K.DeclareKeyword)) return false;
+      if (c !== cls) {
+        const ctors = c.members.filter(ts.isConstructorDeclaration);
+        if (ctors.some(m => !m.body) && !ctors.some(m => m.body)) return false;
+        if (ctors.some(m => m.body && returnsValue(m.body))) return false;
+      }
+      const clause = c.heritageClauses?.find(h => h.token === K.ExtendsKeyword);
+      if (!clause) return true;
+      const [base] = clause.types;
+      if (clause.types.length !== 1 || base.typeArguments || !ts.isIdentifier(base.expression)) return false;
+      const declarations = checker.getSymbolAtLocation(base.expression)?.declarations ?? [];
+      if (declarations.length !== 1 || !ts.isClassDeclaration(declarations[0]) || declarations[0].getSourceFile() !== file) return false;
+      c = declarations[0];
+    }
+  }
   function parameterProperties(n, visibility) {
     // LIRA-110: a parameter default that reads `this` or `super` (directly or
     // in a nested function or arrow) runs before the parameter properties are
@@ -767,9 +841,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // constructor's position, which changes own-key order and the field
     // initializers' view of them (TS2729 and its runtime read under
     // useDefineForClassFields). No field or write is synthesized; the other
-    // members stay modeled. Non-generic classes keep the lowering (LIRA-116
-    // tracks their pre-existing order drift separately).
+    // members stay modeled.
     if (n.parent.typeParameters) reject(n, "A generic class keeps its parameter-property constructor's text");
+    // LIRA-116 (D114): a non-generic class keeps the lowering only where it is
+    // equivalent under every class-field configuration; otherwise the
+    // constructor keeps its exact text, as above.
+    const hazard = parameterPropertyHazard(n);
+    if (hazard) reject(n, hazard);
     const properties = [], writes = [], links = [];
     for (const p of n.parameters) {
       if (!p.modifiers?.length) continue;
