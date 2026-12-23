@@ -5,7 +5,7 @@
   "title": "Preserve native TypeScript receiver and optional access chains as structured expressions",
   "kind": "feature",
   "description": "Represent chain segments, optional/nonoptional and grouping boundaries; preserve receiver/evaluation exactly, native-only unsupported portable refusal.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,26 +14,56 @@
   "acceptance": [
     {
       "text": "Recover actual frozen access roots with exact spans",
-      "met": false
+      "met": true
     },
     {
       "text": "Preserve optional evaluation and receiver, group boundaries, compiler diagnostics",
-      "met": false
+      "met": true
     },
     {
       "text": "TS-only structured IR and safe portable refusal with old JSON compatibility",
-      "met": false
+      "met": true
     },
     {
       "text": "Four-mode effects or native runtime fixture controls, installed package, frozen gate and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-23T22:42:07.835Z",
-  "updatedAt": "2026-12-23T22:42:11.843Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-23T22:42:11.744Z",
-    "expiresAt": "2026-12-24T01:42:11.744Z"
-  }
+  "updatedAt": "2026-12-23T23:19:54.054Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact code d6515bdae0fb647650a97a8da0f46c5014a1d538 independently approved; completion is effective only on reviewed PR merge into verified develop f16c791334e83e1cac52b4cdb5ee44e0cb155bdb. No merge or remote publication asserted. Four exact access-chain roots modeled, native-only semantics and refusal.",
+    "verifiedBy": "Windows 725/725 full including Chromium no skips, package 1/1; independent 85 focused tests, all 12 actual frozen roots exact, 29 independent authored variants (28 equal runtime outcomes, 1 invalid safely refused), previous reader refusals and frozen/native gate.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/conversion-api.md",
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/lira-001-results.md",
+      "test/api/chained-calls.test.mjs",
+      "test/api/for-loops.test.mjs",
+      "test/api/native-expressions.test.mjs",
+      "test/bidirectional/core.test.mjs",
+      "test/bidirectional/corpus.test.mjs",
+      "test/bidirectional/issues.test.mjs",
+      "test/bidirectional/report.mjs",
+      "test/bidirectional/version.test.mjs",
+      "test/frozen/typescript-baseline.json",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "test/playground_browser.py",
+      "tools/bidirectional/dsl.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/value.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs",
+      "tools/ts_project_gate.mjs"
+    ],
+    "commits": [
+      "d6515bdae0fb647650a97a8da0f46c5014a1d538"
+    ]
+  },
+  "completedAt": "2026-12-23T23:19:54.054Z"
 }
