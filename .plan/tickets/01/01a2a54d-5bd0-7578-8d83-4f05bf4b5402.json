@@ -34,10 +34,10 @@
     }
   ],
   "createdAt": "2026-12-23T23:47:20.143Z",
-  "updatedAt": "2026-12-23T23:47:23.026Z",
+  "updatedAt": "2026-12-23T23:49:16.665Z",
   "assignee": {
-    "agent": "Codex",
-    "claimedAt": "2026-12-23T23:47:22.885Z",
-    "expiresAt": "2026-12-24T02:47:22.885Z"
+    "agent": "Pixel",
+    "claimedAt": "2026-12-23T23:49:16.599Z",
+    "expiresAt": "2026-12-24T02:49:16.599Z"
   }
 }
