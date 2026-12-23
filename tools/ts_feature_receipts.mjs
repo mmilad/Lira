@@ -33,6 +33,7 @@ function assertClean(root,expected) {
   if(!SHA.test(expected??'')) throw Error('Expected exact 40-character commit SHA');
   if(git(root,['rev-parse','HEAD']).trim()!==expected) throw Error('HEAD does not match expected commit');
   if(git(root,['status','--porcelain=v1','--untracked-files=all']).trim()) throw Error('Working tree is not clean');
+  if(git(root,['ls-files','-v']).split(/\r?\n/).some(line=>/^[a-zS] /.test(line))) throw Error('Hidden assume-unchanged or skip-worktree index entries');
 }
 export function selectMapping(caseId) {
   const m=manifest.find(m=>m.caseId===caseId);
