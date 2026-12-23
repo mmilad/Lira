@@ -712,7 +712,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(target, "Compound assignment needs a name or a property as its target");
   }
 
-  function callable(n, kind, allowed, properties = false) {
+  function callable(n, kind, allowed) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
     // D091: plain type parameters of functions.
@@ -732,7 +732,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     const value = declare(n, {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
-      modifiers, params: n.parameters.map(p => properties && p.modifiers?.length ? declare(p, { name: identifier(p.name), type: type(p.type) }) : parameter(p)),
+      modifiers, params: n.parameters.map(parameter),
     });
     // LIRA-114 (D112): a function or method result may be a type predicate;
     // an accessor's or an async result's predicate stays opaque.
@@ -744,53 +744,18 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return value;
   }
 
-  // LIRA-26 (D085): constructor(private name: T) declares a property and
-  // assigns it from the parameter right after super(...), as TypeScript does.
-  // Lira keeps the explicit form: a property, a plain parameter and a set.
-  // LIRA-101: the lowered write links like its explicit form `this.x = x`:
-  // the receiver `this` binds to the constructor and the value to the
-  // parameter, in the explicit statement's order (after super(...)). The
-  // synthetic target has no source token, so it gets no span.
-  const extraMembers = new WeakMap();
-  function parameterProperties(n, visibility) {
-    // LIRA-110: a parameter default that reads `this` or `super` (directly or
-    // in a nested function or arrow) runs before the parameter properties are
-    // assigned. In the explicit form the same read is checked against a
-    // declared field (TS2565 for `this.x`), so the lowering would change the
-    // program's diagnostics. Such a constructor keeps its exact text.
-    const usesReceiver = node => node.kind === K.ThisKeyword || node.kind === K.SuperKeyword || !!ts.forEachChild(node, usesReceiver);
-    if (n.parameters.some(p => p.initializer && usesReceiver(p.initializer)))
-      reject(n, "A parameter default that reads this keeps the constructor's parameter properties");
-    const properties = [], writes = [], links = [];
-    for (const p of n.parameters) {
-      if (!p.modifiers?.length) continue;
-      if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer)
-        reject(p, "A parameter property needs a plain name");
-      const name = identifier(p.name);
-      properties.push(mark(p, { op: "define", kind: "property", name, modifiers: flags(p, [...visibility, "readonly"]),
-        type: type(p.type) }));
-      const target = { kind: "member", parts: ["this", name] };
-      const value = mark(p.name, { kind: "ref", name });
-      writes.push(mark(p, { op: "set", target, value }));
-      links.push({ value: target, receiverOf: n }, { value, token: p.name, symbol: checker.getSymbolAtLocation(p.name) });
-    }
-    const start = references.length;
-    const ctor = callable(n, "constructor", visibility, true);
-    const at = ctor.body[0]?.op === "super" ? 1 : 0;
-    ctor.body.splice(at, 0, ...writes);
-    // LIRA-108: the references of parameter defaults come first, as
-    // TypeScript evaluates them before the body; then those of a leading
-    // super(...) statement, then the lowered writes.
-    let split = start;
-    while (split < references.length && references[split].token && references[split].token.end <= n.body.pos) split++;
-    // The references of a leading super(...) statement come next.
-    const head = at ? n.body.statements[0] : null;
-    while (head && split < references.length && references[split].token &&
-      references[split].token.pos >= head.pos && references[split].token.end <= head.end) split++;
-    references.splice(split, 0, ...links);
-    extraMembers.set(ctor, properties);
-    return ctor;
-  }
+  // LIRA-116 (D114, replacing the D085 lowering): a constructor with
+  // parameter properties keeps its exact text as an opaque member, in every
+  // class. The explicit form (a declared field plus `this.x = x` after
+  // super(...)) is not the same program: it changes own-key order and the
+  // field initializers' view of the property (LIRA-115, D113), a parameter
+  // default's diagnostics (LIRA-110), and, with ES2015 define semantics, the
+  // definition itself (once with the value versus undefined and then a
+  // write), which a replaced Object.defineProperty or a Proxy receiver from
+  // any base or re-prototyped constructor observes. No static class shape
+  // proves those away, so no field, write, link or fact is synthesized.
+  // Lira and Python refuse the kept constructor (ts.syntax.Constructor).
+  // Saved documents in the explicit form are ordinary classes and still load.
 
   const member = guard(modelMember, "op");
   function modelMember(n) {
@@ -803,7 +768,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isConstructorDeclaration(n)) {
       if (!n.parameters.some(p => p.modifiers?.length)) return callable(n, "constructor", visibility);
-      return parameterProperties(n, visibility);
+      reject(n, "A constructor with parameter properties keeps its exact text");
     }
     if (ts.isMethodSignature(n)) return callable(n, "method", []);
     if (ts.isMethodDeclaration(n)) return callable(n, "method", [...visibility, "static", "async", "abstract"]);
@@ -858,7 +823,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
       const isClass = ts.isClassDeclaration(n);
-      if (!n.name || n.typeParameters) reject(n);
+      // LIRA-115 (D113): a class may declare plain, constrained and defaulted
+      // type parameters (TypeScript only); modifiers (in, out, const) and
+      // generic interfaces keep the declaration opaque. A heritage clause
+      // with type arguments stays opaque too (below).
+      if (!n.name || (n.typeParameters && (!isClass || !simpleTypeParameters(n)))) reject(n);
       let base = null;
       const implemented = [];
       for (const clause of n.heritageClauses ?? []) {
@@ -870,9 +839,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
           else reject(h, "Interfaces cannot extend in Lira yet");
         }
       }
-      return declare(n, { op: "define", kind: isClass ? "class" : "interface",
+      // Members are read first, as before, so declarations keep their order.
+      const members = n.members.map(member);
+      const value = declare(n, { op: "define", kind: isClass ? "class" : "interface",
         name: identifier(n.name), modifiers: flags(n, isClass ? ["export", "abstract"] : ["export"]),
-        extends: base, implements: implemented, members: n.members.flatMap(m => { const out = member(m); return [...(extraMembers.get(out) ?? []), out]; }) });
+        extends: base, implements: implemented, members });
+      if (n.typeParameters) typeParameters(n, value);
+      return value;
     }
     if (ts.isImportDeclaration(n)) {
       const clause = n.importClause;
@@ -983,9 +956,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
-    const links = references.map(({ value, token, symbol, receiverOf }) => {
-      // LIRA-101: a lowered parameter property's receiver (no source token).
-      if (receiverOf) return { at: paths.get(value), name: "this", binding: paths.get(scopeNames.get(receiverOf)) ?? "opaque", capture: false };
+    const links = references.map(({ value, token, symbol }) => {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
       let origin = receiver

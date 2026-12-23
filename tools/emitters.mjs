@@ -1004,7 +1004,8 @@ function emitTsDeclRaw(node, imported) {
       ? ` implements ${node.implements.join(", ")}`
       : "";
     const members = (node.members || []).map((m) => emitTsMember(m, 1, imported)).join("\n");
-    return `${exp}${abs}class ${node.name}${ext}${impl} {\n${members}${members ? "\n" : ""}}`;
+    // LIRA-115 (D113): type parameters of a class (TypeScript only).
+    return `${exp}${abs}class ${node.name}${emitTsTypeParams(node)}${ext}${impl} {\n${members}${members ? "\n" : ""}}`;
   }
   if (node.kind === "function") {
     const exp = mod(node, "export") ? "export " : "";

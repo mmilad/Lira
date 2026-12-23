@@ -134,14 +134,16 @@ test("Lira and Python refuse bounds at their paths; plain generics keep their po
   assert.equal(JSON.parse(serializeIR(plain.ir).code).version, 1);
 });
 
-test("modifiers and generic classes stay opaque; Immer-shaped each overloads stay separate signatures", () => {
+test("modifiers stay opaque; generic classes are modeled (LIRA-115); Immer-shaped each overloads stay separate signatures", () => {
   const source = "export function c<const T>(x: T): T {\n  return x\n}\nexport class G<T extends string> {\n  v(x: T): T {\n    return x\n  }\n}\n" +
     "export function each<T extends object>(obj: T, iter: (key: string, value: unknown) => void): void\n" +
     "export function each<T>(obj: T[], iter: (index: number, value: T) => void): void\n" +
     "export function each(obj: any, iter: any): void {\n}\n";
   const r = read(source);
   // LIRA-113 (D111): the overloads are non-executable signatures, never merged.
-  assert.deepEqual(r.ir.body.map(n => n.op), ["opaque", "opaque", "ts.signature", "ts.signature", "define"]);
+  assert.deepEqual(r.ir.body.map(n => n.op), ["opaque", "define", "ts.signature", "ts.signature", "define"]);
+  // LIRA-115 (D113): a constrained class type parameter is a bound.
+  assert.deepEqual([r.ir.body[1].typeParams, r.ir.body[1].typeBounds], [["T"], [{ constraint: "string" }]]);
   assert.deepEqual([r.ir.body[2].typeParams, r.ir.body[2].typeBounds[0].constraint.text], [["T"], "object"]);
   assert.ok(!("typeParams" in r.ir.body[4]));
   const g = gate(source);

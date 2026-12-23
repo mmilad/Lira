@@ -133,7 +133,10 @@ export type Statement = { id?: string } & (
 export interface NamedItem { name: string; alias: string | null }
 export interface NamedImportItem extends NamedItem { typeOnly?: true }
 export type ModuleItem = Binding | (Callable & { kind: "function" })
-  | (Declaration & { kind: "class" | "interface"; extends: string | null; implements: string[]; members: Member[] })
+  | (Declaration & { kind: "class"; extends: string | null; implements: string[]; members: Member[];
+      /** LIRA-115 (D113): type parameters of a TypeScript class, with their bounds (TypeScript only). */
+      typeParams?: string[]; typeBounds?: TypeBound[] })
+  | (Declaration & { kind: "interface"; extends: string | null; implements: string[]; members: Member[] })
   | (Declaration & { kind: "type"; type: { kind: "record"; fields: { name: string; type: TypeRef }[] } })
   // LIRA-102: typeOnly marks a whole-clause `import type` (TypeScript only).
   | { id?: string; op: "import"; source: string; style: "namespace"; typeOnly?: true; alias: string }

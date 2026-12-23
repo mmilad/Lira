@@ -212,7 +212,8 @@ export function hasTsTypes(value) {
   if (!value || typeof value !== "object") return false;
   if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;
   if (typeof value.name === "string" && (value.rest === true || value.optional === true || Object.hasOwn(value, "default"))) return true;
-  if (value.typeParams && (value.kind === "lambda" || value.kind === "method")) return true;
+  // LIRA-115: so do type parameters of classes, which kept the class opaque before.
+  if (value.typeParams && (value.kind === "lambda" || value.kind === "method" || value.kind === "class")) return true;
   // LIRA-109: type parameter constraints and defaults (also on module functions).
   if (value.typeBounds) return true;
   // LIRA-111: TypeScript-only statements (ts.for), which were opaque before.
