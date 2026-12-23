@@ -1,0 +1,401 @@
+// LIRA-117 (D116): opt-in, compiler-aware evidence for the imports of an
+// explicit TypeScript project map. The TypeScript 5.9.3 checker compiles the
+// map with a strictly virtual host and its actual module targets and
+// declaration spans are compared, edge by edge and item by item, with the
+// virtual links of resolveProject. resolveProject itself is not changed: the
+// `virtual` part of the result is exactly its result for the same map
+// without package.json files.
+//
+// The host serves only the supplied map (TypeScript sources and package.json
+// files) and the pinned standard library already loaded by compiler.mjs.
+// Nothing else is read: no disk, no network, no node_modules or @types
+// outside the map, no user path. No source is executed and nothing is emitted.
+import { ts } from "./platform.mjs";
+import { diagnostic, librarySources } from "./compiler.mjs";
+
+const ROOT = "/project/", LIB = "/typescript-lib/";
+const key = name => name.startsWith(ROOT) ? name.slice(ROOT.length) : null;
+
+// Supported module systems: module and moduleResolution are named together
+// and explicitly. Another system (Node16, Bundler, Deno ...) needs its own
+// entry here, its own host rules and its own tests; none is implemented.
+const MODULE_SYSTEMS = [
+  { module: "NodeNext", moduleResolution: "NodeNext",
+    options: { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext } },
+];
+const TARGETS = { ES2022: ts.ScriptTarget.ES2022 };
+const BOOLEAN_OPTIONS = ["strict", "verbatimModuleSyntax", "allowImportingTsExtensions"];
+const OPTION_KEYS = ["module", "moduleResolution", "target", "lib", ...BOOLEAN_OPTIONS];
+const INPUT_KEYS = ["files", "entry", "compiler"];
+
+const refusal = (code, message, extra = {}) => ({ origin: "api", code, severity: "error", blocking: true, message, ...extra });
+
+// What a map key is: a TypeScript source the compiler reads (.ts, .mts and
+// their .d.ts/.d.mts declarations), a Lira source only the virtual resolver
+// reads, or a package.json the compiler may consult for module format.
+function kindOf(file) {
+  if (file === "package.json" || file.endsWith("/package.json")) return "package";
+  if (file.endsWith(".lira")) return "lira";
+  if (/\.m?ts$/.test(file)) return "ts";
+  return null;
+}
+
+// A path is accepted only in one canonical spelling: NFC, POSIX separators,
+// relative, no empty, `.` or `..` segment, no characters that some file
+// systems reinterpret (backslash, drive colon, wildcards, control characters)
+// and no segment ending in a dot or space.
+function pathProblem(file) {
+  if (file !== file.normalize("NFC")) return ["path-not-canonical", `${JSON.stringify(file)} is not NFC-normalized.`];
+  if (!file.length || file.startsWith("/") || /[\u0000-\u001f\u007f\\:*?"<>|]/.test(file))
+    return ["invalid-native-path", `${JSON.stringify(file)} must be a project-relative POSIX path such as src/a.mts.`];
+  if (file.split("/").some(s => s === "" || s === "." || s === ".." || /[. ]$/.test(s)))
+    return ["invalid-native-path", `${JSON.stringify(file)} has an empty, dot or trailing-dot segment.`];
+  return null;
+}
+
+function checkFiles(files, issues) {
+  if (!files || typeof files !== "object" || Array.isArray(files)) {
+    issues.push(refusal("invalid-native-input", "Expected files: { [path]: source }."));
+    return [];
+  }
+  const names = Object.keys(files).sort();
+  const accepted = [];
+  for (const file of names) {
+    const problem = pathProblem(file);
+    if (problem) { issues.push(refusal(problem[0], problem[1], { file })); continue; }
+    if (typeof files[file] !== "string") { issues.push(refusal("invalid-native-source", `${file} must have a string source.`, { file })); continue; }
+    const kind = kindOf(file);
+    if (!kind) { issues.push(refusal("unsupported-native-file", `${file} is not a .ts, .mts, .d.ts, .d.mts, .lira or package.json file.`, { file })); continue; }
+    if (kind === "package") {
+      let parsed;
+      try { parsed = JSON.parse(files[file]); } catch { parsed = null; }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        issues.push(refusal("invalid-package-json", `${file} must be a JSON object.`, { file }));
+        continue;
+      }
+    }
+    accepted.push(file);
+  }
+  // Case-insensitive file systems would merge these; a path cannot be both
+  // a file and a directory. Every colliding path is reported.
+  const folded = new Map();
+  for (const file of names) folded.set(file.toLowerCase(), [...(folded.get(file.toLowerCase()) ?? []), file]);
+  for (const group of folded.values()) if (group.length > 1)
+    for (const file of group) issues.push(refusal("path-collision", `${file} differs from ${group.filter(f => f !== file).join(", ")} only by letter case.`, { file }));
+  // Directory prefixes too: `A/x.ts` and `a/y.ts` would share one directory
+  // on such a file system. Each file under a prefix spelled more than one way
+  // is reported once, at its first such prefix.
+  const prefixesOf = file => { const out = []; for (let at = file.indexOf("/"); at >= 0; at = file.indexOf("/", at + 1)) out.push(file.slice(0, at)); return out; };
+  const spellings = new Map();
+  for (const file of names) for (const dir of prefixesOf(file)) {
+    const fold = dir.toLowerCase();
+    spellings.set(fold, new Set([...(spellings.get(fold) ?? []), dir]));
+  }
+  for (const file of names) {
+    for (const dir of prefixesOf(file)) {
+      const clash = folded.get(dir.toLowerCase());
+      if (clash) issues.push(refusal("path-collision", `${file} needs ${dir} as a directory, but ${clash.join(", ")} is a file.`, { file }));
+    }
+    const mixed = prefixesOf(file).find(dir => spellings.get(dir.toLowerCase()).size > 1);
+    if (mixed) issues.push(refusal("path-collision", `${file} is under ${mixed}, which differs from ${[...spellings.get(mixed.toLowerCase())].filter(d => d !== mixed).sort().join(", ")} only by letter case.`, { file }));
+  }
+  return accepted;
+}
+
+function checkCompiler(compiler, issues) {
+  if (!compiler || typeof compiler !== "object" || Array.isArray(compiler)) {
+    issues.push(refusal("invalid-compiler-options", "Expected compiler: { module, moduleResolution, ... }; both are required.", { option: "compiler" }));
+    return null;
+  }
+  for (const name of Object.keys(compiler).sort()) if (!OPTION_KEYS.includes(name))
+    issues.push(refusal("unsupported-compiler-option", `compiler.${name} is not supported. Supported: ${OPTION_KEYS.join(", ")}.`, { option: name }));
+  for (const name of ["module", "moduleResolution"]) if (!Object.hasOwn(compiler, name))
+    issues.push(refusal("missing-compiler-option", `compiler.${name} must be given explicitly.`, { option: name }));
+  const system = MODULE_SYSTEMS.find(s => s.module === compiler.module && s.moduleResolution === compiler.moduleResolution);
+  if (Object.hasOwn(compiler, "module") && Object.hasOwn(compiler, "moduleResolution") && !system)
+    issues.push(refusal("unsupported-module-system", `module ${JSON.stringify(compiler.module)} with moduleResolution ${JSON.stringify(compiler.moduleResolution)} is not supported. Supported: ${MODULE_SYSTEMS.map(s => s.module + "/" + s.moduleResolution).join(", ")}.`, { option: "module" }));
+  if (Object.hasOwn(compiler, "target") && !Object.hasOwn(TARGETS, compiler.target))
+    issues.push(refusal("unsupported-compiler-option", `compiler.target must be one of ${Object.keys(TARGETS).join(", ")}.`, { option: "target" }));
+  for (const name of BOOLEAN_OPTIONS) if (Object.hasOwn(compiler, name) && typeof compiler[name] !== "boolean")
+    issues.push(refusal("unsupported-compiler-option", `compiler.${name} must be a boolean.`, { option: name }));
+  const libs = librarySources();
+  const lib = compiler.lib ?? ["lib.es2022.d.ts"];
+  if (!Array.isArray(lib) || !lib.length || new Set(lib).size !== lib.length || !lib.every(l => typeof l === "string" && Object.hasOwn(libs, l)))
+    issues.push(refusal("unsupported-compiler-option", `compiler.lib must list distinct pinned library files: ${Object.keys(libs).sort().join(", ")}.`, { option: "lib" }));
+  if (issues.length) return null;
+  const settings = { module: system.module, moduleResolution: system.moduleResolution, target: compiler.target ?? "ES2022",
+    strict: compiler.strict ?? true, lib: [...lib], verbatimModuleSyntax: compiler.verbatimModuleSyntax ?? false,
+    allowImportingTsExtensions: compiler.allowImportingTsExtensions ?? false };
+  const options = { ...system.options, target: TARGETS[settings.target], strict: settings.strict, lib: settings.lib,
+    verbatimModuleSyntax: settings.verbatimModuleSyntax, allowImportingTsExtensions: settings.allowImportingTsExtensions,
+    noEmit: true, skipLibCheck: true, types: [], allowJs: false, libReplacement: false };
+  return { settings, options };
+}
+
+// A read-only host over the map. fileExists, readFile and directoryExists
+// answer only for map entries (TypeScript sources and package.json files)
+// and the pinned library files, so module and package lookups never leave
+// the supplied map.
+function virtualHost(texts) {
+  const libs = librarySources();
+  const dirs = new Set(["/", LIB.slice(0, -1)]);
+  for (const name of texts.keys()) for (let d = name.slice(0, name.lastIndexOf("/")); d; d = d.slice(0, d.lastIndexOf("/"))) dirs.add(d);
+  const read = name => {
+    if (texts.has(name)) return texts.get(name);
+    const base = name.startsWith(LIB) ? name.slice(LIB.length) : null;
+    return base !== null && Object.hasOwn(libs, base) ? libs[base] : undefined;
+  };
+  const sources = new Map();
+  return {
+    getSourceFile(name, languageVersionOrOptions) {
+      if (!sources.has(name)) { const text = read(name); sources.set(name, text === undefined ? undefined : ts.createSourceFile(name, text, languageVersionOrOptions, true)); }
+      return sources.get(name);
+    },
+    getDefaultLibFileName: () => LIB + "lib.d.ts",
+    writeFile() { throw Error("Native project evidence cannot write files"); },
+    getCurrentDirectory: () => ROOT.slice(0, -1), getCanonicalFileName: n => n, useCaseSensitiveFileNames: () => true,
+    getNewLine: () => "\n", fileExists: n => read(n) !== undefined, readFile: n => read(n),
+    directoryExists: d => dirs.has(d.replace(/\/$/, "") || "/"), getDirectories: () => [], realpath: n => n,
+  };
+}
+
+// One native diagnostic. Provenance is added only as far as the compiler
+// gives it: a file without a start (possible for file-level diagnostics)
+// keeps its file but has no excerpt, offsets, line or column, rather than
+// invented ones. A file outside the map (a library) is null.
+export function nativeDiagnostic(d) {
+  const located = !!d.file && Number.isInteger(d.start);
+  const base = diagnostic(d);
+  const at = located ? d.file.getLineAndCharacterOfPosition(d.start) : null;
+  return { file: d.file ? key(d.file.fileName) : null, code: base.code, category: ts.DiagnosticCategory[d.category].toLowerCase(), message: base.message,
+    ...(located ? { text: base.text, start: base.start, end: base.end, line: at.line + 1, column: at.character + 1 } : {}) };
+}
+
+const formatName = mode => mode === ts.ModuleKind.ESNext ? "esm" : mode === ts.ModuleKind.CommonJS ? "cjs" : null;
+const countBy = list => Object.fromEntries(["verified", "mismatch", "missing", "unverified"].map(s => [s, list.filter(x => x.status === s).length]));
+
+/**
+ * resolve: the public resolveProject of the TypeScript entry.
+ * input: { files, entry?, compiler: { module, moduleResolution, target?, lib?, strict?, verbatimModuleSyntax?, allowImportingTsExtensions? } }
+ */
+export function compareNativeImports(resolve, input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw TypeError("Expected { files, entry?, compiler: { module, moduleResolution } }");
+  const issues = [];
+  for (const name of Object.keys(input).sort()) if (!INPUT_KEYS.includes(name))
+    issues.push(refusal("unsupported-native-input", `${name} is not an input of compareNativeImports. Supported: ${INPUT_KEYS.join(", ")}.`, { option: name }));
+  if (input.entry !== undefined && typeof input.entry !== "string") issues.push(refusal("invalid-native-input", "entry must be a path string.", { option: "entry" }));
+  const accepted = checkFiles(input.files, issues);
+  const compiler = checkCompiler(input.compiler, issues);
+  if (issues.length || !compiler) {
+    return { status: "refused", issues, compiler: null, files: [], diagnostics: [], edges: [], bindings: [], nativeOnly: [],
+      virtualOnly: [], omissions: [], counts: null, virtual: null };
+  }
+  const kinds = new Map(accepted.map(f => [f, kindOf(f)]));
+  const tsFiles = accepted.filter(f => kinds.get(f) === "ts");
+  // The virtual side: resolveProject on the same sources, exactly as without this option.
+  const virtualInput = { files: Object.fromEntries(accepted.filter(f => kinds.get(f) !== "package").map(f => [f, input.files[f]])) };
+  if (input.entry !== undefined) virtualInput.entry = input.entry;
+  const virtual = resolve(virtualInput);
+
+  const texts = new Map(accepted.filter(f => kinds.get(f) !== "lira").map(f => [ROOT + f, input.files[f]]));
+  const host = virtualHost(texts);
+  const program = ts.createProgram({ rootNames: tsFiles.map(f => ROOT + f), options: compiler.options, host });
+  const checker = program.getTypeChecker();
+
+  // Native diagnostics, kept apart from the virtual graph.
+  const diagnostics = [...program.getOptionsDiagnostics(), ...program.getGlobalDiagnostics()].map(nativeDiagnostic);
+  for (const file of tsFiles) {
+    const sf = program.getSourceFile(ROOT + file);
+    diagnostics.push(...program.getSyntacticDiagnostics(sf).map(nativeDiagnostic), ...program.getSemanticDiagnostics(sf).map(nativeDiagnostic));
+  }
+  const within = (file, start, end) => diagnostics.filter(d => d.file === file && d.start >= start && d.end <= end).map(d => d.code);
+  const span = n => {
+    const name = n.getSourceFile().fileName, file = key(name);
+    return { file, start: n.getStart(), end: n.end, ...(file === null && name.startsWith(LIB) ? { library: name.slice(LIB.length) } : {}) };
+  };
+
+  const moduleOf = file => virtual.modules.find(m => m.file === file);
+  const spanOf = (file, path) => moduleOf(file)?.spans?.[path] ?? null;
+  const edges = [], bindings = [], nativeOnly = [], matchedLinks = new Set();
+
+  // The checker's target of one module specifier: the source file it binds
+  // to, an ambient module declaration, or nothing.
+  const nativeEdge = (sf, specifier) => {
+    const symbol = checker.getSymbolAtLocation(specifier);
+    const fileDecl = symbol?.declarations?.find(ts.isSourceFile);
+    const ambient = fileDecl ? null : symbol?.declarations?.find(ts.isModuleDeclaration);
+    const mode = formatName(ts.getModeForUsageLocation(sf, specifier, compiler.options));
+    const codes = within(key(sf.fileName), specifier.getStart(), specifier.end);
+    if (fileDecl && key(fileDecl.fileName) !== null)
+      return { symbol, native: { status: "resolved", file: key(fileDecl.fileName), format: formatName(fileDecl.impliedNodeFormat), mode, diagnostics: codes } };
+    if (ambient) return { symbol, native: { status: "ambient", declaration: span(ambient), mode, diagnostics: codes } };
+    return { symbol: null, native: { status: "missing", mode, diagnostics: codes } };
+  };
+
+  const edgeStatus = (native, v) => {
+    if (v.status === "opaque") return ["unverified", "virtual-unsupported"];
+    if (v.status === "absent") return ["unverified", "virtual-absent"];
+    if (native.status === "ambient") return v.status === "resolved" ? ["mismatch", "different-target"] : ["unverified", "native-ambient"];
+    if (native.status === "resolved") {
+      if (v.status === "resolved") return v.to === native.file ? ["verified", null] : ["mismatch", "different-target"];
+      if (v.status === "external") return ["unverified", "virtual-external"];
+      return ["mismatch", "virtual-edge-unresolved"];
+    }
+    return v.status === "resolved" ? ["mismatch", "native-module-missing"] : ["missing", "native-module-missing"];
+  };
+
+  // The checker's answer for one imported or re-exported name. Diagnostics
+  // are those inside the whole item (`a as b`: TS2305 is reported on `a`).
+  const nativeBinding = (nameNode, rangeNode, imported, edge) => {
+    const base = { diagnostics: within(key(rangeNode.getSourceFile().fileName), rangeNode.getStart(), rangeNode.end) };
+    if (edge.native.status === "missing") return { state: "module-missing", declarations: [], ...base };
+    const alias = checker.getSymbolAtLocation(nameNode);
+    const target = alias && alias.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(alias) : null;
+    const moduleFile = target?.declarations?.find(ts.isSourceFile);
+    if (moduleFile) return { state: "resolved", module: key(moduleFile.fileName), declarations: [], ...base };
+    const declarations = (target?.declarations ?? []).map(span);
+    if (declarations.length) return { state: "resolved", declarations, ...base };
+    if (imported !== null && edge.symbol && !checker.tryGetMemberInModuleExports(imported, edge.symbol))
+      return { state: "export-missing", declarations: [], ...base };
+    return { state: "alias-unresolved", declarations: [], ...base };
+  };
+
+  // What resolveProject said about one item, from its documented link and
+  // issue contract (D100-D105). Nothing is inferred beyond those fields.
+  const edgeState = vEdge => vEdge.status === "absent" ? { state: "absent" } : vEdge.status === "opaque" ? { state: "unsupported" }
+    : vEdge.status === "missing" || vEdge.status === "outside" ? { state: "edge-unresolved" }
+    : vEdge.status === "external" ? { state: "edge-external" } : null;
+  // `export * as ns from "./m.js"` (D103): the module exports ns at the
+  // statement and its `* as ns` clause is recorded at /namespace; ns names
+  // the resolved module. It binds no link, so it is read from the module's
+  // export list and its edge, never guessed.
+  const virtualNamespaceExport = (from, vEdge, name, startOfClause) => {
+    const early = edgeState(vEdge);
+    if (early) return early;
+    if (spanOf(from, `${vEdge.path}/namespace`)?.start !== startOfClause) return { state: "absent" };
+    if (!moduleOf(from).exports.some(e => e.name === name && e.path === vEdge.path)) return { state: "absent" };
+    if (!moduleOf(vEdge.to)?.ir) return { state: "target-unreadable" };
+    return { state: "namespace-export", module: vEdge.to };
+  };
+  const virtualBinding = (from, vEdge, itemPath, startOfName, namespace) => {
+    const early = edgeState(vEdge);
+    if (early) return early;
+    if (!namespace && spanOf(from, itemPath)?.start !== startOfName) return { state: "absent" };
+    const link = virtual.links.find(l => l.from === from && (namespace ? l.binding === "namespace" && l.at === vEdge.path : l.binding !== "namespace" && l.at === itemPath));
+    if (link) {
+      matchedLinks.add(link);
+      if (link.binding === "namespace") return { state: "linked", link, module: link.to };
+      if (link.namespaceModule) return { state: "linked", link, module: link.namespaceModule };
+      const file = link.origin ? link.origin.file : link.to, path = link.origin ? link.origin.declaration : link.declaration;
+      const at = path ? spanOf(file, path) : null;
+      return { state: "linked", link, declaration: at ? { file, path, start: at.start, end: at.end } : null };
+    }
+    const issue = virtual.issues.find(i => i.file === from && i.path === itemPath && /^import-(not-exported|unverified|type-as-value)$/.test(i.code));
+    if (issue?.code === "import-not-exported") return { state: "not-exported", issue: issue.code };
+    if (issue?.code === "import-type-as-value") return { state: "type-as-value", issue: issue.code };
+    // import-unverified: reason is set for cycle and unresolved hops, opaque
+    // lists opaque export text; the remaining case is several possible declarations.
+    if (issue) return { state: issue.reason ?? (issue.opaque ? "opaque" : "ambiguous"), issue: issue.code };
+    if (!moduleOf(vEdge.to)?.ir) return { state: "target-unreadable" };
+    return { state: "absent" };
+  };
+
+  // [status, reason, relation, matched]. matched is the one native
+  // declaration the relation is about; the other native declarations of the
+  // symbol (overload signatures, merged declarations) stay listed in
+  // native.declarations and are not claimed to equal the virtual one.
+  const bindingStatus = (n, v) => {
+    const nativeReason = "native-" + n.state;
+    if (v.state === "linked" || v.state === "namespace-export") {
+      if (n.state !== "resolved") return ["mismatch", nativeReason, null];
+      if (v.module !== undefined) return n.module === v.module ? ["verified", null, "module"] : ["mismatch", "different-module", null];
+      if (n.module !== undefined) return ["mismatch", "different-declaration", null];
+      if (!v.declaration) return ["unverified", "virtual-no-span", null];
+      const d = v.declaration;
+      const exact = n.declarations.find(x => x.file === d.file && x.start === d.start && x.end === d.end);
+      if (exact) return ["verified", null, "exact", exact];
+      // Source containment: the virtual declaration (such as a whole
+      // `export const` statement) encloses exactly one compiler declaration.
+      const inside = n.declarations.filter(x => x.file === d.file && d.start <= x.start && x.end <= d.end);
+      if (inside.length === 1) return ["verified", null, "contains", inside[0]];
+      if (inside.length > 1) return ["unverified", "ambiguous-containment", null];
+      return ["mismatch", "different-declaration", null];
+    }
+    if (v.state === "not-exported") return n.state === "resolved" ? ["mismatch", "virtual-not-exported", null] : ["missing", nativeReason, null];
+    if (v.state === "edge-unresolved") return n.state === "resolved" ? ["mismatch", "virtual-edge-unresolved", null] : ["missing", nativeReason, null];
+    if (v.state === "edge-external") return n.state === "resolved" ? ["unverified", "virtual-external", null] : ["missing", nativeReason, null];
+    const reason = { unresolved: "virtual-unresolved-hop" }[v.state] ?? "virtual-" + v.state;
+    return ["unverified", reason, null];
+  };
+
+  for (const from of tsFiles) {
+    const sf = program.getSourceFile(ROOT + from);
+    for (const statement of sf.statements) {
+      const importEquals = ts.isImportEqualsDeclaration(statement) && ts.isExternalModuleReference(statement.moduleReference) ? statement.moduleReference.expression : null;
+      const specifier = importEquals ?? ((ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) ? statement.moduleSpecifier : null);
+      if (!specifier || !ts.isStringLiteral(specifier)) continue;
+      const start = statement.getStart();
+      // A virtual edge belongs to the statement whose source range holds its
+      // recorded span (a namespace import records `* as ns`, not the whole statement).
+      const inside = s => s && s.start >= start && s.end <= statement.end;
+      const vFound = virtual.edges.find(e => e.from === from && inside(spanOf(from, e.path)));
+      const vEdge = vFound ? { status: vFound.status, to: vFound.to ?? null, path: vFound.path } : { status: "absent", to: null, path: null };
+      const edge = nativeEdge(sf, specifier);
+      const typeOnly = ts.isImportDeclaration(statement) ? !!statement.importClause?.isTypeOnly : !!statement.isTypeOnly;
+      const [status, reason] = edgeStatus(edge.native, vEdge);
+      edges.push({ from, start, end: statement.end, specifier: specifier.text, kind: ts.SyntaxKind[statement.kind], typeOnly,
+        native: edge.native, virtual: vEdge, status, reason });
+
+      const items = [];
+      if (ts.isImportDeclaration(statement) && statement.importClause) {
+        const clause = statement.importClause;
+        if (clause.name) items.push({ node: clause.name, imported: "default", index: 0, binding: "default" });
+        const named = clause.namedBindings;
+        if (named && ts.isNamespaceImport(named)) items.push({ node: named.name, imported: null, namespace: true, binding: "namespace" });
+        if (named && ts.isNamedImports(named)) named.elements.forEach((e, k) => items.push({ node: e.name, imported: (e.propertyName ?? e.name).text, index: k, at: e, binding: "import", typeOnly: e.isTypeOnly }));
+      } else if (ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+        statement.exportClause.elements.forEach((e, k) => items.push({ node: e.name, imported: (e.propertyName ?? e.name).text, index: k, at: e, binding: "reexport", typeOnly: e.isTypeOnly }));
+      } else if (ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamespaceExport(statement.exportClause)) {
+        // `export * as ns from`: one exported name for the whole module (D103); its range is `* as ns`.
+        items.push({ node: statement.exportClause.name, at: statement.exportClause, imported: null, binding: "namespace-reexport" });
+      } else if (importEquals) items.push({ node: statement.name, imported: null, namespace: true, binding: "import-equals" });
+
+      for (const item of items) {
+        const n = nativeBinding(item.node, item.at ?? item.node, item.imported, edge);
+        // The item span is the whole specifier (`a as b`) for named items, as in resolveProject.
+        const itemStart = (item.at ?? item.node).getStart();
+        const itemPath = vEdge.path && item.index !== undefined ? `${vEdge.path}/items/${item.index}` : null;
+        const v = item.binding === "import-equals" ? { state: vEdge.status === "absent" ? "absent" : "unsupported" }
+          : item.binding === "namespace-reexport" ? virtualNamespaceExport(from, vEdge, item.node.text, itemStart)
+          : virtualBinding(from, vEdge, itemPath, itemStart, !!item.namespace);
+        const [bStatus, bReason, relation, matched] = bindingStatus(n, v);
+        const entry = { from, name: item.node.text, imported: item.imported, binding: item.binding,
+          typeOnly: typeOnly || !!item.typeOnly, at: { start: itemStart, end: (item.at ?? item.node).end },
+          native: { state: n.state, declarations: n.declarations, ...(n.module !== undefined ? { module: n.module } : {}), diagnostics: n.diagnostics },
+          virtual: { state: v.state, ...(v.link ? { to: v.link.to, ...(v.link.origin ? { origin: v.link.origin } : {}) } : {}),
+            ...(v.declaration !== undefined ? { declaration: v.declaration } : {}), ...(v.module !== undefined ? { module: v.module } : {}),
+            ...(v.issue ? { issue: v.issue } : {}) },
+          status: bStatus, reason: bReason, ...(relation ? { relation } : {}), ...(matched ? { matched } : {}) };
+        // Names the virtual resolver did not model at all are listed separately.
+        (v.state === "absent" || v.state === "unsupported" ? nativeOnly : bindings).push(entry);
+      }
+    }
+  }
+
+  const virtualOnly = virtual.links.filter(l => !matchedLinks.has(l) && kinds.get(l.from) === "ts")
+    .map(l => ({ from: l.from, at: l.at, name: l.name, to: l.to, binding: l.binding }));
+  const omissions = edges.filter(e => e.native.status === "missing")
+    .map(e => ({ from: e.from, specifier: e.specifier, start: e.start, end: e.end, diagnostics: e.native.diagnostics }));
+  const files = accepted.map(file => {
+    const sf = kinds.get(file) === "ts" ? program.getSourceFile(ROOT + file) : null;
+    return { file, kind: kinds.get(file), ...(sf ? { format: formatName(sf.impliedNodeFormat) } : {}) };
+  });
+  return {
+    status: "measured", issues: [],
+    compiler: { typescript: ts.version, ...compiler.settings, fixed: { noEmit: true, skipLibCheck: true, types: [], allowJs: false } },
+    files, diagnostics, edges, bindings, nativeOnly, virtualOnly, omissions,
+    counts: { edges: countBy(edges), bindings: countBy(bindings), nativeOnly: nativeOnly.length, virtualOnly: virtualOnly.length,
+      omissions: omissions.length, diagnostics: diagnostics.length },
+    virtual,
+  };
+}

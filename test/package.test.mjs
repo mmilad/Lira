@@ -127,6 +127,27 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     // Conservative: no name link points into opaque text.
     assert.ok(!r.links.some(l => l.at.startsWith(c.path)), language);
   }
+  // LIRA-117: a strict consumer of the opt-in native import evidence. It
+  // only reads results; the virtual map below is compiled, never executed.
+  writeFileSync(join(full, "native.mts"), [
+    'import { compareNativeImports, type NativeImports, type NativeBinding } from "@mmilad/lira/typescript";',
+    "const files = {",
+    '  "app.mts": "import { id } from \\"./dep.js\\"\\nimport { id as other } from \\"./dep\\"\\n",',
+    '  "dep.ts": "export function id(x: number): number {\\n  return x\\n}\\n",',
+    "};",
+    'const r: NativeImports = compareNativeImports({ files, compiler: { module: "NodeNext", moduleResolution: "NodeNext" } });',
+    'if (r.status !== "measured") throw Error(JSON.stringify(r.issues));',
+    "const row = (b: NativeBinding) => [b.name, b.status, b.reason, b.relation ?? null, b.native.state, b.virtual.state];",
+    'const refused = compareNativeImports({ files: { "./x.ts": "" }, compiler: { module: "NodeNext", moduleResolution: "NodeNext", target: "ES2022" } });',
+    "console.log(JSON.stringify({ edges: r.edges.map(e => [e.specifier, e.status, e.native.status, e.native.diagnostics]),",
+    "  bindings: r.bindings.map(row), counts: r.counts.edges, virtual: r.virtual.links.length, refused: refused.status }));",
+  ].join("\n"));
+  tsc("native.mts");
+  assert.deepEqual(JSON.parse(node(full, "native.mjs")), {
+    edges: [["./dep.js", "verified", "resolved", []], ["./dep", "mismatch", "missing", [2835]]],
+    bindings: [["id", "verified", null, "exact", "resolved", "linked"], ["other", "mismatch", "native-module-missing", null, "module-missing", "linked"]],
+    counts: { verified: 1, mismatch: 1, missing: 0, unverified: 0 }, virtual: 2, refused: "refused",
+  });
   assert.equal(consumer.py.code, pySource);
   // TS names are resolved; Python input currently reports no links at all.
   assert.deepEqual(consumer.ts.links.filter(l => l.at.startsWith("/body/2/")),
