@@ -1,4 +1,5 @@
 // @ts-check
+import { bindingLeaves } from "../symbols.mjs";
 /** @param {never} expression @returns {never} */
 function unhandled(expression) {
   throw Error("Unknown expression " + JSON.stringify(expression));
@@ -14,7 +15,9 @@ export function segment(s) {
 
 /** @param {{params: import("../../api/ir.mjs").Parameter[]}} n */
 export function params(n) {
-  return "(" + n.params.map(p => "name" in p ? p.name : p.text).join(", ") + ")";
+  return "(" + n.params.map(p => p.kind === "ts.binding_parameter"
+    ? bindingLeaves(p.pattern, "").map(l => l.name).join(", ")
+    : "name" in p ? p.name : p.text).join(", ") + ")";
 }
 
 /** @param {import("../../api/ir.mjs").Expression} e @returns {string} */

@@ -7,6 +7,15 @@
 
 const CALLABLE = new Set(["function", "method", "constructor", "getter", "setter"]);
 
+/** @param {import("../api/ir.mjs").BindingPattern | import("../api/ir.mjs").BindingName} node
+ * @param {string} path
+ * @returns {{name: string, path: string}[]} */
+export function bindingLeaves(node, path) {
+  if (node.kind === "ts.binding_name") return [{ name: node.name, path }];
+  return node.elements.flatMap((e, i) => e.kind === "ts.hole" ? []
+    : bindingLeaves(e.target, path + "/elements/" + i + "/target"));
+}
+
 export function symbolsOf(ir) {
   if (!ir?.module || !Array.isArray(ir.body)) throw TypeError("Expected Lira IR");
   const out = [];
@@ -17,6 +26,20 @@ export function symbolsOf(ir) {
     const id = prefix + (container ? container.slice(prefix.length) + "." : "") + name + (n > 1 ? "#" + n : "");
     out.push({ id, kind, name, path, container: container ?? null });
     return id;
+  }
+  // Anonymous callbacks have no named container. Keep their pattern leaves
+  // under the nearest named declaration, with the full lexical IR path.
+  function patterns(n, path, container, counts, statementRoot = false) {
+    if (!n || typeof n !== "object" || n.kind === "opaque" || n.op === "opaque") return;
+    if (n.kind === "ts.binding_parameter" || n.op === "ts.for_of") {
+      for (const leaf of bindingLeaves(n.pattern, path + "/pattern"))
+        declare(container, counts, n.op ? "variable" : "parameter", leaf.name, leaf.path);
+    }
+    for (const [key, child] of Object.entries(n)) {
+      if (statementRoot && ["then", "else", "body"].includes(key))
+        statements(child, path + "/" + key, container, counts);
+      else patterns(child, path + "/" + key, container, counts);
+    }
   }
   function statements(list, base, container, counts) {
     (list ?? []).forEach((n, i) => statement(n, `${base}/${i}`, container, counts));
@@ -30,13 +53,17 @@ export function symbolsOf(ir) {
       return;
     }
     if (n.op === "for") declare(container, counts, "variable", n.name, path);
-    for (const key of ["then", "else", "body"]) statements(n[key], `${path}/${key}`, container, counts);
+    patterns(n, path, container, counts, true);
   }
   function define(n, path, container, counts) {
     const name = n.name ?? n.kind;
     const id = declare(container, counts, n.kind, name, path);
     const inner = new Map();
-    (n.params ?? []).forEach((p, i) => { if (p.kind !== "opaque") declare(id, inner, "parameter", p.name, `${path}/params/${i}`); });
+    (n.params ?? []).forEach((p, i) => {
+      if (p.name) declare(id, inner, "parameter", p.name, `${path}/params/${i}`);
+      patterns(p, `${path}/params/${i}`, id, inner);
+    });
+    patterns(n.init, path + "/init", id, inner);
     (n.members ?? []).forEach((m, i) => { if (m.op !== "opaque") define(m, `${path}/members/${i}`, id, inner); });
     if (CALLABLE.has(n.kind) || n.body) statements(n.body, path + "/body", id, inner);
   }

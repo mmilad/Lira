@@ -36,13 +36,33 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
 export type PredicateSubject = { parameter: string; receiver?: never } | { receiver: true; parameter?: never };
 /** LIRA-114 (D112): `x is T` needs its type; an assertion may omit it (`asserts x`). */
 export type PredicateClaim = { asserts?: never; type: TypeRef } | { asserts: true; type?: TypeRef };
+/** LIRA-120. Identifier leaves alone own compiler declarations. */
+export interface BindingName { kind: "ts.binding_name"; name: string }
+export interface BindingElement {
+  kind: "ts.binding_element";
+  key?: string;
+  computed?: Expression;
+  target: BindingName | BindingPattern;
+  default?: Expression;
+  rest?: true;
+}
+export type BindingPattern =
+  | { kind: "ts.array_pattern"; elements: (BindingElement | { kind: "ts.hole" })[] }
+  | { kind: "ts.object_pattern"; elements: BindingElement[] };
+export interface BindingParameter {
+  kind: "ts.binding_parameter";
+  pattern: BindingPattern;
+  type: TypeRef | null;
+  default?: Expression;
+}
+
 /**
  * LIRA-108 (D106): TypeScript-only parameter forms of an identifier
  * parameter: `...name` (rest), `name?` (optional) and `name = value`
  * (default, read after the parameter name; never evaluated by facts).
  */
 export type Parameter = { kind?: never; name: string; type: TypeRef | null; rest?: true; optional?: true; default?: Expression }
-  | ParameterProperty | (Opaque & { kind: "opaque" });
+  | BindingParameter | ParameterProperty | (Opaque & { kind: "opaque" });
 /**
  * D115 (TypeScript only): a constructor parameter property as written,
  * `private readonly x?: T` or `public x: T = value`, with its modifiers in
@@ -153,6 +173,8 @@ export type Statement = { id?: string } & (
   | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
+  | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
+  | { op: "ts.expression"; value: Invoke | NativeChain }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
   | { op: "while"; condition: Expression; body: Statement[] }
   /**

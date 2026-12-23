@@ -118,7 +118,20 @@ export function keywordsOf(ir) {
     });
   }
   // LIRA-108 (D106): rest, optional and default parameters are TypeScript only.
+  function pattern(node, path) {
+    node.elements.forEach((e, i) => {
+      if (e.kind === "ts.hole") return;
+      const at = path + "/elements/" + i;
+      expression(e.computed, at + "/computed");
+      expression(e.default, at + "/default");
+      if (e.target.elements) pattern(e.target, at + "/target");
+    });
+  }
   function paramForm(p, path) {
+    if (p.kind === "ts.binding_parameter") {
+      out.push({ keyword: p.kind, path });
+      pattern(p.pattern, path + "/pattern");
+    }
     if (p.rest === true) out.push({ keyword: "ts.param.rest", path });
     if (p.optional === true) out.push({ keyword: "ts.param.optional", path });
     if (p.default) {
@@ -182,6 +195,11 @@ export function keywordsOf(ir) {
         n.params.forEach((p, i) => param(p, `${path}/params/${i}`));
         typeKeywords(n.returns, path + "/returns", out);
         return;
+      case "ts.expression":
+      case "ts.for_of":
+        out.push({ keyword: n.op, path });
+        if (n.pattern) pattern(n.pattern, path + "/pattern");
+        break;
       // LIRA-111 (D108): a C-style for loop and its clauses; ++ and -- keep their form.
       case "ts.for":
         out.push({ keyword: "ts.for", path });
@@ -256,6 +274,9 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type_parameter", description: "A TypeScript type parameter of a class, a method or an arrow function" },
   { id: "ts.type_parameter.constraint", description: "A TypeScript type parameter constraint (T extends C)" },
   { id: "ts.type_parameter.default", description: "A TypeScript type parameter default (T = D)" },
+  { id: "ts.binding_parameter", description: "A destructured TypeScript parameter" },
+  { id: "ts.expression", description: "A TypeScript call statement on a computed receiver or chain" },
+  { id: "ts.for_of", description: "A TypeScript for-of loop with a binding pattern" },
   { id: "ts.for", description: "A TypeScript C-style for loop (for (init; condition; update))" },
   { id: "ts.signature", description: "A TypeScript function signature without a body (an overload or a declare function)" },
   { id: "ts.declare", description: "The TypeScript declare modifier (an ambient declaration)" },
@@ -311,6 +332,9 @@ const HINTS = {
   "ts.type.indexed": "Lira types cannot look up a property type by key yet; write the property's type instead (LIRA-112).",
   "ts.type.predicate": "Lira functions return values and have no type predicates; a boolean result would drop the narrowing callers rely on (LIRA-114).",
   "ts.type.asserts": "Lira has no assertion functions; a void result would drop the narrowing after the call (LIRA-114).",
+  "ts.binding_parameter": "A destructured parameter requires TypeScript binding semantics (LIRA-120).",
+  "ts.expression": "This call statement requires TypeScript receiver semantics (LIRA-120).",
+  "ts.for_of": "This loop requires TypeScript iteration and destructuring semantics (LIRA-120).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
   "ts.chain": "Lira has no optional access and no access on a call or index result yet; a plain member, index or call would drop the short-circuit or evaluate differently (LIRA-118).",
   "ts.typeof": "Lira has no runtime type test; typeof answers with TypeScript's own type names and reads undeclared names without throwing (LIRA-119).",

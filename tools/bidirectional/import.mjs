@@ -393,12 +393,47 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const parameter = guard(n => modelParameter(n), "kind");
   // LIRA-113 (D111): a signature's parameters have exactly read types.
   const exactParameter = guard(n => modelParameter(n, true), "kind");
-  // LIRA-108 (D106): an identifier parameter may be optional (`x?: T`),
-  // have a default (`x: T = value`) or collect the rest (`...xs: T[]`);
-  // these are TypeScript-only flags. Destructuring, `this`, modifiers and
-  // combinations TypeScript rejects stay opaque. The default is read as an
-  // ordinary expression after the parameter name is declared; its reads
-  // link like any other read, and facts never evaluate it.
+  // BindingElement owns the symbol, but only its identifier spells the local.
+  function bindingPattern(n) {
+    const array = ts.isArrayBindingPattern(n);
+    const elements = n.elements.map((e, i) => {
+      if (ts.isOmittedExpression(e)) return mark(e, { kind: "ts.hole" });
+      const element = { kind: "ts.binding_element" };
+      if (e.dotDotDotToken) {
+        if (e.propertyName || e.initializer || i !== n.elements.length - 1 ||
+            n.elements.hasTrailingComma || (!array && !ts.isIdentifier(e.name))) reject(e);
+        element.rest = true;
+      }
+      const key = e.propertyName;
+      if (key) {
+        if (ts.isComputedPropertyName(key)) element.computed = bindingExpression(key.expression);
+        else if (ts.isIdentifier(key) || ts.isStringLiteral(key) || ts.isNumericLiteral(key)) element.key = key.getText();
+        else reject(key);
+      }
+      element.target = ts.isIdentifier(e.name)
+        ? mark(e.name, declare(e, { kind: "ts.binding_name", name: identifier(e.name) }))
+        : bindingPattern(e.name);
+      if (e.initializer) element.default = bindingExpression(e.initializer);
+      return mark(e, element);
+    });
+    return mark(n, { kind: array ? "ts.array_pattern" : "ts.object_pattern", elements });
+  }
+
+  function bindingExpression(n) {
+    const result = expr(n);
+    if (containsOpaque(result)) reject(n);
+    return result;
+  }
+
+  function inputParameter(n) {
+    if (ts.isIdentifier(n.name)) return parameter(n);
+    if (n.modifiers || n.dotDotDotToken || n.questionToken) reject(n);
+    const value = { kind: "ts.binding_parameter", pattern: bindingPattern(n.name), type: type(n.type) };
+    if (n.initializer) value.default = bindingExpression(n.initializer);
+    return mark(n, value);
+  }
+
+  // LIRA-108: ordinary identifier parameters may be optional, defaulted or rest.
   function modelParameter(n, exact = false) {
     if (n.modifiers || !ts.isIdentifier(n.name) || n.name.getText() === "this" ||
         (n.questionToken && n.initializer) || (n.dotDotDotToken && (n.questionToken || n.initializer)))
@@ -545,7 +580,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // LIRA-109 (D107): with constraints and defaults too; modifiers keep the lambda opaque.
       if (n.modifiers || (n.typeParameters && !simpleTypeParameters(n))) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
-        kind: "lambda", receiver: "lexical", params: n.parameters.map(parameter), returns: returnType(n, n.type),
+        kind: "lambda", receiver: "lexical", params: n.parameters.map(inputParameter), returns: returnType(n, n.type),
       });
       if (n.typeParameters) typeParameters(n, lambda);
       if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
@@ -663,6 +698,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isForOfStatement(n) && !n.awaitModifier && ts.isVariableDeclarationList(n.initializer)) {
       const list = n.initializer;
       const d = list.declarations[0];
+      if (d && !ts.isIdentifier(d.name)) {
+        const mode = list.getFirstToken().getText();
+        if (!["const", "let"].includes(mode) || list.declarations.length !== 1 || d.type || d.initializer || d.exclamationToken) reject(n);
+        return mark(n, { op: "ts.for_of", mode, iterable: expr(n.expression),
+          pattern: bindingPattern(d.name), body: branch(n.statement) });
+      }
       if (list.getFirstToken().kind !== K.ConstKeyword || list.declarations.length !== 1 || d.type || d.initializer)
         reject(list, "Expected for (const name of items)");
       const loop = declare(d, { op: "for", name: identifier(d.name) });
@@ -730,7 +771,21 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const e = n.expression;
       if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
         return mark(n, { op: "super", args: e.arguments.map(expr) });
-      if (ts.isCallExpression(e)) return mark(n, call(e, true));
+      if (ts.isCallExpression(e)) {
+        const before = checkpoint();
+        try {
+          return mark(n, call(e, true));
+        } catch (error) {
+          if (!(error instanceof Unsupported)) throw error;
+          rollback(before);
+        }
+        const value = modelExpr(e);
+        if (value.kind !== "invoke" && value.kind !== "ts.chain") reject(n);
+        // (obj).method() and (obj.field).method() lose their grouping
+        // in an invoke and would reparse as ordinary name-path calls.
+        if (value.kind === "invoke" && ["ref", "member", "opaque"].includes(value.receiver.kind)) reject(n);
+        return mark(n, { op: "ts.expression", value });
+      }
       // LIRA-31 (D082): await on one direct call, as a statement.
       if (ts.isAwaitExpression(e) && ts.isCallExpression(skipParens(e.expression)))
         return mark(n, { op: "await", value: call(skipParens(e.expression)) });
@@ -810,7 +865,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     const value = declare(n, {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
-      modifiers, params: n.parameters.map(readParameter),
+      modifiers, params: n.parameters.map(!signature && (kind === "function" || kind === "method")
+        ? inputParameter : readParameter),
     });
     // LIRA-114 (D112): a function or method result may be a type predicate;
     // an accessor's or an async result's predicate stays opaque.

@@ -23,12 +23,12 @@
           "opaque": 0
         },
         "statement": {
-          "modeled": 18,
-          "opaque": 3
+          "modeled": 26,
+          "opaque": 1
         },
         "expression": {
-          "modeled": 92,
-          "opaque": 10
+          "modeled": 121,
+          "opaque": 12
         },
         "type": {
           "modeled": 32,
@@ -49,11 +49,15 @@
           "count": 2
         },
         {
-          "family": "statement ts.syntax.ForOfStatement",
-          "count": 2
+          "family": "expression ts.syntax.BinaryExpression.InKeyword",
+          "count": 1
         },
         {
           "family": "expression ts.syntax.CallExpression",
+          "count": 1
+        },
+        {
+          "family": "expression ts.syntax.ObjectLiteralExpression",
           "count": 1
         },
         {
@@ -234,27 +238,23 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 78,
+          "modeled": 79,
           "opaque": 1
         },
         "statement": {
-          "modeled": 56,
-          "opaque": 3
+          "modeled": 59,
+          "opaque": 1
         },
         "expression": {
-          "modeled": 283,
+          "modeled": 302,
           "opaque": 3
         },
         "type": {
-          "modeled": 58,
+          "modeled": 62,
           "opaque": 1
         }
       },
       "topOpaque": [
-        {
-          "family": "statement ts.syntax.ExpressionStatement",
-          "count": 3
-        },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
           "count": 1
@@ -269,6 +269,10 @@
         },
         {
           "family": "expression ts.syntax.ObjectLiteralExpression",
+          "count": 1
+        },
+        {
+          "family": "statement ts.syntax.ExpressionStatement",
           "count": 1
         },
         {

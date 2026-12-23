@@ -1,3 +1,4 @@
+import { bindingLeaves } from "../symbols.mjs";
 import { params, value, segment } from "./value.mjs";
 import { checkBindings, displayType } from "../lira_semantics.mjs";
 
@@ -13,6 +14,8 @@ export function operations(ir) {
     const root = arg?.kind === "ref" ? arg.name : arg?.kind === "member" ? arg.parts[0] : null;
     if (root !== null && (root === "this" || inputs.has(root))) events.push({ action: "forward", name: value(arg), at, scope: currentScope });
   };
+  const inputNames = n => n.params.flatMap(p => p.pattern
+    ? bindingLeaves(p.pattern, "").map(l => l.name) : p.name ? [p.name] : []);
   let currentScope = "";
   // LIRA-118 (D117): a native chain in evaluation order: the base once, then
   // each segment (an element's index, a call's arguments) followed by its
@@ -55,6 +58,13 @@ export function operations(ir) {
     const list = key => n[key]?.forEach((item, i) => visit(item, at + "/" + key + "/" + i, scope));
     const args = key => n[key]?.forEach((item, i) => { visit(item, at + "/" + key + "/" + i, scope); currentScope = scope; forwards(item, at + "/" + key + "/" + i); });
     const saved = inputs;
+    const bindings = () => {
+      if (!n.params.some(p => p.pattern)) return;
+      n.params.forEach((p, i) => {
+        if (p.pattern) visit(p, at + "/params/" + i, scope);
+        else if (p.default) visit(p.default, at + "/params/" + i + "/default", scope);
+      });
+    };
     switch (n.op === "define" ? "define" : n.kind ?? n.op) {
       case "define":
         event(n.kind, n.name);
@@ -63,7 +73,8 @@ export function operations(ir) {
         if (!n.params && inputs.has(n.name)) { inputs = new Set(inputs); inputs.delete(n.name); }
         if (n.params) {
           scope = at;
-          inputs = new Set(n.params.filter(p => p.name).map(p => p.name));
+          inputs = new Set(inputNames(n));
+          bindings();
         }
         child("init"); list("members"); list("body");
         if (n.params) inputs = saved;
@@ -72,7 +83,8 @@ export function operations(ir) {
         event("lambda", "lexical");
         scope = at;
         // A lambda's own parameters join the captured ones; captures stay inputs.
-        inputs = new Set([...inputs, ...n.params.filter(p => p.name).map(p => p.name)]);
+        inputs = new Set([...inputs, ...inputNames(n)]);
+        bindings();
         if (n.expression) {
           child("expression");
           event("return", "expression");
@@ -114,6 +126,19 @@ export function operations(ir) {
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;
       case "if": child("condition"); event("branch", value(n.condition)); list("then"); list("else"); break;
+      case "ts.expression": child("value"); break;
+      case "ts.binding_parameter": child("default"); child("pattern"); break;
+      case "ts.array_pattern": case "ts.object_pattern": list("elements"); break;
+      case "ts.hole": break;
+      case "ts.binding_element": child("computed"); child("default"); child("target"); break;
+      case "ts.binding_name": event("bind", n.name); break;
+      case "ts.for_of":
+        child("iterable");
+        inputs = new Set(inputs);
+        for (const leaf of bindingLeaves(n.pattern, "")) inputs.delete(leaf.name);
+        event("loop", n.mode); child("pattern"); list("body");
+        inputs = saved;
+        break;
       case "for": child("iterable"); event("for", n.name); list("body"); break;
       case "break": case "continue": event(n.op, ""); break;
       case "while": child("condition"); event("loop", value(n.condition)); list("body"); break;
@@ -205,6 +230,12 @@ export function describe(ir, links = []) {
     } else if (n.op === "ts.signature") {
       // LIRA-113 (D111): types only; it runs nothing.
       say("Declares a signature of " + n.name + params(n) + " without a body");
+    } else if (n.op === "ts.expression") {
+      say("Evaluates " + value(n.value)); nested("value");
+    } else if (n.op === "ts.for_of") {
+      say("Iterates over " + value(n.iterable) + " binding " +
+        bindingLeaves(n.pattern, "").map(l => l.name).join(", "));
+      nested("iterable"); many("body", depth + 1);
     } else if (n.op === "ts.for") {
       // LIRA-111 (D108): a C-style loop, described clause by clause.
       say("Loops" + (n.condition ? " while " + value(n.condition) : " until it is left"));

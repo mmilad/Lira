@@ -100,13 +100,13 @@ test("plain type parameters on arrows and methods; constraints, defaults and mod
   assert.deepEqual([constraint.kind, constraint.text], ["opaque", "object"]);
 });
 
-test("destructuring, this, modifiers and invalid combinations stay opaque with their diagnostics", () => {
+test("destructuring is modeled beside opaque this and invalid combinations with their diagnostics", () => {
   const source = "export class P {\n  constructor(private x?: number) {\n  }\n}\n" +
     "export function h(this: P, { a }: { a: number }, b?: number = 1): void {\n}\n" +
     "export function rest(...c: number[] = []): void {\n}\n";
   const r = read(source);
   const params = [...r.ir.body[1].params, ...r.ir.body[2].params];
-  assert.deepEqual(params.map(p => p.kind === "opaque" ? p.text : p.name), ["this: P", "{ a }: { a: number }", "b?: number = 1", "...c: number[] = []"]);
+  assert.deepEqual(params.map(p => p.kind === "opaque" ? p.text : p.kind), ["this: P", "ts.binding_parameter", "b?: number = 1", "...c: number[] = []"]);
   // TS1015 (question mark and initializer) and TS1048 (rest initializer) are kept.
   assert.deepEqual(r.diagnostics.map(d => d.code).filter(c => c === 1015 || c === 1048).sort(), [1015, 1048]);
   // An optional parameter property was opaque (LIRA-26, D114); D115 models it
