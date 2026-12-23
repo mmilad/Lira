@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkManifest, compileProject, fetchSlice, gitBlobSha, loadSlice, measureProject, measureSlice, rawUrl }
+import { baselineSummary, checkManifest, compileProject, fetchSlice, gitBlobSha, loadSlice, measureProject, measureSlice, nativeEvidenceSummary, rawUrl }
   from "../../tools/ts_project_gate.mjs";
 
 const MANIFEST = JSON.parse(readFileSync(new URL("../frozen/typescript-slices.json", import.meta.url), "utf8"));
@@ -144,6 +144,38 @@ test("project measurement separates diagnostics, graph, bindings, omissions and 
   assert.ok(!m.coverage.topOpaque.some(f => f.family === "declaration ts.syntax.ImportDeclaration"));
   const is = m.files.find(f => f.file === "lib/is.ts");
   assert.deepEqual([is.status, is.nativeAst, is.categories.expression.opaque, is.categories.type.opaque], ["modeled", "equal", 0, 0]);
+});
+
+test("LIRA-117: native evidence is measured separately from graph stability under the same caps", () => {
+  const m = measureProject(FILES, { omitted: OMITTED });
+  const n = m.nativeEvidence;
+  assert.equal(n.status, "measured");
+  // graphRoundTrip says only that the virtual graph survives regeneration.
+  assert.deepEqual(m.graphRoundTrip, { status: "equal", comparedMapsEqual: true, substituted: [] });
+  // The same compiler caps give the same native diagnostics as the gate's own project compile.
+  assert.deepEqual(n.diagnostics.map(d => [d.file, d.code, d.start, d.end]), m.diagnostics.original.diagnostics.map(d => [d.file, d.code, d.start, d.end]));
+  assert.deepEqual(n.edges.map(e => [e.specifier, e.native.status, e.native.file ?? null, e.native.format ?? null, e.virtual.to, e.status, e.reason]), [
+    ["./is.js", "resolved", "lib/is.ts", "esm", "lib/is.ts", "verified", null],
+    ["./types.js", "resolved", "lib/types.ts", "esm", "lib/types.ts", "verified", null],
+    ["./gone.js", "missing", null, null, null, "missing", "native-module-missing"],
+  ]);
+  const fnEnd = FILES["lib/is.ts"].indexOf("}") + 1, ifaceEnd = FILES["lib/types.ts"].lastIndexOf("}") + 1;
+  assert.deepEqual(n.bindings.map(b => [b.name, b.native.declarations, b.virtual.state, b.status, b.reason, b.relation ?? null]), [
+    ["id", [{ file: "lib/is.ts", start: 0, end: fnEnd }], "linked", "verified", null, "exact"],
+    ["Options", [{ file: "lib/types.ts", start: 0, end: ifaceEnd }], "linked", "verified", null, "exact"],
+    ["gone", [], "edge-unresolved", "missing", "native-module-missing", null],
+  ]);
+  assert.deepEqual(n.omissions.map(o => [o.from, o.specifier, o.diagnostics]), [["lib/main.ts", "./gone.js", [2307]]]);
+  assert.equal(n.virtual, undefined, "the report does not repeat the virtual project");
+  // The recordable summary is separate from the frozen baseline summary, which is unchanged.
+  const summary = nativeEvidenceSummary(m);
+  assert.deepEqual(summary.counts.edges, { verified: 2, mismatch: 0, missing: 1, unverified: 0 });
+  assert.deepEqual(summary.edges[2], ["lib/main.ts", "./gone.js", "missing", null, "missing", null, "missing", "native-module-missing"]);
+  const report = { commit: "0".repeat(40), ...m };
+  assert.deepEqual(Object.keys(baselineSummary(report)), ["commit", "fileStatus", "categories", "topOpaque", "diagnosticParity", "graphParity", "bindings", "unresolved"]);
+  // A CommonJS package type changes the native format, not the virtual map.
+  const cjs = measureProject(FILES, { compiler: { packageType: "commonjs" } }).nativeEvidence;
+  assert.deepEqual(cjs.edges.map(e => [e.native.format ?? null, e.native.mode, e.status]), [["cjs", "cjs", "verified"], ["cjs", "cjs", "verified"], [null, "cjs", "missing"]]);
 });
 
 test("a refused file is reported and its original text stands in for it in the generated project", () => {

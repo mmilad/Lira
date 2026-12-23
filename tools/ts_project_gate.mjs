@@ -17,7 +17,10 @@
 //   with multiplicity and exact spans;
 // - compares the native module graph and import bindings with Lira's
 //   resolveProject edges and links, and classifies unresolved specifiers as
-//   intentionally omitted (manifest) or unexpected.
+//   intentionally omitted (manifest) or unexpected;
+// - LIRA-117: reports compareNativeImports (nativeEvidence: the checker's
+//   actual targets and declaration spans per edge and item against the
+//   virtual links), separately from graphRoundTrip (virtual graph stability).
 // No user source is executed. Usage:
 //   node tools/ts_project_gate.mjs fetch <manifest> --cache <dir>
 //   node tools/ts_project_gate.mjs measure <manifest> --cache <dir> [--slice id]
@@ -25,7 +28,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { resolveProject } from "@mmilad/lira/typescript";
+import { resolveProject, compareNativeImports } from "@mmilad/lira/typescript";
 import { ts, readLib } from "./bidirectional/platform.mjs";
 import { diagnostic, diagnosticIdentity } from "./bidirectional/compiler.mjs";
 import { keywordsOf, isOpaqueKeyword } from "./keywords.mjs";
@@ -341,6 +344,15 @@ export function measureProject(files, { compiler = {}, omitted = [] } = {}) {
     nativeOnly: g.nativeOnly.map(b => [b.from, b.name, b.imported, b.typeOnly, b.declarations.map(d => d.file)]),
   });
   const graphEqual = graphIdentity(graph) === graphIdentity(generatedGraph);
+  // LIRA-117 (D116): the checker's targets and declarations against the
+  // virtual links of the original files, under the same caps (the synthetic
+  // package.json included). This is measured native evidence; graphRoundTrip
+  // only says the virtual graph survives regeneration.
+  const { packageType = "module", lib = ["lib.es2022.d.ts"], verbatimModuleSyntax = false } = compiler;
+  const nativeEvidence = compareNativeImports({
+    files: { ...files, "package.json": JSON.stringify({ type: packageType }) },
+    compiler: { module: "NodeNext", moduleResolution: "NodeNext", strict: true, lib, verbatimModuleSyntax },
+  });
   return {
     files: perFile,
     coverage: {
@@ -359,6 +371,27 @@ export function measureProject(files, { compiler = {}, omitted = [] } = {}) {
     generatedGraph,
     graphRoundTrip: { status: substituted.length ? "partial" : graphEqual ? "equal" : "changed",
       comparedMapsEqual: graphEqual, substituted },
+    nativeEvidence: nativeSummary(nativeEvidence),
+  };
+}
+
+// LIRA-117: the native comparison without the embedded virtual project.
+function nativeSummary(e) {
+  if (e.status !== "measured") return { status: e.status, issues: e.issues };
+  return { status: e.status, counts: e.counts, edges: e.edges, bindings: e.bindings, nativeOnly: e.nativeOnly,
+    virtualOnly: e.virtualOnly, omissions: e.omissions, diagnostics: e.diagnostics };
+}
+
+// The recordable part of nativeEvidence: per edge and binding the native
+// target, the virtual answer, status and reason; exact spans for bindings.
+export function nativeEvidenceSummary(report) {
+  const e = report.nativeEvidence;
+  if (e.status !== "measured") return { status: e.status, issues: e.issues.map(i => [i.code, i.file ?? i.option ?? null]) };
+  return {
+    status: e.status, counts: e.counts,
+    edges: e.edges.map(x => [x.from, x.specifier, x.native.status, x.native.file ?? null, x.virtual.status, x.virtual.to, x.status, x.reason]),
+    bindings: [...e.bindings, ...e.nativeOnly].map(b => [b.from, b.name, b.native.state, b.native.module ?? b.native.declarations,
+      b.virtual.state, b.virtual.module ?? b.virtual.declaration ?? null, b.status, b.reason, b.relation ?? null]),
   };
 }
 
@@ -419,9 +452,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       const report = measureSlice(slice, file => readFileSync(cachePath(cache, slice, file)));
       console.log(JSON.stringify(report));
       if (report.status !== "verified") process.exitCode = 1;
-      else if (expected && JSON.stringify(expected.slices[slice.id]) !== JSON.stringify(baselineSummary(report))) {
-        console.error(slice.id + ": changed from the recorded measurement baseline");
-        process.exitCode = 1;
+      else if (expected) {
+        // LIRA-117: native evidence is compared only once it is recorded
+        // under nativeEvidence; the rest of the snapshot is compared as before.
+        const { nativeEvidence: recorded, ...rest } = expected.slices[slice.id] ?? {};
+        if (JSON.stringify(rest) !== JSON.stringify(baselineSummary(report))) {
+          console.error(slice.id + ": changed from the recorded measurement baseline");
+          process.exitCode = 1;
+        }
+        if (recorded === undefined) console.error(slice.id + ": native evidence measured but not recorded: " + JSON.stringify(nativeEvidenceSummary(report)));
+        else if (JSON.stringify(recorded) !== JSON.stringify(nativeEvidenceSummary(report))) {
+          console.error(slice.id + ": native evidence changed from the recorded baseline");
+          process.exitCode = 1;
+        }
       }
     }
   }

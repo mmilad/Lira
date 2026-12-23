@@ -21,6 +21,8 @@ node tools/ts_project_gate.mjs fetch test/frozen/typescript-slices.json --cache 
 node tools/ts_project_gate.mjs measure test/frozen/typescript-slices.json --cache .cache/ts-slices --baseline test/frozen/typescript-baseline.json
 ```
 
+The baseline comparison covers `baselineSummary` exactly as before. A slice's `nativeEvidence` entry is compared only once it is recorded. Until then `measure` prints the measured native summary on stderr and does not fail on it (LIRA-117).
+
 `fetch` is the only network step. It downloads `https://raw.githubusercontent.com/<repo>/<commit>/<path>` for the license and every file, prints their hashes and writes only verified bytes. `measure` reads only the cache paths named by the manifest. It refuses any file whose blob, size or SHA-256 differs, and reports unreadable files without analyzing them. The optional baseline comparison returns a nonzero exit code for changed observations; update the snapshot only after reviewing the change.
 
 ## What is measured
@@ -37,6 +39,7 @@ node tools/ts_project_gate.mjs measure test/frozen/typescript-slices.json --cach
   - Each Lira link's declaration span is compared with the compiler's aliased declarations. Parity is `exact`, `contains` (the Lira declaration encloses the compiler's, as for a `const` statement) or `different`.
   - Compiler bindings without a Lira link are listed under `nativeOnly`.
 - **Import outcomes:** Lira's `missing`, `unverified`, `unsupported`, `notExported` and `outside` are listed separately. `resolveProject` has no ambiguity outcome, so `ambiguous` is reported as unmeasured, not assumed zero.
+- **Native evidence (LIRA-117):** `nativeEvidence` is the `compareNativeImports` comparison (D116) of the original files under the same caps. It gives, per edge and per imported or re-exported name, the checker's actual target and declaration spans next to the virtual answer, with `verified`, `mismatch`, `missing` or `unverified` and a reason, plus `nativeOnly`, `virtualOnly`, `omissions` and the native diagnostics. This is measured native comparison. `graphRoundTrip` remains the separate check that the virtual graph survives regeneration; neither implies the other.
 
 ## Limits
 

@@ -112,6 +112,116 @@
         "intentional": 2,
         "unexpected": 0,
         "stale": 0
+      },
+      "nativeEvidence": {
+        "status": "measured",
+        "counts": {
+          "edges": {
+            "verified": 1,
+            "mismatch": 0,
+            "missing": 2,
+            "unverified": 0
+          },
+          "bindings": {
+            "verified": 1,
+            "mismatch": 0,
+            "missing": 3,
+            "unverified": 0
+          },
+          "nativeOnly": 0,
+          "virtualOnly": 0,
+          "omissions": 2,
+          "diagnostics": 7
+        },
+        "edges": [
+          [
+            "source/utils/merge.ts",
+            "../types/options.js",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "source/utils/merge.ts",
+            "../types/hooks.js",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "source/utils/merge.ts",
+            "./is.js",
+            "resolved",
+            "source/utils/is.ts",
+            "resolved",
+            "source/utils/is.ts",
+            "verified",
+            null
+          ]
+        ],
+        "bindings": [
+          [
+            "source/utils/merge.ts",
+            "KyHeadersInit",
+            "module-missing",
+            [],
+            "edge-unresolved",
+            null,
+            "missing",
+            "native-module-missing",
+            null
+          ],
+          [
+            "source/utils/merge.ts",
+            "Options",
+            "module-missing",
+            [],
+            "edge-unresolved",
+            null,
+            "missing",
+            "native-module-missing",
+            null
+          ],
+          [
+            "source/utils/merge.ts",
+            "Hooks",
+            "module-missing",
+            [],
+            "edge-unresolved",
+            null,
+            "missing",
+            "native-module-missing",
+            null
+          ],
+          [
+            "source/utils/merge.ts",
+            "isObject",
+            "resolved",
+            [
+              {
+                "file": "source/utils/is.ts",
+                "start": 70,
+                "end": 161
+              }
+            ],
+            "linked",
+            {
+              "file": "source/utils/is.ts",
+              "path": "/body/0",
+              "start": 57,
+              "end": 162
+            },
+            "verified",
+            null,
+            "contains"
+          ]
+        ]
       }
     },
     "immer-common": {
@@ -211,6 +321,272 @@
         "intentional": 10,
         "unexpected": 0,
         "stale": 0
+      },
+      "nativeEvidence": {
+        "status": "measured",
+        "counts": {
+          "edges": {
+            "verified": 2,
+            "mismatch": 0,
+            "missing": 10,
+            "unverified": 0
+          },
+          "bindings": {
+            "verified": 0,
+            "mismatch": 0,
+            "missing": 0,
+            "unverified": 11
+          },
+          "nativeOnly": 0,
+          "virtualOnly": 0,
+          "omissions": 10,
+          "diagnostics": 21
+        },
+        "edges": [
+          [
+            "src/internal.ts",
+            "./utils/env",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./utils/errors",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./types/types-external",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./types/types-internal",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./utils/common",
+            "resolved",
+            "src/utils/common.ts",
+            "resolved",
+            "src/utils/common.ts",
+            "verified",
+            null
+          ],
+          [
+            "src/internal.ts",
+            "./utils/plugins",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./core/scope",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./core/finalize",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./core/proxy",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./core/immerClass",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/internal.ts",
+            "./core/current",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/utils/common.ts",
+            "../internal",
+            "resolved",
+            "src/internal.ts",
+            "resolved",
+            "src/internal.ts",
+            "verified",
+            null
+          ]
+        ],
+        "bindings": [
+          [
+            "src/utils/common.ts",
+            "DRAFT_STATE",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "DRAFTABLE",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "Objectish",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "Drafted",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "AnyObject",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "AnyMap",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "AnySet",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "ImmerState",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "ArchType",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "die",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ],
+          [
+            "src/utils/common.ts",
+            "StrictMode",
+            "export-missing",
+            [],
+            "unresolved",
+            null,
+            "unverified",
+            "virtual-unresolved-hop",
+            null
+          ]
+        ]
       }
     },
     "vscode-arrays": {
@@ -348,6 +724,153 @@
         "intentional": 3,
         "unexpected": 0,
         "stale": 0
+      },
+      "nativeEvidence": {
+        "status": "measured",
+        "counts": {
+          "edges": {
+            "verified": 2,
+            "mismatch": 0,
+            "missing": 3,
+            "unverified": 0
+          },
+          "bindings": {
+            "verified": 1,
+            "mismatch": 0,
+            "missing": 3,
+            "unverified": 1
+          },
+          "nativeOnly": 0,
+          "virtualOnly": 0,
+          "omissions": 3,
+          "diagnostics": 7
+        },
+        "edges": [
+          [
+            "src/vs/base/common/arrays.ts",
+            "./arraysFind.js",
+            "resolved",
+            "src/vs/base/common/arraysFind.ts",
+            "resolved",
+            "src/vs/base/common/arraysFind.ts",
+            "verified",
+            null
+          ],
+          [
+            "src/vs/base/common/arrays.ts",
+            "./cancellation.js",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/vs/base/common/arrays.ts",
+            "./errors.js",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/vs/base/common/arrays.ts",
+            "./sequence.js",
+            "missing",
+            null,
+            "missing",
+            null,
+            "missing",
+            "native-module-missing"
+          ],
+          [
+            "src/vs/base/common/arraysFind.ts",
+            "./arrays.js",
+            "resolved",
+            "src/vs/base/common/arrays.ts",
+            "resolved",
+            "src/vs/base/common/arrays.ts",
+            "verified",
+            null
+          ]
+        ],
+        "bindings": [
+          [
+            "src/vs/base/common/arrays.ts",
+            "findFirstIdxMonotonousOrArrLen",
+            "resolved",
+            [
+              {
+                "file": "src/vs/base/common/arraysFind.ts",
+                "start": 2851,
+                "end": 3179
+              }
+            ],
+            "linked",
+            {
+              "file": "src/vs/base/common/arraysFind.ts",
+              "path": "/body/6",
+              "start": 2851,
+              "end": 3179
+            },
+            "verified",
+            null,
+            "exact"
+          ],
+          [
+            "src/vs/base/common/arrays.ts",
+            "CancellationToken",
+            "module-missing",
+            [],
+            "edge-unresolved",
+            null,
+            "missing",
+            "native-module-missing",
+            null
+          ],
+          [
+            "src/vs/base/common/arrays.ts",
+            "CancellationError",
+            "module-missing",
+            [],
+            "edge-unresolved",
+            null,
+            "missing",
+            "native-module-missing",
+            null
+          ],
+          [
+            "src/vs/base/common/arrays.ts",
+            "ISplice",
+            "module-missing",
+            [],
+            "edge-unresolved",
+            null,
+            "missing",
+            "native-module-missing",
+            null
+          ],
+          [
+            "src/vs/base/common/arraysFind.ts",
+            "Comparator",
+            "resolved",
+            [
+              {
+                "file": "src/vs/base/common/arrays.ts",
+                "start": 19826,
+                "end": 19884
+              }
+            ],
+            "opaque",
+            null,
+            "unverified",
+            "virtual-opaque",
+            null
+          ]
+        ]
       }
     }
   }

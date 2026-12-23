@@ -6,4 +6,11 @@ export { roundTrip };
 import { resolveProject as resolve } from "../tools/project.mjs";
 /** LIRA-28: resolve imports between the .lira, .ts and .mts files of an explicit file map. */
 export const resolveProject = input => resolve({ lira: parse, ts: parse }, input);
+import { compareNativeImports as compareNative } from "../tools/bidirectional/native-project.mjs";
+/**
+ * LIRA-117 (D116): opt-in compiler evidence for the imports of an explicit
+ * map, compiled by TypeScript with explicit module options and a virtual-only
+ * host, compared with resolveProject. resolveProject is unchanged.
+ */
+export const compareNativeImports = input => compareNative(resolveProject, input);
 export { symbolsOf } from "../tools/symbols.mjs";
