@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a555-13e0-7993-9380-1789a8b29e6f",
+  "number": 123,
+  "title": "Execute fixed TypeScript feature-matrix receipt checks at exact clean SHA",
+  "kind": "task",
+  "description": "Bundle independently reviewed receipt runner 9da5594fd861094b021a8dd6725c51990edc3637. Five fixed named authored tests, fixture blob and TS version checks, strict TAP 1/1 no skip and deterministic digest; execution receipts are not semantic attestation or release readiness.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-23T23:55:46.016Z",
+  "updatedAt": "2026-12-23T23:55:46.016Z"
+}
