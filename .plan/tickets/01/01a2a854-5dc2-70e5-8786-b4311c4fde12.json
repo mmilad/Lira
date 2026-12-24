@@ -5,26 +5,41 @@
   "title": "Isolate TypeScript native type spelling and diagnostic-preserving read boundary",
   "kind": "task",
   "description": "Extract pure TS type writer/signatures/heritage leaf first with compatibility reexports; introduce explicit per-unit read context separately. No new type syntax, recursive expression rewrite, Python rearrangement or grammar redesign.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Audit of import.mjs 69–396 directly importing dual emitter and using shared typeOrigins plus WeakMaps; responsibility and unit-context boundaries are mixed.",
   "acceptance": [
     {
       "text": "Exact compiler diagnostic message and source excerpt identity",
-      "met": false
+      "met": true
     },
     {
       "text": "Frozen six and both date-fns/type-fest with no source/graph drift",
-      "met": false
+      "met": true
     },
     {
       "text": "Package Chrome actual49 and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:53:51.042Z",
-  "updatedAt": "2026-12-24T13:53:51.042Z"
+  "updatedAt": "2026-12-24T15:55:55.581Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure upon coordinator publication and merge to develop of exact independently reviewed first type writer spelling phase; reader context remains LIRA169 TODO.",
+    "verifiedBy": "Exact 78437f strict integration15/15 report 6f2c0356173f17e66dcb038bad6de169f6ab788747dab876a7cac20acac483e9; full991/991 actual Chrome, package1/1, frozen6 and both real cache raw reports identical, actual49/49 digests unchanged; independent 1e2a273 and combined exact review.",
+    "changedFiles": [
+      ".plan/relationships/01/01a2a8b6-3378-7025-b6b3-e4d9b1e5ffb3.json",
+      ".plan/tickets/01/01a2a8b6-3325-73b1-ba2b-8feb10ab4f09.json"
+    ],
+    "commits": [
+      "78437f23015397a772d1a383b2ac07d9c8bd0037"
+    ]
+  },
+  "completedAt": "2026-12-24T15:55:55.581Z"
 }

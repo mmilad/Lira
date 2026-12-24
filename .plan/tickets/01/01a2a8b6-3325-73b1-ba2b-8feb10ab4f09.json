@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a8b6-3325-73b1-ba2b-8feb10ab4f09",
+  "number": 169,
+  "title": "Make native TypeScript type reading context explicit per unit",
+  "kind": "task",
+  "description": "Thread narrow explicit per-unit native type read context containing origins and actual compiler diagnostics/checker. Preserve uncertain external/transitive imported types and inferred values/class shapes, exact spelling comparison and smallest opaque boundaries. No new type syntax or fallback, expression/Python changes or project resolution unification. Extract in independently reviewable mechanical stages.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The mechanical LIRA161 writer phase leaves import.mjs global typeOrigins and source-keyed WeakMaps for compiler/checker and tuple/function/structural diagnostic evidence. Explicit per-unit ownership helps prevent accidental cross-unit state without changing type semantics.",
+  "acceptance": [
+    {
+      "text": "Exact before/after alternating valid refused and strict source unit controls",
+      "met": false
+    },
+    {
+      "text": "Type origin recording and compiler diagnostic excerpts/ordered spans preserved",
+      "met": false
+    },
+    {
+      "text": "Imported/transitive inferred value TypeQuery class and namespace uncertainty retains exact opacity",
+      "met": false
+    },
+    {
+      "text": "Exact IR/lexical/project graph frozen and both real cache measurements plus strict gate",
+      "met": false
+    },
+    {
+      "text": "Independent exact review before any feature expansion",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T15:40:42.661Z",
+  "updatedAt": "2026-12-24T15:40:42.661Z"
+}

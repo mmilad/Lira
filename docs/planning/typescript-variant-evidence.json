@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 2,
+  "profile": "TS-Native-1",
+  "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
+  "threshold": "partial-only",
+  "p0VariantCount": 199,
+  "conceptVariantCount": 44,
+  "sharedPins": [
+    {
+      "path": "package.json",
+      "blob": "9652061e89f42d9572a71887beb12b70bda01e17"
+    },
+    {
+      "path": "package-lock.json",
+      "blob": "bb61d999bd5b3d6791438b8169907da03572b292"
+    },
+    {
+      "path": "tools/ts_feature_receipts.mjs",
+      "blob": "daa29eea13e4c3425cea83788f653dbdd34149e8"
+    },
+    {
+      "path": "tools/ts_matrix_git_facts.mjs",
+      "blob": "7e99a3c294820695176d25b447bcb37587ff03ed"
+    }
+  ],
+  "mappings": [
+    {
+      "id": "cycle-live",
+      "catalog": "p0",
+      "variantId": "MOD-03.cycles#runtime",
+      "oracleDigest": "1304027dc6cf9599354bf1eb1e332015d11c3d3e05a139cf4011d1dd307f2a6c",
+      "axis": "runtimeSemantics",
+      "control": "positive",
+      "assertion": "Original and reprint authored .mts live cycle yields [[0,1],[1,2],2], checking evaluation order and live alias updates.",
+      "limitations": "No eager TDZ or declaration-only lane in this selector; no whole runtime variant credit.",
+      "fixture": {
+        "path": "test/api/p0-authored-module-proof.test.mjs",
+        "blob": "abb2a4eb299ecf7ddc55a2bb9881e52c4485cd9b"
+      },
+      "test": "P0 authored safe ESM cycle preserves live aliases, execution order and exact versus containing checker targets",
+      "mode": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "resolutionModes": [
+          "NodeNext-declarations"
+        ],
+        "transpile": {
+          "verbatimModuleSyntax": true,
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "target": "ES2022",
+          "strict": true
+        }
+      },
+      "cache": "none",
+      "helperPins": [
+        {
+          "path": "api/typescript.mjs",
+          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+        }
+      ],
+      "outputDigest": "1e656d64ce155e52526d219db2832c87ec3596f66d4194e92b98569452894e40",
+      "oldReceiptCaseId": null
+    },
+    {
+      "id": "cycle-eager-tdz",
+      "catalog": "p0",
+      "variantId": "MOD-03.cycles#runtime",
+      "oracleDigest": "1304027dc6cf9599354bf1eb1e332015d11c3d3e05a139cf4011d1dd307f2a6c",
+      "axis": "runtimeSemantics",
+      "control": "negative",
+      "assertion": "Both authored maps throw ReferenceError with exact Cannot access a before initialization message despite verified compiler bindings.",
+      "limitations": "Not a parse refusal; no type-only/declaration-only control or general cycle coverage.",
+      "fixture": {
+        "path": "test/api/p0-authored-module-proof.test.mjs",
+        "blob": "abb2a4eb299ecf7ddc55a2bb9881e52c4485cd9b"
+      },
+      "test": "P0 authored eager ESM cycle preserves TDZ ReferenceError despite valid compiler targets",
+      "mode": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "resolutionModes": [
+          "NodeNext-declarations"
+        ],
+        "transpile": {
+          "verbatimModuleSyntax": true,
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "target": "ES2022",
+          "strict": true
+        }
+      },
+      "cache": "none",
+      "helperPins": [
+        {
+          "path": "api/typescript.mjs",
+          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+        }
+      ],
+      "outputDigest": "7b822d65fd5cd09b6a44f9b5bc8fbc1e4af573cc191829e3858e36ace2b54afb",
+      "oldReceiptCaseId": null
+    },
+    {
+      "id": "cycle-project",
+      "catalog": "p0",
+      "variantId": "MOD-03.cycles#project",
+      "oracleDigest": "b699520657b72cb3455013a2f2b044f085c743ed70c2e78b62731c24448da0fb",
+      "axis": "nativeProjectResolution",
+      "control": "negative",
+      "assertion": "Original/reprint native and virtual comparisons distinguish exact terminal bindings from unresolved/ambiguous cycles, and verify namespace/module identity separately.",
+      "limitations": "Mixed positive/negative fixture; this row selects conservative no-link controls only. No complete variant credit, runtime, or raw AST claim.",
+      "fixture": {
+        "path": "test/api/native-module-cycles.test.mjs",
+        "blob": "1f52c223fc945b4d93618e1df0ea74b356f1fb36"
+      },
+      "test": "native compiler terminal origins and conservative cycle outcomes match on original and checked reprint maps",
+      "mode": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "packageType": "module",
+        "resolutionModes": [
+          "legacy",
+          "NodeNext-declarations"
+        ]
+      },
+      "cache": "none",
+      "helperPins": [
+        {
+          "path": "api/typescript.mjs",
+          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+        }
+      ],
+      "outputDigest": "c444cc48158db041ca9377bcaef37bf84aafa3d0bcbb6a06b020fcacd9fbe99f",
+      "oldReceiptCaseId": "MOD-03.cycles"
+    },
+    {
+      "id": "host-decoy",
+      "catalog": "p0",
+      "variantId": "API-03.host-isolation#host-decoy",
+      "oracleDigest": "89ab055a543de2dabb87200fce800e5eaefd21781d1756ba02e19f5cb49c19c4",
+      "axis": "nativeProjectResolution",
+      "control": "negative",
+      "assertion": "Generated physical relative and parent decoys, missing path and absolute path never resolve from host in either supplied-map mode; explicit supplied map wins.",
+      "limitations": "Not an OS sandbox, parse certification, or independent diagnostic-axis receipt.",
+      "fixture": {
+        "path": "test/api/p0-authored-module-proof.test.mjs",
+        "blob": "abb2a4eb299ecf7ddc55a2bb9881e52c4485cd9b"
+      },
+      "test": "P0 supplied maps ignore actual host files and expose exact missing, traversal and absolute-path diagnostics in both modes",
+      "mode": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "resolutionModes": [
+          "legacy",
+          "NodeNext-declarations"
+        ]
+      },
+      "cache": "none",
+      "helperPins": [
+        {
+          "path": "api/typescript.mjs",
+          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+        }
+      ],
+      "outputDigest": "909804bb1fe7bfdff41168ed79ec7689fec849cab58e31dac4b5c57f4fe4ac77",
+      "oldReceiptCaseId": null
+    },
+    {
+      "id": "callable-self",
+      "catalog": "concept",
+      "variantId": "TS.callable.named-expression-self-binding",
+      "oracleDigest": "35525ccd74d9ba72051c28c4255b1bebab02549e34f3cc215ed2714083d53e06",
+      "axis": "lexicalLinks",
+      "control": "positive",
+      "assertion": "Native checker and original/reprint Lira links distinguish inner named expression recursion and outer same-name local; exact declaration range comparison.",
+      "limitations": "No separate not-hoisted/exported control; no whole oracle, inferred-name, runtime, or portability credit.",
+      "fixture": {
+        "path": "test/api/p0-authored-callable-proof.test.mjs",
+        "blob": "816256e27f7ac3ed5f8ae2c7616fdfcb14018176"
+      },
+      "test": "authored callable names preserve explicit self recursion, anonymous inferred name and arrow provenance",
+      "mode": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleDetection": "Legacy",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "skipLibCheck": true,
+        "types": [],
+        "lib": [
+          "lib.es2022.d.ts"
+        ],
+        "transpile": {
+          "target": "ES2022",
+          "module": "CommonJS",
+          "strict": true
+        }
+      },
+      "cache": "none",
+      "helperPins": [
+        {
+          "path": "api/typescript.mjs",
+          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+        },
+        {
+          "path": "tools/bidirectional/index.mjs",
+          "blob": "ee496730a7261d795568b7fcb7ffb51b2d383a04"
+        }
+      ],
+      "outputDigest": "720ebf6ca0f4c3519b717d2741a6a560c7a93110d8670f6fb1b2e34d9527e2f7",
+      "oldReceiptCaseId": null
+    },
+    {
+      "id": "trivia-line-gap",
+      "catalog": "concept",
+      "variantId": "TS.trivia.line-leading-trailing",
+      "oracleDigest": "bfc5cb3ed9ca9a0344daed3281fa39ed020a3032739383584623380071b86dff",
+      "axis": "triviaRetention",
+      "control": "positive",
+      "assertion": "Strict sourceTrivia preserve: exact file-leading and node-trailing line comment text, ordered top-level gap pieces and generated slices.",
+      "limitations": "Selects line text retention only; no all placements, AST, diagnostic, attachment, or default-mode credit.",
+      "fixture": {
+        "path": "test/api/strict-source-trivia.test.mjs",
+        "blob": "d29660ed528d5cd524dc8fb5b8e6523e86181d49"
+      },
+      "test": "strict top-level file and adjacent grouped gaps retain exact ordered pieces and UTF16 source/generated ranges",
+      "mode": {
+        "typescript": "5.9.3",
+        "sourceTrivia": "preserve",
+        "targets": [
+          "ts",
+          "json",
+          "lira",
+          "py"
+        ],
+        "sourceMap": true
+      },
+      "cache": "none",
+      "helperPins": [
+        {
+          "path": "api/typescript.mjs",
+          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+        },
+        {
+          "path": "api/index.mjs",
+          "blob": "8981775f19c0759de8f747c318a0dac7285c0352"
+        },
+        {
+          "path": "tools/bidirectional/index.mjs",
+          "blob": "ee496730a7261d795568b7fcb7ffb51b2d383a04"
+        },
+        {
+          "path": "tools/emitters.mjs",
+          "blob": "d18b576845b659618f16a69d2ef8a72f0dbc453a",
+          "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+        },
+        {
+          "path": "tools/bidirectional/ts-type-spelling.mjs",
+          "blob": "e0842d3211c9895e768bda8d13526588ef3c31d0",
+          "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+        },
+        {
+          "path": "tools/bidirectional/dsl.mjs",
+          "blob": "6415ff5a903b7ada96c4d42a706e8a7468291c82"
+        },
+        {
+          "path": "tools/ts_project_gate.mjs",
+          "blob": "5e731737c53a01ebc5ccac77959abb1ec9aa5954"
+        },
+        {
+          "path": "tools/bidirectional/platform.mjs",
+          "blob": "1ec8da148a136357628c73038f9faf43f37d3375"
+        }
+      ],
+      "outputDigest": "e9162f82b9c48d6f7dfedb606f80962522c4880a5e05c27fd17582077eaa7b5c",
+      "oldReceiptCaseId": null
+    }
+  ],
+  "previousPolicy": {
+    "schemaVersion": 1,
+    "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
+    "registryCommit": "e8b8686fee540ceba2aad64cf7087d963bec4119",
+    "registryBlob": "a04c2ae1cc7c1942ad27a6372ec6ab29dbd55eb9",
+    "policyDigest": "a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590",
+    "supersededHelper": {
+      "proofId": "trivia-line-gap",
+      "path": "tools/emitters.mjs",
+      "blob": "b0da4abe17a144bdc03c3cbecd0b570d343dcc04",
+      "originCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d"
+    }
+  }
+}

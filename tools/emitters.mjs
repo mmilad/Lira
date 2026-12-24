@@ -1,5 +1,6 @@
 import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/module-spelling.mjs";
-import { validNativeTypeLiteral } from "./bidirectional/native-type-literals.mjs";
+import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
+export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
 import { hasNativeDeclarationProjection, hasNativePythonProjection } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
@@ -44,138 +45,6 @@ function isPrintCallee(callee) {
 
 function isAppendCallee(callee) {
   return callee?.kind === "ref" && !callee.ordinary && callee.name === "append";
-}
-
-// Opaque TypeScript keeps its exact text (D059). Parenthesize it where an
-// operator could bind into it; the reader removes the parentheses again.
-const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
-// `T | null[]` would mean a union with an array of null (LIRA-64); the same
-// holds for any union, and `readonly T[][]` differs from `(readonly T[])[]`.
-// LIRA-107: below a TypeScript-only kind the reader keeps parentheses as
-// explicit ts.paren groups, so such parts are printed as they are.
-const grouped = t => ["ts.union","nullable","ts.function"].includes(t?.kind);
-// LIRA-112: `(keyof T)[]` differs from `keyof T[]`; above TypeScript-only
-// kinds the reader drops parentheses, so the writer restores them.
-const arrayElement = t => grouped(t) || ["ts.readonly", "ts.keyof", "ts.intersection", "ts.readonly_tuple"].includes(t?.kind) ? `(${emitTsType(t)})` : wrapOpaque(t);
-
-function emitTsTupleElement(e) {
-  if (!e || !e.type || Object.keys(e).some(k=>!["type","label","optional","rest"].includes(k)) || (e.optional !== undefined && e.optional !== true) || (e.rest !== undefined && e.rest !== true)) throw Error("Invalid tuple element");
-  if (e.label !== undefined) {
-    if (typeof e.label !== "string" || !CHAIN_NAME.test(e.label)) throw Error("Invalid tuple label");
-    return `${e.rest ? "..." : ""}${e.label}${e.optional ? "?" : ""}: ${emitTsType(e.type)}`;
-  }
-  if (e.optional && e.rest) throw Error("Invalid unnamed tuple modifiers");
-  return `${e.rest ? "..." : ""}${emitTsType(e.type)}${e.optional ? "?" : ""}`;
-}
-function emitNativeTypeParameters(ps) {
-  if (ps === undefined) return "";
-  if (!Array.isArray(ps) || !ps.length) throw Error("Native type parameters need an ordered nonempty list");
-  return `<${ps.map(p=>{
-    if (!p || typeof p.name!=="string" || !CHAIN_NAME.test(p.name) || Object.keys(p).some(k=>!["name","constraint","default"].includes(k))) throw Error("Invalid native type parameter");
-    return p.name+(p.constraint===undefined?"":` extends ${emitTsType(p.constraint)}`)+(p.default===undefined?"":` = ${emitTsType(p.default)}`);
-  }).join(", ")}>`;
-}
-function emitNativeFunctionParameter(p) {
-  if(!p || typeof p.name!=="string" || !CHAIN_NAME.test(p.name) || !p.type || Object.keys(p).some(k=>!["name","type","rest","optional"].includes(k)) || (p.rest!==undefined&&p.rest!==true) || (p.optional!==undefined&&p.optional!==true) || (p.rest&&p.optional) || (p.name==="this"&&(p.rest||p.optional))) throw Error("Invalid native function type parameter");
-  return `${p.rest?"...":""}${p.name}${p.optional?"?":""}: ${emitTsType(p.type)}`;
-}
-export function emitNativeTypeMember(m) {
-  if (!m || typeof m!=="object") throw Error("Invalid native type member");
-  if (m.kind==="opaque" && m.language==="ts") return m.text;
-  const keys=(...allowed)=>Object.keys(m).every(k=>["kind",...allowed].includes(k));
-  const bool=k=>m[k]===undefined || m[k]===true;
-  const name=typeof m.name==="string" && CHAIN_NAME.test(m.name);
-  if (m.kind==="ts.property_signature") {
-    if(!keys("name","type","readonly","optional") || !name || !m.type || !bool("readonly") || !bool("optional")) throw Error("Invalid native property signature");
-    return `${m.readonly?"readonly ":""}${m.name}${m.optional?"?":""}: ${emitTsType(m.type)};`;
-  }
-  if (m.kind==="ts.index_signature") {
-    if(!keys("parameter","type","readonly") || !m.type || !bool("readonly") || !m.parameter || m.parameter.name==="this" || m.parameter.optional || m.parameter.rest) throw Error("Invalid native index signature");
-    return `${m.readonly?"readonly ":""}[${emitNativeFunctionParameter(m.parameter)}]: ${emitTsType(m.type)};`;
-  }
-  if (["ts.method_signature","ts.call_signature","ts.construct_signature"].includes(m.kind)) {
-    const method=m.kind==="ts.method_signature";
-    if(!keys("typeParameters","params","returns",...(method?["name","optional"]:[])) || (method&&(!name||!bool("optional"))) || !Array.isArray(m.params) || !m.returns) throw Error("Invalid native callable signature");
-    const head=method?m.name+(m.optional?"?":""):m.kind==="ts.construct_signature"?"new ":"";
-    return `${head}${emitNativeTypeParameters(m.typeParameters)}(${m.params.map(emitNativeFunctionParameter).join(", ")}): ${emitTsType(m.returns)};`;
-  }
-  throw Error("Unsupported native type member");
-}
-function emitNativeTypeMembers(members) {
-  if(!Array.isArray(members)) throw Error("Native structural type needs ordered members");
-  return members.length?`{\n${members.map(m=>"  "+emitNativeTypeMember(m)).join("\n")}\n}`:"{}";
-}
-export function emitNativeHeritageEntry(h) {
-  if(h?.kind==="opaque" && h.language==="ts") return h.text;
-  if(!h||typeof h.name!=="string"||!CHAIN_NAME.test(h.name)||Object.keys(h).some(k=>!["name","args"].includes(k))||(h.args!==undefined&&(!Array.isArray(h.args)||!h.args.length))) throw Error("Invalid native interface heritage");
-  return h.name+(h.args?`<${h.args.map(emitTsType).join(", ")}>`:"");
-}
-function emitNativeInterfaceHeritage(heritage) {
-  if(heritage===undefined) return "";
-  if(!Array.isArray(heritage)||!heritage.length) throw Error("Native interface heritage needs ordered entries");
-  return " extends "+heritage.map(emitNativeHeritageEntry).join(", ");
-}
-export function emitTsType(t) {
-  if (!t) return "void";
-  if (typeof t === "object" && t) {
-    if (t.kind === "opaque") return t.text;
-    if (t.kind === "nullable") return `${grouped(t.inner) ? `(${emitTsType(t.inner)})` : wrapOpaque(t.inner)} | null`;
-    if (t.kind === "list") return `${arrayElement(t.element)}[]`;
-    // LIRA-107: TypeScript-only structural annotations.
-    if (t.kind === "ts.any") return "any";
-    if (t.kind === "ts.unknown") return "unknown";
-    if (t.kind === "ts.undefined") return "undefined";
-    if (["ts.object","ts.never","ts.symbol","ts.bigint"].includes(t.kind)) return t.kind.slice(3);
-    if (t.kind === "ts.literal") {
-      if (!validNativeTypeLiteral(t.form,t.text)) throw Error("Invalid native literal type");
-      return t.text;
-    }
-    if (t.kind === "ts.intersection") {
-      if (!Array.isArray(t.types) || t.types.length < 2) throw Error("Intersection needs two or more operand types");
-      return t.types.map(emitTsType).join(" & ");
-    }
-    if (t.kind === "ts.tuple") {
-      if (!Array.isArray(t.elements)) throw Error("Tuple needs ordered elements");
-      return `[${t.elements.map(emitTsTupleElement).join(", ")}]`;
-    }
-    if (t.kind === "ts.readonly_tuple") {
-      if (t.type?.kind !== "ts.tuple") throw Error("Readonly tuple requires a tuple operand");
-      return `readonly ${emitTsType(t.type)}`;
-    }
-    if (t.kind === "ts.type_literal") {
-      if(Object.keys(t).some(k=>!["kind","members"].includes(k))) throw Error("Invalid native type literal");
-      return emitNativeTypeMembers(t.members);
-    }
-    if (t.kind === "ts.function") {
-      if (!Array.isArray(t.params) || !t.returns) throw Error("Native function type needs parameters and return type");
-      return `${emitNativeTypeParameters(t.typeParameters)}(${t.params.map(emitNativeFunctionParameter).join(", ")}) => ${emitTsType(t.returns)}`;
-    }
-    if (t.kind === "ts.generic") return `${t.name}<${t.args.map(emitTsType).join(", ")}>`;
-    if (t.kind === "ts.union") return t.types.map(emitTsType).join(" | ");
-    if (t.kind === "ts.readonly") return `readonly ${emitTsType(t.element)}[]`;
-    if (t.kind === "ts.paren") return `(${emitTsType(t.type)})`;
-    // LIRA-112 (D110): operands are exact parts, so they print as written.
-    if (t.kind === "ts.keyof") return `keyof ${emitTsType(t.type)}`;
-    if (t.kind === "ts.indexed") return `${emitTsType(t.object)}[${emitTsType(t.index)}]`;
-    // LIRA-114 (D112): a result type predicate; its operand is an exact part.
-    if (t.kind === "ts.predicate") {
-      // A malformed predicate is refused, never printed as another type.
-      if ((t.receiver === true) === (typeof t.parameter === "string") || (t.asserts !== true && t.type === undefined) ||
-          (t.asserts !== undefined && t.asserts !== true) || (t.receiver !== undefined && t.receiver !== true))
-        throw Error("A type predicate names one parameter or the receiver, and has a type unless it asserts");
-      const subject = (t.asserts ? "asserts " : "") + (t.receiver ? "this" : t.parameter);
-      return t.type === undefined ? subject : `${subject} is ${emitTsType(t.type)}`;
-    }
-    if (t.kind === "map") {
-      return `Record<${emitTsType(t.key)}, ${emitTsType(t.value)}>`;
-    }
-    if (t.kind === "named") return t.name;
-    if (t.kind === "function") return `((${t.params.map((p, k) => `p${k}: ${emitTsType(p)}`).join(", ")}) => ${emitTsType(t.returns)})`;
-    if (t.kind === "record") return `{ ${t.fields.map(f => `${f.name}: ${emitTsType(f.type)}`).join("; ")} }`;
-  }
-  if (t === "string" || t === "number" || t === "boolean") return t;
-  if (t === "null") return "null";
-  return t;
 }
 
 function emitPyType(t) {
@@ -357,7 +226,6 @@ function emitTsExprRaw(expr) {
 // LIRA-118 (D117): base, then each segment in order. A base that is itself a
 // chain is a group and always keeps its parentheses. A malformed chain is
 // refused, never printed as another program.
-const CHAIN_NAME = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*$/u;
 const CHAIN_KEYS = { property: ["segment", "name", "optional"], element: ["segment", "index", "optional"], call: ["segment", "args", "optional"], "non-null": ["segment", "optional"] };
 function emitNativeObject(expr) {
   if (!Array.isArray(expr.properties) || !expr.properties.length) throw Error("Native object requires properties");
@@ -365,21 +233,16 @@ function emitNativeObject(expr) {
   return `{ ${expr.properties.map(p => {
     if (!p?.value) throw Error("Native object property requires value");
     if (p.property === "spread" && keys(p,["property","value"])) return `...${emitTsExpr(p.value)}`;
-    if (p.property === "shorthand" && keys(p,["property","value"]) && p.value.kind === "ref" && CHAIN_NAME.test(p.value.name) && !p.value.ordinary) return p.value.name;
+    if (p.property === "shorthand" && keys(p,["property","value"]) && p.value.kind === "ref" && nativeNameSpelling(p.value.name) && !p.value.ordinary) return p.value.name;
     if (p.property === "computed" && p.key && typeof p.key === "object" && keys(p,["property","key","value"])) return `[${emitTsExpr(p.key)}]: ${emitTsExpr(p.value)}`;
     if (p.property !== "named" || !keys(p,["property","key","value"])) throw Error("Invalid native object property");
     const k = p.key;
-    const name = k?.form === "name" && keys(k,["form","text"]) && typeof k.text === "string" && CHAIN_NAME.test(k.text) ? k.text
+    const name = k?.form === "name" && keys(k,["form","text"]) && typeof k.text === "string" && nativeNameSpelling(k.text) ? k.text
       : k?.form === "string" && keys(k,["form","text"]) && typeof k.text === "string" ? JSON.stringify(k.text)
       : k?.form === "number" && keys(k,["form","value"]) && typeof k.value === "number" && Number.isFinite(k.value) && k.value >= 0 ? String(k.value) : null;
     if (name === null) throw Error("Invalid native object static key");
     return `${name}: ${emitTsExpr(p.value)}`;
   }).join(", ")} }`;
-}
-function emitNativeTypeArgs(args) {
-  if (args === undefined) return "";
-  if (!Array.isArray(args) || !args.length || args.some(a => !a?.type || Object.keys(a).length !== 1)) throw Error("Invalid generic type arguments");
-  return `<${args.map(a => emitTsType(a.type)).join(", ")}>`;
 }
 function emitTsChain(chain) {
   const { base, segments } = chain;
@@ -387,7 +250,7 @@ function emitTsChain(chain) {
   let out;
   if (base?.kind === "ts.chain") out = `(${emitTsExpr(base)})`;
   else if (["ts.as", "ts.satisfies", "ts.angle"].includes(base?.kind)) out = emitTsExpr(base);
-  else if (base?.kind === "ref" && typeof base.name === "string" && CHAIN_NAME.test(base.name) && !base.ordinary) out = emitTsExpr(base);
+  else if (base?.kind === "ref" && typeof base.name === "string" && nativeNameSpelling(base.name) && !base.ordinary) out = emitTsExpr(base);
   else throw Error("A chain starts at a name, this or a parenthesized chain");
   for (const s of segments) {
     const keys = s?.segment === "call" && Object.hasOwn(s, "typeArgs") ? [...CHAIN_KEYS.call, "typeArgs"] : CHAIN_KEYS[s?.segment];
@@ -398,7 +261,7 @@ function emitTsChain(chain) {
       if (s.optional) throw Error("Non-null assertion is not optional");
       out += "!";
     } else if (s.segment === "property") {
-      if (typeof s.name !== "string" || !CHAIN_NAME.test(s.name)) throw Error("A property segment needs a plain name");
+      if (typeof s.name !== "string" || !nativeNameSpelling(s.name)) throw Error("A property segment needs a plain name");
       out += (s.optional ? "?." : ".") + s.name;
     } else if (s.segment === "element") {
       if (!s.index || typeof s.index !== "object") throw Error("An element segment needs an index");
@@ -973,13 +836,6 @@ function emitTsForStep(step) {
   return emitTsForStepTraced(step);
 }
 
-// LIRA-109 (D107): `T extends C = D`, in declaration order.
-const emitTsTypeParam = (name, bound) => name +
-  (bound?.constraint !== undefined ? ` extends ${emitTsType(bound.constraint)}` : "") +
-  (bound?.default !== undefined ? ` = ${emitTsType(bound.default)}` : "");
-const emitTsTypeParams = node => node.typeParams?.length
-  ? `<${node.typeParams.map((t, i) => emitTsTypeParam(t, node.typeBounds?.[i])).join(", ")}>` : "";
-
 function emitPyParams(params, { staticMethod = false, isCtor = false } = {}) {
   const ps = (params || []).map((p) => `${p.name}: ${emitPyType(p.type)}`);
   if (staticMethod) return ps.join(", ");
@@ -1230,12 +1086,12 @@ function emitTsMemberRaw(member, indent, imported) {
 function emitTsDeclRaw(node, imported) {
   if (node.op === "opaque") return node.text;
   if (node.op === "ts.interface") {
-    if(typeof node.name!=="string" || !CHAIN_NAME.test(node.name) || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native interface");
+    if(typeof node.name!=="string" || !nativeNameSpelling(node.name) || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native interface");
     const mods=(node.modifiers.export?"export ":"")+(node.modifiers.declare?"declare ":"");
     return `${mods}interface ${node.name}${emitNativeTypeParameters(node.typeParameters)}${emitNativeInterfaceHeritage(node.heritage)} ${emitNativeTypeMembers(node.members)}`;
   }
   if (node.op === "ts.type_alias") {
-    if(typeof node.name!=="string" || !CHAIN_NAME.test(node.name) || !node.type || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native type alias");
+    if(typeof node.name!=="string" || !nativeNameSpelling(node.name) || !node.type || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native type alias");
     const mods=(node.modifiers.export?"export ":"")+(node.modifiers.declare?"declare ":"");
     return `${mods}type ${node.name}${emitNativeTypeParameters(node.typeParameters)} = ${emitTsType(node.type)};`;
   }

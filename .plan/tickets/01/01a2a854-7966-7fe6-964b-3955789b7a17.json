@@ -5,7 +5,7 @@
   "title": "Design bounded exact variant evidence registry and detached independent review",
   "kind": "task",
   "description": "Phase 1 caseId#variant and concept variant IDs, explicit atomic named assertion/axis/scope/cache/fixture+helper+lock exact pins, multiple receipts/case and unassessed/partial/failed/complete distinct. Start bounded module/callable/trivia proofs. Phase 2 external authenticated independent exact SHA/tree/policy/profile/runner/manifest digests, reviewed N/A and raw differences. No repo-self-attestation; absent trust remains false. Link acceptance obligations LIRA148/153 without widening them.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -34,5 +34,10 @@
     }
   ],
   "createdAt": "2026-12-24T13:53:58.118Z",
-  "updatedAt": "2026-12-24T13:53:58.118Z"
+  "updatedAt": "2026-12-24T15:29:41.799Z",
+  "assignee": {
+    "agent": "Codex",
+    "claimedAt": "2026-12-24T15:29:41.742Z",
+    "expiresAt": "2026-12-24T18:29:41.742Z"
+  }
 }

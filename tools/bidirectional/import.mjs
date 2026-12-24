@@ -9,7 +9,8 @@ import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
 import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault } from "./native-projections.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
-import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
+import { TS_HELPERS, nativeSpreadSpelling } from "../emitters.mjs";
+import { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./ts-type-spelling.mjs";
 
 const K = ts.SyntaxKind;
 // D059: the syntax of an opaque node names its kind, refined by the operator

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.2",
+  "version": "concepts-1.3",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -325,7 +325,8 @@
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/ts-lexical-evidence.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -343,7 +344,8 @@
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/ts-lexical-evidence.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -377,7 +379,8 @@
         "test/api/native-generators.test.mjs",
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -435,7 +438,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/lira_semantics.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -467,7 +471,8 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs"
+        "tools/lira_parser.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -477,7 +482,8 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs"
+        "tools/lira_parser.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -487,7 +493,8 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs"
+        "tools/lira_parser.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -497,7 +504,8 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs"
+        "tools/lira_parser.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -507,7 +515,8 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs"
+        "tools/lira_parser.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -517,7 +526,8 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs"
+        "tools/lira_parser.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -527,7 +537,8 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs"
+        "tools/lira_parser.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -549,7 +560,8 @@
         "tools/bidirectional/import.mjs",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -570,7 +582,8 @@
         "tools/bidirectional/import.mjs",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
     {
@@ -746,7 +759,8 @@
       "tools/bidirectional/ts-syntax-kind.mjs",
       "tools/bidirectional/ts-trivia-preserve.mjs",
       "tools/bidirectional/native-projections.mjs",
-      "tools/bidirectional/ts-lexical-evidence.mjs"
+      "tools/bidirectional/ts-lexical-evidence.mjs",
+      "tools/bidirectional/ts-type-spelling.mjs"
     ],
     "python": [
       "tools/bidirectional/python.mjs"
@@ -775,10 +789,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.1",
-    "digest": "258a6be2188a1c3bac6182e8b4d511d1a9dc2fe87aba7839d53cb03f7ab3ff46",
-    "commit": "b1e8a3b87eae49f933635fd2c443c290c3bfed96",
-    "change": "ownership-only; approved native projection and lexical finalization seams; record existing strict trivia leaf; no variant or profile changes",
+    "version": "concepts-1.2",
+    "digest": "b348abc63424679f496da85062eb34c3e38b2a0323d51d10c453e0323d080fa3",
+    "commit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
+    "change": "ownership-only; approved pure TypeScript type and signature spelling seam; no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }
