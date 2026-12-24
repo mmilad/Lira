@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a7eb-c462-768f-9224-9e6a3a94eb10",
+  "ticketId": "01a2a7eb-b5f2-7cd8-b03f-617dc1afaef7",
+  "body": "Team handoff | implementation | Claude | independent reviewer | isolated native generator feature from exact develop 6451626; no remote writes until coordinator review.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T11:59:36.034Z"
+}

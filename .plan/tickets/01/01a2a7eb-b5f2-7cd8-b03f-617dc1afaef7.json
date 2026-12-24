@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a7eb-b5f2-7cd8-b03f-617dc1afaef7",
+  "number": 149,
+  "title": "Model native TypeScript generators and yield",
+  "kind": "task",
+  "description": "Represent native generator functions and yield/delegation with authentic source spans and checked native reprint. Recover pinned VS Code groupAdjacentBy, preserve lazy iteration semantics and refuse unsupported portability.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Recover genuine frozen VS Code generator",
+      "met": false
+    },
+    {
+      "text": "Preserve exact native compiler and graph evidence",
+      "met": false
+    },
+    {
+      "text": "Authored runtime laziness yield delegation cleanup return throw",
+      "met": false
+    },
+    {
+      "text": "Explicit unsupported portability and old reader refusal",
+      "met": false
+    },
+    {
+      "text": "Independent review and gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T11:59:32.337Z",
+  "updatedAt": "2026-12-24T11:59:35.802Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T11:59:35.738Z",
+    "expiresAt": "2026-12-24T14:59:35.738Z"
+  }
+}
