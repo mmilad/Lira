@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {importTypeScript,importJSON,serializeIR} from '../../tools/bidirectional/index.mjs';
 import {runHistoricalReader} from '../../tools/ts_receipt_history.mjs';
 
-// Explicit opt-in; receipt runner requires this fixed offline cache and full
-// history, and refuses zero/skip counts. Normal shallow-clone suite omits it.
-if(process.env.LIRA_HISTORICAL_NPM_CACHE)test("fixed previous v2 reader accepts old canonical metadata and refuses new native declarations",()=>{
+// Explicit opt-in fixture outside default test/api glob; requires offline cache and full
+// history, no skip or soft fallback. Normal shallow-clone suite omits it.
+test("fixed previous v2 reader accepts old canonical metadata and refuses new native declarations",()=>{
   const oldSources=['export function f(x:number){return x===2;}','export function f(){do {} while(false);}',"import {n} from 'p\\x6bg';",'export type T = [first:number, second?:string];'];
   const newSources=['export function f(){let a=1,b=a+1;return b;}','export function f(){function h(){return 1;}return h();}'];
   const docs=[...oldSources,...newSources].map(s=>{const r=importTypeScript(s);assert.ok(r.ir,s);const saved=serializeIR(r.ir);assert.ok(saved.code,s);assert.equal(JSON.parse(saved.code).version,2,s);assert.deepEqual(importJSON(saved.code).ir,r.ir,s);return saved.code;});
@@ -21,4 +21,5 @@ if(process.env.LIRA_HISTORICAL_NPM_CACHE)test("fixed previous v2 reader accepts 
   }
   for(const observed of old.observations.slice(oldSources.length))assert.deepEqual(observed,{ir:null,errors:['invalid-json-ir']});
 });
+
 
