@@ -141,7 +141,7 @@ test("unsupported or uncertain forms keep the whole constructor's exact text and
     ["optional and default", "export class A {\n  constructor(public x?: number = 1) {\n  }\n}\n", 0, 0],
     ["default reads this", "export class A {\n  constructor(public x: number, y: number = this.x) {\n  }\n}\n", 0, 0],
     ["default reads super in a nested function", "class B {\n  m(): number {\n    return 1\n  }\n}\nexport class A extends B {\n  constructor(public x: number, f: () => number = () => super.m()) {\n    super()\n  }\n}\n", 1, 0],
-    ["unmodeled default", "export class A {\n  constructor(public x: number, y: number = x ?? 1) {\n  }\n}\n", 0, 0],
+    ["unmodeled default", "export class A {\n  constructor(public x: number, y: number = x & 1) {\n  }\n}\n", 0, 0],
     ["unmodeled body statement", "export class A {\n  constructor(public x: number) {\n    debugger\n  }\n}\n", 0, 0],
     ["overload signature", "export class A {\n  constructor(public x: number)\n  constructor(x: number) {\n  }\n}\n", 0, 0],
   ]) {

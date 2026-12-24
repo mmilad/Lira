@@ -37,6 +37,11 @@ test("spread primitives and nullish values remain native copies; duplicate diagn
   assert.ok(duplicate.diagnostics.some(d=>d.code===1117));
   const refused=roundTrip("const o={__proto__:null,['__proto__']:8};");assert.equal(refused.ok,false);assert.ok(refused.errors.some(e=>e.code==="diagnostics-changed"));
 });
+test("nullish constructor defaults keep real parameter-property semantics and links",()=>{
+  const source="export class A { constructor(public x:number|null, public y:number = x ?? 1) {} }";
+  const r=runBoth(source,({A})=>{assert.deepEqual(Object.keys(new A(null)),["x","y"]);assert.equal(new A(null).y,1);assert.equal(new A(0).y,0);assert.equal(new A(7,3).y,3);});
+  const p="/body/0/members/0/params/1/default";assert.equal(at(r.ir,p).kind,"ts.nullish");assert.equal(text(source,r,p),"x ?? 1");assert.ok(r.links.some(l=>l.at===p+"/left"&&l.binding==="/body/0/members/0/params/0"));
+});
 test("native object expression arrow bodies remain expressions including nested callbacks",()=>{
   const source="export const copy = (o:any) => ({...o}); export function outer(o:any) { return {...o, f:()=>({...o})}; }";
   const r=runBoth(source,({copy,outer})=>{const o={x:1};const c=copy(o);assert.deepEqual(c,o);assert.notEqual(c,o);const result=outer(o);assert.equal(result.x,1);assert.deepEqual(result.f(),o);assert.notEqual(result.f(),o);});
