@@ -25,6 +25,15 @@ function commentsOf(file) {
 }
 // Sorted real compiler comment tokens for the strict native trivia profile.
 export const compilerComments = file => commentsOf(file).sort((a,b)=>a.pos-b.pos||a.end-b.end);
+// The pinned compiler alone decides whether a block comment is JSDoc and
+// which syntax node receives each ordered documentation token. EOF and nested
+// owners are returned as real compiler nodes, not guessed declaration paths.
+export function compilerDocAttachments(file) {
+  const found=[];
+  function walk(n){for(const [ordinal,d] of (n.jsDoc??[]).entries())found.push({start:d.getStart(file),end:d.end,node:n,ordinal});ts.forEachChild(n,walk);}
+  walk(file);return found;
+}
+
 // The existing first-line module marker is reserved writer metadata.
 export const moduleMarker = source => /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source);
 const commentKind = (text, start) => text.startsWith("//", start) ? "SingleLineCommentTrivia" : "MultiLineCommentTrivia";
