@@ -1686,6 +1686,11 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
       const argumentsName=token.getText()==="arguments";
+      // Legacy shared shorthand records may carry the property symbol here.
+      // For arguments only, use the compiler's value symbol (or no symbol),
+      // so the implicit pseudo-symbol and actual shadows follow one rule.
+      if(argumentsName&&ts.isShorthandPropertyAssignment(token.parent)&&token.parent.name===token)
+        symbol=checker.getShorthandAssignmentValueSymbol(token.parent)??null;
       const argumentsOwner=argumentsName?ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)):undefined;
       // A shared arrow nested under a native callable can still reference the
       // actual outer ordinary arguments pseudo-symbol. It has no declaration
@@ -1696,6 +1701,13 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
         if(nativeCallableNodes.has(p)){nativeArgumentsContext=true;break;}
         if(p===argumentsOwner)break;
       }
+      // The pinned compiler creates an implicit arguments pseudo-symbol for
+      // ordinary functions/methods, also reached through lexical arrows.
+      // A modeled shadow has a genuine declaration; never invent an owner
+      // binding or classify the declaration-free pseudo-symbol as external.
+      const implicitArguments=!!(argumentsOwner?.body&&symbol?.name==="arguments"&&
+        symbol.flags===(ts.SymbolFlags.Property|ts.SymbolFlags.Transient)&&
+        !symbol.valueDeclaration&&!symbol.declarations?.length);
       let origin = receiver
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
         : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
@@ -1717,7 +1729,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       const binding = ambiguous ? "opaque" : !receiver && computedNativeNodes.has(origin) ? "unresolved" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
-        : insideOpaque(origin) ? "opaque" : (nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeArgumentsContext) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
+        : insideOpaque(origin) ? "opaque" : (implicitArguments||nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeArgumentsContext) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
       const capture = !!(target && owner && (ts.isArrowFunction(owner)||((nestedNativeNodes.has(owner)||nativeCallableNodes.has(owner))&&owner!==origin)) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };
