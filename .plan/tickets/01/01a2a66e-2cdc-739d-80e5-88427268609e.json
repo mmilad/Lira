@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a66e-2cdc-739d-80e5-88427268609e",
+  "number": 148,
+  "title": "Define and report bounded P0 TypeScript acceptance obligations",
+  "kind": "task",
+  "description": "Integrate independently reviewed explicit companion profile for all 61 P0 cases, required axes, proposed N/A and mandatory variants; no readiness declaration or alteration to existing matrix/evaluator/receipt semantics.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Every P0 case has some evidence but remaining required axes and variant gaps need explicit inventory before actual readiness.",
+  "acceptance": [
+    {
+      "text": "Preserve approved companion source and exact profile ancestry",
+      "met": false
+    },
+    {
+      "text": "Live lint and report reconcile all 61 P0 cases without conflating declarations with attested evidence",
+      "met": false
+    },
+    {
+      "text": "Adversarial profile/variant drift controls pass",
+      "met": false
+    },
+    {
+      "text": "Independent combined review and full actual gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T05:02:48.028Z",
+  "updatedAt": "2026-12-24T05:02:50.000Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T05:02:49.943Z",
+    "expiresAt": "2026-12-24T07:02:49.943Z"
+  }
+}
