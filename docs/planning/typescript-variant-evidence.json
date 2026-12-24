@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -189,7 +189,8 @@
       "limitations": "No separate not-hoisted/exported control; no whole oracle, inferred-name, runtime, or portability credit.",
       "fixture": {
         "path": "test/api/p0-authored-callable-proof.test.mjs",
-        "blob": "816256e27f7ac3ed5f8ae2c7616fdfcb14018176"
+        "blob": "8078d7a010b2a81557818e6cc5d2efe11f870891",
+        "originCommit": "80a7e1ba233ad95d7da6ea89222fcc79c7541f35"
       },
       "test": "authored callable names preserve explicit self recursion, anonymous inferred name and arrow provenance",
       "mode": {
@@ -325,5 +326,17 @@
         "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
       }
     ]
+  },
+  "previousSchema3": {
+    "schemaVersion": 3,
+    "registryCommit": "e7adc9d340ec9f2f696a9d710a4092d4015f0a13",
+    "registryBlob": "c9a1e4bf074fe33c7ba00351b29b2686ac454656",
+    "policyDigest": "953c544c602c59334f738e0e9b207c684f85cba407ec9b606e93fa508246dba0",
+    "supersededFixture": {
+      "proofId": "callable-self",
+      "path": "test/api/p0-authored-callable-proof.test.mjs",
+      "blob": "816256e27f7ac3ed5f8ae2c7616fdfcb14018176",
+      "originCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d"
+    }
   }
 }
