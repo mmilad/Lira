@@ -22,5 +22,14 @@
     }
   ],
   "createdAt": "2026-12-24T02:03:50.327Z",
-  "updatedAt": "2026-12-24T02:03:50.327Z"
+  "updatedAt": "2026-12-24T02:09:37.010Z",
+  "repro": {
+    "steps": [
+      "Construct app.mts containing an import type of T from extensionless ./dep using single quotes and dep.d.ts exporting T",
+      "Run original and generated through strict NodeNext compareNativeImports with package type module and repeat using double quotes",
+      "Compare TS2834 raw and canonical diagnostic excerpt facts under legacy and NodeNext-declarations"
+    ],
+    "expected": "Both original and reprint preserve the source module specifier spelling and diagnostic excerpts, with same code/message.",
+    "actual": "Single quoted source gets double quoted in generated TypeScript, changing both raw and canonical TS2834 excerpts; double quoted control is equal. Reproduces at old base 1600392e170ba7e01ddbbc424d26e41aaecfe227."
+  }
 }
