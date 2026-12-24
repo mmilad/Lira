@@ -1209,6 +1209,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
       reject(n, "A parameter-property constructor whose default reads this or super keeps its exact text");
     const value = callable(n, "constructor", visibility, constructorParameter);
     if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
+    // LIRA-132 does not widen the independently reviewed constructor-default
+    // boundary. Native operators are useful structured expressions elsewhere,
+    // but no constructor initialization/diagnostic evidence was added here.
+    const newOperatorDefault = v => !!v && typeof v === "object" &&
+      (["ts.binary_operator","ts.bitwise_not","ts.assignment_expression","ts.update_expression","ts.delete"].includes(v.kind) || v.op === "ts.operator_statement" || Object.values(v).some(newOperatorDefault));
+    if (value.params.some(p => newOperatorDefault(p.default))) reject(n, "A parameter-property constructor with a new native operator default keeps its exact text");
     return value;
   }
 
