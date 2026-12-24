@@ -5,7 +5,7 @@
   "title": "Evaluate exact spelling for extensionful and bare module specifiers",
   "kind": "task",
   "description": "Follow-up to LIRA-136. Evaluate exact token preservation for extensionful, dotted and bare static module specifiers, including TS2307 raw excerpt differences and module resolution modes. Retain the existing D098 canonical parity, source/binding identity, portable and legacy compatibility until independently justified. Do not silently widen scope.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -30,5 +30,10 @@
     }
   ],
   "createdAt": "2026-12-24T02:15:23.248Z",
-  "updatedAt": "2026-12-24T02:15:23.248Z"
+  "updatedAt": "2026-12-24T02:25:28.305Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T02:25:28.282Z",
+    "expiresAt": "2026-12-24T03:25:28.282Z"
+  }
 }
