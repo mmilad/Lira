@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a55e-675e-7a74-b6a8-17d255c1abc5",
+  "number": 125,
+  "title": "Harvest bounded compiler-backed TypeScript fixture evidence and receipts",
+  "kind": "task",
+  "description": "Bundle independently approved fccd58fe795c01f6cba26cbfe22e256831b368e2 with runner 978f1cc; 12 fixed tests and 39 newly inspected axes, execution only; two loop fixture pins require explicit fresh review after LIRA-124 test updates.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Make the systematic feature inventory evidence measurable without claiming semantic readiness.",
+  "acceptance": [
+    {
+      "text": "Exact reviewed evidence branch preserved",
+      "met": false
+    },
+    {
+      "text": "Only inspected case-axis changes",
+      "met": false
+    },
+    {
+      "text": "Fixed receipt manifest fails closed on stale blobs",
+      "met": false
+    },
+    {
+      "text": "Combined gates and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T00:05:57.214Z",
+  "updatedAt": "2026-12-24T00:05:57.214Z"
+}
