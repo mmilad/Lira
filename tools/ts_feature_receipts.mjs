@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 7;
+const VERSION = 8;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -105,7 +105,11 @@ const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFr
 // assertion and compiler mode are unchanged; another test in the same file
 // now asserts exact raw module diagnostics. The original mapping above is
 // retained as historical evidence, not accepted as a current fixture pin.
-export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:m));
+// Version 8: these six existing mappings use the same byte-identical named
+// assertions and helpers. Only a separate, unrelated remainder control in
+// core.test.mjs now asserts native structure instead of stale opacity.
+const CORE_REPIN_IDS=new Set(["FUNC-01.function","CLASS-01.accessor","FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);
+export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:CORE_REPIN_IDS.has(m.caseId)?{...m,fixtureBlob:'c7b9a29e9248abf2292dc519c2956eead99f1858',evidenceCommit:'b772acc2fed0a160d4b9cdefa96e8d42e9782675'}:m));
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
