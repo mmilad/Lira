@@ -6,7 +6,7 @@
       "fileStatus": [
         [
           "source/utils/is.ts",
-          "opaque",
+          "modeled",
           "equal",
           "changed"
         ],
@@ -31,8 +31,8 @@
           "opaque": 3
         },
         "type": {
-          "modeled": 44,
-          "opaque": 3
+          "modeled": 47,
+          "opaque": 0
         }
       },
       "topOpaque": [
@@ -41,15 +41,7 @@
           "count": 3
         },
         {
-          "family": "type ts.syntax.LiteralType",
-          "count": 2
-        },
-        {
           "family": "statement ts.syntax.ThrowStatement",
-          "count": 1
-        },
-        {
-          "family": "type ts.syntax.ObjectKeyword",
           "count": 1
         }
       ],
@@ -579,8 +571,8 @@
           "opaque": 6
         },
         "type": {
-          "modeled": 647,
-          "opaque": 9
+          "modeled": 652,
+          "opaque": 7
         }
       },
       "topOpaque": [
@@ -638,10 +630,6 @@
         },
         {
           "family": "statement ts.syntax.VariableStatement",
-          "count": 1
-        },
-        {
-          "family": "type ts.syntax.NeverKeyword",
           "count": 1
         }
       ],

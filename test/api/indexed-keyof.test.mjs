@@ -2,8 +2,8 @@
 // is { kind: "ts.keyof", type } and T[K] is { kind: "ts.indexed", object,
 // index }; both read their operands exactly, so grouping and precedence
 // reprint as written. No keys, property types or identities are computed.
-// Mapped, conditional, other operator, query, tuple and literal types stay
-// opaque, also as operands. Pinned to TypeScript 5.9.3.
+// Mapped, conditional, other operator and query types stay opaque. LIRA-126
+// models literal and tuple operands without changing the enclosing access.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
@@ -33,6 +33,7 @@ const keyofT = type => ({ kind: "ts.keyof", type });
 const indexed = (object, index) => ({ kind: "ts.indexed", object, index });
 const paren = type => ({ kind: "ts.paren", type });
 const opaque = (syntax, text) => ({ kind: "opaque", language: "ts", syntax, text });
+const literal = text => ({kind:"ts.literal",form:"string",text});
 const shapes = "interface A {\n  k: string\n  x: number\n}\ninterface B {\n  k: number\n}\n";
 
 test("Ky-shaped probe: K extends keyof Hooks and Required<Hooks>[K]", () => {
@@ -67,7 +68,6 @@ test("indexed access on generics, arrays, references and chains", () => {
     shapes;
   const r = read(source);
   assert.deepEqual(r.diagnostics, []);
-  const literal = text => opaque("LiteralType", text);
   assert.deepEqual(typesOf(r, 1), [
     indexed("T", "K"),
     indexed({ kind: "list", element: "string" }, "number"),
@@ -76,6 +76,8 @@ test("indexed access on generics, arrays, references and chains", () => {
     indexed("A", keyofT("A")),
   ]);
   assert.equal(slice(source, r.spans["/body/1/params/2/type/object"]), "Box[\"a\"]");
+  assert.equal(slice(source,r.spans["/body/1/params/2/type/object/index"]),'"a"');
+  assert.equal(slice(source,r.spans["/body/1/params/2/type/index"]),'"b"');
   exact(source);
 });
 
@@ -85,14 +87,14 @@ test("grouping and precedence: groups below the new kinds stay explicit, require
   const r = read(source);
   assert.deepEqual(r.diagnostics, []);
   const types = typesOf(r, 2);
-  assert.deepEqual(types[0], indexed(paren({ kind: "ts.union", types: ["A", "B"] }), opaque("LiteralType", '"k"')));
+  assert.deepEqual(types[0], indexed(paren({ kind: "ts.union", types: ["A", "B"] }), literal('"k"')));
   assert.deepEqual(types[1], { kind: "ts.readonly", element: paren(keyofT("A")) });
   // Above a TypeScript-only kind the reader drops parentheses; the writer restores the needed ones.
   assert.deepEqual(types[2], { kind: "list", element: keyofT("A") });
   assert.deepEqual(types[3], keyofT({ kind: "list", element: "A" }));
   assert.deepEqual(types[4], { kind: "nullable", inner: keyofT("A") });
-  assert.deepEqual(types[5], indexed(paren(keyofT("A")), opaque("LiteralType", '"length"')));
-  assert.deepEqual(types[6], keyofT(indexed("A", opaque("LiteralType", '"k"'))));
+  assert.deepEqual(types[5], indexed(paren(keyofT("A")), literal('"length"')));
+  assert.deepEqual(types[6], keyofT(indexed("A", literal('"k"'))));
   const trip = exact(source);
   for (const text of ["g: (A | B)[\"k\"]", "i: readonly (keyof A)[]", "j: (keyof A)[]", "l: keyof A[]", "m: keyof A | null",
     "n: (keyof A)[\"length\"]", "o: keyof A[\"k\"]"]) assert.ok(trip.code.includes(text), text + "\n" + trip.code);
@@ -106,14 +108,14 @@ test("mapped, conditional, query and other operator forms stay opaque, also as o
   const [a, b, c, d] = typesOf(r, 3);
   assert.deepEqual([a.kind, a.syntax, b.kind, b.syntax], ["opaque", "MappedType", "opaque", "ConditionalType"]);
   assert.deepEqual(c, keyofT(opaque("TypeQuery", "typeof obj")));
-  assert.deepEqual(d, indexed("A", { kind: "ts.union", types: [opaque("LiteralType", '"k"'), opaque("LiteralType", '"x"')] }));
+  assert.deepEqual(d, indexed("A", { kind: "ts.union", types: [literal('"k"'), literal('"x"')] }));
   exact(source);
 });
 
 test("compiler diagnostics stay in the exact reprint", () => {
   const source = shapes + "export function bad(a: A[\"missing\"], b: keyof C): void {\n}\n";
   const r = read(source);
-  assert.deepEqual(typesOf(r, 2), [indexed("A", opaque("LiteralType", '"missing"')), keyofT("C")]);
+  assert.deepEqual(typesOf(r, 2), [indexed("A", literal('"missing"')), keyofT("C")]);
   assert.deepEqual(r.diagnostics.map(d => d.code).sort(), [2304, 2339]);
   exact(source);
 });
@@ -135,7 +137,7 @@ test("Lira and Python refuse both kinds at their paths; they need version 2; no 
   assert.equal(importJSON(JSON.stringify({ version: 1, ir: r.ir })).errors[0].code, "unsupported-ir-version");
   assert.deepEqual(operations(r.ir).filter(e => e.action === "read"), []);
   assert.deepEqual(keywordsOf(r.ir).filter(k => k.path.startsWith("/body/2/params/1/type")).map(k => [k.keyword, k.path]), [
-    ["ts.type.indexed", "/body/2/params/1/type"], ["type.named", "/body/2/params/1/type/object"], ["ts.syntax.LiteralType", "/body/2/params/1/type/index"],
+    ["ts.type.indexed", "/body/2/params/1/type"], ["type.named", "/body/2/params/1/type/object"], ["ts.type.literal", "/body/2/params/1/type/index"],
   ]);
   const portable = read("export function p(a: Record<string, number>, b: number[]): void {\n}\n");
   assert.equal(JSON.parse(serializeIR(portable.ir).code).version, 1);

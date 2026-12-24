@@ -154,7 +154,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
     "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
   writeFileSync(join(full, "expressions.mts"), [
-    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty } from "@mmilad/lira/typescript";',
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type TypeRef, type NativeTupleElement } from "@mmilad/lira/typescript";',
     "const segment = (s: ChainSegment): string => {",
     "  switch (s.segment) {",
     '    case "property": return (s.optional ? "?." : ".") + s.name;',
@@ -206,6 +206,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'if (!a || !("init" in a) || a.init?.kind !== "ts.in" || !b || !("init" in b) || b.init?.kind !== "ts.nullish" || !c || !("init" in c) || c.init?.kind !== "ts.object") throw Error("Native object expressions missing");',
     'const tin:NativeIn=a.init, tn:NativeNullish=b.init, obj:NativeObject=c.init;',
     'const prop:NativeObjectProperty=obj.properties[1]; if (tin.left.kind!=="ref" || tn.right.kind!=="ref" || prop.property!=="computed" || prop.key.kind!=="ref") throw Error("Native expression shape");',
+    'const types=convert({from:"ts",source:"function f(a:object,b:never,c:symbol,d:bigint,e:readonly [value: 1, ...rest: string[]]) : void {}"},{target:"json"});',
+    'const f=types.ir?.body[0]; if (!f || !("params" in f)) throw Error("Native type function missing");',
+    'const p=f.params[4]; if (!p || !("type" in p)) throw Error("Native type parameter missing"); const t:TypeRef|null=p.type; if (!t || typeof t!=="object" || t.kind!=="ts.readonly_tuple") throw Error("Readonly tuple missing");',
+    'const el:NativeTupleElement=t.type.elements[0]; if (el.label!=="value" || typeof el.type!=="object" || el.type.kind!=="ts.literal" || el.type.text!=="1") throw Error("Native literal type missing");',
   ].join("\n"));
   tsc("expressions.mts");
   assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {

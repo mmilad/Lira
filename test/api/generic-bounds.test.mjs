@@ -70,7 +70,8 @@ test("bounds may name earlier type parameters; arrows and methods keep them too"
   assert.deepEqual(r.diagnostics, []);
   const merge = r.ir.body[0].init;
   assert.deepEqual([merge.kind, merge.typeParams], ["lambda", ["A", "B"]]);
-  assert.equal(opaqueText(merge.typeBounds[0].constraint), "object");
+  assert.deepEqual(merge.typeBounds[0].constraint,{kind:"ts.object"});
+  assert.equal(slice(source,r.spans["/body/0/init/typeBounds/0/constraint"]),"object");
   assert.deepEqual(merge.typeBounds[1], { constraint: "A", default: "A" });
   const method = r.ir.body[1].members[0];
   assert.deepEqual([method.typeParams, method.typeBounds], [["K", "V"], [{ constraint: "string" }, { default: "K" }]]);
@@ -99,7 +100,7 @@ test("bounds add no reads, links or expression keywords", () => {
   assert.deepEqual(bounded.links, plain.links);
   const under = keywordsOf(bounded.ir).filter(k => k.path.includes("/typeBounds/"));
   assert.ok(under.length > 0 && !under.some(k => k.keyword.startsWith("expr.")), JSON.stringify(under));
-  assert.equal(opaqueText(bounded.ir.body[0].typeBounds[0].default), "\"a\"");
+  assert.deepEqual(bounded.ir.body[0].typeBounds[0].default,{kind:"ts.literal",form:"string",text:'"a"'});
 });
 
 test("invalid bounds keep their compiler diagnostics in the native reprint", () => {
@@ -144,7 +145,7 @@ test("modifiers stay opaque; generic classes are modeled (LIRA-115); Immer-shape
   assert.deepEqual(r.ir.body.map(n => n.op), ["opaque", "define", "ts.signature", "ts.signature", "define"]);
   // LIRA-115 (D113): a constrained class type parameter is a bound.
   assert.deepEqual([r.ir.body[1].typeParams, r.ir.body[1].typeBounds], [["T"], [{ constraint: "string" }]]);
-  assert.deepEqual([r.ir.body[2].typeParams, r.ir.body[2].typeBounds[0].constraint.text], [["T"], "object"]);
+  assert.deepEqual([r.ir.body[2].typeParams, r.ir.body[2].typeBounds[0].constraint], [["T"], {kind:"ts.object"}]);
   assert.ok(!("typeParams" in r.ir.body[4]));
   const g = gate(source);
   assert.equal(g.roundTrip, "equal");

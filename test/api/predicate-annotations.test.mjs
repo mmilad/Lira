@@ -71,8 +71,9 @@ test("Ky isObject, Immer isMap and isSet: parameter predicates of an arrow funct
     ["/body/4/returns", "target", undefined, undefined],
   ]);
   assert.deepEqual(found.map(([path]) => slice(source, r.spans[path])), ["value is object", "target is AnyMap", "target is AnySet"]);
-  // `object` is a keyword type without a portable kind: an authentic opaque operand.
-  assert.deepEqual([found[0][1].type.kind, found[0][1].type.text], ["opaque", "object"]);
+  // LIRA-126: object is now an authentic native keyword type, not a portable mapping.
+  assert.deepEqual(found[0][1].type,{kind:"ts.object"});
+  assert.equal(slice(source,r.spans["/body/0/init/returns/type"]),"object");
   assert.deepEqual([found[1][1].type, found[2][1].type], ["AnyMap", "AnySet"]);
   assert.deepEqual(opaquePredicates(r), []);
   noPredicateLinks(r);

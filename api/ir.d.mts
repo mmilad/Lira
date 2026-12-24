@@ -21,6 +21,13 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
   | { kind: "ts.any" } | { kind: "ts.unknown" }
   // LIRA-108: explicit undefined, distinct from "null", "void" and an omitted type (null).
   | { kind: "ts.undefined" }
+  // LIRA-126: native atoms/compositions; literal spelling and tuple element
+  // order/modifiers are retained, labels are not runtime declarations.
+  | { kind: "ts.object" | "ts.never" | "ts.symbol" | "ts.bigint" }
+  | { kind: "ts.literal"; form: "string" | "number" | "boolean" | "bigint" | "template"; text: string }
+  | { kind: "ts.intersection"; types: TypeRef[] }
+  | { kind: "ts.tuple"; elements: NativeTupleElement[] }
+  | { kind: "ts.readonly_tuple"; type: { kind: "ts.tuple"; elements: NativeTupleElement[] } }
   | { kind: "ts.generic"; name: string; args: TypeRef[] }
   | { kind: "ts.union"; types: TypeRef[] }
   | { kind: "ts.readonly"; element: TypeRef }
@@ -32,6 +39,7 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
   // ts.signature: `x is T` (parameter), `this is T` (receiver), `asserts x`
   // and `asserts x is T`. The subject is a parameter of that same callable.
   | ({ kind: "ts.predicate" } & PredicateSubject & PredicateClaim) | OpaqueType;
+export interface NativeTupleElement { type: TypeRef; label?: string; optional?: true; rest?: true }
 /** LIRA-114 (D112): a predicate names exactly one subject: a parameter or the receiver. */
 export type PredicateSubject = { parameter: string; receiver?: never } | { receiver: true; parameter?: never };
 /** LIRA-114 (D112): `x is T` needs its type; an assertion may omit it (`asserts x`). */

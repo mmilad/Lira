@@ -23,7 +23,7 @@ function typeKeywords(type, path, out) {
   out.push({ keyword: type.kind.startsWith("ts.") ? "ts.type." + type.kind.slice(3) : "type." + type.kind, path });
   (type.args ?? []).forEach((a, i) => typeKeywords(a, `${path}/args/${i}`, out));
   (type.types ?? []).forEach((m, i) => typeKeywords(m, `${path}/types/${i}`, out));
-  if (type.kind === "ts.paren" || type.kind === "ts.keyof") typeKeywords(type.type, path + "/type", out);
+  if (["ts.paren","ts.keyof","ts.readonly_tuple"].includes(type.kind)) typeKeywords(type.type, path + "/type", out);
   // LIRA-114 (D112): a type predicate, an assertion, and its optional operand.
   if (type.kind === "ts.predicate") {
     if (type.asserts === true) out.push({ keyword: "ts.type.asserts", path });
@@ -34,6 +34,13 @@ function typeKeywords(type, path, out) {
     typeKeywords(type.object, path + "/object", out);
     typeKeywords(type.index, path + "/index", out);
   }
+  if (type.kind === "ts.tuple") type.elements.forEach((e,i)=>{
+    const at = `${path}/elements/${i}`;
+    if (e.label !== undefined) out.push({keyword:"ts.type.tuple.label",path:at});
+    if (e.optional) out.push({keyword:"ts.type.tuple.optional",path:at});
+    if (e.rest) out.push({keyword:"ts.type.tuple.rest",path:at});
+    typeKeywords(e.type,at+"/type",out);
+  });
   (type.params ?? []).forEach((p, i) => typeKeywords(p, `${path}/params/${i}`, out));
   if (type.kind === "function") typeKeywords(type.returns, path + "/returns", out);
   typeKeywords(type.inner, path + "/inner", out);
@@ -273,6 +280,17 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.any", description: "An explicit TypeScript any annotation" },
   { id: "ts.type.unknown", description: "An explicit TypeScript unknown annotation (outside an untyped field)" },
   { id: "ts.type.generic", description: "A TypeScript type reference with type arguments, such as Map<K, V> or Array<T>" },
+  { id: "ts.type.object", description: "TypeScript nonprimitive object type" },
+  { id: "ts.type.never", description: "TypeScript never type" },
+  { id: "ts.type.symbol", description: "TypeScript symbol type" },
+  { id: "ts.type.bigint", description: "TypeScript bigint type" },
+  { id: "ts.type.literal", description: "TypeScript exact literal type" },
+  { id: "ts.type.intersection", description: "TypeScript intersection type" },
+  { id: "ts.type.tuple", description: "TypeScript ordered tuple type" },
+  { id: "ts.type.tuple.label", description: "TypeScript tuple element label" },
+  { id: "ts.type.tuple.optional", description: "TypeScript optional tuple element" },
+  { id: "ts.type.tuple.rest", description: "TypeScript rest tuple element" },
+  { id: "ts.type.readonly_tuple", description: "TypeScript readonly tuple type" },
   { id: "ts.type.union", description: "A TypeScript union other than T | null, with its members in source order" },
   { id: "ts.type.readonly", description: "A TypeScript readonly array type (readonly T[])" },
   { id: "ts.type.paren", description: "Explicit parentheses inside a TypeScript-only type, such as (A | B) | C" },

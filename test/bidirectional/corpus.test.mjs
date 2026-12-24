@@ -41,6 +41,7 @@ const checks = {
   // D090: try with a catch is modeled; send and queue stay unresolved names.
   deliver: f => f.modifiers.async && f.body[0].op === "try" && f.body[0].catch.name === null &&
     f.body[0].catch.body[0].value.callee.name === "queue" && f.body[0].finally === null,
+  fail: f => f.returns.kind === "ts.never" && f.body[0].op === "throw",
   // D054: strict equality is Lira equality. Loose equality stays refused below.
   branches: f => f.body[0].condition.op === "==" && f.body[0].condition.right.value === 1,
   // LIRA-108 (D106): the optional parameter is modeled. LIRA-118 (D117): so
@@ -75,7 +76,6 @@ for (const [id, check] of Object.entries(checks)) {
 const opaque = {
   shadow: ["Block", '{ const x = "local"; log(x) }'],
   capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],
-  fail: ["NeverKeyword", "never"],
 };
 
 assert.deepEqual([...Object.keys(checks), ...Object.keys(opaque)].sort(), cases.map(c => c.id).sort());
@@ -116,6 +116,11 @@ test("current-user keeps its optional access as a TypeScript-only chain that oth
     assert.equal(refused.code, null);
     assert.ok(refused.errors.some(e => e.keyword === "ts.chain" && e.path === path), target);
   }
+});
+test("fail preserves the never annotation and refuses portable lowering",()=>{
+  const {source}=cases.find(c=>c.id==="fail");const r=roundTrip(source);assert.ok(r.ok);
+  assert.deepEqual(opaqueNodes(r.before.ir),[]);const p="/body/0/returns";assert.equal(source.slice(r.before.spans[p].start,r.before.spans[p].end),"never");
+  for(const target of ["dsl","py"]) assert.ok(emit(r.before.ir,target).errors.some(e=>e.keyword==="ts.type.never"&&e.path===p));
 });
 for (const [id, [syntax, text]] of Object.entries(opaque)) {
   test("preserve opaque " + id, () => {

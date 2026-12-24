@@ -1,3 +1,4 @@
+import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
@@ -122,6 +123,14 @@ function identifier(n) {
 // D059: an unmodeled type is kept as an opaque type with its original text.
 // The analysis that is running records its source range (synchronous only).
 let typeOrigins = null;
+// LIRA-126: only compiler-proven tuple modifier/order errors keep their
+// exact native tuple text. This preserves raw diagnostic excerpts without
+// guessing whether a variadic generic rest is legal.
+const TUPLE_FORM_DIAGNOSTICS = new Set([1257,1265,1266,2574,5085,5086,5087]);
+const tupleDiagnosticsByFile = new WeakMap();
+function tupleHasFormDiagnostic(n) {
+  return tupleDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
+}
 // LIRA-107: TypeScript-only type kinds (`ts.` prefix) record their exact
 // source range; portable kinds keep their earlier, span-free form.
 // Everything below a TypeScript-only kind is read `exact`: the writer must
@@ -129,7 +138,7 @@ let typeOrigins = null;
 // (ts.paren), and a form the writer would respell (a function type, whose
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
-const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed"]);
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple"]);
 function type(n, exact = false) {
   if (!n) return null;
   try {
@@ -145,6 +154,29 @@ function type(n, exact = false) {
   }
 }
 
+function tupleElement(n) {
+  const entry = {};
+  let value = n;
+  if (ts.isNamedTupleMember(n)) {
+    entry.label = identifier(n.name);
+    if (n.questionToken) entry.optional = true;
+    if (n.dotDotDotToken) entry.rest = true;
+    value = n.type;
+  } else if (ts.isOptionalTypeNode(n)) { entry.optional = true; value = n.type; }
+  else if (ts.isRestTypeNode(n)) { entry.rest = true; value = n.type; }
+  entry.type = type(value, true);
+  typeOrigins?.set(entry,n);
+  return entry;
+}
+function nativeLiteralType(n) {
+  const literal = n.literal;
+  const value = ts.isPrefixUnaryExpression(literal) && literal.operator === K.MinusToken ? literal.operand : literal;
+  const form = ts.isStringLiteral(value) ? "string" : ts.isNumericLiteral(value) ? "number" : ts.isBigIntLiteral(value) ? "bigint" :
+    value.kind === K.TrueKeyword || value.kind === K.FalseKeyword ? "boolean" : ts.isNoSubstitutionTemplateLiteral(value) ? "template" : null;
+  const text = literal.getText();
+  if (!validNativeTypeLiteral(form,text)) reject(n,"Literal type stays exact opaque text");
+  return { kind:"ts.literal", form, text };
+}
 function modeledType(n, exact) {
   const part = c => type(c, exact);
   // A list or nullable part kept as opaque text would be parenthesized by
@@ -174,6 +206,16 @@ function modeledType(n, exact) {
   if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isArrayTypeNode(n.type)) {
     return { kind: "ts.readonly", element: type(n.type.elementType, true) };
   }
+  if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isTupleTypeNode(n.type)) {
+    const inner=type(n.type,true);
+    if (inner.kind !== "ts.tuple") reject(n,"Readonly tuple operand stays exact opaque text");
+    return {kind:"ts.readonly_tuple",type:inner};
+  }
+  if (ts.isTupleTypeNode(n)) {
+    if (tupleHasFormDiagnostic(n)) reject(n,"Compiler-diagnosed tuple modifier/order stays exact opaque text");
+    return {kind:"ts.tuple",elements:n.elements.map(tupleElement)};
+  }
+  if (ts.isIntersectionTypeNode(n)) return {kind:"ts.intersection", types:n.types.map(t=>type(t,true))};
   // LIRA-112 (D110): `keyof T` and `T[K]` (TypeScript only), with exact
   // operands: `keyof (A | B)` keeps its group, `keyof A | keyof B` is a union
   // of two keyof types, and `T[K][J]` nests indexed types. No keys or
@@ -194,6 +236,11 @@ function modeledType(n, exact) {
   // an explicit ts.paren group.
   if (ts.isUnionTypeNode(n)) return { kind: "ts.union", types: n.types.map(m => type(m, true)) };
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
+  if (ts.isLiteralTypeNode(n)) return nativeLiteralType(n);
+  if (n.kind === K.ObjectKeyword) return {kind:"ts.object"};
+  if (n.kind === K.NeverKeyword) return {kind:"ts.never"};
+  if (n.kind === K.SymbolKeyword) return {kind:"ts.symbol"};
+  if (n.kind === K.BigIntKeyword) return {kind:"ts.bigint"};
   // LIRA-107: explicit any and unknown (TypeScript only); an omitted
   // annotation stays null. An untyped field is still `name: unknown` (D042).
   if (n.kind === K.AnyKeyword) return { kind: "ts.any" };
@@ -313,6 +360,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
+  tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
   const base = { source, fileName: file.fileName, diagnostics };
   // True when an identifier resolves to the standard library, not to user code.
   const isGlobal = (n, name) => {

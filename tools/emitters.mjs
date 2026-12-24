@@ -1,3 +1,4 @@
+import { validNativeTypeLiteral } from "./bidirectional/native-type-literals.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -45,8 +46,17 @@ const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
 const grouped = t => t?.kind === "ts.union" || t?.kind === "nullable";
 // LIRA-112: `(keyof T)[]` differs from `keyof T[]`; above TypeScript-only
 // kinds the reader drops parentheses, so the writer restores them.
-const arrayElement = t => grouped(t) || t?.kind === "ts.readonly" || t?.kind === "ts.keyof" ? `(${emitTsType(t)})` : wrapOpaque(t);
+const arrayElement = t => grouped(t) || ["ts.readonly", "ts.keyof", "ts.intersection", "ts.readonly_tuple"].includes(t?.kind) ? `(${emitTsType(t)})` : wrapOpaque(t);
 
+function emitTsTupleElement(e) {
+  if (!e || !e.type || Object.keys(e).some(k=>!["type","label","optional","rest"].includes(k)) || (e.optional !== undefined && e.optional !== true) || (e.rest !== undefined && e.rest !== true)) throw Error("Invalid tuple element");
+  if (e.label !== undefined) {
+    if (typeof e.label !== "string" || !CHAIN_NAME.test(e.label)) throw Error("Invalid tuple label");
+    return `${e.rest ? "..." : ""}${e.label}${e.optional ? "?" : ""}: ${emitTsType(e.type)}`;
+  }
+  if (e.optional && e.rest) throw Error("Invalid unnamed tuple modifiers");
+  return `${e.rest ? "..." : ""}${emitTsType(e.type)}${e.optional ? "?" : ""}`;
+}
 function emitTsType(t) {
   if (!t) return "void";
   if (typeof t === "object" && t) {
@@ -57,6 +67,23 @@ function emitTsType(t) {
     if (t.kind === "ts.any") return "any";
     if (t.kind === "ts.unknown") return "unknown";
     if (t.kind === "ts.undefined") return "undefined";
+    if (["ts.object","ts.never","ts.symbol","ts.bigint"].includes(t.kind)) return t.kind.slice(3);
+    if (t.kind === "ts.literal") {
+      if (!validNativeTypeLiteral(t.form,t.text)) throw Error("Invalid native literal type");
+      return t.text;
+    }
+    if (t.kind === "ts.intersection") {
+      if (!Array.isArray(t.types) || t.types.length < 2) throw Error("Intersection needs two or more operand types");
+      return t.types.map(emitTsType).join(" & ");
+    }
+    if (t.kind === "ts.tuple") {
+      if (!Array.isArray(t.elements)) throw Error("Tuple needs ordered elements");
+      return `[${t.elements.map(emitTsTupleElement).join(", ")}]`;
+    }
+    if (t.kind === "ts.readonly_tuple") {
+      if (t.type?.kind !== "ts.tuple") throw Error("Readonly tuple requires a tuple operand");
+      return `readonly ${emitTsType(t.type)}`;
+    }
     if (t.kind === "ts.generic") return `${t.name}<${t.args.map(emitTsType).join(", ")}>`;
     if (t.kind === "ts.union") return t.types.map(emitTsType).join(" | ");
     if (t.kind === "ts.readonly") return `readonly ${emitTsType(t.element)}[]`;
