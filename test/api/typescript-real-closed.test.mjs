@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,mkdtempSync,mkdirSync,symlinkSync,readdirSync,unlinkSync,rmdirSync,writeFileSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {importTypeScript} from '../../tools/bidirectional/index.mjs';
 import {slice,loadRealMap,measureRealClosed,validateRealManifest,cacheFile,fetchRealClosed} from '../../tools/ts_real_closed_gate.mjs';
 
 test('closed real manifest pins eight unique source paths, metadata and license at the upstream commit',()=>{
@@ -65,10 +66,18 @@ if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual exact pinned date-fns closure
     assert.equal(n.counts.edges.verified,14);assert.equal(n.counts.diagnostics,0);assert.equal(n.omissions.length,0);
     assert.ok(n.bindings.some(b=>b.name==='toDate'&&b.from===slice.entry&&b.relation==='exact'&&b.matched.file==='src/toDate/index.ts'));
   }
-  // LIRA-130 models all root declarations, but four real files still
-  // contain explicit opaque descendants. Never equate root coverage with completeness.
+  // LIRA-170 recovers authentic conditional/mapped types; only two files
+  // retain opaque descendants. Never equate root coverage with completeness.
   assert.equal(r.coverage.roots.reduce((sum,f)=>sum+f.opaque,0),0);
-  assert.deepEqual(r.coverage.files.opaque,["src/constructFrom/index.ts","src/fp/types.ts","src/locale/types.ts","src/types.ts"]);
+  assert.deepEqual(r.coverage.files.opaque,["src/constructFrom/index.ts","src/types.ts"]);
+  assert.deepEqual(r.coverage.topOpaque.map(x=>[x.family,x.count]),[["expression ts.syntax.NewExpression",1],["type ts.syntax.PropertySignature",1]]);
+  const files=loadRealMap(read);
+  for(const [file,name,expected] of [["src/fp/types.ts","FPFn",[[378,857,"ts.conditional"],[536,857,"ts.conditional"],[683,857,"ts.conditional"],[775,857,"ts.conditional"]]],["src/locale/types.ts","FormatDistanceLocale",[[2520,2567,"ts.mapped"]]]]){
+    const unit=importTypeScript(files[file]),i=unit.ir.body.findIndex(n=>n.name===name);assert.ok(i>=0);
+    const root="/body/"+i+"/type",at=p=>p.split("/").slice(1).reduce((v,k)=>v?.[k],unit.ir);
+    const roots=Object.entries(unit.spans).filter(([p])=>p.startsWith(root)&&["ts.conditional","ts.mapped"].includes(at(p)?.kind)).map(([p,v])=>[v.start,v.end,at(p).kind]);
+    assert.deepEqual(roots,expected,file);assert.ok(r.files.find(f=>f.file===file)?.nativeAst==="equal");
+  }
   assert.ok(r.coverage.topOpaque.some(x=>x.family.includes("PropertySignature")));
   assert.equal(r.coverage.roots.filter(f=>f.refused).length,0);
   for(const n of [r.nativeEvidence.original,r.nativeEvidence.reprint]) assert.deepEqual(n.counts.bindings,{verified:28,mismatch:0,missing:0,unverified:0});

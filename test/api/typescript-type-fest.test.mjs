@@ -33,6 +33,8 @@ test('cache refuses escape and junction before fetching any file',async t=>{
 });
 if(process.env.LIRA_TYPE_FEST_CACHE)test('actual pinned declaration-only closure retains native spans and reports virtual status separately',()=>{
   const read=p=>readFileSync(cacheFile(process.env.LIRA_TYPE_FEST_CACHE,p));const r=measureTypeFest(read);assert.deepEqual(r.failures,[]);assert.deepEqual(r.nativeClosure,{original:true,reprint:true});assert.deepEqual(r.spanParity,{original:true,reprint:true});
+  assert.deepEqual(r.coverage.files.opaque,[]);assert.deepEqual(r.coverage.files.refused,[]);assert.deepEqual(r.coverage.topOpaque,[]);
+  assert.ok(r.files.every(f=>f.roundTrip==="equal"&&f.nativeAst==="equal"));
   for(const n of [r.nativeEvidence.original,r.nativeEvidence.reprint]){
     assert.equal(n.counts.diagnostics,0);assert.equal(n.omissions.length,0);assert.equal(n.edges.length,3);assert.equal(n.bindings.length,3);
     // Native closure does not certify virtual links. Allow a later resolver to
