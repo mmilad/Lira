@@ -1,8 +1,9 @@
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync, realpathSync, lstatSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { resolve, relative, sep, isAbsolute } from 'node:path';
+import { resolve, relative, sep, isAbsolute, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 
 // A reviewed, bounded allowlist, not a catalog interpreter. This prototype
 // runs only authored local tests, never a command or source supplied by a case.
@@ -124,7 +125,6 @@ const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFr
 // 5dbd27499d7cb4ae83aa12435bc17261672f872a remains historical evidence.
 const CORE_REPIN_IDS=new Set(["FUNC-01.function","CLASS-01.accessor","FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);
 export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache,historyMapping,cycleMapping].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'799f7c0d7acb71ab851ac04ca385f1ab18b9f902',evidenceCommit:'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62'}:CORE_REPIN_IDS.has(m.caseId)?{...m,fixtureBlob:'c7b9a29e9248abf2292dc519c2956eead99f1858',evidenceCommit:'b772acc2fed0a160d4b9cdefa96e8d42e9782675'}:m));
-const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
 const normalize = x=>x.replace(/\r\n/g,'\n');
@@ -132,15 +132,16 @@ const platformEnv = () => Object.fromEntries(Object.entries(process.env).filter(
 function git(root,args) {
   // Do not let inherited GIT_DIR, GIT_WORK_TREE, alternate indexes or
   // replace refs redirect the fixed preflight to another history.
-  const env={...platformEnv(),GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0'};
+  const env={...platformEnv(),GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0',GIT_NO_LAZY_FETCH:'1'};
   const r=spawnSync('git',args,{cwd:root,env,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024,timeout:30000});
-  if(r.status!==0) throw Error(`Git read failed: ${args[0]}`);
+  if(r.status!==0||r.error||r.signal||(r.stderr??'').trim()) throw Error(`Git read failed: ${args[0]}`);
   return r.stdout;
 }
 function inside(root,path){const rel=relative(realpathSync(root),realpathSync(path));return rel!==''&&rel!=='..'&&!rel.startsWith('..'+sep)&&!isAbsolute(rel);}
-function assertClean(root,expected) {
-  if(!SHA.test(expected??'')) throw Error('Expected exact 40-character commit SHA');
-  if(git(root,['rev-parse','HEAD']).trim()!==expected) throw Error('HEAD does not match expected commit');
+function assertClean(root,expected,facts) {
+  if(!historicalSha(expected)) throw Error('Expected exact 40-character commit SHA');
+  if(facts)facts.assertUnchanged(); // Exact snapshot binds this fresh HEAD and graft check.
+  else if(git(root,['rev-parse','HEAD']).trim()!==expected) throw Error('HEAD does not match expected commit');
   if(git(root,['status','--porcelain=v1','--untracked-files=all']).trim()) throw Error('Working tree is not clean');
   if(git(root,['ls-files','-v']).split(/\r?\n/).some(line=>/^[a-zS] /.test(line))) throw Error('Hidden assume-unchanged or skip-worktree index entries');
 }
@@ -159,19 +160,59 @@ export function selectBatch(caseIds) {
   const selected=new Set(caseIds.map(selectMapping));
   return Object.freeze(manifest.filter(m=>selected.has(m)));
 }
-export function assertFixture(root,commit,m) {
-  if(!manifest.includes(m)) throw Error('Mapping is not the fixed allowlisted object');
-  if(!SHA.test(commit??'')) throw Error('Expected exact 40-character commit SHA');
-  if(!inside(root,resolve(root,m.fixture))) throw Error('Fixture outside repository');
-  if(m.evidenceCommit!==undefined){
-    if(!SHA.test(m.evidenceCommit)) throw Error('Invalid fixed evidence commit');
-    try{git(root,['merge-base','--is-ancestor',m.evidenceCommit,commit]);}catch{throw Error('Fixed evidence commit is not an ancestor of the execution commit');}
-    if(git(root,['rev-parse',m.evidenceCommit+':'+m.fixture]).trim()!==m.fixtureBlob) throw Error('Fixed source evidence pin mismatch');
+// Read immutable facts once, only for the fixed selected manifest objects. No
+// mutable fixture, compiler, cache, index or execution result enters this map.
+function receiptFacts(root,commit,selected){
+  const ids=new Set([commit]),paths=[];
+  const add=(commit,path)=>{ids.add(commit);paths.push({commit,path});};
+  for(const m of selected){
+    if(!manifest.includes(m))throw Error('Mapping is not the fixed allowlisted object');
+    add(commit,m.fixture);if(m.evidenceCommit)add(m.evidenceCommit,m.fixture);
+    for(const p of [...(m.ancillaryPins??[]),...(m.historyHelper?[m.historyHelper]:[])]){add(commit,p.path);add(p.evidenceCommit,p.path);}
   }
-  if(git(root,['rev-parse',commit+':'+m.fixture]).trim()!==m.fixtureBlob) throw Error('Stale fixture blob: update/review manifest');
-  const historical=git(root,['show',commit+':'+m.fixture]);
-  const actual=readFileSync(resolve(root,m.fixture),'utf8');
-  if(normalize(actual)!==normalize(historical)) throw Error('Fixture content differs from committed blob');
+  return readHistoricalFacts(root,ids,paths,{expectedHead:commit});
+}
+function noGrafts(root){
+  const p=git(root,['rev-parse','--path-format=absolute','--git-path','info/grafts']).trim();
+  if(!isAbsolute(p))throw Error('Invalid historical graft path');
+  try{lstatSync(p);}catch(e){if(e.code==='ENOENT')return;throw Error('Historical graft path unavailable');}
+  throw Error('Historical graft file present');
+}
+function requireAncestor(root,ancestor,commit,facts,message){
+  if(facts){if(!facts.exists(ancestor))throw Error(message);return;}
+  try{git(root,['merge-base','--is-ancestor',ancestor,commit]);}catch{throw Error(message);}
+}
+function pinnedObject(root,commit,path,blob,facts,message){
+  if(facts){const data=facts.file(commit,path);if(!data||data.oid!==blob)throw Error(message);return data.content;}
+  if(git(root,['rev-parse',commit+':'+path]).trim()!==blob)throw Error(message);
+  return null; // Legacy standalone assertion reads the body only if needed.
+}
+function physicalPin(root,path,blob,historical,facts,message){
+  const leaf=resolve(root,path);
+  if(facts){
+    // Executed receipts require literal committed bytes, not just Git's clean
+    // normalized view. Reject symlink/junction redirection even inside root.
+    const base=resolve(root);for(let at=leaf;at!==base;at=dirname(at)){
+      const st=lstatSync(at);if(st.isSymbolicLink()||(at===leaf?!st.isFile()||st.size!==Buffer.byteLength(historical)||st.size>4*1024*1024:!st.isDirectory())||at===dirname(at))throw Error(message);
+    }
+    const bytes=readFileSync(leaf),oid=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+    if(oid!==blob||bytes.toString('utf8')!==historical)throw Error(message);
+  }else if(normalize(readFileSync(leaf,'utf8'))!==normalize(historical))throw Error(message);
+}
+export function assertFixture(root,commit,m) {return assertFixtureWithFacts(root,commit,m);}
+function assertFixtureWithFacts(root,commit,m,facts) {
+  if(!manifest.includes(m)) throw Error('Mapping is not the fixed allowlisted object');
+  if(!historicalSha(commit)) throw Error('Expected exact 40-character commit SHA');
+  if(!inside(root,resolve(root,m.fixture))) throw Error('Fixture outside repository');
+  if(!facts)noGrafts(root);
+  if(m.evidenceCommit!==undefined){
+    if(!historicalSha(m.evidenceCommit)) throw Error('Invalid fixed evidence commit');
+    requireAncestor(root,m.evidenceCommit,commit,facts,'Fixed evidence commit is not an ancestor of the execution commit');
+    pinnedObject(root,m.evidenceCommit,m.fixture,m.fixtureBlob,facts,'Fixed source evidence pin mismatch');
+  }
+  const content=pinnedObject(root,commit,m.fixture,m.fixtureBlob,facts,'Stale fixture blob: update/review manifest');
+  const historical=facts?content:git(root,['show',commit+':'+m.fixture]);
+  physicalPin(root,m.fixture,m.fixtureBlob,historical,facts,'Fixture content differs from committed blob');
   // Only a fixed manifest object may request the second literal spelling.
   // Existing double-quote matching is unchanged; single quote names are
   // simple, exact, top-level declarations, with no escape interpretation.
@@ -219,15 +260,18 @@ export function parseRun(result,name) {
 // Every fixed cache gate, manifest and preflight helper is pinned at its
 // reviewed source ancestor and current execution commit before any test.
 // The helper itself has a separate ancestor so no self-hash is fabricated.
-export function assertCacheAncillary(root,commit,m) {
+export function assertCacheAncillary(root,commit,m) {return assertCacheAncillaryWithFacts(root,commit,m);}
+function assertCacheAncillaryWithFacts(root,commit,m,facts) {
   if(!manifest.includes(m)) throw Error('Mapping is not the fixed allowlisted object');
   if(m.cacheMode===undefined) return null;
-  if(!Object.hasOwn(cacheModes,m.cacheMode)||!SHA.test(commit??'')) throw Error('Unsupported fixed cache mode or commit');
+  if(!Object.hasOwn(cacheModes,m.cacheMode)||!historicalSha(commit)) throw Error('Unsupported fixed cache mode or commit');
+  if(!facts)noGrafts(root);
   for(const p of m.ancillaryPins){
-    if(!/^tools\/[\w.-]+\.mjs$|^test\/frozen\/[\w.-]+\.json$/.test(p.path)||!SHA.test(p.blob)||!SHA.test(p.evidenceCommit)||!inside(root,resolve(root,p.path))) throw Error('Invalid fixed cache ancillary pin');
-    try{git(root,['merge-base','--is-ancestor',p.evidenceCommit,commit]);}catch{throw Error('Cache ancillary evidence commit is not an ancestor');}
-    if(git(root,['rev-parse',p.evidenceCommit+':'+p.path]).trim()!==p.blob||git(root,['rev-parse',commit+':'+p.path]).trim()!==p.blob) throw Error('Stale cache ancillary pin: '+p.path);
-    if(normalize(readFileSync(resolve(root,p.path),'utf8'))!==normalize(git(root,['show',commit+':'+p.path]))) throw Error('Cache ancillary content differs from committed blob: '+p.path);
+    if(!/^tools\/[\w.-]+\.mjs$|^test\/frozen\/[\w.-]+\.json$/.test(p.path)||!historicalSha(p.blob)||!historicalSha(p.evidenceCommit)||!inside(root,resolve(root,p.path))) throw Error('Invalid fixed cache ancillary pin');
+    requireAncestor(root,p.evidenceCommit,commit,facts,'Cache ancillary evidence commit is not an ancestor');
+    pinnedObject(root,p.evidenceCommit,p.path,p.blob,facts,'Stale cache ancillary pin: '+p.path);
+    const content=pinnedObject(root,commit,p.path,p.blob,facts,'Stale cache ancillary pin: '+p.path);
+    physicalPin(root,p.path,p.blob,facts?content:git(root,['show',commit+':'+p.path]),facts,'Cache ancillary content differs from committed blob: '+p.path);
   }
   return cacheModes[m.cacheMode];
 }
@@ -237,14 +281,14 @@ function checkedCacheOutput(stdout,m,spec) {
   if(!keys(value,['mode','envKey','entries','inputDigest','digestAlgorithm'])||value.mode!==m.cacheMode||value.envKey!==spec.envKey||!Array.isArray(value.entries)||value.digestAlgorithm!=='sha256 of JSON pinned byte observations in manifest order') throw Error('Malformed fixed cache preflight output');
   const seen=new Set(),counts={source:0,license:0,metadata:0},hex64=/^[a-f0-9]{64}$/;
   for(const entry of value.entries){
-    if(!keys(entry,['path','role','bytes','gitBlob','sha256'])||typeof entry.path!=='string'||!/^([\w.-]+\/)*[\w.-]+$/.test(entry.path)||entry.path.split('/').some(s=>s==='.'||s==='..')||seen.has(entry.path.toLowerCase())||!Object.hasOwn(counts,entry.role)||!Number.isSafeInteger(entry.bytes)||entry.bytes<=0||!SHA.test(entry.gitBlob)||!hex64.test(entry.sha256))throw Error('Malformed fixed cache byte observation');
+    if(!keys(entry,['path','role','bytes','gitBlob','sha256'])||typeof entry.path!=='string'||!/^([\w.-]+\/)*[\w.-]+$/.test(entry.path)||entry.path.split('/').some(s=>s==='.'||s==='..')||seen.has(entry.path.toLowerCase())||!Object.hasOwn(counts,entry.role)||!Number.isSafeInteger(entry.bytes)||entry.bytes<=0||!historicalSha(entry.gitBlob)||!hex64.test(entry.sha256))throw Error('Malformed fixed cache byte observation');
     seen.add(entry.path.toLowerCase());counts[entry.role]++;
   }
   if(counts.source!==spec.sources||counts.license!==spec.licenses||counts.metadata!==spec.metadata||value.inputDigest!==digest(JSON.stringify(value.entries)))throw Error('Fixed cache observation counts/digest differ');
   return value;
 }
-function prepareCache(root,commit,m) {
-  const spec=assertCacheAncillary(root,commit,m);
+function prepareCache(root,commit,m,facts) {
+  const spec=assertCacheAncillaryWithFacts(root,commit,m,facts);
   if(!spec)return null;
   const given=process.env[spec.envKey];
   if(!given)throw Error('Required cache environment is absent: '+spec.envKey);
@@ -254,19 +298,22 @@ function prepareCache(root,commit,m) {
   if(r.status!==0||r.error||r.signal||(r.stderr??'').trim())throw Error('Fixed cache preflight failed: '+m.cacheMode);
   return {env,evidence:checkedCacheOutput(r.stdout,m,spec)};
 }
-export function assertHistoryAncillary(root,commit,m) {
+export function assertHistoryAncillary(root,commit,m) {return assertHistoryAncillaryWithFacts(root,commit,m);}
+function assertHistoryAncillaryWithFacts(root,commit,m,facts) {
   if(!manifest.includes(m))throw Error('Mapping is not the fixed allowlisted object');
   if(m.historyMode===undefined)return null;
-  if(m.historyMode!=='previous-v2-reader'||!SHA.test(commit??''))throw Error('Unsupported fixed historical mode or commit');
+  if(m.historyMode!=='previous-v2-reader'||!historicalSha(commit))throw Error('Unsupported fixed historical mode or commit');
   const p=m.historyHelper;
-  if(p.path!=='tools/ts_receipt_history.mjs'||!SHA.test(p.blob)||!SHA.test(p.evidenceCommit)||!inside(root,resolve(root,p.path)))throw Error('Invalid fixed historical helper pin');
-  try{git(root,['merge-base','--is-ancestor',p.evidenceCommit,commit]);}catch{throw Error('Historical helper evidence commit is not an ancestor');}
-  if(git(root,['rev-parse',p.evidenceCommit+':'+p.path]).trim()!==p.blob||git(root,['rev-parse',commit+':'+p.path]).trim()!==p.blob)throw Error('Stale historical helper pin');
-  if(normalize(readFileSync(resolve(root,p.path),'utf8'))!==normalize(git(root,['show',commit+':'+p.path])))throw Error('Historical helper content differs from committed blob');
+  if(p.path!=='tools/ts_receipt_history.mjs'||!historicalSha(p.blob)||!historicalSha(p.evidenceCommit)||!inside(root,resolve(root,p.path)))throw Error('Invalid fixed historical helper pin');
+  if(!facts)noGrafts(root);
+  requireAncestor(root,p.evidenceCommit,commit,facts,'Historical helper evidence commit is not an ancestor');
+  pinnedObject(root,p.evidenceCommit,p.path,p.blob,facts,'Stale historical helper pin');
+  const content=pinnedObject(root,commit,p.path,p.blob,facts,'Stale historical helper pin');
+  physicalPin(root,p.path,p.blob,facts?content:git(root,['show',commit+':'+p.path]),facts,'Historical helper content differs from committed blob');
   return p;
 }
-function prepareHistory(root,commit,m){
-  const helper=assertHistoryAncillary(root,commit,m);if(!helper)return null;
+function prepareHistory(root,commit,m,facts){
+  const helper=assertHistoryAncillaryWithFacts(root,commit,m,facts);if(!helper)return null;
   const given=process.env[historyCacheKey];if(!given)throw Error('Required historical cache environment absent: '+historyCacheKey);
   const env={[historyCacheKey]:given};
   const r=spawnSync(process.execPath,[helper.path],{cwd:root,env:{...platformEnv(),...env,NO_COLOR:'1'},encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
@@ -278,11 +325,15 @@ function prepareHistory(root,commit,m){
   return {env,evidence:value};
 }
 export function receipt(expected,caseId,{root=ROOT}={}) {
-  const m=selectMapping(caseId);
-  assertClean(root,expected); assertFixture(root,expected,m);
+  const m=selectMapping(caseId);assertClean(root,expected);
+  const facts=receiptFacts(root,expected,[m]);
+  return executeReceipt(root,expected,m,facts);
+}
+function executeReceipt(root,expected,m,facts){
+  assertClean(root,expected,facts);assertFixtureWithFacts(root,expected,m,facts);
   const installed=assertCompiler(root,m);
-  const cache=prepareCache(root,expected,m);
-  const history=prepareHistory(root,expected,m);
+  const cache=prepareCache(root,expected,m,facts);
+  const history=prepareHistory(root,expected,m,facts);
   const argv=['--test','--test-reporter=tap','--test-name-pattern','^'+escapeRegex(m.test)+'$',m.fixture];
   // Only platform essentials reach the named test. No inherited NODE_* loader,
   // test selector, coverage/cache path or caller-supplied --env option. PATH
@@ -291,18 +342,19 @@ export function receipt(expected,caseId,{root=ROOT}={}) {
   const env={...platformEnv(),...(cache?.env??{}),...(history?.env??{}),NO_COLOR:'1'};
   const result=spawnSync(process.execPath,argv,{cwd:root,env,encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
   const measured=parseRun(result,m.test);
-  assertClean(root,expected);assertFixture(root,expected,m);
-  if(cache){assertCompiler(root,m);const after=prepareCache(root,expected,m);if(JSON.stringify(after)!==JSON.stringify(cache))throw Error('Fixed cache evidence changed during test');}
-  if(history){assertCompiler(root,m);const after=prepareHistory(root,expected,m);if(JSON.stringify(after)!==JSON.stringify(history))throw Error('Fixed historical evidence changed during test');}
+  assertClean(root,expected,facts);assertFixtureWithFacts(root,expected,m,facts);assertCompiler(root,m);
+  if(cache){const after=prepareCache(root,expected,m,facts);if(JSON.stringify(after)!==JSON.stringify(cache))throw Error('Fixed cache evidence changed during test');}
+  if(history){const after=prepareHistory(root,expected,m,facts);if(JSON.stringify(after)!==JSON.stringify(history))throw Error('Fixed historical evidence changed during test');}
   return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,...(m.evidenceCommit?{evidenceCommit:m.evidenceCommit}:{}),test:m.test,...(m.literalQuote?{literalQuote:m.literalQuote}:{}),compiler:m.compiler,compilerBasis:m.compilerBasis,...(cache?{cacheMode:m.cacheMode,ancillaryPins:m.ancillaryPins,cacheEvidence:cache.evidence}:{}),...(history?{historyMode:m.historyMode,historyHelper:m.historyHelper,historyInputDigest:m.historyInputDigest,historyEvidence:history.evidence}:{}),installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
 }
 export function receiptBatch(expected,caseIds,{root=ROOT}={}) {
   const selected=selectBatch(caseIds);
   assertClean(root,expected);
+  const facts=receiptFacts(root,expected,selected);
   // Validate every exact pin and compiler up front, before any named test.
-  for(const m of selected){assertFixture(root,expected,m);assertCompiler(root,m);prepareCache(root,expected,m);prepareHistory(root,expected,m);}
-  const receipts=selected.map(m=>receipt(expected,m.caseId,{root}));
-  assertClean(root,expected);
+  for(const m of selected){assertFixtureWithFacts(root,expected,m,facts);assertCompiler(root,m);prepareCache(root,expected,m,facts);prepareHistory(root,expected,m,facts);}
+  const receipts=selected.map(m=>executeReceipt(root,expected,m,facts));
+  assertClean(root,expected,facts);
   return {batchVersion:1,manifestVersion:VERSION,kind:'local_test_execution_batch',commit:expected,caseIds:selected.map(m=>m.caseId),receipts,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only. Each receipt is the same individual fixed-allowlist result; this is not semantic attestation, a signature or a release gate.'};
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}) {

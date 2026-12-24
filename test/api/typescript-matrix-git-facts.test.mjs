@@ -22,16 +22,18 @@ test('historical byte protocol is ordered, bounded, and exact, not line splittin
   assert.throws(()=>parseHistoricalBlobs(Buffer.from(`${a.oid} blob ${4*1024*1024+1}\n`),[{...a,size:4*1024*1024+1}]),/unexpected blob frame/);
   for(const malformed of ['',`${a.oid} blob ${a.size}`,`${a.oid} blob -1\n`,`${a.oid} bad ${a.size}\n`,`${a.oid} blob ${a.size}\n${a.oid} blob ${a.size}\n${a.oid} blob ${a.size}\n`,`${a.oid} blob ${a.size}\nwrong missing\n`,`${a.oid} blob ${a.size}\n${queries[1]} ambiguous\n`])assert.throws(()=>parseHistoricalChecks(Buffer.from(malformed),queries),/Historical Git evidence/);
 });
-function withRepo(fn){const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-matrix-facts-'));try{const git=(...args)=>{const r=spawnSync('git',args,{cwd:dir,encoding:'utf8',windowsHide:true});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};git('init','-q');git('config','user.name','Matrix control');git('config','user.email','matrix@example.invalid');mkdirSync(join(dir,'test'));writeFileSync(join(dir,'test','a.test.mjs'),old);writeFileSync(join(dir,'test','b.test.mjs'),old);git('add','test');git('commit','-qm','initial');return fn(dir,git);}finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-matrix-facts-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}}
+function withRepo(fn){const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-matrix-facts-'));try{const runGit=(env,args)=>{const r=spawnSync('git',args,{cwd:dir,env,encoding:'utf8',windowsHide:true});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};const git=(...args)=>runGit(process.env,args);const replacementView=(...args)=>runGit(Object.fromEntries(Object.entries(process.env).filter(([key])=>key.toUpperCase()!=='GIT_NO_REPLACE_OBJECTS')),args);git('init','-q');git('config','user.name','Matrix control');git('config','user.email','matrix@example.invalid');mkdirSync(join(dir,'test'));writeFileSync(join(dir,'test','a.test.mjs'),old);writeFileSync(join(dir,'test','b.test.mjs'),old);git('add','test');git('commit','-qm','initial');return fn(dir,git,replacementView);}finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-matrix-facts-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}}
 
-test('historical facts use exact HEAD ancestry and original packed blobs, reject missing/tree/wrong-type selectors and recheck moving HEAD',()=>withRepo((dir,git)=>{
+test('historical facts use exact HEAD ancestry and original packed blobs, reject missing/tree/wrong-type selectors and recheck moving HEAD',()=>withRepo((dir,git,replacementView)=>{
   const first=git('rev-parse','HEAD'),firstTree=git('rev-parse','HEAD^{tree}'),dangling=git('commit-tree',firstTree,'-m','unreachable'),blob=git('rev-parse','HEAD:test/a.test.mjs');
   writeFileSync(join(dir,'test','a.test.mjs'),newer);git('add','test/a.test.mjs');git('commit','-qm','second');const second=git('rev-parse','HEAD');git('gc','--quiet');
   // Replacing a reachable commit with a sibling changes the default Git
   // view, but may not rewrite actual ancestry/content in the evaluator.
+  // Only these two positive-control reads opt in, even under the strict
+  // integration environment that disables replacement objects.
   const replacement=git('commit-tree',git('rev-parse','HEAD^{tree}'),'-p',dangling,'-m','replacement');git('replace',first,replacement);
-  assert.equal(git('show',first+':test/a.test.mjs'),newer.toString('utf8').trim());
-  assert.equal(git('merge-base','--is-ancestor',dangling,'HEAD'),'');
+  assert.equal(replacementView('show',first+':test/a.test.mjs'),newer.toString('utf8').trim());
+  assert.equal(replacementView('merge-base','--is-ancestor',dangling,'HEAD'),'');
   const requests=[{commit:first,path:'test/a.test.mjs'},{commit:first,path:'test/b.test.mjs'},{commit:first,path:'test/a.test.mjs'},{commit:second,path:'test/a.test.mjs'},{commit:dangling,path:'test/a.test.mjs'},{commit:first,path:'test/missing.test.mjs'},{commit:first,path:'test'},{commit:'0'.repeat(40),path:'test/a.test.mjs'}];
   const facts=readHistoricalFacts(dir,[first,first,second,dangling,replacement,blob,firstTree,'0'.repeat(40)],requests);
   assert.ok(facts.exists(first));assert.ok(facts.exists(second));for(const bad of [dangling,replacement,blob,firstTree,'0'.repeat(40)])assert.equal(facts.exists(bad),false);

@@ -55,11 +55,13 @@ export function parseHistoricalBlobs(buffer,expected){
 function requestInput(values){if(values.length>MAX_REQUESTS)fail('too many object requests');return values.join('\n')+'\n';}
 // Exact SHA and path selectors only. This snapshot is internal to one
 // invocation; mutable working-file checks stay with the matrix validator.
-export function readHistoricalFacts(root,commitIds,paths){
+export function readHistoricalFacts(root,commitIds,paths,{expectedHead}={}){
+  if(expectedHead!==undefined&&!historicalSha(expectedHead))fail('unsafe expected HEAD');
   const ids=[...new Set(commitIds)],keys=[...new Set(paths.map(({commit,path})=>{if(!historicalSha(commit)||!historicalPath(path))fail('unsafe object selector');return objectKey(commit,path);}))];
   if(ids.some(id=>!historicalSha(id)))fail('unsafe commit selector');
   if(ids.length+keys.length>MAX_REQUESTS)fail('too many object requests');
-  const snapshot=head(root),history=lines(git(root,['rev-list',snapshot],{maxBuffer:MAX_ANCESTRY}));
+  const snapshot=head(root);if(expectedHead!==undefined&&snapshot!==expectedHead)fail('HEAD does not match expected commit');
+  const history=lines(git(root,['rev-list',snapshot],{maxBuffer:MAX_ANCESTRY}));
   if(history.some(id=>!historicalSha(id))||!history.includes(snapshot)||new Set(history).size!==history.length)fail('invalid ancestry list');
   const ancestors=new Set(history),requests=[...ids,...keys];
   const checked=requests.length?parseHistoricalChecks(git(root,['cat-file','--batch-check'],{input:requestInput(requests),maxBuffer:2*1024*1024}),requests):[];

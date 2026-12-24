@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a85f-1169-71b6-91ae-7d145ee04dca",
+  "ticketId": "01a2a854-8377-7a9d-9ac4-3ef7c272d6e1",
+  "body": "Team handoff | implementation | Claude | independent reviewer | exact published develop 76b0656017bf31b91f8d5d9c01c826356a8e1910. Batch immutable Git facts only, preserve individual executions and all mutable checks.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T14:05:32.393Z"
+}

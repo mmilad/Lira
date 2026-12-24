@@ -24,7 +24,8 @@
     "test:package": "node --test test/package.test.mjs",
     "test:soundness": "node --test test/soundness.test.mjs",
     "test:keywords": "node --test test/keywords.test.mjs",
-    "report:keywords": "node tools/keyword_report.mjs --write"
+    "report:keywords": "node tools/keyword_report.mjs --write",
+    "verify:integration": "node tools/verification-gate.mjs"
   },
   "optionalDependencies": {
     "@lezer/python": "1.1.22",
