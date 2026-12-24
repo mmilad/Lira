@@ -123,6 +123,14 @@ function identifier(n) {
 // D059: an unmodeled type is kept as an opaque type with its original text.
 // The analysis that is running records its source range (synchronous only).
 let typeOrigins = null;
+// LIRA-126: only compiler-proven tuple modifier/order errors keep their
+// exact native tuple text. This preserves raw diagnostic excerpts without
+// guessing whether a variadic generic rest is legal.
+const TUPLE_FORM_DIAGNOSTICS = new Set([1257,1265,1266,2574,5085,5086,5087]);
+const tupleDiagnosticsByFile = new WeakMap();
+function tupleHasFormDiagnostic(n) {
+  return tupleDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
+}
 // LIRA-107: TypeScript-only type kinds (`ts.` prefix) record their exact
 // source range; portable kinds keep their earlier, span-free form.
 // Everything below a TypeScript-only kind is read `exact`: the writer must
@@ -198,8 +206,15 @@ function modeledType(n, exact) {
   if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isArrayTypeNode(n.type)) {
     return { kind: "ts.readonly", element: type(n.type.elementType, true) };
   }
-  if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isTupleTypeNode(n.type)) return {kind:"ts.readonly_tuple", type:type(n.type,true)};
-  if (ts.isTupleTypeNode(n)) return {kind:"ts.tuple", elements:n.elements.map(tupleElement)};
+  if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isTupleTypeNode(n.type)) {
+    const inner=type(n.type,true);
+    if (inner.kind !== "ts.tuple") reject(n,"Readonly tuple operand stays exact opaque text");
+    return {kind:"ts.readonly_tuple",type:inner};
+  }
+  if (ts.isTupleTypeNode(n)) {
+    if (tupleHasFormDiagnostic(n)) reject(n,"Compiler-diagnosed tuple modifier/order stays exact opaque text");
+    return {kind:"ts.tuple",elements:n.elements.map(tupleElement)};
+  }
   if (ts.isIntersectionTypeNode(n)) return {kind:"ts.intersection", types:n.types.map(t=>type(t,true))};
   // LIRA-112 (D110): `keyof T` and `T[K]` (TypeScript only), with exact
   // operands: `keyof (A | B)` keeps its group, `keyof A | keyof B` is a union
@@ -345,6 +360,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
+  tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
   const base = { source, fileName: file.fileName, diagnostics };
   // True when an identifier resolves to the standard library, not to user code.
   const isGlobal = (n, name) => {

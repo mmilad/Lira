@@ -63,6 +63,12 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   const refusal = await show("py", "ts.expression");
   assert.ok(refusal.includes("This call statement requires TypeScript receiver semantics (LIRA-120)."));
 
+  // LIRA-126: exercise the exact served native type module, including a literal and readonly tuple.
+  await edit("export function f(xs: readonly [value: 1, rest?: string]): 1 { return xs[0] }");
+  assert.match(await show("ts", "readonly [value: 1, rest?: string]"), /readonly \[value: 1, rest\?: string\]/);
+  await show("json", '"kind": "ts.readonly_tuple"');
+  await show("py", "ts.type.readonly_tuple");
+
   await page.selectOption("#language", "py");
   await edit("def triple(x: float) -> float:\n    return x * 3.0");
   await show("lira", "define function triple");
