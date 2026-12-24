@@ -54,6 +54,8 @@ test('explicit empty blocks, within-block adjacent statements and ordinary loop 
   ['export function f(){const x=1; /* gap */ return x;}','f()',1],
   ['export function f(flag:boolean){while(flag){\n// loop\nbreak;\n}return 2;}','f(true)',2],
   ['export function f(xs:number[]){for(const x of xs){/* each */ return x;}return 0;}','f([3])',3],
+  ['export function f(){for(let i=0;true;i+=1){/* c style */ break;}return 1;}','f()',1],
+  ['export function f(xs:number[][]){for(const [x] of xs){/* destructured */ return x;}return 0;}','f([[4]])',4],
  ]){
   const r=keep(s);assert.ok(table(r.before).gaps.every(g=>g.owner));
   assert.equal(runtime(s,call),value);assert.equal(runtime(r.code,call),value);
@@ -73,6 +75,8 @@ test('ordinary nested gaps retain genuine captures and distinguish comment-looki
 test('unsafe nested ASI, unbraced branches, internal expressions, methods and attached docs remain explicit refusals',()=>{
  refused('export function f(x:number){return/*\n*/x;}','/*\n*/');
  refused('export function f(){if(true) /* unbraced */ return 1;}','/* unbraced */');
+ const elseIf='export function f(x:boolean){if(x) return 1; else if(x){/* else-if gap */ return 2;}return 3;}';
+ const nested=roundTrip(elseIf,undefined,strict);assert.ok(nested.before.ir);assert.equal(table(nested.before).gaps[0].owner,'/body/0/body/0/else/0/then');assert.equal(nested.ok,false);assert.match(nested.errors[0].message,/original native AST/);
  refused('function f(){return 1 /* operand */ + 2;}','/* operand */');
  refused('export function f(){const b=`text ${1 /* substitution */ + 2}`; return b;}','/* substitution */');
  refused('class C{m(){/* unknown owner */ return 1;}}','/* unknown owner */');
