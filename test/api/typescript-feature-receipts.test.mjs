@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { manifest, selectMapping, selectBatch, assertFixture, assertCacheAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
+import { manifest, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -206,4 +206,42 @@ test('cache preflight fails closed on malformed roots, same-size forged bytes an
     const rel=relative(temp,realpathSync(dir));assert.ok(rel.startsWith('lira-cache-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));
     rmSync(dir,{recursive:true,force:true});
   }
+});
+
+
+test('previous reader is one exact fixed historical mode with pinned fixture and helper',()=>{
+  const entry=selectMapping('API-01.previous-v2-reader');assert.equal(manifest.length,48);assert.equal(manifest[47],entry);
+  assert.deepEqual(manifest.filter(m=>m.historyMode).map(m=>m.caseId),[entry.caseId]);
+  assert.deepEqual(entry.axes,['parseValidation']);assert.doesNotThrow(()=>assertFixture(root,current(),entry));assert.deepEqual(assertHistoryAncillary(root,current(),entry),entry.historyHelper);
+  for(const forged of [{...entry,historyMode:'anything'},{...entry,historyHelper:{...entry.historyHelper,path:'../private'}},{...entry,historyInputDigest:'0'.repeat(64)}])assert.throws(()=>assertHistoryAncillary(root,current(),forged),/allowlisted object/);
+  assert.throws(()=>assertHistoryAncillary(root,'5e60d33ca2717c18cd9dacb92b21e5eada3ff107',entry),/not an ancestor/);
+  assert.equal(assertHistoryAncillary(root,current(),manifest[0]),null);
+  assert.throws(()=>selectMapping('bd9672b33d1e61225b8c4c94ff8612338e51ed93'),/allowlist/);
+  assert.throws(()=>parseRun(result(tap(entry.test).replace('# skipped 0','# skipped 1')),entry.test),/counts/);
+});
+
+test('historical receipt requires its designated offline cache and refuses arbitrary or missing inputs atomically',()=>{
+  const key='LIRA_HISTORICAL_NPM_CACHE',original=process.env[key],head=current();
+  const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-history-receipt-test-'));
+  try{
+    delete process.env[key];
+    const out=[],errors=[],opts={root,out:x=>out.push(x),err:x=>errors.push(x)};
+    assert.equal(main(['run-batch',head,manifest[0].caseId,'API-01.previous-v2-reader'],opts),1);assert.equal(out.length,0);assert.match(errors.at(-1),/Required historical cache environment absent/);
+    for(const bad of ['relative/cache',join(dir,'missing'),dir]){process.env[key]=bad;assert.throws(()=>receipt(head,'API-01.previous-v2-reader',{root}),/Fixed historical reader preflight failed/);}
+    assert.equal(main(['run',head,'API-01.previous-v2-reader','--ref=HEAD'],opts),2);assert.equal(out.length,0);
+  }finally{
+    if(original===undefined)delete process.env[key];else process.env[key]=original;
+    const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+test('fixed historical helper cannot replace missing history with host project or caller ref',()=>{
+  const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-history-receipt-test-'));
+  try{
+    mkdirSync(join(dir,'tools'));const helper=join(dir,'tools','ts_receipt_history.mjs');writeFileSync(helper,readFileSync(join(root,'tools','ts_receipt_history.mjs')));
+    const platform=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));
+    const run=args=>spawnSync(process.execPath,[helper,...args],{cwd:dir,env:{...platform,LIRA_HISTORICAL_NPM_CACHE:dir,GIT_DIR:join(root,'.git'),GIT_WORK_TREE:root,NODE_OPTIONS:''},encoding:'utf8',windowsHide:true});
+    const missing=run([]);assert.equal(missing.status,1);assert.equal(missing.stdout,'');assert.match(missing.stderr,/Historical Git read failed/);assert.ok(!missing.stderr.includes(dir));
+    const forged=run(['HEAD']);assert.equal(forged.status,2);assert.equal(forged.stdout,'');assert.match(forged.stderr,/No historical ref, path or mode arguments accepted/);
+  }finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}
 });
