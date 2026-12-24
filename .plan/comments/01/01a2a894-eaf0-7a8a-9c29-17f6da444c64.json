@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a894-eaf0-7a8a-9c29-17f6da444c64",
+  "ticketId": "01a2a854-548e-7231-8f2f-2e6c94aed4f6",
+  "body": "Team handoff | implementation | Claude | independent review next | exact published develop b1e8a3b; extract only compiler-owned lexical finalization with explicit provenance inputs, preserve IR/facts/paths; recorder/checkpoint deferred separately.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T15:04:21.488Z"
+}
