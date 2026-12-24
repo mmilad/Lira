@@ -128,7 +128,7 @@ let typeOrigins = null;
 // guessing whether a variadic generic rest is legal.
 const TUPLE_FORM_DIAGNOSTICS = new Set([1257,1265,1266,2574,5085,5086,5087]);
 const tupleDiagnosticsByFile = new WeakMap();
-const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2680,2706]);
+const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2677,2680,2706]);
 const functionTypeDiagnosticsByFile = new WeakMap();
 const hasFunctionFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
 function tupleHasFormDiagnostic(n) {
