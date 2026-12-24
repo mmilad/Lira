@@ -1,0 +1,87 @@
+import {readFileSync,lstatSync,realpathSync} from 'node:fs';
+import {resolve,dirname,relative,isAbsolute,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {validateObligations} from './ts_p0_obligations.mjs';
+import {readInventory,validateInventory} from './language-feature-inventory.mjs';
+import {selectMapping,parseRun} from './ts_feature_receipts.mjs';
+import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
+
+// Fixed phase-1 mapping policy. Catalog contents are never interpreted as an
+// executable selector unless they match this complete reviewed version pin.
+// This is an integrity/version guard, NOT an independent trust anchor.
+const ROOT=fileURLToPath(new URL('../',import.meta.url));
+const REGISTRY='docs/planning/typescript-variant-evidence.json';
+const P0='docs/planning/typescript-p0-obligations.json';
+const BASE='5c8aecc272fba257a66cbf3d785cd5052b5b211d';
+const POLICY='a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590';
+const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+export const variantDigest=x=>createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex');
+const read=(root,p)=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
+export function readVariantRegistry(root=ROOT){return {registry:read(root,REGISTRY),p0:read(root,P0),...readInventory(root)};}
+export function validateVariantRegistry(input,{root=ROOT}={}){
+  try{
+    const {registry,p0,matrix,concepts,profile}=input;
+    if(variantDigest(registry)!==POLICY||registry.baselineCommit!==BASE)throw Error('Variant registry differs from fixed reviewed mapping policy');
+    const errors=[...validateObligations(p0,matrix),...validateInventory({matrix,concepts,profile},{root})];
+    if(errors.length)return errors;
+    const p0Variants=p0.cases.flatMap(c=>c.variants);
+    if(p0Variants.length!==registry.p0VariantCount||profile.variants.length!==registry.conceptVariantCount)throw Error('Inventory counts changed');
+    for(const m of registry.mappings){
+      const variant=(m.catalog==='p0'?p0Variants:profile.variants).find(v=>v.id===m.variantId);
+      if(!variant||variantDigest(variant)!==m.oracleDigest||!variant.axes.includes(m.axis))throw Error('Orphan or incompatible oracle/axis: '+m.id);
+      if(m.oldReceiptCaseId!==null){const old=selectMapping(m.oldReceiptCaseId);if(old.fixture!==m.fixture.path||old.fixtureBlob!==m.fixture.blob||old.test!==m.test||!old.axes.includes(m.axis)||old.cacheMode||old.historyMode)throw Error('Legacy receipt link differs: '+m.id);}
+    }
+    return [];
+  }catch(e){return [e.message];}
+}
+function checked(root){const input=readVariantRegistry(root),errors=validateVariantRegistry(input,{root});if(errors.length)throw Error(errors.join('\n'));return input;}
+export function reportVariantRegistry(input,{root=ROOT}={}){
+  const errors=validateVariantRegistry(input,{root});if(errors.length)throw Error(errors.join('\n'));
+  const {registry,p0,profile}=input;
+  const entries=(catalog,variants)=>variants.map(v=>({id:v.id,assessment:'unassessed',declaredProofIds:registry.mappings.filter(m=>m.catalog===catalog&&m.variantId===v.id).map(m=>m.id)}));
+  return {kind:'variant_registry_declarations',policyDigest:POLICY,profile:registry.profile,threshold:'partial-only',p0:entries('p0',p0.cases.flatMap(c=>c.variants)),concepts:entries('concept',profile.variants),mappedAssertions:registry.mappings.length,independentReview:null,caseEvidenceReady:false,releaseReady:null};
+}
+function platformEnv(){return Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));}
+function git(root,args){const r=spawnSync('git',args,{cwd:root,env:{...platformEnv(),GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0',GIT_NO_LAZY_FETCH:'1'},encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:4*1024*1024});if(r.status!==0||r.signal||r.error||r.stderr.trim())throw Error('Git read failed: '+args[0]);return r.stdout;}
+function clean(root,commit,facts){facts.assertUnchanged();if(git(root,['rev-parse','HEAD']).trim()!==commit||git(root,['status','--porcelain=v1','--untracked-files=all']).trim()||git(root,['ls-files','-v']).split(/\r?\n/).some(s=>/^[a-zS] /.test(s)))throw Error('Expected exact clean candidate and visible Git index');}
+function physical(root,pin,commit,facts){
+  const historical=facts.file(BASE,pin.path),current=facts.file(commit,pin.path);if(historical?.oid!==pin.blob||current?.oid!==pin.blob)throw Error('Stale immutable pin: '+pin.path);
+  const base=resolve(root),leaf=resolve(base,pin.path),rel=relative(base,leaf);
+  if(!rel||isAbsolute(rel)||rel==='..'||rel.startsWith('..'+sep))throw Error('Pin outside root');
+  for(let at=leaf;at!==base;at=dirname(at)){const s=lstatSync(at);if(s.isSymbolicLink()||(at===leaf?!s.isFile()||s.size!==Buffer.byteLength(historical.content)||s.size>4*1024*1024:!s.isDirectory()))throw Error('Nonregular pin: '+pin.path);}
+  const bytes=readFileSync(leaf),oid=createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');if(oid!==pin.blob||bytes.toString('utf8')!==historical.content)throw Error('Raw pin differs: '+pin.path);
+  return historical.content;
+}
+function installedCompiler(root){const base=realpathSync(root),p=realpathSync(resolve(root,'node_modules/typescript/package.json')),rel=relative(base,p);if(!rel||isAbsolute(rel)||rel==='..'||rel.startsWith('..'+sep)||JSON.parse(readFileSync(p,'utf8')).version!=='5.9.3')throw Error('Installed compiler version differs');}
+function select(registry,ids){if(!Array.isArray(ids)||!ids.length||ids.length>registry.mappings.length||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!registry.mappings.some(m=>m.id===id)))throw Error('Expected unique fixed proof IDs');return registry.mappings.filter(m=>ids.includes(m.id));}
+const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+export function checkedVariantRun(result,m){const measured=parseRun(result,m.test);if(measured.outputDigest!==m.outputDigest)throw Error('Unexpected fixed TAP digest');return measured;}
+export function runVariantProofs(commit,ids,{root=ROOT}={}){
+  if(!historicalSha(commit))throw Error('Expected exact candidate SHA');
+  const {registry}=checked(root),selected=select(registry,ids),pins=[...registry.sharedPins,...selected.flatMap(m=>[m.fixture,...m.helperPins])];
+  const paths=pins.flatMap(p=>[{commit:BASE,path:p.path},{commit,path:p.path}]);
+  const facts=readHistoricalFacts(root,[BASE,commit],paths,{expectedHead:commit});
+  if(!facts.exists(BASE)||!facts.exists(commit))throw Error('Historical baseline not ancestral');
+  const preflight=()=>{clean(root,commit,facts);checked(root);installedCompiler(root);for(const p of pins)physical(root,p,commit,facts);for(const m of selected){const body=physical(root,m.fixture,commit,facts);const quotes=[`test('${m.test}',`,`test(${JSON.stringify(m.test)},`];if(!body.split(/\r?\n/).some(line=>quotes.some(q=>line.startsWith(q))))throw Error('Exact top-level selector absent');}};
+  preflight();
+  const executions=[];
+  for(const m of selected){
+    preflight();
+    const argv=['--test','--test-reporter=tap','--test-name-pattern','^'+escapeRegex(m.test)+'$',m.fixture.path];
+    const result=spawnSync(process.execPath,argv,{cwd:root,env:{...platformEnv(),NO_COLOR:'1'},encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
+    let execution;try{execution={assessment:'partial',...checkedVariantRun(result,m)};}catch(e){execution={assessment:'failed',error:e.message};}
+    preflight();
+    executions.push({proofId:m.id,variantId:m.variantId,oracleDigest:m.oracleDigest,axis:m.axis,control:m.control,argv,fixture:m.fixture,helperPins:m.helperPins,mode:m.mode,cache:m.cache,...execution});
+    if(execution.assessment==='failed')break;
+  }
+  return {kind:'local_variant_execution',commit,baselineCommit:BASE,policyDigest:POLICY,profile:registry.profile,sharedPins:registry.sharedPins,node:process.version,requestedProofIds:selected.map(m=>m.id),executions,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Partial local execution only. No external attestation, complete variant, coverage threshold or release readiness. Trusted local Node and dependencies; compiler package version, not compiler-byte integrity.'};
+}
+export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}){
+  try{if(args.length===1&&['lint','report'].includes(args[0])){const input=checked(root);out(JSON.stringify(args[0]==='lint'?{valid:true,mappings:input.registry.mappings.length,caseEvidenceReady:false,releaseReady:null}:reportVariantRegistry(input,{root}),null,2));return 0;}
+    if(args.length>=3&&args[0]==='run'){const result=runVariantProofs(args[1],args.slice(2),{root});out(JSON.stringify(result,null,2));return result.executions.some(e=>e.assessment==='failed')?1:0;}
+    err('Usage: node tools/ts_variant_evidence.mjs lint | report | run <exact HEAD SHA> <fixed proof ID>...');return 2;
+  }catch(e){err(e.message);return 1;}
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=main();
