@@ -5,7 +5,7 @@
   "title": "Verify closed authored TypeScript project maps and isolated negatives",
   "kind": "task",
   "description": "Bundle exact independently approved 38b408edbc00a2586417b90d50a5d2ef7efb7377. Three closed authored compiler source-map projects and negative omission/invalid-resolution controls; native evidence, diagnostics and graph equality separate. Not executable runtime closure (.d.ts lacks JS), no readiness claim; generic interface honest opacity accepted until later dedicated milestone.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,21 +14,30 @@
   "acceptance": [
     {
       "text": "Exact reviewed additive benchmark unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual benchmark CLI and six focused tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Positive native source-map closure and explicit negative cases",
-      "met": false
+      "met": true
     },
     {
       "text": "Combined gates and independent review, no readiness claim",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T00:22:30.757Z",
-  "updatedAt": "2026-12-24T00:22:30.757Z"
+  "updatedAt": "2026-12-24T00:28:15.218Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on same independently reviewed PR merge into develop, not yet published or merged. Exact closed authored benchmark 38b408edbc00a2586417b90d50a5d2ef7efb7377 preserved unchanged in final f9efea472165917a026c022931bc0e1749f66aa1. Three positive compiler source maps close natively and are valid; missing and decoy controls remain unclosed and invalid, invalid generic callback stays closed but invalid. Compiler source-map closure is not executable runtime closure (.d.ts lacks JS); generic interface honest opacity or genuinely exact modeling allowed until dedicated interface milestone. No external source execution or readiness claim.",
+    "verifiedBy": "Independent benchmark6/6 focused and CLI exit0, final combined benchmark CLI exit0 with all six expected outcomes and no failures (native closure validity, diagnostic and graph roundtrip equality, native identity). Final combined npm test776/776 no skips incl benchmark and Chrome, package1/1, frozen6 strict/native evidence unchanged, independent final19/19. Matrix48/298 declared only, ready1.",
+    "commits": [
+      "f9efea472165917a026c022931bc0e1749f66aa1"
+    ]
+  },
+  "completedAt": "2026-12-24T00:28:15.218Z"
 }
