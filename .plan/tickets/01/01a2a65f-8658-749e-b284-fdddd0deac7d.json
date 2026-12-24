@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a65f-8658-749e-b284-fdddd0deac7d",
+  "number": 147,
+  "title": "Model native async arrows ordinary expressions IIFEs and await",
+  "kind": "task",
+  "description": "Preserve authentic native asynchronous callable/await structure, spans and lexical scope, exact checked projection and explicit unsupported opacity. Prove real frozen roots and authored runtime/diagnostic semantics without fabricating effects.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic FUNC03/FUNC05 breadth after P0 evidence inventory.",
+  "acceptance": [
+    {
+      "text": "Recover both actual frozen native async roots with authentic spans",
+      "met": false
+    },
+    {
+      "text": "Native ordinary and arrow receiver/arguments/capture distinction",
+      "met": false
+    },
+    {
+      "text": "Authored async order rejection and thenable controls",
+      "met": false
+    },
+    {
+      "text": "Exact checked projection JSON/refusal and source maps",
+      "met": false
+    },
+    {
+      "text": "Independent review and actual full gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T04:46:47.896Z",
+  "updatedAt": "2026-12-24T04:46:50.004Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T04:46:49.882Z",
+    "expiresAt": "2026-12-24T06:46:49.882Z"
+  }
+}
