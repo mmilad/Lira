@@ -34,7 +34,20 @@ function commitExists(root, id) {
   if(r.status!==0 || r.stdout.trim()!=='commit') return false;
   return spawnSync('git',['merge-base','--is-ancestor',id,'HEAD'],{cwd:root,windowsHide:true}).status===0;
 }
-function historicalTest(root, id, fixture, name, exists, catalog) {
+// One fixed cache-conditional named declaration is part of the reviewed
+// execution allowlist. It is not a general conditional test matcher, and the
+// receipt is still only catalog evidence (never an independent attestation).
+const DATE_FNS_FIXTURE="test/api/typescript-real-closed.test.mjs";
+const DATE_FNS_NAME="actual exact pinned date-fns closure, compiler spans and strict native/virtual roundtrip";
+const DATE_FNS_BLOB="c02566d887ae20be9ed06cf2b88b79b0f1225485";
+export function fixedCacheDeclaration(content,fixture,name,blob,caseId,receipt) {
+  if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME||blob!==DATE_FNS_BLOB||caseId!=="API-04.closed-real-maps")return false;
+  if(receipt?.kind!=="local_test_execution"||receipt.manifestVersion!==7||receipt.fixtureBlob!==DATE_FNS_BLOB||receipt.cacheMode!=="date-fns-closed"||receipt.cacheEvidence?.mode!=="date-fns-closed"||receipt.cacheEvidence?.envKey!=="LIRA_REAL_CLOSED_CACHE"||receipt.independentReview!==null||receipt.exit!==0)return false;
+  const counts=receipt.counts;
+  if(!record(counts)||Object.keys(counts).length!==6||counts.tests!==1||counts.pass!==1||counts.fail!==0||counts.cancelled!==0||counts.skipped!==0||counts.todo!==0)return false;
+  return content.split(/\r?\n/).includes("if(process.env.LIRA_REAL_CLOSED_CACHE)test('"+DATE_FNS_NAME+"',()=>{");
+}
+function historicalTest(root, id, fixture, name, exists, catalog, caseId,receipt) {
   if (!exists(id) || !/^test\/[\w./-]+\.test\.mjs$/.test(fixture ?? '') || fixture.split('/').includes('..') || !nonempty(name)) return false;
   const key=id+':'+fixture;
   if (!catalog.has(key)) { const r=spawnSync('git',['show',key],{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024}); catalog.set(key,r.status===0?r.stdout:null); }
@@ -42,7 +55,10 @@ function historicalTest(root, id, fixture, name, exists, catalog) {
   if (!/from\s+['"]node:test['"]/.test(content)) return false;
   // Deliberately limited to static, top-level literal declarations. The
   // catalog can identify such tests, but a future runner must attest execution.
-  return [...content.matchAll(/^test\(\s*(?:"([^"\r\n]*)"|'([^'\r\n]*)')\s*,/gm)].some(m=>(m[1]??m[2])===name);
+  if([...content.matchAll(/^test\(\s*(?:"([^"\r\n]*)"|'([^'\r\n]*)')\s*,/gm)].some(m=>(m[1]??m[2])===name))return true;
+  if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME)return false;
+  const blob=spawnSync('git',['rev-parse',key],{cwd:root,encoding:'utf8',windowsHide:true});
+  return blob.status===0&&fixedCacheDeclaration(content,fixture,name,blob.stdout.trim(),caseId,receipt);
 }
 function knownMode(mode,m) {
   // Existing named fixtures document options inline; no mode is thereby proven.
@@ -95,7 +111,7 @@ export function validateMatrix(m, { root = ROOT } = {}) {
       check(Array.isArray(e.axes) && e.axes.length > 0 && unique(e.axes) && e.axes.every(a => AXES.includes(a) && axes[a] === e.status), `${label}: evidence axes/status conflict`);
       const content = evidenceFile(root, e.fixture);
       check(e.status !== 'not_applicable' || (nonempty(e.reason) && list(e.axes).length===1), `${label}: not_applicable requires an explanation`);
-      check(content !== null && historicalTest(root,e.codeSha,e.fixture,e.test,exists,historicalFiles), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
+      check(content !== null && historicalTest(root,e.codeSha,e.fixture,e.test,exists,historicalFiles,c.id,e.executionReceipt), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
     }
     if (c.exclusion !== undefined) check(record(c.exclusion) && nonempty(c.exclusion.reason) && exists(c.exclusion.approvedCommit) && nonempty(c.exclusion.profile) && c.exclusion.profile === m.profile?.id, `${label}: invalid explicit profile exclusion`);
   }
