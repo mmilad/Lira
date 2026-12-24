@@ -88,6 +88,8 @@ export function operations(ir) {
       });
     };
     switch (n.op === "define" ? "define" : n.kind ?? n.op) {
+      case "ts.namespace":
+        events.push({action:"namespace",name:n.name,at,scope,syntactic:true});scope=at;nativeScopes.add(scope);inputs=new Set();list("body");inputs=saved;break;
       case "ts.variable_group": list("declarations"); break;
       case "ts.nested_function":
         event("function",n.name);
@@ -291,6 +293,8 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.namespace") {
+      say("Keeps native namespace "+n.name+" with ordered members");many("body",depth+1);
     } else if(n.op==="ts.variable_group") {
       say("Declares an ordered native " + n.mode + " group"); many("declarations",depth+1);
     } else if(n.op==="ts.nested_function") {
@@ -396,7 +400,7 @@ export function describe(ir, links = []) {
 export function expressionTypes(ir) {
   // Shared Lira type inference has no native grouped/hoisted lexical model.
   // Do not infer a type for a same-named outer value or an uncalled helper.
-  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.computed_member","ts.native_expression_statement"].includes(n.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||Object.hasOwn(n,"nativeGeneratorText")||Object.values(n).some(projected));
+  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.computed_member","ts.native_expression_statement","ts.namespace"].includes(n.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||Object.hasOwn(n,"nativeGeneratorText")||Object.values(n).some(projected));
   if(projected(ir))return {};
   const exprTypes = new WeakMap();
   try {

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a80a-fe21-7213-9ed3-8a0c26d9135e",
+  "number": 151,
+  "title": "Batch historical TypeScript matrix Git evidence reads",
+  "kind": "task",
+  "description": "Replace repeated immutable historical Git process startup with bounded invocation-local exact ancestry/type and blob reads without changing evidence, readiness, or mutable source checks.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Exact output parity and fail-closed malformed, unreachable, wrong type, changing HEAD, replace and unsafe selector controls",
+      "met": true
+    },
+    {
+      "text": "Measure baseline and optimized exact CLI and focused test timing",
+      "met": true
+    },
+    {
+      "text": "No runner or product behavior changes",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T12:33:42.433Z",
+  "updatedAt": "2026-12-24T13:00:43.282Z",
+  "assignee": null,
+  "why": "The evidence catalog grew to hundreds of references; Windows Git startup dominated repeated matrix validation. Batch immutable Git facts without weakening the evidence boundary.",
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and develop merge. Batch exact immutable historical Git reads, preserve bounded validation and historical facts, fail closed. No mutable source or runner behavior changes in this lane.",
+    "verifiedBy": "Exact old 0c3aa516 existing matrix six 6/6 in 1019.536s, exact optimized 8d777945 existing6+synthetic3+P0 companion11 20/20 in 154.622s under concurrent old baseline/load (different suites). Exact old/new lint/report/ready 22.990/24.641/30.241s to 2.597/3.514/2.504s, byte-identical outputs and exits0/0/1; instrumented shared-load lint 131 to 5 children, 41.026 to 2.632s. Independent parity, adversarial and environment/promisor controls approved; no trust/runner/product widening in performance lane. Exact integrated 3387285 independently approved; npm test 938/938 zero fail/skip in 436.159s, real Chromium 1/1; installed package1/1 strict TS, six frozen strict baseline, authored closed3+/3-, actual date-fns/type-fest CLIs exit0, actual manifest11 49/49 one pass zero skip and all output digests match standalone c21f7ae, companion11/11 lint/report0, matrix lint/report 47/298/140 declared/ready1 false/null. P0 221/437 axes declared, 216 missing, zero failed/complete/variants assessed/attested; no readiness claim.",
+    "changedFiles": [
+      ".plan/comments/01/01a2a81b-3f38-75a7-92c2-b9b634f91029.json",
+      ".plan/tickets/01/01a2a81b-346a-71cc-b1a2-0da2005be9b8.json"
+    ],
+    "commits": [
+      "33872852faba0c4d013f5b779e9aedabd77fffcd"
+    ]
+  },
+  "completedAt": "2026-12-24T13:00:43.282Z"
+}

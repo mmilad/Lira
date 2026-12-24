@@ -209,8 +209,12 @@ test("recorded real baseline retains known coverage gaps, not just passes", () =
   const files = Object.values(baseline.slices).flatMap(s => s.fileStatus);
   assert.equal(files.length, 6);
   // LIRA-104: Immer's src/internal.ts is eleven `export * from` lines, now modeled.
-  // LIRA-132 also recovers the Ky throw, leaving two files partly opaque.
-  assert.equal(files.filter(([,status]) => status === "opaque").length, 2);
+  // LIRA-152 recovers the last VS Code namespace. Only the directive-preserved
+  // Immer common.ts remains partly opaque; keep the exact remaining file.
+  assert.deepEqual(files.filter(([,status]) => status === "opaque").map(([file])=>file),["src/utils/common.ts"]);
+  assert.deepEqual(baseline.slices["vscode-arrays"].fileStatus.find(([file])=>file==="src/vs/base/common/arrays.ts").slice(0,2),["src/vs/base/common/arrays.ts","modeled"]);
+  assert.equal(baseline.slices["vscode-arrays"].categories.declaration.opaque,0);
+  assert.deepEqual(baseline.slices["vscode-arrays"].topOpaque,[]);
   assert.deepEqual(baseline.slices["vscode-arrays"].fileStatus.find(([file])=>file==="src/vs/base/common/arraysFind.ts").slice(0,2),["src/vs/base/common/arraysFind.ts","modeled"]);
   assert.deepEqual(baseline.slices["ky-merge"].fileStatus.find(([file])=>file==="source/utils/is.ts").slice(0,2),["source/utils/is.ts","modeled"]);
   assert.deepEqual(baseline.slices["immer-common"].fileStatus.find(([file]) => file === "src/internal.ts").slice(0, 2), ["src/internal.ts", "modeled"]);

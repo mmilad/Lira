@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a823-b9c0-75c3-b592-a934a1fd9e9f",
+  "ticketId": "01a2a80a-fe21-7213-9ed3-8a0c26d9135e",
+  "body": "Conditional closure on coordinator publication and develop merge. Batch exact immutable historical Git reads, preserve bounded validation and historical facts, fail closed. No mutable source or runner behavior changes in this lane.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T13:00:43.328Z"
+}

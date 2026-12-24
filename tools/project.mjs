@@ -146,7 +146,7 @@ function implicitDeclarationExports(ir) {
   return ir.module.sourceKind==="module"&&!ir.body.some(n=>n.op==="export"||(n.op==="opaque"&&/^(ExportDeclaration|ExportAssignment|NamespaceExportDeclaration)$/.test(n.syntax)));
 }
 function exportsOf(ir, includeDeclarationSignatures=false, implicit=false) {
-  const declaredShape=n=>n.op==="define"||n.op==="ts.type_alias"||n.op==="ts.interface"||(includeDeclarationSignatures&&n.op==="ts.signature");
+  const declaredShape=n=>n.op==="define"||n.op==="ts.type_alias"||n.op==="ts.interface"||n.op==="ts.namespace"||(includeDeclarationSignatures&&n.op==="ts.signature");
   const declared = new Map();
   const add = (name, entry) => declared.set(name, [...(declared.get(name) ?? []), entry]);
   ir.body.forEach((n, i) => {

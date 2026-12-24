@@ -248,6 +248,7 @@ function blockersFor(keyword, target) {
     "ts.native_callable": () => parse({from:"ts",source:"const f=async()=>1;"}).ir,
     "ts.iife": () => parse({from:"ts",source:"const p=(async()=>1)();"}).ir,
     "ts.iife_chain": () => parse({from:"ts",source:"const p=(async()=>1)().then(f);"}).ir,
+    "ts.namespace": () => parse({from:"ts",source:"namespace N {export const x=1;}"}).ir,
     "ts.generator": () => parse({from:"ts",source:"function* g(){}"}).ir,
     "ts.generator_expression": () => parse({from:"ts",source:"const g=function*(){};"}).ir,
     "ts.yield": () => parse({from:"ts",source:"function* g(){yield 1;}"}).ir,

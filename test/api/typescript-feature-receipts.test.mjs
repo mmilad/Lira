@@ -67,7 +67,9 @@ test('bounded deterministic batches reject duplicate, empty, nonliteral and unkn
 test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earlier mappings intact',()=>{
   const p0=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
   assert.equal(p0.length,9);const repin=selectMapping('API-04.graph-native-separate');
-  assert.equal(repin.evidenceCommit,'5dbd27499d7cb4ae83aa12435bc17261672f872a');assert.equal(repin.fixtureBlob,'ed366791f0d64d1995405fbd67ba5785ce183df0');
+  assert.equal(repin.evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(repin.fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
+  const previous=spawnSync('git',['rev-parse','5dbd27499d7cb4ae83aa12435bc17261672f872a:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(previous.status,0);assert.equal(previous.stdout.trim(),'ed366791f0d64d1995405fbd67ba5785ce183df0');
+  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,11);
   assert.doesNotThrow(()=>assertFixture(root,current(),repin));const old=spawnSync('git',['rev-parse','1600392e170ba7e01ddbbc424d26e41aaecfe227:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(old.status,0);assert.equal(old.stdout.trim(),'e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c');
   assert.equal(manifest.slice(12,24).filter(x=>x===repin||p0.includes(x)||["FUNC-01.function","CLASS-01.accessor"].includes(x.caseId)&&x.evidenceCommit==='b772acc2fed0a160d4b9cdefa96e8d42e9782675').length,12);assert.ok(manifest.length>=24);
   assert.deepEqual(manifest.slice(0,12).map(x=>x.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-03.namespace-reexport','MOD-03.star-reexport','FUNC-02.parameter-property','STMT-02.c-style-for','STMT-02.per-iteration-let','TYPE-06.keyof','TYPE-06.indexed-access']);
@@ -101,7 +103,7 @@ test('a stale later fixture prevents all execution, not just partial batch outpu
 test('second P0 evidence batch appends exact ancestral cases without duplicating previous mappings',()=>{
   const base='62ab6bd7ddf407093e65f257a0c31112d19235a3', next=manifest.slice(24,36);
   const old=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
-  assert.equal(old.length,9);assert.equal(next.length,12);assert.equal(next.filter(x=>x.evidenceCommit===base).length,8);assert.deepEqual(next.filter(x=>x.evidenceCommit!==base).map(x=>x.caseId),["FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);assert.equal(manifest[23].caseId,'API-04.graph-native-separate');assert.equal(manifest[23].evidenceCommit,'5dbd27499d7cb4ae83aa12435bc17261672f872a');
+  assert.equal(old.length,9);assert.equal(next.length,12);assert.equal(next.filter(x=>x.evidenceCommit===base).length,8);assert.deepEqual(next.filter(x=>x.evidenceCommit!==base).map(x=>x.caseId),["FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);assert.equal(manifest[23].caseId,'API-04.graph-native-separate');assert.equal(manifest[23].evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(manifest[23].fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
   assert.deepEqual(manifest.slice(24,36),next);
   assert.deepEqual(next.map(x=>x.caseId),['FUNC-01.method','FUNC-01.constructor','FUNC-01.getter','FUNC-01.setter','CLASS-01.instance-field','CLASS-01.method','API-01.versioned-schema','API-01.explicit-migration-refusal','API-02.lexical-target','API-02.lexical-capture','API-02.stable-symbols','API-02.opaque-unverified']);
   const catalog=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));

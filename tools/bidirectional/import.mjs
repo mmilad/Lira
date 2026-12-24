@@ -532,6 +532,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const nestedNativeNodes = new Set();
   const computedNativeNodes = new Set();
   const nativeCallableNodes = new Set();
+  const nativeNamespaceNodes = new Set();
   function moduleSpelling(n) {
     if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
     try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
@@ -986,7 +987,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
           // property, not the lexical value. New native callable scopes must
           // not advertise that property as an external binding. Keep the
           // established shared record path outside this native scope.
-          const nativeScope=ts.findAncestor(p,t=>nativeCallableNodes.has(t));
+          const nativeScope=ts.findAncestor(p,t=>nativeCallableNodes.has(t)||nativeNamespaceNodes.has(t));
           return {name,value:nativeScope?ref(p.name,{kind:"ref",name},checker.getShorthandAssignmentValueSymbol(p)??null):access(p.name),shorthand:true};
         }
         if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name))
@@ -1533,7 +1534,42 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     return self(n.type);
   }
+  // Native instantiated namespace, with an ordered declaration/statement body.
+  // Only a unique ModuleDeclaration value binder is represented. A single
+  // same-scope type alias may share the name (separate type/value lanes).
+  // Reopened namespaces, value merges, augmentation and ambient modules
+  // retain opaque source instead of inventing merged object/member identity.
+  function nativeNamespace(n) {
+    if(!ts.isIdentifier(n.name)||!n.body||!ts.isModuleBlock(n.body)||n.flags&ts.NodeFlags.GlobalAugmentation)reject(n);
+    const modifiers=flags(n,["export"]);
+    const symbol=checker.getSymbolAtLocation(n.name);
+    const declarations=symbol?.declarations??[];
+    if(symbol?.valueDeclaration!==n||declarations.filter(d=>d===n).length!==1||
+       declarations.length>2||declarations.some(d=>d!==n&&(!ts.isTypeAliasDeclaration(d)||d.parent!==n.parent||
+         !!d.modifiers?.some(m=>m.kind===K.ExportKeyword)!==!!modifiers.export)))reject(n,"Unproven namespace merge stays opaque");
+    if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous namespace binder");
+    const value=declare(n,{op:"ts.namespace",name:identifier(n.name),modifiers,text:n.getText(),body:[]});
+    nativeNamespaceNodes.add(n);
+    for(const child of n.body.statements){
+      let member;
+      if(ts.isFunctionDeclaration(child)&&child.body&&!child.asteriskToken&&child.name&&uniqueBinding(child)) {
+        // Namespace functions own the ordinary receiver and arguments
+        // even when a nested shared arrow refers to them. Mark before
+        // descending so shorthand reads are resolved as lexical values.
+        nativeCallableNodes.add(child);
+        member=declaration(child);
+      } else if(ts.isVariableStatement(child)&&child.declarationList.declarations.length===1&&uniqueBinding(child.declarationList.declarations[0])) {
+        member=declaration(child);
+      } else if(ts.isExpressionStatement(child)) member=statement(child);
+      else reject(n,"Unsupported namespace member declaration");
+      if(member.op==="opaque")reject(n,"Unmodeled namespace member root");
+      value.body.push(member);
+    }
+    if(!value.body.some(m=>m.op==="define"&&m.modifiers.export))reject(n,"No modeled exported runtime member");
+    return value;
+  }
   function modelDeclaration(n) {
+    if(ts.isModuleDeclaration(n))return nativeNamespace(n);
     if(ts.isExpressionStatement(n)&&ts.isCallExpression(n.expression)) {
       const immediate=nativeIife(n.expression);
       if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});

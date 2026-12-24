@@ -521,7 +521,7 @@
       "fileStatus": [
         [
           "src/vs/base/common/arrays.ts",
-          "opaque",
+          "modeled",
           "equal",
           "changed"
         ],
@@ -534,28 +534,23 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 374,
-          "opaque": 1
+          "modeled": 390,
+          "opaque": 0
         },
         "statement": {
-          "modeled": 309,
+          "modeled": 313,
           "opaque": 0
         },
         "expression": {
-          "modeled": 1368,
+          "modeled": 1384,
           "opaque": 0
         },
         "type": {
-          "modeled": 743,
+          "modeled": 751,
           "opaque": 0
         }
       },
-      "topOpaque": [
-        {
-          "family": "declaration ts.syntax.ModuleDeclaration",
-          "count": 1
-        }
-      ],
+      "topOpaque": [],
       "diagnosticParity": [
         7,
         7,
@@ -589,7 +584,7 @@
       ],
       "unresolved": {
         "missing": 3,
-        "unverified": 1,
+        "unverified": 0,
         "unsupported": 0,
         "ambiguous": "unmeasured",
         "intentional": 3,
@@ -735,10 +730,10 @@
                 "end": 19884
               }
             ],
-            "opaque",
+            "type-as-value",
             null,
             "unverified",
-            "virtual-opaque",
+            "virtual-type-as-value",
             null
           ]
         ]

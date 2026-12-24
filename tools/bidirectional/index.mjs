@@ -35,6 +35,10 @@ function nativeDeclarationCandidate(value) {
     if(typeof value.nativeGeneratorText!=="string"||!value.nativeGeneratorText.trim())throw Error("Missing native generator spelling");
     return {op:"opaque",language:"ts",syntax:"FunctionDeclaration",text:value.nativeGeneratorText};
   }
+  if(value.op==="ts.namespace") {
+    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native namespace spelling");
+    return {op:"opaque",language:"ts",syntax:"ModuleDeclaration",text:value.text};
+  }
   if(value.op==="ts.native_expression_statement") {
     if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native statement spelling");
     return {op:"opaque",language:"ts",syntax:"ExpressionStatement",text:value.text};
