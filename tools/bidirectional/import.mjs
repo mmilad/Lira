@@ -1533,7 +1533,37 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     return self(n.type);
   }
+  // Native instantiated namespace, with an ordered declaration/statement body.
+  // Only a unique ModuleDeclaration value binder is represented. A single
+  // same-scope type alias may share the name (separate type/value lanes).
+  // Reopened namespaces, value merges, augmentation and ambient modules
+  // retain opaque source instead of inventing merged object/member identity.
+  function nativeNamespace(n) {
+    if(!ts.isIdentifier(n.name)||!n.body||!ts.isModuleBlock(n.body)||n.flags&ts.NodeFlags.GlobalAugmentation)reject(n);
+    const modifiers=flags(n,["export"]);
+    const symbol=checker.getSymbolAtLocation(n.name);
+    const declarations=symbol?.declarations??[];
+    if(symbol?.valueDeclaration!==n||declarations.filter(d=>d===n).length!==1||
+       declarations.length>2||declarations.some(d=>d!==n&&(!ts.isTypeAliasDeclaration(d)||d.parent!==n.parent||
+         !!d.modifiers?.some(m=>m.kind===K.ExportKeyword)!==!!modifiers.export)))reject(n,"Unproven namespace merge stays opaque");
+    if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous namespace binder");
+    const value=declare(n,{op:"ts.namespace",name:identifier(n.name),modifiers,text:n.getText(),body:[]});
+    for(const child of n.body.statements){
+      let member;
+      if(ts.isFunctionDeclaration(child)&&child.body&&!child.asteriskToken&&child.name&&uniqueBinding(child)) {
+        member=declaration(child);
+      } else if(ts.isVariableStatement(child)&&child.declarationList.declarations.length===1&&uniqueBinding(child.declarationList.declarations[0])) {
+        member=declaration(child);
+      } else if(ts.isExpressionStatement(child)) member=statement(child);
+      else reject(n,"Unsupported namespace member declaration");
+      if(member.op==="opaque")reject(n,"Unmodeled namespace member root");
+      value.body.push(member);
+    }
+    if(!value.body.some(m=>m.op==="define"&&m.modifiers.export))reject(n,"No modeled exported runtime member");
+    return value;
+  }
   function modelDeclaration(n) {
+    if(ts.isModuleDeclaration(n))return nativeNamespace(n);
     if(ts.isExpressionStatement(n)&&ts.isCallExpression(n.expression)) {
       const immediate=nativeIife(n.expression);
       if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});
