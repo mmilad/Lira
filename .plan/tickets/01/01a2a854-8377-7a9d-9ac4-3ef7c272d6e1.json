@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-8377-7a9d-9ac4-3ef7c272d6e1",
+  "number": 165,
+  "title": "Batch immutable receipt Git facts without weakening execution or pins",
+  "kind": "task",
+  "description": "Reuse LIRA151 framed binary/ancestry facts per batch, no caching mutable raw fixture/helper/cache/compiler or pre/post clean/head/index. Preflight all pinned entries before any execution; 49 individual fixed tests and TAP/digests unchanged. No parallel shared worktree. Separate reviewed historical repin only if necessary.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Published b8df629 audit measured 110 immutable fixture+ancillary observations over 11 unique commits and 60 distinct commit:path in 1.324s via existing readHistoricalFacts, all OIDs/ancestry match. Existing per-ancestral fixture preflight 4 children/762ms; mutable HEAD/status/ls-files sample818ms is a retained floor. Approximately 660 immutable children (516 fixture +144 cache/history ancillary) vs 300 genuinely mutable.",
+  "acceptance": [
+    {
+      "text": "Exact before/after actual49 manifest11 output and fixture/cache/history pin parity",
+      "met": false
+    },
+    {
+      "text": "Measured process-count/time under comparable load including retained mutable checks",
+      "met": false
+    },
+    {
+      "text": "Adversarial stale/mutated raw inputs/cache/fixture/helper/head/index fail",
+      "met": false
+    },
+    {
+      "text": "Historical ancestry and exact source pins preserved",
+      "met": false
+    },
+    {
+      "text": "Independent exact review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:54:00.695Z",
+  "updatedAt": "2026-12-24T13:54:00.695Z"
+}

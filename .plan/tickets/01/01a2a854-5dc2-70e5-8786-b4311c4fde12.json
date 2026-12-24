@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-5dc2-70e5-8786-b4311c4fde12",
+  "number": 161,
+  "title": "Isolate TypeScript native type spelling and diagnostic-preserving read boundary",
+  "kind": "task",
+  "description": "Extract pure TS type writer/signatures/heritage leaf first with compatibility reexports; introduce explicit per-unit read context separately. No new type syntax, recursive expression rewrite, Python rearrangement or grammar redesign.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Audit of import.mjs 69–396 directly importing dual emitter and using shared typeOrigins plus WeakMaps; responsibility and unit-context boundaries are mixed.",
+  "acceptance": [
+    {
+      "text": "Exact compiler diagnostic message and source excerpt identity",
+      "met": false
+    },
+    {
+      "text": "Frozen six and both date-fns/type-fest with no source/graph drift",
+      "met": false
+    },
+    {
+      "text": "Package Chrome actual49 and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:53:51.042Z",
+  "updatedAt": "2026-12-24T13:53:51.042Z"
+}
