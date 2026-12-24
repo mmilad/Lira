@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a950-507c-7f20-91f0-64dacfac419e",
+  "number": 172,
+  "title": "Correct legacy authored TypeScript raw AST walkers without normalizing drift",
+  "kind": "bug",
+  "description": "Three old ts.forEachChild callbacks return Array.push truthy values and stop at first child: p0-authored-callable-proof.test.mjs:20 (registry callable-self lexicalLinks only, explicit checker assertions unaffected), shared-arguments-provenance.test.mjs:10 (unpinned), shared-shorthand-bindings.test.mjs:11 (EXPR-04.shorthand first matrix row declares nativeAst, second does not). Outside-checkout complete-walker experiment 9/11 pass: callable 4/4, arguments 3/3, shorthand 2/4 including both matrix-named controls. Two broader shorthand controls expose actual ParenthesizedExpression changes this.value+x to (this.value + x), invalid {x=3} to ({x=3}); diagnostic TS1312 and links equal; no inferred semantic defect. Preserve historical scope; no blanket normalization and no weakening. Correct old walkers separately with explicit raw difference vs equality, versioned registry successor only if pinned callable proof source changes, no old49 references.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "All three walkers visit every child and adversarial later sibling controls fail as expected",
+      "met": false
+    },
+    {
+      "text": "Both existing matrix-named controls pass complete walker",
+      "met": false
+    },
+    {
+      "text": "Explicit genuine raw AST differences distinguished from compiler/runtime parity",
+      "met": false
+    },
+    {
+      "text": "Maintain immutable historical receipt pins and version any affected registry mapping",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and strict combined gate",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T18:29:02.715Z",
+  "updatedAt": "2026-12-24T18:29:20.081Z",
+  "repro": {
+    "steps": [
+      "Inspect the three walkers",
+      "Run complete-walker copies against authored controls",
+      "Compare later siblings and actual native AST differences"
+    ],
+    "expected": "Every child is visited, actual raw AST differences reported distinctly",
+    "actual": "Truthy push stops traversal after first child, hiding real ParenthesizedExpression differences"
+  }
+}

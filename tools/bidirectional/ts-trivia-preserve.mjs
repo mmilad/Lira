@@ -1,5 +1,5 @@
-// LIRA-155: exact native source trivia. Only real top-level token-free gaps
-// and comments already inside a verified exact-source projection are proven.
+// LIRA-155/171: exact native source trivia. Real top-level and narrowly
+// compiler-owned nested statement gaps, or exact-source text, are proven.
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
@@ -31,6 +31,79 @@ function roots(file,ir,spans){
   for(let i=0;i<ir.body.length;i++){const r=spans[rootPath(i)];if(!r)continue;const key=r.start+":"+r.end;byRange.set(key,byRange.has(key)?undefined:rootPath(i));}
   return file.statements.map(n=>{const r=span(n);return {...r,node:n,path:byRange.get(r.start+":"+r.end)};});
 }
+// LIRA-171: the owner is the actual IR statement list path. Walk the two
+// trees in lockstep; only explicit compiler Blocks with every immediate
+// statement represented by its exact IR child/span become gap owners.
+// Non-block if/loop branches can be traversed but never own a gap.
+function listFields(n) {
+  if(!n||retainedNativeText(n)!==undefined)return [];
+  if(n.op==='define'&&n.kind==='function'||['while','for','ts.for','ts.for_of'].includes(n.op))return ['body'];
+  if(n.op==='if')return ['then','else'];
+  return [];
+}
+function ownerList(ir,path) {
+  if(typeof path!=='string'||!/^\/body\/(?:0|[1-9]\d*)(?:\/(?:body|then|else)(?:\/(?:0|[1-9]\d*))?)+$/.test(path))return null;
+  const keys=path.slice(1).split('/'),root=Number(keys[1]);let node=ir.body[root],order=[2*root+1];
+  if(!Number.isSafeInteger(root)||root>=ir.body.length)return null;
+  for(let i=2;i<keys.length;i+=2){
+    const fields=listFields(node),field=keys[i],rank=fields.indexOf(field);
+    if(rank<0||!Array.isArray(node[field]))return null;
+    const items=node[field];order.push(rank);
+    if(i===keys.length-1)return {items,order};
+    const child=Number(keys[i+1]);
+    if(!Number.isSafeInteger(child)||child>=items.length)return null;
+    node=items[child];order.push(2*child+1);
+  }
+  return null;
+}
+function nestedStatementLists(file,ir,spans,top) {
+  const out=[];
+  const match=(n,path)=>{const r=spans[path];return !!r&&r.start===n.getStart(file)&&r.end===n.end;};
+  function visit(n,path){
+    const model=pathNode(ir,path),fields=listFields(model);
+    if(!fields.length||!match(n,path))return;
+    if(ts.isFunctionDeclaration(n)&&model.op==='define'&&model.kind==='function'&&n.body)branch(n.body,path+'/body');
+    else if(ts.isIfStatement(n)&&model.op==='if'){
+      branch(n.thenStatement,path+'/then');
+      if(n.elseStatement)branch(n.elseStatement,path+'/else');
+    }else if(ts.isWhileStatement(n)&&model.op==='while'||ts.isForStatement(n)&&model.op==='ts.for'||ts.isForOfStatement(n)&&['for','ts.for_of'].includes(model.op))branch(n.statement,path+'/body');
+  }
+  function branch(n,path){
+    const owned=ownerList(ir,path);if(!owned)return;
+    const nodes=ts.isBlock(n)?n.statements:[n];
+    if(nodes.length!==owned.items.length||!nodes.every((child,i)=>match(child,path+'/'+i)))return;
+    if(ts.isBlock(n)){
+      const open=n.getFirstToken(file),close=n.getLastToken(file);
+      if(open?.kind!==ts.SyntaxKind.OpenBraceToken||close?.kind!==ts.SyntaxKind.CloseBraceToken||open.end>close.getStart(file))return;
+      const anchors=nodes.map((node,i)=>({...span(node),node,path:path+'/'+i}));
+      if(anchors.some((a,i)=>a.start<open.end||a.end>close.getStart(file)||i&&anchors[i-1].end>a.start))return;
+      out.push({owner:path,anchors,start:open.end,end:close.getStart(file)});
+    }
+    nodes.forEach((child,i)=>visit(child,path+'/'+i));
+  }
+  for(const a of top)if(a.path)visit(a.node,a.path);
+  return out;
+}
+function nestedPair(lists,c) {
+  const matches=[];
+  for(const list of lists)if(list.start<=c.pos&&c.end<=list.end){
+    const pair=neighbors(list.anchors,c);if(pair)matches.push({...pair,list});
+  }
+  return matches.length===1?matches[0]:null;
+}
+// A bare return/break/continue immediately preceding a gap may depend on
+// ASI or an intervening line break. This first profile deliberately refuses
+// that boundary rather than relying on a generated semicolon to prove it.
+function unsafeNestedASI(pair,file){
+  const n=pair.left?.node;
+  return !!n&&(ts.isReturnStatement(n)&&!n.expression||ts.isBreakStatement(n)||ts.isContinueStatement(n))&&n.getLastToken(file)?.kind!==ts.SyntaxKind.SemicolonToken;
+}
+function gapAnchorIndex(path,owner){
+  if(owner===undefined)return pathIndex(path);
+  if(typeof path!=='string'||!path.startsWith(owner+'/'))return -2;
+  const tail=path.slice(owner.length+1);return /^(0|[1-9]\d*)$/.test(tail)?Number(tail):-2;
+}
+function compareOrder(a,b){for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])return a[i]-b[i];return a.length-b.length;}
 // Safe native declaration roots only. A matching IR span alone cannot prove
 // that an arbitrary executable statement, EOF or nested node owns documentation.
 const docRootKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.ClassDeclaration,ts.SyntaxKind.VariableStatement,ts.SyntaxKind.TypeAliasDeclaration,ts.SyntaxKind.InterfaceDeclaration,ts.SyntaxKind.EnumDeclaration,ts.SyntaxKind.ModuleDeclaration]);
@@ -61,9 +134,9 @@ function neighbors(anchors,c){
   for(const a of anchors){if(a.end<=c.pos)left=a;else if(c.end<=a.start){right=a;break;}else return null;}
   return {left,right};
 }
-function gapRange(text,neighbor){return {start:neighbor.left?.end??firstBoundary(text),end:neighbor.right?.start??text.length};}
-function consecutive(left,right,count){
-  const a=left===null?-1:pathIndex(left),b=right===null?count:pathIndex(right);
+function gapRange(text,neighbor){return {start:neighbor.left?.end??neighbor.list?.start??firstBoundary(text),end:neighbor.right?.start??neighbor.list?.end??text.length};}
+function consecutive(left,right,count,owner){
+  const a=left===null?-1:gapAnchorIndex(left,owner),b=right===null?count:gapAnchorIndex(right,owner);
   return Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a>=-1&&a<count&&b>=0&&b<=count&&b===a+1;
 }
 // Analyze original or checked generated source using the same actual compiler
@@ -72,6 +145,7 @@ export function collectSourceTrivia(file,ir,spans){
   const text=file.text,comments=compilerComments(file),directives=sourceDirectives(file),docs=compilerDocAttachments(file),anchors=roots(file,ir,spans),owners=exactOwners(ir,spans,text);
   verifyTokenCoverage(file,comments);
   const table={kind:'ts.trivia',gaps:[],covered:[]},ranges={},seen=new Set();
+  let nested;
   const protectedComment=c=>directives.some(d=>d.start<c.end&&c.pos<d.end);
   const marker=c=>c.pos===0&&firstBoundary(text)>0&&c.end<=firstBoundary(text);
   for(const c of comments){
@@ -79,20 +153,22 @@ export function collectSourceTrivia(file,ir,spans){
     const owner=owners.find(r=>contains(r,c));
     const attached=docAttachment(docs,c);
     if(owner){const i=table.covered.length;table.covered.push({owner:owner.path,offset:c.pos-owner.start,length:c.end-c.pos,form:attached?'doc':coverKind(c)});ranges['/module/tsTrivia/covered/'+i]={start:c.pos,end:c.end};continue;}
-    const pair=neighbors(anchors,c);
+    let pair=neighbors(anchors,c);
     if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
-    if(!pair)refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside exact retained text');
+    if(!pair)pair=nestedPair(nested??=nestedStatementLists(file,ir,spans,anchors),c);
+    if(!pair||pair.list&&unsafeNestedASI(pair,file))refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside a proven statement gap');
     if(pair.left&&!pair.left.path||pair.right&&!pair.right.path)refuse(c,'Strict TypeScript trivia cannot anchor a gap beside an unrepresented statement');
     const left=pair.left?.path??null,right=pair.right?.path??null;
-    if(!consecutive(left,right,ir.body.length))refuse(c,'Strict TypeScript trivia requires adjacent real top-level IR roots');
-    const key=left+'|'+right;if(seen.has(key))continue;seen.add(key);
+    const listOwner=pair.list?.owner;
+    if(!consecutive(left,right,pair.list?.anchors.length??ir.body.length,listOwner))refuse(c,'Strict TypeScript trivia requires adjacent real IR statements');
+    const key=(listOwner??'')+'|'+left+'|'+right;if(seen.has(key))continue;seen.add(key);
     const r=gapRange(text,pair),group=comments.filter(x=>contains(r,x)&&!marker(x));
     if(!group.length||group.some(protectedComment))refuse(c,'Strict TypeScript trivia cannot move protected comments');
     const i=table.gaps.length,parts=[],p='/module/tsTrivia/gaps/'+i;
     let at=r.start;
     function add(kind,start,end,form,attachment){if(start===end)return;const value=text.slice(start,end);if(kind==='ts.whitespace'&&!whitespace(value))refuse(c,'Strict TypeScript trivia gap contains nontrivia bytes');const k=parts.length;parts.push({kind,...(form?{form}:{}),text:value,...(attachment??{})});ranges[p+'/parts/'+k]={start,end};}
-    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);const d=docAttachment(docs,x),attachment=gapDocOwner(d,pair);if((d||text.slice(x.pos,x.end).startsWith('/**'))&&!attachment)refuse(x,'Strict TypeScript trivia cannot yet prove documentation attachment');add('ts.comment',x.pos,x.end,attachment?'doc':coverKind(x),attachment);at=x.end;}
-    add('ts.whitespace',at,r.end);table.gaps.push({left,right,parts});ranges[p]=r;
+    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);const d=docAttachment(docs,x),attachment=pair.list?null:gapDocOwner(d,pair);if((d||text.slice(x.pos,x.end).startsWith('/**'))&&!attachment)refuse(x,'Strict TypeScript trivia cannot yet prove documentation attachment');add('ts.comment',x.pos,x.end,attachment?'doc':coverKind(x),attachment);at=x.end;}
+    add('ts.whitespace',at,r.end);table.gaps.push({...(listOwner?{owner:listOwner}:{}),left,right,parts});ranges[p]=r;
   }
   validateSourceTrivia({...ir,module:{...ir.module,tsTrivia:table}});
   return {table,ranges};
@@ -108,16 +184,17 @@ function validComment(p){
 export function validateSourceTrivia(ir){
   const t=ir?.module?.tsTrivia;
   if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!exactKeys(t,['kind','gaps','covered'])||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
-  let last=-2;
+  let last;
   for(const g of t.gaps){
-    if(!exactKeys(g,['left','right','parts'])||!consecutive(g.left,g.right,ir.body.length)||!Array.isArray(g.parts)||!g.parts.length)throw Error('Invalid native trivia gap anchors');
-    const order=g.left===null?-1:pathIndex(g.left);if(order<=last)throw Error('Native trivia gaps must be unique and ordered');last=order;
+    const nested=own(g,'owner'),list=nested?ownerList(ir,g.owner):{items:ir.body,order:[]};
+    if(!list||!exactKeys(g,nested?['owner','left','right','parts']:['left','right','parts'])||!consecutive(g.left,g.right,list.items.length,g.owner)||!Array.isArray(g.parts)||!g.parts.length)throw Error('Invalid native trivia gap anchors');
+    const order=[...list.order,2*(g.right===null?list.items.length:gapAnchorIndex(g.right,g.owner))];if(last&&compareOrder(order,last)<=0)throw Error('Native trivia gaps must be unique and ordered');last=order;
     let comment=false,docOrdinal=0;
     for(const [i,p]of g.parts.entries()){
       if(exactKeys(p,['kind','text'])&&p.kind==='ts.whitespace'&&p.text&&whitespace(p.text)){if(g.parts[i-1]?.kind==='ts.whitespace')throw Error('Adjacent whitespace pieces are noncanonical');continue;}
       if(!validComment(p))throw Error('Invalid native trivia token');comment=true;
-      if(p.form==='doc'&&(g.right===null||p.owner!==g.right||p.ordinal!==docOrdinal++))throw Error('Invalid native documentation owner or ordinal');
-      if(p.form==='line'&&(g.right!==null||i+1<g.parts.length)&&!(g.parts[i+1]?.kind==='ts.whitespace'&&/[\r\n\u2028\u2029]/.test(g.parts[i+1].text)))throw Error('Native line comment requires its terminating line break');
+      if(p.form==='doc'&&(nested||g.right===null||p.owner!==g.right||p.ordinal!==docOrdinal++))throw Error('Invalid native documentation owner or ordinal');
+      if(p.form==='line'&&(nested||g.right!==null||i+1<g.parts.length)&&!(g.parts[i+1]?.kind==='ts.whitespace'&&/[\r\n\u2028\u2029]/.test(g.parts[i+1].text)))throw Error('Native line comment requires its terminating line break');
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
   }
@@ -134,16 +211,22 @@ export function validateSourceTrivia(ir){
 // The candidate is the fixed compiler's unmarked, checked structural output.
 // Replace only whitespace gaps between its actual consecutive statement roots.
 export function insertSourceTrivia(file,baseIR,spans,table){
-  const text=file.text,anchors=roots(file,baseIR,spans),replacements=[];
+  const text=file.text,top=roots(file,baseIR,spans),replacements=[];let nested;
   for(const g of table.gaps){
+    const list=own(g,'owner')?(nested??=nestedStatementLists(file,baseIR,spans,top)).find(x=>x.owner===g.owner):undefined;
+    if(own(g,'owner')&&!list)throw Error('Native trivia owner is not a proven generated compiler Block');
+    const anchors=list?.anchors??top;
     const l=g.left===null?null:anchors.find(a=>a.path===g.left),r=g.right===null?null:anchors.find(a=>a.path===g.right);
     if((g.left!==null&&!l)||(g.right!==null&&!r)||(r?anchors.indexOf(r):anchors.length)!==(l?anchors.indexOf(l)+1:0))throw Error('Native trivia anchors are not adjacent in generated compiler statements');
-    const range=gapRange(text,{left:l,right:r});if(!whitespace(text.slice(range.start,range.end)))throw Error('Native trivia insertion gap is not empty compiler whitespace');
+    const pair={left:l,right:r,list};if(list&&unsafeNestedASI(pair,file))throw Error('Unsafe generated native trivia statement gap');
+    const range=gapRange(text,pair);if(!whitespace(text.slice(range.start,range.end)))throw Error('Native trivia insertion gap is not empty compiler whitespace');
     let value=g.parts.map(p=>p.text).join('');
     // The existing empty-module writer omits a final newline after the marker.
-    if(g.left===null&&g.right===null&&moduleMarker(text)&&!/[\r\n]$/.test(text))value='\n'+value;
+    if(!list&&g.left===null&&g.right===null&&moduleMarker(text)&&!/[\r\n]$/.test(text))value='\n'+value;
     replacements.push({...range,value});
   }
+  replacements.sort((a,b)=>a.start-b.start||a.end-b.end);
+  if(replacements.some((r,i)=>i&&(replacements[i-1].end>r.start||replacements[i-1].start===r.start)))throw Error('Overlapping native trivia insertion ranges');
   let code=text;
   for(const r of replacements.reverse())code=code.slice(0,r.start)+r.value+code.slice(r.end);
   return code;
