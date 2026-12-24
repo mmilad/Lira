@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a891-f704-74dc-aa0b-3735f9e279d6",
+  "ticketId": "01a2a854-8377-7a9d-9ac4-3ef7c272d6e1",
+  "body": "Conditional closure on publication/merge of exact independently approved integrated candidate 6d85d23. Immutable facts batch only, retains every mutable pre/post check and 49 individual fixed selected tests. Author exact bdcb035 review approved: 304 actual Git children (rev-parse101,status100,ls-files100,rev-list1,cat-file2), 49 named+9 child-helper. Audit static old top-level estimate960 (~660 immutable +300 mutable); prior ca2b029 actual49 ~502s from log creation/write times under concurrent full load vs bdcb035 158.158s and complete integrated gate actual49 175.042s. Indicative only, not a controlled benchmark; mutable checks retained and all immutable source/history pins unchanged.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T15:01:07.972Z"
+}

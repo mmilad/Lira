@@ -5,35 +5,45 @@
   "title": "Add strict exact-HEAD TypeScript integration gate orchestration",
   "kind": "task",
   "description": "Fixed tools/verification-gate.mjs plus npm run verify:integration -- <expected HEAD>. Preflight clean exact HEAD/tree/raw pin/source/cache, Node24 TS5.9.3 Python actual Chromium and frozen/real/historical offline env. Explicit required named tests; full/package/direct CLIs/actual49/matrix/P0/concepts lint/report ready1. Per-step counts elapsed time digests modes in outside-repository artifact. No arbitrary command/path/env, auto-fetch or self-attestation. Dev npm test remains permissive.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Audit found optional actual browser/cache checks can be skipped or never registered under permissive npm test; reliable integration gate must fail closed.",
   "acceptance": [
     {
       "text": "Dirty changed HEAD or cache and missing env tests hard fail",
-      "met": false
+      "met": true
     },
     {
       "text": "Missing/skip required tests fail, actual Chrome and both real cache CLIs required",
-      "met": false
+      "met": true
     },
     {
       "text": "Complete fixed command manifest with exact counts/digests/modes artifact outside repository",
-      "met": false
+      "met": true
     },
     {
       "text": "All49 and matrix/P0/concepts gates, readiness unchanged and no replacement of independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:53:55.704Z",
-  "updatedAt": "2026-12-24T14:05:49.168Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T14:05:49.114Z",
-    "expiresAt": "2026-12-24T16:05:49.114Z"
-  }
+  "updatedAt": "2026-12-24T15:01:38.336Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on publication/merge of exact independently approved integrated candidate 6d85d23; strict gate PASS all 15 expected steps, exact tree f094e74518c091d0e62aa2ee157e804c38795c14. Trusted local OS/Git/Node/npm/Playwright dependencies; execution evidence only, not OS sandbox, cryptographic attestation or readiness. Prior b7194cb gate correctly rejected two synthetic replace-view positive controls; reviewed test-only successor fixed explicit positive child env without weakening actual no-replace checks. Interrupted first successor run preserved; a single complete rerun passed.",
+    "verifiedBy": "npm run verify:integration -- 6d85d23f0416b960df38d1445738841397b24d35; report SHA256 b780eefbf65580d6a874588c3fdb74ed30888d69637101d161ec91434734b67e, 1177 raw tracked bytes checked by path, all per-step stdout/stderr digests independently recomputed; full 979/979 8 TAP suites 14 named actual registrations actual Chrome no skips, package1 tarball39, frozen 3 slices6 files strict, closed 3+3, date-fns8 and type-fest4, actual49, matrix145/298 declared only ready exit1 P0 199/0 assessed concepts44/0 assessed, no readiness promotion. Total measured steps632.625s. Exact independent review approved 89f28cc, b7194cb, 6d85d23; final candidate reviewed and complete.",
+    "changedFiles": [
+      "test/api/typescript-matrix-git-facts.test.mjs",
+      "test/api/typescript-receipt-batch-facts.test.mjs"
+    ],
+    "commits": [
+      "6d85d23f0416b960df38d1445738841397b24d35"
+    ]
+  },
+  "completedAt": "2026-12-24T15:01:07.378Z"
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a892-706b-7802-987d-ea73f730aa80",
+  "ticketId": "01a2a854-8377-7a9d-9ac4-3ef7c272d6e1",
+  "body": "Team handoff | conditional done | Claude | independent exact review complete | coordinator publish and merge. Approved implementation bdcb035: tools/ts_feature_receipts.mjs, tools/ts_matrix_git_facts.mjs, test/api/typescript-receipt-batch-facts.test.mjs. Exact integrated 6d85d23 changes two synthetic positive-control test files only; closure evidence names exact tested candidate. Future larger batch-review label is retained per project workflow.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T15:01:39.051Z"
+}

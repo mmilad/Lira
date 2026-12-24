@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a892-6f85-7594-8a7f-119014e46d29",
+  "ticketId": "01a2a854-6ff8-76e7-a664-56bc63ae577d",
+  "body": "Team handoff | conditional done | Claude | independent exact review complete | coordinator publish and merge. Clarification: 1177 tracked FILES checked byte-for-byte, not 1177 total bytes. Exact gate implementation 89f28cc, integrated 6d85d23; changed paths package.json, tools/verification-gate.mjs, tools/verification-gate-policy.mjs, test/api/verification-gate.test.mjs, docs/planning/verification-gate.md, then two synthetic positive-control test-only corrections; all real strict report evidence remains execution-only. Future larger batch-review label is retained per project workflow.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T15:01:38.821Z"
+}
