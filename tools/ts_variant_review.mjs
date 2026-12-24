@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 import {readVariantRegistry,validateVariantRegistry,variantDigest,runVariantProofs,variantHistoricalPins,assertVariantHistoryFacts} from './ts_variant_evidence.mjs';
 import {matrixSemanticProjection} from './ts_p0_obligations.mjs';
-import {manifest,manifest11,MANIFEST_VERSION} from './ts_feature_receipts.mjs';
+import {manifest,manifest11,manifest12,MANIFEST_VERSION} from './ts_feature_receipts.mjs';
 
 // Offline, owner-operated verification infrastructure. No repository role,
 // commit author string or procedural agent review is an external authority.
@@ -101,11 +101,11 @@ function expected(root,commit,ids){
   if(realpathSync(root)!==realpathSync(ROOT))fail('Verifier must execute from the exact candidate checkout');
   if(!historicalSha(commit)||!Array.isArray(ids)||!ids.length||ids.length>MAX_FILES||new Set(ids).size!==ids.length)fail('Expected exact commit and unique bounded fixed proof IDs');
   const input=readVariantRegistry(root),errors=validateVariantRegistry(input,{root});if(errors.length)fail(errors.join('\n'));
-  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||MANIFEST_VERSION!==12||registry.schemaVersion!==4||variantDigest(manifest)!=='c4d1d6f28a58a81ff623e4039b347c14cd5c23a9749887477c24e6da1308d093'||variantDigest(manifest11)!==registry.previousSchema2.manifestDigest)fail('Unknown proof or unsupported review policy');
-  // Bind all selected exact inputs and all three historic registry policies, including
+  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||MANIFEST_VERSION!==13||registry.schemaVersion!==5||variantDigest(manifest)!=='75dccd52fd71ac4deb6c3c9254fa9f56dfb380ba733b50d9abd47f9ff390d49b'||variantDigest(manifest12)!==registry.previousSchema4.manifestDigest||variantDigest(manifest11)!==registry.previousSchema2.manifestDigest)fail('Unknown proof or unsupported review policy');
+  // Bind all selected exact inputs and all four historic registry policies, including
   // the superseded emitter, type leaf, runner and callable fixture, without envelope paths.
   const pins=pinsWithOrigins([...registry.sharedPins,...selected.flatMap(m=>[m.fixture,...m.helperPins])],registry.baselineCommit);
-  const history={schema1:registry.previousPolicy,schema2:registry.previousSchema2,schema3:registry.previousSchema3};
+  const history={schema1:registry.previousPolicy,schema2:registry.previousSchema2,schema3:registry.previousSchema3,schema4:registry.previousSchema4};
   const historic=[...pins,...variantHistoricalPins()];
   const paths=[...new Set([...FILES,...pins.map(p=>p.path)])],commits=[commit,...new Set(historic.map(p=>p.originCommit))];
   const facts=readHistoricalFacts(root,commits,[...paths.map(path=>({commit,path})),...historic.map(p=>({commit:p.originCommit,path:p.path}))],{expectedHead:commit});
@@ -120,7 +120,7 @@ function expected(root,commit,ids){
   const contractFiles=FILES.map(path=>files.find(f=>f.path===path));
   const verifierDigest=contractFiles.find(f=>f.path==='tools/ts_variant_review.mjs').sha256;
   if(sha256(readFileSync(fileURLToPath(import.meta.url)))!==verifierDigest)fail('Running verifier differs from tracked blob');
-  const context={repository:REPO,commit,tree,verifierDigest,toolchainDigest:variantDigest(contractFiles.filter(f=>f.path.startsWith('tools/'))),profile:registry.profile,registrySchemaVersion:registry.schemaVersion,registryPolicy:variantDigest(registry),registryHistory:history,matrixSemanticDigest:variantDigest(matrixSemanticProjection(matrix)),p0Digest:variantDigest(p0),conceptsDigest:variantDigest(concepts),profileDigest:variantDigest(profile),legacyManifestVersion:MANIFEST_VERSION,legacyManifestDigest:variantDigest(manifest),previousManifest:{version:11,digest:variantDigest(manifest11)},contractFiles,compilerVersion:'5.9.3',node:process.version,platform:process.platform,arch:process.arch,threshold:'partial-only',limitations:'Exact tracked candidate and named local test; trusted local Node, dependencies, reviewer custody and verifier. Compiler package version is not byte integrity. No complete variant, NA or raw-difference waiver.'};
+  const context={repository:REPO,commit,tree,verifierDigest,toolchainDigest:variantDigest(contractFiles.filter(f=>f.path.startsWith('tools/'))),profile:registry.profile,registrySchemaVersion:registry.schemaVersion,registryPolicy:variantDigest(registry),registryHistory:history,matrixSemanticDigest:variantDigest(matrixSemanticProjection(matrix)),p0Digest:variantDigest(p0),conceptsDigest:variantDigest(concepts),profileDigest:variantDigest(profile),legacyManifestVersion:MANIFEST_VERSION,legacyManifestDigest:variantDigest(manifest),previousManifest:{version:11,digest:variantDigest(manifest11)},previousManifest12:{version:12,digest:variantDigest(manifest12)},contractFiles,compilerVersion:'5.9.3',node:process.version,platform:process.platform,arch:process.arch,threshold:'partial-only',limitations:'Exact tracked candidate and named local test; trusted local Node, dependencies, reviewer custody and verifier. Compiler package version is not byte integrity. No complete variant, NA or raw-difference waiver.'};
   const subjects=selected.map(m=>{
     const proofPins=pinsWithOrigins([m.fixture,...m.helperPins,...registry.sharedPins],registry.baselineCommit);
     const proof={proofId:m.id,catalog:m.catalog,variantId:m.variantId,oracleDigest:m.oracleDigest,axis:m.axis,control:m.control,assertion:m.assertion,limitations:m.limitations,fixture:m.fixture,test:m.test,argv:['--test','--test-reporter=tap','--test-name-pattern','^'+escapeRegex(m.test)+'$',m.fixture.path],mode:m.mode,cache:m.cache,legacyReceipt:m.oldReceiptCaseId,pins:proofPins.map(p=>({...p,sha256:files.find(f=>f.path===p.path).sha256}))};

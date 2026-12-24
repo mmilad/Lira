@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a964-de71-7602-ad3e-0ad439219ff7",
+  "ticketId": "01a2a825-df44-7e17-a7f3-90a4af0977ef",
+  "body": "LIRA-167 historical acceptance reconciliation: exact reviewed catalog 5c1fb4f68314df1aa8c4fa33a0588fd1a908b8fa and ownership successor 26d98721285bcf3e366f0214fbaf7d1dfa1343ed; conditional closure 5693389c9c4c8d5fbf9519ce1eabf1ed55ad0c83 records 944/944 and all named gates at 7132dae41b17b19954cbc62f58d3573736857e72. PR64 merge 3ee5cf7dec59fd58b526d01dfd64392f050f98ca differs from tested tree only in six plan files; all are ancestors of reviewed baseline ce984694a82eba9ff3ef78917f9229e4e653f911. Current language-feature-inventory and source-trivia-refactor tests 6/6; current lint 47/298/44, zero assessment. Marked only the six historical scoped criteria, not TypeScript readiness or fresh independent review.",
+  "author": "Dot",
+  "createdAt": "2026-12-24T18:51:29.777Z"
+}

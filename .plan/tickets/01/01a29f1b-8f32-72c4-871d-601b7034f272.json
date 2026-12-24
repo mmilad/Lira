@@ -4,7 +4,7 @@
   "number": 99,
   "title": "Verify native TypeScript readiness before expanding languages",
   "kind": "feature",
-  "description": "TypeScript-first release gate: explicit multi-file resolution, structured IR/facts including known scopes and opaque evidence, syntax/types/control-flow and native compiler diagnostic integrity. Reuse LIRA-27, LIRA-33, LIRA-84, LIRA-29, LIRA-32 and LIRA-87 as applicable. Shared Lira DSL/Python portability is tracked separately and is not required for native TS analysis. The reviewed TypeScript-first profile, feature inventory and per-case evidence contract live in docs/planning/typescript-feature-matrix.json and docs/planning/typescript-feature-matrix.md. The matrix is the coverage source of truth; Plantool child tickets track coherent implementation batches and exact reviewed commits. LIRA-120 is pending, not counted as complete.",
+  "description": "TypeScript-first release gate: explicit multi-file resolution, structured IR/facts including known scopes and opaque evidence, syntax/types/control-flow and native compiler diagnostic integrity. Reuse LIRA-27, LIRA-33, LIRA-84, LIRA-29, LIRA-32 and LIRA-87 as applicable. Shared Lira DSL/Python portability is tracked separately and is not required for native TS analysis. The reviewed TypeScript-first profile, feature inventory and per-case evidence contract live in docs/planning/typescript-feature-matrix.json and docs/planning/typescript-feature-matrix.md. The matrix is the coverage source of truth; Plantool child tickets track coherent implementation batches and exact reviewed commits. LIRA-120 is historically done on develop (reviewed combined 619b9e5501720ac57df89b51b35b82c8258b5cac); this does not certify the readiness gate. Current declared versus assessed status comes from the matrix and companion variant reports.",
   "status": "todo",
   "priority": "high",
   "labels": [],
@@ -33,6 +33,6 @@
     }
   ],
   "createdAt": "2026-12-22T18:55:13.202Z",
-  "updatedAt": "2026-12-23T23:27:29.474Z",
+  "updatedAt": "2026-12-24T18:50:11.635Z",
   "why": "Milad prioritizes a trustworthy native TypeScript pipeline before other language expansion or Recognizer integration."
 }

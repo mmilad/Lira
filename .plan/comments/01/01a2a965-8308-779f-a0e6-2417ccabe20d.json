@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a965-8308-779f-a0e6-2417ccabe20d",
+  "ticketId": "01a2a854-9657-792f-ac90-180566b1e901",
+  "body": "Bounded metadata reconciliation only: removed invalid LIRA-77 legacy string via official revision-checked API (status unchanged), normalized LIRA-92 medium to normal via CLI, official updatedAt-source backfill 43-46, evidence-sourced LIRA-80 repro, stale LIRA-99 and two doc references corrected. LIRA-153/154 individually checked from exact historical reviewed/published ancestry and current 6/6 focused tests; all other historical unchecked criteria remain explicit in docs/planning/plantool-acceptance-reconciliation.md. No timestamps invented, no product/pin/readiness changes. Await exact independent review and combined gate; remaining broader criterion-level reconciliation deferred and explicitly recorded.",
+  "author": "Dot",
+  "createdAt": "2026-12-24T18:52:11.912Z"
+}

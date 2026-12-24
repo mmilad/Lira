@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,assertVariantSchema2History,assertVariantSchema3History,variantHistoricalPins,main} from '../../tools/ts_variant_evidence.mjs';
+import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,assertVariantSchema2History,assertVariantSchema3History,assertVariantSchema4History,variantHistoricalPins,main} from '../../tools/ts_variant_evidence.mjs';
 import {manifest} from '../../tools/ts_feature_receipts.mjs';
 const input=readVariantRegistry();
 const mutate=fn=>{const x=structuredClone(input);fn(x);assert.ok(validateVariantRegistry(x).length);};
@@ -10,7 +10,7 @@ test('atomic registry declares exactly six scoped proofs but all 243 required va
   assert.deepEqual([report.p0.length,report.concepts.length,report.mappedAssertions],[199,44,6]);
   assert.ok([...report.p0,...report.concepts].every(v=>v.assessment==='unassessed'));
   assert.equal(report.p0.find(v=>v.id==='MOD-03.cycles#runtime').declaredProofIds.length,2);
-  assert.equal(report.registrySchemaVersion,4);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
+  assert.equal(report.registrySchemaVersion,5);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
   assert.equal(manifest.length,49);assert.equal(input.registry.mappings.filter(m=>m.oldReceiptCaseId!==null).length,1);
 });
 test('registry rejects unknown, dropped, duplicate, widened or forged assertion and pin data',()=>{
@@ -23,17 +23,22 @@ test('registry rejects unknown, dropped, duplicate, widened or forged assertion 
     r=>r.threshold='complete',r=>r.profile='other',r=>r.independentReview={verified:true},r=>r.mappings[0].assessment='complete',r=>r.mappings[0].skip=true,
   ];for(const fn of mutations)mutate(x=>fn(x.registry));
 });
-test('reviewed schema-4 successor retains exact schema-1, schema-2 and schema-3 policies and rejects mismatched history',()=>{
+test('reviewed schema-5 successor retains exact schema-1 through schema-4 policies and rejects mismatched history',()=>{
   const r=input.registry,p=r.previousPolicy,m=r.mappings.find(m=>m.id==='trivia-line-gap');
-  assert.equal(r.schemaVersion,4);assert.equal(r.baselineCommit,'5c8aecc272fba257a66cbf3d785cd5052b5b211d');assert.equal(p.registryBlob,'a04c2ae1cc7c1942ad27a6372ec6ab29dbd55eb9');assert.equal(p.policyDigest,'a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590');
+  assert.equal(r.schemaVersion,5);assert.equal(r.baselineCommit,'5c8aecc272fba257a66cbf3d785cd5052b5b211d');assert.equal(p.registryBlob,'a04c2ae1cc7c1942ad27a6372ec6ab29dbd55eb9');assert.equal(p.policyDigest,'a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590');
   const emitter=m.helperPins.find(x=>x.path==='tools/emitters.mjs'),leaf=m.helperPins.find(x=>x.path==='tools/bidirectional/ts-type-spelling.mjs');
-  assert.deepEqual(emitter,{path:'tools/emitters.mjs',blob:'d18b576845b659618f16a69d2ef8a72f0dbc453a',originCommit:'63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549'});
+  assert.deepEqual(emitter,{path:'tools/emitters.mjs',blob:'8e0fadef594fcf74ecad9470db11e52ffa80834b',originCommit:'451d530fe5ab56ac1446e4ecdf325e3dbb054c8c'});
   assert.deepEqual(leaf,{path:'tools/bidirectional/ts-type-spelling.mjs',blob:'a4f97ba2be3bcaa7e735472d6c4995e6359a74dc',originCommit:'abbf9c6a81c8e77b5c56ba722e28ac902aeb81da'});
   const runner=r.sharedPins.find(x=>x.path==='tools/ts_feature_receipts.mjs');
-  assert.deepEqual(runner,{path:'tools/ts_feature_receipts.mjs',blob:'90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c',originCommit:'bb7b9268132c248590a096328b4f418701f3f26e'});
+  assert.deepEqual(runner,{path:'tools/ts_feature_receipts.mjs',blob:'29b32532db253401bf475b52a09a070935c241e6',originCommit:'03da9254f7cb2231ccfb886dc58f5144bb60264e'});
   const h=r.previousSchema2;assert.equal(h.registryCommit,'5f1cada57b7b0f75a64ede00e1d23b7de8944e01');assert.equal(h.registryBlob,'80e8321b9f5e9b5e9819b6e1e78ef1c8ffc83b0a');assert.equal(h.policyDigest,'9bca51ee9fa53a71fc9d2ec9a687de0d6e9f3b21000a178727322cf4b9d24d7e');
-  assert.equal(variantHistoricalPins().length,7);assert.ok(variantHistoricalPins().every(Object.isFrozen));
-  const v3=structuredClone(r);v3.schemaVersion=3;delete v3.previousSchema3;v3.mappings.find(m=>m.id==='callable-self').fixture={"path":"test/api/p0-authored-callable-proof.test.mjs","blob":"816256e27f7ac3ed5f8ae2c7616fdfcb14018176"};
+  assert.equal(variantHistoricalPins().length,10);assert.ok(variantHistoricalPins().every(Object.isFrozen));
+  const v4=structuredClone(r);v4.schemaVersion=4;delete v4.previousSchema4;
+  v4.sharedPins[v4.sharedPins.findIndex(p=>p.path===runner.path)]={path:runner.path,blob:'90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c',originCommit:'bb7b9268132c248590a096328b4f418701f3f26e'};
+  const v4m=v4.mappings.find(m=>m.id==='trivia-line-gap');v4m.helperPins[v4m.helperPins.findIndex(p=>p.path===emitter.path)]={path:emitter.path,blob:'d18b576845b659618f16a69d2ef8a72f0dbc453a',originCommit:'63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549'};
+  assert.doesNotThrow(()=>assertVariantSchema4History(v4,r));assert.throws(()=>assertVariantSchema4History(r,r),/Historical schema-4/);
+  for(const fn of [x=>delete x.previousSchema4,x=>x.previousSchema4.registryBlob='0'.repeat(40),x=>x.previousSchema4.manifestDigest='0'.repeat(64),x=>x.previousSchema4.supersededPins.pop(),x=>x.sharedPins[x.sharedPins.findIndex(p=>p.path===runner.path)]=v4.sharedPins.find(p=>p.path===runner.path),x=>{const q=x.mappings.find(m=>m.id==='trivia-line-gap');q.helperPins[q.helperPins.findIndex(p=>p.path===emitter.path)]=v4m.helperPins.find(p=>p.path===emitter.path);},x=>x.mappings.find(m=>m.id==='trivia-line-gap').axis='nativeAst'])mutate(data=>fn(data.registry));
+  const v3=structuredClone(v4);v3.schemaVersion=3;delete v3.previousSchema3;v3.mappings.find(m=>m.id==='callable-self').fixture={"path":"test/api/p0-authored-callable-proof.test.mjs","blob":"816256e27f7ac3ed5f8ae2c7616fdfcb14018176"};
   assert.doesNotThrow(()=>assertVariantSchema3History(v3,r));assert.throws(()=>assertVariantSchema3History(r,r),/Historical schema-3/);
   assert.deepEqual(r.mappings.find(m=>m.id==='callable-self').fixture,{"path":"test/api/p0-authored-callable-proof.test.mjs","blob":"8078d7a010b2a81557818e6cc5d2efe11f870891","originCommit":"80a7e1ba233ad95d7da6ea89222fcc79c7541f35"});
   for(const fn of [x=>delete x.previousSchema3,x=>x.previousSchema3.registryBlob='0'.repeat(40),x=>x.previousSchema3.supersededFixture.blob='0'.repeat(40),x=>x.mappings.find(m=>m.id==='callable-self').fixture=v3.mappings.find(m=>m.id==='callable-self').fixture,x=>x.mappings.find(m=>m.id==='callable-self').axis='nativeAst'])mutate(data=>fn(data.registry));

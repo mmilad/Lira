@@ -137,7 +137,8 @@ export type ChainSegment =
 export interface NativeTypeUse { type: TypeRef }
 export interface NativeAssertion { kind: "ts.as" | "ts.satisfies" | "ts.angle"; expr: Expression; annotation: NativeTypeUse }
 export interface NativeNonNull { kind: "ts.non_null"; expr: Expression }
-export interface NativeNew { kind: "ts.new"; target: Reference; typeArgs?: NativeTypeUse[]; args: Argument[]; parens: boolean }
+/** An asserted direct target requires parens=true and no outer typeArgs. Checked native emission/reader enforce this relation. */
+export interface NativeNew { kind: "ts.new"; target: Reference | (NativeAssertion & { kind: "ts.as"; expr: Reference }); typeArgs?: NativeTypeUse[]; args: Argument[]; parens: boolean }
 export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: string } | NativeChain | NativeAssertion; segments: [ChainSegment, ...ChainSegment[]] }
 /** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
 export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression }

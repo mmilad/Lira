@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -16,8 +16,8 @@
     },
     {
       "path": "tools/ts_feature_receipts.mjs",
-      "blob": "90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c",
-      "originCommit": "bb7b9268132c248590a096328b4f418701f3f26e"
+      "blob": "29b32532db253401bf475b52a09a070935c241e6",
+      "originCommit": "03da9254f7cb2231ccfb886dc58f5144bb60264e"
     },
     {
       "path": "tools/ts_matrix_git_facts.mjs",
@@ -267,8 +267,8 @@
         },
         {
           "path": "tools/emitters.mjs",
-          "blob": "d18b576845b659618f16a69d2ef8a72f0dbc453a",
-          "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+          "blob": "8e0fadef594fcf74ecad9470db11e52ffa80834b",
+          "originCommit": "451d530fe5ab56ac1446e4ecdf325e3dbb054c8c"
         },
         {
           "path": "tools/bidirectional/ts-type-spelling.mjs",
@@ -338,5 +338,27 @@
       "blob": "816256e27f7ac3ed5f8ae2c7616fdfcb14018176",
       "originCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d"
     }
+  },
+  "previousSchema4": {
+    "schemaVersion": 4,
+    "registryCommit": "ce984694a82eba9ff3ef78917f9229e4e653f911",
+    "registryBlob": "ccbf00a65609209dd95a012dbf58a97aefc982e9",
+    "policyDigest": "8443359e5a1a35b56b793655b310b106384bcdba9dd0e094913de2c964ba3c29",
+    "manifestVersion": 12,
+    "manifestDigest": "c4d1d6f28a58a81ff623e4039b347c14cd5c23a9749887477c24e6da1308d093",
+    "supersededPins": [
+      {
+        "scope": "shared",
+        "path": "tools/ts_feature_receipts.mjs",
+        "blob": "90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c",
+        "originCommit": "bb7b9268132c248590a096328b4f418701f3f26e"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/emitters.mjs",
+        "blob": "d18b576845b659618f16a69d2ef8a72f0dbc453a",
+        "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+      }
+    ]
   }
 }
