@@ -1,3 +1,4 @@
+import { checkedModuleSpelling } from "./bidirectional/module-spelling.mjs";
 import { validNativeTypeLiteral } from "./bidirectional/native-type-literals.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
 /**
@@ -28,24 +29,11 @@ function emitTsImportSpecifier(source) {
   return source;
 }
 
-// LIRA-136: extensionless relative specifiers may get TS2834/TS2835 only
-// under the project compiler. Keep their original literal token if printing
-// the cooked value would change its spelling. Other module spelling remains
-// on the established canonical path (including D098 diagnostic identity).
-export function needsModuleSpelling(source, text) {
-  return typeof source === "string" && typeof text === "string" &&
-    /^\.{1,2}(?:\/|$)/.test(source) && (!source.split("/").at(-1).includes(".") || [".",".."].includes(source.split("/").at(-1))) &&
-    text !== JSON.stringify(source);
-}
+// Native spelling is validated against the cooked source without invoking
+// a compiler; checked public emission also compares every reimported field.
 function emitModuleSpelling(node, imported) {
-  const canonical = JSON.stringify(emitTsImportSpecifier(node.source));
-  if (node.sourceSpelling === undefined) return canonical;
-  const spelling = node.sourceSpelling;
-  if (!imported || !spelling || spelling.kind !== "ts.module_spelling" || Object.keys(spelling).length !== 2 ||
-      !needsModuleSpelling(node.source, spelling.text) || !validNativeTypeLiteral("string", spelling.text)) throw Error("Invalid module specifier spelling");
-  // One lexical token only. The public checked emitter reimports and compares
-  // the cooked source field as well as the spelling, refusing stale edits.
-  return spelling.text;
+  if (node.sourceSpelling === undefined) return JSON.stringify(emitTsImportSpecifier(node.source));
+  return checkedModuleSpelling(node, imported);
 }
 const emitModuleSpellingTraced = (node, imported) => node.sourceSpelling ? emitModuleTokenTraced(node.sourceSpelling, node, imported) : emitModuleSpelling(node, imported);
 function isPrintCallee(callee) {
