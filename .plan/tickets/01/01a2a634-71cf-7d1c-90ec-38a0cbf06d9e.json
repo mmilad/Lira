@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a634-71cf-7d1c-90ec-38a0cbf06d9e",
+  "number": 144,
+  "title": "Harvest bounded historical v2 reader compatibility evidence",
+  "kind": "task",
+  "description": "Fixed prior historical reader parses canonical old v2 documents and explicitly refuses new native declaration variants; pinned Git history and locked offline cache inputs, fixed runner no arbitrary refs, paths or commands. Exact one P0 parseValidation proposal and actual combined receipt verification.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Previous-reader compatibility must be measured, not inferred from version labels.",
+  "acceptance": [
+    {
+      "text": "Exact trusted historical reader and disposable offline verified inputs",
+      "met": false
+    },
+    {
+      "text": "Named positive old and new-refusal controls",
+      "met": false
+    },
+    {
+      "text": "Bounded matrix proposal and actual receipt",
+      "met": false
+    },
+    {
+      "text": "Independent review and exact final gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T03:59:44.591Z",
+  "updatedAt": "2026-12-24T03:59:46.618Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T03:59:46.566Z",
+    "expiresAt": "2026-12-24T04:59:46.566Z"
+  }
+}
