@@ -534,19 +534,19 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 361,
+          "modeled": 364,
           "opaque": 2
         },
         "statement": {
-          "modeled": 282,
-          "opaque": 3
+          "modeled": 290,
+          "opaque": 1
         },
         "expression": {
-          "modeled": 1258,
+          "modeled": 1293,
           "opaque": 1
         },
         "type": {
-          "modeled": 716,
+          "modeled": 721,
           "opaque": 0
         }
       },
@@ -565,14 +565,6 @@
         },
         {
           "family": "statement ts.syntax.ExpressionStatement",
-          "count": 1
-        },
-        {
-          "family": "statement ts.syntax.FunctionDeclaration",
-          "count": 1
-        },
-        {
-          "family": "statement ts.syntax.VariableStatement",
           "count": 1
         }
       ],

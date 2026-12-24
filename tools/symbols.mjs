@@ -24,6 +24,7 @@ export function symbolsOf(ir) {
   // under the nearest named declaration, with the full lexical IR path.
   function patterns(n, path, container, counts, statementRoot = false) {
     if (!n || typeof n !== "object" || n.kind === "opaque" || n.op === "opaque") return;
+    if(n.op==="ts.variable_group"||n.op==="ts.nested_function") return statement(n,path,container,counts);
     if (n.kind === "ts.binding_parameter" || n.op === "ts.for_of") {
       for (const leaf of bindingLeaves(n.pattern, path + "/pattern"))
         declare(container, counts, n.op ? "variable" : "parameter", leaf.name, leaf.path);
@@ -40,6 +41,8 @@ export function symbolsOf(ir) {
   function statement(n, path, container, counts) {
     if (!n || n.op === "opaque") return;
     if (n.op === "define") return define(n, path, container, counts);
+    if(n.op==="ts.variable_group") return statements(n.declarations,path+"/declarations",container,counts);
+    if(n.op==="ts.nested_function") return define({...n,kind:"function"},path,container,counts);
     if (n.op === "ts.interface") {declare(container,counts,"interface",n.name,path);return;}
     if (n.op === "ts.type_alias") {declare(container,counts,"type",n.name,path);return;}
     if (n.op === "import") {

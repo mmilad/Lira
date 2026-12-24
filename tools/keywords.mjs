@@ -223,6 +223,15 @@ export function keywordsOf(ir) {
     switch (n.op) {
       case "opaque": return out.push({ keyword: opaqueKeyword(n), path });
       case "define": return define(n, path);
+      case "ts.variable_group":
+        out.push({keyword:n.op,path});
+        if(n.modifiers.export) out.push({keyword:"mod.export",path});
+        statements(n.declarations,path+"/declarations");return;
+      case "ts.nested_function":
+        out.push({keyword:n.op,path});
+        n.params.forEach((p,i)=>param(p,`${path}/params/${i}`));
+        typeKeywords(n.returns,path+"/returns",out);
+        statements(n.body,path+"/body");return;
       case "import":
         out.push({ keyword: n.style === "namespace" ? "decl.import.namespace" : "decl.import", path });
         // LIRA-102: TypeScript type-only imports, whole clause or per item.
@@ -407,6 +416,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.update_expression", description: "Native TypeScript prefix or postfix increment/decrement expression" },
   { id: "ts.delete", description: "Native TypeScript delete expression" },
   { id: "ts.operator_statement", description: "Native TypeScript operator expression statement" },
+  { id: "ts.variable_group", description: "Ordered native TypeScript grouped declaration" },
+  { id: "ts.nested_function", description: "Native ordinary nested TypeScript function declaration" },
   { id: "ts.throw", description: "Native TypeScript throw of an actual value" },
   { id: "ts.spread", description: "Native TypeScript iterable argument or array element spread" },
   { id: "ts.array_hole", description: "Native TypeScript array elision in an iterable spread array" },

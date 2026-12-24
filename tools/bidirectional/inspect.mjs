@@ -16,6 +16,20 @@ export function operations(ir) {
   };
   const inputNames = n => n.params.flatMap(p => p.pattern
     ? bindingLeaves(p.pattern, "").map(l => l.name) : p.name ? [p.name] : []);
+  // The shared forwarding model lacks native block TDZ/hoisting. A new
+  // native group can shadow an input even before the declaration executes.
+  // Conservatively suppress forwarding of those names in this callable.
+  function withoutNativeShadows(names,n) {
+    const out=new Set(names);
+    function walk(v) {
+      if(!v||typeof v!=="object")return;
+      if(v.op==="ts.variable_group")for(const d of v.declarations)out.delete(d.name);
+      if(v.op==="ts.nested_function"){out.delete(v.name);return;}
+      if(v.kind==="lambda"||(v.op==="define"&&v.params))return;
+      for(const child of Object.values(v))walk(child);
+    }
+    walk(n.body);return out;
+  }
   let currentScope = "";
   // LIRA-118 (D117): a native chain in evaluation order: the base once, then
   // each segment (an element's index, a call's arguments) followed by its
@@ -66,6 +80,10 @@ export function operations(ir) {
       });
     };
     switch (n.op === "define" ? "define" : n.kind ?? n.op) {
+      case "ts.variable_group": list("declarations"); break;
+      case "ts.nested_function":
+        event("function",n.name);
+        scope=at; inputs=withoutNativeShadows(inputNames(n),n); bindings(); list("body"); inputs=saved; break;
       case "define":
         event(n.kind, n.name);
         // A local that shadows an input ends forwarding of that name for the
@@ -73,7 +91,7 @@ export function operations(ir) {
         if (!n.params && inputs.has(n.name)) { inputs = new Set(inputs); inputs.delete(n.name); }
         if (n.params) {
           scope = at;
-          inputs = new Set(inputNames(n));
+          inputs = withoutNativeShadows(inputNames(n),n);
           bindings();
         }
         child("init"); list("members"); list("body");
@@ -83,7 +101,7 @@ export function operations(ir) {
         event("lambda", "lexical");
         scope = at;
         // A lambda's own parameters join the captured ones; captures stay inputs.
-        inputs = new Set([...inputs, ...inputNames(n)]);
+        inputs = withoutNativeShadows([...inputs, ...inputNames(n)],n);
         bindings();
         if (n.expression) {
           child("expression");
@@ -228,6 +246,10 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.variable_group") {
+      say("Declares an ordered native " + n.mode + " group"); many("declarations",depth+1);
+    } else if(n.op==="ts.nested_function") {
+      say("Declares ordinary nested function " + n.name + params(n)); many("body",depth+1);
     } else if (n.op === "define") {
       const flags = Object.keys(n.modifiers).sort().join(" ");
       const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
@@ -317,6 +339,10 @@ export function describe(ir, links = []) {
  * from this module alone, like every check (D053).
  */
 export function expressionTypes(ir) {
+  // Shared Lira type inference has no native grouped/hoisted lexical model.
+  // Do not infer a type for a same-named outer value or an uncalled helper.
+  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function"].includes(n.op)||Object.values(n).some(projected));
+  if(projected(ir))return {};
   const exprTypes = new WeakMap();
   try {
     checkBindings(ir.body, () => {}, { exprTypes, externals: ir.module?.externals });

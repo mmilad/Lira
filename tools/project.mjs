@@ -151,6 +151,7 @@ function exportsOf(ir, includeDeclarationSignatures=false, implicit=false) {
   const add = (name, entry) => declared.set(name, [...(declared.get(name) ?? []), entry]);
   ir.body.forEach((n, i) => {
     if (declaredShape(n) && n.name) add(n.name, { path: "/body/" + i, meaning: meaningOf(n) });
+    if(n.op==="ts.variable_group") n.declarations.forEach((d,j)=>add(d.name,{path:`/body/${i}/declarations/${j}`,meaning:"value"}));
     // A re-exported import points at its import item; follow the import edge
     // from there. LIRA-106: so does `import type D from` (item name "default").
     if (n.op === "import" && (n.style === "named" || n.style === "default")) n.items.forEach((item, k) => add(item.alias ?? item.name, {
@@ -162,6 +163,7 @@ function exportsOf(ir, includeDeclarationSignatures=false, implicit=false) {
   const out = [];
   ir.body.forEach((n, i) => {
     if (declaredShape(n) && (n.modifiers?.export || implicit)) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
+    if(n.op==="ts.variable_group"&&(n.modifiers.export||implicit)) n.declarations.forEach((d,j)=>out.push({name:d.name,local:d.name,path:`/body/${i}/declarations/${j}`,meaning:"value"}));
     // LIRA-106: `export default class|interface|function` kept as opaque
     // text is still a default declaration of a known kind (typeProof: it
     // proves the default for type uses only; value uses stay as before).
