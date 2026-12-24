@@ -5,8 +5,8 @@ export const { parse, validate, convert, compile } = createAPI({ importTypeScrip
 export { roundTrip };
 import { resolveProject as resolve } from "../tools/project.mjs";
 /** LIRA-28 legacy resolver, or opt-in LIRA-133 NodeNext-declarations on an explicit file map. */
-export const resolveProject = input => resolve({ lira: parse, ts: parse }, input);
-import { compareNativeImports as compareNative } from "../tools/bidirectional/native-project.mjs";
+export const resolveProject = input => resolve({ lira: parse, ts: parse, suppliedBareOracle }, input);
+import { compareNativeImports as compareNative, suppliedBareOracle } from "../tools/bidirectional/native-project.mjs";
 /**
  * LIRA-117 (D116): opt-in compiler evidence for the imports of an explicit
  * map, compiled by TypeScript with explicit module options and a virtual-only

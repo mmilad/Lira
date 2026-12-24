@@ -130,7 +130,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   // LIRA-117: a strict consumer of the opt-in native import evidence. It
   // only reads results; the virtual map below is compiled, never executed.
   writeFileSync(join(full, "native.mts"), [
-    'import { compareNativeImports, resolveProject, type NativeImports, type NativeBinding, type TypeScriptProjectInput, type DeclarationResolution, type ProjectEdge, type ProjectLink } from "@mmilad/lira/typescript";',
+    'import { compareNativeImports, resolveProject, type NativeImports, type NativeBinding, type TypeScriptProjectInput, type DeclarationResolution, type ProjectEdge, type ProjectLink, type ProjectAmbientModule, type ProjectAmbientMember } from "@mmilad/lira/typescript";',
     "const files = {",
     '  "app.mts": "import { id } from \\"./dep.js\\"\\nimport { id as other } from \\"./dep\\"\\n",',
     '  "dep.ts": "export function id(x: number): number {\\n  return x\\n}\\n",',
@@ -143,6 +143,9 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'const declarationInput: TypeScriptProjectInput={files:{"app.cts":' + JSON.stringify('import type {Shape} from "./contract.cjs";') + ',"contract.d.cts":"export interface Shape { size: number; }"}, entry:"app.cts", resolution};',
     'const p=resolveProject(declarationInput), edge:ProjectEdge=p.edges[0], link:ProjectLink=p.links[0]; if (!p.ok || !edge.declarationOnly || edge.resolutionMode!=="cjs" || !link.declarationOnly || p.reachable?.includes("contract.d.cts")) throw Error("Missing declaration-only provenance");',
     'const d:NativeImports=compareNativeImports({...declarationInput, compiler:{module:"NodeNext",moduleResolution:"NodeNext"}}); if (d.status!=="measured" || d.edges[0].status!=="verified" || !d.bindings[0].virtual.declarationOnly) throw Error("Native declaration evidence missing");',
+    'const ambient=compareNativeImports({files:{"app.mts":' + JSON.stringify('import {id} from "pkg";') + ',"ambient.d.ts":' + JSON.stringify('declare module "pkg" { export function id(n:number):number; }') + '},entry:"app.mts",resolution,compiler:{module:"NodeNext",moduleResolution:"NodeNext"}}); if(ambient.status!=="measured"||ambient.bindings[0].status!=="verified")throw Error("Missing ambient binding");',
+    'const am:ProjectAmbientModule|undefined=ambient.edges[0].virtual.ambientModule, member:ProjectAmbientMember|undefined=ambient.bindings[0].virtual.ambientMember; if(!am?.opaque||am.path!=="/body/0"||member?.start!==23||member.end!==59||ambient.bindings[0].virtual.declaration!==undefined)throw Error("Ambient compiler provenance missing");',
+    'const supplied=resolveProject({files:{"app.mts":' + JSON.stringify('import {id} from "pkg/sub";') + ',"node_modules/pkg/package.json":' + JSON.stringify('{"exports":{"./sub":"./sub.d.mts"}}') + ',"node_modules/pkg/sub.d.mts":"export function id(n:number):number;"},entry:"app.mts",resolution}); if(supplied.edges[0].packageRoot!=="node_modules/pkg"||!supplied.links[0].declarationOnly||supplied.reachable?.length!==1)throw Error("Package declaration provenance missing");',
     "console.log(JSON.stringify({ edges: r.edges.map(e => [e.specifier, e.status, e.native.status, e.native.diagnostics]),",
     "  bindings: r.bindings.map(row), counts: r.counts.edges, virtual: r.virtual.links.length, refused: refused.status }));",
   ].join("\n"));
