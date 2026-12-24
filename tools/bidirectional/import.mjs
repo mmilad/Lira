@@ -532,6 +532,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const nestedNativeNodes = new Set();
   const computedNativeNodes = new Set();
   const nativeCallableNodes = new Set();
+  const nativeNamespaceNodes = new Set();
   function moduleSpelling(n) {
     if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
     try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
@@ -986,7 +987,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
           // property, not the lexical value. New native callable scopes must
           // not advertise that property as an external binding. Keep the
           // established shared record path outside this native scope.
-          const nativeScope=ts.findAncestor(p,t=>nativeCallableNodes.has(t));
+          const nativeScope=ts.findAncestor(p,t=>nativeCallableNodes.has(t)||nativeNamespaceNodes.has(t));
           return {name,value:nativeScope?ref(p.name,{kind:"ref",name},checker.getShorthandAssignmentValueSymbol(p)??null):access(p.name),shorthand:true};
         }
         if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name))
@@ -1548,9 +1549,14 @@ function analyze(source, moduleName, { externals = false } = {}) {
          !!d.modifiers?.some(m=>m.kind===K.ExportKeyword)!==!!modifiers.export)))reject(n,"Unproven namespace merge stays opaque");
     if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous namespace binder");
     const value=declare(n,{op:"ts.namespace",name:identifier(n.name),modifiers,text:n.getText(),body:[]});
+    nativeNamespaceNodes.add(n);
     for(const child of n.body.statements){
       let member;
       if(ts.isFunctionDeclaration(child)&&child.body&&!child.asteriskToken&&child.name&&uniqueBinding(child)) {
+        // Namespace functions own the ordinary receiver and arguments
+        // even when a nested shared arrow refers to them. Mark before
+        // descending so shorthand reads are resolved as lexical values.
+        nativeCallableNodes.add(child);
         member=declaration(child);
       } else if(ts.isVariableStatement(child)&&child.declarationList.declarations.length===1&&uniqueBinding(child.declarationList.declarations[0])) {
         member=declaration(child);

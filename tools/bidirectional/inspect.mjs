@@ -89,7 +89,7 @@ export function operations(ir) {
     };
     switch (n.op === "define" ? "define" : n.kind ?? n.op) {
       case "ts.namespace":
-        events.push({action:"namespace",name:n.name,at,scope,syntactic:true});scope=at;inputs=new Set();list("body");inputs=saved;break;
+        events.push({action:"namespace",name:n.name,at,scope,syntactic:true});scope=at;nativeScopes.add(scope);inputs=new Set();list("body");inputs=saved;break;
       case "ts.variable_group": list("declarations"); break;
       case "ts.nested_function":
         event("function",n.name);
