@@ -76,4 +76,3 @@ export function directivePlan(file) {
   }
   return { keep, accepted, refused };
 }
-
