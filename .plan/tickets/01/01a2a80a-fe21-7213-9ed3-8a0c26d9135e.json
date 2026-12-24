@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a80a-fe21-7213-9ed3-8a0c26d9135e",
+  "number": 151,
+  "title": "Batch historical TypeScript matrix Git evidence reads",
+  "kind": "task",
+  "description": "Replace repeated immutable historical Git process startup with bounded invocation-local exact ancestry/type and blob reads without changing evidence, readiness, or mutable source checks.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Exact output parity and fail-closed malformed, unreachable, wrong type, changing HEAD, replace and unsafe selector controls",
+      "met": false
+    },
+    {
+      "text": "Measure baseline and optimized exact CLI and focused test timing",
+      "met": false
+    },
+    {
+      "text": "No runner or product behavior changes",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T12:33:42.433Z",
+  "updatedAt": "2026-12-24T12:33:44.391Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T12:33:44.338Z",
+    "expiresAt": "2026-12-24T14:33:44.338Z"
+  }
+}
