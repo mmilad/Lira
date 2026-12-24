@@ -159,10 +159,10 @@ export type Argument = Expression | NativeSpread;
 export type ArrayElement = Argument | NativeArrayHole;
 /** Checked exact native operator spelling plus modeled operands. */
 export type NativeOperator =
-  | { kind: "ts.binary_operator"; operator: "==" | "!=" | "&" | "|" | "^" | "<<" | ">>" | ">>>"; left: Expression; right: Expression; text: string }
+  | { kind: "ts.binary_operator"; operator: "==" | "!=" | "&" | "|" | "^" | "<<" | ">>" | ">>>" | "%" | "**"; left: Expression; right: Expression; text: string }
   | { kind: "ts.assignment_expression"; operator: "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "&&=" | "||=" | "??="; target: Expression; right: Expression; text: string }
   | { kind: "ts.update_expression"; operator: "++" | "--"; prefix: boolean; target: Expression; text: string }
-  | { kind: "ts.delete" | "ts.bitwise_not"; expr: Expression; text: string };
+  | { kind: "ts.delete" | "ts.bitwise_not" | "ts.unary_plus"; expr: Expression; text: string };
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -177,6 +177,7 @@ export type Expression =
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
+  | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string }
   | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }

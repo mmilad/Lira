@@ -148,7 +148,7 @@ export function operations(ir) {
         visit(p.value,where+"/value",scope);
       }); break;
       case "ts.binary_operator": child("left"); child("right"); break;
-      case "ts.bitwise_not": child("expr"); break;
+      case "ts.bitwise_not": case "ts.unary_plus": child("expr"); break;
       // Resolve only the syntax of an lvalue, not its getters, setter or
       // actual storage identity. An ordinary assignment does not read it.
       case "ts.assignment_expression": case "ts.update_expression": {
@@ -176,7 +176,7 @@ export function operations(ir) {
       case "unary": child("expr"); break;
       case "binary": child("left"); child("right"); break;
       case "conditional": child("condition"); child("then"); child("else"); break;
-      case "template": list("parts"); break;
+      case "template": case "ts.template": list("parts"); break;
       case "record": n.fields.forEach((f, i) => visit(f.value, at + "/fields/" + i + "/value", scope)); break;
       case "ts.spread": child("expr"); break;
       case "ts.array_hole": break;
