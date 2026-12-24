@@ -203,7 +203,9 @@ function emitTsExprRaw(expr) {
     }
     case "ts.non_null": return `${emitTsExpr(expr.expr)}!`;
     case "ts.new": {
-      if (!["ref", "member"].includes(expr.target?.kind) || typeof expr.parens !== "boolean" || !Array.isArray(expr.args) || (!expr.parens && expr.args.length)) throw Error("Invalid native construction");
+      const direct = ["ref", "member"].includes(expr.target?.kind);
+      const asserted = expr.target?.kind === "ts.as" && ["ref", "member"].includes(expr.target.expr?.kind) && expr.parens === true && expr.typeArgs === undefined;
+      if ((!direct && !asserted) || typeof expr.parens !== "boolean" || !Array.isArray(expr.args) || (!expr.parens && expr.args.length)) throw Error("Invalid native construction");
       return `new ${emitTsExpr(expr.target)}${emitNativeTypeArgs(expr.typeArgs)}${expr.parens ? `(${expr.args.map(emitTsArgument).join(", ")})` : ""}`;
     }
     // LIRA-119 (D118): native type tests. typeof binds tighter than every

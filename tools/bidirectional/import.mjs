@@ -870,6 +870,18 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
         return mark(n, { kind: op === K.InstanceOfKeyword ? "ts.instanceof" : op === K.InKeyword ? "ts.in" : "ts.nullish", left: expr(n.left), right: expr(n.right) });
     }
     if (ts.isNewExpression(n)) {
+      // LIRA-174: a single explicit parenthesized as-assertion on a direct
+      // constructor reference/member, with an explicit argument list. Do not
+      // turn arbitrary parenthesized expressions into guessed constructors.
+      if (ts.isParenthesizedExpression(n.expression) && ts.isAsExpression(n.expression.expression) && !n.typeArguments && n.arguments) {
+        const assertion = n.expression.expression;
+        let root = assertion.expression;
+        while (ts.isPropertyAccessExpression(root) && !root.questionDotToken) root = root.expression;
+        if (!ts.isIdentifier(root) && root.kind !== K.ThisKeyword && root.kind !== K.SuperKeyword) reject(n);
+        const target = expr(assertion);
+        if (target.kind !== "ts.as" || !["ref", "member"].includes(target.expr.kind) || containsOpaque(target)) reject(n);
+        return mark(n, { kind: "ts.new", target, args: n.arguments.map(argument), parens: true });
+      }
       if (!n.typeArguments && ts.isIdentifier(n.expression)) return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(argument) }));
       if (!ts.isIdentifier(n.expression) && !ts.isPropertyAccessExpression(n.expression)) reject(n);
       return mark(n, { kind: "ts.new", target: access(n.expression), ...(n.typeArguments ? { typeArgs: n.typeArguments.map(typeUse) } : {}), args: (n.arguments ?? []).map(argument), parens: !!n.arguments });
