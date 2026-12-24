@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5fa-45fb-7030-97d5-5905710a73fc",
+  "number": 140,
+  "title": "Harvest bounded P0 TypeScript module execution evidence",
+  "kind": "task",
+  "description": "Integrate independently checked nine named P0 module cases and fixed receipt mappings, preserving previous thirty-six pins and digests.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic module readiness evidence without claiming semantic attestation.",
+  "acceptance": [
+    {
+      "text": "Preserve approved runner and handoff ancestry",
+      "met": false
+    },
+    {
+      "text": "Apply exact nine literal P0 rows",
+      "met": false
+    },
+    {
+      "text": "All forty-five receipt digests unchanged",
+      "met": false
+    },
+    {
+      "text": "Complete full exact gates and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T02:56:12.283Z",
+  "updatedAt": "2026-12-24T02:56:14.153Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T02:56:14.105Z",
+    "expiresAt": "2026-12-24T03:56:14.105Z"
+  }
+}
