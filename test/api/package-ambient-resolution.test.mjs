@@ -60,3 +60,12 @@ test('ambient augmentations, duplicate and wildcard modules, overloaded members 
   const noDeclare=run({'app.mts':'import {id} from "pkg";','ambient.d.ts':'module "pkg" {export function id(n:number):number;}'});assert.equal(noDeclare.virtual.links.length,0);assert.notEqual(noDeclare.edges[0].status,'verified');
   const augmentation=run({'app.mts':'import {id} from "pkg";','ambient.ts':'export {}; declare module "pkg" {export function id(n:number):number;}' });assert.equal(augmentation.edges[0].virtual.reason,'ambient-module-unverified');assert.ok(augmentation.diagnostics.some(d=>d.code===2307));
 });
+
+test('unsafe or duplicate package metadata does not authorize a target but a separate unique compiler ambient fallback is exact',()=>{
+  const text='declare module "pkg/sub" { export function id(n:number):number; }';
+  for(const metadata of ['{"exports":{"./sub":"../escape.d.ts"}}','{"exports":{"./sub":{"types":"./sub.d.mts","types":"./other.d.mts"}}}']) {
+    const base={'app.mts':'import {id} from "pkg/sub";',[meta]:metadata,'node_modules/escape.d.ts':stmt};
+    const rejected=strict(base);for(const r of [rejected.a,rejected.b]){assert.equal(r.edges[0].virtual.status,'unverified');assert.equal(r.edges[0].virtual.reason,'package-exports-unverified');assert.equal(r.edges[0].virtual.to,null);assert.deepEqual(r.virtual.links,[]);assert.ok(r.diagnostics.some(d=>d.code===2307));}
+    const files={...base,'ambient.d.ts':text},accepted=strict(files);for(const [r,map] of [[accepted.a,files],[accepted.b,accepted.generated]]) {const binding=exact(r,'app.mts','ambient.d.ts'),edge=r.edges[0];assert.equal(edge.native.status,'ambient');assert.equal(edge.virtual.packageRoot,undefined);assert.equal(binding.virtual.declaration,undefined);assert.equal(map['ambient.d.ts'].slice(binding.matched.start,binding.matched.end),stmt);assert.deepEqual(binding.virtual.ambientMember,binding.matched);assert.deepEqual(r.virtual.reachable,['app.mts']);assert.deepEqual(r.diagnostics,[]);}
+  }
+});
