@@ -135,8 +135,8 @@ test("formatting is incidental, unlike receiver, order, accessor and binding", (
 
 test("nested unmodeled syntax stays opaque at the smallest enclosing node", () => {
   for (const [code, syntax, path] of [
-    ["function f() { throw 42 }", "ThrowStatement", "/body/1/body/0"],
-    ["function f(): number { const x = 1; return x++ }", "PostfixUnaryExpression.PlusPlusToken", "/body/1/body/1/value"],
+    ["function f() { do {} while (false); }", "DoStatement", "/body/1/body/0"],
+    ["function f(): number { const x = 1; return x % 2 }", "BinaryExpression.PercentToken", "/body/1/body/1/value"],
   ]) {
     const r = roundTrip(typed + "\n" + code);
     assert.ok(r.ok, code);
@@ -146,6 +146,7 @@ test("nested unmodeled syntax stays opaque at the smallest enclosing node", () =
   // LIRA-122: formerly opaque roots are now explicitly native-only.
   for (const [source, keyword] of [["function f(u: User) { return u!.name }", "ts.chain"],
     ["function f() { return x as number }", "ts.as"], ["function f() { return a ?? b }", "ts.nullish"], ["function f() { return [1, ...xs] }", "ts.spread"],
+    ["function f() { throw 42 }", "ts.throw"], ["function f(): number { let x = 1; return x++ }", "ts.update_expression"],
     ["function f(): void { doSomething<string>() }", "ts.expression"]]) {
     const recovered = roundTrip(typed + "\n" + source);
     assert.ok(recovered.ok, source);
