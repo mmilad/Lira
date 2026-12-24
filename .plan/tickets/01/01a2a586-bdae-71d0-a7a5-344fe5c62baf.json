@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a586-bdae-71d0-a7a5-344fe5c62baf",
+  "number": 129,
+  "title": "Measure a pinned real dependency-closed TypeScript project",
+  "kind": "task",
+  "description": "Integrate independently reviewed exact date-fns eight-source-file virtual map, separately pinned project metadata and license, verified read-only cache, native compiler source-map closure and strict Lira native reprint/diagnostics/graph metrics. No execution of external code or claim of executable runtime closure.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The previous authored closed maps and frozen slices do not establish native resolution closure for a real external project.",
+  "acceptance": [
+    {
+      "text": "Exact revision and source/metadata/license hashes verified",
+      "met": false
+    },
+    {
+      "text": "Cache traversal and mutable metadata fail closed",
+      "met": false
+    },
+    {
+      "text": "Actual opt-in real project gate measures verified edges and separate binding/evidence gaps",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and combined test/package/frozen/closed/receipt gates recorded",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T00:50:00.750Z",
+  "updatedAt": "2026-12-24T00:50:02.719Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T00:50:02.674Z",
+    "expiresAt": "2026-12-24T01:50:02.674Z"
+  }
+}
