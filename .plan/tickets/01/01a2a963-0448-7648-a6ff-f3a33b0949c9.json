@@ -5,7 +5,7 @@
   "title": "Model bounded native construction with an asserted direct constructor target",
   "kind": "task",
   "description": "Structure native new (reference or direct member as Type)(arguments), retaining explicit parentheses and true declaration spans, constructor/argument evaluation order and compiler diagnostics. Unproved target forms remain exact opaque. Historical date-fns receipt fixture currently asserts the original opacity and must receive an explicit reviewed manifest successor alongside pinned emitter registry change; leave historical inputs reproducible. Computed type signature is separately assessed, not silently normalized.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,30 +14,37 @@
   "acceptance": [
     {
       "text": "Exact native asserted constructor model, spans and lexical links with authored raw AST/diagnostic/runtime/evaluation order",
-      "met": false
+      "met": true
     },
     {
       "text": "Explicit unsupported target and forged IR reader refusal, prior reader refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual date-fns closure gains structured expression, exact source span and graph/diagnostic parity, other corpus unchanged or documented",
-      "met": false
+      "met": true
     },
     {
       "text": "Reviewed pinned registry and receipt successor preserving historical evidence and actual old49 outputs",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and strict combined gate",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T18:49:28.392Z",
-  "updatedAt": "2026-12-24T18:49:30.665Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T18:49:30.579Z",
-    "expiresAt": "2026-12-24T19:49:30.579Z"
-  }
+  "updatedAt": "2026-12-24T19:07:50.996Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact product 451d530fe5ab56ac1446e4ecdf325e3dbb054c8c and migration 63ff538a1f1038b85bbdab109d19e5c4c8c0c144 independently approved. Native ts.new directly asserted named reference/member with one explicit as parenthesis and argument list (no outer type args), exact AST and compiler spans, true lexical reads, authored ES2015/ES2022 getter/argument/new.target/spread/abrupt/nonconstructable order; TS2351 exact, forged IR fails closed, old v2 product accepts old and rejects new shape. Unproved target forms, extra parentheses, omitted args, optional/indexed/call target or opaque annotation remain exact opaque; portable outputs refuse. Date-fns constructFrom new [2041,2108), target [2046,2100), operand [2046,2062), type [2066,2100), arg [2102,2107), affected native raw AST equal; whole-file AST still differs from preexisting normalization. Closure expressions modeled174->178 opaque1->0; types755->757 opaque1 stays. Only src/types.ts computed PropertySignature remains opaque. 14 edges/28 exact bindings zero diagnostics/omissions, original constructFrom declaration [1605,2152), generated [177,743) actual exact checker and virtual spans, graph/diagnostic parity. Annotation actual original/reparsed compiler span, expression map only; no generated type map, general constructor, cross-language or full readiness claim. TYPE-07.as-assertion bounded evidence only; no outer generic new or modeled new.target syntax claim. Manifest13 strengthens current date-fns fixture to measured improvement; same old49 names/digests, immutable previous manifest12 exact historical fixture and runner and prior manifest11. Schema5 policy 0dfd9ffc4992016114147955eb953ee19e1a950b8a3abeb0039df8b8bbea5592; only reviewed current emitter/receipt runner pins and version changed, schema4 policy 8443359e5a1a35b56b793655b310b106384bcdba9dd0e094913de2c964ba3c29 and earlier schemas reconstructible with historical pins, no proof widening. LIRA167 maintenance remains TODO with 72 unresolved criteria, not part of this closure.",
+    "verifiedBy": "Exact matrix-corrected integrated 94923e6c0ae430c429f58678f7bccd95a02c9491 independently approved. Strict gate 15/15 full1037/1037 zero failures/skips/TODO actual Chrome/required15, package44, frozen6/type-fest4 CLI logs byte-identical PR74, date-fns8 exact product measurement, closed3+/3-. Manifest13 mapping SHA f07bc47b8e00e910b5e322dff2e255f37195b25dc5270eda81482541b4430d25; actual49/49 individual digest differences zero to manifest12, identical aggregate 7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7. All six actual schema5 local partial proofs 1/1 expected digests match prior schema4. Synthetic exact callable-self/trivia-line-gap partial accepted, duplicate/revoked/forged tree/signed historical and signed prior schema3/schema4 subjects and stale previous verifier trust rejected; ephemeral keys and temp files removed; no actual authority. Report SHA256 b952f7fe7c41e386afcf464ad7802eefa845fb2acaea35ecfc1d61aa9366334b; local proof log 698e547e6b9095717c05c1a552f35d0b30290861cf0e39418032a279040eda44; synthetic log b1145fef8629771326dac939c312e731ff1d9a9e3f647b6acbc6b2851f9b2562. Matrix148/298 declared only, P0 199/concepts44 assessed0, caseEvidenceReady false releaseReady null.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json"
+    ],
+    "commits": [
+      "94923e6c0ae430c429f58678f7bccd95a02c9491"
+    ]
+  },
+  "completedAt": "2026-12-24T19:07:50.996Z"
 }
