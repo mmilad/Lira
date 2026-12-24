@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a8da-fd72-7bd5-9b8c-5fc246849ef4",
+  "ticketId": "01a2a854-7966-7fe6-964b-3955789b7a17",
+  "body": "Phase2 bounded implementation only, independently approved exact 4b2c0c4 and integrated exact 0124aa8. Offline detached verifier pins exact SHA/tree/policy/profile/runner/manifest/source/helper/lock and named proof execution; canonical Ed25519 bytes, independently designated external principal/trust required. Independent tests 5/5 plus real hardlink/junction, forged/revoked/duplicate/failed and 27/27 focused; integrated 16/16 focused. Exact 0124aa8 actual schema2 six partial1/1 no skips, all baseline TAP output digests unchanged; report SHA256 c5eb6531a75b3b91984b78822610e32e9729692cf0666958c52f599e7fa77ac5. Exact synthetic in-memory ephemeral key local observe and fresh verify cycle-live/trivia-line-gap partial each; signed wrong tree, duplicate, revoked rejected, external temporary files removed; synthetic log SHA256 6eafd00488cc65522bf28413f477009b8ce738c09f994f7668aa2e6a1bb847d3. Strict integration15/15 full999/999, actual49 unchanged, report SHA256 50167eb78ff9958777fa832c64c52d67ff083af2dd5fb65eb6485e632fdb28b8. No live reviewer key/principal/trust provisioning; no actual authority. Valid reviewed NA/raw-difference contract and exhaustive atomic coverage remain open. Ticket remains in_progress with existing acceptance unchanged, all243 variants unassessed/caseEvidenceReady false/releaseReady null.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T16:20:53.746Z"
+}

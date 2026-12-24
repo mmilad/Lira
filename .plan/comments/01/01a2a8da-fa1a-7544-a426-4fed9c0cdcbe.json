@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a8da-fa1a-7544-a426-4fed9c0cdcbe",
+  "ticketId": "01a2a8b6-3325-73b1-ba2b-8feb10ab4f09",
+  "body": "Team handoff | conditional closure | Claude | independent Codex review approved exact a890da3 and combined 0124aa8 | coordinator publish and merge into develop. Explicit per-unit origin map/checker/diagnostic context only; no new type syntax, uncertainty, source fields or Python behavior. Author 91/91 focused actual Chrome/frozen and package1/1 43 files; exact published baseline vs a890da3 differential 149 cases across 38 authored +8 repeat x3 profiles and11 project maps, both digests 2d842b7836b8b3251a2b616a2ce4f6e13fa589500de5a0c000d39fa85d833b63. Independent 40 focused, 66 differential and reentrant checker control. Exact 0124aa8 strict15 PASS 999/999 zero skips, actual required14, installed package43, frozen6/closed3+/3-/date-fns/type-fest raw logs equal previous, strict frozen3/6 import1/6 output and exact refusal lines unchanged. Actual49 pass no skips all per-receipt output digests equal aggregate 7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7. Report SHA256 50167eb78ff9958777fa832c64c52d67ff083af2dd5fb65eb6485e632fdb28b8. Schema2 all6 partial expected digests equal. Concepts1.4 only additive owners; no feature or readiness credit.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T16:20:52.890Z"
+}
