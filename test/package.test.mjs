@@ -130,7 +130,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   // LIRA-117: a strict consumer of the opt-in native import evidence. It
   // only reads results; the virtual map below is compiled, never executed.
   writeFileSync(join(full, "native.mts"), [
-    'import { compareNativeImports, type NativeImports, type NativeBinding } from "@mmilad/lira/typescript";',
+    'import { compareNativeImports, resolveProject, type NativeImports, type NativeBinding, type TypeScriptProjectInput, type DeclarationResolution, type ProjectEdge, type ProjectLink } from "@mmilad/lira/typescript";',
     "const files = {",
     '  "app.mts": "import { id } from \\"./dep.js\\"\\nimport { id as other } from \\"./dep\\"\\n",',
     '  "dep.ts": "export function id(x: number): number {\\n  return x\\n}\\n",',
@@ -139,6 +139,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'if (r.status !== "measured") throw Error(JSON.stringify(r.issues));',
     "const row = (b: NativeBinding) => [b.name, b.status, b.reason, b.relation ?? null, b.native.state, b.virtual.state];",
     'const refused = compareNativeImports({ files: { "./x.ts": "" }, compiler: { module: "NodeNext", moduleResolution: "NodeNext", target: "ES2022" } });',
+    'const resolution: DeclarationResolution = "NodeNext-declarations";',
+    'const declarationInput: TypeScriptProjectInput={files:{"app.cts":' + JSON.stringify('import type {Shape} from "./contract.cjs";') + ',"contract.d.cts":"export interface Shape { size: number; }"}, entry:"app.cts", resolution};',
+    'const p=resolveProject(declarationInput), edge:ProjectEdge=p.edges[0], link:ProjectLink=p.links[0]; if (!p.ok || !edge.declarationOnly || edge.resolutionMode!=="cjs" || !link.declarationOnly || p.reachable?.includes("contract.d.cts")) throw Error("Missing declaration-only provenance");',
+    'const d:NativeImports=compareNativeImports({...declarationInput, compiler:{module:"NodeNext",moduleResolution:"NodeNext"}}); if (d.status!=="measured" || d.edges[0].status!=="verified" || !d.bindings[0].virtual.declarationOnly) throw Error("Native declaration evidence missing");',
     "console.log(JSON.stringify({ edges: r.edges.map(e => [e.specifier, e.status, e.native.status, e.native.diagnostics]),",
     "  bindings: r.bindings.map(row), counts: r.counts.edges, virtual: r.virtual.links.length, refused: refused.status }));",
   ].join("\n"));

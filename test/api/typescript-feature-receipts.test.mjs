@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { manifest, selectMapping, assertFixture, parseRun, receipt, main } from '../../tools/ts_feature_receipts.mjs';
+import { manifest, selectMapping, selectBatch, assertFixture, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -49,4 +49,48 @@ test('wrong expected SHA or unknown case refuses before test execution; CLI neve
   assert.throws(()=>receipt('0'.repeat(40),m.caseId,{root}),/HEAD does not match/);
   assert.throws(()=>receipt(current(),'node --test evil.mjs',{root}),/allowlist/);
   const errors=[];const out=[];assert.equal(main(['run',current(),m.caseId,'--mode=evil'],{root,out:x=>out.push(x),err:x=>errors.push(x)}),2);assert.equal(out.length,0);
+});
+
+test('bounded deterministic batches reject duplicate, empty, nonliteral and unknown selectors before execution',()=>{
+  const a=manifest[0], b=manifest.at(-1), order=selectBatch([b.caseId,a.caseId]);
+  assert.deepEqual(order,[a,b]);assert.ok(Object.isFrozen(order));
+  for(const ids of [[],[a.caseId,a.caseId],[a.caseId,'test/api/core.test.mjs'],[a.caseId,'--env=NODE_OPTIONS=--require=evil'],[a],Array(manifest.length+1).fill(a.caseId)])assert.throws(()=>selectBatch(ids));
+  const errors=[],out=[],run=args=>main(args,{root,out:x=>out.push(x),err:x=>errors.push(x)});
+  assert.equal(run(['run-batch',current(),a.caseId,'unknown']),1);
+  assert.match(errors.at(-1),/allowlist/);assert.equal(out.length,0);
+  assert.equal(run(['run-batch',current(),a.caseId,a.caseId]),1);
+  assert.match(errors.at(-1),/Duplicate/);assert.equal(out.length,0);
+  assert.equal(run(['run-batch','0'.repeat(40),a.caseId,b.caseId]),1);
+  assert.match(errors.at(-1),/HEAD does not match/);assert.equal(out.length,0);
+  assert.equal(run(['run-batch',current()]),2);assert.equal(out.length,0);
+});
+test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earlier mappings intact',()=>{
+  const p0=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
+  assert.equal(p0.length,12);assert.ok(manifest.length>=24);
+  assert.deepEqual(manifest.slice(0,12).map(x=>x.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-03.namespace-reexport','MOD-03.star-reexport','FUNC-02.parameter-property','STMT-02.c-style-for','STMT-02.per-iteration-let','TYPE-06.keyof','TYPE-06.indexed-access']);
+  const pinned=spawnSync('git',['rev-parse',p0[0].evidenceCommit+'^'],{cwd:root,encoding:'utf8'});
+  assert.equal(pinned.status,0,pinned.stderr);
+  assert.throws(()=>assertFixture(root,pinned.stdout.trim(),p0[0]),/not an ancestor/);
+  for(const entry of p0)assert.doesNotThrow(()=>assertFixture(root,current(),entry),entry.caseId);
+  assert.throws(()=>assertFixture(root,current(),{...p0[0],evidenceCommit:current()}),/allowlisted object/);
+  const head=current(), old=process.env.GIT_DIR;
+  try {process.env.GIT_DIR=join(root,'does-not-exist');assert.doesNotThrow(()=>assertFixture(root,head,p0[0]));}
+  finally {if(old===undefined)delete process.env.GIT_DIR;else process.env.GIT_DIR=old;}
+});
+test('a stale later fixture prevents all execution, not just partial batch output',()=>{
+  const first=manifest[0], second=selectMapping('MOD-03.namespace-reexport');
+  const dir=mkdtempSync(join(tmpdir(),'lira-receipt-batch-test-'));
+  try {
+    const git=(...args)=>{const r=spawnSync('git',args,{cwd:dir,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
+    const exact=spawnSync('git',['show',current()+':'+first.fixture],{cwd:root});assert.equal(exact.status,0);
+    mkdirSync(join(dir,'test/api'),{recursive:true});writeFileSync(join(dir,first.fixture),exact.stdout);writeFileSync(join(dir,second.fixture),'// stale later fixture\n');
+    // The pinned first test cannot run here: its imports and dependencies are
+    // intentionally absent. Version metadata is enough for preflight only.
+    mkdirSync(join(dir,'node_modules/typescript'),{recursive:true});writeFileSync(join(dir,'node_modules/typescript/package.json'),'{"version":"5.9.3"}');
+    writeFileSync(join(dir,'.gitignore'),'node_modules/\n');git('init','-q');git('config','core.autocrlf','false');git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','preflight');
+    const head=git('rev-parse','HEAD');assert.doesNotThrow(()=>assertFixture(dir,head,first));
+    assert.throws(()=>receiptBatch(head,[first.caseId,second.caseId],{root:dir}),/Stale fixture blob/);
+    const out=[],errors=[];assert.equal(main(['run-batch',head,second.caseId,first.caseId],{root:dir,out:x=>out.push(x),err:x=>errors.push(x)}),1);
+    assert.equal(out.length,0);assert.match(errors.at(-1),/Stale fixture blob/);
+  } finally {rmSync(dir,{recursive:true,force:true});}
 });

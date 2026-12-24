@@ -67,12 +67,14 @@ export interface ProjectIssue extends Issue {
    * or unreadable; that hop has its own issue) or opaque (opaque export text in
    * a deeper module; opaque is set only for the imported module itself).
    */
-  reason?: "cycle" | "unresolved" | "opaque";
+  reason?: "cycle" | "unresolved" | "opaque" | "outside-resolution-subset" | "package-entry-unmodeled" | "declaration-unreadable" | "declaration-not-module" | "esm-extension-required";
 }
 export interface ProjectModule {
   file: string; language: "lira" | "ts"; ok: boolean; ir: IR | null;
   issues: Issue[]; links: Link[]; spans: Record<string, Span>;
   exports: { name: string; path: string | null }[];
+  /** Explicit NodeNext-declarations mode: a declaration source, not a runtime module. */
+  declarationOnly?: true;
 }
 /**
  * LIRA-102: lane "type" marks an `import type` (LIRA-103: or `export type { } from`)
@@ -82,7 +84,11 @@ export interface ProjectModule {
  */
 export interface ProjectEdge {
   from: string; path: string; source: string | null; to?: string;
-  status: "resolved" | "external" | "missing" | "outside" | "opaque"; syntax?: string; lane?: "type";
+  status: "resolved" | "external" | "missing" | "outside" | "opaque" | "unverified"; syntax?: string; lane?: "type";
+  /** Explicit NodeNext-declarations mode only. This edge has a declaration endpoint, not an actual runtime dependency. */
+  declarationOnly?: true;
+  resolutionMode?: "esm" | "cjs";
+  reason?: "esm-extension-required" | "outside-resolution-subset" | "package-entry-unmodeled" | "declaration-unreadable" | "declaration-not-module";
 }
 /**
  * LIRA-102: a link with lane "type" comes from a type-only import; meaning is
@@ -108,6 +114,8 @@ export interface ProjectLink {
   origin?: { file: string; declaration?: string; name: string };
   via?: { file: string; path: string }[];
   namespaceModule?: string;
+  /** Explicit NodeNext-declarations mode: a declaration-only source, target or forwarding hop; lane remains syntactic. */
+  declarationOnly?: true;
 }
 export interface Project {
   ok: boolean; issues: ProjectIssue[]; modules: ProjectModule[]; edges: ProjectEdge[]; links: ProjectLink[];

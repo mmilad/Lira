@@ -1,7 +1,13 @@
 import type { Input as PortableInput, Options, Parsed, Result, Issue, Span, Link, IR } from "./index.mjs";
 export type * from "./index.mjs";
 export { validate, compile, symbolsOf } from "./index.mjs";
-export function resolveProject(input: import("./index.mjs").ProjectInput): import("./index.mjs").Project;
+/** Explicit opt-in for the bounded relative NodeNext declaration-file resolver. */
+export type DeclarationResolution = "NodeNext-declarations";
+export type TypeScriptProjectInput = import("./index.mjs").ProjectInput & {
+  /** Supply package.json in files; the default no-option resolver remains legacy. */
+  resolution?: DeclarationResolution;
+};
+export function resolveProject(input: TypeScriptProjectInput): import("./index.mjs").Project;
 
 /**
  * LIRA-117 (D116): explicit compiler options for compareNativeImports. module
@@ -23,12 +29,15 @@ export interface NativeCompilerOptions {
 /**
  * files: .ts, .mts, .d.ts and .d.mts sources (read by the compiler and by
  * resolveProject), .lira sources (resolveProject only) and package.json files
- * (compiler only). Paths are canonical project-relative POSIX paths.
+ * (compiler only in legacy mode). Explicit resolution enables .cts/.d.cts and
+ * supplies package metadata to the independently bounded virtual resolver.
+ * Paths are canonical project-relative POSIX paths.
  */
 export interface NativeImportsInput {
   files: Record<string, string>;
   entry?: string;
   compiler: NativeCompilerOptions;
+  resolution?: DeclarationResolution;
 }
 export interface NativeIssue {
   origin: "api"; severity: "error"; blocking: true; message: string;
@@ -55,10 +64,10 @@ export interface NativeEdge {
     | { status: "ambient"; declaration: NativeSpan }
     | { status: "missing" });
   /** The resolveProject edge of the same statement, or absent when it has none. */
-  virtual: { status: import("./index.mjs").ProjectEdge["status"] | "absent"; to: string | null; path: string | null };
+  virtual: { status: import("./index.mjs").ProjectEdge["status"] | "absent"; to: string | null; path: string | null; declarationOnly?: true; resolutionMode?: "esm" | "cjs"; reason?: import("./index.mjs").ProjectEdge["reason"] };
   status: NativeStatus;
   reason: null | "different-target" | "virtual-edge-unresolved" | "virtual-external" | "virtual-unsupported" | "virtual-absent"
-    | "native-module-missing" | "native-ambient";
+    | "native-module-missing" | "native-ambient" | "virtual-resolution-unverified" | "different-resolution-mode";
 }
 export interface NativeBinding {
   from: string; name: string; imported: string | null;
@@ -74,12 +83,12 @@ export interface NativeBinding {
   native: { state: "resolved" | "module-missing" | "export-missing" | "alias-unresolved"; declarations: NativeSpan[]; module?: string; diagnostics: number[] };
   virtual: {
     /** namespace-export: the module's export list has `ns` at the statement; module is its resolved edge target. */
-    state: "linked" | "namespace-export" | "not-exported" | "type-as-value" | "edge-unresolved" | "edge-external" | "opaque" | "ambiguous" | "cycle"
+    state: "linked" | "namespace-export" | "not-exported" | "type-as-value" | "edge-unresolved" | "edge-external" | "edge-unverified" | "opaque" | "ambiguous" | "cycle"
       | "unresolved" | "target-unreadable" | "unsupported" | "absent";
     to?: string; origin?: { file: string; declaration?: string; name: string };
     /** The proven declaration (origin when forwarded) with its source span, or null without one. */
     declaration?: { file: string; path: string; start: number; end: number } | null;
-    module?: string; issue?: string;
+    module?: string; issue?: string; declarationOnly?: true;
   };
   status: NativeStatus;
   reason: string | null;
@@ -111,7 +120,7 @@ export type NativeImports = NativeImportsBase & ({
   /** Specifiers the compiler could not resolve in the bounded map. No link is invented for them. */
   omissions: { from: string; specifier: string; start: number; end: number; diagnostics: number[] }[];
   counts: { edges: NativeCounts; bindings: NativeCounts; nativeOnly: number; virtualOnly: number; omissions: number; diagnostics: number };
-  /** Exactly resolveProject({ files, entry }) for the same map without package.json files. */
+  /** Legacy: resolveProject without package.json. Explicit mode: resolveProject on the supplied full map and resolution option. */
   virtual: import("./index.mjs").Project;
 } | {
   status: "refused";

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5ca-54b7-7834-90ee-c864a2c1cf03",
+  "number": 136,
+  "title": "Preserve diagnostic-bearing module specifier spelling",
+  "kind": "bug",
+  "description": "Preexisting TypeScript emitter reprints single-quoted extensionless imports as double-quoted, changing TS2834 diagnostic excerpts (raw and canonical) in both legacy and explicit NodeNext-declarations mode. Double-quoted control is equal. Old base 1600392e170ba7e01ddbbc424d26e41aaecfe227 reproduces; no normalization permitted. Separate followup; not implemented in LIRA-133.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Preserve actual diagnostic facts and source excerpts.",
+  "acceptance": [
+    {
+      "text": "Raw and canonical paired controls preserve source spelling",
+      "met": false
+    },
+    {
+      "text": "Verify preexisting frozen diagnostic baselines and no regression",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T02:03:50.327Z",
+  "updatedAt": "2026-12-24T02:09:37.010Z",
+  "repro": {
+    "steps": [
+      "Construct app.mts containing an import type of T from extensionless ./dep using single quotes and dep.d.ts exporting T",
+      "Run original and generated through strict NodeNext compareNativeImports with package type module and repeat using double quotes",
+      "Compare TS2834 raw and canonical diagnostic excerpt facts under legacy and NodeNext-declarations"
+    ],
+    "expected": "Both original and reprint preserve the source module specifier spelling and diagnostic excerpts, with same code/message.",
+    "actual": "Single quoted source gets double quoted in generated TypeScript, changing both raw and canonical TS2834 excerpts; double quoted control is equal. Reproduces at old base 1600392e170ba7e01ddbbc424d26e41aaecfe227."
+  }
+}
