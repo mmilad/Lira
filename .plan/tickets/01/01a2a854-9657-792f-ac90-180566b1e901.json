@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-9657-792f-ac90-180566b1e901",
+  "number": 167,
+  "title": "Reconcile Plantool acceptance records and legacy validation issues from exact evidence",
+  "kind": "task",
+  "description": "Audit exact evidence for each acceptance, mark only genuinely proven via CLI or document/reopen unmet checks. Use endorsed migration/backfill without inventing timestamps. Review current AGENTS handoff guidance. Never equate done flags with TS readiness or mutate old tickets without evidence.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Published b8df629 audit: 157 tickets, 22 done with unchecked acceptance including LIRA153/154; LIRA99 still says LIRA120 pending though done. Legacy validate errors LIRA77 assignee string/no expiry, LIRA92 priority medium; LIRA43–46 missing completedAt, check LIRA80 missing repro.",
+  "acceptance": [
+    {
+      "text": "Evidence-backed acceptance reconciliation with unresolved cases explicit",
+      "met": false
+    },
+    {
+      "text": "No invented timestamps or fabricated approvals",
+      "met": false
+    },
+    {
+      "text": "Fix/document LIRA77/92 and LIRA43–46 migration",
+      "met": false
+    },
+    {
+      "text": "LIRA80 repro and stale LIRA99 wording reconciled",
+      "met": false
+    },
+    {
+      "text": "Independent review and Plantool validation",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:54:05.527Z",
+  "updatedAt": "2026-12-24T13:54:05.527Z"
+}

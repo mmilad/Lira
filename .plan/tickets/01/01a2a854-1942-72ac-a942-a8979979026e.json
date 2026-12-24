@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-1942-72ac-a942-a8979979026e",
+  "number": 158,
+  "title": "Preserve genuine adjacent compiler-attached native TypeScript JSDoc",
+  "kind": "task",
+  "description": "Strict v3 opt-in leading JSDoc only at proven real adjacent represented top-level declaration owner and ordinal; exact token text and UTF16 source/generated spans, compiler tags/type/raw AST diagnostic and lexical controls, covered genuine doc no duplication. Explicit unsupported internal/unattached/unsafe refusal, no default legacy change. Three pinned first JSDoc boundaries pass, counts strict read3/6 and output1/6 remain unchanged.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic trivia acceptance needs actual compiler ownership rather than ordinary block-comment spelling",
+  "acceptance": [
+    {
+      "text": "Exact ordered compiler root owner and ordinal plus source/generated spans and checked JSON",
+      "met": true
+    },
+    {
+      "text": "Compiler tag type shadow overload and raw AST diagnostic evidence, existing covered doc no duplication",
+      "met": true
+    },
+    {
+      "text": "Unattached internal protected and forged attachment cases fail closed, historical reader safe",
+      "met": true
+    },
+    {
+      "text": "Actual pinned six strict boundary measurements and unchanged legacy baseline",
+      "met": true
+    },
+    {
+      "text": "Independent review and integrated gates",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T13:53:33.506Z",
+  "updatedAt": "2026-12-24T14:03:17.460Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure upon coordinator publication and merge to develop of exact independently reviewed integration; strict top-level only, full comments and readiness remain open.",
+    "verifiedBy": "Exact ca2b029 full967/967 actual Chrome, package1/1, legacy six exact, strict six3/6 read1/6 output, isolated exact real doc boundaries, closed/real and 49/49 manifest11; independent 67d9316 and combined review.",
+    "changedFiles": [
+      ".plan/relationships/01/01a2a854-4b1f-7f67-9f83-ee0e2fbea339.json",
+      ".plan/relationships/01/01a2a854-54a4-7778-8b82-2132bc2c61cb.json",
+      ".plan/relationships/01/01a2a854-797b-7bb9-a350-c742ff9296f6.json",
+      ".plan/relationships/01/01a2a854-798f-742c-b300-c92571bf645a.json",
+      ".plan/relationships/01/01a2a854-79a4-775b-a531-3988fbb6753e.json",
+      ".plan/relationships/01/01a2a854-838d-73f2-8c03-f43edd22fcc7.json",
+      ".plan/relationships/01/01a2a854-83a4-7ae3-9fb5-6098f82111ae.json",
+      ".plan/relationships/01/01a2a854-8d20-735a-bc78-49718fadba0c.json",
+      ".plan/tickets/01/01a2a854-4b09-75fb-8377-9218fd7b6f5b.json",
+      ".plan/tickets/01/01a2a854-548e-7231-8f2f-2e6c94aed4f6.json",
+      ".plan/tickets/01/01a2a854-5dc2-70e5-8786-b4311c4fde12.json",
+      ".plan/tickets/01/01a2a854-66e5-7298-986a-52b8c80cbc07.json",
+      ".plan/tickets/01/01a2a854-6ff8-76e7-a664-56bc63ae577d.json",
+      ".plan/tickets/01/01a2a854-7966-7fe6-964b-3955789b7a17.json",
+      ".plan/tickets/01/01a2a854-8377-7a9d-9ac4-3ef7c272d6e1.json",
+      ".plan/tickets/01/01a2a854-8d09-729b-a7c4-2966ab7116d6.json",
+      ".plan/tickets/01/01a2a854-9657-792f-ac90-180566b1e901.json"
+    ],
+    "commits": [
+      "ca2b029510d74e98756dbc17220eeed6aea172f2"
+    ]
+  },
+  "completedAt": "2026-12-24T14:03:17.460Z"
+}

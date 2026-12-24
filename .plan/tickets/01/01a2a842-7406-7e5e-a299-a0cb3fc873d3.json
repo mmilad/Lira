@@ -5,31 +5,33 @@
   "title": "Correct general shared shorthand value binding provenance",
   "kind": "bug",
   "description": "Shared structured shorthand x and missing may receive property instead of value symbols, reporting genuine local as external and TS18004 unresolved shorthand as false external binding. Correct with compiler shorthand value symbol and retain honest declarations/captures, lexical/facts, native runtime and diagnostic evidence. Not part of LIRA-156 narrow arguments fix.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "acceptance": [
     {
       "text": "Actual local parameter and declared shadow shorthand binds correctly",
-      "met": false
+      "met": true
     },
     {
       "text": "Missing shorthand TS18004 never fabricates external binding",
-      "met": false
+      "met": true
     },
     {
       "text": "Check property identities, destructuring, captures and native versus shared paths",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and integrated tests",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:34:17.094Z",
-  "updatedAt": "2026-12-24T13:34:26.042Z",
+  "updatedAt": "2026-12-24T14:03:16.953Z",
   "repro": {
     "steps": [
       "Import native TS function f(x:number){return {x}",
@@ -40,5 +42,33 @@
     ],
     "expected": "Actual parameter x is bound, missing is unresolved and TS18004 retained",
     "actual": "Shared shorthand may mark both x and missing incorrectly external by observing a property symbol"
-  }
+  },
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure upon coordinator publication and merge to develop of exact independently reviewed integrated candidate; all audit follow-up tickets remain TODO.",
+    "verifiedBy": "Exact ca2b029: full967/967 actual Chrome, package, frozen/closed/real, manifest11 49/49 unchanged digests; independent c66c5d05 and ca2b029 reviews; matrix145 declared only.",
+    "changedFiles": [
+      ".plan/relationships/01/01a2a854-4b1f-7f67-9f83-ee0e2fbea339.json",
+      ".plan/relationships/01/01a2a854-54a4-7778-8b82-2132bc2c61cb.json",
+      ".plan/relationships/01/01a2a854-797b-7bb9-a350-c742ff9296f6.json",
+      ".plan/relationships/01/01a2a854-798f-742c-b300-c92571bf645a.json",
+      ".plan/relationships/01/01a2a854-79a4-775b-a531-3988fbb6753e.json",
+      ".plan/relationships/01/01a2a854-838d-73f2-8c03-f43edd22fcc7.json",
+      ".plan/relationships/01/01a2a854-83a4-7ae3-9fb5-6098f82111ae.json",
+      ".plan/relationships/01/01a2a854-8d20-735a-bc78-49718fadba0c.json",
+      ".plan/tickets/01/01a2a854-4b09-75fb-8377-9218fd7b6f5b.json",
+      ".plan/tickets/01/01a2a854-548e-7231-8f2f-2e6c94aed4f6.json",
+      ".plan/tickets/01/01a2a854-5dc2-70e5-8786-b4311c4fde12.json",
+      ".plan/tickets/01/01a2a854-66e5-7298-986a-52b8c80cbc07.json",
+      ".plan/tickets/01/01a2a854-6ff8-76e7-a664-56bc63ae577d.json",
+      ".plan/tickets/01/01a2a854-7966-7fe6-964b-3955789b7a17.json",
+      ".plan/tickets/01/01a2a854-8377-7a9d-9ac4-3ef7c272d6e1.json",
+      ".plan/tickets/01/01a2a854-8d09-729b-a7c4-2966ab7116d6.json",
+      ".plan/tickets/01/01a2a854-9657-792f-ac90-180566b1e901.json"
+    ],
+    "commits": [
+      "ca2b029510d74e98756dbc17220eeed6aea172f2"
+    ]
+  },
+  "completedAt": "2026-12-24T14:03:16.953Z"
 }

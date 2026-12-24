@@ -306,7 +306,7 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
  * Absolute UTF-16 ranges live in the parsed unit's spans, not serialized IR. */
 export interface NativeSourceTrivia {
   kind: "ts.trivia";
-  gaps: {left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string})[]}[];
+  gaps: {left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string}|{kind:"ts.comment";form:"doc";text:string;owner:string;ordinal:number})[]}[];
   /** Comments already contained in an exact emitted text owner; never emitted twice. */
   covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];
 }

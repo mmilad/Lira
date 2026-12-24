@@ -3,7 +3,7 @@ import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection, isNativeExpressionProjection } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit } from "./compiler.mjs";
-import { validateSourceTrivia, insertSourceTrivia, triviaAstShape } from "./ts-trivia-preserve.mjs";
+import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
 import { blockerIssues } from "../keywords.mjs";
 
 import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mjs";
@@ -67,8 +67,8 @@ function strictTriviaOutput(ir,source) {
   if(!equalData(base,baseline.ir))throw Error("Native trivia structural candidate would change the IR");
   const file=compileUnit(normalized).file,code=insertSourceTrivia(file,base,baseline.spans,table);
   const check=importTypeScript(code,ir.module.name,readerOptions(ir));
-  const ast=triviaAstShape(compileUnit(code).file);
-  if(!equalData(ir,check.ir)||!equalData(baseline.links,check.links)||!equalData(fingerprint(baseline.diagnostics),fingerprint(check.diagnostics))||!equalData(triviaAstShape(file),ast))throw Error("Strict TypeScript trivia insertion would change native structure, diagnostics, links or attachment");
+  const generatedFile=compileUnit(code).file,ast=triviaAstShape(generatedFile);
+  if(!equalData(ir,check.ir)||!equalData(baseline.links,check.links)||!equalData(fingerprint(baseline.diagnostics),fingerprint(check.diagnostics))||!equalData(triviaAstShape(file),triviaAstWithoutInsertedDocs(generatedFile,check.ir,check.spans,table)))throw Error("Strict TypeScript trivia insertion would change native structure, diagnostics, links or attachment");
   if(typeof source==="string") {
     const original=importTypeScript(source,ir.module.name,readerOptions(ir));
     if(!equalData(ir,original.ir)||!equalData(original.links,check.links)||!equalData(fingerprint(original.diagnostics),fingerprint(check.diagnostics))||!equalData(triviaAstShape(compileUnit(source).file),ast))throw Error("Strict TypeScript trivia output would change original native AST, diagnostics or links");

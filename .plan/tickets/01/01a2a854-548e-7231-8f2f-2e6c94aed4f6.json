@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-548e-7231-8f2f-2e6c94aed4f6",
+  "number": 160,
+  "title": "Extract compiler-owned lexical evidence and fact session",
+  "kind": "task",
+  "description": "Small explicit checker/file/provenance/path context. Mechanical finalization extraction first; recorder/checkpoint extraction separately. Avoid grammar, type grammar, operations or Python rewrite; retain ordering and exact evidence spans.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Audit of import.mjs origin/ref/rollback and finalization around 453–514 and 1670–1740 shows repeated compiler provenance classification; isolate after LIRA-157 correctness fix.",
+  "acceptance": [
+    {
+      "text": "Actual local versus pseudo arguments and shorthand/property controls",
+      "met": false
+    },
+    {
+      "text": "TDZ catch shadow and this/capture plus overload/opaque/recovery controls",
+      "met": false
+    },
+    {
+      "text": "Exact IR links facts order diagnostics and spans",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and all gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:53:48.686Z",
+  "updatedAt": "2026-12-24T13:53:48.686Z"
+}

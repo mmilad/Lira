@@ -123,6 +123,15 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
     return {ok:r.ok,version:j&&JSON.parse(j.code).version,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end),tail:f?.code.endsWith('// tail')};
   });
   assert.deepEqual(strictTrivia,{ok:true,version:3,mapped:'// head',original:'// head',tail:true});
+  const strictDoc=await page.evaluate(async()=>{
+    const {convert}=await import('/api/typescript.mjs');
+    const source='/** @deprecated use y */\nexport const x=1;';
+    const r=convert({from:'ts',source,sourceTrivia:'preserve'},{target:['ts','json'],sourceMap:true});
+    const f=r.files.find(f=>f.target==='ts'),j=r.files.find(f=>f.target==='json'),m=f?.map?.find(m=>m.path==='/module/tsTrivia/gaps/0/parts/0');
+    const d=j&&JSON.parse(j.code);return {ok:r.ok,version:d?.version,part:d?.ir?.module?.tsTrivia?.gaps[0]?.parts[0],mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
+  });
+  assert.deepEqual(strictDoc,{ok:true,version:3,part:{kind:'ts.comment',form:'doc',text:'/** @deprecated use y */',owner:'/body/0',ordinal:0},mapped:'/** @deprecated use y */',original:'/** @deprecated use y */'});
+
 
 
 

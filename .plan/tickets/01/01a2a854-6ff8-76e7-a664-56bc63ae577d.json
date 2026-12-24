@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-6ff8-76e7-a664-56bc63ae577d",
+  "number": 163,
+  "title": "Add strict exact-HEAD TypeScript integration gate orchestration",
+  "kind": "task",
+  "description": "Fixed tools/verification-gate.mjs plus npm run verify:integration -- <expected HEAD>. Preflight clean exact HEAD/tree/raw pin/source/cache, Node24 TS5.9.3 Python actual Chromium and frozen/real/historical offline env. Explicit required named tests; full/package/direct CLIs/actual49/matrix/P0/concepts lint/report ready1. Per-step counts elapsed time digests modes in outside-repository artifact. No arbitrary command/path/env, auto-fetch or self-attestation. Dev npm test remains permissive.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Audit found optional actual browser/cache checks can be skipped or never registered under permissive npm test; reliable integration gate must fail closed.",
+  "acceptance": [
+    {
+      "text": "Dirty changed HEAD or cache and missing env tests hard fail",
+      "met": false
+    },
+    {
+      "text": "Missing/skip required tests fail, actual Chrome and both real cache CLIs required",
+      "met": false
+    },
+    {
+      "text": "Complete fixed command manifest with exact counts/digests/modes artifact outside repository",
+      "met": false
+    },
+    {
+      "text": "All49 and matrix/P0/concepts gates, readiness unchanged and no replacement of independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:53:55.704Z",
+  "updatedAt": "2026-12-24T13:53:55.704Z"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-4b09-75fb-8377-9218fd7b6f5b",
+  "number": 159,
+  "title": "Centralize exact native projection ownership and refusal contract",
+  "kind": "task",
+  "description": "Extract one pure leaf descriptor with separate capabilities: checked-native emission, portable refusal, exact text cover and shared inference suppression. Keep compatibility reexports. No semantics, serialized IR, version or profile change. Native writer/parser and Python behavior remain distinct.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Audit of published b8df629 found repeated native projection predicates in emitters.mjs 1330–34, bidirectional/index.mjs 27–53, ts-trivia-preserve.mjs 14–25, inspect.mjs 403/constructor. Divergent meanings can silently misclassify retained text or portable refusal.",
+  "acceptance": [
+    {
+      "text": "Table every existing projection and forged shape with exact capability results",
+      "met": false
+    },
+    {
+      "text": "Preserve old readers and all exact native/portable refusal outcomes",
+      "met": false
+    },
+    {
+      "text": "Exact covered trivia stays non-emitting and no duplication",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and full package Chrome frozen actual49",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:53:46.249Z",
+  "updatedAt": "2026-12-24T13:53:46.249Z"
+}

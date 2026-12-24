@@ -2,7 +2,7 @@
 // and comments already inside a verified exact-source projection are proven.
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
-import { compilerComments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
+import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
 
 const own=(o,k)=>!!o&&Object.hasOwn(o,k);
 const whitespace=text=>typeof text==='string'&&/^\s*$/u.test(text);
@@ -41,13 +41,13 @@ function exactOwners(ir,spans,text){
 function roots(file,ir,spans){
   const byRange=new Map();
   for(let i=0;i<ir.body.length;i++){const r=spans[rootPath(i)];if(!r)continue;const key=r.start+":"+r.end;byRange.set(key,byRange.has(key)?undefined:rootPath(i));}
-  return file.statements.map(n=>{const r=span(n);return {...r,path:byRange.get(r.start+":"+r.end)};});
+  return file.statements.map(n=>{const r=span(n);return {...r,node:n,path:byRange.get(r.start+":"+r.end)};});
 }
-function docRanges(file){
-  const found=[];
-  function walk(n){for(const d of n.jsDoc??[])found.push({start:d.getStart(file),end:d.end});ts.forEachChild(n,walk);}
-  walk(file);return found;
-}
+// Safe native declaration roots only. A matching IR span alone cannot prove
+// that an arbitrary executable statement, EOF or nested node owns documentation.
+const docRootKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.ClassDeclaration,ts.SyntaxKind.VariableStatement,ts.SyntaxKind.TypeAliasDeclaration,ts.SyntaxKind.InterfaceDeclaration,ts.SyntaxKind.EnumDeclaration,ts.SyntaxKind.ModuleDeclaration]);
+function docAttachment(docs,c){return docs.find(d=>d.start===c.pos&&d.end===c.end);}
+function gapDocOwner(d,neighbor){return d&&neighbor.right?.path&&d.node===neighbor.right.node&&docRootKinds.has(d.node.kind)?{owner:neighbor.right.path,ordinal:d.ordinal}:null;}
 export class TriviaRefusal extends Error {
   constructor(comment,message){super(message);this.diagnostic={code:'unsupported',kind:comment.kind===ts.SyntaxKind.SingleLineCommentTrivia?'SingleLineCommentTrivia':comment.kind===ts.SyntaxKind.MultiLineCommentTrivia?'MultiLineCommentTrivia':'SourceTrivia',message,start:comment.pos,end:comment.end};}
 }
@@ -81,7 +81,7 @@ function consecutive(left,right,count){
 // Analyze original or checked generated source using the same actual compiler
 // comment ranges. No source reconstruction and no nearest-ancestor guesses.
 export function collectSourceTrivia(file,ir,spans){
-  const text=file.text,comments=compilerComments(file),directives=sourceDirectives(file),docs=docRanges(file),anchors=roots(file,ir,spans),owners=exactOwners(ir,spans,text);
+  const text=file.text,comments=compilerComments(file),directives=sourceDirectives(file),docs=compilerDocAttachments(file),anchors=roots(file,ir,spans),owners=exactOwners(ir,spans,text);
   verifyTokenCoverage(file,comments);
   const table={kind:'ts.trivia',gaps:[],covered:[]},ranges={},seen=new Set();
   const protectedComment=c=>directives.some(d=>d.start<c.end&&c.pos<d.end);
@@ -89,21 +89,21 @@ export function collectSourceTrivia(file,ir,spans){
   for(const c of comments){
     if(protectedComment(c)||marker(c))continue;
     const owner=owners.find(r=>contains(r,c));
-    const attached=docs.some(d=>d.start===c.pos&&d.end===c.end);
+    const attached=docAttachment(docs,c);
     if(owner){const i=table.covered.length;table.covered.push({owner:owner.path,offset:c.pos-owner.start,length:c.end-c.pos,form:attached?'doc':coverKind(c)});ranges['/module/tsTrivia/covered/'+i]={start:c.pos,end:c.end};continue;}
-    if(attached||text.slice(c.pos,c.end).startsWith('/**'))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');
     const pair=neighbors(anchors,c);
+    if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
     if(!pair)refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside exact retained text');
     if(pair.left&&!pair.left.path||pair.right&&!pair.right.path)refuse(c,'Strict TypeScript trivia cannot anchor a gap beside an unrepresented statement');
     const left=pair.left?.path??null,right=pair.right?.path??null;
     if(!consecutive(left,right,ir.body.length))refuse(c,'Strict TypeScript trivia requires adjacent real top-level IR roots');
     const key=left+'|'+right;if(seen.has(key))continue;seen.add(key);
     const r=gapRange(text,pair),group=comments.filter(x=>contains(r,x)&&!marker(x));
-    if(!group.length||group.some(x=>protectedComment(x)||docs.some(d=>d.start===x.pos&&d.end===x.end)||text.slice(x.pos,x.end).startsWith('/**')))refuse(c,'Strict TypeScript trivia cannot move protected or documentation comments');
+    if(!group.length||group.some(protectedComment))refuse(c,'Strict TypeScript trivia cannot move protected comments');
     const i=table.gaps.length,parts=[],p='/module/tsTrivia/gaps/'+i;
     let at=r.start;
-    function add(kind,start,end,form){if(start===end)return;const value=text.slice(start,end);if(kind==='ts.whitespace'&&!whitespace(value))refuse(c,'Strict TypeScript trivia gap contains nontrivia bytes');const k=parts.length;parts.push({kind,...(form?{form}:{}),text:value});ranges[p+'/parts/'+k]={start,end};}
-    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);add('ts.comment',x.pos,x.end,coverKind(x));at=x.end;}
+    function add(kind,start,end,form,attachment){if(start===end)return;const value=text.slice(start,end);if(kind==='ts.whitespace'&&!whitespace(value))refuse(c,'Strict TypeScript trivia gap contains nontrivia bytes');const k=parts.length;parts.push({kind,...(form?{form}:{}),text:value,...(attachment??{})});ranges[p+'/parts/'+k]={start,end};}
+    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);const d=docAttachment(docs,x),attachment=gapDocOwner(d,pair);if((d||text.slice(x.pos,x.end).startsWith('/**'))&&!attachment)refuse(x,'Strict TypeScript trivia cannot yet prove documentation attachment');add('ts.comment',x.pos,x.end,attachment?'doc':coverKind(x),attachment);at=x.end;}
     add('ts.whitespace',at,r.end);table.gaps.push({left,right,parts});ranges[p]=r;
   }
   validateSourceTrivia({...ir,module:{...ir.module,tsTrivia:table}});
@@ -111,6 +111,7 @@ export function collectSourceTrivia(file,ir,spans){
 }
 function exactKeys(v,keys){return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>own(v,k));}
 function validComment(p){
+  if(p?.form==='doc')return exactKeys(p,['kind','form','text','owner','ordinal'])&&p.kind==='ts.comment'&&typeof p.text==='string'&&p.text.startsWith('/**')&&p.text.indexOf('*/',2)===p.text.length-2&&p.text.length>=5&&Number.isSafeInteger(p.ordinal)&&p.ordinal>=0;
   if(!exactKeys(p,['kind','form','text'])||p.kind!=='ts.comment'||typeof p.text!=='string')return false;
   if(p.form==='line')return p.text.startsWith('//')&&!/[\r\n\u2028\u2029]/.test(p.text);
   if(p.form==='block')return p.text.startsWith('/*')&&!p.text.startsWith('/**')&&p.text.indexOf('*/',2)===p.text.length-2&&p.text.length>=4;
@@ -123,10 +124,11 @@ export function validateSourceTrivia(ir){
   for(const g of t.gaps){
     if(!exactKeys(g,['left','right','parts'])||!consecutive(g.left,g.right,ir.body.length)||!Array.isArray(g.parts)||!g.parts.length)throw Error('Invalid native trivia gap anchors');
     const order=g.left===null?-1:pathIndex(g.left);if(order<=last)throw Error('Native trivia gaps must be unique and ordered');last=order;
-    let comment=false;
+    let comment=false,docOrdinal=0;
     for(const [i,p]of g.parts.entries()){
       if(exactKeys(p,['kind','text'])&&p.kind==='ts.whitespace'&&p.text&&whitespace(p.text)){if(g.parts[i-1]?.kind==='ts.whitespace')throw Error('Adjacent whitespace pieces are noncanonical');continue;}
       if(!validComment(p))throw Error('Invalid native trivia token');comment=true;
+      if(p.form==='doc'&&(g.right===null||p.owner!==g.right||p.ordinal!==docOrdinal++))throw Error('Invalid native documentation owner or ordinal');
       if(p.form==='line'&&(g.right!==null||i+1<g.parts.length)&&!(g.parts[i+1]?.kind==='ts.whitespace'&&/[\r\n\u2028\u2029]/.test(g.parts[i+1].text)))throw Error('Native line comment requires its terminating line break');
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
@@ -161,7 +163,19 @@ export function insertSourceTrivia(file,baseIR,spans,table){
 // Same raw AST shape policy as the existing independent directive gate,
 // additionally retaining attached JSDoc text at its actual compiler owner.
 // Ordinary trivia and coordinates are checked separately in the strict table.
-export function triviaAstShape(file){
-  function shape(n){const a=[n.kind];if(typeof n.text==='string'&&!ts.isSourceFile(n))a.push(n.text);if(ts.isTemplateLiteralToken(n))a.push(n.rawText);if(ts.isVariableDeclarationList(n))a.push(n.flags&ts.NodeFlags.BlockScoped);if(n.jsDoc?.length)a.push(['jsdoc',...n.jsDoc.map(d=>d.getText(file))]);ts.forEachChild(n,c=>{a.push(shape(c));});return a;}
+export function triviaAstShape(file,omit=new Map()){
+  function shape(n){const a=[n.kind];if(typeof n.text==='string'&&!ts.isSourceFile(n))a.push(n.text);if(ts.isTemplateLiteralToken(n))a.push(n.rawText);if(ts.isVariableDeclarationList(n))a.push(n.flags&ts.NodeFlags.BlockScoped);const docs=n.jsDoc?.filter((d,i)=>!omit.get(n)?.has(i));if(docs?.length)a.push(['jsdoc',...docs.map(d=>d.getText(file))]);ts.forEachChild(n,c=>{a.push(shape(c));});return a;}
   return shape(file);
+}
+// Compare the pre-insertion candidate against the generated AST with only the
+// proven inserted docs omitted (not all docs or all parentheses globally).
+// The complete original/generated AST comparison still includes every doc.
+export function triviaAstWithoutInsertedDocs(file,ir,spans,table){
+  const anchors=roots(file,ir,spans),omit=new Map();
+  for(const g of table.gaps)for(const p of g.parts)if(p.form==='doc'){
+    const n=anchors.find(a=>a.path===p.owner)?.node,d=n?.jsDoc?.[p.ordinal];
+    if(!d||d.getText(file)!==p.text)throw Error('Native documentation attachment was not reproduced');
+    if(!omit.has(n))omit.set(n,new Set());omit.get(n).add(p.ordinal);
+  }
+  return triviaAstShape(file,omit);
 }
