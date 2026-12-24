@@ -1,0 +1,79 @@
+// LIRA-159: mechanical ownership of native projection classifications.
+// These are independent capabilities, not a general "native" flag. In
+// particular a raw-writer guard is not a checked candidate, text coverage,
+// portable keyword decision, inferred fact, or constructor-safety proof.
+// Keep this module dependency-free; consumers own their validation and errors.
+const objectNode = n => !!n && typeof n === "object";
+const callableExpressions = ["ts.native_callable", "ts.generator_expression", "ts.yield", "ts.iife", "ts.iife_chain", "ts.await"];
+const groupedDeclarations = ["ts.variable_group", "ts.nested_function"];
+const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace"];
+const exactExpressions = ["ts.template", "ts.unary_plus", ...callableExpressions];
+const inferenceStatements = [...exactStatements, "ts.computed_member"];
+const constructorStatements = [...groupedDeclarations, "ts.native_expression_statement"];
+const nativeOperatorDefaults = ["ts.binary_operator", "ts.bitwise_not", "ts.unary_plus", "ts.template", "ts.assignment_expression", "ts.update_expression", "ts.delete"];
+
+// Preserve recursive Object.values traversal and local short-circuiting.
+// These are internal predicates over the existing JSON-shaped IR.
+function contains(n, predicate) {
+  return objectNode(n) && (predicate(n) || Object.values(n).some(v => contains(v, predicate)));
+}
+
+// T: special raw TypeScript guard and checked generated-source-map route.
+export const isNativeExpressionProjection = n => objectNode(n) &&
+  (exactExpressions.includes(n.kind) || (n.kind === "ts.binary_operator" && ["%", "**"].includes(n.operator)));
+const computedProjection = n => n.op === "ts.computed_member" || Object.hasOwn(n, "nativeComputedText");
+const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText");
+const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || isNativeExpressionProjection(n);
+export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
+
+// P: additional raw Python guards. The actual portable keyword policy and
+// imported-source refusal are separate; not every T node needs this guard.
+const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, asyncProjection);
+
+// A checked candidate is narrower than the broad malformed-field guards.
+// The checked index alone validates the text and reparses the entire result.
+// A computed member has no independent candidate: its containing class does.
+export function nativeCandidateDescriptor(n) {
+  if (!objectNode(n)) return undefined;
+  if (n.op === "define" && n.kind === "class" && Object.hasOwn(n, "nativeComputedText"))
+    return { form: "op", field: "nativeComputedText", syntax: "ClassDeclaration", error: "Missing native class spelling" };
+  if (n.op === "define" && n.kind === "function" && generatorProjection(n))
+    return { form: "op", field: "nativeGeneratorText", syntax: "FunctionDeclaration", error: "Missing native generator spelling" };
+  if (n.op === "ts.namespace") return { form: "op", field: "text", syntax: "ModuleDeclaration", error: "Missing native namespace spelling" };
+  if (n.op === "ts.native_expression_statement") return { form: "op", field: "text", syntax: "ExpressionStatement", error: "Missing native statement spelling" };
+  if (groupedDeclarations.includes(n.op))
+    return { form: "op", field: "text", syntax: n.op === "ts.variable_group" ? "VariableStatement" : "FunctionDeclaration", error: "Missing native declaration spelling" };
+  if (isNativeExpressionProjection(n)) {
+    const syntax = n.kind === "ts.template" ? "TemplateExpression" : n.kind === "ts.unary_plus" ? "PrefixUnaryExpression"
+      : n.kind === "ts.native_callable" ? (n.form === "arrow" ? "ArrowFunction" : "FunctionExpression")
+      : n.kind === "ts.await" ? "AwaitExpression" : n.kind === "ts.yield" ? "YieldExpression"
+      : n.kind === "ts.generator_expression" ? "FunctionExpression" : ["ts.iife", "ts.iife_chain"].includes(n.kind) ? "CallExpression" : "BinaryExpression";
+    return { form: "kind", field: "text", syntax, error: "Missing native expression spelling" };
+  }
+  return undefined;
+}
+
+// C: existing exact-cover text eligibility only. The strict trivia collector
+// still proves actual source span equality, real token identity and coverage.
+// Older operators/spread spellings intentionally do not gain coverage here.
+export function retainedNativeText(n) {
+  if (!objectNode(n)) return undefined;
+  if ((n.op === "opaque" || n.kind === "opaque") && n.language === "ts") return n.text;
+  if (n.op === "define" && n.kind === "class") return n.nativeComputedText;
+  if (n.op === "define" && n.kind === "function") return n.nativeGeneratorText;
+  if (exactStatements.includes(n.op) || isNativeExpressionProjection(n)) return n.text;
+  return undefined;
+}
+
+// I: whole-unit shared expression-type inference suppression, not syntactic
+// operations/lexical fact ownership. A real computed class has a member child.
+export const hasNativeInferenceProjection = n => contains(n, v =>
+  inferenceStatements.includes(v.op) || callableExpressions.includes(v.kind) || generatorProjection(v));
+
+// D/V: reviewed parameter-property constructor boundaries, independent of
+// each other and of T, P, C and I. The V predicate is applied to defaults only.
+export const hasNativeConstructorProjection = n => contains(n, v =>
+  constructorStatements.includes(v.op) || callableExpressions.includes(v.kind) || generatorProjection(v));
+export const hasNativeConstructorOperatorDefault = n => contains(n, v =>
+  nativeOperatorDefaults.includes(v.kind) || v.op === "ts.operator_statement");

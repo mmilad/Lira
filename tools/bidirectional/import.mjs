@@ -6,6 +6,7 @@ import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
+import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault } from "./native-projections.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
 import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
@@ -1335,14 +1336,11 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
     // New native projections are not evidence about constructor field/default
     // initialization; preserve the previously reviewed constructor boundary.
-    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement"].includes(v.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(v.kind)||Object.hasOwn(v,"nativeGeneratorText")||Object.values(v).some(newDeclaration));
-    if(newDeclaration(value))reject(n,"A parameter-property constructor with grouped or nested declarations keeps its exact text");
+    if(hasNativeConstructorProjection(value))reject(n,"A parameter-property constructor with grouped or nested declarations keeps its exact text");
     // LIRA-132 does not widen the independently reviewed constructor-default
     // boundary. Native operators are useful structured expressions elsewhere,
     // but no constructor initialization/diagnostic evidence was added here.
-    const newOperatorDefault = v => !!v && typeof v === "object" &&
-      (["ts.binary_operator","ts.bitwise_not","ts.unary_plus","ts.template","ts.assignment_expression","ts.update_expression","ts.delete"].includes(v.kind) || v.op === "ts.operator_statement" || Object.values(v).some(newOperatorDefault));
-    if (value.params.some(p => newOperatorDefault(p.default))) reject(n, "A parameter-property constructor with a new native operator default keeps its exact text");
+    if (value.params.some(p => hasNativeConstructorOperatorDefault(p.default))) reject(n, "A parameter-property constructor with a new native operator default keeps its exact text");
     return value;
   }
 

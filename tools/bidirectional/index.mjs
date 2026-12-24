@@ -1,6 +1,7 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
-import { emitTypeScript, hasNativeDeclarationProjection, isNativeExpressionProjection } from "../emitters.mjs";
+import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
+import { nativeCandidateDescriptor } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
@@ -28,29 +29,11 @@ function blocked(target, reason) {
 // all original IR fields agree. No caller-supplied verifier or bypass.
 function nativeDeclarationCandidate(value) {
   if(!value||typeof value!=="object")return value;
-  if(value.op==="define"&&value.kind==="class"&&Object.hasOwn(value,"nativeComputedText")) {
-    if(typeof value.nativeComputedText!=="string"||!value.nativeComputedText.trim())throw Error("Missing native class spelling");
-    return {op:"opaque",language:"ts",syntax:"ClassDeclaration",text:value.nativeComputedText};
-  }
-  if(value.op==="define"&&value.kind==="function"&&Object.hasOwn(value,"nativeGeneratorText")) {
-    if(typeof value.nativeGeneratorText!=="string"||!value.nativeGeneratorText.trim())throw Error("Missing native generator spelling");
-    return {op:"opaque",language:"ts",syntax:"FunctionDeclaration",text:value.nativeGeneratorText};
-  }
-  if(value.op==="ts.namespace") {
-    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native namespace spelling");
-    return {op:"opaque",language:"ts",syntax:"ModuleDeclaration",text:value.text};
-  }
-  if(value.op==="ts.native_expression_statement") {
-    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native statement spelling");
-    return {op:"opaque",language:"ts",syntax:"ExpressionStatement",text:value.text};
-  }
-  if(value.op==="ts.variable_group"||value.op==="ts.nested_function") {
-    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native declaration spelling");
-    return {op:"opaque",language:"ts",syntax:value.op==="ts.variable_group"?"VariableStatement":"FunctionDeclaration",text:value.text};
-  }
-  if(isNativeExpressionProjection(value)){
-    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native expression spelling");
-    return {kind:"opaque",language:"ts",syntax:value.kind==="ts.template"?"TemplateExpression":value.kind==="ts.unary_plus"?"PrefixUnaryExpression":value.kind==="ts.native_callable"?(value.form==="arrow"?"ArrowFunction":"FunctionExpression"):value.kind==="ts.await"?"AwaitExpression":value.kind==="ts.yield"?"YieldExpression":value.kind==="ts.generator_expression"?"FunctionExpression":["ts.iife","ts.iife_chain"].includes(value.kind)?"CallExpression":"BinaryExpression",text:value.text};
+  const candidate=nativeCandidateDescriptor(value);
+  if(candidate){
+    const text=value[candidate.field];
+    if(typeof text!=="string"||!text.trim())throw Error(candidate.error);
+    return {[candidate.form]:"opaque",language:"ts",syntax:candidate.syntax,text};
   }
   if(Array.isArray(value))return value.map(nativeDeclarationCandidate);
   return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v)]));

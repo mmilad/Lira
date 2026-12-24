@@ -3,6 +3,7 @@
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
+import { retainedNativeText } from './native-projections.mjs';
 
 const own=(o,k)=>!!o&&Object.hasOwn(o,k);
 const whitespace=text=>typeof text==='string'&&/^\s*$/u.test(text);
@@ -11,19 +12,6 @@ const contains=(r,c)=>r.start<=c.pos&&c.end<=r.end;
 const rootPath=i=>'/body/'+i;
 const pathIndex=p=>typeof p==='string'&&/^\/body\/(0|[1-9]\d*)$/.test(p)?Number(p.slice(6)):-2;
 const coverKind=c=>c.kind===ts.SyntaxKind.SingleLineCommentTrivia?'line':'block';
-const exactExpressionKinds=new Set(['ts.template','ts.unary_plus','ts.native_callable','ts.generator_expression','ts.iife','ts.iife_chain','ts.await','ts.yield']);
-const exactStatementOps=new Set(['ts.namespace','ts.variable_group','ts.nested_function','ts.native_expression_statement']);
-// Only text paths guaranteed to be copied by the native candidate writer.
-// Never infer exact preservation merely from an arbitrary .text property.
-function retainedText(n){
-  if(!n||typeof n!=='object')return undefined;
-  if((n.op==='opaque'||n.kind==='opaque')&&n.language==='ts')return n.text;
-  if(n.op==='define'&&n.kind==='class')return n.nativeComputedText;
-  if(n.op==='define'&&n.kind==='function')return n.nativeGeneratorText;
-  if(exactStatementOps.has(n.op)||exactExpressionKinds.has(n.kind)||
-    n.kind==='ts.binary_operator'&&['%','**'].includes(n.operator))return n.text;
-  return undefined;
-}
 function pathNode(ir,path){
   if(typeof path!=='string'||!/^\/body\/(?:0|[1-9]\d*)(?:\/(?:[A-Za-z_]\w*|0|[1-9]\d*))*$/.test(path))return undefined;
   let n=ir; for(const key of path.slice(1).split('/')){if(!own(n,key))return undefined;n=n[key];}return n;
@@ -32,7 +20,7 @@ function exactOwners(ir,spans,text){
   const out=[];
   function walk(n,path){
     if(!n||typeof n!=='object')return;
-    const r=spans[path],kept=retainedText(n);
+    const r=spans[path],kept=retainedNativeText(n);
     if(r&&typeof kept==='string'&&text.slice(r.start,r.end)===kept){out.push({path,...r});return;}
     for(const [k,v] of Object.entries(n))walk(v,path+'/'+k);
   }
@@ -136,7 +124,7 @@ export function validateSourceTrivia(ir){
   const ends=new Map();
   for(const c of t.covered){
     if(!exactKeys(c,['owner','offset','length','form'])||!['line','block','doc'].includes(c.form)||!Number.isSafeInteger(c.offset)||c.offset<0||!Number.isSafeInteger(c.length)||c.length<2)throw Error('Invalid covered native trivia');
-    const text=retainedText(pathNode(ir,c.owner));if(typeof text!=='string'||c.offset+c.length>text.length||c.offset<(ends.get(c.owner)??0))throw Error('Covered trivia must reference exact retained text without overlap');
+    const text=retainedNativeText(pathNode(ir,c.owner));if(typeof text!=='string'||c.offset+c.length>text.length||c.offset<(ends.get(c.owner)??0))throw Error('Covered trivia must reference exact retained text without overlap');
     const part=text.slice(c.offset,c.offset+c.length);
     if(c.form==='doc'?!(part.startsWith('/**')&&part.indexOf('*/',2)===part.length-2):!(c.form==='block'&&part.startsWith('/**')?part.indexOf('*/',2)===part.length-2:validComment({kind:'ts.comment',form:c.form,text:part})))throw Error('Covered trivia must name a real comment delimiter');
     ends.set(c.owner,c.offset+c.length);
