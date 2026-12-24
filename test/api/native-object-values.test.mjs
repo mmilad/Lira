@@ -37,6 +37,12 @@ test("spread primitives and nullish values remain native copies; duplicate diagn
   assert.ok(duplicate.diagnostics.some(d=>d.code===1117));
   const refused=roundTrip("const o={__proto__:null,['__proto__']:8};");assert.equal(refused.ok,false);assert.ok(refused.errors.some(e=>e.code==="diagnostics-changed"));
 });
+test("native object expression arrow bodies remain expressions including nested callbacks",()=>{
+  const source="export const copy = (o:any) => ({...o}); export function outer(o:any) { return {...o, f:()=>({...o})}; }";
+  const r=runBoth(source,({copy,outer})=>{const o={x:1};const c=copy(o);assert.deepEqual(c,o);assert.notEqual(c,o);const result=outer(o);assert.equal(result.x,1);assert.deepEqual(result.f(),o);assert.notEqual(result.f(),o);});
+  assert.equal(r.ir.body[0].init.expression.kind,"ts.object");
+  assert.equal(r.ir.body[1].body[0].value.properties[1].value.expression.kind,"ts.object");
+});
 test("standalone proto setter is native; computed and shorthand proto are own properties",()=>{
   const source="export function make(p:any, __proto__:any) { return [{__proto__:p}, {['__proto__']:p}, {...p,__proto__}, {'__proto__':p}]; }";
   runBoth(source,({make})=>{const p={x:1};const [a,b,c,d]=make(p,7);assert.equal(Object.getPrototypeOf(a),p);assert.equal(Object.hasOwn(a,"__proto__"),false);assert.equal(Object.getPrototypeOf(b),Object.prototype);assert.equal(b.__proto__,p);assert.equal(c.__proto__,7);assert.equal(Object.getPrototypeOf(d),p);});
