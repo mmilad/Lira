@@ -1,12 +1,11 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import {readHistoricalFacts,historicalSha,historicalPath} from './ts_matrix_git_facts.mjs';
 import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CATALOG = 'docs/planning/typescript-feature-matrix.json';
-const SHA = /^[a-f0-9]{40}$/;
 const STATES = ['verified', 'failed', 'untested', 'not_applicable'];
 const AXES = ['parseValidation','structuredIr','sourceSpans','lexicalLinks','facts','nativeReprintIr','nativeAst','nativeDiagnostics','runtimeSemantics','nativeProjectResolution','portableConversion'];
 const CLASSIFICATIONS = ['inventory_pending','structured_subset','opaque_subset','refused_subset','untested_or_unknown_subset'];
@@ -15,7 +14,6 @@ const nonempty = x => typeof x === 'string' && x.trim().length > 0;
 const list = x => Array.isArray(x) ? x : [];
 const unique = x => new Set(x).size === x.length;
 const sort = a => [...a].sort((a,b) => a < b ? -1 : a > b ? 1 : 0);
-const sha = x => typeof x === 'string' && SHA.test(x);
 
 // Read repository evidence only; never execute commands written in the catalog.
 function evidenceFile(root, ref) {
@@ -27,14 +25,7 @@ function evidenceFile(root, ref) {
   } catch { return null; }
 }
 
-// Fixed, read-only Git operations. Catalog strings are never shell commands.
-// A real historical test declaration is still only a reference, not a run receipt.
-function commitExists(root, id) {
-  if (!sha(id)) return false;
-  const r=spawnSync('git',['cat-file','-t',id],{cwd:root,encoding:'utf8',windowsHide:true});
-  if(r.status!==0 || r.stdout.trim()!=='commit') return false;
-  return spawnSync('git',['merge-base','--is-ancestor',id,'HEAD'],{cwd:root,windowsHide:true}).status===0;
-}
+// Exact historical test declarations are references, not run receipts.
 // One fixed cache-conditional named declaration is part of the reviewed
 // execution allowlist. It is not a general conditional test matcher, and the
 // receipt is still only catalog evidence (never an independent attestation).
@@ -45,41 +36,55 @@ const DATE_FNS_EXECUTION="481599ce54ce1a9fe65ba8eed8cf26882a7b657a";
 const CACHE_HANDOFF="46db296b6c714d03d42f02f8c9cba1831cc2b8ba";
 const CACHE_HANDOFF_FILE="docs/planning/p0-cache-receipt-evidence-handoff.json";
 const CACHE_HANDOFF_BLOB="aeba00d3579e5d0ebcf8cb58d07486ae95ad2fbc";
-function approvedCacheReceipt(root) {
+function approvedCacheReceipt(facts) {
   // Use only the independently reviewed Git object, not editable current
-  // handoff content or a caller-provided expected receipt. Its full record
-  // pins source lineage, argv, input/output digests, ancillary and cache
-  // hashes, exact counters and non-attestation flags.
-  if(!commitExists(root,CACHE_HANDOFF))return null;
-  const key=CACHE_HANDOFF+":"+CACHE_HANDOFF_FILE;
-  const blob=spawnSync('git',['rev-parse',key],{cwd:root,encoding:'utf8',windowsHide:true});
-  if(blob.status!==0||blob.stdout.trim()!==CACHE_HANDOFF_BLOB)return null;
-  const data=spawnSync('git',['show',key],{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024});
-  if(data.status!==0)return null;
+  // handoff content or a caller-provided expected receipt.
+  if(!facts.exists(CACHE_HANDOFF))return null;
+  const data=facts.file(CACHE_HANDOFF,CACHE_HANDOFF_FILE);
+  if(!data||data.oid!==CACHE_HANDOFF_BLOB)return null;
   try {
-    const handoff=JSON.parse(data.stdout),p=handoff.proposals.find(p=>p.caseId==="API-04.closed-real-maps");
+    const handoff=JSON.parse(data.content),p=handoff.proposals.find(p=>p.caseId==="API-04.closed-real-maps");
     if(p?.proposedEvidence.codeSha!==DATE_FNS_EXECUTION)return null;
     return p.proposedEvidence.executionReceipt;
   }catch{return null;}
 }
-export function fixedCacheDeclaration(content,fixture,name,blob,caseId,receipt,codeSha,root=ROOT) {
+function fixedCacheDeclarationWithFacts(content,fixture,name,blob,caseId,receipt,codeSha,facts) {
   if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME||blob!==DATE_FNS_BLOB||caseId!=="API-04.closed-real-maps"||codeSha!==DATE_FNS_EXECUTION)return false;
   if(!content.split(/\r?\n/).includes("if(process.env.LIRA_REAL_CLOSED_CACHE)test('"+DATE_FNS_NAME+"',()=>{"))return false;
-  const approved=approvedCacheReceipt(root);
+  const approved=approvedCacheReceipt(facts);
   return approved!==null&&isDeepStrictEqual(receipt,approved);
 }
-function historicalTest(root, id, fixture, name, exists, catalog, caseId,receipt) {
-  if (!exists(id) || !/^test\/[\w./-]+\.test\.mjs$/.test(fixture ?? '') || fixture.split('/').includes('..') || !nonempty(name)) return false;
-  const key=id+':'+fixture;
-  if (!catalog.has(key)) { const r=spawnSync('git',['show',key],{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024}); catalog.set(key,r.status===0?r.stdout:null); }
-  const content=catalog.get(key); if(content===null) return false;
+export function fixedCacheDeclaration(content,fixture,name,blob,caseId,receipt,codeSha,root=ROOT) {
+  try {
+    if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME||blob!==DATE_FNS_BLOB||caseId!=="API-04.closed-real-maps"||codeSha!==DATE_FNS_EXECUTION)return false;
+    if(!content.split(/\r?\n/).includes("if(process.env.LIRA_REAL_CLOSED_CACHE)test('"+DATE_FNS_NAME+"',()=>{"))return false;
+    const facts=readHistoricalFacts(root,[CACHE_HANDOFF],[{commit:CACHE_HANDOFF,path:CACHE_HANDOFF_FILE}]);
+    const answer=fixedCacheDeclarationWithFacts(content,fixture,name,blob,caseId,receipt,codeSha,facts);facts.assertUnchanged();return answer;
+  }catch{return false;}
+}
+const fixturePath = p => typeof p==='string' && /^test\/[\w./-]+\.test\.mjs$/.test(p) && historicalPath(p);
+function historicalTest(id, fixture, name, facts, caseId,receipt) {
+  if (!facts.exists(id) || !fixturePath(fixture) || !nonempty(name)) return false;
+  const data=facts.file(id,fixture);if(!data)return false;const {content,oid}=data;
   if (!/from\s+['"]node:test['"]/.test(content)) return false;
   // Deliberately limited to static, top-level literal declarations. The
   // catalog can identify such tests, but a future runner must attest execution.
   if([...content.matchAll(/^test\(\s*(?:"([^"\r\n]*)"|'([^'\r\n]*)')\s*,/gm)].some(m=>(m[1]??m[2])===name))return true;
   if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME)return false;
-  const blob=spawnSync('git',['rev-parse',key],{cwd:root,encoding:'utf8',windowsHide:true});
-  return blob.status===0&&fixedCacheDeclaration(content,fixture,name,blob.stdout.trim(),caseId,receipt,id,root);
+  return fixedCacheDeclarationWithFacts(content,fixture,name,oid,caseId,receipt,id,facts);
+}
+function matrixFacts(m,root){
+  const ids=new Set(),paths=[];const add=id=>{if(historicalSha(id))ids.add(id);};
+  add(m.profile?.baselineCommit);add(m.profile?.codeEvidenceCommit);
+  for(const c of list(m.cases)){
+    add(c?.exclusion?.approvedCommit);
+    for(const e of list(c?.evidence)){
+      add(e?.codeSha);
+      if(historicalSha(e?.codeSha)&&fixturePath(e?.fixture))paths.push({commit:e.codeSha,path:e.fixture});
+      if(e?.fixture===DATE_FNS_FIXTURE&&e?.test===DATE_FNS_NAME){add(CACHE_HANDOFF);paths.push({commit:CACHE_HANDOFF,path:CACHE_HANDOFF_FILE});}
+    }
+  }
+  return readHistoricalFacts(root,ids,paths);
 }
 function knownMode(mode,m) {
   // Existing named fixtures document options inline; no mode is thereby proven.
@@ -88,10 +93,11 @@ function knownMode(mode,m) {
   return list(m.profile?.runtimeControlModes).some(x=>x.target===mode.target && x.useDefineForClassFields===mode.useDefineForClassFields && Object.keys(mode).length===2);
 }
 export function validateMatrix(m, { root = ROOT } = {}) {
-  const errors = [], commits = new Map(), historicalFiles = new Map();
-  const exists = id => { if (!commits.has(id)) commits.set(id,commitExists(root,id)); return commits.get(id); };
+  const errors = [];
   const check = (condition, label) => { if (!condition) errors.push(label); };
   if (!record(m)) return ['catalog must be an object'];
+  let facts;try{facts=matrixFacts(m,root);}catch(e){return [e.message];}
+  const exists=facts.exists;
   check(m.schemaVersion === 1, 'unsupported schemaVersion');
   check(record(m.profile) && nonempty(m.profile.id) && exists(m.profile.baselineCommit) && exists(m.profile.codeEvidenceCommit) && nonempty(m.profile.typescript), 'invalid profile or baseline SHA');
   check(record(m.axisDefinitions) && Object.keys(m.axisDefinitions).length === AXES.length && AXES.every(a => nonempty(m.axisDefinitions[a])), 'unknown/missing axis definitions');
@@ -132,7 +138,7 @@ export function validateMatrix(m, { root = ROOT } = {}) {
       check(Array.isArray(e.axes) && e.axes.length > 0 && unique(e.axes) && e.axes.every(a => AXES.includes(a) && axes[a] === e.status), `${label}: evidence axes/status conflict`);
       const content = evidenceFile(root, e.fixture);
       check(e.status !== 'not_applicable' || (nonempty(e.reason) && list(e.axes).length===1), `${label}: not_applicable requires an explanation`);
-      check(content !== null && historicalTest(root,e.codeSha,e.fixture,e.test,exists,historicalFiles,c.id,e.executionReceipt), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
+      check(content !== null && historicalTest(e.codeSha,e.fixture,e.test,facts,c.id,e.executionReceipt), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
     }
     if (c.exclusion !== undefined) check(record(c.exclusion) && nonempty(c.exclusion.reason) && exists(c.exclusion.approvedCommit) && nonempty(c.exclusion.profile) && c.exclusion.profile === m.profile?.id, `${label}: invalid explicit profile exclusion`);
   }
@@ -141,6 +147,7 @@ export function validateMatrix(m, { root = ROOT } = {}) {
     const refs = f.relatedCaseIds ?? [];
     check(Array.isArray(refs) && unique(refs) && refs.every(id => cids.has(id) && owners.get(id) !== f.id), `family ${f.id}: invalid related case links`);
   }
+  try{facts.assertUnchanged();}catch(e){errors.push(e.message);}
   return sort(errors);
 }
 

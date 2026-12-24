@@ -25,10 +25,11 @@
     }
   ],
   "createdAt": "2026-12-24T12:33:42.433Z",
-  "updatedAt": "2026-12-24T12:33:44.391Z",
+  "updatedAt": "2026-12-24T12:39:16.653Z",
   "assignee": {
     "agent": "Claude",
     "claimedAt": "2026-12-24T12:33:44.338Z",
     "expiresAt": "2026-12-24T14:33:44.338Z"
-  }
+  },
+  "why": "The evidence catalog grew to hundreds of references; Windows Git startup dominated repeated matrix validation. Batch immutable Git facts without weakening the evidence boundary."
 }
