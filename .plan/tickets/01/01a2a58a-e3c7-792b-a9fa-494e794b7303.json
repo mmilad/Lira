@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a58a-e3c7-792b-a9fa-494e794b7303",
+  "number": 130,
+  "title": "Model native TypeScript interfaces and structural type signatures",
+  "kind": "task",
+  "description": "Represent ordinary native generic interfaces and structural type literal/index/call/construct member signatures with authentic spans, declaration and type lanes, member ordering, compiler-safe native regeneration. Bounded by real frozen TypeScript roots and independent controls; unsupported shapes remain explicit opaque. No cross-language claims.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recover real VS Code and date-fns TypeScript structure while preserving compiler semantics.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and source spans",
+      "met": false
+    },
+    {
+      "text": "Member and generic type structure with compiler parity and truthful type/value lane",
+      "met": false
+    },
+    {
+      "text": "Malformed JSON and previous-reader refusal, portable refusal",
+      "met": false
+    },
+    {
+      "text": "Full actual Chrome, package, frozen and real closure",
+      "met": false
+    },
+    {
+      "text": "Matrix literal evidence and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T00:54:32.647Z",
+  "updatedAt": "2026-12-24T00:54:34.457Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T00:54:34.410Z",
+    "expiresAt": "2026-12-24T01:54:34.410Z"
+  }
+}
