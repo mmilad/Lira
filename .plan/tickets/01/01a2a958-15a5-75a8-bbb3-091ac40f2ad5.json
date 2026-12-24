@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a958-15a5-75a8-bbb3-091ac40f2ad5",
+  "number": 173,
+  "title": "Preserve strictly proven ordinary comments in native arrow statement blocks",
+  "kind": "task",
+  "description": "Extend strict sourceTrivia only for block-bodied ordinary arrow functions in a directly proven assignment or variable initializer, with exact compiler arrow span and every statement anchor. Actual VS Code arrays shuffle rand assignment contains an ordinary comment in an arrow block; preserve its exact ownership while retaining raw AST refusal if unrelated normalization persists. Leave unmodeled contexts, nested documentation and ambiguous ASI refused. Date-fns new assertion and computed signature require pinned emitter changes; defer as separately coordinated registry successor.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Exact ordinary arrow compiler block, statement anchors, original/generated spans and source maps",
+      "met": false
+    },
+    {
+      "text": "Authored raw AST compiler diagnostics lexical captures and runtime receiver parity, unsafe cases refused",
+      "met": false
+    },
+    {
+      "text": "Actual frozen arrow exact span and honest native refusal, legacy frozen and real closure reports unchanged",
+      "met": false
+    },
+    {
+      "text": "Prior reader rejects new owner paths and forged owner/token controls fail closed",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and strict combined gate",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T18:37:31.941Z",
+  "updatedAt": "2026-12-24T18:38:07.119Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T18:37:34.008Z",
+    "expiresAt": "2026-12-24T19:37:34.008Z"
+  },
+  "why": "The actual pinned VS Code shuffle arrow comment is still a strict-profile refusal; exact compiler-owned arrows expand the existing conservative statement-list model without changing pinned writer or registry."
+}
