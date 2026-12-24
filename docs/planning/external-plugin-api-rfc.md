@@ -134,7 +134,7 @@ Pilot representative self-authored equivalent small fixtures for classes/methods
 
 ## 10. Plantool work packages (planned)
 
-LIRA-175 is the initiative under LIRA-52, related to LIRA-4/14/17/23. Historical decisions and evidence remain unchanged. The owner-approval gate LIRA-176 stays open; all implementation tasks explicitly depend on it. LIRA-177–181 are TODO, not assigned or started. LIRA-182–184 are deferred in planning and require separate scope approval. No acceptance criterion is claimed complete.
+LIRA-175 is the initiative under LIRA-52, related to LIRA-4/14/17/23. Historical decisions and evidence remain unchanged. The owner-approval gate LIRA-176 stays open; all implementation tasks explicitly depend on it. LIRA-177–181 are TODO, not assigned or started. LIRA-182–186 are deferred in planning and require separate scope approval; the owner approved the planning scope of LIRA-185 and LIRA-186 on 2026-12-24, not implementation. No acceptance criterion is claimed complete.
 
 | Ticket | Work and acceptance boundary |
 |---|---|
@@ -150,7 +150,7 @@ LIRA-175 is the initiative under LIRA-52, related to LIRA-4/14/17/23. Historical
 | LIRA-185 | Deferred hierarchical module identity and both import forms, explicit canonical graph and deterministic target layout design only; no dependency from either SDK milestone. |
 | LIRA-186 | Deferred configuration/custom settings data adapter discovery after module conformance and real consumer demand; no core requirement or TypeScript readiness dependency. |
 
-Dependencies: LIRA-176 directly blocks LIRA-177–185; LIRA-177 → 178 → 179 → 181 is the module-only SDK milestone. Optional LIRA-180 depends on 179 and 181 and has its own project/map conformance (not a prerequisite for 181). LIRA-182/183/184/186 additionally depend on 181 and are separately gated/deferred, not automatically started at its completion. Add 180 as a pilot dependency only later if genuinely necessary. LIRA-175 remains in planning. All planned implementation tickets have individual evidence-based acceptance criteria in Plantool.
+Dependencies: LIRA-176 directly blocks LIRA-177–186; LIRA-177 → 178 → 179 → 181 is the module-only SDK milestone. Optional LIRA-180 depends on 179 and 181 and has its own project/map conformance (not a prerequisite for 181). LIRA-182/183/184/186 additionally depend on 181 and are separately gated/deferred, not automatically started at its completion. Add 180 as a pilot dependency only later if genuinely necessary. LIRA-175 remains in planning. All planned implementation tickets have individual evidence-based acceptance criteria in Plantool.
 
 Separate follow-on design: [Issue #75](https://github.com/mmilad/Lira/issues/75) is tracked as **LIRA-185** (in planning, unassigned, owner gate 176). LIRA-28/D070 already cover explicit file-map resolution, not first-class hierarchical logical identities. On 2026-12-24 the owner approved planning both qualified logical imports and existing relative file-path imports. The hierarchy is an optional project-aware layer related to LIRA-180, not a prerequisite for it or the initial module SDK. Dotted syntax is only a proposal; exact grammar, IR representation, segment/prefix rules, stable identity encoding, legacy flat behavior and version/profile/contract negotiation remain design work. Refuse lossy downgrades; preserve the distinction between declared logical identity and physical virtual file path. Later implementation needs an explicit owner decision.
 
