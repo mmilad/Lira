@@ -115,3 +115,27 @@ test('second P0 evidence batch appends exact ancestral cases without duplicating
   assert.throws(()=>assertFixture(root,parent.stdout.trim(),next[0]),/not an ancestor/);
   assert.deepEqual(selectBatch([next[11].caseId,old[0].caseId,next[0].caseId]),[old[0],next[0],next[11]]);
 });
+
+test('module P0 receipt batch appends exact ancestral cases and admits only two fixed single-quote declarations',()=>{
+  const base='bd9672b33d1e61225b8c4c94ff8612338e51ed93', next=manifest.filter(x=>x.evidenceCommit===base);
+  assert.equal(next.length,9);assert.deepEqual(manifest.slice(36,45),next);
+  assert.deepEqual(next.map(x=>x.caseId),['MOD-01.named-import-alias','MOD-01.namespace-import','MOD-01.emitted-js-mjs','MOD-03.local-export-alias','MOD-03.ambiguity','API-03.contains-native-declaration','API-03.missing-decoy-case-ambiguity','API-03.type-value-lanes','API-04.compiler-config-variants']);
+  assert.deepEqual(manifest.filter(x=>x.literalQuote!==undefined).map(x=>[x.caseId,x.literalQuote]),[['MOD-01.emitted-js-mjs','single'],['API-03.type-value-lanes','single']]);
+  const catalog=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));
+  for(const entry of next){
+    const row=catalog.cases.find(c=>c.id===entry.caseId);
+    assert.equal(catalog.families.find(f=>f.id===row.family).priority,0);
+    assert.doesNotThrow(()=>assertFixture(root,current(),entry),entry.caseId);
+  }
+  for(const entry of next.filter(x=>x.literalQuote==='single')){
+    const historical=spawnSync('git',['show',entry.evidenceCommit+':'+entry.fixture],{cwd:root,encoding:'utf8'});
+    assert.equal(historical.status,0);assert.ok(historical.stdout.split(/\r?\n/).some(line=>line.startsWith("test('"+entry.test+"',")));
+    assert.throws(()=>assertFixture(root,current(),{...entry,literalQuote:'double'}),/allowlisted object/);
+    assert.throws(()=>assertFixture(root,current(),{...entry,literalQuote:'single',test:"x');evil()"}),/allowlisted object/);
+  }
+  assert.throws(()=>assertFixture(root,current(),{...manifest[0],literalQuote:'single'}),/allowlisted object/);
+  assert.throws(()=>selectMapping("test('anything')"),/allowlist/);
+  const parent=spawnSync('git',['rev-parse',base+'^'],{cwd:root,encoding:'utf8'});assert.equal(parent.status,0,parent.stderr);
+  assert.throws(()=>assertFixture(root,parent.stdout.trim(),next[0]),/not an ancestor/);
+  assert.deepEqual(selectBatch([next[8].caseId,manifest[23].caseId,next[0].caseId]),[manifest[23],next[0],next[8]]);
+});
