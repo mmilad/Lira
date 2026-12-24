@@ -223,9 +223,9 @@ test("MonotonousArray<T>: a static read binds to the class, instance writes to t
   ]);
   assert.deepEqual(properties(source, r, "/body/0/members/3"), [["_array", ["private", "readonly"], "private readonly _array: readonly T[]"]]);
   noSynthesis(r, cls, ["_array"]);
-  // A function type inside a TypeScript-only union keeps its text.
+  // LIRA-128: the grouped native callback preserves its binder name and span.
   const paren = cls.members[2].type.types[0];
-  assert.deepEqual([paren.kind, paren.type.kind, paren.type.text], ["ts.paren", "opaque", "(item: T) => boolean"]);
+  assert.deepEqual(paren,{kind:"ts.paren",type:{kind:"ts.function",params:[{name:"item",type:"T"}],returns:"boolean"}});
   const method = "/body/0/members/4";
   assert.deepEqual(r.links.filter(l => l.name === "MonotonousArray").map(l => l.binding), ["/body/0"]);
   assert.deepEqual(r.links.filter(l => l.at.startsWith(method + "/") && l.name === "this").map(l => l.binding), [method]);

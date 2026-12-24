@@ -182,7 +182,7 @@ export function operations(ir) {
         event("read", value(n.target)); child("value"); event("write", value(n.target)); break;
       case "import": case "export": event(n.op, n.source ?? n.items.map(i => i.name).join(", ")); break;
       // LIRA-113 (D111): a bodyless signature runs nothing and declares no binding.
-      case "ts.signature": break;
+      case "ts.signature": case "ts.type_alias": break;
       default: throw Error("Unknown operation " + (n.kind ?? n.op));
     }
   }
@@ -239,6 +239,8 @@ export function describe(ir, links = []) {
     } else if (n.op === "while") {
       say("Repeats while " + value(n.condition));
       nested("condition"); many("body", depth + 1);
+    } else if (n.op === "ts.type_alias") {
+      say("Declares a native type alias " + n.name + " (type only)");
     } else if (n.op === "ts.signature") {
       // LIRA-113 (D111): types only; it runs nothing.
       say("Declares a signature of " + n.name + params(n) + " without a body");

@@ -61,7 +61,7 @@ test("grouping and precedence survive: explicit parentheses below TypeScript-onl
     { kind: "ts.readonly", element: { kind: "ts.paren", type: { kind: "nullable", inner: "string" } } },
     { kind: "list", element: { kind: "ts.readonly", element: "number" } },
     { kind: "ts.generic", name: "Promise", args: [{ kind: "nullable", inner: { kind: "ts.paren", type: union } }] },
-    { kind: "ts.union", types: ["string", { kind: "ts.paren", type: { kind: "opaque", language: "ts", syntax: "FunctionType", text: "() => void" } }] },
+    { kind: "ts.union", types: ["string", { kind: "ts.paren", type: {kind:"ts.function",params:[],returns:"void"} }] },
   ]);
   assert.equal(slice(source, r.spans["/body/0/params/0/type/types/0"]), "(string | number)");
   assert.equal(slice(source, r.spans["/body/0/params/0/type/types/0/type"]), "string | number");
@@ -89,7 +89,7 @@ test("mapped, conditional, other operator, query, tuple and qualified forms stay
   assert.deepEqual(types[7], { kind: "ts.union", types: ['"a"', '"b"'].map(literal) });
   assert.deepEqual(types[8], { kind: "ts.union", types: ["string", { kind: "list", element: { kind: "ts.indexed", object: "Box", index: literal('"a"') } }] });
   assert.deepEqual(types[9], { kind: "ts.generic", name: "Array", args: [{ kind: "nullable", inner: { kind: "ts.keyof", type: "Box" } }] });
-  assert.deepEqual(types[10], { kind: "ts.generic", name: "Map", args: ["string", { kind: "opaque", language: "ts", syntax: "FunctionType", text: "(x: number) => void" }] });
+  assert.deepEqual(types[10], { kind: "ts.generic", name: "Map", args: ["string", {kind:"ts.function",params:[{name:"x",type:"number"}],returns:"void"}] });
   exact(source);
 });
 
@@ -144,7 +144,9 @@ test("Immer-shaped probes: isDraft(value: any) and AnyMap | AnyObject", () => {
     "export function isDraft(value: any): boolean {\n  return true\n}\n" +
     "export function has(thing: AnyMap | AnyObject, prop: string): boolean {\n  return true\n}\n";
   const r = read(source);
-  assert.deepEqual([r.ir.body[0].op, r.ir.body[1].op], ["opaque", "opaque"]);
+  assert.deepEqual([r.ir.body[0].op, r.ir.body[1].op], ["ts.type_alias", "ts.type_alias"]);
+  assert.equal(r.ir.body[0].type.syntax,"TypeLiteral");
+  assert.deepEqual(r.ir.body[1].type,{kind:"ts.generic",name:"Map",args:[{kind:"ts.any"},{kind:"ts.any"}]});
   assert.deepEqual(typesOf(r, 2), [{ kind: "ts.any" }]);
   assert.deepEqual(typesOf(r, 3), [{ kind: "ts.union", types: ["AnyMap", "AnyObject"] }, "string"]);
   assert.equal(slice(source, r.spans["/body/3/params/0/type"]), "AnyMap | AnyObject");

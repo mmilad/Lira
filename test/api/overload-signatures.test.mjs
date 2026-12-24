@@ -179,24 +179,27 @@ test("a reversed declare export keeps the whole signature as text, with TS1029",
   assert.deepEqual(read("export declare function pick(x: number): number;\n").ir.body[0].modifiers, { export: true, declare: true });
 });
 
-test("function types in signatures keep their text, so predicates keep naming their parameters", () => {
+test("function types in signatures keep native binders, so predicates keep naming their parameters", () => {
   for (const inner of ["(input: unknown) => input is string", "(input: unknown) => asserts input is string", "(a: number, b: string) => void"]) {
     const source = `export function pick(x: ${inner}): void;\nexport function pick(x: any): void {\n}\n`;
     const r = read(source);
     assert.deepEqual(r.diagnostics, [], inner);
     assert.equal(r.ir.body[0].op, "ts.signature", inner);
     const type = r.ir.body[0].params[0].type;
-    assert.deepEqual([type.kind, type.syntax, type.text], ["opaque", "FunctionType", inner]);
+    assert.equal(type.kind,"ts.function");
+    assert.equal(slice(source,r.spans["/body/0/params/0/type"]),inner);
+    assert.deepEqual(type.params.map(p=>p.name),inner.startsWith("(input")?["input"]:["a","b"]);
+    if(inner.startsWith("(input")) assert.equal(type.returns.parameter,"input");
     const trip = exact(source);
     assert.ok(trip.code.includes(`export function pick(x: ${inner}): void;`), trip.code);
     assert.ok(!trip.code.includes("p0"), trip.code);
   }
-  // Nested in a modeled type, the function type stays text too; ordinary functions keep D071.
+  // Nested in a modeled type, native binders stay structured; ordinary portable functions keep D071.
   const nestedSource = "export function each(xs: number[], fs: Array<(v: number) => void> | undefined): void;\nexport function each(xs: any, fs: any): void {\n}\n";
   const nested = read(nestedSource + "export function plain(f: (a: number) => number): void {\n}\n");
   const fs = nested.ir.body[0].params[1].type;
   assert.equal(fs.kind, "ts.union");
-  assert.deepEqual([fs.types[0].kind, fs.types[0].args[0].kind, fs.types[0].args[0].text], ["ts.generic", "opaque", "(v: number) => void"]);
+  assert.equal(fs.types[0].kind,"ts.generic");assert.deepEqual(fs.types[0].args[0],{kind:"ts.function",params:[{name:"v",type:"number"}],returns:"void"});
   assert.equal(nested.ir.body[2].params[0].type.kind, "function");
   exact(nestedSource);
 });

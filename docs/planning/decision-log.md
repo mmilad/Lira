@@ -1102,3 +1102,7 @@ Use separate TS-native expressions for `in`, `??` and object literals requiring 
 ### D122 (LIRA-126) Native type atoms and compositions
 
 Retain object/never/symbol/bigint as distinct native-only type nodes, literal tokens exactly (not rounded/cooked), intersections as ordered native operands, and tuples as ordered type entries carrying genuine element spans/label/rest/optional flags. Readonly wraps its genuine tuple operand. No invented declarations, type resolution or runtime reads; strict compiler diagnostic and AST/IR gates preserve native meaning, portable outputs refuse. Five frozen roots recovered, Ky is.ts becomes modeled rather than opaque (not a universal readiness claim); other native evidence and graph/diagnostic parity unchanged.
+
+### D123 (LIRA-128) Native function annotations and aliases
+
+Retain native parameter names, exact type operands, this/optional/rest and ordered generic binders in ts.function, including supported named result predicates/assertions. Keep proven portable simple callback shapes and record aliases unchanged. Native type aliases are type-only declarations with exact source spans, generic bounds and explicit opaque unsupported children; no invented runtime declarations, no inferred recursive type resolution or namespace merge. Compiler-diagnosed invalid function modifier/order and default parameters stay authentic opaque text. Eight targeted frozen roots recovered, arraysFind.ts becomes modeled (three frozen files still partly opaque), native evidence and graph/diagnostic parity unchanged.

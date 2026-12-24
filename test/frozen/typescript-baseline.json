@@ -226,8 +226,8 @@
           "opaque": 2
         },
         "type": {
-          "modeled": 62,
-          "opaque": 1
+          "modeled": 72,
+          "opaque": 0
         }
       },
       "topOpaque": [
@@ -245,10 +245,6 @@
         },
         {
           "family": "statement ts.syntax.ExpressionStatement",
-          "count": 1
-        },
-        {
-          "family": "type ts.syntax.FunctionType",
           "count": 1
         }
       ],
@@ -552,15 +548,15 @@
         ],
         [
           "src/vs/base/common/arraysFind.ts",
-          "opaque",
+          "modeled",
           "equal",
           "changed"
         ]
       ],
       "categories": {
         "declaration": {
-          "modeled": 355,
-          "opaque": 6
+          "modeled": 360,
+          "opaque": 3
         },
         "statement": {
           "modeled": 281,
@@ -571,19 +567,11 @@
           "opaque": 6
         },
         "type": {
-          "modeled": 652,
-          "opaque": 7
+          "modeled": 692,
+          "opaque": 3
         }
       },
       "topOpaque": [
-        {
-          "family": "type ts.syntax.FunctionType",
-          "count": 4
-        },
-        {
-          "family": "declaration ts.syntax.TypeAliasDeclaration",
-          "count": 3
-        },
         {
           "family": "type ts.syntax.TypeLiteral",
           "count": 3

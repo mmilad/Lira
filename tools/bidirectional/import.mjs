@@ -128,6 +128,14 @@ let typeOrigins = null;
 // guessing whether a variadic generic rest is legal.
 const TUPLE_FORM_DIAGNOSTICS = new Set([1257,1265,1266,2574,5085,5086,5087]);
 const tupleDiagnosticsByFile = new WeakMap();
+// Compiler diagnostics can include the literal type syntax as their source
+// excerpt. Keep affected newly modeled native forms exact, never normalize
+// or suppress their diagnostic facts.
+const NATIVE_GENERIC_FORM_DIAGNOSTICS = new Set([2314,2344,2707]);
+const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2677,2680,2706,...NATIVE_GENERIC_FORM_DIAGNOSTICS]);
+const functionTypeDiagnosticsByFile = new WeakMap();
+const hasFunctionFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
+const hasGenericFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>NATIVE_GENERIC_FORM_DIAGNOSTICS.has(d.code) && d.start>=n.getStart() && d.end<=n.end);
 function tupleHasFormDiagnostic(n) {
   return tupleDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
 }
@@ -138,7 +146,7 @@ function tupleHasFormDiagnostic(n) {
 // (ts.paren), and a form the writer would respell (a function type, whose
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
-const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple"]);
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple", "ts.function"]);
 function type(n, exact = false) {
   if (!n) return null;
   try {
@@ -177,6 +185,32 @@ function nativeLiteralType(n) {
   if (!validNativeTypeLiteral(form,text)) reject(n,"Literal type stays exact opaque text");
   return { kind:"ts.literal", form, text };
 }
+// LIRA-128: these binders are type syntax, not executable parameter or
+// type declarations in the lexical runtime graph. Their original nodes own
+// their spans, including unbounded type parameters and named callback inputs.
+function nativeTypeParameters(n) {
+  if (!n.typeParameters) return {};
+  if (!simpleTypeParameters(n)) reject(n,"Unsupported native type parameter modifier");
+  return {typeParameters:n.typeParameters.map(p=>{
+    const entry={name:identifier(p.name)};
+    if(p.constraint) entry.constraint=type(p.constraint,true);
+    if(p.default) entry.default=type(p.default,true);
+    typeOrigins?.set(entry,p);
+    return entry;
+  })};
+}
+function nativeFunctionType(n) {
+  if (hasFunctionFormDiagnostic(n) || !n.type || n.parameters.some(p=>p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name))) reject(n,"Unsupported or invalid function type form stays exact text");
+  const params=n.parameters.map(p=>{
+    const entry={name:identifier(p.name),type:type(p.type,true)};
+    if(p.dotDotDotToken) entry.rest=true;
+    if(p.questionToken) entry.optional=true;
+    typeOrigins?.set(entry,p);
+    return entry;
+  });
+  return {kind:"ts.function",...nativeTypeParameters(n),params,returns:returnType(n,n.type,true)};
+}
+const nativeTypeShape = value => value && typeof value === "object" && (value.kind === "opaque" || value.kind?.startsWith("ts.") || Object.values(value).some(nativeTypeShape));
 function modeledType(n, exact) {
   const part = c => type(c, exact);
   // A list or nullable part kept as opaque text would be parenthesized by
@@ -188,7 +222,7 @@ function modeledType(n, exact) {
   };
   // LIRA-107: explicit parentheses below a TypeScript-only kind.
   if (exact && ts.isParenthesizedTypeNode(n)) return { kind: "ts.paren", type: part(n.type) };
-  if (exact && ts.isFunctionTypeNode(n)) reject(n, "A function type inside a TypeScript-only type keeps its text");
+  if (exact && ts.isFunctionTypeNode(n)) return nativeFunctionType(n);
   if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
   if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName) && n.typeName.text === "Record" &&
       n.typeArguments?.length === 2) {
@@ -257,15 +291,14 @@ function modeledType(n, exact) {
     }) };
   }
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);
-  // D071: (a: number) => number. Parameter names in a type carry no meaning.
-  // LIRA-114 (D112): a function type whose result is a type predicate or an
-  // assertion keeps its exact text; renaming its parameters (p0) would leave
-  // the predicate naming a parameter that no longer exists.
+  // Keep the existing proven portable D071 subset unchanged; a native
+  // callback cannot use that spelling because parameter names are significant
+  // for predicates, exact diagnostic excerpts, and native AST identity.
   if (ts.isFunctionTypeNode(n)) {
-    if (n.type && ts.isTypePredicateNode(n.type)) reject(n, "A function type with a type predicate keeps its text");
-    if (n.typeParameters || n.parameters.some(p => p.dotDotDotToken || p.questionToken || p.initializer || !p.type ||
-        !ts.isIdentifier(p.name) || p.name.text === "this")) reject(n, "Unsupported function type");
-    return { kind: "function", params: n.parameters.map(p => type(p.type)), returns: type(n.type) };
+    if (hasFunctionFormDiagnostic(n) || (n.type && ts.isTypePredicateNode(n.type)) || n.typeParameters || n.parameters.some(p=>p.dotDotDotToken || p.questionToken || p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name) || p.name.text === "this")) return nativeFunctionType(n);
+    const shared={kind:"function",params:n.parameters.map(p=>type(p.type)),returns:type(n.type)};
+    if(nativeTypeShape(shared)) return nativeFunctionType(n);
+    return shared;
   }
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
@@ -361,6 +394,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
   tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
+  functionTypeDiagnosticsByFile.set(file,diagnostics.filter(d=>FUNCTION_TYPE_FORM_DIAGNOSTICS.has(d.code)));
   const base = { source, fileName: file.fileName, diagnostics };
   // True when an identifier resolves to the standard library, not to user code.
   const isGlobal = (n, name) => {
@@ -399,6 +433,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // modeling attempt can remove the ones it added (see ordinaryOrChain).
   const opaqueOrder = [];
   const signatureNodes = new Set();
+  const nativeAliasNodes = new Set();
   const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
   const checkpoint = () => ({ refs: references.length, decls: declaredNodes.length, kept: opaqueOrder.length });
   function rollback({ refs, decls, kept }) {
@@ -1074,14 +1109,38 @@ function analyze(source, moduleName, { externals = false } = {}) {
     signatureNodes.add(n);
     return mark(n, value);
   }
+  function directRecursiveAlias(n) {
+    const alias=checker.getSymbolAtLocation(n.name);
+    if (!alias) return false;
+    function self(t) {
+      if(ts.isTypeReferenceNode(t) && checker.getSymbolAtLocation(t.typeName) === alias) return true;
+      return ts.forEachChild(t,self) || false;
+    }
+    return self(n.type);
+  }
   function modelDeclaration(n) {
     if (ts.isFunctionDeclaration(n) && !n.body) return signature(n);
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
     // LIRA-84: type User = { ... } names a record type.
-    if (ts.isTypeAliasDeclaration(n) && !n.typeParameters && ts.isTypeLiteralNode(n.type)) {
-      const value = declare(n, { op: "define", kind: "type", name: identifier(n.name), modifiers: flags(n, ["export"]), type: modeledType(n.type) });
-      return mark(n, value);
+    if (ts.isTypeAliasDeclaration(n)) {
+      // Preserve the established portable record aliases. Unsupported record
+      // members are represented under a native alias as opaque type text.
+      if (!n.typeParameters && ts.isTypeLiteralNode(n.type) && !directRecursiveAlias(n)) {
+        try {
+          const value=declare(n,{op:"define",kind:"type",name:identifier(n.name),modifiers:flags(n,["export"]),type:modeledType(n.type)});
+          return mark(n,value);
+        } catch(error) { if(!(error instanceof Unsupported)) throw error; }
+      }
+      if (hasGenericFormDiagnostic(n)) reject(n,"Invalid generic alias type stays exact text");
+      const modifiers=flags(n,["export","declare"]);
+      const order=(n.modifiers??[]).map(t=>t.getText());
+      if (order.includes("declare") && order.indexOf("declare") < order.indexOf("export")) reject(n,"Unsupported type alias modifier order");
+      const value={op:"ts.type_alias",name:identifier(n.name),modifiers,...nativeTypeParameters(n),type:type(n.type,true)};
+      // A type alias is not a runtime declaration. Project type-only exports
+      // have a separate declaration lane; value reads must not bind here.
+      nativeAliasNodes.add(n);
+      return mark(n,value);
     }
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
       const isClass = ts.isClassDeclaration(n);
@@ -1238,7 +1297,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       }
       const target = unresolvedOverload ? undefined : scopeNames.get(origin);
       // A name declared inside opaque text is "opaque", never "external".
-      const binding = unresolvedOverload ? "signature"
+      const binding = nativeAliasNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
         : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";

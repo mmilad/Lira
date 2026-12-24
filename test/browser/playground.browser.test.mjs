@@ -68,6 +68,10 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   assert.match(await show("ts", "readonly [value: 1, rest?: string]"), /readonly \[value: 1, rest\?: string\]/);
   await show("json", '"kind": "ts.readonly_tuple"');
   await show("py", "ts.type.readonly_tuple");
+  await edit("export type Fn<T> = (value: T, fallback?: T) => T;");
+  assert.match(await show("ts", "type Fn<T>"), /type Fn<T> = \(value: T, fallback\?: T\) => T/);
+  await show("json", '"op": "ts.type_alias"');
+  await show("py", "ts.type_alias");
 
   await page.selectOption("#language", "py");
   await edit("def triple(x: float) -> float:\n    return x * 3.0");

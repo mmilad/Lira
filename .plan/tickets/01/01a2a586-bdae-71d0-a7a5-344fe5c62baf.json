@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a586-bdae-71d0-a7a5-344fe5c62baf",
+  "number": 129,
+  "title": "Measure a pinned real dependency-closed TypeScript project",
+  "kind": "task",
+  "description": "Integrate independently reviewed exact date-fns eight-source-file virtual map, separately pinned project metadata and license, verified read-only cache, native compiler source-map closure and strict Lira native reprint/diagnostics/graph metrics. No execution of external code or claim of executable runtime closure.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The previous authored closed maps and frozen slices do not establish native resolution closure for a real external project.",
+  "acceptance": [
+    {
+      "text": "Exact revision and source/metadata/license hashes verified",
+      "met": true
+    },
+    {
+      "text": "Cache traversal and mutable metadata fail closed",
+      "met": true
+    },
+    {
+      "text": "Actual opt-in real project gate measures verified edges and separate binding/evidence gaps",
+      "met": true
+    },
+    {
+      "text": "Independent exact review and combined test/package/frozen/closed/receipt gates recorded",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T00:50:00.750Z",
+  "updatedAt": "2026-12-24T00:52:43.875Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on coordinator publishing and merging the independently reviewed PR into develop; neither has happened yet. Exact independently approved benchmark d2018572eb1353a8291acbc92390c9ef516c372e merged locally retaining original history at 27af906661d65fa7cfd238a0e8763aea90902279. Pinned date-fns commit 313b902b9a72c64501074db9bc2b9897d2db5140, eight exact source files plus metadata and license. Read-only verified cache rejects traversal/mutable metadata. Native compiler source-map closure, not executable runtime closure. No external code execution.",
+    "verifiedBy": "Exact combined f45b87b actual real gate eight strict, three fully modeled/five partly opaque, zero refused. Native source-map closure original/reprint true; 14 verified module edges, 6 verified and 22 unverified bindings unchanged; zero native diagnostics, graph/raw/canonical equal. Coverage declaration modeled/opaque 154/81 to 224/46, type 79/1 to 356/4 (newly exposed children), expression 155/1 to 163/1, statements 14 unchanged. Independent benchmark exact review approved, full combined 792/792 no skips actual real cache and Chrome, package 1/1, frozen six strict, authored closed six, 12 exact receipts identical digest. No broad TypeScript readiness claim.",
+    "changedFiles": [
+      ".plan/tickets/01/01a2a586-bdae-71d0-a7a5-344fe5c62baf.json"
+    ],
+    "commits": [
+      "f45b87baa49a376fc7d8e5acd4ad88cc73c15c06"
+    ]
+  },
+  "completedAt": "2026-12-24T00:52:43.875Z"
+}

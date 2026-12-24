@@ -7,6 +7,14 @@ const PRIMITIVES = new Set(["number", "string", "boolean", "null", "void"]);
 const opaqueKeyword = n => `${n.language}.syntax.${n.syntax}`;
 export const isOpaqueKeyword = k => /^[a-z]+\.syntax\.[A-Za-z]+(\.[A-Za-z]+)?$/.test(k);
 
+function nativeTypeParameterKeywords(ps,path,out) {
+  (ps??[]).forEach((p,i)=>{
+    const at=`${path}/typeParameters/${i}`;
+    out.push({keyword:"ts.type.parameter",path:at});
+    if(p.constraint!==undefined) {out.push({keyword:"ts.type_parameter.constraint",path:at+"/constraint"});typeKeywords(p.constraint,at+"/constraint",out);}
+    if(p.default!==undefined) {out.push({keyword:"ts.type_parameter.default",path:at+"/default"});typeKeywords(p.default,at+"/default",out);}
+  });
+}
 function typeKeywords(type, path, out) {
   // D060: an omitted result type is the shared inferred result; an omitted
   // parameter or field type has no portable meaning (TypeScript any).
@@ -41,6 +49,19 @@ function typeKeywords(type, path, out) {
     if (e.rest) out.push({keyword:"ts.type.tuple.rest",path:at});
     typeKeywords(e.type,at+"/type",out);
   });
+  if(type.kind==="ts.function") {
+    nativeTypeParameterKeywords(type.typeParameters,path,out);
+    type.params.forEach((p,i)=>{
+      const at=`${path}/params/${i}`;
+      out.push({keyword:"ts.type.function.parameter",path:at});
+      if(p.optional) out.push({keyword:"ts.type.function.optional",path:at});
+      if(p.rest) out.push({keyword:"ts.type.function.rest",path:at});
+      if(p.name==="this") out.push({keyword:"ts.type.function.this",path:at});
+      typeKeywords(p.type,at+"/type",out);
+    });
+    typeKeywords(type.returns,path+"/returns",out);
+    return;
+  }
   (type.params ?? []).forEach((p, i) => typeKeywords(p, `${path}/params/${i}`, out));
   if (type.kind === "function") typeKeywords(type.returns, path + "/returns", out);
   typeKeywords(type.inner, path + "/inner", out);
@@ -205,6 +226,13 @@ export function keywordsOf(ir) {
         return;
       case "for": out.push({ keyword: "stmt.for_each", path }); break;
       // LIRA-113 (D111): a bodyless function signature with its annotations.
+      case "ts.type_alias":
+        out.push({keyword:"ts.type_alias",path});
+        if(n.modifiers?.export) out.push({keyword:"mod.export",path});
+        if(n.modifiers?.declare) out.push({keyword:"ts.declare",path});
+        nativeTypeParameterKeywords(n.typeParameters,path,out);
+        typeKeywords(n.type,path+"/type",out);
+        return;
       case "ts.signature":
         out.push({ keyword: "ts.signature", path });
         if (n.modifiers?.export) out.push({ keyword: "mod.export", path });
@@ -291,6 +319,13 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.tuple.optional", description: "TypeScript optional tuple element" },
   { id: "ts.type.tuple.rest", description: "TypeScript rest tuple element" },
   { id: "ts.type.readonly_tuple", description: "TypeScript readonly tuple type" },
+  { id: "ts.type_alias", description: "A native TypeScript type alias declaration" },
+  { id: "ts.type.function", description: "A native binders-preserving TypeScript function type" },
+  { id: "ts.type.function.parameter", description: "TypeScript function type parameter binder" },
+  { id: "ts.type.function.optional", description: "TypeScript optional function type parameter" },
+  { id: "ts.type.function.rest", description: "TypeScript rest function type parameter" },
+  { id: "ts.type.function.this", description: "TypeScript function type receiver parameter" },
+  { id: "ts.type.parameter", description: "Native TypeScript generic type binder" },
   { id: "ts.type.union", description: "A TypeScript union other than T | null, with its members in source order" },
   { id: "ts.type.readonly", description: "A TypeScript readonly array type (readonly T[])" },
   { id: "ts.type.paren", description: "Explicit parentheses inside a TypeScript-only type, such as (A | B) | C" },

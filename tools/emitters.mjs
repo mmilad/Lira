@@ -43,7 +43,7 @@ const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
 // holds for any union, and `readonly T[][]` differs from `(readonly T[])[]`.
 // LIRA-107: below a TypeScript-only kind the reader keeps parentheses as
 // explicit ts.paren groups, so such parts are printed as they are.
-const grouped = t => t?.kind === "ts.union" || t?.kind === "nullable";
+const grouped = t => ["ts.union","nullable","ts.function"].includes(t?.kind);
 // LIRA-112: `(keyof T)[]` differs from `keyof T[]`; above TypeScript-only
 // kinds the reader drops parentheses, so the writer restores them.
 const arrayElement = t => grouped(t) || ["ts.readonly", "ts.keyof", "ts.intersection", "ts.readonly_tuple"].includes(t?.kind) ? `(${emitTsType(t)})` : wrapOpaque(t);
@@ -56,6 +56,18 @@ function emitTsTupleElement(e) {
   }
   if (e.optional && e.rest) throw Error("Invalid unnamed tuple modifiers");
   return `${e.rest ? "..." : ""}${emitTsType(e.type)}${e.optional ? "?" : ""}`;
+}
+function emitNativeTypeParameters(ps) {
+  if (ps === undefined) return "";
+  if (!Array.isArray(ps) || !ps.length) throw Error("Native type parameters need an ordered nonempty list");
+  return `<${ps.map(p=>{
+    if (!p || typeof p.name!=="string" || !CHAIN_NAME.test(p.name) || Object.keys(p).some(k=>!["name","constraint","default"].includes(k))) throw Error("Invalid native type parameter");
+    return p.name+(p.constraint===undefined?"":` extends ${emitTsType(p.constraint)}`)+(p.default===undefined?"":` = ${emitTsType(p.default)}`);
+  }).join(", ")}>`;
+}
+function emitNativeFunctionParameter(p) {
+  if(!p || typeof p.name!=="string" || !CHAIN_NAME.test(p.name) || !p.type || Object.keys(p).some(k=>!["name","type","rest","optional"].includes(k)) || (p.rest!==undefined&&p.rest!==true) || (p.optional!==undefined&&p.optional!==true) || (p.rest&&p.optional) || (p.name==="this"&&(p.rest||p.optional))) throw Error("Invalid native function type parameter");
+  return `${p.rest?"...":""}${p.name}${p.optional?"?":""}: ${emitTsType(p.type)}`;
 }
 function emitTsType(t) {
   if (!t) return "void";
@@ -83,6 +95,10 @@ function emitTsType(t) {
     if (t.kind === "ts.readonly_tuple") {
       if (t.type?.kind !== "ts.tuple") throw Error("Readonly tuple requires a tuple operand");
       return `readonly ${emitTsType(t.type)}`;
+    }
+    if (t.kind === "ts.function") {
+      if (!Array.isArray(t.params) || !t.returns) throw Error("Native function type needs parameters and return type");
+      return `${emitNativeTypeParameters(t.typeParameters)}(${t.params.map(emitNativeFunctionParameter).join(", ")}) => ${emitTsType(t.returns)}`;
     }
     if (t.kind === "ts.generic") return `${t.name}<${t.args.map(emitTsType).join(", ")}>`;
     if (t.kind === "ts.union") return t.types.map(emitTsType).join(" | ");
@@ -1119,6 +1135,11 @@ function emitTsMemberRaw(member, indent, imported) {
 
 function emitTsDeclRaw(node, imported) {
   if (node.op === "opaque") return node.text;
+  if (node.op === "ts.type_alias") {
+    if(typeof node.name!=="string" || !CHAIN_NAME.test(node.name) || !node.type || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native type alias");
+    const mods=(node.modifiers.export?"export ":"")+(node.modifiers.declare?"declare ":"");
+    return `${mods}type ${node.name}${emitNativeTypeParameters(node.typeParameters)} = ${emitTsType(node.type)};`;
+  }
   // LIRA-84: a named record type.
   if (node.op === "define" && node.kind === "type") return `${node.modifiers?.export ? "export " : ""}type ${node.name} = ${emitTsType(node.type)};`;
   if (node.op === "import") {
