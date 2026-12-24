@@ -148,7 +148,9 @@ LIRA-175 is the initiative under LIRA-52, related to LIRA-4/14/17/23. Historical
 | LIRA-183 | Deferred external reader design review after writer conformance and TS priority review, no new reader implementation. |
 | LIRA-184 | Deferred untrusted executable isolation research only with actual demand/owner direction; independent threat model/control requirements, no initial sandbox claim. |
 
-Dependencies: LIRA-176 directly blocks LIRA-177–184; LIRA-177 → 178 → 179 → 181 is the module-only SDK milestone. Optional LIRA-180 depends on 179 and 181 and has its own project/map conformance (not a prerequisite for 181). LIRA-182/183/184 additionally depend on 181 and are separately gated/deferred, not automatically started at its completion. Add 180 as a pilot dependency only later if genuinely necessary. LIRA-175 remains in planning. All planned implementation tickets have individual evidence-based acceptance criteria in Plantool.
+Dependencies: LIRA-176 directly blocks LIRA-177–185; LIRA-177 → 178 → 179 → 181 is the module-only SDK milestone. Optional LIRA-180 depends on 179 and 181 and has its own project/map conformance (not a prerequisite for 181). LIRA-182/183/184 additionally depend on 181 and are separately gated/deferred, not automatically started at its completion. Add 180 as a pilot dependency only later if genuinely necessary. LIRA-175 remains in planning. All planned implementation tickets have individual evidence-based acceptance criteria in Plantool.
+
+Separate follow-on design: [Issue #75](https://github.com/mmilad/Lira/issues/75) is tracked as **LIRA-185** (in planning, unassigned, owner gate 176). LIRA-28/D070 already cover explicit file-map resolution, not first-class hierarchical logical identities. Design logical hierarchy independently of physical paths, flat v1 compatibility, exact version negotiation, ambiguity/collision handling and safe deterministic target layout. Dotted syntax is only a proposal. Related to optional LIRA-180; not a prerequisite for it or the initial module SDK. Later implementation needs an explicit owner decision.
 
 ## 11. Decisions and alternatives
 

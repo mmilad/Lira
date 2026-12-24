@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a97a-d05e-7ef4-8ef2-cf83a0fafe65",
+  "number": 185,
+  "title": "Design first-class hierarchical logical module identities (Issue 75)",
+  "kind": "task",
+  "description": "Design only for https://github.com/mmilad/Lira/issues/75. LIRA-28/D070 already resolve explicit project file maps but do not define canonical hierarchical module identity; portable module identifiers are currently flat. Specify logical hierarchical names independent of physical virtual file paths. Dotted syntax is a proposal, not fixed. Define canonical identity, segment and prefix rules, duplicates/case or normalization collisions, ambiguity and explicit map-based import resolution without filesystem or network lookup. Choose backwards-compatible flat IR v1 behavior and explicit version/profile/contract negotiation with refusal of unrepresentable hierarchies. Define deterministic backend-owned target layout policy with safe relative paths and collision validation; no engine-specific layout implementation. Relate to optional project contract LIRA-180 without blocking it or module SDK LIRA-177–181. No code change; obtain explicit later owner approval before deciding syntax or implementation.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [
+    "planning-only",
+    "owner-review-required"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "The author of Issue 75 wants hierarchy represented in canonical IR so multi-language backend layouts preserve project structure. Existing explicit path-based resolution is necessary but does not solve independent logical identity.",
+  "acceptance": [
+    {
+      "text": "Design RFC explicitly separates logical identity from virtual file path and compares dotted or other syntax choices without prematurely fixing one",
+      "met": false
+    },
+    {
+      "text": "Flat v1 compatibility and version/profile/contract negotiation specify refusal of lossy downgrade",
+      "met": false
+    },
+    {
+      "text": "Define canonical segment and prefix validation and duplicate/collision/ambiguous import behavior with explicit file map and no implicit I/O",
+      "met": false
+    },
+    {
+      "text": "Define deterministic target writer layout policy with safe relative output names and collision refusal independent of engine",
+      "met": false
+    },
+    {
+      "text": "List focused future authored positive nesting and legacy-flat cases plus bad segments duplicate/case collisions ambiguous/missing imports unsafe layout and version refusal tests",
+      "met": false
+    },
+    {
+      "text": "Independent design review and explicit owner decision on any later implementation with no new product scope today",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/75",
+    "docs/planning/decision-log.md",
+    "docs/planning/external-plugin-api-rfc.md",
+    "docs/ir-contract.md"
+  ],
+  "createdAt": "2026-12-24T19:15:27.966Z",
+  "updatedAt": "2026-12-24T19:15:27.966Z"
+}
