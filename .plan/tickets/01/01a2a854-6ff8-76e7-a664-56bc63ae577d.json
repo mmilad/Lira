@@ -5,7 +5,7 @@
   "title": "Add strict exact-HEAD TypeScript integration gate orchestration",
   "kind": "task",
   "description": "Fixed tools/verification-gate.mjs plus npm run verify:integration -- <expected HEAD>. Preflight clean exact HEAD/tree/raw pin/source/cache, Node24 TS5.9.3 Python actual Chromium and frozen/real/historical offline env. Explicit required named tests; full/package/direct CLIs/actual49/matrix/P0/concepts lint/report ready1. Per-step counts elapsed time digests modes in outside-repository artifact. No arbitrary command/path/env, auto-fetch or self-attestation. Dev npm test remains permissive.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -30,5 +30,10 @@
     }
   ],
   "createdAt": "2026-12-24T13:53:55.704Z",
-  "updatedAt": "2026-12-24T13:53:55.704Z"
+  "updatedAt": "2026-12-24T14:05:49.168Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T14:05:49.114Z",
+    "expiresAt": "2026-12-24T16:05:49.114Z"
+  }
 }
