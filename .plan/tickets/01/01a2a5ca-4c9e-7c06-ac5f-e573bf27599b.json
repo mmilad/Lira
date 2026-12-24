@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5ca-4c9e-7c06-ac5f-e573bf27599b",
+  "number": 135,
+  "title": "Harvest bounded P0 matrix execution receipts",
+  "kind": "task",
+  "description": "Integrate independently checked twelve named P0 receipts with unchanged prior twelve and literal bounded matrix evidence.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic P0 coverage with evidence, no premature readiness.",
+  "acceptance": [
+    {
+      "text": "Preserve approved runner ancestry",
+      "met": false
+    },
+    {
+      "text": "Apply exact twelve proposed cases",
+      "met": false
+    },
+    {
+      "text": "All twenty-four receipt digests unchanged",
+      "met": false
+    },
+    {
+      "text": "Readiness remains false",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T02:03:48.254Z",
+  "updatedAt": "2026-12-24T02:03:50.159Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T02:03:50.113Z",
+    "expiresAt": "2026-12-24T03:03:50.113Z"
+  }
+}

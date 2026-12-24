@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5ca-4490-7707-bfe7-974365b62c6e",
+  "number": 134,
+  "title": "Pin and compare real type-fest declaration closure",
+  "kind": "task",
+  "description": "Second real closed project benchmark, exact v4.41.0 declaration-only source, legacy and opt-in NodeNext comparisons.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Measure native declaration coverage without conflating virtual or runtime closure.",
+  "acceptance": [
+    {
+      "text": "Exact source and dual licenses pinned",
+      "met": false
+    },
+    {
+      "text": "Legacy mismatch remains visible",
+      "met": false
+    },
+    {
+      "text": "Opt-in edges and binding spans exact",
+      "met": false
+    },
+    {
+      "text": "Strict and independent gate verification",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T02:03:46.192Z",
+  "updatedAt": "2026-12-24T02:03:48.079Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T02:03:48.032Z",
+    "expiresAt": "2026-12-24T03:03:48.032Z"
+  }
+}
