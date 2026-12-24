@@ -97,7 +97,7 @@ test("plain type parameters on arrows and methods; constraints, defaults and mod
   assert.deepEqual(kept.ir.body[1].init.typeBounds, [{ default: "number" }]);
   assert.ok(opaqueAt(kept.ir.body[2].init, "ArrowFunction"));
   const [{ constraint }] = kept.ir.body[3].members[0].typeBounds;
-  assert.deepEqual([constraint.kind, constraint.text], ["opaque", "object"]);
+  assert.deepEqual(constraint, {kind:"ts.object"});
 });
 
 test("destructuring is modeled beside opaque this and invalid combinations with their diagnostics", () => {

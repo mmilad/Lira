@@ -1,3 +1,4 @@
+import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
@@ -129,7 +130,7 @@ let typeOrigins = null;
 // (ts.paren), and a form the writer would respell (a function type, whose
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
-const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed"]);
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple"]);
 function type(n, exact = false) {
   if (!n) return null;
   try {
@@ -145,6 +146,29 @@ function type(n, exact = false) {
   }
 }
 
+function tupleElement(n) {
+  const entry = {};
+  let value = n;
+  if (ts.isNamedTupleMember(n)) {
+    entry.label = identifier(n.name);
+    if (n.questionToken) entry.optional = true;
+    if (n.dotDotDotToken) entry.rest = true;
+    value = n.type;
+  } else if (ts.isOptionalTypeNode(n)) { entry.optional = true; value = n.type; }
+  else if (ts.isRestTypeNode(n)) { entry.rest = true; value = n.type; }
+  entry.type = type(value, true);
+  typeOrigins?.set(entry,n);
+  return entry;
+}
+function nativeLiteralType(n) {
+  const literal = n.literal;
+  const value = ts.isPrefixUnaryExpression(literal) && literal.operator === K.MinusToken ? literal.operand : literal;
+  const form = ts.isStringLiteral(value) ? "string" : ts.isNumericLiteral(value) ? "number" : ts.isBigIntLiteral(value) ? "bigint" :
+    value.kind === K.TrueKeyword || value.kind === K.FalseKeyword ? "boolean" : ts.isNoSubstitutionTemplateLiteral(value) ? "template" : null;
+  const text = literal.getText();
+  if (!validNativeTypeLiteral(form,text)) reject(n,"Literal type stays exact opaque text");
+  return { kind:"ts.literal", form, text };
+}
 function modeledType(n, exact) {
   const part = c => type(c, exact);
   // A list or nullable part kept as opaque text would be parenthesized by
@@ -174,6 +198,9 @@ function modeledType(n, exact) {
   if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isArrayTypeNode(n.type)) {
     return { kind: "ts.readonly", element: type(n.type.elementType, true) };
   }
+  if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isTupleTypeNode(n.type)) return {kind:"ts.readonly_tuple", type:type(n.type,true)};
+  if (ts.isTupleTypeNode(n)) return {kind:"ts.tuple", elements:n.elements.map(tupleElement)};
+  if (ts.isIntersectionTypeNode(n)) return {kind:"ts.intersection", types:n.types.map(t=>type(t,true))};
   // LIRA-112 (D110): `keyof T` and `T[K]` (TypeScript only), with exact
   // operands: `keyof (A | B)` keeps its group, `keyof A | keyof B` is a union
   // of two keyof types, and `T[K][J]` nests indexed types. No keys or
@@ -194,6 +221,11 @@ function modeledType(n, exact) {
   // an explicit ts.paren group.
   if (ts.isUnionTypeNode(n)) return { kind: "ts.union", types: n.types.map(m => type(m, true)) };
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
+  if (ts.isLiteralTypeNode(n)) return nativeLiteralType(n);
+  if (n.kind === K.ObjectKeyword) return {kind:"ts.object"};
+  if (n.kind === K.NeverKeyword) return {kind:"ts.never"};
+  if (n.kind === K.SymbolKeyword) return {kind:"ts.symbol"};
+  if (n.kind === K.BigIntKeyword) return {kind:"ts.bigint"};
   // LIRA-107: explicit any and unknown (TypeScript only); an omitted
   // annotation stays null. An untyped field is still `name: unknown` (D042).
   if (n.kind === K.AnyKeyword) return { kind: "ts.any" };

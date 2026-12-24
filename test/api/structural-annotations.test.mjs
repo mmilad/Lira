@@ -78,13 +78,14 @@ test("mapped, conditional, other operator, query, tuple and qualified forms stay
     "f: typeof y, g: N.G<number>, i: \"a\" | \"b\", j: string | Box[\"a\"][], k: Array<keyof Box | null>, l: Map<string, (x: number) => void>): void {\n}\n";
   const r = read(source);
   const types = typesOf(r, 3);
-  // LIRA-112 (D110): keyof and indexed access are modeled; their literal index stays opaque.
-  const literal = text => ({ kind: "opaque", language: "ts", syntax: "LiteralType", text });
+  // LIRA-126: literal indexed operands and readonly tuples now modeled.
+  const literal = text => ({ kind: "ts.literal", form:"string", text });
   assert.deepEqual(types.slice(0, 2), [{ kind: "ts.keyof", type: "Box" }, { kind: "ts.indexed", object: "Box", index: literal('"a"') }]);
   assert.deepEqual(types.slice(2, 7).map(t => [t.kind, t.syntax]), [
     ["opaque", "MappedType"], ["opaque", "ConditionalType"],
-    ["opaque", "TypeOperator"], ["opaque", "TypeQuery"], ["opaque", "TypeReference"],
+    ["ts.readonly_tuple", undefined], ["opaque", "TypeQuery"], ["opaque", "TypeReference"],
   ]);
+  assert.deepEqual(types[4],{kind:"ts.readonly_tuple",type:{kind:"ts.tuple",elements:[{type:"number"}]}});
   assert.deepEqual(types[7], { kind: "ts.union", types: ['"a"', '"b"'].map(literal) });
   assert.deepEqual(types[8], { kind: "ts.union", types: ["string", { kind: "list", element: { kind: "ts.indexed", object: "Box", index: literal('"a"') } }] });
   assert.deepEqual(types[9], { kind: "ts.generic", name: "Array", args: [{ kind: "nullable", inner: { kind: "ts.keyof", type: "Box" } }] });

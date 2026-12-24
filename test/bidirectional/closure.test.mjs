@@ -104,8 +104,6 @@ function f(s: Stack): void { s.push(1) }` });
     "function f(xs: number[]): void { for (let x of xs) {} }": ["ForOfStatement", "/body/0/body/0"],
     // LIRA-84: plain fields are records now; quoted keys stay opaque.
     'function f(): void { const m = { "a": 1 } }': ["ObjectLiteralExpression", "/body/0/body/0/init"],
-    // LIRA-107 models unions (TypeScript only); an intersection stays opaque.
-    "function f(x: string & number): void {}": ["IntersectionType", "/body/0/params/0/type"],
     "class C { x: unknown = 1 }": ["PropertyDeclaration", "/body/0/members/0"],
     "async function f(): Note { return null }": ["FunctionDeclaration", "/body/0"],
     "function f(x: number): boolean { return x == 1 }": ["BinaryExpression.EqualsEqualsToken", "/body/0/body/0/value"],
@@ -121,6 +119,9 @@ function f(s: Stack): void { s.push(1) }` });
     assert.equal(node.syntax, syntax);
     assert.ok(source.includes(node.text) && ts.code.includes(node.text), source);
   }
+  const inter = convert({from:"ts",source:"function f(x: string & number): void {}"},{target:["ts","py","lira"]});
+  assert.deepEqual(inter.files.map(f=>f.target),["ts"]);
+  for(const target of ["py","lira"]) assert.ok(inter.issues.some(i=>i.target===target&&i.keyword==="ts.type.intersection"&&i.path==="/body/0/params/0/type"));
   const loose = convert({ from: "ts", source: "function f(x: number): boolean { return x == 1 }" }, { target: "py" });
   assert.match(loose.issues.find(i => i.keyword).message, /coerces/);
 });

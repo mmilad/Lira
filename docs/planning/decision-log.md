@@ -1098,3 +1098,7 @@ TypeScript-only ts.as, ts.angle, ts.satisfies, ts.non_null and ts.new retain nat
 ### D121 (LIRA-124) Native object and value expressions
 
 Use separate TS-native expressions for `in`, `??` and object literals requiring spread, computed keys or `__proto__` setters; existing simple record shapes remain unchanged. Preserve property evaluation order and genuine spans, no synthetic field/member writes, native compiler coercion/short-circuit and no portable lowering. Keep unsupported whole object methods/accessors and invalid logical/nullish combinations opaque. Five measured native roots in Ky and Immer become structured; six frozen files remain strictly round-trippable and partly opaque.
+
+### D122 (LIRA-126) Native type atoms and compositions
+
+Retain object/never/symbol/bigint as distinct native-only type nodes, literal tokens exactly (not rounded/cooked), intersections as ordered native operands, and tuples as ordered type entries carrying genuine element spans/label/rest/optional flags. Readonly wraps its genuine tuple operand. No invented declarations, type resolution or runtime reads; strict compiler diagnostic and AST/IR gates preserve native meaning, portable outputs refuse. Five frozen roots recovered, Ky is.ts becomes modeled rather than opaque (not a universal readiness claim); other native evidence and graph/diagnostic parity unchanged.
