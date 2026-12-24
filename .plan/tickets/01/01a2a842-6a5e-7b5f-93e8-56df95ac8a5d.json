@@ -25,10 +25,11 @@
     }
   ],
   "createdAt": "2026-12-24T13:34:14.622Z",
-  "updatedAt": "2026-12-24T13:34:16.633Z",
+  "updatedAt": "2026-12-24T13:34:25.819Z",
   "assignee": {
     "agent": "Claude",
     "claimedAt": "2026-12-24T13:34:16.549Z",
     "expiresAt": "2026-12-24T16:34:16.549Z"
-  }
+  },
+  "why": "Systematic callable evidence and genuine compiler provenance for implicit arguments are required before TS readiness"
 }

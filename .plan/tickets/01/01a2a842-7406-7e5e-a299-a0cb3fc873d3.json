@@ -29,5 +29,16 @@
     }
   ],
   "createdAt": "2026-12-24T13:34:17.094Z",
-  "updatedAt": "2026-12-24T13:34:17.094Z"
+  "updatedAt": "2026-12-24T13:34:26.042Z",
+  "repro": {
+    "steps": [
+      "Import native TS function f(x:number){return {x}",
+      "}",
+      "Import native TS function g(){return {missing}",
+      "}",
+      "Inspect structured shorthand reference and compiler diagnostic"
+    ],
+    "expected": "Actual parameter x is bound, missing is unresolved and TS18004 retained",
+    "actual": "Shared shorthand may mark both x and missing incorrectly external by observing a property symbol"
+  }
 }
