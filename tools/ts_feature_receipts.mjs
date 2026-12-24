@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 9;
+const VERSION = 10;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -105,6 +105,10 @@ const cacheModes=Object.freeze({
 const HISTORY_EVIDENCE='30a2ae343bb9c645755c197c38c90829b04fdc1c';
 const historyMapping={caseId:'API-01.previous-v2-reader',axes:['parseValidation'],fixture:'test/historical/typescript-previous-reader.test.mjs',fixtureBlob:'2a8161f94db2aa612b1fb2c65ddb194cdbe55b3f',test:'fixed previous v2 reader accepts old canonical metadata and refuses new native declarations',compiler:{...SINGLE,historicalReader:'bd9672b33d1e61225b8c4c94ff8612338e51ed93',dependencyMode:'fixed lockfile offline npm ci from five verified disposable tarball copies; scripts disabled'},compilerBasis:'Actual prior reviewed v2 reader, exact Git tree and source/lockfile blobs, independently writes and accepts four old v2 documents including escaped module spelling and labelled optional tuple; current reader accepts those exact documents. Prior reader refuses each separate new native variable-group and nested-function document with invalid-json-ir while current reader accepts exact IR. No universal previous-version compatibility, all-new-op refusal, source span, native project or runtime claim.',evidenceCommit:HISTORY_EVIDENCE,historyMode:'previous-v2-reader',historyHelper:{path:'tools/ts_receipt_history.mjs',blob:'fa9b0f8174da93373435847961784a1f49f737e6',evidenceCommit:'5a4ab42211dad2bb9c4ac32994c2296cf580578c'},historyInputDigest:'b43b205b99328ae89572e14cd1b80fa27b0043aea2beaaa0abd3fc79a60798f9'};
 const historyCacheKey='LIRA_HISTORICAL_NPM_CACHE';
+// Version 10 appends one bounded native module cycle receipt, without
+// changing the previous 48 current mappings, cache or history guards.
+const CYCLE_EVIDENCE='eef1456561054528efedded120f7faa6df660bfd';
+const cycleMapping={caseId:'MOD-03.cycles',axes:['nativeProjectResolution','sourceSpans','nativeReprintIr','nativeDiagnostics'],fixture:'test/api/native-module-cycles.test.mjs',fixtureBlob:'5fc7cc91c7ee9474bae79bd3e7c10630d0558653',test:'native compiler terminal origins and conservative cycle outcomes match on original and checked reprint maps',compiler:{...COMPILER,packageType:'module',resolutionModes:['legacy','NodeNext-declarations']},compilerBasis:'Actual pinned compiler over authored supplied maps in original and checked reprint phases. Unique star and named mixed cycle terminal function/type declaration spans exactly agree, namespace cycles verify module identity only. Circular aliases, ambiguous recovered compiler choices, duplicate declarations and omitted competing hops keep virtual links absent and diagnostics explicit. Type-only and declaration-only cycles do not establish runtime reach. Exact raw diagnostics and graph/IR parity in these controls, no raw AST, runtime evaluation, general cycle resolution or portable claim.',evidenceCommit:CYCLE_EVIDENCE};
 const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFrozen(value)){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
 // Version 5: only this fixture blob was reviewed/re-pinned. Its named
 // assertion and compiler mode are unchanged; another test in the same file
@@ -114,7 +118,7 @@ const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFr
 // assertions and helpers. Only a separate, unrelated remainder control in
 // core.test.mjs now asserts native structure instead of stale opacity.
 const CORE_REPIN_IDS=new Set(["FUNC-01.function","CLASS-01.accessor","FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);
-export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache,historyMapping].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:CORE_REPIN_IDS.has(m.caseId)?{...m,fixtureBlob:'c7b9a29e9248abf2292dc519c2956eead99f1858',evidenceCommit:'b772acc2fed0a160d4b9cdefa96e8d42e9782675'}:m));
+export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache,historyMapping,cycleMapping].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:CORE_REPIN_IDS.has(m.caseId)?{...m,fixtureBlob:'c7b9a29e9248abf2292dc519c2956eead99f1858',evidenceCommit:'b772acc2fed0a160d4b9cdefa96e8d42e9782675'}:m));
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
