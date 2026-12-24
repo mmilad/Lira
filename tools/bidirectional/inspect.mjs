@@ -1,6 +1,7 @@
 import { bindingLeaves } from "./binding-leaves.mjs";
 import { params, value, segment } from "./value.mjs";
 import { checkBindings, displayType } from "../lira_semantics.mjs";
+import { hasNativeInferenceProjection } from "./native-projections.mjs";
 
 // Facts describe syntax and lexical ownership, never a guess about a role.
 // Each nested callable gets its own scope, even when passed as an argument.
@@ -400,8 +401,7 @@ export function describe(ir, links = []) {
 export function expressionTypes(ir) {
   // Shared Lira type inference has no native grouped/hoisted lexical model.
   // Do not infer a type for a same-named outer value or an uncalled helper.
-  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.computed_member","ts.native_expression_statement","ts.namespace"].includes(n.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||Object.hasOwn(n,"nativeGeneratorText")||Object.values(n).some(projected));
-  if(projected(ir))return {};
+  if(hasNativeInferenceProjection(ir))return {};
   const exprTypes = new WeakMap();
   try {
     checkBindings(ir.body, () => {}, { exprTypes, externals: ir.module?.externals });

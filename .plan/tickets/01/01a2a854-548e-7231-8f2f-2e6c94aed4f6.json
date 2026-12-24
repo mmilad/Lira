@@ -5,30 +5,45 @@
   "title": "Extract compiler-owned lexical evidence and fact session",
   "kind": "task",
   "description": "Small explicit checker/file/provenance/path context. Mechanical finalization extraction first; recorder/checkpoint extraction separately. Avoid grammar, type grammar, operations or Python rewrite; retain ordering and exact evidence spans.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Audit of import.mjs origin/ref/rollback and finalization around 453–514 and 1670–1740 shows repeated compiler provenance classification; isolate after LIRA-157 correctness fix.",
   "acceptance": [
     {
       "text": "Actual local versus pseudo arguments and shorthand/property controls",
-      "met": false
+      "met": true
     },
     {
       "text": "TDZ catch shadow and this/capture plus overload/opaque/recovery controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact IR links facts order diagnostics and spans",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and all gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:53:48.686Z",
-  "updatedAt": "2026-12-24T13:53:48.686Z"
+  "updatedAt": "2026-12-24T15:27:13.938Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure upon coordinator publication and merge to develop of exact independently reviewed integrated first finalization phase; recorder/checkpoint deferred to LIRA168 TODO.",
+    "verifiedBy": "Exact 446c6fb strict gate15/15 report e0124c422d772306018fcaee52b494894e41b01e51279a37aa3fb96c32a50f70; full982/982 actual Chrome, package1/1, frozen6 unchanged, actual49/49 unchanged digests; independent b96fc9e and combined exact review.",
+    "changedFiles": [
+      ".plan/relationships/01/01a2a89e-2287-721b-8da0-00a9d82c5c5f.json",
+      ".plan/tickets/01/01a2a89e-2238-7121-8ca9-3eb8787a79bd.json"
+    ],
+    "commits": [
+      "446c6fbba5f797884d98c26fb9fc33e1ddb78d02"
+    ]
+  },
+  "completedAt": "2026-12-24T15:27:13.938Z"
 }

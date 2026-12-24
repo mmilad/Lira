@@ -1,6 +1,8 @@
 import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/module-spelling.mjs";
 import { validNativeTypeLiteral } from "./bidirectional/native-type-literals.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
+import { hasNativeDeclarationProjection, hasNativePythonProjection } from "./bidirectional/native-projections.mjs";
+export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
  */
@@ -1327,11 +1329,6 @@ function hasExportedMain(ir) {
 
 // The dependency-free raw writer cannot validate exact native projections.
 // They can only be emitted by the compiler-backed checked conversion path.
-export const isNativeExpressionProjection=n=>!!n&&typeof n==="object"&&(["ts.template","ts.unary_plus","ts.native_callable","ts.iife","ts.iife_chain","ts.await","ts.generator_expression","ts.yield"].includes(n.kind)||(n.kind==="ts.binary_operator"&&["%","**"].includes(n.operator)));
-const isNativeComputedProjection=n=>n.op==="ts.computed_member"||Object.hasOwn(n,"nativeComputedText");
-const hasNativeComputedProjection=n=>!!n&&typeof n==="object"&&(isNativeComputedProjection(n)||Object.values(n).some(hasNativeComputedProjection));
-const hasNativeAsyncProjection=n=>!!n&&typeof n==="object"&&((n.op==="ts.native_expression_statement"||n.op==="ts.namespace")||Object.hasOwn(n,"nativeGeneratorText")||["ts.native_callable","ts.iife","ts.iife_chain","ts.await","ts.generator_expression","ts.yield"].includes(n.kind)||Object.values(n).some(hasNativeAsyncProjection));
-export const hasNativeDeclarationProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement","ts.namespace"].includes(n.op)||Object.hasOwn(n,"nativeGeneratorText")||Object.hasOwn(n,"tsTrivia")||isNativeComputedProjection(n)||isNativeExpressionProjection(n)||Object.values(n).some(hasNativeDeclarationProjection));
 export function emitTypeScript(ir, options = {}) {
   if(hasNativeDeclarationProjection(ir)) throw Error("Native projection requires compiler validation");
   checkModuleSpellings(ir,true);
@@ -1590,7 +1587,7 @@ function needsAbc(ir) {
 }
 
 export function emitPython(ir, options = {}) {
-  if(Object.hasOwn(ir.module??{},"tsTrivia")||hasNativeComputedProjection(ir)||hasNativeAsyncProjection(ir)) throw Error("Native projection has no proven Python lowering");
+  if(hasNativePythonProjection(ir)) throw Error("Native projection has no proven Python lowering");
   checkModuleSpellings(ir,false);
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   // LIRA-85: Python has no portable way to receive environment-provided names.

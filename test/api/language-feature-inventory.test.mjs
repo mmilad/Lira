@@ -18,10 +18,15 @@ test('all existing TS families and cases map exactly once; refined variants are 
   assert.ok(trivia.some(v=>v.traits.form==='line')&&trivia.some(v=>v.traits.form==='block')&&trivia.some(v=>v.nativeKinds.includes('JSDocComment')));
   assert.ok(trivia.some(v=>v.kind==='negative'&&v.nativeKinds.includes('RegularExpressionLiteral')));
   assert.equal(x.concepts.ownership.sharedFixtures,'test/lira_scripts/shared');
-  assert.equal(r.version,'concepts-1.1');
-  assert.equal(x.concepts.previousContract.version,'concepts-1');
+  assert.equal(r.version,'concepts-1.2');
+  assert.equal(x.concepts.previousContract.version,'concepts-1.1');
+  assert.equal(x.concepts.previousContract.digest,'258a6be2188a1c3bac6182e8b4d511d1a9dc2fe87aba7839d53cb03f7ab3ff46');
+  assert.equal(x.concepts.previousContract.commit,'b1e8a3b87eae49f933635fd2c443c290c3bfed96');
   const source=x.concepts.concepts.find(c=>c.id==='SOURCE.trivia-and-directives');
-  assert.ok(source.currentOwners.includes('tools/bidirectional/ts-source-trivia.mjs')&&source.currentOwners.includes('tools/bidirectional/ts-syntax-kind.mjs')&&source.currentOwners.includes('tools/bidirectional/import.mjs'));
+  assert.ok(source.currentOwners.includes('tools/bidirectional/ts-source-trivia.mjs')&&source.currentOwners.includes('tools/bidirectional/ts-syntax-kind.mjs')&&source.currentOwners.includes('tools/bidirectional/import.mjs')&&source.currentOwners.includes('tools/bidirectional/ts-trivia-preserve.mjs')&&source.currentOwners.includes('tools/bidirectional/native-projections.mjs'));
+  const bindings=x.concepts.concepts.find(c=>c.id==='BINDING.declarations-and-scope');assert.ok(bindings.currentOwners.includes('tools/bidirectional/import.mjs')&&bindings.currentOwners.includes('tools/bidirectional/ts-lexical-evidence.mjs'));
+  const evidence=x.concepts.concepts.find(c=>c.id==='CONTRACT.source-and-symbol-evidence');assert.ok(evidence.currentOwners.includes('tools/bidirectional/native-projections.mjs')&&evidence.currentOwners.includes('tools/bidirectional/ts-lexical-evidence.mjs'));
+  assert.ok(['tools/bidirectional/native-projections.mjs','tools/bidirectional/ts-lexical-evidence.mjs','tools/bidirectional/ts-trivia-preserve.mjs'].every(p=>x.concepts.ownership.typescript.includes(p)));
   assert.equal(x.concepts.previousContract.unchangedProfileDigest,'b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc');
 });
 test('new source evidence rows and runtime coverage classifications do not alter concept identity or inherit credit',()=>{
