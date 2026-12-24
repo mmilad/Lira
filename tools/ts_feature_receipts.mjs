@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 2;
+const VERSION = 3;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -30,14 +30,35 @@ const extended = [
   ['TYPE-06.keyof',['parseValidation','structuredIr','sourceSpans','nativeReprintIr','nativeAst'],'indexed-keyof','aaa6afb9e00d5f2425fedcbf63d30ff7643fe65f','Ky-shaped probe: K extends keyof Hooks and Required<Hooks>[K]',SINGLE,'read checks exact keyof constraint IR/span, exact() checks directive-gate AST and native roundtrip normalized IR; compiler.mjs options.'],
   ['TYPE-06.indexed-access',['parseValidation','structuredIr','sourceSpans','nativeReprintIr','nativeAst'],'indexed-keyof','aaa6afb9e00d5f2425fedcbf63d30ff7643fe65f','indexed access on generics, arrays, references and chains',SINGLE,'read asserts native indexed roots, including structured string literal operands and exact nested object and literal spans; exact() gates AST/IR; compiler.mjs options. Not complete child coverage.'],
 ].map(([caseId,axes,file,fixtureBlob,test,compiler,compilerBasis])=>({caseId,axes,fixture:'test/api/'+file+'.test.mjs',fixtureBlob,test,compiler,compilerBasis}));
+// Version 3 appends bounded P0 evidence mappings; the twelve version 2
+// records above are retained, including their literal test names and pins.
+const P0_EVIDENCE = '1600392e170ba7e01ddbbc424d26e41aaecfe227';
+const p0 = [
+  ['FUNC-01.function',['parseValidation','structuredIr','nativeReprintIr'],'test/bidirectional/core.test.mjs','2af9fdd3cd838f9c687e872f2aebfae991ebb318','both frontends agree on typed addition and the IR edit controls execution',{...SINGLE,transpile:{target:'ES2022'}},'The exact ordinary module function is round-tripped and compared with the DSL IR. The generated TS and an IR edit execute with expected values; no original/reprint runtime equivalence claimed.'],
+  ['FUNC-01.plain-parameter',['parseValidation','structuredIr'],'test/api/callable-signatures.test.mjs','8f4038153f5a198f4868be182c405c4ac39d9661','plain parameters keep their portable form, keywords and output',SINGLE,'Exact ordinary parameter name/type IR and absence of native parameter-only keywords, version 1 serialization and target presence; no runtime or source-span claim.'],
+  ['FUNC-01.return-inference',['parseValidation','structuredIr'],'test/bidirectional/returns.test.mjs','fa223f8ae3dc2b1c59af1c58c973b4a42c7ef91f','inferred, explicit void, typed and legacy missing results stay distinct (D060)',SINGLE,'Authored ordinary function checks distinguish null inferred result from explicit type and void, including DSL roundtrip of the result field and legacy default distinction; not general inferred type or native AST parity.'],
+  ['FUNC-01.overload',['parseValidation','structuredIr','sourceSpans','lexicalLinks','nativeReprintIr','nativeAst','nativeDiagnostics'],'test/api/overload-signatures.test.mjs','cdbe385a60aea76bd683e65ba1edb834f039efff','VS Code-shaped overloads: isNonEmptyArray and range keep each signature, in order, apart from the implementation',SINGLE,'Authored signatures/implementations, exact ranges and lexical implementation link; exact() checks raw AST, strict roundtrip and diagnostics. No overload runtime or broad project-resolution claim.'],
+  ['CLASS-01.static-field',['parseValidation','structuredIr','nativeReprintIr','nativeDiagnostics','runtimeSemantics'],'test/api/generic-classes.test.mjs','e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a','CallbackIterable<T>: static and instance members keep their order, scope and receiver links',{...SINGLE,project:{...COMPILER,verbatimModuleSyntax:true},transpile:{target:'ES2022',module:'CommonJS',useDefineForClassFields:'compiler default (omitted)'}},'Authored public static readonly field is in exact member order, its native constructor initializer is structured, original and reprint both have the expected static instance and callback behavior, and single-unit/NodeNext diagnostics agree. Static field declaration range itself not asserted.'],
+  ['CLASS-01.accessor',['parseValidation','structuredIr','lexicalLinks','nativeReprintIr','nativeDiagnostics'],'test/bidirectional/core.test.mjs','2af9fdd3cd838f9c687e872f2aebfae991ebb318','accessor pair and arrow receiver keep separate identity and execute',{...SINGLE,transpile:{target:'ES2022'}},'Ordered getter/setter/method identities, receiver capture link and no diagnostics, native roundtrip, invalid accessors remain opaque. Generated accessor behavior executes correctly; no original/reprint runtime parity claimed.'],
+  ['CLASS-01.constructor',['parseValidation','structuredIr','nativeReprintIr','nativeDiagnostics','runtimeSemantics'],'test/api/generic-classes.test.mjs','e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a','non-generic portable: the explicit form written in the source reaches Lira and Python',{...SINGLE,transpile:{module:'CommonJS',targets:['ES2015','ES2022'],useDefineForClassFields:[true,false]}},'Ordinary explicit constructor/field/method shapes, strict checked native reprint, exact original/reprint own-key and method result in all four field configurations. Portable output presence only; no Python runtime equivalence or exact raw AST claim.'],
+  ['API-01.malformed-json',['parseValidation'],'test/api/conversion.test.mjs','b814ce74076eba7a9de4e69d851188fb4bbd59e2','reject malformed inputs, bad options and non-JSON IR without leaking source',SINGLE,'The public conversion path refuses malformed JSON and other invalid inputs with blocking issues and no files; cyclic/non-JSON IR and bad options refused. Not exhaustive schema validation.'],
+  ['API-01.legacy-v1',['parseValidation'],'test/bidirectional/version.test.mjs','ce11327be558b5f3f7803878bd377b66f480265f','version 1 equality keeps its loose meaning or is refused',SINGLE,'Legacy v1 TypeScript loose equality refuses explicitly, v2 accepts, known numeric shared v1 reopens to v2 and unknown shared v1 refuses. Not universal backwards compatibility.'],
+  ['API-02.utf16-spans',['sourceSpans'],'test/api/sourcemap.test.mjs','d3c79eb1c92f839d9b86c186138763418eae5abe','declarations and nested expressions map to exact UTF-16 source ranges',SINGLE,'Exact UTF-16 JS-string slicing and offsets for declarations, nested name/literal and return ranges in authored CRLF input, plus shared line fallback. No broad source-map completeness.'],
+  ['API-02.authentic-facts',['facts'],'test/api/facts.test.mjs','f00b3380978f5654be0743ab056aae90301df57d','parameter and receiver arguments produce forward events',SINGLE,'The facts output contains exactly four forward events with names, IR paths and scopes; literal and computed expressions in the authored calls do not become fabricated forwards. No lexical-link or runtime-call-resolution claim.'],
+  ['API-04.graph-native-separate',['nativeProjectResolution','sourceSpans'],'test/api/project-gate.test.mjs','e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c','LIRA-117: native evidence is measured separately from graph stability under the same caps',{...COMPILER,verbatimModuleSyntax:false,packageTypes:['module','commonjs']},'The fixture checks distinct graph roundtrip and native reports, exact two compiler declaration ranges, missing edge/binding/omission, native diagnostic positions and CJS/ESM mode changes. It does not imply full native project closure or independent diagnostic-equivalence axis.'],
+].map(([caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis])=>({caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis,evidenceCommit:P0_EVIDENCE}));
 const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFrozen(value)){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
-export const manifest = deepFreeze([...originalMappings,...extended]);
+export const manifest = deepFreeze([...originalMappings,...extended,...p0]);
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
 const normalize = x=>x.replace(/\r\n/g,'\n');
+const platformEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(key)));
 function git(root,args) {
-  const r=spawnSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024,timeout:30000});
+  // Do not let inherited GIT_DIR, GIT_WORK_TREE, alternate indexes or
+  // replace refs redirect the fixed preflight to another history.
+  const env={...platformEnv(),GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0'};
+  const r=spawnSync('git',args,{cwd:root,env,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024,timeout:30000});
   if(r.status!==0) throw Error(`Git read failed: ${args[0]}`);
   return r.stdout;
 }
@@ -53,9 +74,25 @@ export function selectMapping(caseId) {
   if(!m) throw Error('Case not in reviewed allowlist');
   return m;
 }
+// Resolve the complete selection before any process starts. Manifest order is
+// canonical regardless of the caller's order. No user-defined path/filter is
+// interpreted and no result is emitted for an invalid or partial batch.
+export function selectBatch(caseIds) {
+  if(!Array.isArray(caseIds)||!caseIds.length||caseIds.length>manifest.length) throw Error('Expected a nonempty bounded batch of case IDs');
+  if(caseIds.some(id=>typeof id!=='string')) throw Error('Batch requires literal case IDs');
+  if(new Set(caseIds).size!==caseIds.length) throw Error('Duplicate case IDs in batch');
+  const selected=new Set(caseIds.map(selectMapping));
+  return Object.freeze(manifest.filter(m=>selected.has(m)));
+}
 export function assertFixture(root,commit,m) {
   if(!manifest.includes(m)) throw Error('Mapping is not the fixed allowlisted object');
+  if(!SHA.test(commit??'')) throw Error('Expected exact 40-character commit SHA');
   if(!inside(root,resolve(root,m.fixture))) throw Error('Fixture outside repository');
+  if(m.evidenceCommit!==undefined){
+    if(!SHA.test(m.evidenceCommit)) throw Error('Invalid fixed evidence commit');
+    try{git(root,['merge-base','--is-ancestor',m.evidenceCommit,commit]);}catch{throw Error('Fixed evidence commit is not an ancestor of the execution commit');}
+    if(git(root,['rev-parse',m.evidenceCommit+':'+m.fixture]).trim()!==m.fixtureBlob) throw Error('Fixed source evidence pin mismatch');
+  }
   if(git(root,['rev-parse',commit+':'+m.fixture]).trim()!==m.fixtureBlob) throw Error('Stale fixture blob: update/review manifest');
   const historical=git(root,['show',commit+':'+m.fixture]);
   const actual=readFileSync(resolve(root,m.fixture),'utf8');
@@ -97,17 +134,29 @@ export function receipt(expected,caseId,{root=ROOT}={}) {
   assertClean(root,expected); assertFixture(root,expected,m);
   const installed=assertCompiler(root,m);
   const argv=['--test','--test-reporter=tap','--test-name-pattern','^'+escapeRegex(m.test)+'$',m.fixture];
-  const env={...process.env};
-  // Disallow inherited preload/test selectors. Use the already-running Node binary.
-  for(const key of Object.keys(env)) if(/^NODE_(OPTIONS|PATH|TEST_.*)$/i.test(key)) delete env[key];
+  // Only platform essentials reach the named test. No inherited NODE_* loader,
+  // test selector, coverage/cache path or caller-supplied --env option. PATH
+  // and temp/home locations are from the trusted local operating environment;
+  // this is not an untrusted-code sandbox or a signature.
+  const env={...platformEnv(),NO_COLOR:'1'};
   const result=spawnSync(process.execPath,argv,{cwd:root,env,encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
   const measured=parseRun(result,m.test);
   assertClean(root,expected);assertFixture(root,expected,m);
-  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,test:m.test,compiler:m.compiler,compilerBasis:m.compilerBasis,installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
+  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,...(m.evidenceCommit?{evidenceCommit:m.evidenceCommit}:{}),test:m.test,compiler:m.compiler,compilerBasis:m.compilerBasis,installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
+}
+export function receiptBatch(expected,caseIds,{root=ROOT}={}) {
+  const selected=selectBatch(caseIds);
+  assertClean(root,expected);
+  // Validate every exact pin and compiler up front, before any named test.
+  for(const m of selected){assertFixture(root,expected,m);assertCompiler(root,m);}
+  const receipts=selected.map(m=>receipt(expected,m.caseId,{root}));
+  assertClean(root,expected);
+  return {batchVersion:1,manifestVersion:VERSION,kind:'local_test_execution_batch',commit:expected,caseIds:selected.map(m=>m.caseId),receipts,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only. Each receipt is the same individual fixed-allowlist result; this is not semantic attestation, a signature or a release gate.'};
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}) {
   if(args.length===1&&args[0]==='list'){out(JSON.stringify({manifestVersion:VERSION,mappings:manifest},null,2));return 0;}
-  if(args.length!==3||args[0]!=='run'){err('Usage: node tools/ts_feature_receipts.mjs list | run <exact HEAD SHA> <allowlisted case ID>');return 2;}
-  try {out(JSON.stringify(receipt(args[1],args[2],{root}),null,2));return 0;} catch(e){err(e.message);return 1;}
+  const one=args.length===3&&args[0]==='run', batch=args.length>=3&&args[0]==='run-batch';
+  if(!one&&!batch){err('Usage: node tools/ts_feature_receipts.mjs list | run <exact HEAD SHA> <allowlisted case ID> | run-batch <exact HEAD SHA> <allowlisted case IDs...>');return 2;}
+  try {out(JSON.stringify(one?receipt(args[1],args[2],{root}):receiptBatch(args[1],args.slice(2),{root}),null,2));return 0;} catch(e){err(e.message);return 1;}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=main();
