@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a574-14c1-7d12-9419-08fed5357937",
+  "number": 128,
+  "title": "Model native TypeScript function annotations and type aliases",
+  "kind": "feature",
+  "description": "Represent native function types with exact binder names and modifiers, and type alias declarations with ordered generic bounds, recursive and opaque nested types; preserve type/value lane without invented runtime declarations.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Immer and VSCode retain native function annotations and three callback-related type aliases opaque.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and spans",
+      "met": false
+    },
+    {
+      "text": "Compiler assignability, modifiers, grouping and diagnostics",
+      "met": false
+    },
+    {
+      "text": "Type/value lane and no invented runtime facts",
+      "met": false
+    },
+    {
+      "text": "Strict JSON v2, previous-reader rejection and portable refusal",
+      "met": false
+    },
+    {
+      "text": "Six strict frozen, closed benchmark, package and Chrome",
+      "met": false
+    },
+    {
+      "text": "Matrix literal evidence and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T00:29:37.857Z",
+  "updatedAt": "2026-12-24T00:29:40.718Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T00:29:40.559Z",
+    "expiresAt": "2026-12-24T01:29:40.559Z"
+  }
+}
