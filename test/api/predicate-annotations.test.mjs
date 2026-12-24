@@ -151,8 +151,8 @@ test("grouped, union and nested operands are exact parts with their own ranges",
   assert.deepEqual(types[0], { kind: "ts.union", types: ["string", "number"] });
   assert.deepEqual(types[1], { kind: "list", element: { kind: "ts.paren", type: { kind: "ts.union", types: ["string", "number"] } } });
   assert.deepEqual(types[2], { kind: "ts.paren", type: "string" });
-  // A function type below a predicate keeps its text (its parameter names are not renamed).
-  assert.deepEqual([types[3].kind, types[3].args[1].kind, types[3].args[1].text], ["ts.generic", "opaque", "() => void"]);
+  // LIRA-128: a function type below a predicate preserves its native binders.
+  assert.equal(types[3].kind,"ts.generic");assert.deepEqual(types[3].args[1],{kind:"ts.function",params:[],returns:"void"});
   assert.deepEqual(types[4], { kind: "ts.keyof", type: "Box" });
   // TypeScript-only kinds have ranges; the portable list keeps its span-free form.
   assert.deepEqual([0, 2, 4].map(i => slice(source, r.spans[`/body/${i}/returns/type`])), ["string | number", "(string)", "keyof Box"]);
@@ -224,20 +224,21 @@ test("unproven subjects keep the predicate as opaque text with the compiler's di
   }
 });
 
-test("a function type whose result is a predicate or an assertion keeps its exact text; other function types keep D071", () => {
+test("native function types keep predicate or assertion binders; proven portable types keep D071", () => {
   for (const inner of ["(x: unknown) => x is string", "(x: unknown) => asserts x is string", "(x: unknown) => asserts x"]) {
     const source = `export function f(cb: ${inner}): void {\n}\n`;
     const r = read(source);
     assert.deepEqual(r.diagnostics, [], inner);
     const type = r.ir.body[0].params[0].type;
-    assert.deepEqual([type.kind, type.syntax, type.text], ["opaque", "FunctionType", inner]);
+    assert.equal(type.kind,"ts.function");assert.deepEqual(type.params,[{name:"x",type:{kind:"ts.unknown"}}]);assert.equal(type.returns.parameter,"x");assert.equal(slice(source,r.spans["/body/0/params/0/type"]),inner);
     const trip = exact(source);
     assert.ok(trip.code.includes(`cb: ${inner}`) && !trip.code.includes("p0"), trip.code);
     assert.deepEqual(nodeNext(source), [], inner);
   }
   // Control: an ordinary function type stays the portable function kind (D071).
-  const plain = read("export function f(cb: (x: unknown) => boolean): void {\n}\n");
-  assert.deepEqual(plain.ir.body[0].params[0].type, { kind: "function", params: [{ kind: "ts.unknown" }], returns: "boolean" });
+  const plain = read("export function f(cb: (x: number) => boolean): void {\n}\n");
+  assert.deepEqual(plain.ir.body[0].params[0].type, { kind: "function", params: ["number"], returns: "boolean" });
+  const native=read("export function f(cb: (x: unknown) => boolean):void{}");assert.deepEqual(native.ir.body[0].params[0].type,{kind:"ts.function",params:[{name:"x",type:{kind:"ts.unknown"}}],returns:"boolean"});
 });
 
 test("a malformed predicate in a version 2 document is refused, never printed as another type", () => {

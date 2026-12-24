@@ -139,7 +139,7 @@ test("a same-name type and value stay unverified for type-only imports, under ty
 test("a per-item opaque same-name type does not fall back to a known value either", () => {
   const p = files({
     "a.ts": 'import { type X } from "./both.js"\n',
-    "both.ts": "export type X = string | number;\nexport const X: number = 1;\n",
+    "both.ts": "export type X<in T> = { consume: (x:T)=>void };\nexport const X: number = 1;\n",
   });
   assert.deepEqual(p.issues.map(i => [i.code, i.path, i.blocking]), [["import-unverified", "/body/0/items/0", false]]);
   assert.deepEqual(p.links, []);
@@ -149,7 +149,7 @@ test("a value import of a type is reported without a value link; opaque and miss
   const wrong = files({ "a.ts": 'import { I } from "./i.js"\n', "i.ts": "export interface I {\n  a: number\n}\n" });
   assert.deepEqual(wrong.issues.map(i => [i.file, i.code, i.path, i.blocking]), [["a.ts", "import-type-as-value", "/body/0/items/0", false]]);
   assert.deepEqual(wrong.links, []);
-  const opaque = files({ "a.ts": 'import type { X } from "./o.js"\n', "o.ts": "export type X = string | number\n" });
+  const opaque = files({ "a.ts": 'import type { X } from "./o.js"\n', "o.ts": "export type X<in T> = { consume: (x:T)=>void };\n" });
   assert.deepEqual(opaque.issues.map(i => [i.file, i.code, i.blocking]), [["a.ts", "import-unverified", false]]);
   assert.deepEqual(opaque.links, []);
   const missing = files({ "a.ts": 'import type { Gone } from "./gone.js"\nimport { type Lost } from "./o.js"\n', "o.ts": "export const k: number = 1\n" });
@@ -191,7 +191,7 @@ test("verbatim NodeNext type namespaces retain compiler diagnostics across nativ
 test("an opaque same-name type does not fall back to a known unrelated value", () => {
   const p = files({
     "a.ts": 'import type { X } from "./both.js"\n',
-    "both.ts": "export type X = string | number;\nexport const X: number = 1;\n",
+    "both.ts": "export type X<in T> = { consume: (x:T)=>void };\nexport const X: number = 1;\n",
   });
   assert.deepEqual(p.issues.map(i => [i.code, i.blocking]), [["import-unverified", false]]);
   assert.deepEqual(p.links, []);

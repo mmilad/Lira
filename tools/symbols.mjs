@@ -40,6 +40,7 @@ export function symbolsOf(ir) {
   function statement(n, path, container, counts) {
     if (!n || n.op === "opaque") return;
     if (n.op === "define") return define(n, path, container, counts);
+    if (n.op === "ts.type_alias") {declare(container,counts,"type",n.name,path);return;}
     if (n.op === "import") {
       if (n.style === "namespace") declare(container, counts, "import", n.alias, path);
       else n.items.forEach((item, k) => declare(container, counts, "import", item.alias ?? item.name, `${path}/items/${k}`));

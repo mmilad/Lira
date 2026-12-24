@@ -154,7 +154,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
     "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
   writeFileSync(join(full, "expressions.mts"), [
-    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type TypeRef, type NativeTupleElement } from "@mmilad/lira/typescript";',
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type TypeRef, type NativeTupleElement, type NativeTypeAlias, type NativeFunctionType, type NativeTypeParameter, type NativeFunctionParameter } from "@mmilad/lira/typescript";',
     "const segment = (s: ChainSegment): string => {",
     "  switch (s.segment) {",
     '    case "property": return (s.optional ? "?." : ".") + s.name;',
@@ -210,6 +210,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'const f=types.ir?.body[0]; if (!f || !("params" in f)) throw Error("Native type function missing");',
     'const p=f.params[4]; if (!p || !("type" in p)) throw Error("Native type parameter missing"); const t:TypeRef|null=p.type; if (!t || typeof t!=="object" || t.kind!=="ts.readonly_tuple") throw Error("Readonly tuple missing");',
     'const el:NativeTupleElement=t.type.elements[0]; if (el.label!=="value" || typeof el.type!=="object" || el.type.kind!=="ts.literal" || el.type.text!=="1") throw Error("Native literal type missing");',
+    'const types2=convert({from:"ts",source:"export type F<T> = <U extends T>(this: T, value?: U, ...rest: U[]) => T;"},{target:"json"});',
+    'const alias=types2.ir?.body[0]; if (!alias || alias.op!=="ts.type_alias") throw Error("Native alias missing");',
+    'const nativeAlias:NativeTypeAlias=alias; if (typeof nativeAlias.type!=="object" || nativeAlias.type.kind!=="ts.function") throw Error("Native callback missing");',
+    'const nativeCallback:NativeFunctionType=nativeAlias.type, binder:NativeTypeParameter=nativeCallback.typeParameters![0], operand:NativeFunctionParameter=nativeCallback.params[1]; if (binder.name!=="U" || operand.name!=="value" || !operand.optional) throw Error("Native binders missing");',
   ].join("\n"));
   tsc("expressions.mts");
   assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {

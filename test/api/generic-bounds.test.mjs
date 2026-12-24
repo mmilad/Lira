@@ -57,7 +57,7 @@ test("grouping inside bounds reprints as written", () => {
   const [t, u] = r.ir.body[0].typeBounds;
   assert.deepEqual(t, { constraint: { kind: "list", element: { kind: "ts.paren", type: union } } });
   assert.equal(u.constraint.kind, "ts.union");
-  assert.deepEqual([u.constraint.types[0], u.constraint.types[1].kind, opaqueText(u.constraint.types[1].type), u.default], ["string", "ts.paren", "() => void", "string"]);
+  assert.deepEqual([u.constraint.types[0], u.constraint.types[1].kind, u.constraint.types[1].type, u.default], ["string", "ts.paren", {kind:"ts.function",params:[],returns:"void"}, "string"]);
   assert.equal(slice(source, r.spans["/body/0/typeBounds/1/constraint"]), "string | (() => void)");
   const trip = exact(source);
   assert.ok(trip.code.includes("<T extends (string | number)[], U extends string | (() => void) = string>"), trip.code);
