@@ -1,12 +1,12 @@
-# Atomic TypeScript variant evidence (LIRA-164, phase 1, schema 2)
+# Atomic TypeScript variant evidence (LIRA-164, phase 1, schema 3)
 
-The P0 obligation proposal (199 mandatory variants across 61 cases) and the concepts-1.2 native profile (44 required forms) remain unchanged. The feature matrix is a declaration inventory, not an attestation. This additive fixed registry deliberately starts with six **sub-obligation** assertions, not six completed variants. All 243 catalog variants report `unassessed` without independent trust; neither a successful lint nor a named local execution can change readiness.
+The P0 obligation proposal (199 mandatory variants across 61 cases) and the TS-Native-1 native profile (44 required forms) remain unchanged. The feature matrix is a declaration inventory, not an attestation. This additive fixed registry deliberately starts with six **sub-obligation** assertions, not six completed variants. All 243 catalog variants report `unassessed` without independent trust; neither a successful lint nor a named local execution can change readiness.
 
 | Proof ID | Required variant / axis | Concrete selected control |
 | --- | --- | --- |
 | `cycle-live` | `MOD-03.cycles#runtime` / runtimeSemantics | Original and reprinted authored ESM live cycle yields `[[0,1],[1,2],2]`. |
 | `cycle-eager-tdz` | same / runtimeSemantics | Original and reprint both throw native ReferenceError at cyclic eager const read. |
-| `cycle-project` | `MOD-03.cycles#project` / nativeProjectResolution | Exact terminals and conservative no-link controls in the existing fixed manifest11 `MOD-03.cycles` test. |
+| `cycle-project` | `MOD-03.cycles#project` / nativeProjectResolution | Exact terminals and conservative no-link controls in the existing fixed manifest11 `MOD-03.cycles` test retained unchanged in manifest12. |
 | `host-decoy` | `API-03.host-isolation#host-decoy` / nativeProjectResolution | Actual physical files outside supplied map cannot supply a binding; explicit supplied file wins. |
 | `callable-self` | `TS.callable.named-expression-self-binding` / lexicalLinks | Native checker and Lira inner self vs outer shadowed declaration links. |
 | `trivia-line-gap` | `TS.trivia.line-leading-trailing` / triviaRetention | Strict preservation of selected plain line-comment text and top-level gap ordering. |
