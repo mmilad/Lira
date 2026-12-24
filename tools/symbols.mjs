@@ -24,7 +24,7 @@ export function symbolsOf(ir) {
   // under the nearest named declaration, with the full lexical IR path.
   function patterns(n, path, container, counts, statementRoot = false) {
     if (!n || typeof n !== "object" || n.kind === "opaque" || n.op === "opaque") return;
-    if(n.kind==="ts.native_callable") return; // No synthetic named expression container.
+    if(n.kind==="ts.native_callable"||n.kind==="ts.generator_expression") return; // No synthetic named expression container.
     if(n.op==="ts.variable_group"||n.op==="ts.nested_function") return statement(n,path,container,counts);
     if (n.kind === "ts.binding_parameter" || n.op === "ts.for_of") {
       for (const leaf of bindingLeaves(n.pattern, path + "/pattern"))

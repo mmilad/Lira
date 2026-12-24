@@ -31,7 +31,7 @@ export function operations(ir) {
       if(native&&v.op==="define"&&!v.params&&["variable","constant"].includes(v.kind))out.delete(v.name);
       if(native&&v.op==="for")out.delete(v.name);
       if(native&&v.op==="ts.for_of")for(const d of bindingLeaves(v.pattern,""))out.delete(d.name);
-      if(v.kind==="lambda"||v.kind==="ts.native_callable"||(v.op==="define"&&v.params))return;
+      if(v.kind==="lambda"||v.kind==="ts.native_callable"||v.kind==="ts.generator_expression"||(v.op==="define"&&v.params))return;
       for(const child of Object.values(v))walk(child);
     }
     walk(n.body);return out;
@@ -105,12 +105,16 @@ export function operations(ir) {
         if (!n.params && inputs.has(n.name)) { inputs = new Set(inputs); inputs.delete(n.name); }
         if (n.params) {
           scope = at;
+          if(n.nativeGeneratorText)nativeScopes.add(scope);
           inputs = withoutNativeShadows(inputNames(n),n,inNativeScope(scope));
           bindings();
         }
         child("init"); list("members"); list("body");
         if (n.params) inputs = saved;
         break;
+      case "ts.generator_expression":
+        event("function",n.name??"anonymous");scope=at;nativeScopes.add(scope);inputs=withoutNativeShadows(inputNames(n),n,true);bindings();list("body");inputs=saved;break;
+      case "ts.yield": child("expr");events.push({action:"yield",name:n.expr?value(n.expr):"",at,scope,syntactic:true});break;
       case "ts.native_callable":
         // Syntactic callable scope only; invocation and suspension timing are
         // not inferred. Do not mix deferred body events into the outer scope.
@@ -298,6 +302,9 @@ export function describe(ir, links = []) {
       const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
       say("Defines " + subject + (n.init ? " as " + value(n.init) : ""));
       nested("init"); many("members", depth + 1); many("body", depth + 1);
+    } else if(n.kind==="ts.generator_expression") {
+      say("Keeps native generator expression "+params(n));many("body",depth+1);
+    } else if(n.kind==="ts.yield") {say(n.delegate?"Contains native delegated yield syntax":"Contains native yield syntax");nested("expr");
     } else if(n.kind==="ts.native_callable") {
       say("Keeps native "+(n.async?"async ":"")+(n.form==="arrow"?"lexical arrow":"ordinary function expression")+" "+params(n));nested("expression");many("body",depth+1);
     } else if(n.kind==="ts.iife") {say("Contains an immediate callable expression and ordered argument syntax");nested("callee");many("args",depth+1);
@@ -389,7 +396,7 @@ export function describe(ir, links = []) {
 export function expressionTypes(ir) {
   // Shared Lira type inference has no native grouped/hoisted lexical model.
   // Do not infer a type for a same-named outer value or an uncalled helper.
-  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.computed_member","ts.native_expression_statement"].includes(n.op)||["ts.native_callable","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||Object.values(n).some(projected));
+  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.computed_member","ts.native_expression_statement"].includes(n.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||Object.hasOwn(n,"nativeGeneratorText")||Object.values(n).some(projected));
   if(projected(ir))return {};
   const exprTypes = new WeakMap();
   try {

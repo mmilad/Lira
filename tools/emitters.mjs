@@ -1327,11 +1327,11 @@ function hasExportedMain(ir) {
 
 // The dependency-free raw writer cannot validate exact native projections.
 // They can only be emitted by the compiler-backed checked conversion path.
-export const isNativeExpressionProjection=n=>!!n&&typeof n==="object"&&(["ts.template","ts.unary_plus","ts.native_callable","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||(n.kind==="ts.binary_operator"&&["%","**"].includes(n.operator)));
+export const isNativeExpressionProjection=n=>!!n&&typeof n==="object"&&(["ts.template","ts.unary_plus","ts.native_callable","ts.iife","ts.iife_chain","ts.await","ts.generator_expression","ts.yield"].includes(n.kind)||(n.kind==="ts.binary_operator"&&["%","**"].includes(n.operator)));
 const isNativeComputedProjection=n=>n.op==="ts.computed_member"||Object.hasOwn(n,"nativeComputedText");
 const hasNativeComputedProjection=n=>!!n&&typeof n==="object"&&(isNativeComputedProjection(n)||Object.values(n).some(hasNativeComputedProjection));
-const hasNativeAsyncProjection=n=>!!n&&typeof n==="object"&&(n.op==="ts.native_expression_statement"||["ts.native_callable","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||Object.values(n).some(hasNativeAsyncProjection));
-export const hasNativeDeclarationProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement"].includes(n.op)||isNativeComputedProjection(n)||isNativeExpressionProjection(n)||Object.values(n).some(hasNativeDeclarationProjection));
+const hasNativeAsyncProjection=n=>!!n&&typeof n==="object"&&(n.op==="ts.native_expression_statement"||Object.hasOwn(n,"nativeGeneratorText")||["ts.native_callable","ts.iife","ts.iife_chain","ts.await","ts.generator_expression","ts.yield"].includes(n.kind)||Object.values(n).some(hasNativeAsyncProjection));
+export const hasNativeDeclarationProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement"].includes(n.op)||Object.hasOwn(n,"nativeGeneratorText")||isNativeComputedProjection(n)||isNativeExpressionProjection(n)||Object.values(n).some(hasNativeDeclarationProjection));
 export function emitTypeScript(ir, options = {}) {
   if(hasNativeDeclarationProjection(ir)) throw Error("Native projection requires compiler validation");
   checkModuleSpellings(ir,true);

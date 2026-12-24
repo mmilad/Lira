@@ -115,7 +115,7 @@ export function keywordsOf(ir) {
     if (!e || typeof e !== "object") return;
     out.push({ keyword: expressionKeyword(e), path });
     if (e.kind === "opaque") return;
-    if (e.kind === "lambda"||e.kind==="ts.native_callable") {
+    if (e.kind === "lambda"||e.kind==="ts.native_callable"||e.kind==="ts.generator_expression") {
       // LIRA-86: an untyped lambda parameter is typed by its call (the checker
       // refuses it anywhere else).
       // LIRA-108: plain type parameters of a lambda are TypeScript only.
@@ -233,7 +233,7 @@ export function keywordsOf(ir) {
   function statement(n, path) {
     switch (n.op) {
       case "opaque": return out.push({ keyword: opaqueKeyword(n), path });
-      case "define": return define(n, path);
+      case "define": if(n.nativeGeneratorText)out.push({keyword:"ts.generator",path}); return define(n, path);
       case "ts.variable_group":
         out.push({keyword:n.op,path});
         if(n.modifiers.export) out.push({keyword:"mod.export",path});
@@ -435,6 +435,9 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.native_callable", description: "Native ordinary function expression or async arrow with own lexical scope" },
   { id: "ts.iife", description: "Native immediately invoked callable expression" },
   { id: "ts.iife_chain", description: "Native access chain of immediately invoked callable" },
+  { id: "ts.generator", description: "Native generator declaration" },
+  { id: "ts.generator_expression", description: "Native generator expression" },
+  { id: "ts.yield", description: "Native generator suspension and delegation" },
   { id: "ts.await", description: "Native await of a general operand" },
   { id: "ts.native_expression_statement", description: "Exact native IIFE or await expression statement" },
   { id: "ts.computed_member", description: "Native class element with a computed key and unknown member identity" },
@@ -464,6 +467,9 @@ const HINTS = {
   "ts.native_callable": "Native async arrows and ordinary function expressions have distinct receiver, arguments and callable semantics; portable lowering is not proven (LIRA-147).",
   "ts.iife": "Native immediate invocation has no proven portable lowering (LIRA-147).",
   "ts.iife_chain": "Native immediate invocation access chain has no proven portable lowering (LIRA-147).",
+  "ts.generator": "Native generator execution and iterator protocol have no proven portable lowering (LIRA-149).",
+  "ts.generator_expression": "Native generator expression has no proven portable lowering (LIRA-149).",
+  "ts.yield": "Native generator suspension has no proven portable lowering (LIRA-149).",
   "ts.await": "Await of a general native operand has no proven portable promise or suspension lowering (LIRA-147).",
   "ts.native_expression_statement": "Exact native invocation or await statement has no proven portable lowering (LIRA-147).",
   "ts.computed_member": "Computed native class keys have class-definition evaluation, receiver and field-initialization semantics with no proven portable lowering (LIRA-145).",

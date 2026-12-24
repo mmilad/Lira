@@ -32,7 +32,7 @@ export function value(e) {
     case "index": return value(e.target) + "[" + value(e.index) + "]";
     case "call": return value(e.callee) + "(" + args(e.args) + ")";
     case "await": case "ts.await": return "await " + value(e.expr);
-    case "ts.native_callable": case "ts.iife": case "ts.iife_chain": return e.text;
+    case "ts.yield": case "ts.generator_expression": case "ts.native_callable": case "ts.iife": case "ts.iife_chain": return e.text;
     case "invoke": return value(e.receiver) + "." + e.name + "(" + args(e.args) + ")";
     case "construct": return "new " + e.type + "(" + args(e.args) + ")";
     case "unary": return e.op + " (" + value(e.expr) + ")";
