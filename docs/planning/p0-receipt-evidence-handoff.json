@@ -1,0 +1,1738 @@
+{
+  "handoffVersion": 1,
+  "kind": "proposed_p0_matrix_evidence",
+  "sourceEvidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+  "executionCommit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+  "manifestVersion": 3,
+  "scope": "Twelve distinct priority-0 cases in FUNC-01, CLASS-01, API-01, API-02 and API-04, selected from existing named authored fixtures. Only the exact claimed axes are proposed. This is a separate planning handoff, not a matrix update. No production source, established fixture blobs, matrix or Plantool records changed.",
+  "execution": {
+    "selected": [
+      "API-03.exact-native-declaration",
+      "API-03.nodenext-extensionless",
+      "API-03.namespace-module",
+      "API-03.host-isolation",
+      "MOD-03.named-reexport",
+      "MOD-03.namespace-reexport",
+      "MOD-03.star-reexport",
+      "FUNC-02.parameter-property",
+      "STMT-02.c-style-for",
+      "STMT-02.per-iteration-let",
+      "TYPE-06.keyof",
+      "TYPE-06.indexed-access",
+      "FUNC-01.function",
+      "FUNC-01.plain-parameter",
+      "FUNC-01.return-inference",
+      "FUNC-01.overload",
+      "CLASS-01.static-field",
+      "CLASS-01.accessor",
+      "CLASS-01.constructor",
+      "API-01.malformed-json",
+      "API-01.legacy-v1",
+      "API-02.utf16-spans",
+      "API-02.authentic-facts",
+      "API-04.graph-native-separate"
+    ],
+    "passed": 24,
+    "previousMappings": 12,
+    "newMappings": 12,
+    "oldOutputDigestsIdentical": true,
+    "deterministicManifestOrder": true,
+    "firstAndLastIndividualReceiptIdentical": true,
+    "checkedEnvironment": "actual batch and first/last single runs with invalid inherited NODE_OPTIONS, NODE_PATH, NODE_TEST_NAME_PATTERN and GIT_DIR set after the already-running Node process started; the fixed runner stripped them from child execution and Git reads. This is not a hostile-code or operating-system sandbox.",
+    "focusedRunnerTests": {
+      "fixture": "test/api/typescript-feature-receipts.test.mjs",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "flags": {
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    }
+  },
+  "priorReceiptChecks": [
+    {
+      "caseId": "API-03.exact-native-declaration",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "explicit ./dep.js: the checker's target and exact declaration span verify the virtual link",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "04d5af4b291e1037d517d00d28cc1996207b8c502cc3dacc5e22e8cfa95af438",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.nodenext-extensionless",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "extensionless ./dep: TS2835 and no native target, although the virtual map links dep.ts",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c6e99385e53ede08384357663c862e886f103fb57845334af52c93103860d663",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.namespace-module",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "export * as ns is a measured namespace binding with its exact `* as ns` range",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "5bcf81bbd883124467d649c1bb06b996ecf26b1aff5c04f91f9e875c89825c44",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.host-isolation",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "the host never reads outside the map: an authored file on disk is not found or touched",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "0143a5d3b5025fb26b2c5ffb316c6c852d2fbe3957f1a482714e7333d1884d9d",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.named-reexport",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c86b7f0d6c8bcc65a40eb4dc98e4edfdf4825be466fe7439b7fd958d41455fdf",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.namespace-reexport",
+      "fixture": "test/api/namespace-reexports.test.mjs",
+      "fixtureBlob": "89bebdfaeaa1e9a02ba2edc9f7d525092b029c37",
+      "test": "namespace re-exports keep their exact form, clause spans, JSON and compiler emit",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022",
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "verbatimModuleSyntax": true
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "fed7a8652082a9ddfe25b37229bb74091c6f042599dd0e59ba088cbe6cf5d541",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.star-reexport",
+      "fixture": "test/api/star-reexports.test.mjs",
+      "fixtureBlob": "d4f4052f178b7636425ead364de3f9c8fdebb6ae",
+      "test": "the compiler resolves every star binding to the same declaration, before and after reprinting",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true,
+        "verbatimModuleSyntax": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "76682349d6deb2beb708f28df31f3469a52e5e342f9c91589877c108f8079d0c",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-02.parameter-property",
+      "fixture": "test/api/parameter-property-structured.test.mjs",
+      "fixtureBlob": "0dc8361e4308184ddd96fe562c8d0883eb78574f",
+      "test": "exact JSON: kind, name, type, modifiers in source order, then optional or default; plain parameters unchanged",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "3bbbd2965dfd8b3ada7650497fc0448c2a3bd8361f483e2b0aa573dfb4300380",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "STMT-02.c-style-for",
+      "fixture": "test/api/for-loops.test.mjs",
+      "fixtureBlob": "95b0d61cc9f0095e171caab641c4b3caa84cb422",
+      "test": "several let declarators, a condition and a postfix update keep their structure, ranges and exact reprint",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "03dcfb578d07c89872c8cbeceef69a5f1476d08e9bb213301037db45d96b1fa8",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "STMT-02.per-iteration-let",
+      "fixture": "test/api/for-loops.test.mjs",
+      "fixtureBlob": "95b0d61cc9f0095e171caab641c4b3caa84cb422",
+      "test": "each iteration's let binding is its own: closures see their index, same names in sibling and nested loops stay apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022",
+          "module": "CommonJS"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "b75df520b98ec2d5ecd2f4257e29f03615cfa34f1eef77cda382a7801ce8902c",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "TYPE-06.keyof",
+      "fixture": "test/api/indexed-keyof.test.mjs",
+      "fixtureBlob": "aaa6afb9e00d5f2425fedcbf63d30ff7643fe65f",
+      "test": "Ky-shaped probe: K extends keyof Hooks and Required<Hooks>[K]",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "9eee405e723b0253f6d9ffce7577bc74446951bd3fa50f9d5ec880b956c3d4fb",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "TYPE-06.indexed-access",
+      "fixture": "test/api/indexed-keyof.test.mjs",
+      "fixtureBlob": "aaa6afb9e00d5f2425fedcbf63d30ff7643fe65f",
+      "test": "indexed access on generics, arrays, references and chains",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "14dbf9bdd8bbb089afdfefd8e1587ffe8b3624bff1cbce1e17d1ff3f542c6af0",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    }
+  ],
+  "proposals": [
+    {
+      "caseId": "FUNC-01.function",
+      "classification": "structured_subset",
+      "axes": {
+        "parseValidation": "verified",
+        "structuredIr": "verified",
+        "nativeReprintIr": "verified"
+      },
+      "notes": "The exact ordinary module function is round-tripped and compared with the DSL IR. The generated TS and an IR edit execute with expected values; no original/reprint runtime equivalence claimed. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/bidirectional/core.test.mjs",
+        "test": "both frontends agree on typed addition and the IR edit controls execution",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "nativeReprintIr"
+        ],
+        "status": "verified",
+        "command": "node --test test/bidirectional/core.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "transpile": {
+            "target": "ES2022"
+          }
+        },
+        "compilerBasis": "The exact ordinary module function is round-tripped and compared with the DSL IR. The generated TS and an IR edit execute with expected values; no original/reprint runtime equivalence claimed.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "bb10d3ea8c4d104adb1219d0302885f46413a214177a8087ff96dd50b2966b21",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^both frontends agree on typed addition and the IR edit controls execution$",
+            "test/bidirectional/core.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "FUNC-01.function",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "nativeReprintIr"
+        ],
+        "fixture": "test/bidirectional/core.test.mjs",
+        "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "both frontends agree on typed addition and the IR edit controls execution",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "transpile": {
+            "target": "ES2022"
+          }
+        },
+        "compilerBasis": "The exact ordinary module function is round-tripped and compared with the DSL IR. The generated TS and an IR edit execute with expected values; no original/reprint runtime equivalence claimed.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^both frontends agree on typed addition and the IR edit controls execution$",
+          "test/bidirectional/core.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "bb10d3ea8c4d104adb1219d0302885f46413a214177a8087ff96dd50b2966b21",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "FUNC-01.plain-parameter",
+      "classification": "structured_subset",
+      "axes": {
+        "parseValidation": "verified",
+        "structuredIr": "verified"
+      },
+      "notes": "Exact ordinary parameter name/type IR and absence of native parameter-only keywords, version 1 serialization and target presence; no runtime or source-span claim. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/callable-signatures.test.mjs",
+        "test": "plain parameters keep their portable form, keywords and output",
+        "axes": [
+          "parseValidation",
+          "structuredIr"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/callable-signatures.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Exact ordinary parameter name/type IR and absence of native parameter-only keywords, version 1 serialization and target presence; no runtime or source-span claim.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "8f4038153f5a198f4868be182c405c4ac39d9661",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "093d667e8d87d881fc4a966739a3b8e5cc17f861454b6de91818c71715f4e921",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^plain parameters keep their portable form, keywords and output$",
+            "test/api/callable-signatures.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "FUNC-01.plain-parameter",
+        "axes": [
+          "parseValidation",
+          "structuredIr"
+        ],
+        "fixture": "test/api/callable-signatures.test.mjs",
+        "fixtureBlob": "8f4038153f5a198f4868be182c405c4ac39d9661",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "plain parameters keep their portable form, keywords and output",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Exact ordinary parameter name/type IR and absence of native parameter-only keywords, version 1 serialization and target presence; no runtime or source-span claim.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^plain parameters keep their portable form, keywords and output$",
+          "test/api/callable-signatures.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "093d667e8d87d881fc4a966739a3b8e5cc17f861454b6de91818c71715f4e921",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "FUNC-01.return-inference",
+      "classification": "structured_subset",
+      "axes": {
+        "parseValidation": "verified",
+        "structuredIr": "verified"
+      },
+      "notes": "Authored ordinary function checks distinguish null inferred result from explicit type and void, including DSL roundtrip of the result field and legacy default distinction; not general inferred type or native AST parity. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/bidirectional/returns.test.mjs",
+        "test": "inferred, explicit void, typed and legacy missing results stay distinct (D060)",
+        "axes": [
+          "parseValidation",
+          "structuredIr"
+        ],
+        "status": "verified",
+        "command": "node --test test/bidirectional/returns.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Authored ordinary function checks distinguish null inferred result from explicit type and void, including DSL roundtrip of the result field and legacy default distinction; not general inferred type or native AST parity.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "fa223f8ae3dc2b1c59af1c58c973b4a42c7ef91f",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "eb954feb413d03b7a653c9ae810136606ecefa83d8314f0f6c926fa9648c63c3",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^inferred, explicit void, typed and legacy missing results stay distinct \\(D060\\)$",
+            "test/bidirectional/returns.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "FUNC-01.return-inference",
+        "axes": [
+          "parseValidation",
+          "structuredIr"
+        ],
+        "fixture": "test/bidirectional/returns.test.mjs",
+        "fixtureBlob": "fa223f8ae3dc2b1c59af1c58c973b4a42c7ef91f",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "inferred, explicit void, typed and legacy missing results stay distinct (D060)",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Authored ordinary function checks distinguish null inferred result from explicit type and void, including DSL roundtrip of the result field and legacy default distinction; not general inferred type or native AST parity.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^inferred, explicit void, typed and legacy missing results stay distinct \\(D060\\)$",
+          "test/bidirectional/returns.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "eb954feb413d03b7a653c9ae810136606ecefa83d8314f0f6c926fa9648c63c3",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "FUNC-01.overload",
+      "classification": "structured_subset",
+      "axes": {
+        "parseValidation": "verified",
+        "structuredIr": "verified",
+        "sourceSpans": "verified",
+        "lexicalLinks": "verified",
+        "nativeReprintIr": "verified",
+        "nativeAst": "verified",
+        "nativeDiagnostics": "verified"
+      },
+      "notes": "Authored signatures/implementations, exact ranges and lexical implementation link; exact() checks raw AST, strict roundtrip and diagnostics. No overload runtime or broad project-resolution claim. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/overload-signatures.test.mjs",
+        "test": "VS Code-shaped overloads: isNonEmptyArray and range keep each signature, in order, apart from the implementation",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "sourceSpans",
+          "lexicalLinks",
+          "nativeReprintIr",
+          "nativeAst",
+          "nativeDiagnostics"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/overload-signatures.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Authored signatures/implementations, exact ranges and lexical implementation link; exact() checks raw AST, strict roundtrip and diagnostics. No overload runtime or broad project-resolution claim.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "cdbe385a60aea76bd683e65ba1edb834f039efff",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "8ae1c98c3620beca31c142918c63cf1d29902cd795ad83e6dda974cd2b34cf47",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^VS Code-shaped overloads: isNonEmptyArray and range keep each signature, in order, apart from the implementation$",
+            "test/api/overload-signatures.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "FUNC-01.overload",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "sourceSpans",
+          "lexicalLinks",
+          "nativeReprintIr",
+          "nativeAst",
+          "nativeDiagnostics"
+        ],
+        "fixture": "test/api/overload-signatures.test.mjs",
+        "fixtureBlob": "cdbe385a60aea76bd683e65ba1edb834f039efff",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "VS Code-shaped overloads: isNonEmptyArray and range keep each signature, in order, apart from the implementation",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Authored signatures/implementations, exact ranges and lexical implementation link; exact() checks raw AST, strict roundtrip and diagnostics. No overload runtime or broad project-resolution claim.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^VS Code-shaped overloads: isNonEmptyArray and range keep each signature, in order, apart from the implementation$",
+          "test/api/overload-signatures.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "8ae1c98c3620beca31c142918c63cf1d29902cd795ad83e6dda974cd2b34cf47",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "CLASS-01.static-field",
+      "classification": "structured_subset",
+      "axes": {
+        "parseValidation": "verified",
+        "structuredIr": "verified",
+        "nativeReprintIr": "verified",
+        "nativeDiagnostics": "verified",
+        "runtimeSemantics": "verified"
+      },
+      "notes": "Authored public static readonly field is in exact member order, its native constructor initializer is structured, original and reprint both have the expected static instance and callback behavior, and single-unit/NodeNext diagnostics agree. Static field declaration range itself not asserted. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/generic-classes.test.mjs",
+        "test": "CallbackIterable<T>: static and instance members keep their order, scope and receiver links",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "nativeReprintIr",
+          "nativeDiagnostics",
+          "runtimeSemantics"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/generic-classes.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "project": {
+            "typescript": "5.9.3",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
+            "target": "ES2022",
+            "strict": true,
+            "verbatimModuleSyntax": true
+          },
+          "transpile": {
+            "target": "ES2022",
+            "module": "CommonJS",
+            "useDefineForClassFields": "compiler default (omitted)"
+          }
+        },
+        "compilerBasis": "Authored public static readonly field is in exact member order, its native constructor initializer is structured, original and reprint both have the expected static instance and callback behavior, and single-unit/NodeNext diagnostics agree. Static field declaration range itself not asserted.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "b7043c3d8078cb6e294447324b4fc8eb8b1fa88795a6c6d8df631c5d126dc617",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^CallbackIterable<T>: static and instance members keep their order, scope and receiver links$",
+            "test/api/generic-classes.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "CLASS-01.static-field",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "nativeReprintIr",
+          "nativeDiagnostics",
+          "runtimeSemantics"
+        ],
+        "fixture": "test/api/generic-classes.test.mjs",
+        "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "CallbackIterable<T>: static and instance members keep their order, scope and receiver links",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "project": {
+            "typescript": "5.9.3",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
+            "target": "ES2022",
+            "strict": true,
+            "verbatimModuleSyntax": true
+          },
+          "transpile": {
+            "target": "ES2022",
+            "module": "CommonJS",
+            "useDefineForClassFields": "compiler default (omitted)"
+          }
+        },
+        "compilerBasis": "Authored public static readonly field is in exact member order, its native constructor initializer is structured, original and reprint both have the expected static instance and callback behavior, and single-unit/NodeNext diagnostics agree. Static field declaration range itself not asserted.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^CallbackIterable<T>: static and instance members keep their order, scope and receiver links$",
+          "test/api/generic-classes.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "b7043c3d8078cb6e294447324b4fc8eb8b1fa88795a6c6d8df631c5d126dc617",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "CLASS-01.accessor",
+      "classification": "structured_subset",
+      "axes": {
+        "parseValidation": "verified",
+        "structuredIr": "verified",
+        "lexicalLinks": "verified",
+        "nativeReprintIr": "verified",
+        "nativeDiagnostics": "verified"
+      },
+      "notes": "Ordered getter/setter/method identities, receiver capture link and no diagnostics, native roundtrip, invalid accessors remain opaque. Generated accessor behavior executes correctly; no original/reprint runtime parity claimed. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/bidirectional/core.test.mjs",
+        "test": "accessor pair and arrow receiver keep separate identity and execute",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "lexicalLinks",
+          "nativeReprintIr",
+          "nativeDiagnostics"
+        ],
+        "status": "verified",
+        "command": "node --test test/bidirectional/core.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "transpile": {
+            "target": "ES2022"
+          }
+        },
+        "compilerBasis": "Ordered getter/setter/method identities, receiver capture link and no diagnostics, native roundtrip, invalid accessors remain opaque. Generated accessor behavior executes correctly; no original/reprint runtime parity claimed.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "bc30f69fa274d18df65b0abdd7661b90838a9533cf442cba7ad49f295c41534e",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^accessor pair and arrow receiver keep separate identity and execute$",
+            "test/bidirectional/core.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "CLASS-01.accessor",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "lexicalLinks",
+          "nativeReprintIr",
+          "nativeDiagnostics"
+        ],
+        "fixture": "test/bidirectional/core.test.mjs",
+        "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "accessor pair and arrow receiver keep separate identity and execute",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "transpile": {
+            "target": "ES2022"
+          }
+        },
+        "compilerBasis": "Ordered getter/setter/method identities, receiver capture link and no diagnostics, native roundtrip, invalid accessors remain opaque. Generated accessor behavior executes correctly; no original/reprint runtime parity claimed.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^accessor pair and arrow receiver keep separate identity and execute$",
+          "test/bidirectional/core.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "bc30f69fa274d18df65b0abdd7661b90838a9533cf442cba7ad49f295c41534e",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "CLASS-01.constructor",
+      "classification": "structured_subset",
+      "axes": {
+        "parseValidation": "verified",
+        "structuredIr": "verified",
+        "nativeReprintIr": "verified",
+        "nativeDiagnostics": "verified",
+        "runtimeSemantics": "verified"
+      },
+      "notes": "Ordinary explicit constructor/field/method shapes, strict checked native reprint, exact original/reprint own-key and method result in all four field configurations. Portable output presence only; no Python runtime equivalence or exact raw AST claim. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/generic-classes.test.mjs",
+        "test": "non-generic portable: the explicit form written in the source reaches Lira and Python",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "nativeReprintIr",
+          "nativeDiagnostics",
+          "runtimeSemantics"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/generic-classes.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "transpile": {
+            "module": "CommonJS",
+            "targets": [
+              "ES2015",
+              "ES2022"
+            ],
+            "useDefineForClassFields": [
+              true,
+              false
+            ]
+          }
+        },
+        "compilerBasis": "Ordinary explicit constructor/field/method shapes, strict checked native reprint, exact original/reprint own-key and method result in all four field configurations. Portable output presence only; no Python runtime equivalence or exact raw AST claim.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "4a1a1bb5d5c6377ad8537f46669a51354ec00d714849dfe82cb15dc8572ac5f6",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^non-generic portable: the explicit form written in the source reaches Lira and Python$",
+            "test/api/generic-classes.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "CLASS-01.constructor",
+        "axes": [
+          "parseValidation",
+          "structuredIr",
+          "nativeReprintIr",
+          "nativeDiagnostics",
+          "runtimeSemantics"
+        ],
+        "fixture": "test/api/generic-classes.test.mjs",
+        "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "non-generic portable: the explicit form written in the source reaches Lira and Python",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "transpile": {
+            "module": "CommonJS",
+            "targets": [
+              "ES2015",
+              "ES2022"
+            ],
+            "useDefineForClassFields": [
+              true,
+              false
+            ]
+          }
+        },
+        "compilerBasis": "Ordinary explicit constructor/field/method shapes, strict checked native reprint, exact original/reprint own-key and method result in all four field configurations. Portable output presence only; no Python runtime equivalence or exact raw AST claim.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^non-generic portable: the explicit form written in the source reaches Lira and Python$",
+          "test/api/generic-classes.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "4a1a1bb5d5c6377ad8537f46669a51354ec00d714849dfe82cb15dc8572ac5f6",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "API-01.malformed-json",
+      "classification": "inventory_pending",
+      "axes": {
+        "parseValidation": "verified"
+      },
+      "notes": "The public conversion path refuses malformed JSON and other invalid inputs with blocking issues and no files; cyclic/non-JSON IR and bad options refused. Not exhaustive schema validation. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/conversion.test.mjs",
+        "test": "reject malformed inputs, bad options and non-JSON IR without leaking source",
+        "axes": [
+          "parseValidation"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/conversion.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "The public conversion path refuses malformed JSON and other invalid inputs with blocking issues and no files; cyclic/non-JSON IR and bad options refused. Not exhaustive schema validation.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "b814ce74076eba7a9de4e69d851188fb4bbd59e2",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "bc2a860ef04e11faa475cf93beac91b768087335e8cec871c90d4e6562721be7",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^reject malformed inputs, bad options and non-JSON IR without leaking source$",
+            "test/api/conversion.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "API-01.malformed-json",
+        "axes": [
+          "parseValidation"
+        ],
+        "fixture": "test/api/conversion.test.mjs",
+        "fixtureBlob": "b814ce74076eba7a9de4e69d851188fb4bbd59e2",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "reject malformed inputs, bad options and non-JSON IR without leaking source",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "The public conversion path refuses malformed JSON and other invalid inputs with blocking issues and no files; cyclic/non-JSON IR and bad options refused. Not exhaustive schema validation.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^reject malformed inputs, bad options and non-JSON IR without leaking source$",
+          "test/api/conversion.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "bc2a860ef04e11faa475cf93beac91b768087335e8cec871c90d4e6562721be7",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "API-01.legacy-v1",
+      "classification": "inventory_pending",
+      "axes": {
+        "parseValidation": "verified"
+      },
+      "notes": "Legacy v1 TypeScript loose equality refuses explicitly, v2 accepts, known numeric shared v1 reopens to v2 and unknown shared v1 refuses. Not universal backwards compatibility. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/bidirectional/version.test.mjs",
+        "test": "version 1 equality keeps its loose meaning or is refused",
+        "axes": [
+          "parseValidation"
+        ],
+        "status": "verified",
+        "command": "node --test test/bidirectional/version.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Legacy v1 TypeScript loose equality refuses explicitly, v2 accepts, known numeric shared v1 reopens to v2 and unknown shared v1 refuses. Not universal backwards compatibility.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "ce11327be558b5f3f7803878bd377b66f480265f",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "02192ac3107004cb63e9f9eb1ac29dd0c8f15f44121f1c35bdb997f9b786a943",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^version 1 equality keeps its loose meaning or is refused$",
+            "test/bidirectional/version.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "API-01.legacy-v1",
+        "axes": [
+          "parseValidation"
+        ],
+        "fixture": "test/bidirectional/version.test.mjs",
+        "fixtureBlob": "ce11327be558b5f3f7803878bd377b66f480265f",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "version 1 equality keeps its loose meaning or is refused",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Legacy v1 TypeScript loose equality refuses explicitly, v2 accepts, known numeric shared v1 reopens to v2 and unknown shared v1 refuses. Not universal backwards compatibility.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^version 1 equality keeps its loose meaning or is refused$",
+          "test/bidirectional/version.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "02192ac3107004cb63e9f9eb1ac29dd0c8f15f44121f1c35bdb997f9b786a943",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "API-02.utf16-spans",
+      "classification": "inventory_pending",
+      "axes": {
+        "sourceSpans": "verified"
+      },
+      "notes": "Exact UTF-16 JS-string slicing and offsets for declarations, nested name/literal and return ranges in authored CRLF input, plus shared line fallback. No broad source-map completeness. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/sourcemap.test.mjs",
+        "test": "declarations and nested expressions map to exact UTF-16 source ranges",
+        "axes": [
+          "sourceSpans"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/sourcemap.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Exact UTF-16 JS-string slicing and offsets for declarations, nested name/literal and return ranges in authored CRLF input, plus shared line fallback. No broad source-map completeness.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "d3c79eb1c92f839d9b86c186138763418eae5abe",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "df13c08a467bd6f238c935a848fb4b2a0bd788cd9a61e0719e9ef0c24e66bb38",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^declarations and nested expressions map to exact UTF-16 source ranges$",
+            "test/api/sourcemap.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "API-02.utf16-spans",
+        "axes": [
+          "sourceSpans"
+        ],
+        "fixture": "test/api/sourcemap.test.mjs",
+        "fixtureBlob": "d3c79eb1c92f839d9b86c186138763418eae5abe",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "declarations and nested expressions map to exact UTF-16 source ranges",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "Exact UTF-16 JS-string slicing and offsets for declarations, nested name/literal and return ranges in authored CRLF input, plus shared line fallback. No broad source-map completeness.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^declarations and nested expressions map to exact UTF-16 source ranges$",
+          "test/api/sourcemap.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "df13c08a467bd6f238c935a848fb4b2a0bd788cd9a61e0719e9ef0c24e66bb38",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "API-02.authentic-facts",
+      "classification": "inventory_pending",
+      "axes": {
+        "facts": "verified"
+      },
+      "notes": "The facts output contains exactly four forward events with names, IR paths and scopes; literal and computed expressions in the authored calls do not become fabricated forwards. No lexical-link or runtime-call-resolution claim. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/facts.test.mjs",
+        "test": "parameter and receiver arguments produce forward events",
+        "axes": [
+          "facts"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/facts.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "The facts output contains exactly four forward events with names, IR paths and scopes; literal and computed expressions in the authored calls do not become fabricated forwards. No lexical-link or runtime-call-resolution claim.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "f00b3380978f5654be0743ab056aae90301df57d",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "670e06e2f86a0a03c17800d48afa0faed60ac18d8aae720726b142690c04bc01",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^parameter and receiver arguments produce forward events$",
+            "test/api/facts.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "API-02.authentic-facts",
+        "axes": [
+          "facts"
+        ],
+        "fixture": "test/api/facts.test.mjs",
+        "fixtureBlob": "f00b3380978f5654be0743ab056aae90301df57d",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "parameter and receiver arguments produce forward events",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true
+        },
+        "compilerBasis": "The facts output contains exactly four forward events with names, IR paths and scopes; literal and computed expressions in the authored calls do not become fabricated forwards. No lexical-link or runtime-call-resolution claim.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^parameter and receiver arguments produce forward events$",
+          "test/api/facts.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "670e06e2f86a0a03c17800d48afa0faed60ac18d8aae720726b142690c04bc01",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "API-04.graph-native-separate",
+      "classification": "inventory_pending",
+      "axes": {
+        "nativeProjectResolution": "verified",
+        "sourceSpans": "verified"
+      },
+      "notes": "The fixture checks distinct graph roundtrip and native reports, exact two compiler declaration ranges, missing edge/binding/omission, native diagnostic positions and CJS/ESM mode changes. It does not imply full native project closure or independent diagnostic-equivalence axis. Only named assertions are proposed; other axes remain untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "typescript": "5.9.3",
+        "fixture": "test/api/project-gate.test.mjs",
+        "test": "LIRA-117: native evidence is measured separately from graph stability under the same caps",
+        "axes": [
+          "nativeProjectResolution",
+          "sourceSpans"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/project-gate.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "target": "ES2022",
+          "strict": true,
+          "verbatimModuleSyntax": false,
+          "packageTypes": [
+            "module",
+            "commonjs"
+          ]
+        },
+        "compilerBasis": "The fixture checks distinct graph roundtrip and native reports, exact two compiler declaration ranges, missing edge/binding/omission, native diagnostic positions and CJS/ESM mode changes. It does not imply full native project closure or independent diagnostic-equivalence axis.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 3,
+          "fixtureBlob": "e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c",
+          "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "0cc40b0e7fad26cb327568c992bfcc571c9ee9ecc462e799c908488ec6ada153",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^LIRA-117: native evidence is measured separately from graph stability under the same caps$",
+            "test/api/project-gate.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 3,
+        "kind": "local_test_execution",
+        "commit": "cfe33b65554f862949559c2b233ad6e5f3a7e307",
+        "caseId": "API-04.graph-native-separate",
+        "axes": [
+          "nativeProjectResolution",
+          "sourceSpans"
+        ],
+        "fixture": "test/api/project-gate.test.mjs",
+        "fixtureBlob": "e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c",
+        "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+        "test": "LIRA-117: native evidence is measured separately from graph stability under the same caps",
+        "compiler": {
+          "typescript": "5.9.3",
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "target": "ES2022",
+          "strict": true,
+          "verbatimModuleSyntax": false,
+          "packageTypes": [
+            "module",
+            "commonjs"
+          ]
+        },
+        "compilerBasis": "The fixture checks distinct graph roundtrip and native reports, exact two compiler declaration ranges, missing edge/binding/omission, native diagnostic positions and CJS/ESM mode changes. It does not imply full native project closure or independent diagnostic-equivalence axis.",
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^LIRA-117: native evidence is measured separately from graph stability under the same caps$",
+          "test/api/project-gate.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "0cc40b0e7fad26cb327568c992bfcc571c9ee9ecc462e799c908488ec6ada153",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    }
+  ],
+  "unclaimed": "No portable runtime parity for generated-only controls, no full case completion, no semantic attestation, no profile exclusion or release readiness. Existing declared case count remains unchanged until separately reviewed integration updates the matrix.",
+  "remaining": "Additional high-value cases (plain methods, separate accessors, lexical targets/captures, stable symbols) can be bounded in later named mappings; previous-v2-reader needs a committed exact-reader fixture rather than relying on informal archive checks. Actual frozen/closed-real cache tests require a separately reviewed fixed cache receipt mode so that opt-in tests cannot skip or read arbitrary supplied paths. No claims are made here for these cases."
+}
