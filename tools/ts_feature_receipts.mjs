@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 5;
+const VERSION = 6;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -64,12 +64,26 @@ const p0Next = [
   ["API-02.stable-symbols",["facts"],"test/api/symbols.test.mjs","40bc79e0fcd1f51dbfbde9cdce6e419a28df28a4","TypeScript: inserting code above keeps every existing id and moves only paths",SINGLE,"Symbol inventory facts only: exact original symbol IDs, unchanged kinds on insertion, exact moved IR declaration paths and new helper/import/local IDs. No operation-fact inference, lexical-reference binding or UTF16 span claim."],
   ["API-02.opaque-unverified",["lexicalLinks","nativeReprintIr"],"test/bidirectional/core.test.mjs","2af9fdd3cd838f9c687e872f2aebfae991ebb318","a reference into opaque text is bound as opaque, never as external",SINGLE,"An authored opaque destructuring variable statement is retained in checked native roundtrip and both later references are explicitly bound as opaque, not external. Other targets refuse the opaque node; no inferred declaration spans or operation facts claimed."],
 ].map(([caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis])=>({caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis,evidenceCommit:P0_EVIDENCE_NEXT}));
+// Version 6 appends bounded P0 module and API evidence to the exact prior 36
+// mappings. The v5 historical/current graph-native-separate repin is unchanged.
+const P0_EVIDENCE_MODULE = 'bd9672b33d1e61225b8c4c94ff8612338e51ed93';
+const p0Module = [
+  ["MOD-01.named-import-alias",["nativeProjectResolution","sourceSpans"],"test/api/native-imports.test.mjs","548591d07557357a53b76d50ba1f37d6568ad827","aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",COMPILER,"Exact named alias id as ident source range and imported name, matching compiler and virtual declaration with relation exact. Legacy NodeNext comparator defaults; no runtime or native reprint parity claim.",null],
+  ["MOD-01.namespace-import",["nativeProjectResolution"],"test/api/native-imports.test.mjs","548591d07557357a53b76d50ba1f37d6568ad827","aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",COMPILER,"The ordinary namespace import ns names dep.ts in both native and virtual reports; relation module verified. No declaration or member-target span asserted for this namespace, no runtime or reprint claim.",null],
+  ["MOD-01.emitted-js-mjs",["nativeProjectResolution","sourceSpans"],"test/api/declaration-resolution.test.mjs","b831da823a7efff910b112a7b29c53fc7ca0fad1","opt-in declaration resolution proves emitted extension mappings while preserving legacy comparator and receipt contract",{...COMPILER,resolution:'NodeNext-declarations',legacyControl:true,packageTypes:['module']},"Explicit opt-in named imports using .js/.mjs (also .cjs) select supplied .d.ts/.d.mts/.d.cts declaration targets with exact matched native ranges and provenance. The .js target's full range is asserted, other entries compare exact native/virtual start and end. Legacy mismatch remains explicit. Ordinary executable .ts/.mts sources and runtime loading are not certified by these declaration-only controls.","single"],
+  ["MOD-03.local-export-alias",["parseValidation","structuredIr","nativeReprintIr"],"test/api/named-reexports.test.mjs","51b558cf6c3d6b6342f269d2897b471fbc4d4b29","whole, per-item, aliased and local type exports and named re-exports keep their exact form",SINGLE,"The local type alias export `export { type L as M }` and whole type export are directly asserted as exact local IR items and checked native reprint, including JSON reopening. Item spans asserted elsewhere in that test belong to remote re-exports, so no local alias span or runtime claim.",null],
+  ["MOD-03.ambiguity",["nativeProjectResolution"],"test/api/native-imports.test.mjs","548591d07557357a53b76d50ba1f37d6568ad827","aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",COMPILER,"Distinct x declarations behind two stars are explicitly virtual-ambiguous and unverified in a measured native comparison; neither x nor absent/opaque alternatives receive an invented virtual link. No claim that every ambiguity is resolved or the compiler chooses no declaration.",null],
+  ["API-03.contains-native-declaration",["nativeProjectResolution","sourceSpans"],"test/api/native-imports.test.mjs","548591d07557357a53b76d50ba1f37d6568ad827","aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",COMPILER,"Exact native span for the variable declaration `answer = 42` and enclosing Lira statement span `export const answer = 42` independently asserted with relation contains and verified status. No blanket exact-declaration or reprint parity claim.",null],
+  ["API-03.missing-decoy-case-ambiguity",["nativeProjectResolution","nativeDiagnostics"],"test/api/native-imports.test.mjs","548591d07557357a53b76d50ba1f37d6568ad827","absent, decoy and declaration-only targets are reported as the compiler resolves them",{...COMPILER,packageTypes:['module','commonjs']},"Missing ESM target produces TS2307 and missing state; .js.ts decoy is native-missing for ESM but native-resolved and virtual-mismatched for CommonJS without an invented link; supplied declaration-only target is a known legacy mismatch. Only absent/decoy/declaration controls, not case-collision or full ambiguity coverage, and no diagnostic reprint parity claim.",null],
+  ["API-03.type-value-lanes",["nativeProjectResolution","sourceSpans"],"test/api/declaration-resolution.test.mjs","b831da823a7efff910b112a7b29c53fc7ca0fad1","declaration-only value and type bindings retain native spans but do not enter runtime reachability or cycles",{...COMPILER,resolution:'NodeNext-declarations'},"Measured declaration-only named read/Shape/ReadType bindings verify actual native targets, preserve separate syntactic lanes and meanings, with exact signature span for read and no runtime reachability added; wrong-lane value import of a type produces no link. Declaration-only scope, not same-name type/value conflict or actual package runtime proof.","single"],
+  ["API-04.compiler-config-variants",["nativeProjectResolution"],"test/api/native-imports.test.mjs","548591d07557357a53b76d50ba1f37d6568ad827","entry and constrained options pass through without changing the virtual result",{...COMPILER,strict:false,verbatimModuleSyntax:true,lib:['lib.es2022.d.ts']},"Explicit strict:false and verbatimModuleSyntax:true are asserted in the NodeNext compiler report; native diagnostics in the CommonJS-format dependency are present and edge/binding targets remain verified while the virtual result and reachability are separately checked. Compiler option coverage is limited to this authored variant, not diagnostic identity across all modes.",null],
+].map(([caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis,literalQuote])=>({caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis,evidenceCommit:P0_EVIDENCE_MODULE,...(literalQuote?{literalQuote}:{})}));
 const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFrozen(value)){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
 // Version 5: only this fixture blob was reviewed/re-pinned. Its named
 // assertion and compiler mode are unchanged; another test in the same file
 // now asserts exact raw module diagnostics. The original mapping above is
 // retained as historical evidence, not accepted as a current fixture pin.
-export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:m));
+export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:m));
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
@@ -118,7 +132,15 @@ export function assertFixture(root,commit,m) {
   const historical=git(root,['show',commit+':'+m.fixture]);
   const actual=readFileSync(resolve(root,m.fixture),'utf8');
   if(normalize(actual)!==normalize(historical)) throw Error('Fixture content differs from committed blob');
-  if(!historical.includes('test('+JSON.stringify(m.test)+',')) throw Error('Exact test declaration absent');
+  // Only a fixed manifest object may request the second literal spelling.
+  // Existing double-quote matching is unchanged; single quote names are
+  // simple, exact, top-level declarations, with no escape interpretation.
+  if(m.literalQuote===undefined){
+    if(!historical.includes('test('+JSON.stringify(m.test)+',')) throw Error('Exact test declaration absent');
+  } else {
+    if(m.literalQuote!=='single'||/['\\\r\n]/.test(m.test)) throw Error('Unsupported fixed test declaration quote');
+    if(!historical.split(/\r?\n/).some(line=>line.startsWith("test('"+m.test+"',"))) throw Error('Exact test declaration absent');
+  }
 }
 function assertCompiler(root,m) {
   const pkg=resolve(root,'node_modules/typescript/package.json');
@@ -163,7 +185,7 @@ export function receipt(expected,caseId,{root=ROOT}={}) {
   const result=spawnSync(process.execPath,argv,{cwd:root,env,encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
   const measured=parseRun(result,m.test);
   assertClean(root,expected);assertFixture(root,expected,m);
-  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,...(m.evidenceCommit?{evidenceCommit:m.evidenceCommit}:{}),test:m.test,compiler:m.compiler,compilerBasis:m.compilerBasis,installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
+  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,...(m.evidenceCommit?{evidenceCommit:m.evidenceCommit}:{}),test:m.test,...(m.literalQuote?{literalQuote:m.literalQuote}:{}),compiler:m.compiler,compilerBasis:m.compilerBasis,installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
 }
 export function receiptBatch(expected,caseIds,{root=ROOT}={}) {
   const selected=selectBatch(caseIds);
