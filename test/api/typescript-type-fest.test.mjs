@@ -40,5 +40,15 @@ if(process.env.LIRA_TYPE_FEST_CACHE)test('actual pinned declaration-only closure
     for(const e of n.edges){assert.equal(e.native.status,'resolved');assert.ok(['verified','mismatch','unverified'].includes(e.status));}
     for(const b of n.bindings){assert.equal(b.native.state,'resolved');assert.ok(['verified','mismatch','unverified'].includes(b.status));}
   }
+  const legacy=r.resolutionEvidence.legacy, explicit=r.resolutionEvidence['NodeNext-declarations'];
+  assert.deepEqual(explicit.parity,{original:true,reprint:true});
+  for(const phase of ['original','reprint']){
+    const old=legacy[phase], n=explicit[phase];
+    assert.deepEqual(old.counts.edges,{verified:0,mismatch:3,missing:0,unverified:0});assert.deepEqual(old.counts.bindings,{verified:0,mismatch:3,missing:0,unverified:0});
+    assert.deepEqual(n.counts.edges,{verified:3,mismatch:0,missing:0,unverified:0});assert.deepEqual(n.counts.bindings,{verified:3,mismatch:0,missing:0,unverified:0});
+    assert.deepEqual(n.runtimeReachable,[]);assert.deepEqual(n.omissions,[]);assert.deepEqual(n.diagnostics,[]);
+    assert.ok(n.edges.every(e=>e.typeOnly&&e.virtual.declarationOnly&&e.native.file===e.virtual.to));
+    assert.ok(n.bindings.every(b=>b.typeOnly&&b.virtual.declarationOnly&&b.relation==='exact'&&b.matched.file===b.virtual.declaration.file&&b.matched.start===b.virtual.declaration.start&&b.matched.end===b.virtual.declaration.end));
+  }
   for(const file of [...slice.files,slice.metadata,slice.license,slice.alternativeLicense])assert.throws(()=>loadTypeFestMap(p=>p===file.path?Buffer.concat([read(p),Buffer.from(' ')]):read(p)),/mismatched pinned bytes/);
 });

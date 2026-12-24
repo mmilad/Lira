@@ -58,6 +58,16 @@ function spans(r,files,original){
     const actual=b.native.declarations[0];return actual.file===file&&actual.start===d.getStart(sf)&&actual.end===d.end&&(!original||actual.start===start&&actual.end===end);
   });
 }
+function declarationParity(r,files,original){
+  if(!closure(r,files)||!spans(r,files,original)||r.virtual.reachable.length||r.virtual.links.length!==3)return false;
+  if(r.counts.edges.verified!==3||r.counts.bindings.verified!==3)return false;
+  return r.edges.every(e=>e.status==='verified'&&e.typeOnly&&e.virtual.declarationOnly===true&&e.virtual.to===e.native.file)
+    &&r.virtual.edges.every(e=>e.declarationOnly===true&&e.lane==='type'&&e.resolutionMode==='cjs')
+    &&r.virtual.links.every(l=>l.declarationOnly===true&&l.lane==='type')
+    &&r.bindings.every(b=>b.status==='verified'&&b.typeOnly&&b.relation==='exact'&&b.virtual.declarationOnly===true&&b.native.declarations.length===1
+      &&b.matched?.file===b.native.declarations[0].file&&b.matched?.start===b.native.declarations[0].start&&b.matched?.end===b.native.declarations[0].end
+      &&b.virtual.declaration?.file===b.matched.file&&b.virtual.declaration?.start===b.matched.start&&b.virtual.declaration?.end===b.matched.end);
+}
 export function measureTypeFest(read){
   const {'package.json':metadata,...files}=loadTypeFestMap(read);const gate=measureProject(files,{compiler:slice.compiler,omitted:[]});
   const original=compareNativeImports({files:{...files,'package.json':metadata},compiler});const generated={},roots=[];
@@ -73,7 +83,14 @@ export function measureTypeFest(read){
   const spanParity={original:spans(original,files,true),reprint:!!reprint&&spans(reprint,generated,false)};
   if(!spanParity.original||!spanParity.reprint)failures.push('native target/span mismatch');
   if(original.status!=='measured'||reprint?.status!=='measured'||identity(original)!==identity(reprint))failures.push('native/virtual evidence changed on reprint');
-  return {id:slice.id,repository:slice.repository,commit:slice.commit,license:slice.license,alternativeLicense:slice.alternativeLicense,metadata:slice.metadata,compiler,entry:slice.entry,coverage:{...gate.coverage,roots},files:gate.files,diagnostics:gate.diagnostics,graphRoundTrip:gate.graphRoundTrip,nativeClosure,spanParity,nativeEvidence:{original:summarize(original),reprint:reprint?summarize(reprint):null},failures,limitations:['Static declaration-only transitive dependency map, not all type-fest. Native closure is not virtual readiness: unresolved virtual declarations are explicitly reported. No external runtime execution.']};
+  const explicit=source=>compareNativeImports({files:{...source,'package.json':metadata},entry:slice.entry,compiler,resolution:'NodeNext-declarations'});
+  const optOriginal=explicit(files),optReprint=reprint?explicit(generated):null;
+  const optParity={original:declarationParity(optOriginal,files,true),reprint:!!optReprint&&declarationParity(optReprint,generated,false)};
+  if(!optParity.original||!optParity.reprint)failures.push('explicit declaration-only edge/binding/closure mismatch');
+  if(optOriginal.status!=='measured'||optReprint?.status!=='measured'||identity(optOriginal)!==identity(optReprint))failures.push('explicit native/virtual evidence changed on reprint');
+  if([original,reprint].some(r=>r?.counts?.edges?.mismatch!==3||r?.counts?.bindings?.mismatch!==3))failures.push('legacy mismatch baseline changed');
+  const evidence=r=>r?{...summarize(r),runtimeReachable:r.virtual?.reachable??null}:null;
+  return {id:slice.id,repository:slice.repository,commit:slice.commit,license:slice.license,alternativeLicense:slice.alternativeLicense,metadata:slice.metadata,compiler,entry:slice.entry,coverage:{...gate.coverage,roots},files:gate.files,diagnostics:gate.diagnostics,graphRoundTrip:gate.graphRoundTrip,nativeClosure,spanParity,nativeEvidence:{original:summarize(original),reprint:reprint?summarize(reprint):null},resolutionEvidence:{legacy:{original:evidence(original),reprint:evidence(reprint)},'NodeNext-declarations':{parity:optParity,original:evidence(optOriginal),reprint:evidence(optReprint)}},failures,limitations:['Static declaration-only transitive dependency map, not all type-fest. Legacy mismatches remain measured; explicit opt-in verifies declaration links, not runtime providers or default readiness. No external runtime execution.']};
 }
 export async function fetchTypeFest(cache){
   for(const e of entries)cacheFile(cache,e.path);
