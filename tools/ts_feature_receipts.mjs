@@ -10,7 +10,7 @@ import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-export const MANIFEST_VERSION = 12;
+export const MANIFEST_VERSION = 13;
 const VERSION = MANIFEST_VERSION;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
@@ -131,10 +131,18 @@ export const manifest11 = deepFreeze([...originalMappings,...extended,...p0,...p
 // mapping and original fixture/cache evidence remain immutable in manifest11
 // and in the reviewed historical Git tree. No old result becomes a new receipt.
 const DATE_FNS_COMPUTATION_EVIDENCE='f041c2cc8991cd9dddc0e3b5b56e8bcba92e36b1';
-export const manifest=deepFreeze(manifest11.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
+export const manifest12=deepFreeze(manifest11.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
   fixtureBlob:'0da3f58ae7802babc4e801a1e43f74399a366288',
   evidenceCommit:DATE_FNS_COMPUTATION_EVIDENCE,
   compilerBasis:m.compilerBasis.replace('Four files still have opaque descendants, raw AST differences separate.','Two exact files still have one opaque expression and one opaque type member; five authentic conditional/mapped roots in FPFn and FormatDistanceLocale and their raw AST parity are asserted. Other raw AST differences remain separate.')
+}:m));
+// Version 13 changes only the measured native construction coverage in the
+// date-fns fixture/current origin/basis. The complete historical manifest12
+// and older evidence rows remain immutable; no receipt is transferred.
+export const manifest=deepFreeze(manifest12.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
+  fixtureBlob:'170e5c6e6ae1deeb6a936094a5dc431302108e1c',
+  evidenceCommit:'00b2312f6eff64606d01e77940918b6a483979f0',
+  compilerBasis:m.compilerBasis.replace('Two exact files still have one opaque expression and one opaque type member;','Only src/types.ts still has one opaque PropertySignature; zero opaque expressions; modeled expressions 178 and types 757. Both constructFrom imports retain exact original [1605,2152) and reprint [177,743) native/virtual declaration spans;')
 }:m));
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
