@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a627-5f62-74ef-809d-95a8b4142d96",
+  "number": 143,
+  "title": "Verify native ordinary expression semantics",
+  "kind": "task",
+  "description": "P0 EXPR-01 arithmetic, strict equality, relational, logical, unary, conditional and template. Add exact native remainder/exponentiation/unary plus where proven; preserve original JS semantics, checked portability and previous serialized schemas. Authored compiler/runtime controls and literal matrix evidence, actual zero-skip gates.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic TS feature matrix before expanding languages.",
+  "acceptance": [
+    {
+      "text": "Native operator structured and validated exact fidelity",
+      "met": false
+    },
+    {
+      "text": "Seven bounded authored runtime and compiler control families",
+      "met": false
+    },
+    {
+      "text": "Portable and prior reader compatibility",
+      "met": false
+    },
+    {
+      "text": "Independent review and exact gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T03:45:27.906Z",
+  "updatedAt": "2026-12-24T03:45:30.023Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T03:45:29.974Z",
+    "expiresAt": "2026-12-24T04:45:29.974Z"
+  }
+}
