@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5d6-d64b-7f75-a1fa-6c061f7100ce",
+  "number": 138,
+  "title": "Harvest second bounded P0 TypeScript execution receipt group",
+  "kind": "task",
+  "description": "Integrate independently reviewed fixed-allowlist 12 additional P0 named test execution mappings and literal matrix proposals, preserving original 24 pins/digests and explicitly unattested readiness. Use exact combined gates.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Grow auditable measured case evidence without claiming semantic release attestation.",
+  "acceptance": [
+    {
+      "text": "Exact reviewed runner and literal matrix proposals",
+      "met": false
+    },
+    {
+      "text": "All 36 current receipts match accepted digests",
+      "met": false
+    },
+    {
+      "text": "Complete combined gates and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T02:17:29.931Z",
+  "updatedAt": "2026-12-24T02:17:31.875Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T02:17:31.828Z",
+    "expiresAt": "2026-12-24T03:17:31.828Z"
+  }
+}
