@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-e713-76e4-97bd-c9e1af0292e8",
+  "number": 182,
+  "title": "Plan optional external native writer interoperability pilot",
+  "kind": "task",
+  "description": "After module SDK conformance LIRA-181 and separate owner direction, plan interoperability with an external trusted writer such as the colleague GDScript visitor. Add optional LIRA-180 as a dependency only if project/map capability is genuinely required by the pilot. Keep engine integration and writer ownership external, use self-authored equivalent fixtures or licensed/authorized examples. Explicit numeric domain, unsupported diagnostics and docs sidecar. Do not copy external source, contact the colleague or implement a GDScript reader in core.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [
+    "deferred",
+    "owner-review-required"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "Real consumer feedback should validate the extension point, not drive premature language expansion.",
+  "acceptance": [
+    {
+      "text": "Owner authorizes optional pilot separately and fixture rights are verified",
+      "met": false
+    },
+    {
+      "text": "Bounded native runtime comparisons and refusal cases recorded with actual environment",
+      "met": false
+    },
+    {
+      "text": "External caller layout stays external",
+      "met": false
+    },
+    {
+      "text": "No core GDScript or language-completeness claims",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:11.635Z",
+  "updatedAt": "2026-12-24T19:13:23.140Z"
+}

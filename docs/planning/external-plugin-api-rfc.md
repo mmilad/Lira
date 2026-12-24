@@ -1,0 +1,177 @@
+# RFC — External language writer SDK
+
+**Status: PROPOSED — planning only.** No implementation or new language support is approved here. TypeScript remains the first language to make fully reliable. Research baseline: published develop ce984694a82eba9ff3ef78917f9229e4e653f911 (PR #74); rechecked against published develop ea4a9a666dab562cf4a4e2bfbf4ce641ce56baa1 (PR #76) before recording the plan. Deno, Godot and external compatibility are verification goals, not established results.
+
+## 1. Motivation and scope
+
+Lira is a converter: source → validated common IR → output. Readers turn source into IR; writers turn IR into a target language. Either role can exist independently. The public API should feel the same regardless of selected language.
+
+The public Mimico PoC generates TS from a Lira core and separately emits GDScript. Its generator imports a pinned vendor checkout's root API, requests TS/JSON and calls a separate visitor with versioned IR, documentation and module configuration. The Deno caller owns file I/O/layout/cleanup; the visitor rejects unsupported node fields/numeric modes. Requirements LIRA-040/042 request explicit IR versions and a native backend extension with symbols/diagnostics/spans. The README reports a previous checkpoint pinned to Lira b8df6297eb115b1b4c793c6dcc58b2c96d9f6c59 and later verification limitations; this is their report, not Lira's verification of the project.
+
+Lira exports parse, validate, convert, compile, resolveProject and symbolsOf; Target is a closed built-in union. Conversion returns suggested names/code/issues, not writes or execution. D056/LIRA-52 documents internal PLUGINS/WRITERS/keyword checks, not public registration or semantic proof. The private alpha package has root/optional source-profile entries; public registry/Deno support not established.
+
+**Goals:** minimal public converter and writer-author API, explicit compatible exchange contracts, reuse validation/keywords/symbols/spans/project facts and refusal conventions, deterministic external writer without private imports, independent conformance and straightforward migration.
+
+**Non-goals:** GDScript implementation or arbitrary TS translation, new numeric semantics, engine/physics/network adapters, marketplace or automatic installs, HTTP service, implicit filesystem lookup, arbitrary IR extension, untrusted executable loading, replacement of built-ins, new GUI/CLI configuration. Reader and untrusted execution contracts are later milestones. No implementation until owner directs it.
+
+## 2. Minimal public API (proposed)
+
+Keep the existing `convert(input, {target})` signature, root/TypeScript/Python exports and default behavior. Add a scoped factory and a writer helper via a public SDK subpath such as `@mmilad/lira/plugin`. No competing conversion syntax, writer-specific compile method or global registry.
+
+Five-line consumer (illustrative, exports not current):
+```ts
+import { createLira } from '@mmilad/lira/plugin';
+import { typescript } from '@mmilad/lira/typescript';
+import { gdscript } from 'my-gdscript-writer';
+const lira = createLira({ plugins: [typescript, gdscript] });
+const result = lira.convert({ from: 'ts', source: code }, { target: 'gdscript' });
+```
+
+The proposed built-in adapter export from existing /typescript is not present today; add only the composable adapter needed, not another parser/package. Portable users need no optional TS compiler: createLira({plugins:[gdscript]}).convert({from:'lira',source}, {target:'gdscript'}). The host routes input/target, validates, negotiates versions, checks capability and returns existing result-style data. Same target option (single target or nonempty array); per-target outcomes remain independent. As today, Result.ok is false if any issue is blocking, even when another requested target returns files; callers inspect files and issues for partial success. Existing parse/validate/compile/etc. stay where already exposed, do not duplicate them without a real need.
+
+Tiny writer example (deliberately narrow mock, not GDScript):
+```ts
+import { defineWriter, portableV1 } from '@mmilad/lira/plugin';
+export const example = defineWriter({
+  id: 'my-text',
+  accepts: portableV1,
+  supports: ['decl.function'], // add all actually supported features
+  emit({ ir }) {
+    return { files: [{ name: 'module.txt', code: renderSupportedSubset(ir) }] };
+  },
+});
+```
+
+portableV1 is a proposed SDK-owned frozen contract descriptor; the shown support list is deliberately narrow; real writers declare required child/types/modifiers/variants and refuse unsupported contexts. defineWriter derives current API metadata and conservative defaults: module-only, foreign/unknown opaque refused, source maps absent. Plugin/package version and compatibility metadata are supplied once deterministically, no filesystem discovery. A release must have a concrete plugin version, accepted contract and feature set. Target ID short/unique, reject invalid/reserved/duplicate IDs, no built-in overrides. SDK adds target/provenance, validates outputs and attaches valid host-derived diagnostics/spans by path.
+
+emit receives readonly IR plus useful optional context and returns files/issues; optional check(ctx), optional maps/project support. Omitting check means emit itself must refuse unsupported contextual semantics before output is accepted; no hook waives host checks. Public helpers traverse/query IR without private parser objects. Advanced version/project/map options are opt-in. The SDK owns the validation/versioning protocol internally; don't burden simple authors or users with it.
+
+Reader and Writer remain architectural counterparts. Initial public extension is **writer-only**. Built-in reader composition is distinct from a public external reader SDK, which needs its own source/span/namespace/opaque validation later. Writers do not depend on specific reader implementations.
+
+## 3. Version and compatibility contract
+
+Separate four meanings of version:
+
+| Axis | Rule |
+|---|---|
+| Host package SemVer | Shipped implementation. Don't silently break an explicitly stable SDK contract during alpha. |
+| Plugin API version | Writer lifecycle/manifest/context/result protocol; initial exact major 1, additive minor rules documented. Plugin implementation has its own independent version. Reject unsupported API major before invocation. |
+| IR document version | Actual numeric versioned JSON envelope. Current v1/v2 and v3 strict native trivia have existing semantics; don't reinterpret old documents. |
+| IR contract revision/feature set | Frozen published identifier of precise schema/profile and semantic feature/variant catalog. Numeric v2 alone is insufficient because native shapes evolved under it. Exact descriptor first; explicit tested additive compatibility ranges only later. |
+
+Follow current IR contract, not an oversimplified "v1 portable, v2 native" rule: historical equality, opaque and source profiles have precise constraints, v3 reserved for explicit strict native TypeScript trivia. Preserve legacy behavior and defaults. An exact requested numeric version may refuse if lossless representation is impossible; never drop fields/trivia/opaque, erase profile or change equality semantics. Newer envelope carrying older payload must be explicitly permitted/tested or refused. Unwrapped IR uses current validation; persisted documents should be versioned. Legacy JSON envelopes lack proposed revision marker: document legacy decoding to validated canonical snapshot; don't guess a writer's contract. The SDK descriptor can initially carry revision identity without changing old envelopes.
+
+Publish schema/semantic catalog with exact identifiers, tracked canonical digests (audit, not sole compatibility protocol), variant and field relationships rather than node kind alone. New features under existing numeric version receive a new catalog revision; unsupported shapes/fields refuse before emit. Freeze **published contract revisions**, not all ongoing v2 implementation.
+
+Typical callers negotiate automatically through supported descriptors; advanced optional conversion options can request an exact representable document version and, when needed, contract revision. No new required argument. Internal order:
+1. Validate manifest/API major/IDs.
+2. Parse using specified reader/profile, validate original IR/version and requested representation; refuse invalid/unrepresentable versions instead of fallback.
+3. Derive validated exact revision/required features and provenance from host, not plugin claims.
+4. Match accepted profile/version/catalog revision and supported actual features; unknown fields/new variants refuse.
+5. Apply contextual checks, emit and validate result. Preserve independent target outcomes.
+
+Plugin API/IR contract versions are **not** receipt/evidence registry schema versions. Historical test manifests/registries remain immutable evidence; don't repin merely to introduce SDK.
+
+## 4. Internal writer contract
+
+defineWriter builds an immutable validated manifest: ID/plugin/API version, writer role, accepted profile-document-version-revision descriptors, exact features/variants, optional check/maps/project capabilities, options validation and opaque policy. Default foreign/unknown opaque refusal; future same-language exact opaque writing needs native checked re-import. No arbitrary IR extension in v1.
+
+**Host input:** validate schema/profile/semantics and derive facts; don't trust caller-asserted validated brands, symbols, keywords or ranges. Safely copy/freeze JSON-like data (reject cycles, executable/accessor/prototype tricks); no compiler AST objects. Snapshot binds paths/facts/spans to one revision. Writer context exposes:
+- Versioned document / readonly ir alias, profile/contract/feature inventory per path, revision provenance.
+- Available spans, lexical links, symbols, diagnostics; original source only if supplied and needed. JSON reconstructed coordinates labelled reconstructed. Unresolved/external/opaque/signature/absent facts explicit, no guessed types/provenance.
+- Module identity, optional project snapshot, validated target-specific data options. Reuse public data types or SDK-specific additive types if current Issue/Target/Symbol contracts cannot carry plugin IDs.
+- Read-only path traversal, feature discovery and symbol/path lookup helpers. No private imports or mutable global state.
+Test actual mutation/cross-host data integrity; readonly types/freeze are not security isolation.
+
+**Capability/preflight:** combine D056 keyword discovery with exact variant/field/profile checks. Manifest support is declaration, not proof. Report all unsupported required features by known path; writer can't waive host checks. Supported syntax may still refuse numeric bounds, int/float/overflow/division/index behavior, unknown type, target identifier/annotation, module dependencies or receiver/evaluation order. Optional check convenient; emit refuses newly discovered unsupported context. No raw foreign opaque or guessed lowerings.
+
+**Output/diagnostics:** validate issue/result shape, discard all files for blocked target/request scope; invalid input blocks all, target-local refusal only that target. Unrelated targets succeed in request order; overall Result.ok remains false when any blocking issue exists. Existing built-in nonblocking compiler diagnostics unchanged; external writer blocks absent semantic facts when necessary. Catch exceptions/invalid result as structured failures without host secrets/paths. Proposed SDK-specific codes align with existing conventions: plugin-api-incompatible, plugin-contract-incompatible, ir-version-not-representable, plugin-id-conflict, unsupported-output (keyword/path/target), plugin-context-unsupported, plugin-invalid-result, plugin-exception, plugin-map-invalid. Issue has plugin/target, code, message, blocking, severity, optional verified IR path/keyword and source/generated file/range; host derives location only from matching snapshot. Structural validation isn't target semantic proof.
+
+## 5. Optional project context, mappings and file ownership
+
+Module-only first: complete the public package and module conformance gate (LIRA-181) before optional project/map capability (LIRA-180). The module SDK does not require either extension. Caller supplies explicit project-relative POSIX path → source map and entry/profile/resolution options; no filesystem walk/network/package lookup. Reuse documented public resolveProject/native evidence where available and keep virtual/compiler resolution separate. Type-only/declaration-only endpoints not runtime imports; missing, outside, external, opaque and unverified stay distinct. Don't guess bindings. A project writer receives validated module snapshots and graph only when supported, refuses missing required facts. Module-only writer requested for project output refuses, not invents a package.
+
+Host is data-in/data-out. Writer returns relative logical names/code with target, revision and module metadata, deterministic order. No writes/deletion. Validate paths: no absolute/root/drive/UNC/URI, backslash, dot/dotdot, empty segments or NUL. Reject duplicate/casefold-colliding output names per explicit cross-target layout policy. Optional caller namespace/prefix can disambiguate, not mandatory. Caller owns disk persistence and cleanup including checking real paths/symlinks; virtual validation cannot certify physical path safety. Never modify caller's existing files.
+
+Optional project/map work (LIRA-180) verifies its own fresh-package and native conformance; this is not part of the initial module gate. Maps use half-open UTF-16 offsets into generated text with IR path and source file/range when known, matching revision. Validate bounds/order/path/source identity, allow documented innermost-node overlaps. Distinguish exact vs ancestor-derived source and synthetic/unmapped; missing map explicit, no fake original span from reconstructed JSON. Validate claimed partial/complete mapping through conformance. Diagnostics use verified source/generated file and range. No automatic docs reconstruction or comment loss disguised as success; initial writer may receive explicit documentation sidecar as options.
+
+## 6. Example compatibility/refusal matrix (not tested claim)
+
+| Request | Expected |
+|---|---|
+| Valid portable input, exact accepted contract and all actual features/context | Invoke writer; files/issues |
+| Native-only v2/v3 with v1 requested | Refuse if not losslessly representable |
+| Unknown document version or revision | Refuse before writer |
+| Recognized kind, unsupported new field/variant | Invalid schema or unsupported feature |
+| Known numeric version, wrong profile | Refuse incompatible contract |
+| Foreign opaque/unsupported required syntax | Blocking issue at known path; no target file |
+| Known syntax, unsupported int/float/index semantics | Contextual refusal |
+| Valid target A, refused target B | A files retained, B absent; Result.ok false because B blocks |
+| Bad path/map/duplicate output/partial + blocker | Reject target result |
+| Unsupported plugin API major, duplicate or built-in ID | Reject registration/invocation |
+| Changed writer implementation, unchanged manifest | Re-run conformance; no automatic equivalence proof |
+
+## 7. Trust and execution
+
+A caller-imported in-process ESM plugin is intentionally trusted code, like any selected dependency. It can access ambient runtime FS/net/global state; freeze, worker or manifest does **not** provide a security sandbox. Initial SDK accepts only explicit trusted local writer objects; no implicit imports from URLs/paths, discovery/install, eval, command invocation, host FS/network access capability, generated program execution. Caller may perform authorized I/O outside host. Trusted sync code may hang; no promised hard timeout/security isolation. Ordinary exceptions and invalid outputs fail target, but malicious code execution is out of v1 scope.
+
+Future untrusted adapter separately needs serialized protocol, explicit runtime permissions, OS/process controls for Node/Deno, no shell execution, time/memory limits/cancellation and adversarial tests. Do not equate Deno permission flags or a Node worker with security certification. HTTP transport only with later real demand.
+
+## 8. Migration for an external GDScript writer (optional pilot)
+
+Current Mimico workflow unchanged. After SDK conformance, keep writer and engine/physics/network adapters in their own repo. Pin installed package or approved tarball / public SDK entry rather than private imports; public npm release not assumed. Wrap existing IR visitor with defineWriter, declare tested profiles/versions/contracts/features and numeric domain. Keep caller-owned Deno I/O, layout and manifest cleanup. Numeric mode, documentation sidecar, module configuration explicit validated options; game roles stay external. Reuse host facts where exact, retain writer-specific numeric/bounds and unsupported node checks. Request exact representable version where necessary; preserve known mixed legacy documents without blanket downgrade.
+
+Pilot representative self-authored equivalent small fixtures for classes/methods/properties, arrays/loops/calls and supported numeric/domain rules. Verify native results/errors in actual GDScript/Godot and TS/Deno where supported; no claim of general translation, physics/network correctness or arbitrary integer semantics. Reuse colleague's own fixtures only under appropriate licensing/permission; no implementation copying, repo edits or contact in this plan. No GDScript reader implied. Keep pilot and core TypeScript readiness separate.
+
+## 9. Conformance and acceptance gates
+
+- Public contract/version positives and negatives from section 6; compatible legacy v1/v2/v3 defaults, exact requested version/revision, lossless refusal, malformed manifest/unknown field/shape/feature and ID conflicts. Spy proves no writer invocation on preflight blocker.
+- Initial module gate: independent mock writer package, public typed SDK imports and minimal factory/defineWriter sample. Authored supported cases and numeric/unknown-fact negatives, mutation/cross-host integrity, exceptions/partial results, independent target success with Result.ok false if any blocking issue, invalid/colliding paths and result validation. No execution of submitted code.
+- Optional project/map gate after module package conformance: explicit project authored import/link positive and missing/type-only/declaration-only/opaque/unverified negatives; graph/map/path fidelity including exact UTF-16 astral/CRLF maps/diagnostics, synthetic/unmapped and invalid mapping cases. No invented symbols, no implicit I/O. Native evidence only if verified. Repeat fresh Node and actual Deno package checks for the optional capability.
+- Fresh installed/tarball ESM consumer Node 24 and strict types; portable root/writer must not load optional TS/Python deps or add runtime dependency. Actual Deno 2 version/package import tested without separate Node binary if supported, offline after dependency setup; Node shim is not Deno proof. Distinguish package runtime from Deno-specific language resolution. Existing browser/Node consumers unchanged; browser extension host optional until tested.
+- Existing full strict TypeScript gate on exact candidate (actual browser, package, frozen/real corpora and historical receipts/variant checks). Unaffected outputs exact or separately justified; no casual repins. Plugin conformance distinct from TS readiness. Record commands/version/commit and independent review. Missing runtime = pending.
+- Docs minimal samples, contract matrix, version refusal, trust/data ownership/diagnostics/migration, actual install path/private alpha limits. External native writer proof only from independent native checks. No publication promise without release authorization.
+
+## 10. Plantool work packages (planned)
+
+LIRA-175 is the initiative under LIRA-52, related to LIRA-4/14/17/23. Historical decisions and evidence remain unchanged. The owner-approval gate LIRA-176 stays open; all implementation tasks explicitly depend on it. LIRA-177–181 are TODO, not assigned or started. LIRA-182–184 are deferred in planning and require separate scope approval. No acceptance criterion is claimed complete.
+
+| Ticket | Work and acceptance boundary |
+|---|---|
+| LIRA-176 | Independent RFC/design review, resolve findings, explicit owner approval of bounded implementation. No product changes before approval. |
+| LIRA-177 | Freeze initial supported IR contract descriptors, compatible legacy decode/defaults, exact requested version/refusal, profile/feature/variant invariants and immutable evidence. |
+| LIRA-178 | Minimal defineWriter and scoped factory using existing convert, public typed consumer, explicit accepted contracts/features, reject invalid/duplicate IDs, no new unnecessary deps or optional-parser regressions. |
+| LIRA-179 | Validated module host, immutable snapshot and public helpers; preflight spy, contextual/opaque refusal, independent targets, mutation/exceptions/partial outputs/invalid paths; no implicit I/O or generated execution. |
+| LIRA-180 | Optional project context and provenance maps after 181, fresh package and project/map-specific conformance with authored positive and missing/type-only/opaque/unverified cases, exact UTF-16 paths and no fabricated original ranges/bindings; not required for module SDK. |
+| LIRA-181 | Initial module-only fresh package and actual Node/Deno consumer/conformance, core version/refusal/path/output checks, documented version/commands, exact strict TypeScript gate and unchanged historical evidence; no npm publication without authorization. |
+| LIRA-182 | Optional external native writer pilot after module conformance and separate owner/fixture permission; add 180 only if project/maps genuinely needed. Bounded actual native results and errors; no core new language claim. |
+| LIRA-183 | Deferred external reader design review after writer conformance and TS priority review, no new reader implementation. |
+| LIRA-184 | Deferred untrusted executable isolation research only with actual demand/owner direction; independent threat model/control requirements, no initial sandbox claim. |
+
+Dependencies: LIRA-176 directly blocks LIRA-177–185; LIRA-177 → 178 → 179 → 181 is the module-only SDK milestone. Optional LIRA-180 depends on 179 and 181 and has its own project/map conformance (not a prerequisite for 181). LIRA-182/183/184 additionally depend on 181 and are separately gated/deferred, not automatically started at its completion. Add 180 as a pilot dependency only later if genuinely necessary. LIRA-175 remains in planning. All planned implementation tickets have individual evidence-based acceptance criteria in Plantool.
+
+Separate follow-on design: [Issue #75](https://github.com/mmilad/Lira/issues/75) is tracked as **LIRA-185** (in planning, unassigned, owner gate 176). LIRA-28/D070 already cover explicit file-map resolution, not first-class hierarchical logical identities. Design logical hierarchy independently of physical paths, flat v1 compatibility, exact version negotiation, ambiguity/collision handling and safe deterministic target layout. Dotted syntax is only a proposal. Related to optional LIRA-180; not a prerequisite for it or the initial module SDK. Later implementation needs an explicit owner decision.
+
+## 11. Decisions and alternatives
+
+Retain standalone raw IR consumers, but they repeat validation/version/diagnostic plumbing. Reject exposing mutable internal tables or expanding global compile semantics to arbitrary strings immediately. Additive scoped factory with registered targets preserves existing typed built-ins. No HTTP/marketplace before demand. External GDScript pilot after SDK, not a core dependency. Freeze exact published contract revisions, not all active v2 shapes forever.
+
+Recommend trusted local module writer first, one familiar convert method, composed built-in readers and tiny defineWriter helper. Advanced version/maps/project options only as needed. Owner asked for planning first; ask further decisions only for external fixture permission/contact, publication, untrusted execution or change in language implementation scope. No development/release/external communications authorized.
+
+## References
+
+Own exact reviewed PR74 base (recheck latest before committing):
+- [D056/LIRA-52 internal plugins](https://github.com/mmilad/Lira/blob/ce984694a82eba9ff3ef78917f9229e4e653f911/docs/planning/language-plugins.md)
+- [Conversion API](https://github.com/mmilad/Lira/blob/ce984694a82eba9ff3ef78917f9229e4e653f911/docs/conversion-api.md)
+- [IR exchange contract](https://github.com/mmilad/Lira/blob/ce984694a82eba9ff3ef78917f9229e4e653f911/docs/ir-contract.md)
+- [Public API/types](https://github.com/mmilad/Lira/tree/ce984694a82eba9ff3ef78917f9229e4e653f911/api)
+- [Internal keyword tables](https://github.com/mmilad/Lira/blob/ce984694a82eba9ff3ef78917f9229e4e653f911/tools/keywords.mjs)
+- [Package exports](https://github.com/mmilad/Lira/blob/ce984694a82eba9ff3ef78917f9229e4e653f911/package.json)
+
+External public example, read only:
+- [Mimico README/report limitations](https://github.com/erfan-robot/multiplayer_lira_core)
+- [Requirements P0 custom backend, LIRA-040 and LIRA-042](https://github.com/erfan-robot/multiplayer_lira_core/blob/main/REQUIREMENTS.md)
+- [Generator](https://github.com/erfan-robot/multiplayer_lira_core/blob/main/tools/generate.ts)
+- [Native visitor](https://github.com/erfan-robot/multiplayer_lira_core/blob/main/compiler/emit-ir.mjs)
+
+No source implementation copied; no repository changes made in drafting.

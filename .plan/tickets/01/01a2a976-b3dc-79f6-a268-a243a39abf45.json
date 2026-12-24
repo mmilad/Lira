@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-b3dc-79f6-a268-a243a39abf45",
+  "number": 176,
+  "title": "Review and approve the proposed writer SDK RFC",
+  "kind": "task",
+  "description": "Review docs/planning/external-plugin-api-rfc.md as a design artifact, including the minimal createLira.convert and defineWriter surface, exact compatibility contract, trusted local runtime, role separation and proposed tickets. This gate is not complete until Milad explicitly approves implementation scope after design review. No implementation while pending.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [
+    "planning-only",
+    "awaiting-owner-review"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "The owner asked for detailed planning first; preserve the distinction between agreeing to plan and authorizing development.",
+  "acceptance": [
+    {
+      "text": "Independent design review resolves findings",
+      "met": false
+    },
+    {
+      "text": "Owner confirms the bounded module writer direction and implementation authorization explicitly",
+      "met": false
+    },
+    {
+      "text": "No product changes or language support claims before approval",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:10:58.524Z",
+  "updatedAt": "2026-12-24T19:10:58.524Z"
+}

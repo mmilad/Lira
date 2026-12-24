@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-f851-7fa6-aaa4-6f244bb24c3c",
+  "number": 184,
+  "title": "Defer untrusted plugin execution isolation research",
+  "kind": "task",
+  "description": "Only with later real demand and owner direction, research separate serialized executable boundary, OS/runtime permission model, time/memory limits, cancellation and adversarial tests across Node and Deno. Trusted in-process ESM and data freezing are not sandboxing. Not an acceptance condition for the first SDK.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [
+    "deferred",
+    "owner-review-required"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "Protect the user from a false security guarantee without burdening the initial trusted local workflow.",
+  "acceptance": [
+    {
+      "text": "Concrete need and owner scope recorded before work",
+      "met": false
+    },
+    {
+      "text": "Independent threat model and actual isolation controls specified",
+      "met": false
+    },
+    {
+      "text": "No isolation or security certification inferred from readonly data or workers alone",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:16.049Z",
+  "updatedAt": "2026-12-24T19:11:16.049Z"
+}
