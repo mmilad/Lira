@@ -7,6 +7,7 @@ import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
 import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault } from "./native-projections.mjs";
+import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
 import { TS_HELPERS, nativeSpreadSpelling } from "../emitters.mjs";
@@ -46,85 +47,10 @@ function identifier(n) {
   return n.text;
 }
 
-// D059: an unmodeled type is kept as an opaque type with its original text.
-// The analysis that is running records its source range (synchronous only).
-let typeOrigins = null;
-// LIRA-126: only compiler-proven tuple modifier/order errors keep their
-// exact native tuple text. This preserves raw diagnostic excerpts without
-// guessing whether a variadic generic rest is legal.
-const TUPLE_FORM_DIAGNOSTICS = new Set([1257,1265,1266,2574,5085,5086,5087]);
-const tupleDiagnosticsByFile = new WeakMap();
-// Compiler diagnostics can include the literal type syntax as their source
-// excerpt. Keep affected newly modeled native forms exact, never normalize
-// or suppress their diagnostic facts.
-const NATIVE_GENERIC_FORM_DIAGNOSTICS = new Set([2314,2344,2707]);
-const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2677,2680,2706,...NATIVE_GENERIC_FORM_DIAGNOSTICS]);
-const functionTypeDiagnosticsByFile = new WeakMap();
-// Native structural forms preserve exact syntax when the isolated compiler
-// diagnoses any part of the newly modeled form. Do not normalize excerpts.
-const structuralDiagnosticsByFile = new WeakMap();
-const structuralCheckersByFile = new WeakMap();
-// The single-unit compiler deliberately does not resolve other files. A
-// checker alias to an external module can hide a constraint error (TS2344)
-// or a structural incompatibility from this pass. Keep the newly modeled
-// native syntax exact at the smallest uncertain boundary when its writer
-// would respell any token/trivia that a project diagnostic might quote.
-function inferredClassShape(d) {
-  return d.members.some(m=>{
-    if(ts.isPropertyDeclaration(m)) return !m.type;
-    if(ts.isMethodDeclaration(m)||ts.isGetAccessorDeclaration(m)) return !m.type || m.parameters.some(p=>!p.type);
-    if(ts.isConstructorDeclaration(m)||ts.isSetAccessorDeclaration(m)) return m.parameters.some(p=>!p.type);
-    return false;
-  });
-}
-function externalTypeReference(n,seen=new Set()) {
-  const checker=structuralCheckersByFile.get(n.getSourceFile());
-  if(!checker) return false;
-  if(ts.isImportTypeNode(n)) return true;
-  let name=ts.isTypeReferenceNode(n)?n.typeName:ts.isExpressionWithTypeArguments(n)?n.expression:ts.isTypeQueryNode(n)?n.exprName:ts.isComputedPropertyName(n)?n.expression:null;
-  if(!name) return false;
-  while(ts.isQualifiedName(name)||ts.isPropertyAccessExpression(name)) name=ts.isQualifiedName(name)?name.left:name.expression;
-  if(!ts.isIdentifier(name)) return true;
-  const symbol=checker.getSymbolAtLocation(name);
-  if(!symbol || (symbol.flags&ts.SymbolFlags.Alias)) return true;
-  const local=(symbol.declarations??[]).filter(d=>d.getSourceFile()===n.getSourceFile());
-  // Check query-dependent uncertainty before the visited-type guard: a
-  // prior ordinary type reference to a class is not proof of its value type.
-  if(local.length&&(ts.isTypeQueryNode(n)||ts.isComputedPropertyName(n))) return true;
-  if(seen.has(symbol)) return false;
-  seen.add(symbol);
-  // Local value types can be inferred through arbitrarily many initializer,
-  // factory and function-body references. The isolated checker cannot prove
-  // their project-dependent types. A local typeof/computed-key symbol or a
-  // class with inferred member types is uncertain, not a guessed constraint.
-  // The caller still keeps valid original spellings structured when exact.
-  // Local named type declarations can also transitively carry a constraint;
-  // follow same-file type syntax only, with a visited set for recursion.
-  return local.some(d=>{
-    if(ts.isModuleDeclaration(d)) return true;
-    if(ts.isClassDeclaration(d)&&inferredClassShape(d)) return true;
-    return (ts.isTypeAliasDeclaration(d)||ts.isTypeParameterDeclaration(d)||ts.isInterfaceDeclaration(d)||ts.isClassDeclaration(d)) && searchExternalTypeUse(d,seen);
-  });
-}
-function searchExternalTypeUse(n,seen) { return externalTypeReference(n,seen) || !!ts.forEachChild(n,c=>searchExternalTypeUse(c,seen)); }
-function hasExternalTypeUse(n) { return searchExternalTypeUse(n,new Set()); }
-function inExternalTypeApplication(n) {
-  for(let parent=n.parent;parent;parent=parent.parent) {
-    if((ts.isTypeReferenceNode(parent)||ts.isExpressionWithTypeArguments(parent)) && parent.typeArguments?.some(a=>a.pos<=n.pos&&a.end>=n.end) && externalTypeReference(parent)) return true;
-    if(ts.isStatement(parent)) break;
-  }
-  return false;
-}
-function exactStructuralType(n,uncertain) {
-  const value=type(n,true);
+function exactStructuralType(context, n,uncertain) {
+  const value=type(context, n,true);
   if(!uncertain || emitTsType(value)===n.getText()) return value;
-  const retained=opaque(n,"kind");typeOrigins?.set(retained,n);return retained;
-}
-const hasStructuralDiagnostic = n => structuralDiagnosticsByFile.get(n.getSourceFile())?.some(d => d.start < n.end && d.end > n.getStart());
-const hasFunctionFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
-const hasGenericFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>NATIVE_GENERIC_FORM_DIAGNOSTICS.has(d.code) && d.start>=n.getStart() && d.end<=n.end);
-function tupleHasFormDiagnostic(n) {
-  return tupleDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
+  const retained=opaque(n,"kind");context.origins.set(retained,n);return retained;
 }
 // LIRA-107: TypeScript-only type kinds (`ts.` prefix) record their exact
 // source range; portable kinds keep their earlier, span-free form.
@@ -134,22 +60,22 @@ function tupleHasFormDiagnostic(n) {
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
 const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple", "ts.function", "ts.type_literal"]);
-function type(n, exact = false) {
+function type(context, n, exact = false) {
   if (!n) return null;
   try {
-    const value = modeledType(n, exact);
+    const value = modeledType(context, n, exact);
     // Outside exact parts a parenthesized type keeps the range inside the parentheses.
-    if (TS_TYPE_KINDS.has(value?.kind) && !typeOrigins?.has(value)) typeOrigins?.set(value, n);
+    if (TS_TYPE_KINDS.has(value?.kind) && !context.origins.has(value)) context.origins.set(value, n);
     return value;
   } catch (error) {
     if (!(error instanceof Unsupported)) throw error;
     const value = opaque(n, "kind");
-    typeOrigins?.set(value, n);
+    context.origins.set(value, n);
     return value;
   }
 }
 
-function tupleElement(n) {
+function tupleElement(context, n) {
   const entry = {};
   let value = n;
   if (ts.isNamedTupleMember(n)) {
@@ -159,8 +85,8 @@ function tupleElement(n) {
     value = n.type;
   } else if (ts.isOptionalTypeNode(n)) { entry.optional = true; value = n.type; }
   else if (ts.isRestTypeNode(n)) { entry.rest = true; value = n.type; }
-  entry.type = type(value, true);
-  typeOrigins?.set(entry,n);
+  entry.type = type(context, value, true);
+  context.origins.set(entry,n);
   return entry;
 }
 function nativeLiteralType(n) {
@@ -175,66 +101,66 @@ function nativeLiteralType(n) {
 // LIRA-128: these binders are type syntax, not executable parameter or
 // type declarations in the lexical runtime graph. Their original nodes own
 // their spans, including unbounded type parameters and named callback inputs.
-function nativeTypeParameters(n, structural=false) {
+function nativeTypeParameters(context, n, structural=false) {
   if (!n.typeParameters) return {};
   if (!simpleTypeParameters(n)) reject(n,"Unsupported native type parameter modifier");
-  const uncertain=structural && n.typeParameters.some(hasExternalTypeUse);
+  const uncertain=structural && n.typeParameters.some(context.hasExternalTypeUse);
   return {typeParameters:n.typeParameters.map(p=>{
     const entry={name:identifier(p.name)};
-    if(p.constraint) entry.constraint=exactStructuralType(p.constraint,uncertain);
-    if(p.default) entry.default=exactStructuralType(p.default,uncertain);
-    typeOrigins?.set(entry,p);
+    if(p.constraint) entry.constraint=exactStructuralType(context, p.constraint,uncertain);
+    if(p.default) entry.default=exactStructuralType(context, p.default,uncertain);
+    context.origins.set(entry,p);
     return entry;
   })};
 }
-function nativeSignatureParameters(n) {
-  if (hasFunctionFormDiagnostic(n) || !n.type || n.parameters.some(p=>p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name))) reject(n,"Unsupported or invalid type signature stays exact text");
+function nativeSignatureParameters(context, n) {
+  if (context.hasFunctionFormDiagnostic(n) || !n.type || n.parameters.some(p=>p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name))) reject(n,"Unsupported or invalid type signature stays exact text");
   return n.parameters.map(p=>{
-    const entry={name:identifier(p.name),type:type(p.type,true)};
+    const entry={name:identifier(p.name),type:type(context, p.type,true)};
     if(p.dotDotDotToken) entry.rest=true;
     if(p.questionToken) entry.optional=true;
-    typeOrigins?.set(entry,p);
+    context.origins.set(entry,p);
     return entry;
   });
 }
-function nativeFunctionType(n) {
-  return {kind:"ts.function",...nativeTypeParameters(n),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
+function nativeFunctionType(context, n) {
+  return {kind:"ts.function",...nativeTypeParameters(context, n),params:nativeSignatureParameters(context, n),returns:returnType(context, n,n.type,true)};
 }
 // LIRA-130: type-only members preserve order, exact binder and member ranges.
 // A member has no executable body, declaration in the runtime graph, or
 // synthesized default. An unsupported member is an explicit opaque child.
-function nativeTypeMember(n) {
+function nativeTypeMember(context, n) {
   let value;
   try {
-    if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed signature stays exact text");
+    if (context.hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed signature stays exact text");
     if (ts.isPropertySignature(n) && n.type && !n.initializer) {
       const modifiers=flags(n,["readonly"]);
-      value={kind:"ts.property_signature",name:identifier(n.name),type:type(n.type,true),...(modifiers.readonly?{readonly:true}:{}),...(n.questionToken?{optional:true}:{})};
+      value={kind:"ts.property_signature",name:identifier(n.name),type:type(context, n.type,true),...(modifiers.readonly?{readonly:true}:{}),...(n.questionToken?{optional:true}:{})};
     } else if (ts.isIndexSignatureDeclaration(n) && n.parameters.length===1 && !n.typeParameters) {
       const modifiers=flags(n,["readonly"]);
-      const parameter=nativeSignatureParameters(n)[0];
+      const parameter=nativeSignatureParameters(context, n)[0];
       if(parameter.optional || parameter.rest || parameter.name==="this") reject(n,"Unsupported index binder");
-      value={kind:"ts.index_signature",parameter,type:type(n.type,true),...(modifiers.readonly?{readonly:true}:{})};
+      value={kind:"ts.index_signature",parameter,type:type(context, n.type,true),...(modifiers.readonly?{readonly:true}:{})};
     } else if (ts.isMethodSignature(n) || ts.isCallSignatureDeclaration(n) || ts.isConstructSignatureDeclaration(n)) {
       flags(n,[]);
       const method=ts.isMethodSignature(n);
-      value={kind:method?"ts.method_signature":ts.isCallSignatureDeclaration(n)?"ts.call_signature":"ts.construct_signature",...(method?{name:identifier(n.name),...(n.questionToken?{optional:true}:{})}:{}),...nativeTypeParameters(n,true),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
+      value={kind:method?"ts.method_signature":ts.isCallSignatureDeclaration(n)?"ts.call_signature":"ts.construct_signature",...(method?{name:identifier(n.name),...(n.questionToken?{optional:true}:{})}:{}),...nativeTypeParameters(context, n,true),params:nativeSignatureParameters(context, n),returns:returnType(context, n,n.type,true)};
     } else reject(n,"Unsupported structural type member");
-    if((hasExternalTypeUse(n)||inExternalTypeApplication(n)) && emitNativeTypeMember(value)!==n.getText()) reject(n,"Project-dependent signature spelling stays exact text");
+    if((context.hasExternalTypeUse(n)||context.inExternalTypeApplication(n)) && emitNativeTypeMember(value)!==n.getText()) reject(n,"Project-dependent signature spelling stays exact text");
   } catch(error) {
     if(!(error instanceof Unsupported)) throw error;
     value=opaque(n,"kind");
   }
-  typeOrigins?.set(value,n);
+  context.origins.set(value,n);
   return value;
 }
 function plainRecord(n) {
   return n.members.length>0 && n.members.every(m=>ts.isPropertySignature(m) && !m.questionToken && !m.modifiers?.length && !!m.type && ts.isIdentifier(m.name) && m.name.getText()===m.name.text);
 }
-function nativeTypeLiteral(n) {
-  if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed structural type stays exact text");
-  const value={kind:"ts.type_literal",members:n.members.map(nativeTypeMember)};
-  if(inExternalTypeApplication(n) && emitTsType(value)!==n.getText()) reject(n,"Project-dependent type literal spelling stays exact text");
+function nativeTypeLiteral(context, n) {
+  if (context.hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed structural type stays exact text");
+  const value={kind:"ts.type_literal",members:n.members.map(n=>nativeTypeMember(context,n))};
+  if(context.inExternalTypeApplication(n) && emitTsType(value)!==n.getText()) reject(n,"Project-dependent type literal spelling stays exact text");
   return value;
 }
 function needsNativeInterface(n) {
@@ -242,20 +168,20 @@ function needsNativeInterface(n) {
     ts.isPropertySignature(m) ? !m.type || !!m.questionToken || !!m.modifiers?.length || !ts.isIdentifier(m.name) :
     !ts.isMethodSignature(m) || !!m.questionToken || !ts.isIdentifier(m.name));
 }
-function nativeInterfaceHeritage(n) {
+function nativeInterfaceHeritage(context, n) {
   return (n.heritageClauses??[]).flatMap(clause=>{
     if(clause.token!==K.ExtendsKeyword) reject(clause,"Unsupported interface heritage");
     return clause.types.map(h=>{
-      let entry={name:identifier(h.expression),...(h.typeArguments?.length?{args:h.typeArguments.map(a=>type(a,true))}:{})};
-      if(hasExternalTypeUse(h) && emitNativeHeritageEntry(entry)!==h.getText()) entry=opaque(h,"kind");
-      typeOrigins?.set(entry,h);
+      let entry={name:identifier(h.expression),...(h.typeArguments?.length?{args:h.typeArguments.map(a=>type(context, a,true))}:{})};
+      if(context.hasExternalTypeUse(h) && emitNativeHeritageEntry(entry)!==h.getText()) entry=opaque(h,"kind");
+      context.origins.set(entry,h);
       return entry;
     });
   });
 }
 const nativeTypeShape = value => value && typeof value === "object" && (value.kind === "opaque" || value.kind?.startsWith("ts.") || Object.values(value).some(nativeTypeShape));
-function modeledType(n, exact) {
-  const part = c => type(c, exact);
+function modeledType(context, n, exact) {
+  const part = c => type(context, c, exact);
   // A list or nullable part kept as opaque text would be parenthesized by
   // the writer; below a TypeScript-only kind the whole list or nullable stays opaque.
   const plain = (c, owner) => {
@@ -265,7 +191,7 @@ function modeledType(n, exact) {
   };
   // LIRA-107: explicit parentheses below a TypeScript-only kind.
   if (exact && ts.isParenthesizedTypeNode(n)) return { kind: "ts.paren", type: part(n.type) };
-  if (exact && ts.isFunctionTypeNode(n)) return nativeFunctionType(n);
+  if (exact && ts.isFunctionTypeNode(n)) return nativeFunctionType(context, n);
   if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
   if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName) && n.typeName.text === "Record" &&
       n.typeArguments?.length === 2) {
@@ -275,31 +201,31 @@ function modeledType(n, exact) {
   // (TypeScript only; Array<T> stays distinct from T[]). A qualified name
   // stays opaque; an argument the reader cannot model is an opaque argument.
   if (ts.isTypeReferenceNode(n) && n.typeArguments?.length) {
-    return { kind: "ts.generic", name: identifier(n.typeName), args: n.typeArguments.map(a => type(a, true)) };
+    return { kind: "ts.generic", name: identifier(n.typeName), args: n.typeArguments.map(a => type(context, a, true)) };
   }
   if (ts.isArrayTypeNode(n)) return { kind: "list", element: plain(n.elementType, n) };
   // LIRA-107: `readonly T[]` (TypeScript only). Other readonly operands
   // (tuples) and other type operators (keyof, unique) stay opaque.
   if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isArrayTypeNode(n.type)) {
-    return { kind: "ts.readonly", element: type(n.type.elementType, true) };
+    return { kind: "ts.readonly", element: type(context, n.type.elementType, true) };
   }
   if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isTupleTypeNode(n.type)) {
-    const inner=type(n.type,true);
+    const inner=type(context, n.type,true);
     if (inner.kind !== "ts.tuple") reject(n,"Readonly tuple operand stays exact opaque text");
     return {kind:"ts.readonly_tuple",type:inner};
   }
   if (ts.isTupleTypeNode(n)) {
-    if (tupleHasFormDiagnostic(n)) reject(n,"Compiler-diagnosed tuple modifier/order stays exact opaque text");
-    return {kind:"ts.tuple",elements:n.elements.map(tupleElement)};
+    if (context.tupleHasFormDiagnostic(n)) reject(n,"Compiler-diagnosed tuple modifier/order stays exact opaque text");
+    return {kind:"ts.tuple",elements:n.elements.map(n=>tupleElement(context,n))};
   }
-  if (ts.isIntersectionTypeNode(n)) return {kind:"ts.intersection", types:n.types.map(t=>type(t,true))};
+  if (ts.isIntersectionTypeNode(n)) return {kind:"ts.intersection", types:n.types.map(t=>type(context, t,true))};
   // LIRA-112 (D110): `keyof T` and `T[K]` (TypeScript only), with exact
   // operands: `keyof (A | B)` keeps its group, `keyof A | keyof B` is a union
   // of two keyof types, and `T[K][J]` nests indexed types. No keys or
   // property types are computed. Other type operators (unique) stay opaque.
-  if (ts.isTypeOperatorNode(n) && n.operator === K.KeyOfKeyword) return { kind: "ts.keyof", type: type(n.type, true) };
+  if (ts.isTypeOperatorNode(n) && n.operator === K.KeyOfKeyword) return { kind: "ts.keyof", type: type(context, n.type, true) };
   if (ts.isIndexedAccessTypeNode(n)) {
-    return { kind: "ts.indexed", object: type(n.objectType, true), index: type(n.indexType, true) };
+    return { kind: "ts.indexed", object: type(context, n.objectType, true), index: type(context, n.indexType, true) };
   }
   // T | null is the only union with a portable meaning (nullable).
   if (ts.isUnionTypeNode(n) && n.types.length === 2 && ts.isLiteralTypeNode(n.types[1]) &&
@@ -311,7 +237,7 @@ function modeledType(n, exact) {
   // LIRA-107: any other union keeps its members in source order (TypeScript
   // only). The parser makes `A | B | C` one union; a parenthesized member is
   // an explicit ts.paren group.
-  if (ts.isUnionTypeNode(n)) return { kind: "ts.union", types: n.types.map(m => type(m, true)) };
+  if (ts.isUnionTypeNode(n)) return { kind: "ts.union", types: n.types.map(m => type(context, m, true)) };
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
   if (ts.isLiteralTypeNode(n)) return nativeLiteralType(n);
   if (n.kind === K.ObjectKeyword) return {kind:"ts.object"};
@@ -329,15 +255,15 @@ function modeledType(n, exact) {
   if (ts.isTypeLiteralNode(n) && plainRecord(n)) {
     return { kind: "record", fields: n.members.map(m => ({ name: identifier(m.name), type: part(m.type) })) };
   }
-  if (ts.isTypeLiteralNode(n)) return nativeTypeLiteral(n);
-  if (ts.isParenthesizedTypeNode(n)) return type(n.type);
+  if (ts.isTypeLiteralNode(n)) return nativeTypeLiteral(context, n);
+  if (ts.isParenthesizedTypeNode(n)) return type(context, n.type);
   // Keep the existing proven portable D071 subset unchanged; a native
   // callback cannot use that spelling because parameter names are significant
   // for predicates, exact diagnostic excerpts, and native AST identity.
   if (ts.isFunctionTypeNode(n)) {
-    if (hasFunctionFormDiagnostic(n) || (n.type && ts.isTypePredicateNode(n.type)) || n.typeParameters || n.parameters.some(p=>p.dotDotDotToken || p.questionToken || p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name) || p.name.text === "this")) return nativeFunctionType(n);
-    const shared={kind:"function",params:n.parameters.map(p=>type(p.type)),returns:type(n.type)};
-    if(nativeTypeShape(shared)) return nativeFunctionType(n);
+    if (context.hasFunctionFormDiagnostic(n) || (n.type && ts.isTypePredicateNode(n.type)) || n.typeParameters || n.parameters.some(p=>p.dotDotDotToken || p.questionToken || p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name) || p.name.text === "this")) return nativeFunctionType(context, n);
+    const shared={kind:"function",params:n.parameters.map(p=>type(context, p.type)),returns:type(context, n.type)};
+    if(nativeTypeShape(shared)) return nativeFunctionType(context, n);
     return shared;
   }
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
@@ -356,19 +282,19 @@ function modeledType(n, exact) {
 // the predicate adds no references, facts or narrowing.
 const boundNames = name => ts.isIdentifier(name) ? [name.text]
   : name.elements.flatMap(e => ts.isOmittedExpression(e) ? [] : boundNames(e.name));
-function returnType(owner, n, exact = false) {
-  if (!n || !ts.isTypePredicateNode(n)) return type(n, exact);
+function returnType(context, owner, n, exact = false) {
+  if (!n || !ts.isTypePredicateNode(n)) return type(context, n, exact);
   let value;
   try {
-    value = predicate(owner, n);
+    value = predicate(context, owner, n);
   } catch (error) {
     if (!(error instanceof Unsupported)) throw error;
     value = opaque(n, "kind");
   }
-  typeOrigins?.set(value, n);
+  context.origins.set(value, n);
   return value;
 }
-function predicate(owner, n) {
+function predicate(context, owner, n) {
   if (n.parent !== owner || owner.type !== n) reject(n, "A type predicate outside a result type");
   const value = { kind: "ts.predicate" };
   const subject = n.parameterName;
@@ -386,7 +312,7 @@ function predicate(owner, n) {
     value.parameter = name;
   }
   if (n.assertsModifier) value.asserts = true;
-  if (n.type) value.type = type(n.type, true);
+  if (n.type) value.type = type(context, n.type, true);
   else if (!n.assertsModifier) reject(n, "A predicate needs a type");
   return value;
 }
@@ -434,10 +360,6 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
   moduleName ??= moduleMarker(source)?.[1] ?? "input";
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
-  tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
-  functionTypeDiagnosticsByFile.set(file,diagnostics.filter(d=>FUNCTION_TYPE_FORM_DIAGNOSTICS.has(d.code)));
-  structuralDiagnosticsByFile.set(file,diagnostics);
-  structuralCheckersByFile.set(file,checker);
   const base = { source, fileName: file.fileName, diagnostics };
   // True when an identifier resolves to the standard library, not to user code.
   const isGlobal = (n, name) => {
@@ -451,7 +373,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
 
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
-  typeOrigins = origins;
+  const typeContext = createTypeReadContext({file, checker, diagnostics}, origins);
   const scopeNames = new Map();
   const references = [];
   const ambiguousNativeSymbols = new Set();
@@ -518,8 +440,8 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if (!n.typeParameters.some(t => t.constraint || t.default)) return;
     value.typeBounds = n.typeParameters.map(t => {
       const bound = {};
-      if (t.constraint) bound.constraint = type(t.constraint, true);
-      if (t.default) bound.default = type(t.default, true);
+      if (t.constraint) bound.constraint = type(typeContext, t.constraint, true);
+      if (t.default) bound.default = type(typeContext, t.default, true);
       return mark(t, bound);
     });
   }
@@ -562,7 +484,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
   function inputParameter(n) {
     if (ts.isIdentifier(n.name)) return parameter(n);
     if (n.modifiers || n.dotDotDotToken || n.questionToken) reject(n);
-    const value = { kind: "ts.binding_parameter", pattern: bindingPattern(n.name), type: type(n.type) };
+    const value = { kind: "ts.binding_parameter", pattern: bindingPattern(n.name), type: type(typeContext, n.type) };
     if (n.initializer) value.default = bindingExpression(n.initializer);
     return mark(n, value);
   }
@@ -572,7 +494,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if (n.modifiers || !ts.isIdentifier(n.name) || n.name.getText() === "this" ||
         (n.questionToken && n.initializer) || (n.dotDotDotToken && (n.questionToken || n.initializer)))
       reject(n, "Expected a plain parameter");
-    const value = declare(n, { name: identifier(n.name), type: type(n.type, exact) });
+    const value = declare(n, { name: identifier(n.name), type: type(typeContext, n.type, exact) });
     if (n.dotDotDotToken) value.rest = true;
     if (n.questionToken) value.optional = true;
     if (n.initializer) {
@@ -700,7 +622,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     }
     return chain(n);
   }
-  function typeUse(n) { return mark(n, { type: type(n, true) }); }
+  function typeUse(n) { return mark(n, { type: type(typeContext, n, true) }); }
   const assertionNode = n => ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isTypeAssertionExpression(n);
   function chain(n) {
     const steps = [];
@@ -785,7 +707,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
        duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous generator binder");
     const modifiers=flags(n,expression?[]:["export"]);
     const value=declare(n,{...(expression?{kind:"ts.generator_expression",receiver:"dynamic",text:n.getText()}:{op:"define",kind:"function",modifiers,nativeGeneratorText:n.getText()}),
-      ...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true)});
+      ...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(typeContext, n,n.type,true)});
     nativeCallableNodes.add(n);
     if(n.typeParameters)typeParameters(n,value);
     value.body=n.body.statements.map(statement);
@@ -805,7 +727,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if((named&&!uniqueBinding(n))||!ordinaryParams.map(uniqueBinding).every(Boolean))reject(n,"Ambiguous native callable binder");
     if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Recovered ambiguous native callable stays opaque");
     const value=declare(n,{kind:"ts.native_callable",form:arrow?"arrow":"function",receiver:arrow?"lexical":"dynamic",
-      async:!!modifiers.async,...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true),text:n.getText()});
+      async:!!modifiers.async,...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(typeContext, n,n.type,true),text:n.getText()});
     nativeCallableNodes.add(n);
     if(ts.isBlock(n.body))value.body=n.body.statements.map(statement);
     else value.expression=expr(n.body);
@@ -849,7 +771,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       // LIRA-109 (D107): with constraints and defaults too; modifiers keep the lambda opaque.
       if (n.modifiers || (n.typeParameters && !simpleTypeParameters(n))) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
-        kind: "lambda", receiver: "lexical", params: n.parameters.map(inputParameter), returns: returnType(n, n.type),
+        kind: "lambda", receiver: "lexical", params: n.parameters.map(inputParameter), returns: returnType(typeContext, n, n.type),
       });
       if (n.typeParameters) typeParameters(n, lambda);
       if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
@@ -1032,7 +954,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     }
     const declarations=list.declarations.map(d=>{
       const value=declare(d,{op:"define",kind:mode==="const"?"constant":"variable",name:identifier(d.name),modifiers:{}});
-      if(d.type) value.type=type(d.type,true);
+      if(d.type) value.type=type(typeContext, d.type,true);
       if(d.initializer) value.init=expr(d.initializer);
       return value;
     });
@@ -1050,7 +972,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       op: "define", kind: token.kind === K.ConstKeyword ? "constant" : "variable",
       name: identifier(d.name), modifiers: flags(n, ["export"]),
     });
-    if (d.type) value.type = type(d.type);
+    if (d.type) value.type = type(typeContext, d.type);
     if (d.initializer) value.init = expr(d.initializer);
     return mark(n, value);
   }
@@ -1096,7 +1018,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
         loop.init = init.declarations.map(d => {
           if (!ts.isIdentifier(d.name) || d.exclamationToken || (kind === "constant" && !d.initializer)) reject(d, "Expected a plain declarator");
           const value = declare(d, { op: "define", kind, name: identifier(d.name), modifiers: {} });
-          if (d.type) value.type = type(d.type);
+          if (d.type) value.type = type(typeContext, d.type);
           if (d.initializer) value.init = clauseValue(d.initializer);
           return value;
         });
@@ -1242,7 +1164,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if(!n.name||!n.body||n.asteriskToken||n.typeParameters||n.modifiers?.length||
        !ts.isBlock(n.parent)||!ts.isFunctionLike(n.parent.parent)||n.parent.parent.body!==n.parent) reject(n);
     if(n.parameters.some(p=>!ts.isIdentifier(p.name)||p.modifiers?.length)) reject(n);
-    const value=declare(n,{op:"ts.nested_function",name:identifier(n.name),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true),body:n.body.statements.map(statement),text:n.getText()});
+    const value=declare(n,{op:"ts.nested_function",name:identifier(n.name),params:n.parameters.map(inputParameter),returns:returnType(typeContext, n,n.type,true),body:n.body.statements.map(statement),text:n.getText()});
     nestedNativeNodes.add(n);
     return value;
   }
@@ -1272,7 +1194,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     // LIRA-114 (D112): a function or method result may be a type predicate;
     // an accessor's or an async result's predicate stays opaque.
     if (kind !== "constructor" && kind !== "setter") {
-      value.returns = result === n.type && (kind === "function" || kind === "method") ? returnType(n, result) : type(result);
+      value.returns = result === n.type && (kind === "function" || kind === "method") ? returnType(typeContext, n, result) : type(typeContext, result);
     }
     if (generic) typeParameters(n, value);
     value.body = signature ? null : n.body.statements.map(statement);
@@ -1321,7 +1243,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if (!PROPERTY_ORDERS.has(modifiers.join(" "))) reject(n, "Unsupported parameter-property modifiers");
     if (!ts.isIdentifier(n.name) || n.name.getText() === "this" || n.dotDotDotToken || (n.questionToken && n.initializer))
       reject(n, "Expected a plain parameter property");
-    const value = declare(n, { kind: "ts.parameter_property", name: identifier(n.name), type: type(n.type), modifiers });
+    const value = declare(n, { kind: "ts.parameter_property", name: identifier(n.name), type: type(typeContext, n.type), modifiers });
     if (n.questionToken) value.optional = true;
     if (n.initializer) value.default = expr(n.initializer);
     return value;
@@ -1368,7 +1290,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       if(n.questionToken||n.exclamationToken)reject(n);
       result.memberKind="property";
       result.modifiers=flags(n,[...visibility,"static","readonly"]);
-      if(n.type)result.type=type(n.type,true);
+      if(n.type)result.type=type(typeContext, n.type,true);
       if(!n.type&&!n.initializer)result.type=null;
       if(n.initializer)result.init=expr(n.initializer);
       return mark(n,result);
@@ -1384,7 +1306,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     result.memberKind=getter?"getter":setter?"setter":"method";
     result.modifiers=flags(n,[...visibility,"static"]);
     result.params=n.parameters.map(inputParameter);
-    if(!setter)result.returns=type(n.type,true);
+    if(!setter)result.returns=type(typeContext, n.type,true);
     result.body=n.body.statements.map(statement);
     // This is a genuine receiver scope, never a named member declaration.
     // Only the special `this` link may target this anonymous IR path.
@@ -1408,7 +1330,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if (ts.isMethodSignature(n)) return callable(n, "method", []);
     if (ts.isMethodDeclaration(n)) return callable(n, "method", [...visibility, "static", "async", "abstract"]);
     if (ts.isPropertySignature(n) && !n.questionToken && n.type) {
-      return declare(n, { op: "define", kind: "property", name: identifier(n.name), modifiers: flags(n, []), type: type(n.type) });
+      return declare(n, { op: "define", kind: "property", name: identifier(n.name), modifiers: flags(n, []), type: type(typeContext, n.type) });
     }
     if (ts.isPropertyDeclaration(n) && !n.questionToken && !n.exclamationToken) {
       // Lira declares an untyped field without a value as `name: unknown` (D042).
@@ -1417,7 +1339,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       if (untyped && n.initializer) reject(n.type, "unknown has no Lira type. Give the property a type.");
       const value = declare(n, { op: "define", kind: "property", name: identifier(n.name),
         modifiers: flags(n, [...visibility, "static", "readonly"]) });
-      if (n.type && !untyped) value.type = type(n.type);
+      if (n.type && !untyped) value.type = type(typeContext, n.type);
       if (!n.type && !n.initializer) value.type = null;
       if (n.initializer) value.init = expr(n.initializer);
       return value;
@@ -1442,7 +1364,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     if (!n.name || n.asteriskToken || n.parameters.some(p => p.initializer) ||
         (n.typeParameters && !simpleTypeParameters(n)) ||
         (order.includes("declare") && order.indexOf("declare") < order.indexOf("export"))) reject(n, "Unsupported signature");
-    const value = { op: "ts.signature", name: identifier(n.name), modifiers, params: n.parameters.map(exactParameter), returns: returnType(n, n.type, true) };
+    const value = { op: "ts.signature", name: identifier(n.name), modifiers, params: n.parameters.map(exactParameter), returns: returnType(typeContext, n, n.type, true) };
     if (n.typeParameters) typeParameters(n, value);
     signatureNodes.add(n);
     return mark(n, value);
@@ -1505,27 +1427,27 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       // member forms use a native alias, with explicit opaque children.
       if (!n.typeParameters && ts.isTypeLiteralNode(n.type) && plainRecord(n.type) && !directRecursiveAlias(n)) {
         try {
-          const value=declare(n,{op:"define",kind:"type",name:identifier(n.name),modifiers:flags(n,["export"]),type:modeledType(n.type)});
+          const value=declare(n,{op:"define",kind:"type",name:identifier(n.name),modifiers:flags(n,["export"]),type:modeledType(typeContext, n.type)});
           return mark(n,value);
         } catch(error) { if(!(error instanceof Unsupported)) throw error; }
       }
-      if (hasGenericFormDiagnostic(n)) reject(n,"Invalid generic alias type stays exact text");
+      if (typeContext.hasGenericFormDiagnostic(n)) reject(n,"Invalid generic alias type stays exact text");
       const modifiers=flags(n,["export","declare"]);
       const order=(n.modifiers??[]).map(t=>t.getText());
       if (order.includes("declare") && order.indexOf("declare") < order.indexOf("export")) reject(n,"Unsupported type alias modifier order");
-      const value={op:"ts.type_alias",name:identifier(n.name),modifiers,...nativeTypeParameters(n),type:type(n.type,true)};
+      const value={op:"ts.type_alias",name:identifier(n.name),modifiers,...nativeTypeParameters(typeContext, n),type:type(typeContext, n.type,true)};
       // A type alias is not a runtime declaration. Project type-only exports
       // have a separate declaration lane; value reads must not bind here.
       nativeTypeDeclarationNodes.add(n);
       return mark(n,value);
     }
     if (ts.isInterfaceDeclaration(n) && needsNativeInterface(n)) {
-      if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed interface stays exact text");
+      if (typeContext.hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed interface stays exact text");
       const modifiers=flags(n,["export","declare"]);
       const order=(n.modifiers??[]).map(t=>t.getText());
       if(order.includes("declare") && order.indexOf("declare")<order.indexOf("export")) reject(n,"Unsupported interface modifier order");
-      const heritage=nativeInterfaceHeritage(n);
-      const value={op:"ts.interface",name:identifier(n.name),modifiers,...nativeTypeParameters(n,true),...(heritage.length?{heritage}:{}),members:n.members.map(nativeTypeMember)};
+      const heritage=nativeInterfaceHeritage(typeContext, n);
+      const value={op:"ts.interface",name:identifier(n.name),modifiers,...nativeTypeParameters(typeContext, n,true),...(heritage.length?{heritage}:{}),members:n.members.map(n=>nativeTypeMember(typeContext,n))};
       nativeTypeDeclarationNodes.add(n);
       return mark(n,value);
     }
