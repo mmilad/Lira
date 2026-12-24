@@ -6,7 +6,7 @@ import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { manifest, manifest11, MANIFEST_VERSION, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
+import { manifest, manifest11, manifest12, MANIFEST_VERSION, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -70,7 +70,7 @@ test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earl
   assert.equal(p0.length,9);const repin=selectMapping('API-04.graph-native-separate');
   assert.equal(repin.evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(repin.fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
   const previous=spawnSync('git',['rev-parse','5dbd27499d7cb4ae83aa12435bc17261672f872a:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(previous.status,0);assert.equal(previous.stdout.trim(),'ed366791f0d64d1995405fbd67ba5785ce183df0');
-  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,12);
+  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,13);
   assert.doesNotThrow(()=>assertFixture(root,current(),repin));const old=spawnSync('git',['rev-parse','1600392e170ba7e01ddbbc424d26e41aaecfe227:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(old.status,0);assert.equal(old.stdout.trim(),'e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c');
   assert.equal(manifest.slice(12,24).filter(x=>x===repin||p0.includes(x)||["FUNC-01.function","CLASS-01.accessor"].includes(x.caseId)&&x.evidenceCommit==='b772acc2fed0a160d4b9cdefa96e8d42e9782675').length,12);assert.ok(manifest.length>=24);
   assert.deepEqual(manifest.slice(0,12).map(x=>x.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-03.namespace-reexport','MOD-03.star-reexport','FUNC-02.parameter-property','STMT-02.c-style-for','STMT-02.per-iteration-let','TYPE-06.keyof','TYPE-06.indexed-access']);
@@ -146,7 +146,7 @@ test('module P0 receipt batch appends exact ancestral cases and admits only two 
 test('two fixed cache receipt modes pin their exact ancillary ancestors without exposing new selectors',()=>{
   const base='2d4e053aa255b5f4f1aac359e351890ffc56b740', next=manifest.slice(45,47);
   assert.deepEqual(manifest.filter(x=>x.cacheMode!==undefined).map(x=>[x.caseId,x.cacheMode]),[['API-04.frozen-slices','frozen-six'],['API-04.closed-real-maps','date-fns-closed']]);
-  assert.equal(next.length,2);assert.equal(next[0].evidenceCommit,base);assert.equal(next[1].evidenceCommit,"f041c2cc8991cd9dddc0e3b5b56e8bcba92e36b1");
+  assert.equal(next.length,2);assert.equal(next[0].evidenceCommit,base);assert.equal(next[1].evidenceCommit,"00b2312f6eff64606d01e77940918b6a483979f0");
   assert.deepEqual(manifest.filter(x=>x.literalQuote!==undefined).map(x=>x.caseId),['MOD-01.emitted-js-mjs','API-03.type-value-lanes']);
   for(const entry of next){
     assert.doesNotThrow(()=>assertFixture(root,current(),entry),entry.caseId);
@@ -283,12 +283,12 @@ test('module cycle receipt appends one fixed map without changing previous cache
 });
 
 test('manifest 12 changes only the strengthened date-fns receipt and preserves the exact manifest 11 history',()=>{
- const old=manifest11.find(x=>x.caseId==='API-04.closed-real-maps'),now=selectMapping(old.caseId);
- assert.equal(MANIFEST_VERSION,12);
+ const old=manifest11.find(x=>x.caseId==='API-04.closed-real-maps'),now=manifest12.find(x=>x.caseId===old.caseId);
+ assert.equal(MANIFEST_VERSION,13);
  assert.equal(createHash('sha256').update(JSON.stringify(manifest11)).digest('hex'),'9c36517ffe90b2bb12098135bffa7b8bb5aa0f91b9c960f481951208647b418d');
- assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'037e572b240bee39be088be40c36a35091d8ece2c3ec07d41629e16a642ca4bd');
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest12)).digest('hex'),'037e572b240bee39be088be40c36a35091d8ece2c3ec07d41629e16a642ca4bd');
  assert.deepEqual(manifest.map(m=>m.caseId),manifest11.map(m=>m.caseId));
- assert.deepEqual(manifest.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest11[i])).map(m=>m.caseId),[old.caseId]);
+ assert.deepEqual(manifest12.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest11[i])).map(m=>m.caseId),[old.caseId]);
  assert.equal(old.fixtureBlob,'c02566d887ae20be9ed06cf2b88b79b0f1225485');
  assert.equal(now.fixtureBlob,'0da3f58ae7802babc4e801a1e43f74399a366288');
  assert.equal(old.evidenceCommit,'2d4e053aa255b5f4f1aac359e351890ffc56b740');
@@ -299,5 +299,17 @@ test('manifest 12 changes only the strengthened date-fns receipt and preserves t
   const blob=spawnSync('git',['rev-parse',m.evidenceCommit+':'+m.fixture],{cwd:root,encoding:'utf8'});assert.equal(blob.status,0);assert.equal(blob.stdout.trim(),m.fixtureBlob);
  }
  assert.throws(()=>assertFixture(root,current(),old),/allowlisted object/);
- assert.doesNotThrow(()=>assertFixture(root,current(),now));
+ assert.throws(()=>assertFixture(root,current(),now),/allowlisted object/);
+});
+
+test('manifest 13 changes only exact construction coverage while preserving both older manifest histories',()=>{
+ const old=manifest12.find(x=>x.caseId==='API-04.closed-real-maps'),now=selectMapping(old.caseId);
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'f07bc47b8e00e910b5e322dff2e255f37195b25dc5270eda81482541b4430d25');
+ assert.deepEqual(manifest.map(m=>m.caseId),manifest12.map(m=>m.caseId));
+ assert.deepEqual(manifest.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest12[i])).map(m=>m.caseId),[old.caseId]);
+ assert.equal(now.fixtureBlob,'170e5c6e6ae1deeb6a936094a5dc431302108e1c');assert.equal(now.evidenceCommit,'00b2312f6eff64606d01e77940918b6a483979f0');
+ assert.deepEqual({...now,fixtureBlob:old.fixtureBlob,evidenceCommit:old.evidenceCommit,compilerBasis:old.compilerBasis},old);
+ assert.match(now.compilerBasis,/Only src\/types.ts still has one opaque PropertySignature/);assert.match(now.compilerBasis,/original \[1605,2152\) and reprint \[177,743\)/);
+ const blob=spawnSync('git',['rev-parse',now.evidenceCommit+':'+now.fixture],{cwd:root,encoding:'utf8'});assert.equal(blob.status,0);assert.equal(blob.stdout.trim(),now.fixtureBlob);
+ assert.throws(()=>assertFixture(root,current(),old),/allowlisted object/);assert.doesNotThrow(()=>assertFixture(root,current(),now));
 });
