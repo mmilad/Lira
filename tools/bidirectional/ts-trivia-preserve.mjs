@@ -41,17 +41,30 @@ function listFields(n) {
   if(n.op==='if')return ['then','else'];
   return [];
 }
+// LIRA-173: only directly represented block-arrow initializers and simple
+// assignments. Never scan arbitrary expression children for a plausible owner.
+function arrowField(n){
+  if(!n||retainedNativeText(n)!==undefined)return null;
+  const field=n.op==='define'&&['constant','variable'].includes(n.kind)?'init':n.op==='assign'?'value':null;
+  const a=field&&own(n,field)?n[field]:null;
+  return a?.kind==='lambda'&&a.receiver==='lexical'&&own(a,'body')&&Array.isArray(a.body)?field:null;
+}
 function ownerList(ir,path) {
-  if(typeof path!=='string'||!/^\/body\/(?:0|[1-9]\d*)(?:\/(?:body|then|else)(?:\/(?:0|[1-9]\d*))?)+$/.test(path))return null;
+  if(typeof path!=='string'||!/^\/body\/(?:0|[1-9]\d*)(?:\/(?:body|then|else|init|value|0|[1-9]\d*))+$/u.test(path))return null;
   const keys=path.slice(1).split('/'),root=Number(keys[1]);let node=ir.body[root],order=[2*root+1];
   if(!Number.isSafeInteger(root)||root>=ir.body.length)return null;
-  for(let i=2;i<keys.length;i+=2){
-    const fields=listFields(node),field=keys[i],rank=fields.indexOf(field);
-    if(rank<0||!Array.isArray(node[field]))return null;
-    const items=node[field];order.push(rank);
-    if(i===keys.length-1)return {items,order};
-    const child=Number(keys[i+1]);
-    if(!Number.isSafeInteger(child)||child>=items.length)return null;
+  for(let i=2;i<keys.length;){
+    const fields=listFields(node),field=keys[i++];let items,rank=fields.indexOf(field);
+    if(rank>=0&&own(node,field)&&Array.isArray(node[field]))items=node[field];
+    else if(field===arrowField(node)&&keys[i++]==='body'){
+      // An arrow owner has one exclusive list in this statement. Its order
+      // is the same local slot as an ordinary single statement-list owner.
+      items=node[field].body;rank=0;
+    }else return null;
+    order.push(rank);
+    if(i===keys.length)return {items,order};
+    const token=keys[i++],child=Number(token);
+    if(!/^(0|[1-9]\d*)$/.test(token)||!Number.isSafeInteger(child)||child>=items.length)return null;
     node=items[child];order.push(2*child+1);
   }
   return null;
@@ -61,7 +74,21 @@ function nestedStatementLists(file,ir,spans,top) {
   const match=(n,path)=>{const r=spans[path];return !!r&&r.start===n.getStart(file)&&r.end===n.end;};
   function visit(n,path){
     const model=pathNode(ir,path),fields=listFields(model);
-    if(!fields.length||!match(n,path))return;
+    if(!match(n,path))return;
+    const field=arrowField(model);
+    if(field){
+      let a;
+      if(field==='init'&&ts.isVariableStatement(n)&&n.declarationList.declarations.length===1){
+        const d=n.declarationList.declarations[0];
+        if(ts.isIdentifier(d.name)&&d.name.getText(file)===model.name)a=d.initializer;
+      }else if(field==='value'&&ts.isExpressionStatement(n)&&ts.isBinaryExpression(n.expression)&&n.expression.operatorToken.kind===ts.SyntaxKind.EqualsToken&&ts.isIdentifier(n.expression.left)&&n.expression.left.getText(file)===model.name)a=n.expression.right;
+      // The writer uses one explicit parenthesis. The exact arrow span must
+      // still match; raw-AST checks separately refuse any changed grouping.
+      if(a&&ts.isParenthesizedExpression(a))a=a.expression;
+      if(a&&ts.isArrowFunction(a)&&ts.isBlock(a.body)&&match(a,path+'/'+field))branch(a.body,path+'/'+field+'/body');
+      return;
+    }
+    if(!fields.length)return;
     if(ts.isFunctionDeclaration(n)&&model.op==='define'&&model.kind==='function'&&n.body)branch(n.body,path+'/body');
     else if(ts.isIfStatement(n)&&model.op==='if'){
       branch(n.thenStatement,path+'/then');
