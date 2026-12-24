@@ -52,7 +52,7 @@ export type NativeTypeMember = OpaqueType
   | ({ kind: "ts.call_signature" | "ts.construct_signature" } & NativeCallableSignature);
 export interface NativeCallableSignature { typeParameters?: NativeTypeParameter[]; params: NativeFunctionParameter[]; returns: TypeRef }
 export interface NativeTypeLiteral { kind: "ts.type_literal"; members: NativeTypeMember[] }
-export interface NativeInterfaceHeritage { name: string; args?: TypeRef[] }
+export type NativeInterfaceHeritage = { name: string; args?: TypeRef[] } | OpaqueType;
 export interface NativeInterface { id?: string; op: "ts.interface"; name: string; modifiers: {export?:true;declare?:true}; typeParameters?: NativeTypeParameter[]; heritage?: NativeInterfaceHeritage[]; members: NativeTypeMember[] }
 export interface NativeTypeAlias { id?:string; op:"ts.type_alias"; name:string; modifiers:{export?:true;declare?:true}; typeParameters?:NativeTypeParameter[]; type:TypeRef }
 export interface NativeTupleElement { type: TypeRef; label?: string; optional?: true; rest?: true }

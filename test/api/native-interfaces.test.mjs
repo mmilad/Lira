@@ -7,7 +7,7 @@ import {importTypeScript,importJSON,serializeIR,operations} from '../../tools/bi
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {keywordsOf} from '../../tools/keywords.mjs';
 import {gate} from '../../tools/ts_directive_gate.mjs';
-import {checkManifest,loadSlice,measureSlice} from '../../tools/ts_project_gate.mjs';
+import {checkManifest,loadSlice,measureSlice,measureProject} from '../../tools/ts_project_gate.mjs';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
 const text=(src,r,p)=>src.slice(r.spans[p].start,r.spans[p].end);
 function same(src,ast=true){
@@ -51,6 +51,26 @@ test('native interface heritage and structural signatures preserve compiler assi
   ]){
     const r=same(src);assert.ok(r.diagnostics.some(d=>d.code===code),JSON.stringify(r.diagnostics));const n=r.ir.body.at(-1);assert.ok(n.op==='opaque'||n.type?.kind==='opaque');assert.equal(n.op==='opaque'?n.text:n.type.text,text(src,r,n.op==='opaque'?`/body/${r.ir.body.length-1}`:'/body/0/type'));
   }
+});
+test('project-only generic constraint diagnostics preserve compact heritage, member, literal and default excerpts',()=>{
+  const dep='export interface B<T extends object>{a:T;} export interface Required<T extends {required:number}>{value:T;}';
+  const prefix='import type {B, Required} from "./dep.js"; ';const probes=[
+    ['export interface I extends B<number|string> { x?: number; }','/body/1/heritage/0','B<number|string>','number|string'],
+    ['export interface I<T> { value?: B<number|string>; }','/body/1/members/0','value?: B<number|string>;','number|string'],
+    ['export type I = { value?: B<number|string>; };','/body/1/type/members/0','value?: B<number|string>;','number|string'],
+    ['export type I = Required<{optional?:number}>;','/body/1/type/args/0','{optional?:number}','{optional?:number}'],
+    ['export interface I<T extends B<object> = number|string> { value?: T; }','/body/1/typeParameters/0/default','number|string','number|string'],
+    ['type Local<T extends B<object>>=T; export interface I<T> { value?: Local<number|string>; }','/body/2/members/0','value?: Local<number|string>;','number|string'],
+    ['export type I = { <T extends B<object> = number|string>(x:T):T; };','/body/1/type/members/0','<T extends B<object> = number|string>(x:T):T;','number|string'],
+  ];
+  for(const [code,p,retained,excerpt] of probes){
+    const src=prefix+code,r=importTypeScript(src),n=at(r.ir,p);assert.equal(n.kind,'opaque',src);assert.equal(n.text,retained);assert.equal(text(src,r,p),retained);assert.ok(!r.diagnostics.some(d=>d.code===2344),'isolated checker cannot see imported constraint');
+    const report=measureProject({'dep.ts':dep,'use.ts':src},{compiler:{packageType:'module'}});assert.ok(report.files.every(f=>f.roundTrip==='equal'));assert.equal(report.graphRoundTrip.status,'equal');assert.equal(report.diagnostics.raw.status,'equal');assert.equal(report.diagnostics.canonical.status,'equal');assert.ok(report.diagnostics.original.diagnostics.some(d=>d.code===2344&&d.text===excerpt),JSON.stringify(report.diagnostics.original));
+  }
+  const valid=prefix+'export interface I<T extends B<object> = B<object>> extends B<object> { value?: B<object>; }';const r=importTypeScript(valid),n=r.ir.body[1];assert.equal(n.op,'ts.interface');assert.deepEqual(n.heritage,[{name:'B',args:[{kind:'ts.object'}]}]);assert.equal(n.members[0].kind,'ts.property_signature');assert.equal(n.typeParameters[0].default.kind,'ts.generic');const report=measureProject({'dep.ts':dep,'use.ts':valid},{compiler:{packageType:'module'}});assert.equal(report.diagnostics.original.count,0);assert.equal(report.diagnostics.canonical.status,'equal');assert.equal(report.graphRoundTrip.status,'equal');
+  // Even an invalid argument can be structured when its original spelling is
+  // already exact, rather than hiding every imported use without distinction.
+  const exact=prefix+'export interface I extends B<number | string> { x?: number; }';const q=importTypeScript(exact);assert.deepEqual(q.ir.body[1].heritage,[{name:'B',args:[{kind:'ts.union',types:['number','string']}]}]);const e=measureProject({'dep.ts':dep,'use.ts':exact},{compiler:{packageType:'module'}});assert.ok(e.diagnostics.original.diagnostics.some(d=>d.code===2344&&d.text==='number | string'));assert.equal(e.diagnostics.raw.status,'equal');
 });
 test('unsupported structural members remain opaque at authentic ranges; computed member is not a runtime read',()=>{
   const src='declare const marker: unique symbol; export interface I<T> { [marker]: T; readonly x?: T; "hy-phen": T; }';

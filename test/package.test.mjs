@@ -217,7 +217,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'const types3=convert({from:"ts",source:"interface Base<T> {} export interface M<T> extends Base<T> {readonly x?: T; (v:T):T; } type Table = { [key:string]: number; };"},{target:"json"});',
     'const rawInterface=types3.ir?.body[1], rawTable=types3.ir?.body[2]; if (!rawInterface || rawInterface.op!=="ts.interface" || !rawTable || rawTable.op!=="ts.type_alias" || typeof rawTable.type!=="object" || rawTable.type.kind!=="ts.type_literal") throw Error("Missing native interface or literal");',
     'const face:NativeInterface=rawInterface, baseType:NativeInterfaceHeritage=face.heritage![0], table:NativeTypeLiteral=rawTable.type, signature:NativeTypeMember=table.members[0];',
-    'if (baseType.name!=="Base" || signature.kind!=="ts.index_signature" || signature.parameter.name!=="key" || face.members[1].kind!=="ts.call_signature" || face.members[1].params[0].name!=="v") throw Error("Native structural member binder missing");',
+    'if (!("name" in baseType) || baseType.name!=="Base" || signature.kind!=="ts.index_signature" || signature.parameter.name!=="key" || face.members[1].kind!=="ts.call_signature" || face.members[1].params[0].name!=="v") throw Error("Native structural member binder missing");',
   ].join("\n"));
   tsc("expressions.mts");
   assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {

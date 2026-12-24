@@ -69,7 +69,7 @@ function emitNativeFunctionParameter(p) {
   if(!p || typeof p.name!=="string" || !CHAIN_NAME.test(p.name) || !p.type || Object.keys(p).some(k=>!["name","type","rest","optional"].includes(k)) || (p.rest!==undefined&&p.rest!==true) || (p.optional!==undefined&&p.optional!==true) || (p.rest&&p.optional) || (p.name==="this"&&(p.rest||p.optional))) throw Error("Invalid native function type parameter");
   return `${p.rest?"...":""}${p.name}${p.optional?"?":""}: ${emitTsType(p.type)}`;
 }
-function emitNativeTypeMember(m) {
+export function emitNativeTypeMember(m) {
   if (!m || typeof m!=="object") throw Error("Invalid native type member");
   if (m.kind==="opaque" && m.language==="ts") return m.text;
   const keys=(...allowed)=>Object.keys(m).every(k=>["kind",...allowed].includes(k));
@@ -95,15 +95,17 @@ function emitNativeTypeMembers(members) {
   if(!Array.isArray(members)) throw Error("Native structural type needs ordered members");
   return members.length?`{\n${members.map(m=>"  "+emitNativeTypeMember(m)).join("\n")}\n}`:"{}";
 }
+export function emitNativeHeritageEntry(h) {
+  if(h?.kind==="opaque" && h.language==="ts") return h.text;
+  if(!h||typeof h.name!=="string"||!CHAIN_NAME.test(h.name)||Object.keys(h).some(k=>!["name","args"].includes(k))||(h.args!==undefined&&(!Array.isArray(h.args)||!h.args.length))) throw Error("Invalid native interface heritage");
+  return h.name+(h.args?`<${h.args.map(emitTsType).join(", ")}>`:"");
+}
 function emitNativeInterfaceHeritage(heritage) {
   if(heritage===undefined) return "";
   if(!Array.isArray(heritage)||!heritage.length) throw Error("Native interface heritage needs ordered entries");
-  return " extends "+heritage.map(h=>{
-    if(!h||typeof h.name!=="string"||!CHAIN_NAME.test(h.name)||Object.keys(h).some(k=>!["name","args"].includes(k))||(h.args!==undefined&&(!Array.isArray(h.args)||!h.args.length))) throw Error("Invalid native interface heritage");
-    return h.name+(h.args?`<${h.args.map(emitTsType).join(", ")}>`:"");
-  }).join(", ");
+  return " extends "+heritage.map(emitNativeHeritageEntry).join(", ");
 }
-function emitTsType(t) {
+export function emitTsType(t) {
   if (!t) return "void";
   if (typeof t === "object" && t) {
     if (t.kind === "opaque") return t.text;

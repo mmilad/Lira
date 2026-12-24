@@ -2,7 +2,7 @@ import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
-import { TS_HELPERS } from "../emitters.mjs";
+import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
 // ts.SyntaxKind maps some values to range markers such as FirstStatement.
@@ -137,6 +137,45 @@ const functionTypeDiagnosticsByFile = new WeakMap();
 // Native structural forms preserve exact syntax when the isolated compiler
 // diagnoses any part of the newly modeled form. Do not normalize excerpts.
 const structuralDiagnosticsByFile = new WeakMap();
+const structuralCheckersByFile = new WeakMap();
+// The single-unit compiler deliberately does not resolve other files. A
+// checker alias to an external module can hide a constraint error (TS2344)
+// or a structural incompatibility from this pass. Keep the newly modeled
+// native syntax exact at the smallest uncertain boundary when its writer
+// would respell any token/trivia that a project diagnostic might quote.
+function externalTypeReference(n,seen=new Set()) {
+  const checker=structuralCheckersByFile.get(n.getSourceFile());
+  if(!checker) return false;
+  if(ts.isImportTypeNode(n)) return true;
+  let name=ts.isTypeReferenceNode(n)?n.typeName:ts.isExpressionWithTypeArguments(n)?n.expression:ts.isTypeQueryNode(n)?n.exprName:ts.isComputedPropertyName(n)?n.expression:null;
+  if(!name) return false;
+  while(ts.isQualifiedName(name)||ts.isPropertyAccessExpression(name)) name=ts.isQualifiedName(name)?name.left:name.expression;
+  if(!ts.isIdentifier(name)) return true;
+  const symbol=checker.getSymbolAtLocation(name);
+  if(!symbol || (symbol.flags&ts.SymbolFlags.Alias)) return true;
+  if(seen.has(symbol)) return false;
+  seen.add(symbol);
+  // Local type aliases, parameters and interface/class declarations can
+  // indirectly carry a constraint from an unresolved import. Follow only
+  // same-file declarations; a visited set makes recursion conservative.
+  return !!symbol.declarations?.some(d=>d.getSourceFile()===n.getSourceFile() &&
+    (ts.isTypeAliasDeclaration(d)||ts.isTypeParameterDeclaration(d)||ts.isInterfaceDeclaration(d)||ts.isClassDeclaration(d)||
+      (ts.isTypeQueryNode(n)&&(ts.isVariableDeclaration(d)||ts.isFunctionDeclaration(d)))) && searchExternalTypeUse(d,seen));
+}
+function searchExternalTypeUse(n,seen) { return externalTypeReference(n,seen) || !!ts.forEachChild(n,c=>searchExternalTypeUse(c,seen)); }
+function hasExternalTypeUse(n) { return searchExternalTypeUse(n,new Set()); }
+function inExternalTypeApplication(n) {
+  for(let parent=n.parent;parent;parent=parent.parent) {
+    if((ts.isTypeReferenceNode(parent)||ts.isExpressionWithTypeArguments(parent)) && parent.typeArguments?.some(a=>a.pos<=n.pos&&a.end>=n.end) && externalTypeReference(parent)) return true;
+    if(ts.isStatement(parent)) break;
+  }
+  return false;
+}
+function exactStructuralType(n,uncertain) {
+  const value=type(n,true);
+  if(!uncertain || emitTsType(value)===n.getText()) return value;
+  const retained=opaque(n,"kind");typeOrigins?.set(retained,n);return retained;
+}
 const hasStructuralDiagnostic = n => structuralDiagnosticsByFile.get(n.getSourceFile())?.some(d => d.start < n.end && d.end > n.getStart());
 const hasFunctionFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
 const hasGenericFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>NATIVE_GENERIC_FORM_DIAGNOSTICS.has(d.code) && d.start>=n.getStart() && d.end<=n.end);
@@ -192,13 +231,14 @@ function nativeLiteralType(n) {
 // LIRA-128: these binders are type syntax, not executable parameter or
 // type declarations in the lexical runtime graph. Their original nodes own
 // their spans, including unbounded type parameters and named callback inputs.
-function nativeTypeParameters(n) {
+function nativeTypeParameters(n, structural=false) {
   if (!n.typeParameters) return {};
   if (!simpleTypeParameters(n)) reject(n,"Unsupported native type parameter modifier");
+  const uncertain=structural && n.typeParameters.some(hasExternalTypeUse);
   return {typeParameters:n.typeParameters.map(p=>{
     const entry={name:identifier(p.name)};
-    if(p.constraint) entry.constraint=type(p.constraint,true);
-    if(p.default) entry.default=type(p.default,true);
+    if(p.constraint) entry.constraint=exactStructuralType(p.constraint,uncertain);
+    if(p.default) entry.default=exactStructuralType(p.default,uncertain);
     typeOrigins?.set(entry,p);
     return entry;
   })};
@@ -234,8 +274,9 @@ function nativeTypeMember(n) {
     } else if (ts.isMethodSignature(n) || ts.isCallSignatureDeclaration(n) || ts.isConstructSignatureDeclaration(n)) {
       flags(n,[]);
       const method=ts.isMethodSignature(n);
-      value={kind:method?"ts.method_signature":ts.isCallSignatureDeclaration(n)?"ts.call_signature":"ts.construct_signature",...(method?{name:identifier(n.name),...(n.questionToken?{optional:true}:{})}:{}),...nativeTypeParameters(n),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
+      value={kind:method?"ts.method_signature":ts.isCallSignatureDeclaration(n)?"ts.call_signature":"ts.construct_signature",...(method?{name:identifier(n.name),...(n.questionToken?{optional:true}:{})}:{}),...nativeTypeParameters(n,true),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
     } else reject(n,"Unsupported structural type member");
+    if((hasExternalTypeUse(n)||inExternalTypeApplication(n)) && emitNativeTypeMember(value)!==n.getText()) reject(n,"Project-dependent signature spelling stays exact text");
   } catch(error) {
     if(!(error instanceof Unsupported)) throw error;
     value=opaque(n,"kind");
@@ -248,7 +289,9 @@ function plainRecord(n) {
 }
 function nativeTypeLiteral(n) {
   if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed structural type stays exact text");
-  return {kind:"ts.type_literal",members:n.members.map(nativeTypeMember)};
+  const value={kind:"ts.type_literal",members:n.members.map(nativeTypeMember)};
+  if(inExternalTypeApplication(n) && emitTsType(value)!==n.getText()) reject(n,"Project-dependent type literal spelling stays exact text");
+  return value;
 }
 function needsNativeInterface(n) {
   return !!n.typeParameters || !!n.heritageClauses?.length || n.modifiers?.some(t=>t.kind!==K.ExportKeyword) || n.members.some(m=>
@@ -259,7 +302,8 @@ function nativeInterfaceHeritage(n) {
   return (n.heritageClauses??[]).flatMap(clause=>{
     if(clause.token!==K.ExtendsKeyword) reject(clause,"Unsupported interface heritage");
     return clause.types.map(h=>{
-      const entry={name:identifier(h.expression),...(h.typeArguments?.length?{args:h.typeArguments.map(a=>type(a,true))}:{})};
+      let entry={name:identifier(h.expression),...(h.typeArguments?.length?{args:h.typeArguments.map(a=>type(a,true))}:{})};
+      if(hasExternalTypeUse(h) && emitNativeHeritageEntry(entry)!==h.getText()) entry=opaque(h,"kind");
       typeOrigins?.set(entry,h);
       return entry;
     });
@@ -448,6 +492,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
   functionTypeDiagnosticsByFile.set(file,diagnostics.filter(d=>FUNCTION_TYPE_FORM_DIAGNOSTICS.has(d.code)));
   structuralDiagnosticsByFile.set(file,diagnostics);
+  structuralCheckersByFile.set(file,checker);
   const base = { source, fileName: file.fileName, diagnostics };
   // True when an identifier resolves to the standard library, not to user code.
   const isGlobal = (n, name) => {
@@ -1201,7 +1246,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const order=(n.modifiers??[]).map(t=>t.getText());
       if(order.includes("declare") && order.indexOf("declare")<order.indexOf("export")) reject(n,"Unsupported interface modifier order");
       const heritage=nativeInterfaceHeritage(n);
-      const value={op:"ts.interface",name:identifier(n.name),modifiers,...nativeTypeParameters(n),...(heritage.length?{heritage}:{}),members:n.members.map(nativeTypeMember)};
+      const value={op:"ts.interface",name:identifier(n.name),modifiers,...nativeTypeParameters(n,true),...(heritage.length?{heritage}:{}),members:n.members.map(nativeTypeMember)};
       nativeTypeDeclarationNodes.add(n);
       return mark(n,value);
     }

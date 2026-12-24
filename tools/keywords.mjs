@@ -251,6 +251,7 @@ export function keywordsOf(ir) {
         nativeTypeParameterKeywords(n.typeParameters,path,out);
         (n.heritage??[]).forEach((h,i)=>{
           const at=`${path}/heritage/${i}`;
+          if(h.kind==="opaque") {out.push({keyword:opaqueKeyword(h),path:at});return;}
           out.push({keyword:"ts.type.interface.heritage",path:at});
           (h.args??[]).forEach((a,j)=>typeKeywords(a,`${at}/args/${j}`,out));
         });
