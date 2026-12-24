@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5ee-885b-762b-97c8-a434d2ef0d34",
+  "ticketId": "01a2a5ee-8051-7e72-96b6-60429d2802f1",
+  "body": "Team handoff | implementation | Pixel | independent reviewer | bounded grouped/nested ordinary native semantics. Exact origin/develop bd9672b33d1e61225b8c4c94ff8612338e51ed93; no remote writes until reviewed.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T02:43:22.843Z"
+}

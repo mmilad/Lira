@@ -73,6 +73,21 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   await show("json", '"op": "ts.type_alias"');
   await show("py", "ts.type_alias");
 
+  // LIRA-139: the served compiler validates exact native projections and
+  // source maps without trace markers, including genuine child ranges.
+  const projectedSource="export function f(){let a=1,b=a+1;function h(){return b}return h();}";
+  await edit(projectedSource);
+  await show("ts", "let a=1,b=a+1;");
+  await show("json", '"op": "ts.nested_function"');
+  await show("py", "ts.variable_group");
+  const projected=await page.evaluate(async source=>{
+    const api=await import("/api/typescript.mjs");
+    const r=api.convert({from:"ts",source},{target:"ts",sourceMap:true});
+    const f=r.files[0],m=f?.map?.find(m=>m.path==="/body/0/body/0/declarations/1");
+    return {ok:r.ok,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
+  },projectedSource);
+  assert.deepEqual(projected,{ok:true,mapped:"b=a+1",original:"b=a+1"});
+
   await page.selectOption("#language", "py");
   await edit("def triple(x: float) -> float:\n    return x * 3.0");
   await show("lira", "define function triple");

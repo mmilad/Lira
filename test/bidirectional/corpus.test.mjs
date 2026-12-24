@@ -75,7 +75,7 @@ for (const [id, check] of Object.entries(checks)) {
 // other target is refused with its ts.syntax keyword at that path.
 const opaque = {
   shadow: ["Block", '{ const x = "local"; log(x) }'],
-  capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],
+  capture: ["Parameter", "this: Labels"],
 };
 
 assert.deepEqual([...Object.keys(checks), ...Object.keys(opaque)].sort(), cases.map(c => c.id).sort());
@@ -122,6 +122,28 @@ test("fail preserves the never annotation and refuses portable lowering",()=>{
   assert.deepEqual(opaqueNodes(r.before.ir),[]);const p="/body/0/returns";assert.equal(source.slice(r.before.spans[p].start,r.before.spans[p].end),"never");
   for(const target of ["dsl","py"]) assert.ok(emit(r.before.ir,target).errors.some(e=>e.keyword==="ts.type.never"&&e.path===p));
 });
+// LIRA-139: the formerly opaque ordinary function is now an exact native
+// declaration; its explicitly typed receiver remains an opaque parameter.
+// Keep the contrasting arrow and ordinary receiver identities, not merely
+// the existing roundtrip and portable refusal checks below.
+test("capture preserves the ordinary nested function and distinct lexical and own receivers", () => {
+  const {source}=cases.find(c=>c.id==="capture");const r=roundTrip(source);
+  assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.diagnostics,baseline.capture);
+  const method="/body/0/members/1",own=method+"/body/1",lexical=method+"/body/0";
+  const n=r.before.ir.body[0].members[1].body[1];
+  assert.equal(n.op,"ts.nested_function");assert.equal(n.name,"own");
+  assert.equal(n.text,"function own(this: Labels, x: string) { return this.prefix + x }");
+  const span=r.before.spans[own];assert.equal(source.slice(span.start,span.end),n.text);
+  assert.deepEqual(opaqueNodes(r.before.ir),[{path:own+"/params/0",node:{kind:"opaque",language:"ts",syntax:"Parameter",text:"this: Labels"}}]);
+  assert.deepEqual(r.before.links.filter(l=>l.name==="this"),[
+    {at:lexical+"/init/expression/left",name:"this",binding:method,capture:true},
+    {at:own+"/body/0/value/left",name:"this",binding:own,capture:false},
+  ]);
+  assert.deepEqual(r.before.links.find(l=>l.name==="own"),{at:method+"/body/2/value/elements/1",name:"own",binding:own,capture:false});
+  assert.deepEqual(r.before.links.find(l=>l.at===own+"/body/0/value/right"),{at:own+"/body/0/value/right",name:"x",binding:own+"/params/1",capture:false});
+  for(const target of ["dsl","py"]){const refused=emit(r.before.ir,target);assert.equal(refused.code,null);assert.ok(refused.errors.some(e=>e.keyword==="ts.nested_function"&&e.path===own));}
+});
+
 for (const [id, [syntax, text]] of Object.entries(opaque)) {
   test("preserve opaque " + id, () => {
     const { source } = cases.find(c => c.id === id);

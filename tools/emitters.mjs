@@ -1325,7 +1325,11 @@ function hasExportedMain(ir) {
   );
 }
 
+// The dependency-free raw writer cannot validate exact native projections.
+// They can only be emitted by the compiler-backed checked conversion path.
+export const hasNativeDeclarationProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function"].includes(n.op)||Object.values(n).some(hasNativeDeclarationProjection));
 export function emitTypeScript(ir, options = {}) {
+  if(hasNativeDeclarationProjection(ir)) throw Error("Native declaration projection requires compiler validation");
   checkModuleSpellings(ir,true);
   if (trace) trace.paths = indexPaths(ir);
   const lines = [];

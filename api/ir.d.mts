@@ -214,7 +214,11 @@ export type ForStep = { op: "assign"; name: string; value: Expression }
   | { op: "set"; target: Reference; value: Expression }
   | { op: "call"; callee: Reference; args: Argument[] }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression; form?: "prefix" | "postfix" };
+/** Native exact-source projections; inconsistent spelling and children refuse on checked JSON read. */
+export type NativeVariableGroup = { id?: string; op: "ts.variable_group"; mode: "let"|"const"|"var"; modifiers: {export?:true}; declarations: Binding[]; text: string };
+export type NativeNestedFunction = { id?: string; op: "ts.nested_function"; name: string; params: Parameter[]; returns: TypeRef|null; body: Statement[]; text: string };
 export type Statement = { id?: string } & (
+  | NativeVariableGroup | NativeNestedFunction
   | Binding | ({ op: "call" } & Call)
   | { op: "return"; value: Expression | null }
   | { op: "throw"; value: Expression }
@@ -247,7 +251,7 @@ export type Statement = { id?: string } & (
 /** LIRA-102: typeOnly marks `type` on one imported name (TypeScript only). */
 export interface NamedItem { name: string; alias: string | null }
 export interface NamedImportItem extends NamedItem { typeOnly?: true }
-export type ModuleItem = Binding | (Callable & { kind: "function" })
+export type ModuleItem = NativeVariableGroup | Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "class"; extends: string | null; implements: string[]; members: Member[];
       /** LIRA-115 (D113): type parameters of a TypeScript class, with their bounds (TypeScript only). */
       typeParams?: string[]; typeBounds?: TypeBound[] })

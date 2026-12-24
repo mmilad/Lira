@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a60b-7e26-7de3-b66b-d8da6b6787d3",
+  "ticketId": "01a2a5ee-8051-7e72-96b6-60429d2802f1",
+  "body": "Completed locally; closure conditional on coordinator publication and merge to develop, neither done here. Exact source-only native projections for grouped let/const/var and unique ordinary direct-body functions. Original VS Code group and pushSplice become structured (statement opaque 3 to 1); distinct lexical scopes, no invented argument binder, exact compiler raw diagnostics and source maps, native duplicate recovery stays opaque. Raw writer refuses; checked compiler private candidate validates entire unmarked unit. Shared type inference withheld for these units, no portable claim. Independent reviewers approved production correction and focused stale test/report fixes.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T03:15:00.774Z"
+}

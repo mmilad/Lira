@@ -528,6 +528,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
   typeOrigins = origins;
   const scopeNames = new Map();
   const references = [];
+  const ambiguousNativeSymbols = new Set();
+  const nestedNativeNodes = new Set();
   function moduleSpelling(n) {
     if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
     try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
@@ -947,9 +949,69 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(n);
   }
 
+  // Native group is an exact-source projection. Each plain declarator owns its
+  // compiler binding and span; the list is not split into separate statements.
+  // In particular `var`, TDZ and same-list references remain native semantics.
+  // The compiler can recover duplicate lexical binders as separate symbols,
+  // each with one declaration. Its duplicate-name diagnostics are authoritative
+  // evidence that selecting either recovered symbol is not a unique binding.
+  const duplicateCodes=new Set([2300,2393,2403,2440,2451]);
+  const duplicateDiagnostics=diagnostics.filter(d=>duplicateCodes.has(d.code));
+  const diagnosedName=id=>duplicateDiagnostics.some(d=>d.start===id.getStart()&&d.end===id.end);
+  function markDuplicateSymbols(id) {
+    const matching=duplicateDiagnostics.filter(d=>d.text===id.getText());
+    const walk=n=>{
+      if(ts.isIdentifier(n)&&matching.some(d=>d.start===n.getStart()&&d.end===n.end)) {
+        const symbol=checker.getSymbolAtLocation(n);if(symbol)ambiguousNativeSymbols.add(symbol);
+      }
+      ts.forEachChild(n,walk);
+    };
+    walk(file);
+  }
+  function bindingNames(name) {
+    if(ts.isIdentifier(name))return [name];
+    if(ts.isBindingPattern(name))return name.elements.flatMap(e=>ts.isBindingElement(e)?bindingNames(e.name):[]);
+    return [];
+  }
+  function uniqueBinding(n) {
+    if(!n.name)return false;
+    const ids=bindingNames(n.name);
+    // Visit every name before rejecting any unsupported pattern or duplicate.
+    const valid=ids.map(id=>{
+      const symbol=checker.getSymbolAtLocation(id), diagnosed=diagnosedName(id);
+      if(diagnosed)markDuplicateSymbols(id);
+      if(!symbol||symbol.declarations?.length!==1||diagnosed) {
+        if(symbol)ambiguousNativeSymbols.add(symbol);
+        return false;
+      }
+      return symbol.declarations[0]===n;
+    });
+    return ids.length===1&&valid.every(Boolean);
+  }
+  function variableGroup(n) {
+    const list=n.declarationList, mode=list.getFirstToken().getText();
+    // Validate all symbols before recording any reads or rejecting modifiers,
+    // including ambiguities in otherwise unsupported grouped syntax.
+    const unique=list.declarations.map(uniqueBinding).every(Boolean);
+    if(!unique)reject(n,"Ambiguous declaration keeps authentic source");
+    if(!["let","const","var"].includes(mode)||list.declarations.length<2) reject(n);
+    const modifiers=flags(n,["export"]);
+    if(modifiers.export && !ts.isSourceFile(n.parent)) reject(n);
+    for(const d of list.declarations) {
+      if(!ts.isIdentifier(d.name)||d.exclamationToken||(mode==="const"&&!d.initializer)) reject(d);
+    }
+    const declarations=list.declarations.map(d=>{
+      const value=declare(d,{op:"define",kind:mode==="const"?"constant":"variable",name:identifier(d.name),modifiers:{}});
+      if(d.type) value.type=type(d.type,true);
+      if(d.initializer) value.init=expr(d.initializer);
+      return value;
+    });
+    return mark(n,{op:"ts.variable_group",mode,modifiers,declarations,text:n.getText()});
+  }
   function variable(n) {
     const list = n.declarationList;
     const token = list.getFirstToken();
+    if (list.declarations.length > 1) return variableGroup(n);
     if (list.declarations.length !== 1 || ![K.LetKeyword, K.ConstKeyword].includes(token.kind))
       reject(list, "Expected a single let or const");
     const d = list.declarations[0];
@@ -969,6 +1031,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
 
   const statement = guard(modelStatement, "op");
   function modelStatement(n) {
+    if(ts.isFunctionDeclaration(n)) return nestedFunction(n);
     if (ts.isReturnStatement(n)) {
       return mark(n, { op: "return", value: n.expression ? expr(n.expression) : null });
     }
@@ -1126,6 +1189,20 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(target, "Compound assignment needs a name or a property as its target");
   }
 
+  // Only an ordinary direct function-body declaration. Block-level function
+  // declarations have distinct Annex B/strict-mode rules and remain opaque.
+  // The text is authoritative for native emission; projected children and
+  // bindings are rechecked on JSON read, never treated as edited native code.
+  function nestedFunction(n) {
+    const unique=[n,...n.parameters].map(uniqueBinding).every(Boolean);
+    if(!unique)reject(n,"Ambiguous nested declaration keeps authentic source");
+    if(!n.name||!n.body||n.asteriskToken||n.typeParameters||n.modifiers?.length||
+       !ts.isBlock(n.parent)||!ts.isFunctionLike(n.parent.parent)||n.parent.parent.body!==n.parent) reject(n);
+    if(n.parameters.some(p=>!ts.isIdentifier(p.name)||p.modifiers?.length)) reject(n);
+    const value=declare(n,{op:"ts.nested_function",name:identifier(n.name),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true),body:n.body.statements.map(statement),text:n.getText()});
+    nestedNativeNodes.add(n);
+    return value;
+  }
   function callable(n, kind, allowed, readParameter = parameter) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
@@ -1215,6 +1292,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
       reject(n, "A parameter-property constructor whose default reads this or super keeps its exact text");
     const value = callable(n, "constructor", visibility, constructorParameter);
     if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
+    // New native projections are not evidence about constructor field/default
+    // initialization; preserve the previously reviewed constructor boundary.
+    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function"].includes(v.op)||Object.values(v).some(newDeclaration));
+    if(newDeclaration(value))reject(n,"A parameter-property constructor with grouped or nested declarations keeps its exact text");
     // LIRA-132 does not widen the independently reviewed constructor-default
     // boundary. Native operators are useful structured expressions elsewhere,
     // but no constructor initialization/diagnostic evidence was added here.
@@ -1444,6 +1525,18 @@ function analyze(source, moduleName, { externals = false } = {}) {
       module: { op: "module", name: moduleName, sourceKind: ts.isExternalModule(file) ? "module" : "script" },
       body: file.statements.filter(n => !liraHelpers.has(n.name?.text) || n !== liraHelpers.get(n.name.text)).map(topLevel),
     };
+    // If a newly rejected ambiguous group collided with an earlier top-level
+    // declaration, that earlier declaration must not advertise a recovered
+    // singleton as an exact module export. Keep the actual declaration text.
+    ir.body=ir.body.map(value=>{
+      if(value.op==="opaque"||value.op==="import"||value.op==="export")return value;
+      const n=origins.get(value);
+      if(!n)return value;
+      const names=ts.isVariableStatement(n)?n.declarationList.declarations.flatMap(d=>bindingNames(d.name)):
+        n.name&&ts.isIdentifier(n.name)?[n.name]:[];
+      if(!names.some(id=>ambiguousNativeSymbols.has(checker.getSymbolAtLocation(id))))return value;
+      opaqueNodes.add(n);return mark(n,opaque(n,"op"));
+    });
     if (externals) {
       const names = externalNames(file, diagnostics);
       if (names.length) ir.module.externals = names;
@@ -1457,9 +1550,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
-    const links = references.map(({ value, token, symbol }) => {
+    const links = references.filter(({value})=>paths.has(value)).map(({ value, token, symbol }) => {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
+      const argumentsOwner = token.getText()==="arguments" ? ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)) : undefined;
       let origin = receiver
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
         : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
@@ -1475,14 +1569,15 @@ function analyze(source, moduleName, { externals = false } = {}) {
         if (bodies.length === 1) origin = bodies[0];
         else unresolvedOverload = true;
       }
-      const target = unresolvedOverload ? undefined : scopeNames.get(origin);
+      const ambiguous = ambiguousNativeSymbols.has(symbol);
+      const target = unresolvedOverload || ambiguous ? undefined : scopeNames.get(origin);
       // A name declared inside opaque text is "opaque", never "external".
-      const binding = nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
+      const binding = ambiguous ? "opaque" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
-        : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";
+        : insideOpaque(origin) ? "opaque" : nestedNativeNodes.has(argumentsOwner) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
-      const capture = !!(target && owner && ts.isArrowFunction(owner) && localOwner && owner !== localOwner);
+      const capture = !!(target && owner && (ts.isArrowFunction(owner)||(nestedNativeNodes.has(owner)&&owner!==origin)) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };
     });
     return { ...base, ir, spans, links, errors: [] };
