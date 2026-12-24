@@ -25,15 +25,15 @@
   ],
   "refs": [],
   "createdAt": "2026-12-18T15:36:15.097Z",
-  "updatedAt": "2026-12-24T18:49:51.220Z",
+  "updatedAt": "2026-12-24T18:54:01.526Z",
   "assignee": null,
   "repro": {
     "steps": [
-      "See D069 and test/api/index-contract.test.mjs",
-      "Set xs to list(1,2,3) and i to 0 - 1",
-      "Use set xs[i] = 9 and inspect xs[2] in both targets"
+      "Historical D069: set xs to list(1,2,3) and i to 0 - 1",
+      "Use set xs[i] = 9 and inspect xs[2] in both targets",
+      "See test/api/index-contract.test.mjs and D084/LIRA-81 test/api/positions.test.mjs for subsequent guard controls"
     ],
-    "expected": "Both targets honor the documented non-negative integral in-range precondition or refuse invalid positions consistently.",
-    "actual": "Historical Codex recheck: Python wrote the last element and TypeScript a -1 property. D069 documents Python IndexError after its fix, while TypeScript behavior still differs; current full cross-target parity not claimed."
+    "expected": "Invalid Lira-authored list and string positions must refuse consistently across targets; native TypeScript reprint preserves its own indexing semantics.",
+    "actual": "Historical Codex recheck: Python wrote the last element and TypeScript a -1 property. D069 added Python IndexError; D084/LIRA-81 subsequently added Lira-authored TypeScript _lira_at/_lira_put/_lira_char RangeError guards. Native TypeScript input intentionally retains JS indexing. Criterion-specific full parity recheck remains pending; no acceptance changed."
   }
 }
