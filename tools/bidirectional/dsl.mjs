@@ -169,6 +169,7 @@ function verifyDSL(ir) {
 }
 
 export function printDSL(ir) {
+  if(Object.hasOwn(ir.module??{},"tsTrivia"))throw Error("Native source trivia has no proven portable Lira lowering");
   return verifyDSL(portableModuleSources(ir)).code;
 }
 
@@ -197,7 +198,7 @@ export function emitDSL(ir, target, { entry = false } = {}) {
 export const IR_VERSION = 1;
 // D059: exchange version 2 adds opaque nodes. A document without them is
 // still written as version 1, so existing readers keep working.
-export const IR_VERSIONS = [1, 2];
+export const IR_VERSIONS = [1, 2, 3];
 export function hasOpaque(value) {
   if (!value || typeof value !== "object") return false;
   if (value.kind === "opaque" || value.op === "opaque") return true;
@@ -234,7 +235,7 @@ export function hasTsTypes(value) {
   if (typeof value.op === "string" && value.op.startsWith("ts.")) return true;
   return Object.values(value).some(hasTsTypes);
 }
-export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) || hasTsTypes(ir) ? 2 : IR_VERSION;
+export const exchangeVersion = ir => Object.hasOwn(ir.module??{},"tsTrivia") ? 3 : ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) || hasTsTypes(ir) ? 2 : IR_VERSION;
 
 // JSON may represent any frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
@@ -242,7 +243,9 @@ export function readJSON(source, onDSL, onTypeScript, onPython) {
   const document = JSON.parse(source);
   let ir = document;
   if (document && typeof document === "object" && Object.hasOwn(document, "version")) {
-    if (!IR_VERSIONS.includes(document.version)) {
+    const strictTrivia=Object.hasOwn(document.ir?.module??{},"tsTrivia");
+    if(strictTrivia&&(document.version!==3||!["script","module"].includes(document.ir?.module?.sourceKind)))throw Object.assign(Error("Strict TypeScript trivia requires version 3 and a TypeScript source profile."), {code:"unsupported-ir-version"});
+    if (!IR_VERSIONS.includes(document.version)||document.version===3&&!strictTrivia) {
       throw Object.assign(Error("Unsupported IR version. Expected 1 or 2."), { code: "unsupported-ir-version" });
     }
     if (document.version === 1 && hasOpaque(document.ir)) {
@@ -262,6 +265,7 @@ export function readJSON(source, onDSL, onTypeScript, onPython) {
   }
   // Only saved exchange documents (always versioned) carry version 1
   // semantics. Bare IR is the in-memory form and has current semantics.
+  if(Object.hasOwn(ir.module,"tsTrivia")&&!["script","module"].includes(ir.module.sourceKind))throw Error("Strict source trivia requires TypeScript IR");
   if (ir.module.sourceKind === "python") {
     if (document.version === 1) throw Error("Python input requires version 2");
     if (!onPython) throw Error("Use @mmilad/lira/python for Python IR");

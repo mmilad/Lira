@@ -130,7 +130,7 @@ export type NativeImports = NativeImportsBase & ({
 /** LIRA-117: compare the compiler's import targets and declarations with resolveProject. Opt-in; nothing else changes. */
 export function compareNativeImports(input: NativeImportsInput): NativeImports;
 /** externals (LIRA-85): record names TypeScript cannot find as module.externals instead of refusing them. */
-export type Input = PortableInput | { from: "ts"; source: string; moduleName?: string; externals?: boolean };
+export type Input = PortableInput | { from: "ts"; source: string; moduleName?: string; externals?: boolean; sourceTrivia?: "preserve" };
 export function parse(input: Input): Parsed;
 export function convert(input: Input, options: Options): Result;
 interface SourceUnit {
@@ -141,7 +141,7 @@ interface SourceUnit {
   issues: Issue[];
   diagnostics: (Span & { code: number; message: string; text: string })[];
 }
-export function roundTrip(source: string, moduleName?: string): {
+export function roundTrip(source: string, moduleName?: string, options?: {sourceTrivia?: "preserve"}): {
   before: SourceUnit;
   after?: SourceUnit;
   issues: Issue[];

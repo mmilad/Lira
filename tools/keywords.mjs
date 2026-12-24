@@ -327,6 +327,7 @@ export function keywordsOf(ir) {
       if (n.kind === "class") out.push({ keyword: "py.class", path: "/body/" + i });
     });
   }
+  if(Object.hasOwn(ir.module,"tsTrivia"))out.push({keyword:"ts.source_trivia",path:"/module/tsTrivia"});
   (ir.module.externals ?? []).forEach((x, i) => out.push({ keyword: "decl.external", path: "/module/externals/" + i }));
   statements(ir.body, "/body");
   return out;
@@ -439,6 +440,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.native_callable", description: "Native ordinary function expression or async arrow with own lexical scope" },
   { id: "ts.iife", description: "Native immediately invoked callable expression" },
   { id: "ts.iife_chain", description: "Native access chain of immediately invoked callable" },
+  { id: "ts.source_trivia", description: "Strict native TypeScript source trivia" },
   { id: "ts.namespace", description: "Native instantiated namespace with ordered members" },
   { id: "ts.generator", description: "Native generator declaration" },
   { id: "ts.generator_expression", description: "Native generator expression" },
@@ -472,6 +474,7 @@ const HINTS = {
   "ts.native_callable": "Native async arrows and ordinary function expressions have distinct receiver, arguments and callable semantics; portable lowering is not proven (LIRA-147).",
   "ts.iife": "Native immediate invocation has no proven portable lowering (LIRA-147).",
   "ts.iife_chain": "Native immediate invocation access chain has no proven portable lowering (LIRA-147).",
+  "ts.source_trivia": "Strict native source trivia has no proven portable lowering; comments may not be silently dropped (LIRA-155).",
   "ts.namespace": "Native namespace object creation and lexical member scope have no proven portable lowering (LIRA-152).",
   "ts.generator": "Native generator execution and iterator protocol have no proven portable lowering (LIRA-149).",
   "ts.generator_expression": "Native generator expression has no proven portable lowering (LIRA-149).",

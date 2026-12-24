@@ -4,7 +4,8 @@ import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
-import { directivePlan } from "./ts-source-trivia.mjs";
+import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
+import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
 import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
@@ -423,10 +424,11 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
+  if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
-  moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
+  moduleName ??= moduleMarker(source)?.[1] ?? "input";
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
   tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
@@ -1677,6 +1679,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
+    if(sourceTrivia==="preserve"){
+      const trivia=collectSourceTrivia(file,ir,spans);ir.module.tsTrivia=trivia.table;Object.assign(spans,trivia.ranges);
+    }
     const links = references.filter(({value})=>paths.has(value)).map(({ value, token, symbol }) => {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
@@ -1719,7 +1724,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     });
     return { ...base, ir, spans, links, errors: [] };
   } catch (error) {
-    if (!(error instanceof Unsupported)) throw error;
+    if (!(error instanceof Unsupported) && !(error instanceof TriviaRefusal)) throw error;
     return { ...base, ir: null, errors: [error.diagnostic] };
   }
 }
