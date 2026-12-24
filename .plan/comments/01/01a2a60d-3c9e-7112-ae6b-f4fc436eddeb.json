@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a60d-3c9e-7112-ae6b-f4fc436eddeb",
+  "ticketId": "01a2a60d-347f-73c3-8bd0-e8e108c35f00",
+  "body": "Team handoff | implementation | Pixel | independent reviewer | bounded supplied package/ambient declarations on exact 2d4e053aa255b5f4f1aac359e351890ffc56b740; no remote writes until review.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T03:16:55.070Z"
+}

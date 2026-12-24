@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a60d-347f-73c3-8bd0-e8e108c35f00",
+  "number": 141,
+  "title": "Resolve explicitly supplied NodeNext package exports and ambient modules",
+  "kind": "task",
+  "description": "Prove bounded compiler-driven bare package exports and ambient string-module declaration targets in opt-in native NodeNext mode, with no host lookup, exact declaration spans and explicit uncertainty.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Close P0 package-exports/ambient gaps demonstrated by supplied virtual source maps without claiming runtime providers.",
+  "acceptance": [
+    {
+      "text": "Compiler-selected conditional package targets and supplied physical decoy controls",
+      "met": false
+    },
+    {
+      "text": "Authentic ambient declaration members and augmentation refusal",
+      "met": false
+    },
+    {
+      "text": "No external host lookup or invented runtime reachability",
+      "met": false
+    },
+    {
+      "text": "Legacy and native relative behaviors unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent review and actual full gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T03:16:52.991Z",
+  "updatedAt": "2026-12-24T03:16:54.888Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T03:16:54.839Z",
+    "expiresAt": "2026-12-24T04:16:54.839Z"
+  }
+}
