@@ -7,7 +7,7 @@ import ts from 'typescript';
 import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 const only=a=>{assert.equal(a.length,1);return a[0];};
-function raw(n,file){const c=[];ts.forEachChild(n,x=>c.push(raw(x,file)));return c.length?[n.kind,c]:[n.kind,n.getText(file)];}
+function raw(n,file){const c=[];ts.forEachChild(n,x=>{c.push(raw(x,file));});return c.length?[n.kind,c]:[n.kind,n.getText(file)];}
 const matches=(f,range,pred)=>{const a=[];function visit(n){if(pred(n)&&n.getStart(f)===range.start&&n.end===range.end)a.push(n);ts.forEachChild(n,visit);}visit(f);return only(a);};
 const span=(n,f)=>({start:n.getStart(f),end:n.end});
 function both(source){const trip=roundTrip(source);assert.equal(trip.ok,true,JSON.stringify(trip.errors));const out=[source,trip.code].map(s=>{const r=importTypeScript(s),n=compileUnit(s);assert.deepEqual(n.syntax,[]);assert.deepEqual(r.diagnostics,n.diagnostics);return {s,r,n};});assert.deepEqual(out[0].r.ir,out[1].r.ir);assert.deepEqual(out[0].r.links,out[1].r.links);assert.deepEqual(raw(out[0].n.file,out[0].n.file),raw(out[1].n.file,out[1].n.file));assert.deepEqual(fingerprint(out[0].n.diagnostics),fingerprint(out[1].n.diagnostics));return out;}
@@ -29,4 +29,12 @@ test('actual arguments declarations shadow pseudo-symbol and retain strict diagn
 test('missing top-level arguments and actual property named arguments do not fabricate pseudo or external links',()=>{
   for(const [source,code,path] of [['export const top=(()=>arguments[0]);',2304,'/body/0/init/expression/target'],['export const top={arguments};',18004,'/body/0/init/fields/0/value']])for(const x of both(source)){assert.deepEqual(x.n.diagnostics.map(d=>[d.code,d.text]),[[code,'arguments']]);assert.equal(nativeReference(x,path).symbol,undefined);assert.deepEqual(only(x.r.links.filter(l=>l.name==='arguments')),{at:path,name:'arguments',binding:'unresolved',capture:false});}
   for(const x of both('function f(obj:{arguments:number}){return obj.arguments;}')){assert.deepEqual(x.n.diagnostics,[]);assert.deepEqual(x.r.links,[{at:'/body/0/body/0/value',name:'obj',binding:'/body/0/params/0',capture:false}]);}
+});
+
+// The previous expression-bodied push callback stopped at the first child.
+test('complete raw AST notices a changed later sibling',()=>{
+  const a=ts.createSourceFile('input.ts','const x=1; const y=2;',ts.ScriptTarget.Latest,true),b=ts.createSourceFile('input.ts','const x=1; const y=3;',ts.ScriptTarget.Latest,true);
+  function truncated(n,f){const c=[];ts.forEachChild(n,x=>c.push(truncated(x,f)));return c.length?[n.kind,c]:[n.kind,n.getText(f)];}
+  assert.deepEqual(truncated(a,a),truncated(b,b));
+  assert.throws(()=>assert.deepEqual(raw(a,a),raw(b,b)),assert.AssertionError);
 });

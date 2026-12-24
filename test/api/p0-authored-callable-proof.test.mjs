@@ -17,7 +17,7 @@ function native(source){
   const nodes=[];(function visit(n){nodes.push(n);ts.forEachChild(n,visit);})(file);
   return {file,checker:program.getTypeChecker(),diagnostics,nodes};
 }
-function raw(n,file){const children=[];ts.forEachChild(n,c=>children.push(raw(c,file)));return children.length?[n.kind,children]:[n.kind,n.getText(file)];}
+function raw(n,file){const children=[];ts.forEachChild(n,c=>{children.push(raw(c,file));});return children.length?[n.kind,children]:[n.kind,n.getText(file)];}
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
 const only=a=>{assert.equal(a.length,1,`expected one item, got ${a.length}`);return a[0];};
 const span=(n,f)=>({start:n.getStart(f),end:n.end});
@@ -91,4 +91,12 @@ test('authored class method and accessor contexts retain distinct receiver and r
     fact(r,'method','read',m,'');fact(r,'getter','item',g,'');fact(r,'setter','item',t,'');fact(r,'read','this.value',g+'/body/0/value',g);fact(r,'write','this.value',t+'/body/0',t);
     const {C}=execute(s),c=new C();assert.equal(c.item,2);c.item=7;assert.equal(c.read(),7);assert.equal(c.value,7);assert.equal(c.item,7);const detached=c.read;assert.throws(()=>detached(),TypeError);assert.equal(detached.call({value:11}),11);
   }
+});
+
+// The previous expression-bodied push callback stopped at the first child.
+test('complete raw AST notices a changed later sibling',()=>{
+  const a=ts.createSourceFile('input.ts','const x=1; const y=2;',ts.ScriptTarget.Latest,true),b=ts.createSourceFile('input.ts','const x=1; const y=3;',ts.ScriptTarget.Latest,true);
+  function truncated(n,f){const c=[];ts.forEachChild(n,x=>c.push(truncated(x,f)));return c.length?[n.kind,c]:[n.kind,n.getText(f)];}
+  assert.deepEqual(truncated(a,a),truncated(b,b));
+  assert.throws(()=>assert.deepEqual(raw(a,a),raw(b,b)),assert.AssertionError);
 });
