@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5bb-6c03-79f9-a661-78a78e0b188f",
+  "number": 133,
+  "title": "Resolve relative TypeScript declaration files under explicit NodeNext mode",
+  "kind": "task",
+  "description": "Prove relative declaration-file targets and bindings against the compiler in an explicitly scoped NodeNext virtual source map, with package type and .d.ts/.d.mts/.d.cts emitted extension rules. Separate declaration evidence from runtime dependency graph; fail closed on ambiguity, missing or unsupported metadata and bindings. Preserve legacy comparator semantics unless opting into the new mode.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The second pinned real type-fest project currently has three native declaration edges with virtual mismatch; P0 declaration-file and package-type cases need concrete evidence.",
+  "acceptance": [
+    {
+      "text": "Exact native and virtual declaration targets and authentic binding spans on real pinned source",
+      "met": false
+    },
+    {
+      "text": "Explicit NodeNext metadata and extension rules, CJS and ESM controls",
+      "met": false
+    },
+    {
+      "text": "No invented runtime reachability, distinct type/value declaration lanes and ambiguous/missing controls",
+      "met": false
+    },
+    {
+      "text": "Full actual Chrome, installed package, frozen and real closure",
+      "met": false
+    },
+    {
+      "text": "Matrix literal evidence and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T01:47:33.251Z",
+  "updatedAt": "2026-12-24T01:47:35.128Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T01:47:35.011Z",
+    "expiresAt": "2026-12-24T02:47:35.011Z"
+  }
+}
