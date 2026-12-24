@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "note": "Source-only date-fns v4.1.0 roundToNearestMinutes transitive import closure; no third-party source committed or executed. All pinned blobs checked against GitHub recursive tree at exact commit.",
+  "slices": [
+    {
+      "id": "date-fns-round-to-nearest-minutes",
+      "repository": "date-fns/date-fns",
+      "commit": "313b902b9a72c64501074db9bc2b9897d2db5140",
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE.md",
+        "gitBlob": "29c6e85fd3248d26520354a84ee70e961f3475d1",
+        "bytes": 1117,
+        "sha256": "8d3951c38967b964b1fe259bfd200c2647cc04c858b55a4414e3122a60f1ef4b"
+      },
+      "metadata": {
+        "path": "package.json",
+        "gitBlob": "5c2fa610633fa82ec9f97d3e9664010cbf532570",
+        "bytes": 200594,
+        "sha256": "4569c5b08a8bc61281236014c2a43490142579e1f47550cf51297607feba4b9b"
+      },
+      "entry": "src/roundToNearestMinutes/index.ts",
+      "compiler": {
+        "packageType": "module",
+        "lib": [
+          "lib.es2022.d.ts"
+        ]
+      },
+      "files": [
+        {
+          "path": "src/_lib/getRoundingMethod/index.ts",
+          "gitBlob": "287d0184bac512932e3f60fe07f2b69174c281f5",
+          "bytes": 320,
+          "sha256": "5558ad2d1389dc673e91eeb9f5e5ec5fe8e3adc72c95233932fdee39813ff2c0"
+        },
+        {
+          "path": "src/constants/index.ts",
+          "gitBlob": "1d007f3778217fc959845f25e9b5bc513a30de0c",
+          "bytes": 4278,
+          "sha256": "aea1c60f9bdb446d9acc2099e4eecba797238925873cb654dae7f37dd7e19f47"
+        },
+        {
+          "path": "src/constructFrom/index.ts",
+          "gitBlob": "0008cce11ec5789a8fb48d01155cb7029e2dc2e8",
+          "bytes": 2153,
+          "sha256": "09473b99a0b54be9f14f28ab9a37d15c3d2bf94069fafc900eb760db4478b403"
+        },
+        {
+          "path": "src/fp/types.ts",
+          "gitBlob": "0783e97b8fe26933c38a09d77c56ed917fdefcd7",
+          "bytes": 3017,
+          "sha256": "e0157b4526518fd04b464a3f1dd84fa29a2f2c05fe9733266d73ac9bb16c288c"
+        },
+        {
+          "path": "src/locale/types.ts",
+          "gitBlob": "222dc39bfb180bdc7587ac656db180eb64b9bc26",
+          "bytes": 11145,
+          "sha256": "13516f389b668919ae5cf08cf1154b916bd2a548002d2112e3b8b42948b7e9ed"
+        },
+        {
+          "path": "src/roundToNearestMinutes/index.ts",
+          "gitBlob": "a5c52b097beecd253ab972790b254f784e9f15b2",
+          "bytes": 2955,
+          "sha256": "f021fa22b32855495d9e2bcc886493e9ab15d3418b7d48faba2151f6fcb5073b"
+        },
+        {
+          "path": "src/toDate/index.ts",
+          "gitBlob": "21310cbb095b59ff9acdb54d7cb2e9db840bff38",
+          "bytes": 1943,
+          "sha256": "1ce328da42e0c6c3258b0253ff434306e8980789a4879415f4a687f7e239d9b6"
+        },
+        {
+          "path": "src/types.ts",
+          "gitBlob": "7db1e56fdef04d39e347ee62c95890f2da818326",
+          "bytes": 9130,
+          "sha256": "0cfad83a7c9bb9fc63cf3c929d377b402518967205d0fecb357936d679a7ea98"
+        }
+      ],
+      "omitted": []
+    }
+  ]
+}
