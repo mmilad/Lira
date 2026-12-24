@@ -107,13 +107,13 @@ test('metadata and canonical file-map collisions fail closed instead of creating
   }
   assert.equal(resolveProject({files,resolution:'other'}).ok,false);assert.equal(portableProject({files:{'app.lira':'module app'},resolution}).ok,false);assert.equal(compareNativeImports({files,compiler,resolution:'other'}).status,'refused');
 });
-test('NodeNext negative diagnostics keep identity for canonical spelling and expose the existing single-quote excerpt drift',()=>{
+test('NodeNext negative diagnostics keep identity for both canonical and single-quoted spelling',()=>{
   for(const q of ['"',"'"]){
     const src=`import type {T} from ${q}./dep${q};`;const files={'app.mts':src,'dep.d.ts':typed};const generated=Object.fromEntries(Object.entries(files).map(([f,s])=>{const t=roundTrip(s);assert.ok(t.ok);return [f,t.code];}));
     const concise=r=>r.diagnostics.map(d=>[d.file,d.code,d.message,d.text]);
     const oldA=compareNativeImports({files,compiler}),oldB=compareNativeImports({files:generated,compiler}),a=run(files),b=run(generated);
-    assert.deepEqual(concise(a),concise(oldA));assert.deepEqual(concise(b),concise(oldB));assert.equal(a.diagnostics[0].code,2834);assert.equal(a.diagnostics[0].text,`${q}./dep${q}`);assert.equal(b.diagnostics[0].text,'"./dep"');assert.deepEqual(concise(a).map(d=>d.slice(0,3)),concise(b).map(d=>d.slice(0,3)));
-    const gate=measureProject(files,{compiler:{packageType:'module'}});const expected=q==='"'?'equal':'changed';assert.equal(gate.diagnostics.raw.status,expected);assert.equal(gate.diagnostics.canonical.status,expected);assert.equal(JSON.stringify(concise(a))===JSON.stringify(concise(b)),q==='"');
+    assert.deepEqual(concise(a),concise(oldA));assert.deepEqual(concise(b),concise(oldB));assert.equal(a.diagnostics[0].code,2834);assert.equal(a.diagnostics[0].text,`${q}./dep${q}`);assert.equal(b.diagnostics[0].text,`${q}./dep${q}`);assert.deepEqual(concise(a),concise(b));
+    const gate=measureProject(files,{compiler:{packageType:'module'}});assert.equal(gate.diagnostics.raw.status,"equal");assert.equal(gate.diagnostics.canonical.status,"equal");assert.equal(gate.graphRoundTrip.status,"equal");
   }
 });
 const pinned={'package.json':[1859,'8c10f8a78aa5d18858b15696cd908cafd118286f11e13c4fdab32ea782160666'],'source/merge.d.ts':[1113,'6927ceeb41bb451f47593de0180c8ff1be7403965d10dc9147ee8d5c91372fff'],'source/omit-index-signature.d.ts':[3448,'e6804515ba7c8f647e145ecc126138dd9d27d3e6283291d0f50050700066a0ea'],'source/pick-index-signature.d.ts':[1225,'9420a04edbe321959de3d1aab9fa88b45951a14c22d8a817f75eb4c0a80dba02'],'source/simplify.d.ts':[2343,'a8289d1d525cf4a3a2d5a8db6b8e14e19f43d122cc47f8fb6b894b0aa2e2bde6']};

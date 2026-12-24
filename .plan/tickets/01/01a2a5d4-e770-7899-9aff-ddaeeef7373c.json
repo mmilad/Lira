@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5d4-e770-7899-9aff-ddaeeef7373c",
+  "number": 137,
+  "title": "Evaluate exact spelling for extensionful and bare module specifiers",
+  "kind": "task",
+  "description": "Follow-up to LIRA-136. Evaluate exact token preservation for extensionful, dotted and bare static module specifiers, including TS2307 raw excerpt differences and module resolution modes. Retain the existing D098 canonical parity, source/binding identity, portable and legacy compatibility until independently justified. Do not silently widen scope.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The current narrow extensionless relative fix excludes other spelling differences; broader changes require independent compatibility evidence.",
+  "acceptance": [
+    {
+      "text": "Paired compiler and graph controls",
+      "met": false
+    },
+    {
+      "text": "Portable and legacy compatibility decision",
+      "met": false
+    },
+    {
+      "text": "Exact token and JSON validation",
+      "met": false
+    },
+    {
+      "text": "Independent review and gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T02:15:23.248Z",
+  "updatedAt": "2026-12-24T02:15:23.248Z"
+}
