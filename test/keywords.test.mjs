@@ -236,6 +236,8 @@ function blockersFor(keyword, target) {
     "ts.nullish": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.nullish",left:{kind:"ref",name:"x"},right:{kind:"ref",name:"y"}}}]}]}),
     "ts.binary_operator": () => parse({from:"ts",source:"function f(a:number,b:number){return a==b}"}).ir,
     "ts.bitwise_not": () => parse({from:"ts",source:"function f(a:number){return ~a}"}).ir,
+    "ts.unary_plus": () => parse({from:"ts",source:"function f(a:number){return +a}"}).ir,
+    "ts.template": () => parse({from:"ts",source:'function f(){return `a${"x"}b`}'}).ir,
     "ts.assignment_expression": () => parse({from:"ts",source:"function f(a:number,b:number){return a=b}"}).ir,
     "ts.update_expression": () => parse({from:"ts",source:"function f(a:number){return a++}"}).ir,
     "ts.delete": () => parse({from:"ts",source:"function f(a:any){return delete a.x}"}).ir,

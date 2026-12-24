@@ -80,10 +80,11 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const tsSource = `function label(): string { return "${astral}" }\n` +
     "function remainder(x: number): number { return x % 2 }\n" +
     "function twice(x: number): number { return x * 2 }\n";
+  const tsOpaqueSource = `function label(): string { return "${astral}" }\nfunction loop() { do {} while (false); }`;
   const pySource = `def label() -> str:\n    return "${astral}"\n\n` +
     "def clean(x: str) -> str:\n    tag = x.strip()\n    return tag\n";
   writeFileSync(join(full, "consumer.mts"), [
-    'import { convert as fromTs, type Issue, type Opaque, type Result } from "@mmilad/lira/typescript";',
+    'import { convert as fromTs, type Issue, type Opaque, type NativeOperator, type Result } from "@mmilad/lira/typescript";',
     'import { convert as fromPy } from "@mmilad/lira/python";',
     'const keyword = (i: Issue): string | undefined => i.keyword;',
     "const at = (value: unknown, path: string) => path.split(\"/\").slice(1)",
@@ -91,15 +92,17 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     "function read(r: Result, refused: \"ts\" | \"py\") {",
     '  const issue = r.issues.find(i => i.target === refused && i.code === "unsupported-output");',
     '  if (!issue?.path || !r.ir) throw Error("Expected a located refusal");',
-    "  const node = at(r.ir, issue.path) as Opaque;",
+    "  const node = at(r.ir, issue.path) as Opaque | NativeOperator;",
     "  return { ok: r.ok, source: r.source, targets: r.files.map(f => f.target), code: r.files[0]?.code,",
     "    refusal: { code: issue.code, target: issue.target, blocking: issue.blocking, keyword: keyword(issue),",
     "      path: issue.path, start: issue.start, end: issue.end, line: issue.line },",
-    "    opaque: { language: node.language, syntax: node.syntax, text: node.text },",
+    '    opaque: "language" in node ? { language: node.language, syntax: node.syntax, text: node.text } : null,',
+    '    native: "kind" in node && node.kind === "ts.binary_operator" ? node : null,',
     "    span: r.spans[issue.path], links: r.links };",
     "}",
     "console.log(JSON.stringify({",
     "  ts: read(fromTs({ from: \"ts\", source: " + JSON.stringify(tsSource) + " }, { target: [\"ts\", \"py\"] }), \"py\"),",
+    "  tsOpaque: read(fromTs({ from: \"ts\", source: " + JSON.stringify(tsOpaqueSource) + " }, { target: [\"ts\", \"py\"] }), \"py\"),",
     "  py: read(fromPy({ from: \"py\", source: " + JSON.stringify(pySource) + " }, { target: [\"py\", \"ts\"] }), \"ts\"),",
     "}));",
   ].join("\n"));
@@ -107,25 +110,28 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const consumer = JSON.parse(node(full, "consumer.mjs"));
   const contract = {
     ts: { source: tsSource, path: "/body/1/body/0/value", line: 2, text: "x % 2",
-      syntax: "BinaryExpression.PercentToken", refused: "py" },
+      native: true, refused: "py" },
+    tsOpaque: { language: "ts", source: tsOpaqueSource, path: "/body/1/body/0", line: 2, text: "do {} while (false);", syntax: "DoStatement", refused: "py" },
     py: { source: pySource, path: "/body/1/body/0", line: 5, text: "tag = x.strip()",
       syntax: "AssignStatement", refused: "ts" },
   };
-  for (const [language, c] of Object.entries(contract)) {
-    const r = consumer[language];
+  for (const [key, c] of Object.entries(contract)) {
+    const language=c.language??key, r = consumer[key];
     // Same-language output is still returned; the other target is refused.
     assert.equal(r.ok, false, language);
     assert.equal(r.source, c.source, language);
     assert.deepEqual(r.targets, [language], language);
     assert.ok(r.code.includes(c.text), language);
-    assert.deepEqual(r.opaque, { language, syntax: c.syntax, text: c.text });
+    if(c.native){assert.equal(r.opaque,null);assert.deepEqual(r.native,{kind:"ts.binary_operator",operator:"%",left:{kind:"ref",name:"x"},right:{kind:"literal",type:"number",value:2},text:c.text});}
+    else{assert.equal(r.native,null);assert.deepEqual(r.opaque, { language, syntax: c.syntax, text: c.text });}
     assert.deepEqual(r.refusal, { code: "unsupported-output", target: c.refused, blocking: true,
-      keyword: `${language}.syntax.${c.syntax}`, path: c.path, start: r.span.start, end: r.span.end, line: c.line });
+      keyword: c.native ? "ts.binary_operator" : `${language}.syntax.${c.syntax}`, path: c.path, start: r.span.start, end: r.span.end, line: c.line });
     // Revision-local UTF-16 range into the original source.
     assert.equal(c.source.slice(r.span.start, r.span.end), c.text, language);
     assert.notEqual(r.span.start, [...c.source.slice(0, r.span.start)].length, language);
     // Conservative: no name link points into opaque text.
-    assert.ok(!r.links.some(l => l.at.startsWith(c.path)), language);
+    if(c.native)assert.ok(r.links.some(l=>l.at===c.path+"/left"&&l.binding==="/body/1/params/0"),language);
+    else assert.ok(!r.links.some(l => l.at.startsWith(c.path)), language);
   }
   // LIRA-117: a strict consumer of the opt-in native import evidence. It
   // only reads results; the virtual map below is compiled, never executed.

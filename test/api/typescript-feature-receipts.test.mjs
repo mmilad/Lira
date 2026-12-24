@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync, realpathSync, symlinkSync, rmdirSync, unlinkSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync, mkdirSync, rmSync, realpathSync, symlinkSync, rmdirSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { manifest, selectMapping, selectBatch, assertFixture, assertCacheAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
+import { manifest, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -66,10 +66,10 @@ test('bounded deterministic batches reject duplicate, empty, nonliteral and unkn
 });
 test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earlier mappings intact',()=>{
   const p0=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
-  assert.equal(p0.length,11);const repin=selectMapping('API-04.graph-native-separate');
+  assert.equal(p0.length,9);const repin=selectMapping('API-04.graph-native-separate');
   assert.equal(repin.evidenceCommit,'5dbd27499d7cb4ae83aa12435bc17261672f872a');assert.equal(repin.fixtureBlob,'ed366791f0d64d1995405fbd67ba5785ce183df0');
   assert.doesNotThrow(()=>assertFixture(root,current(),repin));const old=spawnSync('git',['rev-parse','1600392e170ba7e01ddbbc424d26e41aaecfe227:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(old.status,0);assert.equal(old.stdout.trim(),'e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c');
-  assert.equal(manifest.slice(12,24).filter(x=>x===repin||p0.includes(x)).length,12);assert.ok(manifest.length>=24);
+  assert.equal(manifest.slice(12,24).filter(x=>x===repin||p0.includes(x)||["FUNC-01.function","CLASS-01.accessor"].includes(x.caseId)&&x.evidenceCommit==='b772acc2fed0a160d4b9cdefa96e8d42e9782675').length,12);assert.ok(manifest.length>=24);
   assert.deepEqual(manifest.slice(0,12).map(x=>x.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-03.namespace-reexport','MOD-03.star-reexport','FUNC-02.parameter-property','STMT-02.c-style-for','STMT-02.per-iteration-let','TYPE-06.keyof','TYPE-06.indexed-access']);
   const pinned=spawnSync('git',['rev-parse',p0[0].evidenceCommit+'^'],{cwd:root,encoding:'utf8'});
   assert.equal(pinned.status,0,pinned.stderr);
@@ -99,9 +99,9 @@ test('a stale later fixture prevents all execution, not just partial batch outpu
 });
 
 test('second P0 evidence batch appends exact ancestral cases without duplicating previous mappings',()=>{
-  const base='62ab6bd7ddf407093e65f257a0c31112d19235a3', next=manifest.filter(x=>x.evidenceCommit===base);
+  const base='62ab6bd7ddf407093e65f257a0c31112d19235a3', next=manifest.slice(24,36);
   const old=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
-  assert.equal(old.length,11);assert.equal(next.length,12);assert.equal(manifest[23].caseId,'API-04.graph-native-separate');assert.equal(manifest[23].evidenceCommit,'5dbd27499d7cb4ae83aa12435bc17261672f872a');
+  assert.equal(old.length,9);assert.equal(next.length,12);assert.equal(next.filter(x=>x.evidenceCommit===base).length,8);assert.deepEqual(next.filter(x=>x.evidenceCommit!==base).map(x=>x.caseId),["FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);assert.equal(manifest[23].caseId,'API-04.graph-native-separate');assert.equal(manifest[23].evidenceCommit,'5dbd27499d7cb4ae83aa12435bc17261672f872a');
   assert.deepEqual(manifest.slice(24,36),next);
   assert.deepEqual(next.map(x=>x.caseId),['FUNC-01.method','FUNC-01.constructor','FUNC-01.getter','FUNC-01.setter','CLASS-01.instance-field','CLASS-01.method','API-01.versioned-schema','API-01.explicit-migration-refusal','API-02.lexical-target','API-02.lexical-capture','API-02.stable-symbols','API-02.opaque-unverified']);
   const catalog=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));
@@ -207,3 +207,69 @@ test('cache preflight fails closed on malformed roots, same-size forged bytes an
     rmSync(dir,{recursive:true,force:true});
   }
 });
+
+test('six unchanged core named tests use the exact separately reviewed fixture repin',()=>{
+ const base='5e60d33ca2717c18cd9dacb92b21e5eada3ff107',newHead='b772acc2fed0a160d4b9cdefa96e8d42e9782675',blob='c7b9a29e9248abf2292dc519c2956eead99f1858',oldBlob='2af9fdd3cd838f9c687e872f2aebfae991ebb318',fixture='test/bidirectional/core.test.mjs';
+ const ids=['FUNC-01.function','CLASS-01.accessor','FUNC-01.getter','FUNC-01.setter','API-02.lexical-target','API-02.opaque-unverified'];
+ assert.deepEqual(manifest.filter(m=>m.evidenceCommit===newHead).map(m=>m.caseId),ids);
+ for(const id of ids){const m=selectMapping(id);assert.equal(m.fixture,fixture);assert.equal(m.fixtureBlob,blob);assert.doesNotThrow(()=>assertFixture(root,current(),m));assert.throws(()=>assertFixture(root,base,m),/not an ancestor/);}
+ const read=(rev)=>{const r=spawnSync('git',['show',rev+':'+fixture],{cwd:root});assert.equal(r.status,0);return r.stdout.toString('utf8');};
+ const before=read(base),after=read(newHead),start='test("nested unmodeled syntax stays opaque at the smallest enclosing node"',end='test("a reference into opaque text is bound as opaque, never as external"';
+ assert.equal(before.slice(0,before.indexOf(start)),after.slice(0,after.indexOf(start)));assert.equal(before.slice(before.indexOf(end)),after.slice(after.indexOf(end)));
+ const old=spawnSync('git',['rev-parse',base+':'+fixture],{cwd:root,encoding:'utf8'});assert.equal(old.status,0);assert.equal(old.stdout.trim(),oldBlob);
+});
+
+test('previous reader is one exact fixed historical mode with pinned fixture and helper',()=>{
+  const entry=selectMapping('API-01.previous-v2-reader');assert.equal(manifest.length,48);assert.equal(manifest[47],entry);
+  assert.deepEqual(manifest.filter(m=>m.historyMode).map(m=>m.caseId),[entry.caseId]);
+  assert.deepEqual(entry.axes,['parseValidation']);assert.doesNotThrow(()=>assertFixture(root,current(),entry));assert.deepEqual(assertHistoryAncillary(root,current(),entry),entry.historyHelper);
+  for(const forged of [{...entry,historyMode:'anything'},{...entry,historyHelper:{...entry.historyHelper,path:'../private'}},{...entry,historyInputDigest:'0'.repeat(64)}])assert.throws(()=>assertHistoryAncillary(root,current(),forged),/allowlisted object/);
+  assert.throws(()=>assertHistoryAncillary(root,'5e60d33ca2717c18cd9dacb92b21e5eada3ff107',entry),/not an ancestor/);
+  assert.equal(assertHistoryAncillary(root,current(),manifest[0]),null);
+  assert.throws(()=>selectMapping('bd9672b33d1e61225b8c4c94ff8612338e51ed93'),/allowlist/);
+  assert.throws(()=>parseRun(result(tap(entry.test).replace('# skipped 0','# skipped 1')),entry.test),/counts/);
+});
+
+test('historical receipt requires its designated offline cache and refuses arbitrary or missing inputs atomically',()=>{
+  const key='LIRA_HISTORICAL_NPM_CACHE',original=process.env[key],head=current();
+  const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-history-receipt-test-'));
+  try{
+    delete process.env[key];
+    const out=[],errors=[],opts={root,out:x=>out.push(x),err:x=>errors.push(x)};
+    assert.equal(main(['run-batch',head,manifest[0].caseId,'API-01.previous-v2-reader'],opts),1);assert.equal(out.length,0);assert.match(errors.at(-1),/Required historical cache environment absent/);
+    for(const bad of ['relative/cache',join(dir,'missing'),dir]){process.env[key]=bad;assert.throws(()=>receipt(head,'API-01.previous-v2-reader',{root}),/Fixed historical reader preflight failed/);}
+    assert.equal(main(['run',head,'API-01.previous-v2-reader','--ref=HEAD'],opts),2);assert.equal(out.length,0);
+  }finally{
+    if(original===undefined)delete process.env[key];else process.env[key]=original;
+    const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+test('fixed historical helper cannot replace missing history with host project or caller ref',()=>{
+  const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-history-receipt-test-'));
+  try{
+    mkdirSync(join(dir,'tools'));const helper=join(dir,'tools','ts_receipt_history.mjs');writeFileSync(helper,readFileSync(join(root,'tools','ts_receipt_history.mjs')));
+    const platform=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));
+    const run=args=>spawnSync(process.execPath,[helper,...args],{cwd:dir,env:{...platform,LIRA_HISTORICAL_NPM_CACHE:dir,GIT_DIR:join(root,'.git'),GIT_WORK_TREE:root,NODE_OPTIONS:''},encoding:'utf8',windowsHide:true});
+    const missing=run([]);assert.equal(missing.status,1);assert.equal(missing.stdout,'');assert.match(missing.stderr,/Historical Git read failed/);assert.ok(!missing.stderr.includes(dir));
+    const forged=run(['HEAD']);assert.equal(forged.status,2);assert.equal(forged.stdout,'');assert.match(forged.stderr,/No historical ref, path or mode arguments accepted/);
+  }finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}
+});
+
+
+test('historical cache uses verified lock tarball bytes and leaves the designated source cache untouched on mismatch',()=>{
+  const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-history-receipt-test-'));
+  try{
+    // Derive the exact fixed first cached tarball name from the lockfile's
+    // reviewed integrity, not a caller path; same-size forged bytes fail.
+    const lock=JSON.parse(spawnSync('git',['show','bd9672b33d1e61225b8c4c94ff8612338e51ed93:package-lock.json'],{cwd:root,encoding:'utf8'}).stdout);
+    const digest=Buffer.from(lock.packages['node_modules/@lezer/common'].integrity.slice(7),'base64').toString('hex');
+    const cache=join(dir,'_cacache','content-v2','sha512',digest.slice(0,2),digest.slice(2,4));mkdirSync(cache,{recursive:true});
+    const blob=join(cache,digest.slice(4));const forged=Buffer.alloc(59201,17);writeFileSync(blob,forged);const before=statSync(blob).mtimeMs;
+    const platform=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));
+    const r=spawnSync(process.execPath,['tools/ts_receipt_history.mjs'],{cwd:root,env:{...platform,LIRA_HISTORICAL_NPM_CACHE:dir},encoding:'utf8',windowsHide:true});
+    assert.equal(r.status,1);assert.equal(r.stdout,'');assert.match(r.stderr,/Mismatched historical cached dependency: node_modules\/@lezer\/common/);
+    assert.deepEqual(readFileSync(blob),forged);assert.equal(statSync(blob).mtimeMs,before);assert.deepEqual(readdirSync(dir),['_cacache']);assert.deepEqual(readdirSync(join(dir,'_cacache')),['content-v2']);
+  }finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}
+});
+

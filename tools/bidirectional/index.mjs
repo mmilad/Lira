@@ -1,6 +1,6 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
-import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
+import { emitTypeScript, hasNativeDeclarationProjection, isNativeExpressionProjection } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint } from "./compiler.mjs";
 import { blockerIssues } from "../keywords.mjs";
@@ -30,6 +30,10 @@ function nativeDeclarationCandidate(value) {
   if(value.op==="ts.variable_group"||value.op==="ts.nested_function") {
     if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native declaration spelling");
     return {op:"opaque",language:"ts",syntax:value.op==="ts.variable_group"?"VariableStatement":"FunctionDeclaration",text:value.text};
+  }
+  if(isNativeExpressionProjection(value)){
+    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native expression spelling");
+    return {kind:"opaque",language:"ts",syntax:value.kind==="ts.template"?"TemplateExpression":value.kind==="ts.unary_plus"?"PrefixUnaryExpression":"BinaryExpression",text:value.text};
   }
   if(Array.isArray(value))return value.map(nativeDeclarationCandidate);
   return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v)]));

@@ -103,7 +103,6 @@ function f(s: Stack): void { s.push(1) }` });
     'function f(): void { const m = { "a": 1 } }': ["ObjectLiteralExpression", "/body/0/body/0/init"],
     "class C { x: unknown = 1 }": ["PropertyDeclaration", "/body/0/members/0"],
     "async function f(): Note { return null }": ["FunctionDeclaration", "/body/0"],
-    "function f(x: number): number { return x % 2 }": ["BinaryExpression.PercentToken", "/body/0/body/0/value"],
   };
   for (const [source, [syntax, path]] of Object.entries(opaque)) {
     const result = convert({ from: "ts", source }, { target: ["ts", "lira"] });
@@ -116,6 +115,12 @@ function f(s: Stack): void { s.push(1) }` });
     assert.equal(node.syntax, syntax);
     assert.ok(source.includes(node.text) && ts.code.includes(node.text), source);
   }
+  const source="function f(x: number): number { return x % 2 }",path="/body/0/body/0/value";
+  const remainder=convert({from:"ts",source},{target:["ts","py","lira"]});
+  assert.deepEqual(remainder.files.map(f=>f.target),["ts"]);
+  for(const target of ["py","lira"])assert.ok(remainder.issues.some(i=>i.target===target&&i.blocking&&i.keyword==="ts.binary_operator"&&i.path===path&&i.message.length>10));
+  assert.deepEqual(remainder.ir.body[0].body[0].value,{kind:"ts.binary_operator",operator:"%",left:{kind:"ref",name:"x"},right:{kind:"literal",type:"number",value:2},text:"x % 2"});
+  const span=remainder.spans[path];assert.equal(source.slice(span.start,span.end),"x % 2");assert.ok(remainder.files[0].code.includes("x % 2"));assert.ok(remainder.links.some(l=>l.at===path+"/left"&&l.binding==="/body/0/params/0"));
   const inter = convert({from:"ts",source:"function f(x: string & number): void {}"},{target:["ts","py","lira"]});
   assert.deepEqual(inter.files.map(f=>f.target),["ts"]);
   for(const target of ["py","lira"]) assert.ok(inter.issues.some(i=>i.target===target&&i.keyword==="ts.type.intersection"&&i.path==="/body/0/params/0/type"));

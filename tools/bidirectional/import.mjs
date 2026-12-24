@@ -820,7 +820,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // Native operator syntax carries its exact spelling as well as modeled
   // children. This retains grouping, token spelling and diagnostic excerpts
   // (even where imported values make isolated type checking inconclusive).
-  const nativeBinary = new Set(["==", "!=", "&", "|", "^", "<<", ">>", ">>>"]);
+  const nativeBinary = new Set(["==", "!=", "&", "|", "^", "<<", ">>", ">>>", "%", "**"]);
   const nativeAssignment = new Set(["=", "+=", "-=", "*=", "/=", "%=", "**=", "&=", "|=", "^=", "<<=", ">>=", ">>>=", "&&=", "||=", "??="]);
   const assignable = n => ts.isIdentifier(skipParens(n)) || ts.isPropertyAccessExpression(skipParens(n)) || ts.isElementAccessExpression(skipParens(n));
   // The checked for-header grammar remains separate: this tranche does not
@@ -837,6 +837,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       return mark(n, {kind:"ts.update_expression", operator:n.operator === K.PlusPlusToken ? "++" : "--", prefix:ts.isPrefixUnaryExpression(n), target:expr(n.operand), text:n.getText()});
     if (ts.isDeleteExpression(n)) return mark(n, {kind:"ts.delete", expr:expr(n.expression), text:n.getText()});
     if (ts.isPrefixUnaryExpression(n) && n.operator === K.TildeToken) return mark(n, {kind:"ts.bitwise_not", expr:expr(n.operand), text:n.getText()});
+    if (ts.isPrefixUnaryExpression(n) && n.operator === K.PlusToken) return mark(n, {kind:"ts.unary_plus", expr:expr(n.operand), text:n.getText()});
     return null;
   }
   const expr = guard(modelExpr, "kind");
@@ -926,8 +927,15 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isTemplateExpression(n)) {
       const text = value => value ? [{ kind: "literal", type: "string", value }] : [];
-      const parts = [...text(n.head.text)];
-      for (const span of n.templateSpans) parts.push(expr(span.expression), ...text(span.literal.text));
+      const chunks = [n.head.text, ...n.templateSpans.map(span=>span.literal.text)];
+      const substitutions = n.templateSpans.map(span=>expr(span.expression));
+      const parts = [...text(chunks[0])];
+      for (const [i, substitution] of substitutions.entries()) parts.push(substitution, ...text(chunks[i+1]));
+      // Shared parts cannot distinguish literal substitutions from cooked
+      // text, even when reprinting happens to keep the runtime value.
+      // Preserve every direct string literal substitution, including groups.
+      if(substitutions.some(p=>p.kind==="literal"&&p.type==="string"))
+        return mark(n,{kind:"ts.template",chunks,parts:substitutions,text:n.getText()});
       return mark(n, { kind: "template", parts });
     }
     // LIRA-83: c ? a : b evaluates c, then exactly one branch, in both targets.
@@ -1300,7 +1308,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // boundary. Native operators are useful structured expressions elsewhere,
     // but no constructor initialization/diagnostic evidence was added here.
     const newOperatorDefault = v => !!v && typeof v === "object" &&
-      (["ts.binary_operator","ts.bitwise_not","ts.assignment_expression","ts.update_expression","ts.delete"].includes(v.kind) || v.op === "ts.operator_statement" || Object.values(v).some(newOperatorDefault));
+      (["ts.binary_operator","ts.bitwise_not","ts.unary_plus","ts.template","ts.assignment_expression","ts.update_expression","ts.delete"].includes(v.kind) || v.op === "ts.operator_statement" || Object.values(v).some(newOperatorDefault));
     if (value.params.some(p => newOperatorDefault(p.default))) reject(n, "A parameter-property constructor with a new native operator default keeps its exact text");
     return value;
   }

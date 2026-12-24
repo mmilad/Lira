@@ -55,7 +55,7 @@ export function operations(ir) {
         currentScope = scope;
         if (!conditional) forwards(arg, where + "/args/" + k);
       });
-      if (conditional) for (const e of events.slice(from)) e.conditional = true;
+      if (conditional) for (const e of events.slice(from)) if(e.scope===scope)e.conditional = true;
       currentScope = scope;
       prefix += segment(s);
       if (s.segment === "non-null" || (target && i === n.segments.length - 1)) return;
@@ -139,7 +139,7 @@ export function operations(ir) {
       case "ts.instanceof": case "ts.in": child("left"); child("right"); event(n.kind.slice(3), value(n)); break;
       case "ts.nullish": {
         child("left"); const from=events.length; child("right");
-        for (const e of events.slice(from)) e.conditional = true;
+        for (const e of events.slice(from)) if(e.scope===scope)e.conditional = true;
         break;
       }
       case "ts.object": n.properties.forEach((p,i) => {
@@ -148,7 +148,7 @@ export function operations(ir) {
         visit(p.value,where+"/value",scope);
       }); break;
       case "ts.binary_operator": child("left"); child("right"); break;
-      case "ts.bitwise_not": child("expr"); break;
+      case "ts.bitwise_not": case "ts.unary_plus": child("expr"); break;
       // Resolve only the syntax of an lvalue, not its getters, setter or
       // actual storage identity. An ordinary assignment does not read it.
       case "ts.assignment_expression": case "ts.update_expression": {
@@ -161,7 +161,7 @@ export function operations(ir) {
         else if (target.kind === "opaque") child("target");
         const from = events.length;
         child("right"); event("write",value(target));
-        if (["&&=","||=","??="].includes(n.operator)) for (const e of events.slice(from)) e.conditional = true;
+        if (["&&=","||=","??="].includes(n.operator)) for (const e of events.slice(from)) if(e.scope===scope)e.conditional = true;
         break;
       }
       case "ts.delete": {
@@ -174,9 +174,19 @@ export function operations(ir) {
         break;
       }
       case "unary": child("expr"); break;
-      case "binary": child("left"); child("right"); break;
-      case "conditional": child("condition"); child("then"); child("else"); break;
-      case "template": list("parts"); break;
+      case "binary": {
+        child("left"); const from=events.length; child("right");
+        // Syntactic RHS events may be skipped. A deferred nested callable
+        // owns its own scope rather than inheriting the surrounding branch.
+        if(["and","or"].includes(n.op))for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        break;
+      }
+      case "conditional": {
+        child("condition"); const from=events.length; child("then"); child("else");
+        for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        break;
+      }
+      case "template": case "ts.template": list("parts"); break;
       case "record": n.fields.forEach((f, i) => visit(f.value, at + "/fields/" + i + "/value", scope)); break;
       case "ts.spread": child("expr"); break;
       case "ts.array_hole": break;
