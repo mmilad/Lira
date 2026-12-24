@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5a9-7bb6-7075-9277-8bda91d50d4a",
+  "number": 132,
+  "title": "Model native TypeScript operator and throw syntax",
+  "kind": "task",
+  "description": "Represent common native operator and arbitrary throw forms with original spans, exact compiler and runtime semantics, explicit opacity and no guessed facts. Scope bounded by real frozen roots and independent controls.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recover remaining native expression and statement roots without expanding portable output or other languages.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and source spans",
+      "met": false
+    },
+    {
+      "text": "Native operator evaluation and throw semantics and compiler diagnostics",
+      "met": false
+    },
+    {
+      "text": "JSON v2 validation and previous-reader/portable refusal",
+      "met": false
+    },
+    {
+      "text": "Full actual Chrome, package, frozen and real closure",
+      "met": false
+    },
+    {
+      "text": "Matrix literal evidence and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T01:27:57.622Z",
+  "updatedAt": "2026-12-24T01:27:59.425Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T01:27:59.378Z",
+    "expiresAt": "2026-12-24T02:27:59.378Z"
+  }
+}
