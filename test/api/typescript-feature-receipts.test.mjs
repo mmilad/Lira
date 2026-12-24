@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync, realpathSync, symlinkSync, rmdirSync, unlinkSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync, mkdirSync, rmSync, realpathSync, symlinkSync, rmdirSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -245,3 +245,21 @@ test('fixed historical helper cannot replace missing history with host project o
     const forged=run(['HEAD']);assert.equal(forged.status,2);assert.equal(forged.stdout,'');assert.match(forged.stderr,/No historical ref, path or mode arguments accepted/);
   }finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}
 });
+
+
+test('historical cache uses verified lock tarball bytes and leaves the designated source cache untouched on mismatch',()=>{
+  const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-history-receipt-test-'));
+  try{
+    // Derive the exact fixed first cached tarball name from the lockfile's
+    // reviewed integrity, not a caller path; same-size forged bytes fail.
+    const lock=JSON.parse(spawnSync('git',['show','bd9672b33d1e61225b8c4c94ff8612338e51ed93:package-lock.json'],{cwd:root,encoding:'utf8'}).stdout);
+    const digest=Buffer.from(lock.packages['node_modules/@lezer/common'].integrity.slice(7),'base64').toString('hex');
+    const cache=join(dir,'_cacache','content-v2','sha512',digest.slice(0,2),digest.slice(2,4));mkdirSync(cache,{recursive:true});
+    const blob=join(cache,digest.slice(4));const forged=Buffer.alloc(59201,17);writeFileSync(blob,forged);const before=statSync(blob).mtimeMs;
+    const platform=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));
+    const r=spawnSync(process.execPath,['tools/ts_receipt_history.mjs'],{cwd:root,env:{...platform,LIRA_HISTORICAL_NPM_CACHE:dir},encoding:'utf8',windowsHide:true});
+    assert.equal(r.status,1);assert.equal(r.stdout,'');assert.match(r.stderr,/Mismatched historical cached dependency: node_modules\/@lezer\/common/);
+    assert.deepEqual(readFileSync(blob),forged);assert.equal(statSync(blob).mtimeMs,before);assert.deepEqual(readdirSync(dir),['_cacache']);assert.deepEqual(readdirSync(join(dir,'_cacache')),['content-v2']);
+  }finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}
+});
+

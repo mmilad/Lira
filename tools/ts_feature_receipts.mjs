@@ -103,7 +103,7 @@ const cacheModes=Object.freeze({
 // Version 8 adds exactly one fixed historical-reader receipt; prior 47
 // mappings, including cache mode pins and accepted digests, are unchanged.
 const HISTORY_EVIDENCE='30a2ae343bb9c645755c197c38c90829b04fdc1c';
-const historyMapping={caseId:'API-01.previous-v2-reader',axes:['parseValidation'],fixture:'test/historical/typescript-previous-reader.test.mjs',fixtureBlob:'2a8161f94db2aa612b1fb2c65ddb194cdbe55b3f',test:'fixed previous v2 reader accepts old canonical metadata and refuses new native declarations',compiler:{...SINGLE,historicalReader:'bd9672b33d1e61225b8c4c94ff8612338e51ed93',dependencyMode:'fixed lockfile offline npm ci; scripts disabled'},compilerBasis:'Actual prior reviewed v2 reader, exact Git tree and source/lockfile blobs, independently writes and accepts four old v2 documents including escaped module spelling and labelled optional tuple; current reader accepts those exact documents. Prior reader refuses each separate new native variable-group and nested-function document with invalid-json-ir while current reader accepts exact IR. No universal previous-version compatibility, all-new-op refusal, source span, native project or runtime claim.',evidenceCommit:HISTORY_EVIDENCE,historyMode:'previous-v2-reader',historyHelper:{path:'tools/ts_receipt_history.mjs',blob:'4e49c6bf3ba1e67193ee4f58b84cf261645b2346',evidenceCommit:HISTORY_EVIDENCE},historyInputDigest:'aa306ab17290e53f00d8bc51fa716874ee315d76d790afec29dfd52b259c37a3'};
+const historyMapping={caseId:'API-01.previous-v2-reader',axes:['parseValidation'],fixture:'test/historical/typescript-previous-reader.test.mjs',fixtureBlob:'2a8161f94db2aa612b1fb2c65ddb194cdbe55b3f',test:'fixed previous v2 reader accepts old canonical metadata and refuses new native declarations',compiler:{...SINGLE,historicalReader:'bd9672b33d1e61225b8c4c94ff8612338e51ed93',dependencyMode:'fixed lockfile offline npm ci from five verified disposable tarball copies; scripts disabled'},compilerBasis:'Actual prior reviewed v2 reader, exact Git tree and source/lockfile blobs, independently writes and accepts four old v2 documents including escaped module spelling and labelled optional tuple; current reader accepts those exact documents. Prior reader refuses each separate new native variable-group and nested-function document with invalid-json-ir while current reader accepts exact IR. No universal previous-version compatibility, all-new-op refusal, source span, native project or runtime claim.',evidenceCommit:HISTORY_EVIDENCE,historyMode:'previous-v2-reader',historyHelper:{path:'tools/ts_receipt_history.mjs',blob:'fa9b0f8174da93373435847961784a1f49f737e6',evidenceCommit:'5a4ab42211dad2bb9c4ac32994c2296cf580578c'},historyInputDigest:'b43b205b99328ae89572e14cd1b80fa27b0043aea2beaaa0abd3fc79a60798f9'};
 const historyCacheKey='LIRA_HISTORICAL_NPM_CACHE';
 const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFrozen(value)){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
 // Version 5: only this fixture blob was reviewed/re-pinned. Its named
@@ -260,7 +260,7 @@ function prepareHistory(root,commit,m){
   if(r.status!==0||r.error||r.signal||(r.stderr??'').trim())throw Error('Fixed historical reader preflight failed');
   let value;try{value=JSON.parse(r.stdout);}catch{throw Error('Malformed fixed historical preflight output');}
   // Entire canonical observation (historical tree, all 20 exact blobs and
-  // lengths, lockfile dependency versions/integrities) is fixed and reviewed.
+  // lengths, lockfile dependency versions/integrities/verified tarball byte counts) is fixed and reviewed.
   if(digest(JSON.stringify(value))!==m.historyInputDigest)throw Error('Fixed historical reader observations differ');
   return {env,evidence:value};
 }
@@ -299,4 +299,5 @@ export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=c
   try {out(JSON.stringify(one?receipt(args[1],args[2],{root}):receiptBatch(args[1],args.slice(2),{root}),null,2));return 0;} catch(e){err(e.message);return 1;}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=main();
+
 
