@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a825-df44-7e17-a7f3-90a4af0977ef",
+  "number": 153,
+  "title": "Define language-independent concept inventory and TypeScript variant profile",
+  "kind": "task",
+  "description": "Versioned companion inventory mapping all existing TS families/cases; refined callable and source-trivia variants, native applicability, explicit unknown support, exact ownership and staged semantic layout. Validate stable semantic scope and mandatory oracles without widening existing readiness gate. Independently reviewed candidate integrated on exact published develop; no production changes.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [
+    "typescript planning"
+  ],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "createdAt": "2026-12-24T13:03:04.004Z",
+  "updatedAt": "2026-12-24T13:03:14.664Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T13:03:06.015Z",
+    "expiresAt": "2026-12-24T15:03:06.015Z"
+  },
+  "why": "The current language case matrix mixes syntax and behavior; a concept and native variant layer catches missed forms before a second language is added.",
+  "acceptance": [
+    {
+      "text": "All 47 families and 298 existing cases mapped exactly once",
+      "met": false
+    },
+    {
+      "text": "44 callable and trivia variant obligations explicitly scoped and untested",
+      "met": false
+    },
+    {
+      "text": "complete pinned semantic contract rejects weakened oracle, forged readiness, wrong ownership and source scope changes",
+      "met": false
+    },
+    {
+      "text": "actual newer evidence rows accepted without inherited credit",
+      "met": false
+    },
+    {
+      "text": "document current ownership and first mechanical extraction",
+      "met": false
+    },
+    {
+      "text": "independent review and combined gates before merge",
+      "met": false
+    }
+  ]
+}
