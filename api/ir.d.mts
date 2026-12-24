@@ -163,6 +163,14 @@ export type NativeOperator =
   | { kind: "ts.assignment_expression"; operator: "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "&&=" | "||=" | "??="; target: Expression; right: Expression; text: string }
   | { kind: "ts.update_expression"; operator: "++" | "--"; prefix: boolean; target: Expression; text: string }
   | { kind: "ts.delete" | "ts.bitwise_not" | "ts.unary_plus"; expr: Expression; text: string };
+/** Exact native callable syntax; async arrows and ordinary function expressions. */
+export type NativeCallable = {kind:"ts.native_callable";params:Parameter[];returns:TypeRef|null;text:string} & (
+  ({form:"arrow";receiver:"lexical";async:true;name?:never} & ({body:Statement[];expression?:never}|{expression:Expression;body?:never})) |
+  {form:"function";receiver:"dynamic";async:boolean;name?:string;body:Statement[];expression?:never});
+export type NativeIife = {kind:"ts.iife";callee:NativeCallable;args:Argument[];text:string};
+export type NativeIifeSegment = {segment:"property";name:string;optional:false}|{segment:"element";index:Expression;optional:false}|{segment:"call";args:Argument[];optional:false;typeArgs?:never};
+export type NativeIifeChain = {kind:"ts.iife_chain";base:NativeIife;segments:NativeIifeSegment[];text:string};
+export type NativeAwait = {kind:"ts.await";expr:Expression;text:string};
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -178,6 +186,7 @@ export type Expression =
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
   | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string }
+  | NativeCallable | NativeIife | NativeIifeChain | NativeAwait
   | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
@@ -223,6 +232,7 @@ export type ForStep = { op: "assign"; name: string; value: Expression }
 /** Native exact-source projections; inconsistent spelling and children refuse on checked JSON read. */
 export type NativeVariableGroup = { id?: string; op: "ts.variable_group"; mode: "let"|"const"|"var"; modifiers: {export?:true}; declarations: Binding[]; text: string };
 export type NativeNestedFunction = { id?: string; op: "ts.nested_function"; name: string; params: Parameter[]; returns: TypeRef|null; body: Statement[]; text: string };
+export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait;text:string};
 export type Statement = { id?: string } & (
   | NativeVariableGroup | NativeNestedFunction
   | Binding | ({ op: "call" } & Call)
@@ -237,6 +247,7 @@ export type Statement = { id?: string } & (
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
+  | NativeExpressionStatement
   | { op: "ts.operator_statement"; value: NativeOperator; text: string }
   | { op: "ts.throw"; value: Expression; text: string }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
@@ -257,7 +268,7 @@ export type Statement = { id?: string } & (
 /** LIRA-102: typeOnly marks `type` on one imported name (TypeScript only). */
 export interface NamedItem { name: string; alias: string | null }
 export interface NamedImportItem extends NamedItem { typeOnly?: true }
-export type ModuleItem = NativeVariableGroup | Binding | (Callable & { kind: "function" })
+export type ModuleItem = NativeVariableGroup | NativeExpressionStatement | Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "class"; extends: string | null; implements: string[]; members: Member[];
       /** Exact checked native source when computed members are present. */
       nativeComputedText?:string;

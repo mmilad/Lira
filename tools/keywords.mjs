@@ -115,7 +115,7 @@ export function keywordsOf(ir) {
     if (!e || typeof e !== "object") return;
     out.push({ keyword: expressionKeyword(e), path });
     if (e.kind === "opaque") return;
-    if (e.kind === "lambda") {
+    if (e.kind === "lambda"||e.kind==="ts.native_callable") {
       // LIRA-86: an untyped lambda parameter is typed by its call (the checker
       // refuses it anywhere else).
       // LIRA-108: plain type parameters of a lambda are TypeScript only.
@@ -134,7 +134,7 @@ export function keywordsOf(ir) {
     }
     if (e.kind === "call" && e.callee.kind === "member") out.push({ keyword: "expr.member", path: path + "/callee" });
     // LIRA-118 (D117): the base, then each segment's index or arguments.
-    if (e.kind === "ts.chain") {
+    if (e.kind === "ts.chain"||e.kind==="ts.iife_chain") {
       expression(e.base, path + "/base");
       (e.segments ?? []).forEach((s, i) => {
         expression(s?.index, `${path}/segments/${i}/index`);
@@ -152,6 +152,7 @@ export function keywordsOf(ir) {
       });
       return;
     }
+    if(e.kind==="ts.iife")expression(e.callee,path+"/callee");
     if (e.annotation) typeKeywords(e.annotation.type, path + "/annotation/type", out);
     (e.typeArgs ?? []).forEach((a,i) => typeKeywords(a.type, `${path}/typeArgs/${i}/type`, out));
     for (const key of ["expr", "receiver", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
@@ -293,6 +294,7 @@ export function keywordsOf(ir) {
         typeKeywords(n.returns, path + "/returns", out);
         return;
       case "ts.expression":
+      case "ts.native_expression_statement":
       case "ts.operator_statement":
       case "ts.throw":
       case "ts.for_of":
@@ -430,6 +432,11 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.operator_statement", description: "Native TypeScript operator expression statement" },
   { id: "ts.variable_group", description: "Ordered native TypeScript grouped declaration" },
   { id: "ts.nested_function", description: "Native ordinary nested TypeScript function declaration" },
+  { id: "ts.native_callable", description: "Native ordinary function expression or async arrow with own lexical scope" },
+  { id: "ts.iife", description: "Native immediately invoked callable expression" },
+  { id: "ts.iife_chain", description: "Native access chain of immediately invoked callable" },
+  { id: "ts.await", description: "Native await of a general operand" },
+  { id: "ts.native_expression_statement", description: "Exact native IIFE or await expression statement" },
   { id: "ts.computed_member", description: "Native class element with a computed key and unknown member identity" },
   { id: "ts.throw", description: "Native TypeScript throw of an actual value" },
   { id: "ts.spread", description: "Native TypeScript iterable argument or array element spread" },
@@ -454,6 +461,11 @@ export const WRITERS = {
 const HINTS = {
   "ts.variable_group": "Grouped native declarations retain TypeScript initialization order, hoisting and TDZ; splitting them is not a proven portable transformation (LIRA-139).",
   "ts.nested_function": "An ordinary nested function has native hoisting, receiver and arguments semantics with lexical captures; no proven portable lowering exists (LIRA-139).",
+  "ts.native_callable": "Native async arrows and ordinary function expressions have distinct receiver, arguments and callable semantics; portable lowering is not proven (LIRA-147).",
+  "ts.iife": "Native immediate invocation has no proven portable lowering (LIRA-147).",
+  "ts.iife_chain": "Native immediate invocation access chain has no proven portable lowering (LIRA-147).",
+  "ts.await": "Await of a general native operand has no proven portable promise or suspension lowering (LIRA-147).",
+  "ts.native_expression_statement": "Exact native invocation or await statement has no proven portable lowering (LIRA-147).",
   "ts.computed_member": "Computed native class keys have class-definition evaluation, receiver and field-initialization semantics with no proven portable lowering (LIRA-145).",
   "ts.interface": "Native TypeScript generic or structural interface syntax has no portable form (LIRA-130).",
   "ts.type.interface.heritage": "Native interface heritage cannot be converted to a shared type (LIRA-130).",

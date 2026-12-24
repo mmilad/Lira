@@ -57,9 +57,16 @@ test("await is refused where TypeScript and Python would differ or fail", () => 
   // The DSL only accepts await directly before a call.
   const parsed = fromLira({ from: "lira", source: "module m\ndefine async function f() -> number\n  return await 1\n" }, { target: "ts" });
   assert.match(blocking(parsed)[0].message, /await needs a call/);
-  // TypeScript input: awaiting anything but a direct call stays opaque.
-  const opaque = convert({ from: "ts", source: "async function f(p: Promise<number>) { return await p }\n" }, { target: ["lira"] });
-  assert.ok(blocking(opaque).some(i => i.keyword === "ts.syntax.AwaitExpression"));
+  // TypeScript input retains the same general await as exact native syntax,
+  // but the portable refusal remains; its operand has a real lexical link.
+  const source = "async function f(p: Promise<number>) { return await p }\n";
+  const native = convert({ from: "ts", source }, { target: ["ts","lira","py"] });
+  assert.deepEqual(native.files.map(f=>f.target),["ts"]);
+  assert.equal(native.ir.body[0].body[0].value.kind,"ts.await");
+  const path="/body/0/body/0/value/expr",span=native.spans[path];
+  assert.equal(source.slice(span.start,span.end),"p");
+  assert.ok(native.links.some(l=>l.at===path&&l.binding==="/body/0/params/0"));
+  for(const target of ["lira","py"])assert.ok(blocking(native).some(i => i.keyword === "ts.await"&&i.target===target));
 });
 
 test("a rejected await stops both runtimes after the same output", () => {

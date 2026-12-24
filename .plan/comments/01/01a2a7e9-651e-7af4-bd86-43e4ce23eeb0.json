@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a7e9-651e-7af4-bd86-43e4ce23eeb0",
+  "ticketId": "01a2a66e-2cdc-739d-80e5-88427268609e",
+  "body": "Conditional closure on coordinator publication and develop merge (neither performed here). Independently approved 11ef480 companion preserved by merge 7044102 and independently reviewed exact c341957; 61 P0 cases, 437 proposed required native axes, 215 declarations, 222 missing, 173 proposed reasoned N/A and 199 mandatory variants; zero variants assessed/complete/independently attested. Original matrix/evaluator/receipt semantics unchanged; proposal is not release certification.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T11:57:00.574Z"
+}
