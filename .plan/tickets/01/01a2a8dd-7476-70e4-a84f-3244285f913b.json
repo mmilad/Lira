@@ -11,10 +11,33 @@
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "createdAt": "2026-12-24T16:23:35.286Z",
-  "updatedAt": "2026-12-24T16:23:38.185Z",
+  "updatedAt": "2026-12-24T16:24:09.943Z",
   "assignee": {
     "agent": "Claude",
     "claimedAt": "2026-12-24T16:23:38.129Z",
     "expiresAt": "2026-12-24T19:23:38.129Z"
-  }
+  },
+  "why": "Pinned real date-fns and type-fest type computations currently remain opaque, limiting TypeScript structural analysis.",
+  "acceptance": [
+    {
+      "text": "Exact native conditional and mapped IR roots with authentic spans and explicit unsupported bounds",
+      "met": false
+    },
+    {
+      "text": "Raw compiler AST/diagnostic/graph parity and authored assignability controls",
+      "met": false
+    },
+    {
+      "text": "Native-only writer and malformed/older reader refusals",
+      "met": false
+    },
+    {
+      "text": "Actual measured frozen/date-fns/type-fest gates and reviewed versioned pin transitions only as necessary",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and strict combined gate",
+      "met": false
+    }
+  ]
 }
