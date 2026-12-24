@@ -294,7 +294,7 @@ test('manifest 12 changes only the strengthened date-fns receipt and preserves t
  assert.equal(old.evidenceCommit,'2d4e053aa255b5f4f1aac359e351890ffc56b740');
  assert.equal(now.evidenceCommit,'f041c2cc8991cd9dddc0e3b5b56e8bcba92e36b1');
  assert.deepEqual({...now,fixtureBlob:old.fixtureBlob,evidenceCommit:old.evidenceCommit,compilerBasis:old.compilerBasis},old);
- assert.match(now.compilerBasis,/Two exact files/);assert.match(now.compilerBasis,/five authentic conditional/mapped roots/);
+ assert.match(now.compilerBasis,/Two exact files/);assert.ok(now.compilerBasis.includes("five authentic conditional/mapped roots"));
  for(const m of [old,now]){
   const blob=spawnSync('git',['rev-parse',m.evidenceCommit+':'+m.fixture],{cwd:root,encoding:'utf8'});assert.equal(blob.status,0);assert.equal(blob.stdout.trim(),m.fixtureBlob);
  }
