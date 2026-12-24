@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-cd21-7df3-a71a-a2ad7b8dc7a0",
+  "number": 179,
+  "title": "Implement the validated module writer host with per-target refusal",
+  "kind": "task",
+  "description": "Implement explicit instance registration and routing, exact compatibility negotiation, host-validated immutable revision snapshot with path/feature/link/symbol helpers, all-blocker preflight and optional contextual check, emit and validated result envelope. Default foreign opaque refusal. Explicit trusted synchronous local execution only. No implicit I/O, generated execution or isolation claim.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [
+    "planned",
+    "writer-sdk"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "An external writer must receive reliable data while unsupported semantics, invalid result and plugin errors fail only their target.",
+  "acceptance": [
+    {
+      "text": "Independent mock writer succeeds through createLira.convert on bounded authored cases",
+      "met": false
+    },
+    {
+      "text": "Preflight spy confirms no invocation on invalid schema/profile/version/feature and opaque controls",
+      "met": false
+    },
+    {
+      "text": "Contextual refusal and independent mixed-target outcomes correct",
+      "met": false
+    },
+    {
+      "text": "Mutation/exceptions/partial files and invalid or colliding path controls fail safely",
+      "met": false
+    },
+    {
+      "text": "No generated execution or implicit filesystem/network and old API gate passes",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:04.993Z",
+  "updatedAt": "2026-12-24T19:11:04.993Z"
+}

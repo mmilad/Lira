@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a977-5b97-780a-bb16-495927a0e19c",
+  "ticketId": "01a2a976-b3dc-79f6-a268-a243a39abf45",
+  "body": "Team handoff | planning draft | Dot Planning | independent reviewer | Review RFC and ticket dependency graph; owner approval must remain explicit. Based on published PR76 develop ea4a9a666dab562cf4a4e2bfbf4ce641ce56baa1. Docs and official Plantool records only; no implementation, tests, pins, or external repo modified. Plantool validate/check passed and completion backfill dry-run reports zero. All implementation tasks blocked by this gate.",
+  "author": "Dot Planning",
+  "createdAt": "2026-12-24T19:11:41.463Z"
+}

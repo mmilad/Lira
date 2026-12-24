@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-bc22-7fdb-9be6-04616d8ef847",
+  "number": 177,
+  "title": "Freeze the first supported IR exchange contract descriptor",
+  "kind": "task",
+  "description": "After owner approval, publish a version/profile/feature-revision compatibility descriptor and schema/semantic validation contract for the first portable writer subset. Distinguish package SemVer, plugin API version, numeric document version, contract revision and immutable evidence registry. Add exact requested representation handling without changing default serialization or silently degrading semantics.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [
+    "planned",
+    "writer-sdk"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "External visitors need precise compatibility rather than assuming every document labelled v2 has the same feature shapes.",
+  "acceptance": [
+    {
+      "text": "Legacy v1 v2 and strict v3 decoding/defaults unchanged",
+      "met": false
+    },
+    {
+      "text": "Exact supported requested versions roundtrip and nonrepresentable/unknown versions refuse",
+      "met": false
+    },
+    {
+      "text": "Contract revisions identify actual feature/field/variant invariants",
+      "met": false
+    },
+    {
+      "text": "Prior historical evidence remains immutable",
+      "met": false
+    },
+    {
+      "text": "Independent schema review and tests",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:00.642Z",
+  "updatedAt": "2026-12-24T19:11:00.642Z"
+}

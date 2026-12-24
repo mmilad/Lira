@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "number": 175,
+  "title": "Public external language writer SDK",
+  "kind": "feature",
+  "description": "Proposed additive local SDK for explicit trusted external writers: one familiar convert call and tiny defineWriter API, stable IR contracts and fail-closed output. Start module-only; public readers, GDScript implementation, untrusted isolation and publishing are separate deferred decisions. This initiative is planning-only until Milad explicitly approves implementation.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [
+    "planning-only",
+    "awaiting-owner-review"
+  ],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "why": "External consumers need reliable backend extensibility without changing Lira core or relying on private imports, while TypeScript remains the first language to mature.",
+  "acceptance": [
+    {
+      "text": "Owner approves bounded writer-only RFC before implementation",
+      "met": false
+    },
+    {
+      "text": "Independent public writer conformance and compatibility gates pass",
+      "met": false
+    },
+    {
+      "text": "Existing API and TypeScript evidence remain intact",
+      "met": false
+    },
+    {
+      "text": "No unverified language or runtime support claims",
+      "met": false
+    }
+  ],
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:10:16.076Z",
+  "updatedAt": "2026-12-24T19:10:16.076Z"
+}

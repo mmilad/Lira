@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-c478-7d04-9ec5-abbd966c27f8",
+  "number": 178,
+  "title": "Expose the minimal public writer definition and converter factory",
+  "kind": "task",
+  "description": "Define additive public SDK types/subpath, defineWriter helper with conservative defaults, explicit compatibility and capability metadata, and scoped createLira factory preserving existing convert(input, {target}) syntax. Compose built-in optional readers without exposing or requiring private parser internals. No external reader SDK or GDScript implementation.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [
+    "planned",
+    "writer-sdk"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "An independent writer package should need a small definition and the familiar conversion entrypoint, not register global state or build a second API.",
+  "acceptance": [
+    {
+      "text": "Minimal public consumer and writer examples typecheck using only public imports",
+      "met": false
+    },
+    {
+      "text": "Existing built-in API and optional parser boundaries stay unchanged",
+      "met": false
+    },
+    {
+      "text": "Invalid duplicate or reserved IDs and incompatible plugin definitions refuse",
+      "met": false
+    },
+    {
+      "text": "No discovery or added unnecessary dependency",
+      "met": false
+    },
+    {
+      "text": "Independent review",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:02.776Z",
+  "updatedAt": "2026-12-24T19:11:02.776Z"
+}

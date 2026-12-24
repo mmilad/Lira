@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-de97-71fd-abeb-4877ace9a402",
+  "number": 181,
+  "title": "Verify public writer package compatibility and conformance",
+  "kind": "task",
+  "description": "Create independent package consumer/conformance fixtures and compatibility guide using only public SDK imports and minimal converter/writer calls. Actual Node and Deno package use, precise contract and numeric/context negatives, source maps and trust boundaries. Preserve strict TypeScript gate and historical receipts. No public npm release without separate authorization.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [
+    "planned",
+    "writer-sdk"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "A published-looking SDK is not useful until external consumers and compatible runtime claims are verified independently.",
+  "acceptance": [
+    {
+      "text": "Fresh installed package typed consumer in Node 24 and actual Deno 2 recorded with commands and versions",
+      "met": false
+    },
+    {
+      "text": "Missing runtime remains pending and no Node shim treated as proof",
+      "met": false
+    },
+    {
+      "text": "Conformance positives and negatives from RFC independently pass",
+      "met": false
+    },
+    {
+      "text": "Existing full strict integration gate plus real corpus and historical proof invariants pass exact candidate",
+      "met": false
+    },
+    {
+      "text": "Documentation gives actual install route version/refusal/trust and data ownership",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:09.463Z",
+  "updatedAt": "2026-12-24T19:11:09.463Z"
+}

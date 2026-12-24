@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-efc1-76ed-ad67-4fd337789eb5",
+  "number": 183,
+  "title": "Defer the external reader SDK RFC until its own design review",
+  "kind": "task",
+  "description": "After writer conformance and explicit TypeScript priority review, separately design public external source-to-IR readers: authenticated source spans, owned language namespaces, checked profile/version validation, opaque/refusal handling and explicit project resolution. No reader implementation now; arbitrary IR extension requires its own RFC.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [
+    "deferred",
+    "owner-review-required"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "Reader validation and source provenance are distinct from native output writers and should not complicate the initial API.",
+  "acceptance": [
+    {
+      "text": "Owner reviews TypeScript priority and authorizes reader planning",
+      "met": false
+    },
+    {
+      "text": "Explicit role separation and schema/namespace/span validation documented",
+      "met": false
+    },
+    {
+      "text": "No reader/new language implementation or inferred support claim",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:13.857Z",
+  "updatedAt": "2026-12-24T19:11:13.857Z"
+}

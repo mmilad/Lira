@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a976-d5b1-7023-bf8f-0d722242c52d",
+  "number": 180,
+  "title": "Add optional explicit project context and provenance maps for writers",
+  "kind": "task",
+  "description": "Extend the validated writer context with opt-in explicit project snapshots and source maps using existing resolution and provenance facts. Preserve virtual/compiler distinction, type/declaration-only endpoints and unresolved states. Validate project-relative names, cross-target ownership and half-open UTF-16 ranges, synthetic/unmapped segments. No implicit resolution, disk writes or fabricated facts.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [
+    "planned",
+    "writer-sdk"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "Multi-module consumers need trustworthy dependency and source location information while simple module writers remain minimal.",
+  "acceptance": [
+    {
+      "text": "Module-only writer refuses unsupported project request",
+      "met": false
+    },
+    {
+      "text": "Authored positive and missing/type-only/declaration-only/opaque/unverified project cases preserve exact statuses",
+      "met": false
+    },
+    {
+      "text": "CRLF astral and invalid map/path/collision tests with exact revision identity",
+      "met": false
+    },
+    {
+      "text": "No invented origin ranges or symbol bindings",
+      "met": false
+    },
+    {
+      "text": "Independent review and existing gates pass",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T19:11:07.184Z",
+  "updatedAt": "2026-12-24T19:11:07.184Z"
+}
