@@ -15,29 +15,29 @@
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
   "createdAt": "2026-12-24T13:08:17.438Z",
-  "updatedAt": "2026-12-24T13:17:53.790Z",
+  "updatedAt": "2026-12-24T18:51:29.635Z",
   "assignee": null,
   "why": "The source trivia logic has a narrow independent responsibility inside the broad TS importer. A mechanical seam permits later semantic feature work without rewriting the importer.",
   "acceptance": [
     {
       "text": "Exact existing function bodies and behavior preserved",
-      "met": false
+      "met": true
     },
     {
       "text": "import reexports and browser/package compatibility unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "independent review and focused real source tests",
-      "met": false
+      "met": true
     },
     {
       "text": "catalog ownership-only version updated without variant evidence or scope widening",
-      "met": false
+      "met": true
     },
     {
       "text": "complete combined actual gates before publication",
-      "met": false
+      "met": true
     }
   ],
   "outcome": {

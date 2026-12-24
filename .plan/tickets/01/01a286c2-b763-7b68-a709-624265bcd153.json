@@ -28,5 +28,7 @@
   "refs": [],
   "createdAt": "2026-12-18T01:27:17.603Z",
   "updatedAt": "2026-12-18T01:27:17.603Z",
-  "assignee": null
+  "assignee": null,
+  "completedAt": "2026-12-18T01:27:17.603Z",
+  "completedAtSource": "updatedAt"
 }

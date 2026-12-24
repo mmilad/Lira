@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a964-def5-7455-85e9-8266d6882d03",
+  "ticketId": "01a2a82a-a79e-7449-b3bb-6ace68d2f00e",
+  "body": "LIRA-167 historical acceptance reconciliation: exact independently reviewed extraction ee32b0752e120ee630e9d7dd02116ef07b032b1e, five extraction paths byte-identical to exact tested 7132dae41b17b19954cbc62f58d3573736857e72. Concept profile bytes remain unchanged between reviewed catalog 5c1fb4f and ownership successor 26d9872. Conditional closure 5693389 records full 944/944 actual browser, package and frozen/closed/real/manifest11 gates. Verified PR64 merge 3ee5cf7dec59fd58b526d01dfd64392f050f98ca adds only six plan files relative to tested tree. Current focused tests 6/6 include import reexport identity and exact directive ranges. Five historical scoped criteria reconciled; no new ordinary-comment support or fresh independent review claimed.",
+  "author": "Dot",
+  "createdAt": "2026-12-24T18:51:29.909Z"
+}
