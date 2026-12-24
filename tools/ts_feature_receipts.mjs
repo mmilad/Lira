@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 4;
+const VERSION = 5;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -65,7 +65,11 @@ const p0Next = [
   ["API-02.opaque-unverified",["lexicalLinks","nativeReprintIr"],"test/bidirectional/core.test.mjs","2af9fdd3cd838f9c687e872f2aebfae991ebb318","a reference into opaque text is bound as opaque, never as external",SINGLE,"An authored opaque destructuring variable statement is retained in checked native roundtrip and both later references are explicitly bound as opaque, not external. Other targets refuse the opaque node; no inferred declaration spans or operation facts claimed."],
 ].map(([caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis])=>({caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis,evidenceCommit:P0_EVIDENCE_NEXT}));
 const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFrozen(value)){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
-export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next]);
+// Version 5: only this fixture blob was reviewed/re-pinned. Its named
+// assertion and compiler mode are unchanged; another test in the same file
+// now asserts exact raw module diagnostics. The original mapping above is
+// retained as historical evidence, not accepted as a current fixture pin.
+export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:m));
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
