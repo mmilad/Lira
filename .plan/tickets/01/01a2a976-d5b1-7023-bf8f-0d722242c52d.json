@@ -4,7 +4,7 @@
   "number": 180,
   "title": "Add optional explicit project context and provenance maps for writers",
   "kind": "task",
-  "description": "Extend the validated writer context with opt-in explicit project snapshots and source maps using existing resolution and provenance facts. Preserve virtual/compiler distinction, type/declaration-only endpoints and unresolved states. Validate project-relative names, cross-target ownership and half-open UTF-16 ranges, synthetic/unmapped segments. No implicit resolution, disk writes or fabricated facts.",
+  "description": "Optional post-module-conformance milestone. After LIRA-181 passes, and only if needed, extend the validated writer context with opt-in explicit project snapshots and source maps using existing resolution and provenance facts. Preserve virtual/compiler distinction, type/declaration-only endpoints and unresolved states. Validate project-relative names, cross-target ownership and half-open UTF-16 ranges, synthetic/unmapped segments. No implicit resolution, disk writes or fabricated facts. Not required for the module SDK.",
   "status": "todo",
   "priority": "normal",
   "labels": [
@@ -32,7 +32,7 @@
       "met": false
     },
     {
-      "text": "Independent review and existing gates pass",
+      "text": "Independent project/map-specific conformance with fresh Node and actual Deno packages plus existing gates passes",
       "met": false
     }
   ],
@@ -41,5 +41,5 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:07.184Z",
-  "updatedAt": "2026-12-24T19:11:07.184Z"
+  "updatedAt": "2026-12-24T19:13:22.845Z"
 }

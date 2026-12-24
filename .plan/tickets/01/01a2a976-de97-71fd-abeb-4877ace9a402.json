@@ -4,7 +4,7 @@
   "number": 181,
   "title": "Verify public writer package compatibility and conformance",
   "kind": "task",
-  "description": "Create independent package consumer/conformance fixtures and compatibility guide using only public SDK imports and minimal converter/writer calls. Actual Node and Deno package use, precise contract and numeric/context negatives, source maps and trust boundaries. Preserve strict TypeScript gate and historical receipts. No public npm release without separate authorization.",
+  "description": "Verify the initial module-only SDK before any optional project or source-map extension. Create independent package consumer/conformance fixtures and compatibility guide using only public SDK imports and minimal converter/writer calls. Actual Node and Deno package use, precise contract and numeric/context negatives, path/output validation and trust boundaries. Preserve strict TypeScript gate and historical receipts. No public npm release without separate authorization. LIRA-180 is a later optional milestone, not a prerequisite.",
   "status": "todo",
   "priority": "normal",
   "labels": [
@@ -16,7 +16,7 @@
   "why": "A published-looking SDK is not useful until external consumers and compatible runtime claims are verified independently.",
   "acceptance": [
     {
-      "text": "Fresh installed package typed consumer in Node 24 and actual Deno 2 recorded with commands and versions",
+      "text": "Fresh installed module-only package typed consumer in Node 24 and actual Deno 2 recorded with commands and versions",
       "met": false
     },
     {
@@ -24,7 +24,7 @@
       "met": false
     },
     {
-      "text": "Conformance positives and negatives from RFC independently pass",
+      "text": "Core module version/capability/context refusal and path/output validation controls independently pass including Result.ok false with partial successful files",
       "met": false
     },
     {
@@ -41,5 +41,5 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:09.463Z",
-  "updatedAt": "2026-12-24T19:11:09.463Z"
+  "updatedAt": "2026-12-24T19:13:22.994Z"
 }

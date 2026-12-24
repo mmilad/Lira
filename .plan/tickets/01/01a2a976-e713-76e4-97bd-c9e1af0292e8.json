@@ -4,7 +4,7 @@
   "number": 182,
   "title": "Plan optional external native writer interoperability pilot",
   "kind": "task",
-  "description": "After SDK conformance and separate owner direction, plan interoperability with an external trusted writer such as the colleague GDScript visitor. Keep engine integration and writer ownership external, use self-authored equivalent fixtures or licensed/authorized examples. Explicit numeric domain, unsupported diagnostics and docs sidecar. Do not copy external source, contact the colleague or implement a GDScript reader in core.",
+  "description": "After module SDK conformance LIRA-181 and separate owner direction, plan interoperability with an external trusted writer such as the colleague GDScript visitor. Add optional LIRA-180 as a dependency only if project/map capability is genuinely required by the pilot. Keep engine integration and writer ownership external, use self-authored equivalent fixtures or licensed/authorized examples. Explicit numeric domain, unsupported diagnostics and docs sidecar. Do not copy external source, contact the colleague or implement a GDScript reader in core.",
   "status": "in_planning",
   "priority": "low",
   "labels": [
@@ -37,5 +37,5 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:11.635Z",
-  "updatedAt": "2026-12-24T19:11:11.635Z"
+  "updatedAt": "2026-12-24T19:13:23.140Z"
 }
