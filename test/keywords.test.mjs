@@ -241,6 +241,8 @@ function blockersFor(keyword, target) {
     "ts.delete": () => parse({from:"ts",source:"function f(a:any){return delete a.x}"}).ir,
     "ts.operator_statement": () => parse({from:"ts",source:"function f(a:any){delete a.x;}"}).ir,
     "ts.throw": () => parse({from:"ts",source:"function f(a:any){throw a;}"}).ir,
+    "ts.variable_group": () => parse({from:"ts",source:"let a=1,b=a+1;"}).ir,
+    "ts.nested_function": () => parse({from:"ts",source:"function f(){function h(){return 1}return h();}"}).ir,
     "ts.spread": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"list",elements:[{kind:"ts.spread",expr:{kind:"ref",name:"x"}}]}}]}]}),
     "ts.array_hole": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"list",elements:[{kind:"ts.spread",expr:{kind:"ref",name:"x"}},{kind:"ts.array_hole"}]}}]}]}),
     "ts.object": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),

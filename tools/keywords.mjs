@@ -439,6 +439,8 @@ export const WRITERS = {
 };
 
 const HINTS = {
+  "ts.variable_group": "Grouped native declarations retain TypeScript initialization order, hoisting and TDZ; splitting them is not a proven portable transformation (LIRA-139).",
+  "ts.nested_function": "An ordinary nested function has native hoisting, receiver and arguments semantics with lexical captures; no proven portable lowering exists (LIRA-139).",
   "ts.interface": "Native TypeScript generic or structural interface syntax has no portable form (LIRA-130).",
   "ts.type.interface.heritage": "Native interface heritage cannot be converted to a shared type (LIRA-130).",
   "ts.type.type_literal": "Native structural type literals have no equivalent portable type (LIRA-130).",
