@@ -72,6 +72,30 @@ test('project-only generic constraint diagnostics preserve compact heritage, mem
   // already exact, rather than hiding every imported use without distinction.
   const exact=prefix+'export interface I extends B<number | string> { x?: number; }';const q=importTypeScript(exact);assert.deepEqual(q.ir.body[1].heritage,[{name:'B',args:[{kind:'ts.union',types:['number','string']}]}]);const e=measureProject({'dep.ts':dep,'use.ts':exact},{compiler:{packageType:'module'}});assert.ok(e.diagnostics.original.diagnostics.some(d=>d.code===2344&&d.text==='number | string'));assert.equal(e.diagnostics.raw.status,'equal');
 });
+test('project-only constraints through inferred values, type queries and inferred class members stay exact',()=>{
+  const dep='export const original: {required:number} = {required:1}; export function create(): {required:number} {return original;}';
+  const prefix='import {original, create} from "./dep.js"; ';const probes=[
+    ['const local=original; export interface I<T extends typeof local = number|string>{ x?:T; }','/typeParameters/0/default','number|string','number|string'],
+    ['const local=original; export interface I<T extends typeof local = {optional?:number}>{ x?:T; }','/typeParameters/0/default','{optional?:number}','{optional?:number}'],
+    ['const local=create(); export interface I<T extends typeof local = number|string>{ x?:T; }','/typeParameters/0/default','number|string','number|string'],
+    ['function local(){return create();} export interface I<T extends ReturnType<typeof local> = number|string>{ x?:T; }','/typeParameters/0/default','number|string','number|string'],
+    ['const local=original; type L=typeof local; export interface I<T extends L = number|string>{ x?:T; }','/typeParameters/0/default','number|string','number|string'],
+    ['const first=original; const local=first; export interface I<T extends typeof local = number|string>{ x?:T; }','/typeParameters/0/default','number|string','number|string'],
+    ['const local=original; export type I={ <T extends typeof local = number|string>(x:T):T; };','/type/members/0','<T extends typeof local = number|string>(x:T):T;','number|string'],
+    ['class Local { a=original;} export interface I<T extends Local = {a:{optional?:number}}>{x?:T}','/typeParameters/0/default','{a:{optional?:number}}','{a:{optional?:number}}'],
+    ['class Local { get a(){return original;} } export interface I<T extends Local = {a:{optional?:number}}>{x?:T}','/typeParameters/0/default','{a:{optional?:number}}','{a:{optional?:number}}'],
+    ['class Local { a(){return original;} } export interface I<T extends Local = {a:()=>{optional?:number}}>{x?:T}','/typeParameters/0/default','{a:()=>{optional?:number}}','{a:()=>{optional?:number}}'],
+    ['class Local { constructor(public a=original){} } export interface I<T extends Local = {a:{optional?:number}}>{x?:T}','/typeParameters/0/default','{a:{optional?:number}}','{a:{optional?:number}}'],
+    ['const local=original; type B<T extends typeof local>=T; export type I=B<{optional?:number}>;','/type/args/0','{optional?:number}','{optional?:number}'],
+  ];
+  for(const [code,suffix,retained,excerpt] of probes){
+    const src=prefix+code,r=importTypeScript(src),p=`/body/${r.ir.body.length-1}${suffix}`,n=at(r.ir,p);assert.equal(n.kind,'opaque',src);assert.equal(n.text,retained);assert.equal(text(src,r,p),retained);assert.ok(!r.diagnostics.some(d=>d.code===2344),'isolated checker cannot see inferred imported value');
+    const report=measureProject({'dep.ts':dep,'use.ts':src},{compiler:{packageType:'module'}});assert.ok(report.files.every(f=>f.roundTrip==='equal'));assert.equal(report.graphRoundTrip.status,'equal');assert.equal(report.diagnostics.raw.status,'equal');assert.equal(report.diagnostics.canonical.status,'equal');assert.ok(report.diagnostics.original.diagnostics.some(d=>d.code===2344&&d.text===excerpt),JSON.stringify(report.diagnostics.original));
+  }
+  for(const code of ['const local=original; export interface I<T extends typeof local = { required: number }> { x?: T; }','class Local { a=original; } export interface I<T extends Local = { a: { required: number } }> { x?: T; }']){
+    const src=prefix+code,r=importTypeScript(src),n=r.ir.body.at(-1);assert.equal(n.op,'ts.interface');assert.equal(n.typeParameters[0].default.kind,'record');assert.equal(n.members[0].kind,'ts.property_signature');const report=measureProject({'dep.ts':dep,'use.ts':src},{compiler:{packageType:'module'}});assert.equal(report.diagnostics.original.count,0);assert.equal(report.diagnostics.canonical.status,'equal');
+  }
+});
 test('unsupported structural members remain opaque at authentic ranges; computed member is not a runtime read',()=>{
   const src='declare const marker: unique symbol; export interface I<T> { [marker]: T; readonly x?: T; "hy-phen": T; }';
   const r=same(src);assert.deepEqual(r.diagnostics,[]);const p='/body/1/members',m=r.ir.body[1].members;assert.deepEqual(m.map(x=>x.kind),['opaque','ts.property_signature','opaque']);for(const i of [0,2])assert.equal(m[i].text,text(src,r,`${p}/${i}`));assert.deepEqual(m.map(x=>x.kind==='opaque'?x.syntax:x.kind),['PropertySignature','ts.property_signature','PropertySignature']);assert.ok(!r.links.some(l=>l.at.startsWith(p)));assert.ok(!operations(r.ir).some(e=>e.at.startsWith(p)));assert.ok(keywordsOf(r.ir).some(k=>k.keyword==='ts.syntax.PropertySignature'&&k.path===p+'/0'));

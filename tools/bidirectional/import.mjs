@@ -143,6 +143,14 @@ const structuralCheckersByFile = new WeakMap();
 // or a structural incompatibility from this pass. Keep the newly modeled
 // native syntax exact at the smallest uncertain boundary when its writer
 // would respell any token/trivia that a project diagnostic might quote.
+function inferredClassShape(d) {
+  return d.members.some(m=>{
+    if(ts.isPropertyDeclaration(m)) return !m.type;
+    if(ts.isMethodDeclaration(m)||ts.isGetAccessorDeclaration(m)) return !m.type || m.parameters.some(p=>!p.type);
+    if(ts.isConstructorDeclaration(m)||ts.isSetAccessorDeclaration(m)) return m.parameters.some(p=>!p.type);
+    return false;
+  });
+}
 function externalTypeReference(n,seen=new Set()) {
   const checker=structuralCheckersByFile.get(n.getSourceFile());
   if(!checker) return false;
@@ -153,14 +161,24 @@ function externalTypeReference(n,seen=new Set()) {
   if(!ts.isIdentifier(name)) return true;
   const symbol=checker.getSymbolAtLocation(name);
   if(!symbol || (symbol.flags&ts.SymbolFlags.Alias)) return true;
+  const local=(symbol.declarations??[]).filter(d=>d.getSourceFile()===n.getSourceFile());
+  // Check query-dependent uncertainty before the visited-type guard: a
+  // prior ordinary type reference to a class is not proof of its value type.
+  if(local.length&&(ts.isTypeQueryNode(n)||ts.isComputedPropertyName(n))) return true;
   if(seen.has(symbol)) return false;
   seen.add(symbol);
-  // Local type aliases, parameters and interface/class declarations can
-  // indirectly carry a constraint from an unresolved import. Follow only
-  // same-file declarations; a visited set makes recursion conservative.
-  return !!symbol.declarations?.some(d=>d.getSourceFile()===n.getSourceFile() &&
-    (ts.isTypeAliasDeclaration(d)||ts.isTypeParameterDeclaration(d)||ts.isInterfaceDeclaration(d)||ts.isClassDeclaration(d)||
-      (ts.isTypeQueryNode(n)&&(ts.isVariableDeclaration(d)||ts.isFunctionDeclaration(d)))) && searchExternalTypeUse(d,seen));
+  // Local value types can be inferred through arbitrarily many initializer,
+  // factory and function-body references. The isolated checker cannot prove
+  // their project-dependent types. A local typeof/computed-key symbol or a
+  // class with inferred member types is uncertain, not a guessed constraint.
+  // The caller still keeps valid original spellings structured when exact.
+  // Local named type declarations can also transitively carry a constraint;
+  // follow same-file type syntax only, with a visited set for recursion.
+  return local.some(d=>{
+    if(ts.isModuleDeclaration(d)) return true;
+    if(ts.isClassDeclaration(d)&&inferredClassShape(d)) return true;
+    return (ts.isTypeAliasDeclaration(d)||ts.isTypeParameterDeclaration(d)||ts.isInterfaceDeclaration(d)||ts.isClassDeclaration(d)) && searchExternalTypeUse(d,seen);
+  });
 }
 function searchExternalTypeUse(n,seen) { return externalTypeReference(n,seen) || !!ts.forEachChild(n,c=>searchExternalTypeUse(c,seen)); }
 function hasExternalTypeUse(n) { return searchExternalTypeUse(n,new Set()); }
