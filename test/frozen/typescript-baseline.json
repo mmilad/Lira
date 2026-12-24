@@ -555,8 +555,8 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 360,
-          "opaque": 3
+          "modeled": 361,
+          "opaque": 2
         },
         "statement": {
           "modeled": 281,
@@ -567,15 +567,11 @@
           "opaque": 6
         },
         "type": {
-          "modeled": 692,
-          "opaque": 3
+          "modeled": 716,
+          "opaque": 0
         }
       },
       "topOpaque": [
-        {
-          "family": "type ts.syntax.TypeLiteral",
-          "count": 3
-        },
         {
           "family": "expression ts.syntax.BinaryExpression.BarToken",
           "count": 2
@@ -586,10 +582,6 @@
         },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
-          "count": 1
-        },
-        {
-          "family": "declaration ts.syntax.InterfaceDeclaration",
           "count": 1
         },
         {

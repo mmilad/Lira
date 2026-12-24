@@ -69,6 +69,40 @@ function emitNativeFunctionParameter(p) {
   if(!p || typeof p.name!=="string" || !CHAIN_NAME.test(p.name) || !p.type || Object.keys(p).some(k=>!["name","type","rest","optional"].includes(k)) || (p.rest!==undefined&&p.rest!==true) || (p.optional!==undefined&&p.optional!==true) || (p.rest&&p.optional) || (p.name==="this"&&(p.rest||p.optional))) throw Error("Invalid native function type parameter");
   return `${p.rest?"...":""}${p.name}${p.optional?"?":""}: ${emitTsType(p.type)}`;
 }
+function emitNativeTypeMember(m) {
+  if (!m || typeof m!=="object") throw Error("Invalid native type member");
+  if (m.kind==="opaque" && m.language==="ts") return m.text;
+  const keys=(...allowed)=>Object.keys(m).every(k=>["kind",...allowed].includes(k));
+  const bool=k=>m[k]===undefined || m[k]===true;
+  const name=typeof m.name==="string" && CHAIN_NAME.test(m.name);
+  if (m.kind==="ts.property_signature") {
+    if(!keys("name","type","readonly","optional") || !name || !m.type || !bool("readonly") || !bool("optional")) throw Error("Invalid native property signature");
+    return `${m.readonly?"readonly ":""}${m.name}${m.optional?"?":""}: ${emitTsType(m.type)};`;
+  }
+  if (m.kind==="ts.index_signature") {
+    if(!keys("parameter","type","readonly") || !m.type || !bool("readonly") || !m.parameter || m.parameter.name==="this" || m.parameter.optional || m.parameter.rest) throw Error("Invalid native index signature");
+    return `${m.readonly?"readonly ":""}[${emitNativeFunctionParameter(m.parameter)}]: ${emitTsType(m.type)};`;
+  }
+  if (["ts.method_signature","ts.call_signature","ts.construct_signature"].includes(m.kind)) {
+    const method=m.kind==="ts.method_signature";
+    if(!keys("typeParameters","params","returns",...(method?["name","optional"]:[])) || (method&&(!name||!bool("optional"))) || !Array.isArray(m.params) || !m.returns) throw Error("Invalid native callable signature");
+    const head=method?m.name+(m.optional?"?":""):m.kind==="ts.construct_signature"?"new ":"";
+    return `${head}${emitNativeTypeParameters(m.typeParameters)}(${m.params.map(emitNativeFunctionParameter).join(", ")}): ${emitTsType(m.returns)};`;
+  }
+  throw Error("Unsupported native type member");
+}
+function emitNativeTypeMembers(members) {
+  if(!Array.isArray(members)) throw Error("Native structural type needs ordered members");
+  return members.length?`{\n${members.map(m=>"  "+emitNativeTypeMember(m)).join("\n")}\n}`:"{}";
+}
+function emitNativeInterfaceHeritage(heritage) {
+  if(heritage===undefined) return "";
+  if(!Array.isArray(heritage)||!heritage.length) throw Error("Native interface heritage needs ordered entries");
+  return " extends "+heritage.map(h=>{
+    if(!h||typeof h.name!=="string"||!CHAIN_NAME.test(h.name)||Object.keys(h).some(k=>!["name","args"].includes(k))||(h.args!==undefined&&(!Array.isArray(h.args)||!h.args.length))) throw Error("Invalid native interface heritage");
+    return h.name+(h.args?`<${h.args.map(emitTsType).join(", ")}>`:"");
+  }).join(", ");
+}
 function emitTsType(t) {
   if (!t) return "void";
   if (typeof t === "object" && t) {
@@ -95,6 +129,10 @@ function emitTsType(t) {
     if (t.kind === "ts.readonly_tuple") {
       if (t.type?.kind !== "ts.tuple") throw Error("Readonly tuple requires a tuple operand");
       return `readonly ${emitTsType(t.type)}`;
+    }
+    if (t.kind === "ts.type_literal") {
+      if(Object.keys(t).some(k=>!["kind","members"].includes(k))) throw Error("Invalid native type literal");
+      return emitNativeTypeMembers(t.members);
     }
     if (t.kind === "ts.function") {
       if (!Array.isArray(t.params) || !t.returns) throw Error("Native function type needs parameters and return type");
@@ -1135,6 +1173,11 @@ function emitTsMemberRaw(member, indent, imported) {
 
 function emitTsDeclRaw(node, imported) {
   if (node.op === "opaque") return node.text;
+  if (node.op === "ts.interface") {
+    if(typeof node.name!=="string" || !CHAIN_NAME.test(node.name) || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native interface");
+    const mods=(node.modifiers.export?"export ":"")+(node.modifiers.declare?"declare ":"");
+    return `${mods}interface ${node.name}${emitNativeTypeParameters(node.typeParameters)}${emitNativeInterfaceHeritage(node.heritage)} ${emitNativeTypeMembers(node.members)}`;
+  }
   if (node.op === "ts.type_alias") {
     if(typeof node.name!=="string" || !CHAIN_NAME.test(node.name) || !node.type || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native type alias");
     const mods=(node.modifiers.export?"export ":"")+(node.modifiers.declare?"declare ":"");

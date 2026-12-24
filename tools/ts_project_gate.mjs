@@ -290,6 +290,9 @@ const EXPRESSION = /^(expr\.|builtin\.|ts\.call\.ordinary$|ts\.lambda$|ts\.chain
 export function categoryOf({ keyword, path: at }, ir) {
   const segments = at.split("/").slice(1);
   if (keyword.startsWith("type.") || keyword.startsWith("ts.type.") || keyword === "ts.annotation.omitted" || segments.includes("type") || segments.includes("returns")) return "type";
+  // Native interface members are type-only syntax; an opaque child here
+  // is a type coverage gap, not an executable expression.
+  if (segments[0]==="body" && segments[2]==="members" && ir.body[segments[1]]?.op==="ts.interface") return "type";
   if (EXPRESSION.test(keyword)) return "expression";
   if (/^(decl|mod|rel)\./.test(keyword) || /^ts\.(import\.(type|default)|export\.(type|from|star|namespace))$/.test(keyword)) return "declaration";
   const node = segments.reduce((v, k) => v?.[k], ir);

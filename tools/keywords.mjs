@@ -15,6 +15,27 @@ function nativeTypeParameterKeywords(ps,path,out) {
     if(p.default!==undefined) {out.push({keyword:"ts.type_parameter.default",path:at+"/default"});typeKeywords(p.default,at+"/default",out);}
   });
 }
+function nativeSignatureParameterKeywords(p,at,out) {
+  out.push({keyword:"ts.type.function.parameter",path:at});
+  if(p.optional) out.push({keyword:"ts.type.function.optional",path:at});
+  if(p.rest) out.push({keyword:"ts.type.function.rest",path:at});
+  if(p.name==="this") out.push({keyword:"ts.type.function.this",path:at});
+  typeKeywords(p.type,at+"/type",out);
+}
+function nativeTypeMemberKeywords(members,path,out) {
+  members.forEach((m,i)=>{
+    const at=`${path}/members/${i}`;
+    if(m.kind==="opaque") {out.push({keyword:opaqueKeyword(m),path:at});return;}
+    out.push({keyword:"ts.type."+m.kind.slice(3),path:at});
+    if(m.readonly) out.push({keyword:"ts.type.member.readonly",path:at});
+    if(m.optional) out.push({keyword:"ts.type.member.optional",path:at});
+    nativeTypeParameterKeywords(m.typeParameters,at,out);
+    if(m.parameter) nativeSignatureParameterKeywords(m.parameter,at+"/parameter",out);
+    (m.params??[]).forEach((p,j)=>nativeSignatureParameterKeywords(p,`${at}/params/${j}`,out));
+    typeKeywords(m.type,at+"/type",out);
+    typeKeywords(m.returns,at+"/returns",out);
+  });
+}
 function typeKeywords(type, path, out) {
   // D060: an omitted result type is the shared inferred result; an omitted
   // parameter or field type has no portable meaning (TypeScript any).
@@ -49,15 +70,12 @@ function typeKeywords(type, path, out) {
     if (e.rest) out.push({keyword:"ts.type.tuple.rest",path:at});
     typeKeywords(e.type,at+"/type",out);
   });
+  if(type.kind==="ts.type_literal") {nativeTypeMemberKeywords(type.members,path,out);return;}
   if(type.kind==="ts.function") {
     nativeTypeParameterKeywords(type.typeParameters,path,out);
     type.params.forEach((p,i)=>{
       const at=`${path}/params/${i}`;
-      out.push({keyword:"ts.type.function.parameter",path:at});
-      if(p.optional) out.push({keyword:"ts.type.function.optional",path:at});
-      if(p.rest) out.push({keyword:"ts.type.function.rest",path:at});
-      if(p.name==="this") out.push({keyword:"ts.type.function.this",path:at});
-      typeKeywords(p.type,at+"/type",out);
+      nativeSignatureParameterKeywords(p,at,out);
     });
     typeKeywords(type.returns,path+"/returns",out);
     return;
@@ -226,6 +244,18 @@ export function keywordsOf(ir) {
         return;
       case "for": out.push({ keyword: "stmt.for_each", path }); break;
       // LIRA-113 (D111): a bodyless function signature with its annotations.
+      case "ts.interface":
+        out.push({keyword:"ts.interface",path});
+        if(n.modifiers?.export) out.push({keyword:"mod.export",path});
+        if(n.modifiers?.declare) out.push({keyword:"ts.declare",path});
+        nativeTypeParameterKeywords(n.typeParameters,path,out);
+        (n.heritage??[]).forEach((h,i)=>{
+          const at=`${path}/heritage/${i}`;
+          out.push({keyword:"ts.type.interface.heritage",path:at});
+          (h.args??[]).forEach((a,j)=>typeKeywords(a,`${at}/args/${j}`,out));
+        });
+        nativeTypeMemberKeywords(n.members,path,out);
+        return;
       case "ts.type_alias":
         out.push({keyword:"ts.type_alias",path});
         if(n.modifiers?.export) out.push({keyword:"mod.export",path});
@@ -320,6 +350,16 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.tuple.rest", description: "TypeScript rest tuple element" },
   { id: "ts.type.readonly_tuple", description: "TypeScript readonly tuple type" },
   { id: "ts.type_alias", description: "A native TypeScript type alias declaration" },
+  { id: "ts.interface", description: "Native TypeScript interface declaration" },
+  { id: "ts.type.interface.heritage", description: "Native TypeScript interface base type" },
+  { id: "ts.type.type_literal", description: "Native TypeScript structural type literal" },
+  { id: "ts.type.property_signature", description: "TypeScript type-only property signature" },
+  { id: "ts.type.method_signature", description: "TypeScript type-only method signature" },
+  { id: "ts.type.index_signature", description: "TypeScript type-only index signature" },
+  { id: "ts.type.call_signature", description: "TypeScript type-only callable signature" },
+  { id: "ts.type.construct_signature", description: "TypeScript type-only construct signature" },
+  { id: "ts.type.member.readonly", description: "Readonly structural type member" },
+  { id: "ts.type.member.optional", description: "Optional structural type member" },
   { id: "ts.type.function", description: "A native binders-preserving TypeScript function type" },
   { id: "ts.type.function.parameter", description: "TypeScript function type parameter binder" },
   { id: "ts.type.function.optional", description: "TypeScript optional function type parameter" },
@@ -376,6 +416,16 @@ export const WRITERS = {
 };
 
 const HINTS = {
+  "ts.interface": "Native TypeScript generic or structural interface syntax has no portable form (LIRA-130).",
+  "ts.type.interface.heritage": "Native interface heritage cannot be converted to a shared type (LIRA-130).",
+  "ts.type.type_literal": "Native structural type literals have no equivalent portable type (LIRA-130).",
+  "ts.type.property_signature": "Native structural property signatures are TypeScript-only (LIRA-130).",
+  "ts.type.method_signature": "Native type-only method signatures are TypeScript-only (LIRA-130).",
+  "ts.type.index_signature": "An index signature describes a TypeScript structural type; no portable equivalent is proven (LIRA-130).",
+  "ts.type.call_signature": "TypeScript type-only call signatures are not portable callables (LIRA-130).",
+  "ts.type.construct_signature": "TypeScript type-only construct signatures are not executable constructors (LIRA-130).",
+  "ts.type.member.readonly": "Readonly structural type members have no confirmed portable semantics (LIRA-130).",
+  "ts.type.member.optional": "Optional structural type members have no confirmed portable semantics (LIRA-130).",
   "ts.annotation.omitted": "Lira needs explicit parameter and field types. Try function double(x: number) { return x * 2; }",
   "py.syntax.OmittedAnnotation": "Without an annotation the type is unknown; Lira needs explicit parameter and result types. Try def double(x: float) -> float:",
   "py.syntax.Comment": "Comments inside a Python function are kept as Python text; Lira and TypeScript output cannot carry them yet (D094).",

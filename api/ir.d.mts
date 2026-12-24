@@ -29,6 +29,7 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
   | { kind: "ts.tuple"; elements: NativeTupleElement[] }
   | { kind: "ts.readonly_tuple"; type: { kind: "ts.tuple"; elements: NativeTupleElement[] } }
   | NativeFunctionType
+  | NativeTypeLiteral
   | { kind: "ts.generic"; name: string; args: TypeRef[] }
   | { kind: "ts.union"; types: TypeRef[] }
   | { kind: "ts.readonly"; element: TypeRef }
@@ -44,6 +45,15 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
 export interface NativeTypeParameter { name: string; constraint?: TypeRef; default?: TypeRef }
 export interface NativeFunctionParameter { name: string; type: TypeRef; optional?: true; rest?: true }
 export interface NativeFunctionType { kind:"ts.function"; typeParameters?: NativeTypeParameter[]; params: NativeFunctionParameter[]; returns: TypeRef }
+export type NativeTypeMember = OpaqueType
+  | { kind: "ts.property_signature"; name: string; type: TypeRef; readonly?: true; optional?: true }
+  | { kind: "ts.index_signature"; parameter: NativeFunctionParameter; type: TypeRef; readonly?: true }
+  | ({ kind: "ts.method_signature"; name: string; optional?: true } & NativeCallableSignature)
+  | ({ kind: "ts.call_signature" | "ts.construct_signature" } & NativeCallableSignature);
+export interface NativeCallableSignature { typeParameters?: NativeTypeParameter[]; params: NativeFunctionParameter[]; returns: TypeRef }
+export interface NativeTypeLiteral { kind: "ts.type_literal"; members: NativeTypeMember[] }
+export interface NativeInterfaceHeritage { name: string; args?: TypeRef[] }
+export interface NativeInterface { id?: string; op: "ts.interface"; name: string; modifiers: {export?:true;declare?:true}; typeParameters?: NativeTypeParameter[]; heritage?: NativeInterfaceHeritage[]; members: NativeTypeMember[] }
 export interface NativeTypeAlias { id?:string; op:"ts.type_alias"; name:string; modifiers:{export?:true;declare?:true}; typeParameters?:NativeTypeParameter[]; type:TypeRef }
 export interface NativeTupleElement { type: TypeRef; label?: string; optional?: true; rest?: true }
 /** LIRA-114 (D112): a predicate names exactly one subject: a parameter or the receiver. */
@@ -248,7 +258,7 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   // a body (an overload or a `declare function`). It is not executable: it
   // declares no binding and is never merged with an implementation.
   | { id?: string; op: "ts.signature"; name: string; modifiers: { export?: true; declare?: true };
-      params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] } | NativeTypeAlias | OpaqueStatement;
+      params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] } | NativeTypeAlias | NativeInterface | OpaqueStatement;
 export interface IR {
   module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];
     /** LIRA-85: names the environment provides; their types and members are unknown. */

@@ -145,7 +145,24 @@ test("the keywords report is shape-only: checker refusals such as py.str.order a
 function blockersFor(keyword, target) {
   // Smallest IR that uses each language keyword.
   const fn = (params, returns) => ({ op: "define", kind: "function", name: "f", modifiers: {}, params, returns, body: [] });
+  const structural = () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{op:"ts.interface",name:"I",modifiers:{},heritage:[{name:"Base",args:["number"]}],members:[
+    {kind:"ts.property_signature",name:"x",type:"number",readonly:true,optional:true},
+    {kind:"ts.method_signature",name:"m",params:[],returns:"number"},
+    {kind:"ts.index_signature",parameter:{name:"k",type:"string"},type:{kind:"ts.any"}},
+    {kind:"ts.call_signature",params:[],returns:"number"},
+    {kind:"ts.construct_signature",params:[],returns:{kind:"ts.type_literal",members:[]}},
+  ]}]});
   const ir = {
+    "ts.interface": structural,
+    "ts.type.interface.heritage": structural,
+    "ts.type.type_literal": structural,
+    "ts.type.property_signature": structural,
+    "ts.type.method_signature": structural,
+    "ts.type.index_signature": structural,
+    "ts.type.call_signature": structural,
+    "ts.type.construct_signature": structural,
+    "ts.type.member.readonly": structural,
+    "ts.type.member.optional": structural,
     "py.type.int": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [fn([{ name: "x", type: "py.int" }], "void")] }),
     "py.type.self": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [fn([{ name: "self", type: "py.self" }], "void")] }),
     "py.class": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [] }] }),

@@ -65,6 +65,12 @@ if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual exact pinned date-fns closure
     assert.equal(n.counts.edges.verified,14);assert.equal(n.counts.diagnostics,0);assert.equal(n.omissions.length,0);
     assert.ok(n.bindings.some(b=>b.name==='toDate'&&b.from===slice.entry&&b.relation==='exact'&&b.matched.file==='src/toDate/index.ts'));
   }
-  assert.ok(r.coverage.roots.some(f=>f.opaque>0));assert.equal(r.coverage.roots.filter(f=>f.refused).length,0);
+  // LIRA-130 models all root declarations, but four real files still
+  // contain explicit opaque descendants. Never equate root coverage with completeness.
+  assert.equal(r.coverage.roots.reduce((sum,f)=>sum+f.opaque,0),0);
+  assert.deepEqual(r.coverage.files.opaque,["src/constructFrom/index.ts","src/fp/types.ts","src/locale/types.ts","src/types.ts"]);
+  assert.ok(r.coverage.topOpaque.some(x=>x.family.includes("PropertySignature")));
+  assert.equal(r.coverage.roots.filter(f=>f.refused).length,0);
+  for(const n of [r.nativeEvidence.original,r.nativeEvidence.reprint]) assert.deepEqual(n.counts.bindings,{verified:28,mismatch:0,missing:0,unverified:0});
   for(const file of [...slice.files,slice.metadata])assert.throws(()=>loadRealMap(p=>p===file.path?Buffer.concat([read(p),Buffer.from(' ')]):read(p)),/mismatched pinned bytes/);
 });

@@ -27,7 +27,7 @@ const dirname = file => file.includes("/") ? file.slice(0, file.lastIndexOf("/")
 // functions and variables are values, a class is both. A namespace import
 // or a re-exported value import gets its meaning from another module ("any");
 // a type-only import item is a type.
-const meaningOf = n => n.kind === "class" ? "both" : n.kind === "interface" || n.kind === "type" || n.op === "ts.type_alias" ? "type" : "value";
+const meaningOf = n => n.kind === "class" ? "both" : n.kind === "interface" || n.kind === "type" || (n.op === "ts.type_alias" || n.op === "ts.interface") ? "type" : "value";
 const itemMeaning = (n, item) => n.typeOnly === true || item?.typeOnly === true ? "type" : "any";
 // A type use accepts every meaning (a value through typeof); a value use
 // needs a value.
@@ -44,7 +44,7 @@ function exportsOf(ir) {
   const declared = new Map();
   const add = (name, entry) => declared.set(name, [...(declared.get(name) ?? []), entry]);
   ir.body.forEach((n, i) => {
-    if ((n.op === "define" || n.op === "ts.type_alias") && n.name) add(n.name, { path: "/body/" + i, meaning: meaningOf(n) });
+    if ((n.op === "define" || n.op === "ts.type_alias" || n.op === "ts.interface") && n.name) add(n.name, { path: "/body/" + i, meaning: meaningOf(n) });
     // A re-exported import points at its import item; follow the import edge
     // from there. LIRA-106: so does `import type D from` (item name "default").
     if (n.op === "import" && (n.style === "named" || n.style === "default")) n.items.forEach((item, k) => add(item.alias ?? item.name, {
@@ -55,7 +55,7 @@ function exportsOf(ir) {
   });
   const out = [];
   ir.body.forEach((n, i) => {
-    if ((n.op === "define" || n.op === "ts.type_alias") && n.modifiers?.export) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
+    if ((n.op === "define" || n.op === "ts.type_alias" || n.op === "ts.interface") && n.modifiers?.export) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
     // LIRA-106: `export default class|interface|function` kept as opaque
     // text is still a default declaration of a known kind (typeProof: it
     // proves the default for type uses only; value uses stay as before).

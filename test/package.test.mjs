@@ -154,7 +154,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
     "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
   writeFileSync(join(full, "expressions.mts"), [
-    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type TypeRef, type NativeTupleElement, type NativeTypeAlias, type NativeFunctionType, type NativeTypeParameter, type NativeFunctionParameter } from "@mmilad/lira/typescript";',
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type TypeRef, type NativeTupleElement, type NativeTypeAlias, type NativeFunctionType, type NativeTypeParameter, type NativeFunctionParameter, type NativeInterface, type NativeInterfaceHeritage, type NativeTypeLiteral, type NativeTypeMember } from "@mmilad/lira/typescript";',
     "const segment = (s: ChainSegment): string => {",
     "  switch (s.segment) {",
     '    case "property": return (s.optional ? "?." : ".") + s.name;',
@@ -214,6 +214,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'const alias=types2.ir?.body[0]; if (!alias || alias.op!=="ts.type_alias") throw Error("Native alias missing");',
     'const nativeAlias:NativeTypeAlias=alias; if (typeof nativeAlias.type!=="object" || nativeAlias.type.kind!=="ts.function") throw Error("Native callback missing");',
     'const nativeCallback:NativeFunctionType=nativeAlias.type, binder:NativeTypeParameter=nativeCallback.typeParameters![0], operand:NativeFunctionParameter=nativeCallback.params[1]; if (binder.name!=="U" || operand.name!=="value" || !operand.optional) throw Error("Native binders missing");',
+    'const types3=convert({from:"ts",source:"interface Base<T> {} export interface M<T> extends Base<T> {readonly x?: T; (v:T):T; } type Table = { [key:string]: number; };"},{target:"json"});',
+    'const rawInterface=types3.ir?.body[1], rawTable=types3.ir?.body[2]; if (!rawInterface || rawInterface.op!=="ts.interface" || !rawTable || rawTable.op!=="ts.type_alias" || typeof rawTable.type!=="object" || rawTable.type.kind!=="ts.type_literal") throw Error("Missing native interface or literal");',
+    'const face:NativeInterface=rawInterface, baseType:NativeInterfaceHeritage=face.heritage![0], table:NativeTypeLiteral=rawTable.type, signature:NativeTypeMember=table.members[0];',
+    'if (baseType.name!=="Base" || signature.kind!=="ts.index_signature" || signature.parameter.name!=="key" || face.members[1].kind!=="ts.call_signature" || face.members[1].params[0].name!=="v") throw Error("Native structural member binder missing");',
   ].join("\n"));
   tsc("expressions.mts");
   assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {
