@@ -5,7 +5,7 @@
   "title": "Harvest bounded historical v2 reader compatibility evidence",
   "kind": "task",
   "description": "Fixed prior historical reader parses canonical old v2 documents and explicitly refuses new native declaration variants; pinned Git history and locked offline cache inputs, fixed runner no arbitrary refs, paths or commands. Exact one P0 parseValidation proposal and actual combined receipt verification.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,26 +14,39 @@
   "acceptance": [
     {
       "text": "Exact trusted historical reader and disposable offline verified inputs",
-      "met": false
+      "met": true
     },
     {
       "text": "Named positive old and new-refusal controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Bounded matrix proposal and actual receipt",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review and exact final gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T03:59:44.591Z",
-  "updatedAt": "2026-12-24T03:59:46.618Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T03:59:46.566Z",
-    "expiresAt": "2026-12-24T04:59:46.566Z"
-  }
+  "updatedAt": "2026-12-24T04:13:24.870Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Evidence count wording correction: conditional closure on coordinator publication and develop merge (neither yet). Exact fixed historical prior v2 reader with five verified disposable tarball copies; offline scripts-disabled install, old documents accepted and two specific new native declaration variants refused, current reader accepts. One literal parseValidation-only proposal; v9 retains reviewed history, no universal compatibility, attestation or readiness claim.",
+    "verifiedBy": "Exact tested f205da68839c29bae005a5b53006a2138fbf6e4f; independently approved historical runner ad4ebc6 and docs 0173ad17, merge c7c0eeb, final matrix f205da6. Actual48/48 local fixed receipts, historical named1/1 input b43b205b99328ae89572e14cd1b80fa27b0043aea2beaaa0abd3fc79a60798f9 output 96fe4756bf5989ea88529cce367db7b2d68a90d37af35a1bbe92cce2d30653c5 both exact, prior47 digests identical; actual history helper and ancillary/fixture raw pins, prior41 pins unchanged + six separately approved repins. Integrated runner17/17 and exact npm test 890/890 actual browser no skips, package1/1, frozen six and real/project gates exit0; lint/report green, ready1 false/null 126/298 declared, P0 58/61.",
+    "changedFiles": [
+      "docs/planning/p0-previous-reader-evidence-handoff.json",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/typescript-feature-receipts.test.mjs",
+      "test/historical/typescript-previous-reader.test.mjs",
+      "tools/ts_feature_receipts.mjs",
+      "tools/ts_receipt_history.mjs"
+    ],
+    "commits": [
+      "f205da68839c29bae005a5b53006a2138fbf6e4f"
+    ]
+  },
+  "completedAt": "2026-12-24T04:13:07.992Z"
 }

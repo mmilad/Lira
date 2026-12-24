@@ -5,7 +5,7 @@
   "title": "Verify native ordinary expression semantics",
   "kind": "task",
   "description": "P0 EXPR-01 arithmetic, strict equality, relational, logical, unary, conditional and template. Add exact native remainder/exponentiation/unary plus where proven; preserve original JS semantics, checked portability and previous serialized schemas. Authored compiler/runtime controls and literal matrix evidence, actual zero-skip gates.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,26 +14,50 @@
   "acceptance": [
     {
       "text": "Native operator structured and validated exact fidelity",
-      "met": false
+      "met": true
     },
     {
       "text": "Seven bounded authored runtime and compiler control families",
-      "met": false
+      "met": true
     },
     {
       "text": "Portable and prior reader compatibility",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review and exact gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T03:45:27.906Z",
-  "updatedAt": "2026-12-24T03:45:30.023Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T03:45:29.974Z",
-    "expiresAt": "2026-12-24T04:45:29.974Z"
-  }
+  "updatedAt": "2026-12-24T04:13:06.936Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and develop merge (neither yet). Exact native signed remainder, exponentiation and unary plus, no legacy portable reinterpretation; seven bounded authored expression families. Direct string literal interpolation has separate native chunks/operands with exact maps; formerly value-equivalent standalone/mixed forms explicitly refuse portable targets, existing nonliteral and legacy shared forms unchanged; original catalog 28/28 and 13/20 positive portable unchanged. Conditional operation facts mark shared/native potentially skipped syntax within same lexical callable scope, not deferred body or actual runtime executions. Original remainder tests strengthened with exact real child/link/span and still-opaque controls; six core current fixed pins updated only after independent review, prior named byte-identical tests/helpers, identical fresh historic digests. Native for-header, parameter-property defaults and unsupported forms remain conservative.",
+    "verifiedBy": "Exact tested f205da68839c29bae005a5b53006a2138fbf6e4f; independent product e3e289, facts 2fb60c0, fixture b772acc, repin c875f35, matrix b06ed9c, combined c7c0eeb/f205da6 approved. Node24.22.3 TS5.9.3 890/890 npm test actual Chromium zero skips/fails, package1/1, frozen6 actual unchanged, authored closed, actual 8-file date-fns/4-file type-fest all CLI exit0. 48/48 actual fixed named receipts all historic digests identical, six specific core current repins and exact remaining pins, actual historical input/output and both cache observations match. Matrix lint/report green, ready1 false/null 126/298 declared only P0 58/61.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/native-ordinary-expressions.test.mjs",
+      "test/api/typescript-feature-receipts.test.mjs",
+      "test/bidirectional/closure.test.mjs",
+      "test/bidirectional/core.test.mjs",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/value.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs",
+      "tools/ts_feature_receipts.mjs"
+    ],
+    "commits": [
+      "f205da68839c29bae005a5b53006a2138fbf6e4f"
+    ]
+  },
+  "completedAt": "2026-12-24T04:13:06.936Z"
 }
