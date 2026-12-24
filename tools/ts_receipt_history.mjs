@@ -51,6 +51,31 @@ function cacheRoot(){const p=process.env[cacheKey];if(!p)fail('Required historic
   try {for(let at=p;;at=path.dirname(at)){const st=lstatSync(at);if(!st.isDirectory()||st.isSymbolicLink())fail('Unsafe cache ancestor');if(at===path.dirname(at))break;}}catch{fail('Missing or unsafe historical cache root');}
   return p;
 }
+// Copy only the five content-addressed tarballs named by the immutable
+// historical lockfile. No index, loose metadata, log or unrelated cache
+// contents enter the disposable installation. Source cache is read-only.
+function copyPinnedCache(source,dest,lock){
+  const pins=Object.entries(lock.packages).filter(([name])=>name);
+  if(pins.length!==5)fail('Unexpected historical dependency count');
+  let total=0;
+  return pins.map(([name,value])=>{
+    const integrity=value.integrity;
+    if(typeof integrity!=='string'||!/^sha512-[A-Za-z0-9+/]{86}==$/.test(integrity))fail('Unexpected historical dependency integrity');
+    const hex=Buffer.from(integrity.slice(7),'base64').toString('hex');
+    if(hex.length!==128)fail('Unexpected historical dependency digest length');
+    const relative=path.join('_cacache','content-v2','sha512',hex.slice(0,2),hex.slice(2,4),hex.slice(4));
+    const src=path.join(source,relative),to=path.join(dest,relative);
+    let bytes;
+    try{
+      for(let at=path.dirname(src);at!==source;at=path.dirname(at)){const st=lstatSync(at);if(!st.isDirectory()||st.isSymbolicLink())fail('Unsafe cache ancestor');}
+      const st=lstatSync(src);if(!st.isFile()||st.isSymbolicLink()||st.size<=0||st.size>16*1024*1024||total+st.size>32*1024*1024)fail('Unsafe cache content entry');
+      bytes=readFileSync(src);if(bytes.length!==st.size)fail('Cache entry size changed');
+    }catch{fail('Missing or unsafe historical cached dependency: '+name);}
+    if('sha512-'+createHash('sha512').update(bytes).digest('base64')!==integrity)fail('Mismatched historical cached dependency: '+name);
+    total+=bytes.length;mkdirSync(path.dirname(to),{recursive:true});writeFileSync(to,bytes,{flag:'wx'});
+    return {name,version:value.version,integrity,tarballBytes:bytes.length};
+  });
+}
 function npmCli(){const bin=path.dirname(process.execPath);const candidates=[path.join(bin,'node_modules/npm/bin/npm-cli.js'),path.join(bin,'../lib/node_modules/npm/bin/npm-cli.js'),path.join(bin,'../share/nodejs/npm/bin/npm-cli.js')];const found=candidates.find(p=>existsSync(p));if(!found)fail('Trusted Node installation has no fixed npm CLI');return realpathSync(found);}
 
 const reader=`import {readFileSync} from 'node:fs';
@@ -70,12 +95,13 @@ function withHistoricalWorkspace(exercise){
     for(const {name,bytes} of entries){const dest=path.join(dir,name);mkdirSync(path.dirname(dest),{recursive:true});writeFileSync(dest,bytes,{flag:'wx'});}
     const config=path.join(dir,'empty-user.npmrc'),global=path.join(dir,'empty-global.npmrc');writeFileSync(config,'');writeFileSync(global,'');
     const cleanEnv={...env(),HOME:dir,USERPROFILE:dir,APPDATA:dir,LOCALAPPDATA:dir,NO_COLOR:'1'};
-    const install=spawnSync(process.execPath,[npm,'ci','--offline','--ignore-scripts','--no-audit','--no-fund','--no-bin-links','--logs-max=0','--no-update-notifier','--cache',cache,'--userconfig',config,'--globalconfig',global],{cwd:dir,env:cleanEnv,windowsHide:true,timeout:90000,maxBuffer:4*1024*1024});
+    const lock=JSON.parse(readFileSync(path.join(dir,'package-lock.json'),'utf8'));
+    const disposableCache=path.join(dir,'npm-cache');
+    const dependencyPins=copyPinnedCache(cache,disposableCache,lock);
+    const install=spawnSync(process.execPath,[npm,'ci','--offline','--ignore-scripts','--no-audit','--no-fund','--no-bin-links','--logs-max=0','--no-update-notifier','--cache',disposableCache,'--userconfig',config,'--globalconfig',global],{cwd:dir,env:cleanEnv,windowsHide:true,timeout:90000,maxBuffer:4*1024*1024});
     if(install.status!==0||install.error||install.signal)fail('Fixed offline historical dependency installation failed');
     for(const {name,blob} of entries)if(blobHash(readFileSync(path.join(dir,name)))!==blob)fail('Materialized historical bytes changed: '+name);
-    const lock=JSON.parse(readFileSync(path.join(dir,'package-lock.json'),'utf8'));
     for(const [name,expected] of Object.entries(lock.packages)){if(!name)continue;const p=path.join(dir,name,'package.json');if(JSON.parse(readFileSync(p,'utf8')).version!==expected.version)fail('Historical locked dependency missing or mismatched: '+name);}
-    const dependencyPins=Object.entries(lock.packages).filter(([name])=>name).map(([name,value])=>({name,version:value.version,integrity:value.integrity}));
     const evidence={historicalCommit,tree,entries:entries.map(({name,blob,bytes})=>({path:name,blob,bytes:bytes.length})),dependencyPins};
     return exercise(dir,cleanEnv,evidence);
   }finally{
@@ -97,4 +123,5 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   if(process.argv.length!==2){console.error('No historical ref, path or mode arguments accepted');process.exitCode=2;}
   else try{console.log(JSON.stringify(historicalPreflight()));}catch(e){console.error(e.message);process.exitCode=1;}
 }
+
 
