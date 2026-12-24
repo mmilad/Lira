@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.1",
+  "version": "concepts-1.2",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -195,7 +195,9 @@
         "tools/bidirectional/python.mjs",
         "test/api/directives.test.mjs",
         "test/api/sourcemap.test.mjs",
-        "test/api/source-trivia-refactor.test.mjs"
+        "test/api/source-trivia-refactor.test.mjs",
+        "tools/bidirectional/ts-trivia-preserve.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -282,7 +284,8 @@
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
         "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs"
+        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -292,7 +295,8 @@
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
         "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs"
+        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -302,7 +306,8 @@
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
         "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs"
+        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -318,7 +323,9 @@
         "test/api/native-generators.test.mjs",
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -334,7 +341,9 @@
         "test/api/native-generators.test.mjs",
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -350,7 +359,9 @@
         "test/api/native-generators.test.mjs",
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -382,7 +393,9 @@
         "test/api/native-generators.test.mjs",
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -398,7 +411,9 @@
         "test/api/native-generators.test.mjs",
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -408,7 +423,9 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/lira_semantics.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
     {
@@ -428,7 +445,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/lira_semantics.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -438,7 +456,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/lira_semantics.mjs",
-        "test/api/accessors.test.mjs"
+        "test/api/accessors.test.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -518,7 +537,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs"
+        "tools/bidirectional/value.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -528,7 +548,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs"
+        "tools/bidirectional/value.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -548,7 +569,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs"
+        "tools/bidirectional/value.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -558,7 +580,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs"
+        "tools/bidirectional/value.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -568,7 +591,8 @@
       "currentOwners": [
         "tools/bidirectional/import.mjs",
         "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs"
+        "tools/bidirectional/value.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -627,7 +651,8 @@
       "description": "named containers",
       "currentOwners": [
         "tools/bidirectional/import.mjs",
-        "tools/project.mjs"
+        "tools/project.mjs",
+        "tools/bidirectional/native-projections.mjs"
       ]
     },
     {
@@ -658,7 +683,10 @@
         "api/ir.d.mts",
         "api/conversion.mjs",
         "tools/bidirectional/equal.mjs",
-        "test/api/sourcemap.test.mjs"
+        "test/api/sourcemap.test.mjs",
+        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/ts-lexical-evidence.mjs",
+        "test/api/native-projection-capabilities.test.mjs"
       ]
     },
     {
@@ -715,7 +743,10 @@
       "tools/bidirectional/native-type-literals.mjs",
       "tools/bidirectional/module-spelling.mjs",
       "tools/bidirectional/ts-source-trivia.mjs",
-      "tools/bidirectional/ts-syntax-kind.mjs"
+      "tools/bidirectional/ts-syntax-kind.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-lexical-evidence.mjs"
     ],
     "python": [
       "tools/bidirectional/python.mjs"
@@ -744,10 +775,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1",
-    "digest": "c677680c3b9628b91e13081901b2bddb5f5b7b6339ac96576d8f1e89321fe44e",
-    "commit": "5c1fb4f68314df1aa8c4fa33a0588fd1a908b8fa",
-    "change": "ownership-only; approved TypeScript source-trivia extraction; no variant or profile changes",
+    "version": "concepts-1.1",
+    "digest": "258a6be2188a1c3bac6182e8b4d511d1a9dc2fe87aba7839d53cb03f7ab3ff46",
+    "commit": "b1e8a3b87eae49f933635fd2c443c290c3bfed96",
+    "change": "ownership-only; approved native projection and lexical finalization seams; record existing strict trivia leaf; no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }
