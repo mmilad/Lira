@@ -534,27 +534,23 @@
       ],
       "categories": {
         "declaration": {
-          "modeled": 368,
-          "opaque": 2
+          "modeled": 374,
+          "opaque": 1
         },
         "statement": {
-          "modeled": 300,
+          "modeled": 309,
           "opaque": 0
         },
         "expression": {
-          "modeled": 1348,
+          "modeled": 1368,
           "opaque": 0
         },
         "type": {
-          "modeled": 727,
+          "modeled": 743,
           "opaque": 0
         }
       },
       "topOpaque": [
-        {
-          "family": "declaration ts.syntax.FunctionDeclaration",
-          "count": 1
-        },
         {
           "family": "declaration ts.syntax.ModuleDeclaration",
           "count": 1
