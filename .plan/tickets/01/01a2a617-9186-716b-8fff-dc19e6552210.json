@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a617-9186-716b-8fff-dc19e6552210",
+  "number": 142,
+  "title": "Harvest bounded P0 actual-cache TypeScript execution receipts",
+  "kind": "task",
+  "description": "Integrate independently checked actual frozen-six and date-fns closure named evidence, pin supplied cache bytes and preserve all previous forty-five fixed receipts.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Reproducible real-source execution evidence without claiming semantic attestation.",
+  "acceptance": [
+    {
+      "text": "Preserve approved runner and cache helper ancestry",
+      "met": false
+    },
+    {
+      "text": "Apply exact two proposed P0 rows",
+      "met": false
+    },
+    {
+      "text": "Check all forty-seven pins and actual receipt digests",
+      "met": false
+    },
+    {
+      "text": "Complete independent review and exact full gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T03:28:12.166Z",
+  "updatedAt": "2026-12-24T03:28:14.050Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T03:28:14.002Z",
+    "expiresAt": "2026-12-24T04:28:14.002Z"
+  }
+}
