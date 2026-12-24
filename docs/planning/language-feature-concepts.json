@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.4",
+  "version": "concepts-1.5",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -241,7 +241,8 @@
         "tools/project.mjs",
         "tools/bidirectional/native-project.mjs",
         "tools/bidirectional/module-spelling.mjs",
-        "test/api/native-module-cycles.test.mjs"
+        "test/api/native-module-cycles.test.mjs",
+        "tools/bidirectional/project-map-admission.mjs"
       ]
     },
     {
@@ -263,7 +264,8 @@
         "tools/project.mjs",
         "tools/bidirectional/native-project.mjs",
         "tools/bidirectional/module-spelling.mjs",
-        "test/api/native-module-cycles.test.mjs"
+        "test/api/native-module-cycles.test.mjs",
+        "tools/bidirectional/project-map-admission.mjs"
       ]
     },
     {
@@ -274,7 +276,8 @@
         "tools/project.mjs",
         "tools/bidirectional/native-project.mjs",
         "tools/bidirectional/module-spelling.mjs",
-        "test/api/native-module-cycles.test.mjs"
+        "test/api/native-module-cycles.test.mjs",
+        "tools/bidirectional/project-map-admission.mjs"
       ]
     },
     {
@@ -757,7 +760,8 @@
       "tools/emitters.mjs",
       "tools/project.mjs",
       "tools/keywords.mjs",
-      "api/conversion.mjs"
+      "api/conversion.mjs",
+      "tools/bidirectional/project-map-admission.mjs"
     ],
     "typescript": [
       "tools/bidirectional/import.mjs",
@@ -800,10 +804,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.3",
-    "digest": "64f5f4d0bb81a097d147876efe3840b8162f1de944aabb9909f4fbf7da86612c",
-    "commit": "f723cf260f231277671102447b354906526c01a8",
-    "change": "ownership-only; approved explicit per-unit native TypeScript type-read context, no type semantics, variant or profile changes",
+    "version": "concepts-1.4",
+    "digest": "ee8fde99c6819f8af6a017bffc7269624f9912f6c5a19e56e1cab17f730618a2",
+    "commit": "5f1cada57b7b0f75a64ede00e1d23b7de8944e01",
+    "change": "ownership-only; approved neutral supplied-map admission facts shared by separate project resolvers, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }
