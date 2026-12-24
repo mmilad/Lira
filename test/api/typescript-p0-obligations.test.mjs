@@ -90,3 +90,44 @@ test('a matrix declared axis without a corresponding evidence reference fails an
   for(const args of [[],['ready'],['report','--path=../private'],['lint','node evil.js']])assert.equal(main(args,opt),2);
   assert.equal(out.length,0);assert.ok(err.length===4);
 });
+
+test('matrix semantic profile, axis meanings, case inventory and required priorities cannot be downgraded outside companion policy',()=>{
+  const mutations=[
+    m=>m.profile.included='Only opaque preservation allowed',
+    m=>m.profile.deferred=['all positive semantic cases'],
+    m=>m.profile.sourceExtensions.push('.cts','.d.cts'),
+    m=>m.profile.runtimeControlModes.pop(),
+    m=>m.axisDefinitions.parseValidation='Only opening any string counts',
+    m=>m.stateDefinitions.structured_subset='Any opaque text counts as structured',
+    m=>m.axisStates.push('assume_ready'),
+    m=>m.evidencePolicy='Family-level declarations count as every case',
+    m=>m.evaluator='Declared evidence is independently attested',
+    m=>m.families.find(f=>f.id==='FUNC-05').priority=2,
+    m=>m.families.find(f=>f.id==='MOD-01').title='Opaque imports only',
+    m=>m.families.find(f=>f.id==='FUNC-05').portableEligibility='anything',
+    m=>m.cases.find(c=>c.id==='FUNC-05.async-function').defaultAxisState='not_applicable',
+    m=>m.cases.find(c=>c.id==='MOD-06.ambient-module').exclusion={reason:'unsupported',profile:'TS-Native-1',approvedCommit:catalog.sourceMatrixCommit},
+    m=>{const f=m.families.find(f=>f.id==='FUNC-05');f.caseIds[0]='FUNC-05.opaque-only';m.cases.find(c=>c.id==='FUNC-05.async-function').id='FUNC-05.opaque-only';},
+  ];
+  for(const mutate of mutations){const m=copy(matrix);mutate(m);const e=validateObligations(catalog,m);assert.ok(e.some(s=>s.includes('Matrix semantic profile/policy or case inventory differs')),JSON.stringify(e));assert.throws(()=>reportObligations(catalog,m));}
+  for(const mutate of [m=>m.newPolicy='ignore P0',m=>m.families[0].newScope='opaque only',m=>m.cases[0].required=false]){const m=copy(matrix);mutate(m);assert.ok(validateObligations(catalog,m).some(s=>s.includes('Unknown or missing matrix')));assert.throws(()=>reportObligations(catalog,m));}
+});
+
+test('append-only P1 evidence and current observation updates do not alter semantic scope or P0 report',()=>{
+  // Model a legitimate future evidence declaration using a real existing
+  // named fixture; this is test data only, not a new verification claim.
+  const m=copy(matrix),c=m.cases.find(c=>c.id==='FUNC-05.await-expression'),f=m.families.find(f=>f.id===c.family);
+  c.classification='structured_subset';c.notes='Direct await expression modeled; other native await variants remain open.';
+  c.axes={...c.axes,structuredIr:'verified',facts:'verified'};
+  c.evidence.push({codeSha:catalog.sourceMatrixCommit,typescript:'5.9.3',fixture:'test/api/await.test.mjs',test:'Recognizer await snippets reach Lira with externals and round-trip',axes:['structuredIr','facts'],status:'verified',command:'node --test test/api/await.test.mjs',mode:'as authored in fixture; runtime checks use explicit compiler options'});
+  f.nativeSupport=['structured_subset','opaque_subset'];f.notes='Additional bounded await observations, more remains open.';
+  assert.deepEqual(validateObligations(catalog,m),[]);assert.deepEqual(reportObligations(catalog,matrix),reportObligations(catalog,m));
+  assert.equal(reportObligations(catalog,m).counts.completeCases,0);
+});
+
+test('current module extension obligations require CJS by package metadata and treat .cts/.d.cts as extra evidence only',()=>{
+  const pkg=find(catalog,'MOD-06.package-type'),decl=find(catalog,'MOD-06.declaration-files');
+  assert.match(pkg.variants[0].assertions,/\.ts\/\.d\.ts use package metadata for CJS\/ESM/);assert.match(pkg.variants[0].assertions,/\.cts\/\.d\.cts are additional historical controls outside this profile, not mandatory/);
+  assert.match(decl.scope,/\.d\.ts\/\.d\.mts/);assert.doesNotMatch(decl.scope,/\.d\.cts/);assert.match(decl.variants.at(-1).assertions,/\.d\.cts is additional historical evidence outside this profile, not mandatory/);
+  assert.deepEqual(matrix.profile.sourceExtensions,['.ts','.mts','.d.ts','.d.mts']);
+});

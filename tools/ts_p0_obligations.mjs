@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
-import {CASE_POLICY,REASON_POLICY_DIGEST} from './ts_p0_obligation_policy.mjs';
+import {CASE_POLICY,REASON_POLICY_DIGEST,MATRIX_SEMANTIC_DIGEST} from './ts_p0_obligation_policy.mjs';
 import {validateMatrix} from './ts_feature_matrix.mjs';
 
 // A read-only proposal lint/report, NOT the release evaluator. No commands,
@@ -24,6 +24,21 @@ const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const PROPOSAL_FIELDS=['schemaVersion','profile','priority','sourceMatrixCommit','status','nativeAxes','reasonCodes','cases'];
 const CASE_FIELDS=['id','outcome','scope','axes','variants'];
 const CASE_IDS=Object.freeze(sorted(Object.keys(CASE_POLICY)));
+// Pin the semantic profile and entire case inventory, not mutable evidence
+// observations. A P1 agent can append evidence/classification/notes without
+// changing scope; new priorities, definitions/exclusions or IDs need review.
+const MATRIX_FIELDS=['schemaVersion','profile','axisDefinitions','stateDefinitions','axisStates','evidencePolicy','families','cases','frozenEvidence','relatedTickets','evaluator'];
+const FAMILY_FIELDS=['id','title','priority','nativeSupport','portableEligibility','notes','evidenceRefs','caseIds'];
+const MATRIX_CASE_FIELDS=['id','family','classification','axes','evidence','notes','defaultAxisState'];
+const allowedOptional=(value,required,optional)=>exact(value,[...required,...optional.filter(k=>Object.hasOwn(value??{},k))]);
+export function matrixSemanticProjection(matrix){
+  // Every profile property, including included/deferred prose and compiler
+  // modes, is part of the reviewed semantic boundary. Family/row evidence
+  // status and observations can evolve, but cannot rewrite that boundary.
+  return {schemaVersion:matrix.schemaVersion,profile:matrix.profile,axisDefinitions:matrix.axisDefinitions,stateDefinitions:matrix.stateDefinitions,axisStates:matrix.axisStates,evidencePolicy:matrix.evidencePolicy,evaluator:matrix.evaluator,
+    families:matrix.families.map(f=>({id:f.id,title:f.title,priority:f.priority,portableEligibility:f.portableEligibility,caseIds:sorted(f.caseIds),...(Object.hasOwn(f,'relatedCaseIds')?{relatedCaseIds:sorted(f.relatedCaseIds)}:{})})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),
+    cases:matrix.cases.map(c=>({id:c.id,family:c.family,defaultAxisState:c.defaultAxisState,...(Object.hasOwn(c,'exclusion')?{exclusion:c.exclusion}:{})})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)};
+}
 // Known reason compatibility and exact per-case proposal pins guard against
 // widening NA to evade proof. A catalog author cannot self-attest a change.
 function reasonCompatible(reason,axis,outcome,id){
@@ -41,11 +56,16 @@ function reasonCompatible(reason,axis,outcome,id){
 }
 function matrixP0(matrix,err){
   if(!record(matrix)||!record(matrix.profile)||!Array.isArray(matrix.families)||!Array.isArray(matrix.cases)){err('Invalid matrix/profile shape');return [];}
+  if(!exact(matrix,MATRIX_FIELDS))err('Unknown or missing matrix semantic fields');
+  for(const f of matrix.families)if(!allowedOptional(f,FAMILY_FIELDS,['relatedCaseIds']))err('Unknown or missing matrix family semantic fields');
+  for(const c of matrix.cases)if(!allowedOptional(c,MATRIX_CASE_FIELDS,['exclusion']))err('Unknown or missing matrix case semantic fields');
+  try{if(digest(matrixSemanticProjection(matrix))!==MATRIX_SEMANTIC_DIGEST)err('Matrix semantic profile/policy or case inventory differs from pinned reviewed baseline');}
+  catch{err('Malformed matrix semantic profile/policy or case inventory');}
   const p=matrix.profile;
   if(matrix.schemaVersion!==1||p.id!=='TS-Native-1'||p.typescript!=='5.9.3'||p.module!=='NodeNext'||p.moduleResolution!=='NodeNext'||p.target!=='ES2022'||!same(p.sourceExtensions,['.ts','.mts','.d.ts','.d.mts'])||!same(p.runtimeControlModes,[{target:'ES2015',useDefineForClassFields:false},{target:'ES2015',useDefineForClassFields:true},{target:'ES2022',useDefineForClassFields:false},{target:'ES2022',useDefineForClassFields:true}]))err('Matrix native profile differs from P0 proposal');
   if(!record(matrix.axisDefinitions)||!same(sorted(Object.keys(matrix.axisDefinitions)),sorted([...AXES,'portableConversion'])))err('Matrix axes differ from P0 proposal');
-  const families=new Map();for(const f of matrix.families){if(!record(f)||!text(f.id)||families.has(f.id)||!Number.isInteger(f.priority)||!Array.isArray(f.caseIds)||!unique(f.caseIds)){err('Invalid/duplicate matrix family');continue;}families.set(f.id,f);}
-  const seen=new Set(),p0=[];for(const c of matrix.cases){if(!record(c)||!text(c.id)||seen.has(c.id)||!families.has(c.family)||!families.get(c.family).caseIds.includes(c.id)){err('Invalid/duplicate matrix case ownership');continue;}seen.add(c.id);if(families.get(c.family).priority===0)p0.push(c);}
+  const families=new Map();for(const f of matrix.families){if(!record(f)||!text(f.id)||families.has(f.id)||!Number.isInteger(f.priority)||f.priority<0||f.priority>3||!Array.isArray(f.caseIds)||!unique(f.caseIds)){err('Invalid/duplicate matrix family');continue;}families.set(f.id,f);}
+  const seen=new Set(),p0=[];for(const c of matrix.cases){if(!record(c)||!text(c.id)||seen.has(c.id)||!families.has(c.family)||!families.get(c.family).caseIds.includes(c.id)||!c.id.startsWith(c.family+'.')){err('Invalid/duplicate matrix case ownership');continue;}seen.add(c.id);if(families.get(c.family).priority===0)p0.push(c);}
   const owners=[...families.values()].filter(f=>f.priority===0).flatMap(f=>f.caseIds);
   if(!unique(owners)||!same(sorted(owners),CASE_IDS)||!same(sorted(p0.map(c=>c.id)),CASE_IDS))err('Matrix P0 cases differ from exact 61-case inventory');
   for(const c of p0){if(!record(c.axes)||!Array.isArray(c.evidence)||c.defaultAxisState!=='untested'){err(`${c.id}: malformed matrix declarations`);continue;}for(const [axis,state]of Object.entries(c.axes)){if(![...AXES,'portableConversion'].includes(axis)||!['verified','untested','failed','not_applicable'].includes(state))err(`${c.id}: unknown matrix axis/state`);if(state!=='untested'&&!c.evidence.some(e=>record(e)&&e.status===state&&list(e.axes).includes(axis)))err(`${c.id}: matrix declaration lacks matching evidence reference for ${axis}`);}}
@@ -125,4 +145,5 @@ export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=c
   }catch(e){err(e.message);return 1;}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=main();
+
 

@@ -775,7 +775,7 @@
             "sourceSpans",
             "nativeProjectResolution"
           ],
-          "assertions": "Nearest supplied package type, fixed .mts/.cts format, invalid/missing/outside-map metadata, actual compiler ranges, no host lookup."
+          "assertions": "Nearest supplied package type; .ts/.d.ts use package metadata for CJS/ESM, .mts/.d.mts fixed ESM; invalid/missing/outside-map metadata, actual compiler ranges, no host lookup. .cts/.d.cts are additional historical controls outside this profile, not mandatory."
         },
         {
           "id": "MOD-06.package-type#native-parity",
@@ -870,7 +870,7 @@
     {
       "id": "MOD-06.declaration-files",
       "outcome": "positive_structured",
-      "scope": "ordinary supplied .d.ts/.d.mts/.d.cts signatures and relative target resolution",
+      "scope": "ordinary supplied .d.ts/.d.mts signatures and relative target resolution",
       "axes": {
         "parseValidation": {
           "status": "required"
@@ -899,7 +899,7 @@
         "runtimeSemantics": {
           "status": "not_applicable",
           "reason": "declaration_only_no_runtime",
-          "rationale": "The scoped declaration is non-executable; require exact compiler target, spans and reprint, never invent a runtime target. Case scope: ordinary supplied .d.ts/.d.mts/.d.cts signatures and relative target resolution"
+          "rationale": "The scoped declaration is non-executable; require exact compiler target, spans and reprint, never invent a runtime target. Case scope: ordinary supplied .d.ts/.d.mts signatures and relative target resolution"
         },
         "nativeProjectResolution": {
           "status": "required"
@@ -930,14 +930,14 @@
             "nativeAst",
             "nativeDiagnostics"
           ],
-          "assertions": "Strict IR, raw AST and raw/canonical diagnostics for ordinary supplied .d.ts/.d.mts/.d.cts signatures and relative target resolution; explicit differences."
+          "assertions": "Strict IR, raw AST and raw/canonical diagnostics for ordinary supplied .d.ts/.d.mts signatures and relative target resolution; explicit differences."
         },
         {
           "id": "MOD-06.declaration-files#project",
           "axes": [
             "nativeProjectResolution"
           ],
-          "assertions": "Source-first ESM/CJS declaration resolution, exact targets and omission/decoy negatives. Actual compiler targets, original/reprint graph separate."
+          "assertions": "Source-first .d.ts with CJS/ESM package metadata and .d.mts ESM declaration resolution, exact targets and omission/decoy negatives. .d.cts is additional historical evidence outside this profile, not mandatory. Actual compiler targets, original/reprint graph separate."
         }
       ]
     },

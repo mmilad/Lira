@@ -11,9 +11,9 @@ const entries = {
   "MOD-03.namespace-reexport": {outcome:"positive_structured",na:{},digest:"bfdbb11c1c4a8091079986232e9013f389d80937151815cd7b722a9c8c54daa2"},
   "MOD-03.cycles": {outcome:"positive_structured",na:{},digest:"777cf54f728f2f3ea5de6969f7d7b0273f2202c83e5bca43811660b984495495"},
   "MOD-03.ambiguity": {outcome:"negative_preservation",na:{"lexicalLinks":"project_contract_scope","facts":"project_contract_scope","runtimeSemantics":"negative_no_runtime_target"},digest:"422c9fc4ab1ccce970d86192f6fc967e0fe7ddbd6a2621daf4f4448da8f43f1d"},
-  "MOD-06.package-type": {outcome:"api_contract",na:{"structuredIr":"project_contract_scope","lexicalLinks":"project_contract_scope","facts":"project_contract_scope","nativeAst":"project_contract_scope"},digest:"cacb7c1e42d01fc0ec30397ac7da80c64c0f4d9a022fa57b97118dc131f8548d"},
+  "MOD-06.package-type": {outcome:"api_contract",na:{"structuredIr":"project_contract_scope","lexicalLinks":"project_contract_scope","facts":"project_contract_scope","nativeAst":"project_contract_scope"},digest:"35a0a572bdce8252730d3c873a3b2452e916a78d6d1bc1390b315c162277f733"},
   "MOD-06.package-exports": {outcome:"api_contract",na:{"structuredIr":"project_contract_scope","lexicalLinks":"project_contract_scope","facts":"project_contract_scope","nativeAst":"project_contract_scope"},digest:"24e896b5dec58e144fad760401681156400aa1827f6fb538e575810244944a2c"},
-  "MOD-06.declaration-files": {outcome:"positive_structured",na:{"runtimeSemantics":"declaration_only_no_runtime"},digest:"d7325720e5a78f37350246e2665ddffcb5531e84973a2e83ed39056d19936243"},
+  "MOD-06.declaration-files": {outcome:"positive_structured",na:{"runtimeSemantics":"declaration_only_no_runtime"},digest:"aa6f7968a220d2aeb7594aaf3b39b78ccc7d7f15cedf6d05b86eabb1705d801c"},
   "MOD-06.ambient-module": {outcome:"positive_structured",na:{"runtimeSemantics":"declaration_only_no_runtime"},digest:"32904112f4e59289bed5a33dc9a63f7a175c0712401af216aef11f1469e10bfe"},
   "MOD-06.omitted-dependency": {outcome:"negative_preservation",na:{"structuredIr":"project_contract_scope","lexicalLinks":"project_contract_scope","facts":"project_contract_scope","nativeAst":"project_contract_scope","runtimeSemantics":"negative_no_runtime_target"},digest:"4a0c88584d995c90f6aac4f893c2ae6f475f49cd4d689ea1f42c47d2e7cf78a4"},
   "FUNC-01.function": {outcome:"positive_structured",na:{"nativeProjectResolution":"isolated_no_project"},digest:"6c4c8c9da1c5547fbaabfb3f7b4b516d7060efa788c5e0c665e03d080a757ca9"},
@@ -66,4 +66,6 @@ const entries = {
 };
 export const CASE_POLICY = Object.freeze(Object.fromEntries(Object.entries(entries).map(([id,policy])=>[id,Object.freeze({...policy,na:Object.freeze(policy.na)})])));
 export const REASON_POLICY_DIGEST="737759325edefc175a6f669b7181b2ca1763ddd95c4e4b57872f79af6393bf35";
+
+export const MATRIX_SEMANTIC_DIGEST="6e94e7faa8e6f3b0370db9881844d6e57218c14e393dc4473cd23b1ae2244f40";
 
