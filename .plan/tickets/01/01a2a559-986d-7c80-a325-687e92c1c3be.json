@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a559-986d-7c80-a325-687e92c1c3be",
+  "number": 124,
+  "title": "Model native TypeScript object spread, computed keys, in and nullish expressions",
+  "kind": "feature",
+  "description": "Represent native TS-only expression variants with actual lexical spans and native evaluation, preserving nullish and property enumeration/coercion semantics; never fabricate writes or lower to portable dialects.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Ky merge exposes remaining in, object-spread/computed key and nullish generic-call operand roots.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and spans, no synthetic members",
+      "met": false
+    },
+    {
+      "text": "Native compiler diagnostics, runtime ordering, grouping and lexical links",
+      "met": false
+    },
+    {
+      "text": "Strict JSON and old-reader refusal",
+      "met": false
+    },
+    {
+      "text": "Six strict frozen, unchanged graph and native evidence",
+      "met": false
+    },
+    {
+      "text": "Installed package, full browser test and independent review",
+      "met": false
+    },
+    {
+      "text": "Matrix axes only literal evidence",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T00:00:42.093Z",
+  "updatedAt": "2026-12-24T00:00:44.623Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T00:00:44.504Z",
+    "expiresAt": "2026-12-24T01:00:44.504Z"
+  }
+}
