@@ -12,7 +12,7 @@
         ],
         [
           "source/utils/merge.ts",
-          "opaque",
+          "modeled",
           "equal",
           "changed"
         ]
@@ -23,11 +23,11 @@
           "opaque": 0
         },
         "statement": {
-          "modeled": 26,
-          "opaque": 1
+          "modeled": 27,
+          "opaque": 0
         },
         "expression": {
-          "modeled": 168,
+          "modeled": 170,
           "opaque": 0
         },
         "type": {
@@ -35,12 +35,7 @@
           "opaque": 0
         }
       },
-      "topOpaque": [
-        {
-          "family": "statement ts.syntax.ThrowStatement",
-          "count": 1
-        }
-      ],
+      "topOpaque": [],
       "diagnosticParity": [
         7,
         7,
@@ -214,33 +209,21 @@
           "opaque": 1
         },
         "statement": {
-          "modeled": 59,
-          "opaque": 1
+          "modeled": 60,
+          "opaque": 0
         },
         "expression": {
-          "modeled": 305,
-          "opaque": 2
+          "modeled": 322,
+          "opaque": 0
         },
         "type": {
-          "modeled": 72,
+          "modeled": 74,
           "opaque": 0
         }
       },
       "topOpaque": [
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.BinaryExpression.EqualsEqualsToken",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.BinaryExpression.EqualsToken",
-          "count": 1
-        },
-        {
-          "family": "statement ts.syntax.ExpressionStatement",
           "count": 1
         }
       ],
@@ -555,12 +538,12 @@
           "opaque": 2
         },
         "statement": {
-          "modeled": 281,
-          "opaque": 4
+          "modeled": 282,
+          "opaque": 3
         },
         "expression": {
-          "modeled": 1244,
-          "opaque": 4
+          "modeled": 1258,
+          "opaque": 1
         },
         "type": {
           "modeled": 716,
@@ -568,10 +551,6 @@
         }
       },
       "topOpaque": [
-        {
-          "family": "expression ts.syntax.BinaryExpression.BarToken",
-          "count": 2
-        },
         {
           "family": "declaration ts.syntax.FunctionDeclaration",
           "count": 1
@@ -585,19 +564,11 @@
           "count": 1
         },
         {
-          "family": "expression ts.syntax.PostfixUnaryExpression.PlusPlusToken",
-          "count": 1
-        },
-        {
           "family": "statement ts.syntax.ExpressionStatement",
           "count": 1
         },
         {
           "family": "statement ts.syntax.FunctionDeclaration",
-          "count": 1
-        },
-        {
-          "family": "statement ts.syntax.ThrowStatement",
           "count": 1
         },
         {

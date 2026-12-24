@@ -809,6 +809,28 @@ function analyze(source, moduleName, { externals = false } = {}) {
   }
   const logical = n => ts.isBinaryExpression(n) && [K.AmpersandAmpersandToken,K.BarBarToken].includes(n.operatorToken.kind);
   const nullish = n => ts.isBinaryExpression(n) && n.operatorToken.kind === K.QuestionQuestionToken;
+  // Native operator syntax carries its exact spelling as well as modeled
+  // children. This retains grouping, token spelling and diagnostic excerpts
+  // (even where imported values make isolated type checking inconclusive).
+  const nativeBinary = new Set(["==", "!=", "&", "|", "^", "<<", ">>", ">>>"]);
+  const nativeAssignment = new Set(["=", "+=", "-=", "*=", "/=", "%=", "**=", "&=", "|=", "^=", "<<=", ">>=", ">>>=", "&&=", "||=", "??="]);
+  const assignable = n => ts.isIdentifier(skipParens(n)) || ts.isPropertyAccessExpression(skipParens(n)) || ts.isElementAccessExpression(skipParens(n));
+  // The checked for-header grammar remains separate: this tranche does not
+  // expand its direct or nested clause-expression forms.
+  let forClauseDepth = 0;
+  function nativeOperator(n) {
+    if (forClauseDepth) return null;
+    if (ts.isBinaryExpression(n)) {
+      const operator = n.operatorToken.getText();
+      if (nativeBinary.has(operator)) return mark(n, {kind:"ts.binary_operator", operator, left:expr(n.left), right:expr(n.right), text:n.getText()});
+      if (nativeAssignment.has(operator) && assignable(n.left)) return mark(n, {kind:"ts.assignment_expression", operator, target:expr(n.left), right:expr(n.right), text:n.getText()});
+    }
+    if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) && [K.PlusPlusToken,K.MinusMinusToken].includes(n.operator) && assignable(n.operand))
+      return mark(n, {kind:"ts.update_expression", operator:n.operator === K.PlusPlusToken ? "++" : "--", prefix:ts.isPrefixUnaryExpression(n), target:expr(n.operand), text:n.getText()});
+    if (ts.isDeleteExpression(n)) return mark(n, {kind:"ts.delete", expr:expr(n.expression), text:n.getText()});
+    if (ts.isPrefixUnaryExpression(n) && n.operator === K.TildeToken) return mark(n, {kind:"ts.bitwise_not", expr:expr(n.operand), text:n.getText()});
+    return null;
+  }
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
     if (ts.isArrowFunction(n)) {
@@ -849,6 +871,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (assertionNode(n)) return mark(n, { kind: ts.isAsExpression(n) ? "ts.as" : ts.isSatisfiesExpression(n) ? "ts.satisfies" : "ts.angle", expr: expr(n.expression), annotation: typeUse(n.type) });
     if (ts.isNonNullExpression(n)) return ts.isOptionalChain(n) ? chain(n) : mark(n, { kind: "ts.non_null", expr: expr(n.expression) });
     if (ts.isTypeOfExpression(n)) return mark(n, { kind: "ts.typeof", expr: expr(n.expression) });
+    const nativeOp = nativeOperator(n);
+    if (nativeOp) return nativeOp;
     if (ts.isBinaryExpression(n)) {
       const op = n.operatorToken.kind;
       // Do not repair TS5076 by inserting parentheses around an invalid mix.
@@ -1009,7 +1033,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
           e.arguments?.length === 1 && !ts.isSpreadElement(e.arguments[0])) {
         return mark(n, { op: "throw", value: expr(e.arguments[0]) });
       }
-      reject(n, "Only throw new Error(message) or throw Error(message) is supported");
+      if (e) return mark(n, {op:"ts.throw", value:expr(e), text:e.getText()});
+      reject(n, "Throw requires an expression");
     }
     if (ts.isIfStatement(n)) {
       return mark(n, { op: "if", condition: expr(n.expression), then: branch(n.thenStatement),
@@ -1037,13 +1062,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // LIRA-31 (D082): await on one direct call, as a statement.
       if (ts.isAwaitExpression(e) && ts.isCallExpression(skipParens(e.expression)))
         return mark(n, { op: "await", value: call(skipParens(e.expression)) });
-      // LIRA-83: compound assignment and ++/-- as statements only.
+      // LIRA-83: shared compound assignment retains its exact native operator.
+      // LIRA-132: ++/-- must not lower to += 1/-= 1 (coercion and BigInt).
       const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
-      if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind]) {
+      if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind] && (ts.isIdentifier(e.left) || (ts.isPropertyAccessExpression(e.left) && !e.left.questionDotToken))) {
         return mark(n, update(e.left, compound[e.operatorToken.kind], expr(e.right)));
-      }
-      if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && [K.PlusPlusToken, K.MinusMinusToken].includes(e.operator)) {
-        return mark(n, update(e.operand, e.operator === K.PlusPlusToken ? "+" : "-", { kind: "literal", type: "number", value: 1 }));
       }
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
@@ -1051,6 +1074,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
         if (ts.isPropertyAccessExpression(e.left) || ts.isElementAccessExpression(e.left))
           return mark(n, { op: "set", target: expr(e.left), value: expr(e.right) });
       }
+      const native = nativeOperator(skipParens(e));
+      if (native) return mark(n, {op:"ts.operator_statement", value:native, text:e.getText()});
     }
     reject(n);
   }
@@ -1082,7 +1107,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // unmodeled part below a modeled value is still opaque text there.
   function clauseValue(e) {
     if (ts.isParenthesizedExpression(e)) reject(e, "A parenthesized for clause keeps its text");
-    const value = expr(e);
+    let value;
+    forClauseDepth++;
+    try { value = expr(e); } finally { forClauseDepth--; }
     if (value.kind === "opaque") reject(e, "An unmodeled for clause keeps the loop's text");
     return value;
   }
@@ -1182,6 +1209,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
       reject(n, "A parameter-property constructor whose default reads this or super keeps its exact text");
     const value = callable(n, "constructor", visibility, constructorParameter);
     if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
+    // LIRA-132 does not widen the independently reviewed constructor-default
+    // boundary. Native operators are useful structured expressions elsewhere,
+    // but no constructor initialization/diagnostic evidence was added here.
+    const newOperatorDefault = v => !!v && typeof v === "object" &&
+      (["ts.binary_operator","ts.bitwise_not","ts.assignment_expression","ts.update_expression","ts.delete"].includes(v.kind) || v.op === "ts.operator_statement" || Object.values(v).some(newOperatorDefault));
+    if (value.params.some(p => newOperatorDefault(p.default))) reject(n, "A parameter-property constructor with a new native operator default keeps its exact text");
     return value;
   }
 

@@ -274,6 +274,8 @@ export function keywordsOf(ir) {
         typeKeywords(n.returns, path + "/returns", out);
         return;
       case "ts.expression":
+      case "ts.operator_statement":
+      case "ts.throw":
       case "ts.for_of":
         out.push({ keyword: n.op, path });
         if (n.pattern) pattern(n.pattern, path + "/pattern");
@@ -399,6 +401,13 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.typeof", description: "A TypeScript typeof expression (typeof x)" },
   { id: "ts.in", description: "Native TypeScript property-presence test (in)" },
   { id: "ts.nullish", description: "Native TypeScript nullish coalescing (??)" },
+  { id: "ts.binary_operator", description: "Native TypeScript loose equality or bitwise binary operator" },
+  { id: "ts.bitwise_not", description: "Native TypeScript bitwise complement" },
+  { id: "ts.assignment_expression", description: "Native TypeScript assignment expression" },
+  { id: "ts.update_expression", description: "Native TypeScript prefix or postfix increment/decrement expression" },
+  { id: "ts.delete", description: "Native TypeScript delete expression" },
+  { id: "ts.operator_statement", description: "Native TypeScript operator expression statement" },
+  { id: "ts.throw", description: "Native TypeScript throw of an actual value" },
   { id: "ts.spread", description: "Native TypeScript iterable argument or array element spread" },
   { id: "ts.array_hole", description: "Native TypeScript array elision in an iterable spread array" },
   { id: "ts.object", description: "Native TypeScript object literal with ordered property entries" },
@@ -462,6 +471,7 @@ const HINTS = {
   "ts.type.asserts": "Lira has no assertion functions; a void result would drop the narrowing after the call (LIRA-114).",
   "ts.binding_parameter": "A destructured parameter requires TypeScript binding semantics (LIRA-120).",
   "ts.expression": "This call statement requires TypeScript receiver semantics (LIRA-120).",
+  "ts.binary_operator": "This native operator coerces or applies JavaScript bitwise semantics, not Lira strict equality (LIRA-132).",
   "ts.for_of": "This loop requires TypeScript iteration and destructuring semantics (LIRA-120).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
   "ts.chain": "Lira has no optional access and no access on a call or index result yet; a plain member, index or call would drop the short-circuit or evaluate differently (LIRA-118).",

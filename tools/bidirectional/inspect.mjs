@@ -129,6 +129,32 @@ export function operations(ir) {
         if (p.property === "computed") visit(p.key,where+"/key",scope);
         visit(p.value,where+"/value",scope);
       }); break;
+      case "ts.binary_operator": child("left"); child("right"); break;
+      case "ts.bitwise_not": child("expr"); break;
+      // Resolve only the syntax of an lvalue, not its getters, setter or
+      // actual storage identity. An ordinary assignment does not read it.
+      case "ts.assignment_expression": case "ts.update_expression": {
+        const target = n.target;
+        if (n.operator !== "=") child("target");
+        else if (target.kind === "index") {
+          visit(target.target, at+"/target/target",scope); visit(target.index,at+"/target/index",scope);
+        } else if (target.kind === "member") event("read",target.parts.slice(0,-1).join("."));
+        else if (target.kind === "ts.chain") chain(target,at+"/target",scope,true);
+        else if (target.kind === "opaque") child("target");
+        const from = events.length;
+        child("right"); event("write",value(target));
+        if (["&&=","||=","??="].includes(n.operator)) for (const e of events.slice(from)) e.conditional = true;
+        break;
+      }
+      case "ts.delete": {
+        const operand = n.expr;
+        if (operand.kind === "index") {visit(operand.target,at+"/expr/target",scope); visit(operand.index,at+"/expr/index",scope);}
+        else if (operand.kind === "member") event("read",operand.parts.slice(0,-1).join("."));
+        else if (operand.kind === "ts.chain" && ["property","element"].includes(operand.segments.at(-1)?.segment)) chain(operand,at+"/expr",scope,true);
+        else if (operand.kind !== "ref") child("expr");
+        // No guessed property existence, deletion success or getter read.
+        break;
+      }
       case "unary": child("expr"); break;
       case "binary": child("left"); child("right"); break;
       case "conditional": child("condition"); child("then"); child("else"); break;
@@ -138,9 +164,9 @@ export function operations(ir) {
       case "ts.array_hole": break;
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
-      case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;
+      case "return": case "throw": case "ts.throw": child("value"); event(n.op === "ts.throw" ? "throw" : n.op, n.value ? value(n.value) : ""); break;
       case "if": child("condition"); event("branch", value(n.condition)); list("then"); list("else"); break;
-      case "ts.expression": child("value"); break;
+      case "ts.expression": case "ts.operator_statement": child("value"); break;
       case "ts.binding_parameter": child("default"); child("pattern"); break;
       case "ts.array_pattern": case "ts.object_pattern": list("elements"); break;
       case "ts.hole": break;
@@ -220,7 +246,7 @@ export function describe(ir, links = []) {
     } else if (n.op === "update") {
       say(`Updates ${value(n.target)} with ${n.operator} ${value(n.value)}`);
       nested("value");
-    } else if (n.op === "return" || n.op === "throw") {
+    } else if (n.op === "return" || n.op === "throw" || n.op === "ts.throw") {
       say((n.op === "return" ? "Returns" : "Throws") + (n.value ? " " + value(n.value) : ""));
       nested("value");
     } else if (n.op === "if") {
@@ -248,7 +274,7 @@ export function describe(ir, links = []) {
     } else if (n.op === "ts.signature") {
       // LIRA-113 (D111): types only; it runs nothing.
       say("Declares a signature of " + n.name + params(n) + " without a body");
-    } else if (n.op === "ts.expression") {
+    } else if ((n.op === "ts.expression" || n.op === "ts.operator_statement")) {
       say("Evaluates " + value(n.value)); nested("value");
     } else if (n.op === "ts.for_of") {
       say("Iterates over " + value(n.iterable) + " binding " +
