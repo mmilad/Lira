@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5dc-a003-7bf8-ab06-61ef43e46a0e",
+  "ticketId": "01a2a5d6-d64b-7f75-a1fa-6c061f7100ce",
+  "body": "Completion contingent on coordinator publication and merge to develop; neither has happened yet. Exact independent P0 runner 81d908a9ebf7955d096f2ca25bdc56a9174f9367 and handoff 08732b0e86ded61a9492b253539ad24964cf0044 merged preserving history at aed092961ae83f0a0243eded0c441e464a9d4384. Twelve literal proposed case rows integrated, only mode string translated to existing validator enum. CompilerMode/Basis, evidence axes/flags, original source/evidence SHA, receipt data/pins/digests unchanged. P0 36/61 declared evidence, 31/61 execution receipts; fixed manifest 36 mappings across priorities. Shared getter/setter named test reuse not independent behaviors. No semantic attestation; readiness false.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T02:23:49.251Z"
+}

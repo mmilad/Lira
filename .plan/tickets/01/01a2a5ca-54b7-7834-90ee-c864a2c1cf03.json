@@ -5,7 +5,7 @@
   "title": "Preserve diagnostic-bearing module specifier spelling",
   "kind": "bug",
   "description": "Preexisting TypeScript emitter reprints single-quoted extensionless imports as double-quoted, changing TS2834 diagnostic excerpts (raw and canonical) in both legacy and explicit NodeNext-declarations mode. Double-quoted control is equal. Old base 1600392e170ba7e01ddbbc424d26e41aaecfe227 reproduces; no normalization permitted. Separate followup; not implemented in LIRA-133.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,15 +14,15 @@
   "acceptance": [
     {
       "text": "Raw and canonical paired controls preserve source spelling",
-      "met": false
+      "met": true
     },
     {
       "text": "Verify preexisting frozen diagnostic baselines and no regression",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T02:03:50.327Z",
-  "updatedAt": "2026-12-24T02:11:27.886Z",
+  "updatedAt": "2026-12-24T02:23:48.952Z",
   "repro": {
     "steps": [
       "Construct app.mts containing an import type of T from extensionless ./dep using single quotes and dep.d.ts exporting T",
@@ -32,9 +32,27 @@
     "expected": "Both original and reprint preserve the source module specifier spelling and diagnostic excerpts, with same code/message.",
     "actual": "Single quoted source gets double quoted in generated TypeScript, changing both raw and canonical TS2834 excerpts; double quoted control is equal. Reproduces at old base 1600392e170ba7e01ddbbc424d26e41aaecfe227."
   },
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T02:11:27.862Z",
-    "expiresAt": "2026-12-24T03:11:27.862Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on coordinator publication and merge to develop; neither has happened yet. Exact noncanonical extensionless relative module string tokens kept alongside decoded specifier, source spans and generated mapping. Paired TS2834 and TS2835 single/double/escaped raw and canonical diagnostics, named/default/namespace import and re-export forms, exact CommonJS compiler binding. Original declaration resolution regression now stronger, both quotes exact. Malformed JSON/stale source/token injection/local export metadata refused; v2 and strict installed named export consumer verified. Old 62ab6bd reader refuses six unknown spelling variants. Extensionful/dotted/bare TS2307 raw drift remains explicitly outside scope, separate LIRA137 todo; D098 canonical parity and legacy canonical documents unchanged. Matrix API04 new case and API03 added evidence.",
+    "verifiedBy": "Exact final b24fb987fbfaec62bb8f1daa1a9b3ffe3493146c independently APPROVED combined 16/16 focused actual type-fest/runner/guard, exact prior reviews. npm test 841/841 zero failures/skips/cancel/todo incl actual Chrome/date-fns/type-fest cache; strict installed package 1/1; frozen 6/6 exact baseline CLI0; authored closed CLI0; actual date-fns and type-fest CLI0; all36 current fixed manifest batch receipts individually 1/1, exact pins and output digests match approved old24+handoff12 and matrix; lint/report0 ready1, 98/298 declared. No remote writes.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/declaration-resolution.test.mjs",
+      "test/api/module-spelling.test.mjs",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs"
+    ],
+    "commits": [
+      "b24fb987fbfaec62bb8f1daa1a9b3ffe3493146c"
+    ]
+  },
+  "completedAt": "2026-12-24T02:23:48.952Z"
 }

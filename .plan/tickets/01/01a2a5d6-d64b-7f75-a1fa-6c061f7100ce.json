@@ -5,7 +5,7 @@
   "title": "Harvest second bounded P0 TypeScript execution receipt group",
   "kind": "task",
   "description": "Integrate independently reviewed fixed-allowlist 12 additional P0 named test execution mappings and literal matrix proposals, preserving original 24 pins/digests and explicitly unattested readiness. Use exact combined gates.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,22 +14,33 @@
   "acceptance": [
     {
       "text": "Exact reviewed runner and literal matrix proposals",
-      "met": false
+      "met": true
     },
     {
       "text": "All 36 current receipts match accepted digests",
-      "met": false
+      "met": true
     },
     {
       "text": "Complete combined gates and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T02:17:29.931Z",
-  "updatedAt": "2026-12-24T02:17:31.875Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T02:17:31.828Z",
-    "expiresAt": "2026-12-24T03:17:31.828Z"
-  }
+  "updatedAt": "2026-12-24T02:23:49.207Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on coordinator publication and merge to develop; neither has happened yet. Exact independent P0 runner 81d908a9ebf7955d096f2ca25bdc56a9174f9367 and handoff 08732b0e86ded61a9492b253539ad24964cf0044 merged preserving history at aed092961ae83f0a0243eded0c441e464a9d4384. Twelve literal proposed case rows integrated, only mode string translated to existing validator enum. CompilerMode/Basis, evidence axes/flags, original source/evidence SHA, receipt data/pins/digests unchanged. P0 36/61 declared evidence, 31/61 execution receipts; fixed manifest 36 mappings across priorities. Shared getter/setter named test reuse not independent behaviors. No semantic attestation; readiness false.",
+    "verifiedBy": "Exact final b24fb987fbfaec62bb8f1daa1a9b3ffe3493146c independently APPROVED combined 16/16 focused actual type-fest/runner/guard, exact prior reviews. npm test 841/841 zero failures/skips/cancel/todo incl actual Chrome/date-fns/type-fest cache; strict installed package 1/1; frozen 6/6 exact baseline CLI0; authored closed CLI0; actual date-fns and type-fest CLI0; all36 current fixed manifest batch receipts individually 1/1, exact pins and output digests match approved old24+handoff12 and matrix; lint/report0 ready1, 98/298 declared. No remote writes.",
+    "changedFiles": [
+      "docs/planning/p0-receipt-evidence-handoff-2.json",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/typescript-feature-receipts.test.mjs",
+      "tools/ts_feature_receipts.mjs"
+    ],
+    "commits": [
+      "b24fb987fbfaec62bb8f1daa1a9b3ffe3493146c"
+    ]
+  },
+  "completedAt": "2026-12-24T02:23:49.207Z"
 }
