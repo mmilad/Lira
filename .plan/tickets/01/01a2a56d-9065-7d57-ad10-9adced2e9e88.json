@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a56d-9065-7d57-ad10-9adced2e9e88",
+  "number": 127,
+  "title": "Verify closed authored TypeScript project maps and isolated negatives",
+  "kind": "task",
+  "description": "Bundle exact independently approved 38b408edbc00a2586417b90d50a5d2ef7efb7377. Three closed authored compiler source-map projects and negative omission/invalid-resolution controls; native evidence, diagnostics and graph equality separate. Not executable runtime closure (.d.ts lacks JS), no readiness claim; generic interface honest opacity accepted until later dedicated milestone.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The frozen real slices intentionally omit dependencies; add closed source-map coverage in bounded authored fixtures.",
+  "acceptance": [
+    {
+      "text": "Exact reviewed additive benchmark unchanged",
+      "met": false
+    },
+    {
+      "text": "Actual benchmark CLI and six focused tests",
+      "met": false
+    },
+    {
+      "text": "Positive native source-map closure and explicit negative cases",
+      "met": false
+    },
+    {
+      "text": "Combined gates and independent review, no readiness claim",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T00:22:30.757Z",
+  "updatedAt": "2026-12-24T00:22:30.757Z"
+}
