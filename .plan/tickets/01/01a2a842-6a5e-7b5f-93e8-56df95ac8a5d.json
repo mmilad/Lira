@@ -5,31 +5,41 @@
   "title": "Authored P0 callable proof and honest shared arguments provenance",
   "kind": "task",
   "description": "Independent callable proof packet, narrow shared ordinary/arrow arguments pseudo-symbol correction with genuine shadow/capture checks. No full variant completion or readiness claim; separate general shorthand case tracked next.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "acceptance": [
     {
       "text": "Authored callable proof focused fixtures",
-      "met": false
+      "met": true
     },
     {
       "text": "Implicit arguments remains honestly unresolved and real declared shadows bind",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and integrated gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:34:14.622Z",
-  "updatedAt": "2026-12-24T13:34:25.819Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T13:34:16.549Z",
-    "expiresAt": "2026-12-24T16:34:16.549Z"
+  "updatedAt": "2026-12-24T13:42:56.789Z",
+  "assignee": null,
+  "why": "Systematic callable evidence and genuine compiler provenance for implicit arguments are required before TS readiness",
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and merge to develop of exact independently reviewed integrated candidate; LIRA157 general shorthand remains TODO.",
+    "verifiedBy": "Exact eda59e1 full958/958 actual Chrome, package, closed/frozen/real, 49/49 manifest11; incorporated independently approved da206499 and combined exact review; no readiness claim.",
+    "changedFiles": [
+      ".plan/tickets/01/01a2a842-6a5e-7b5f-93e8-56df95ac8a5d.json",
+      ".plan/tickets/01/01a2a842-7406-7e5e-a299-a0cb3fc873d3.json"
+    ],
+    "commits": [
+      "eda59e16143778a7458d2e4dba4c25c8244af800"
+    ]
   },
-  "why": "Systematic callable evidence and genuine compiler provenance for implicit arguments are required before TS readiness"
+  "completedAt": "2026-12-24T13:42:56.789Z"
 }

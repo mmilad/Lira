@@ -5,39 +5,49 @@
   "title": "Preserve top-level native TypeScript ordinary source trivia in strict opt-in profile",
   "kind": "task",
   "description": "Bounded strict sourceTrivia preserve profile and v3 exchange, exact top-level gap anchors, UTF16 spans and checked native reimport; covered ordinary comments already within exact text not duplicated; protected directives unchanged; unsupported internal or JSDoc attachments explicitly refuse. Legacy behavior and frozen gates unchanged.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Systematic source trivia variants require actual comment retention before TypeScript readiness",
   "acceptance": [
     {
       "text": "Exact ordinary file-leading/trailing and between-root gap retention with authentic source maps",
-      "met": false
+      "met": true
     },
     {
       "text": "Native strict mode API and v3 old-reader refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Covered exact comments no duplication and unsupported attachment or directive refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime and raw AST diagnostic graph evidence",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review and integrated gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:20:03.693Z",
-  "updatedAt": "2026-12-24T13:20:05.865Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T13:20:05.773Z",
-    "expiresAt": "2026-12-24T16:20:05.773Z"
-  }
+  "updatedAt": "2026-12-24T13:42:56.304Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and merge to develop of exact independently reviewed integrated candidate; main and preview untouched.",
+    "verifiedBy": "Exact eda59e1; full958/958; package1/1; strict corpus3/6 import1/6 roundtrip and legacy frozen6 exact; actual Chrome, closed and both real gates; manifest11 49/49; matrix readiness false. Independent review 78a991a + eda59e1.",
+    "changedFiles": [
+      ".plan/tickets/01/01a2a842-6a5e-7b5f-93e8-56df95ac8a5d.json",
+      ".plan/tickets/01/01a2a842-7406-7e5e-a299-a0cb3fc873d3.json"
+    ],
+    "commits": [
+      "eda59e16143778a7458d2e4dba4c25c8244af800"
+    ]
+  },
+  "completedAt": "2026-12-24T13:42:56.304Z"
 }
