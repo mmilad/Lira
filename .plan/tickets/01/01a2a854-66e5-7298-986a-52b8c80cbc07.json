@@ -5,31 +5,40 @@
   "title": "Extract common supplied-map admission facts without merging resolvers",
   "kind": "task",
   "description": "Shared pure supplied-map admission facts only. Preserve original issue ordering/policy and independent virtual versus compiler resolution. No resolver unification, no case/Unicode/metadata policy change.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Audit of project.mjs/native-project.mjs path validation around 34–65 and 50–109 shows common input-admission checks while virtual and compiler resolution are intentionally independent.",
   "acceptance": [
     {
       "text": "Invalid Unicode paths collisions metadata and host decoys",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact bindings omissions and NodeNext mismatches preserved",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and all gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:53:53.381Z",
-  "updatedAt": "2026-12-24T16:23:24.584Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T16:23:24.483Z",
-    "expiresAt": "2026-12-24T18:23:24.483Z"
-  }
+  "updatedAt": "2026-12-24T16:58:49.179Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and merge to develop. Pure shared map admission facts; both independent resolvers and all observed issue and resolution policies unchanged.",
+    "verifiedBy": "Exact independently approved833c821 strict15/15, full1009/1009, actual49 and six fixed proofs unchanged; independent exact edfb836 62/62 +1155 paths and 19 metadata controls.",
+    "changedFiles": [
+      "test/keywords.test.mjs"
+    ],
+    "commits": [
+      "833c8218c6ad601a5f56033570647f49788bd18e"
+    ]
+  },
+  "completedAt": "2026-12-24T16:58:49.179Z"
 }
