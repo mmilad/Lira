@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a559-986d-7c80-a325-687e92c1c3be",
+  "number": 124,
+  "title": "Model native TypeScript object spread, computed keys, in and nullish expressions",
+  "kind": "feature",
+  "description": "Represent native TS-only expression variants with actual lexical spans and native evaluation, preserving nullish and property enumeration/coercion semantics; never fabricate writes or lower to portable dialects.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Ky merge exposes remaining in, object-spread/computed key and nullish generic-call operand roots.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and spans, no synthetic members",
+      "met": true
+    },
+    {
+      "text": "Native compiler diagnostics, runtime ordering, grouping and lexical links",
+      "met": true
+    },
+    {
+      "text": "Strict JSON and old-reader refusal",
+      "met": true
+    },
+    {
+      "text": "Six strict frozen, unchanged graph and native evidence",
+      "met": true
+    },
+    {
+      "text": "Installed package, full browser test and independent review",
+      "met": true
+    },
+    {
+      "text": "Matrix axes only literal evidence",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T00:00:42.093Z",
+  "updatedAt": "2026-12-24T00:13:17.845Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on coordinator publishing and merging independently reviewed PR into develop; neither has happened yet. Native object, in and nullish implementation exact 0bc05deb8413739a7095c971d074ee6db25732f1, arrow correction 665490d55cfc083f76895d678935866472a4ce47, typed visitor and constructor default control 50434edf2657ca2f70cf41ca893f981c6f0f155f; final combined fe616b2349587d673c6c08f68f0f079a2fffd943 based on fed1388e2d928f27d60868061fa316c76747db5e. Five actual roots with exact spans: Ky 4 (two ??, in, spread/computed object), Immer spread 1. Ky expression modeled/opaque 143/7 to 162/3, Immer302/3 to305/2, VSCode unchanged. Still partly opaque; methods/accessors, invalid nullish logical mix and unsupported children stay native opaque; checked diagnostic-changing output refused.",
+    "verifiedBy": "Windows npm test 760/760, zero skips, actual Chrome 1/1; offline package1/1; actual frozen six strict incl graph and canonical diagnostics equality and native evidence baseline gate exit0. Prior installed exact-base reader rejects all new value variants and arrow object JSON. Independent code initial 38/38 and actual frozen, arrow 9/9 and final semantic 16/16 strict checkJs plus eight authored constructor runtime runs. Matrix 40/298 evidence-declared, lint exit0, ready exit1 unattested.",
+    "changedFiles": [
+      "tools/ts_feature_receipts.mjs"
+    ],
+    "commits": [
+      "fe616b2349587d673c6c08f68f0f079a2fffd943"
+    ]
+  },
+  "completedAt": "2026-12-24T00:13:17.845Z"
+}

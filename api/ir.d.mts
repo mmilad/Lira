@@ -116,6 +116,16 @@ export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: stri
 export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression }
 /** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
 export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression }
+/** LIRA-124: TypeScript-only native values. Object entries are ordered, not writes to IR members. */
+export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression }
+export interface NativeNullish { kind: "ts.nullish"; left: Expression; right: Expression }
+export type NativeObjectKey = { form: "name" | "string"; text: string } | { form: "number"; value: number };
+export type NativeObjectProperty =
+  | { property: "spread"; value: Expression }
+  | { property: "shorthand"; value: {kind:"ref";name:string} }
+  | { property: "computed"; key: Expression; value: Expression }
+  | { property: "named"; key: NativeObjectKey; value: Expression };
+export interface NativeObject { kind: "ts.object"; properties: NativeObjectProperty[] }
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -130,7 +140,7 @@ export type Expression =
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
-  | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew
+  | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: Expression[] }

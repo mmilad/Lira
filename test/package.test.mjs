@@ -154,7 +154,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
     "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
   writeFileSync(join(full, "expressions.mts"), [
-    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew } from "@mmilad/lira/typescript";',
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty } from "@mmilad/lira/typescript";',
     "const segment = (s: ChainSegment): string => {",
     "  switch (s.segment) {",
     '    case "property": return (s.optional ? "?." : ".") + s.name;',
@@ -201,6 +201,11 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'const nn: NativeNonNull = second.init; if (nn.expr.kind !== "ref") throw Error("Expected operand");',
     'if (!third || !("init" in third) || third.init?.kind !== "ts.new") throw Error("Missing native new");',
     'const construct: NativeNew = third.init; if (construct.typeArgs?.[0]?.type !== "number") throw Error("Expected generic construct");',
+    'const values = convert({from:"ts",source:"const a = k in o; const b = x ?? y; const c = {...o,[k]:v}"},{target:"json"});',
+    'const a=values.ir?.body[0], b=values.ir?.body[1], c=values.ir?.body[2];',
+    'if (!a || !("init" in a) || a.init?.kind !== "ts.in" || !b || !("init" in b) || b.init?.kind !== "ts.nullish" || !c || !("init" in c) || c.init?.kind !== "ts.object") throw Error("Native object expressions missing");',
+    'const tin:NativeIn=a.init, tn:NativeNullish=b.init, obj:NativeObject=c.init;',
+    'const prop:NativeObjectProperty=obj.properties[1]; if (tin.left.kind!=="ref" || tn.right.kind!=="ref" || prop.property!=="computed" || prop.key.kind!=="ref") throw Error("Native expression shape");',
   ].join("\n"));
   tsc("expressions.mts");
   assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {
