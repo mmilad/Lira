@@ -302,8 +302,16 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
   // declares no binding and is never merged with an implementation.
   | { id?: string; op: "ts.signature"; name: string; modifiers: { export?: true; declare?: true };
       params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] } | NativeTypeAlias | NativeInterface | OpaqueStatement;
+/** Native strict source trivia (exchange v3). Paths are actual adjacent top-level roots.
+ * Absolute UTF-16 ranges live in the parsed unit's spans, not serialized IR. */
+export interface NativeSourceTrivia {
+  kind: "ts.trivia";
+  gaps: {left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string})[]}[];
+  /** Comments already contained in an exact emitted text owner; never emitted twice. */
+  covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];
+}
 export interface IR {
-  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[];
+  module: { op: "module"; id?: string; name: string; sourceKind?: "script" | "module" | "python"; gaps?: string[]; tsTrivia?: NativeSourceTrivia;
     /** LIRA-85: names the environment provides; their types and members are unknown. */
     externals?: { kind: "type" | "value"; name: string }[] };
   body: ModuleItem[];

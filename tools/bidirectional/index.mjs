@@ -2,7 +2,8 @@ import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection, isNativeExpressionProjection } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
-import { canonicalFingerprint } from "./compiler.mjs";
+import { canonicalFingerprint, fingerprint, compileUnit } from "./compiler.mjs";
+import { validateSourceTrivia, insertSourceTrivia, triviaAstShape } from "./ts-trivia-preserve.mjs";
 import { blockerIssues } from "../keywords.mjs";
 
 import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mjs";
@@ -54,11 +55,33 @@ function nativeDeclarationCandidate(value) {
   if(Array.isArray(value))return value.map(nativeDeclarationCandidate);
   return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v)]));
 }
+// Source trivia uses a private, unmarked structural candidate and a fixed
+// compiler reimport. A source conversion also checks the actual original raw
+// AST/diagnostic identity; JSON has no original source provenance to claim.
+const strictTrivia = ir => Object.hasOwn(ir.module??{},"tsTrivia");
+const readerOptions = ir => ({externals:!!ir.module.externals,...(strictTrivia(ir)?{sourceTrivia:"preserve"}:{})});
+function strictTriviaOutput(ir,source) {
+  const table=validateSourceTrivia(ir),base={...ir,module:{...ir.module}};delete base.module.tsTrivia;
+  const normalized=emitTypeScript(hasNativeDeclarationProjection(base)?nativeDeclarationCandidate(base):base);
+  const baseline=importTypeScript(normalized,ir.module.name,readerOptions(base));
+  if(!equalData(base,baseline.ir))throw Error("Native trivia structural candidate would change the IR");
+  const file=compileUnit(normalized).file,code=insertSourceTrivia(file,base,baseline.spans,table);
+  const check=importTypeScript(code,ir.module.name,readerOptions(ir));
+  const ast=triviaAstShape(compileUnit(code).file);
+  if(!equalData(ir,check.ir)||!equalData(baseline.links,check.links)||!equalData(fingerprint(baseline.diagnostics),fingerprint(check.diagnostics))||!equalData(triviaAstShape(file),ast))throw Error("Strict TypeScript trivia insertion would change native structure, diagnostics, links or attachment");
+  if(typeof source==="string") {
+    const original=importTypeScript(source,ir.module.name,readerOptions(ir));
+    if(!equalData(ir,original.ir)||!equalData(original.links,check.links)||!equalData(fingerprint(original.diagnostics),fingerprint(check.diagnostics))||!equalData(triviaAstShape(compileUnit(source).file),ast))throw Error("Strict TypeScript trivia output would change original native AST, diagnostics or links");
+  }
+  return {code,errors:[],diagnostics:check.diagnostics,issues:check.issues};
+}
+
 // Candidate output stays private until every field survives the target check.
-export function emit(ir, target = "ts", { entry = false } = {}) {
+export function emit(ir, target = "ts", { entry = false, source } = {}) {
   if (!ir?.module || !Array.isArray(ir.body)) return blocked(target, "Expected a complete IR unit");
   try {
     const imported = "sourceKind" in ir.module;
+    if(strictTrivia(ir))validateSourceTrivia(ir);
     if (entry && (imported || target === "dsl")) return blocked(target, "Entry calls require Lira input and a code target");
     const keywordIssues = blockerIssues(ir, target === "dsl" ? "lira" : target, outputIssue, target);
     if (keywordIssues.length) return { code: null, errors: keywordIssues, issues: keywordIssues };
@@ -67,6 +90,10 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
     if (!imported) {
       const code = emitDSL(ir, target, { entry });
       return { code, errors: [], issues: [], strength: "compatible" };
+    }
+    if(strictTrivia(ir)) {
+      if(target!=="ts")return blocked(target,"Strict TypeScript trivia cannot be dropped for portable output");
+      return strictTriviaOutput(ir,source);
     }
     const code = emitTypeScript(hasNativeDeclarationProjection(ir)?nativeDeclarationCandidate(ir):ir);
     const check = importTypeScript(code, ir.module.name, { externals: !!ir.module.externals });
@@ -92,7 +119,7 @@ export function importJSON(source) {
     const unit = readJSON(source, ir => ({ ir, errors: [], issues: [] }), ir => {
       const result = emit(ir, "ts");
       if (result.errors.length) throw Error(result.errors[0].message);
-      return importTypeScript(result.code, ir.module.name, { externals: !!ir.module.externals });
+      return importTypeScript(result.code, ir.module.name, readerOptions(ir));
     });
     return { ...unit, jsonSource: source };
   } catch (error) {
@@ -118,12 +145,12 @@ export function serializeIR(ir) {
   }
 }
 
-export function roundTrip(source, moduleName) {
-  const before = importTypeScript(source, moduleName);
+export function roundTrip(source, moduleName, options = {}) {
+  const before = importTypeScript(source, moduleName, options);
   if (!before.ir) return { ok: false, before, code: null, errors: before.errors, issues: before.issues };
-  const output = emit(JSON.parse(JSON.stringify(before.ir)));
+  const output = emit(JSON.parse(JSON.stringify(before.ir)), "ts", strictTrivia(before.ir)?{source}:{});
   if (!output.code) return { ok: false, before, ...output };
-  const after = importTypeScript(output.code, moduleName);
+  const after = importTypeScript(output.code, moduleName, readerOptions(before.ir));
   const same = equalData(semanticView(before), semanticView(after));
   // LIRA-98 canonical identity remains for independent differently quoted
   // sources. LIRA-137 native emission retains modeled module token spelling.

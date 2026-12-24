@@ -43,7 +43,8 @@ function pythonOrderIssues(portable, target) {
 export function createAPI(analysis, python) {
   function parse(input) {
     if (typeof input?.source !== "string") return failed(invalid("Expected a text source."));
-    const { from, source, moduleName, externals } = input;
+    const { from, source, moduleName, externals, sourceTrivia } = input;
+    if(sourceTrivia!==undefined&&(from!=="ts"||sourceTrivia!=="preserve"))return failed(invalid("sourceTrivia must be preserve on TypeScript input."), {source});
     if (externals !== undefined && (from !== "ts" || typeof externals !== "boolean")) {
       return failed(invalid("externals is a boolean option of TypeScript input."), { source });
     }
@@ -55,7 +56,7 @@ export function createAPI(analysis, python) {
         case "lira": return parsed(importDSL(source));
         case "py": return python ? parsed(python.importPython(source, moduleName))
           : failed(needsPython(), { source });
-        case "ts": return analysis ? parsed(analysis.importTypeScript(source, moduleName, { externals })) : failed(needsCompiler(), { source });
+        case "ts": return analysis ? parsed(analysis.importTypeScript(source, moduleName, { externals, sourceTrivia })) : failed(needsCompiler(), { source });
         case "json":
           if (analysis) return parsed(analysis.importJSON(source));
           return readJSON(source,
@@ -119,7 +120,7 @@ export function createAPI(analysis, python) {
       case "lira": return printDSL(ir);
       case "ts": case "py": {
         if (!ir.module.sourceKind) return emitDSL(ir, target, { entry });
-        const output = analysis.emit(ir, target, { entry });
+        const output = analysis.emit(ir, target, { entry, ...(Object.hasOwn(ir.module,"tsTrivia")&&unit.jsonSource===undefined&&typeof unit.source==="string"?{source:unit.source}:{}) });
         if (output.errors.length) throw Object.assign(Error(output.errors[0].message), { path: output.errors[0].path });
         return output.code;
       }
@@ -142,9 +143,9 @@ export function createAPI(analysis, python) {
     // marker characters into the TypeScript compiler or invent child offsets.
     if(target==="ts"&&hasNativeDeclarationProjection(ir)) {
       if(!analysis)return null;
-      const generated=analysis.importTypeScript(code,ir.module.name,{externals:!!ir.module.externals});
+      const generated=analysis.importTypeScript(code,ir.module.name,{externals:!!ir.module.externals,...(Object.hasOwn(ir.module,"tsTrivia")?{sourceTrivia:"preserve"}:{})});
       if(!equalData(ir,generated.ir))return null;
-      return Object.entries(generated.spans).map(([path,range])=>({path,...range,...(spans[path]?{source:{path,...spans[path]}}:{})}))
+      return Object.entries(generated.spans).map(([path,range])=>({path,...range,...(spans[path]&&(!Object.hasOwn(ir.module,"tsTrivia")||unit.jsonSource===undefined)?{source:{path,...spans[path]}}:{})}))
         .sort((a,b)=>a.start-b.start||b.end-a.end);
     }
     const portable = ir.module.sourceKind === "python"

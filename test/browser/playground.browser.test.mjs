@@ -115,6 +115,15 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
     return {ok:r.ok,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
   },asyncSource);
   assert.deepEqual(nativeAsync,{ok:true,mapped:"n",original:"n"});
+  const strictTrivia=await page.evaluate(async()=>{
+    const {convert}=await import('/api/typescript.mjs');
+    const source='// head\nexport const x=1; // tail';
+    const r=convert({from:'ts',source,sourceTrivia:'preserve'},{target:['ts','json'],sourceMap:true});
+    const f=r.files.find(f=>f.target==='ts'),j=r.files.find(f=>f.target==='json'),m=f?.map?.find(m=>m.path==='/module/tsTrivia/gaps/0/parts/0');
+    return {ok:r.ok,version:j&&JSON.parse(j.code).version,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end),tail:f?.code.endsWith('// tail')};
+  });
+  assert.deepEqual(strictTrivia,{ok:true,version:3,mapped:'// head',original:'// head',tail:true});
+
 
 
 

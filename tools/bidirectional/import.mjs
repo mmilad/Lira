@@ -4,7 +4,8 @@ import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
-import { directivePlan } from "./ts-source-trivia.mjs";
+import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
+import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
 import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
@@ -423,10 +424,11 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
+  if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
-  moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
+  moduleName ??= moduleMarker(source)?.[1] ?? "input";
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
   tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
@@ -1677,10 +1679,18 @@ function analyze(source, moduleName, { externals = false } = {}) {
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
+    if(sourceTrivia==="preserve"){
+      const trivia=collectSourceTrivia(file,ir,spans);ir.module.tsTrivia=trivia.table;Object.assign(spans,trivia.ranges);
+    }
     const links = references.filter(({value})=>paths.has(value)).map(({ value, token, symbol }) => {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
       const argumentsName=token.getText()==="arguments";
+      // Legacy shared shorthand records may carry the property symbol here.
+      // For arguments only, use the compiler's value symbol (or no symbol),
+      // so the implicit pseudo-symbol and actual shadows follow one rule.
+      if(argumentsName&&ts.isShorthandPropertyAssignment(token.parent)&&token.parent.name===token)
+        symbol=checker.getShorthandAssignmentValueSymbol(token.parent)??null;
       const argumentsOwner=argumentsName?ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)):undefined;
       // A shared arrow nested under a native callable can still reference the
       // actual outer ordinary arguments pseudo-symbol. It has no declaration
@@ -1691,6 +1701,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
         if(nativeCallableNodes.has(p)){nativeArgumentsContext=true;break;}
         if(p===argumentsOwner)break;
       }
+      // The pinned compiler creates an implicit arguments pseudo-symbol for
+      // ordinary functions/methods, also reached through lexical arrows.
+      // A modeled shadow has a genuine declaration; never invent an owner
+      // binding or classify the declaration-free pseudo-symbol as external.
+      const implicitArguments=!!(argumentsOwner?.body&&symbol?.name==="arguments"&&
+        symbol.flags===(ts.SymbolFlags.Property|ts.SymbolFlags.Transient)&&
+        !symbol.valueDeclaration&&!symbol.declarations?.length);
       let origin = receiver
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
         : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
@@ -1712,14 +1729,14 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const binding = ambiguous ? "opaque" : !receiver && computedNativeNodes.has(origin) ? "unresolved" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
-        : insideOpaque(origin) ? "opaque" : (nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeArgumentsContext) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
+        : insideOpaque(origin) ? "opaque" : (implicitArguments||nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeArgumentsContext) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
       const capture = !!(target && owner && (ts.isArrowFunction(owner)||((nestedNativeNodes.has(owner)||nativeCallableNodes.has(owner))&&owner!==origin)) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };
     });
     return { ...base, ir, spans, links, errors: [] };
   } catch (error) {
-    if (!(error instanceof Unsupported)) throw error;
+    if (!(error instanceof Unsupported) && !(error instanceof TriviaRefusal)) throw error;
     return { ...base, ir: null, errors: [error.diagnostic] };
   }
 }
