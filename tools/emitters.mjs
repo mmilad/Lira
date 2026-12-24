@@ -214,9 +214,12 @@ function emitTsExprRaw(expr) {
     case "ts.typeof":
       if (!expr.expr || typeof expr.expr !== "object") throw Error("typeof needs an operand");
       return `typeof ${emitTsExpr(expr.expr)}`;
-    case "ts.instanceof":
-      if (!expr.left || typeof expr.left !== "object" || !expr.right || typeof expr.right !== "object") throw Error("instanceof needs two operands");
-      return `(${emitTsExpr(expr.left)} instanceof ${emitTsExpr(expr.right)})`;
+    case "ts.instanceof": case "ts.in": case "ts.nullish": {
+      if (!expr.left || typeof expr.left !== "object" || !expr.right || typeof expr.right !== "object") throw Error("Native binary expression needs two operands");
+      const op = expr.kind === "ts.instanceof" ? "instanceof" : expr.kind === "ts.in" ? "in" : "??";
+      return `(${emitTsExpr(expr.left)} ${op} ${emitTsExpr(expr.right)})`;
+    }
+    case "ts.object": return emitNativeObject(expr);
     default:
       throw Error("Unsupported TS expression " + expr.kind);
   }
@@ -227,6 +230,23 @@ function emitTsExprRaw(expr) {
 // refused, never printed as another program.
 const CHAIN_NAME = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*$/u;
 const CHAIN_KEYS = { property: ["segment", "name", "optional"], element: ["segment", "index", "optional"], call: ["segment", "args", "optional"], "non-null": ["segment", "optional"] };
+function emitNativeObject(expr) {
+  if (!Array.isArray(expr.properties) || !expr.properties.length) throw Error("Native object requires properties");
+  const keys = (value, wanted) => value && typeof value === "object" && Object.keys(value).length === wanted.length && wanted.every(k=>Object.hasOwn(value,k));
+  return `{ ${expr.properties.map(p => {
+    if (!p?.value) throw Error("Native object property requires value");
+    if (p.property === "spread" && keys(p,["property","value"])) return `...${emitTsExpr(p.value)}`;
+    if (p.property === "shorthand" && keys(p,["property","value"]) && p.value.kind === "ref" && CHAIN_NAME.test(p.value.name) && !p.value.ordinary) return p.value.name;
+    if (p.property === "computed" && p.key && typeof p.key === "object" && keys(p,["property","key","value"])) return `[${emitTsExpr(p.key)}]: ${emitTsExpr(p.value)}`;
+    if (p.property !== "named" || !keys(p,["property","key","value"])) throw Error("Invalid native object property");
+    const k = p.key;
+    const name = k?.form === "name" && keys(k,["form","text"]) && typeof k.text === "string" && CHAIN_NAME.test(k.text) ? k.text
+      : k?.form === "string" && keys(k,["form","text"]) && typeof k.text === "string" ? JSON.stringify(k.text)
+      : k?.form === "number" && keys(k,["form","value"]) && typeof k.value === "number" && Number.isFinite(k.value) && k.value >= 0 ? String(k.value) : null;
+    if (name === null) throw Error("Invalid native object static key");
+    return `${name}: ${emitTsExpr(p.value)}`;
+  }).join(", ")} }`;
+}
 function emitNativeTypeArgs(args) {
   if (args === undefined) return "";
   if (!Array.isArray(args) || !args.length || args.some(a => !a?.type || Object.keys(a).length !== 1)) throw Error("Invalid generic type arguments");
@@ -801,7 +821,7 @@ function emitTsClauseValueRaw(expr) {
   if (expr.kind === "binary") return `${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)}`;
   if (expr.kind === "conditional") return `${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)}`;
   // LIRA-119: instanceof at the root of a clause, like binary, without its parentheses.
-  if (expr.kind === "ts.instanceof") return `${emitTsExpr(expr.left)} instanceof ${emitTsExpr(expr.right)}`;
+  if (["ts.instanceof","ts.in","ts.nullish"].includes(expr.kind)) return `${emitTsExpr(expr.left)} ${expr.kind === "ts.instanceof" ? "instanceof" : expr.kind === "ts.in" ? "in" : "??"} ${emitTsExpr(expr.right)}`;
   if (expr.kind === "lambda") return emitTsLambda(expr);
   return emitTsExprRaw(expr);
 }

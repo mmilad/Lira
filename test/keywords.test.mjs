@@ -66,16 +66,16 @@ test("a portable program blocks no target and Python alone refuses namespace imp
   assert.equal(ns.issues[0].keyword, "decl.import.namespace");
 });
 
-test("opaque TypeScript is written only by the TypeScript writer", () => {
+test("native nullish TypeScript is written only by the TypeScript writer", () => {
   const source = "export function f(xs: number[]): number {\n  return xs.reduce((a, b) => a + b, 0) ?? 0\n}";
   const result = convert({ from: "ts", source }, { target: ["ts", "py", "lira", "keywords"] });
   assert.deepEqual(result.files.map(f => f.target), ["ts", "keywords"]);
-  assert.match(result.files[0].code, /xs\.reduce\(\(a, b\) => a \+ b, 0\) \?\? 0/);
+  assert.match(result.files[0].code, /xs\.reduce.*\?\? 0/);
   const report = JSON.parse(result.files[1].code);
   assert.deepEqual(report.targets.ts, []);
   for (const target of ["py", "lira"]) {
     const [issue] = result.issues.filter(i => i.target === target);
-    assert.deepEqual([issue.keyword, issue.path, issue.line], ["ts.syntax.BinaryExpression.QuestionQuestionToken", "/body/0/body/0/value", 2]);
+    assert.deepEqual([issue.keyword, issue.path, issue.line], ["ts.nullish", "/body/0/body/0/value", 2]);
     assert.match(issue.message, /no shared keyword/);
   }
   assert.equal(isOpaqueKeyword("ts.syntax.WhileStatement"), true);
@@ -197,6 +197,11 @@ function blockersFor(keyword, target) {
     "ts.new": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null), body: [{ op: "return", value: { kind: "ts.new", target: { kind: "ref", name: "Set" }, typeArgs: [{type:"string"}], args: [], parens:true } }] }] }),
     "ts.typeof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null),
       body: [{ op: "return", value: { kind: "ts.typeof", expr: { kind: "ref", name: "x" } } }] }] }),
+    "ts.in": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.in",left:{kind:"ref",name:"x"},right:{kind:"ref",name:"y"}}}]}]}),
+    "ts.nullish": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.nullish",left:{kind:"ref",name:"x"},right:{kind:"ref",name:"y"}}}]}]}),
+    "ts.object": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),
+    "ts.object.spread": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),
+    "ts.object.computed": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),
     "ts.instanceof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: { kind: "ts.unknown" } }], null),
       body: [{ op: "return", value: { kind: "ts.instanceof", left: { kind: "ref", name: "x" }, right: { kind: "ref", name: "Map" } } }] }] }),
   }[keyword];

@@ -118,7 +118,17 @@ export function operations(ir) {
       case "ts.as": case "ts.satisfies": case "ts.angle": case "ts.non_null": child("expr"); break;
       case "ts.new": child("target"); args("args"); event("construct", value(n.target)); break;
       case "ts.typeof": child("expr"); event("typeof", value(n.expr)); break;
-      case "ts.instanceof": child("left"); child("right"); event("instanceof", value(n)); break;
+      case "ts.instanceof": case "ts.in": child("left"); child("right"); event(n.kind.slice(3), value(n)); break;
+      case "ts.nullish": {
+        child("left"); const from=events.length; child("right");
+        for (const e of events.slice(from)) e.conditional = true;
+        break;
+      }
+      case "ts.object": n.properties.forEach((p,i) => {
+        const where=at+"/properties/"+i;
+        if (p.property === "computed") visit(p.key,where+"/key",scope);
+        visit(p.value,where+"/value",scope);
+      }); break;
       case "unary": child("expr"); break;
       case "binary": child("left"); child("right"); break;
       case "conditional": child("condition"); child("then"); child("else"); break;

@@ -338,8 +338,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
     declaredNodes.push(n);
     return mark(n, value);
   }
-  function ref(n, value) {
-    references.push({ value, token: n, symbol: checker.getSymbolAtLocation(n) });
+  function ref(n, value, symbol = checker.getSymbolAtLocation(n)) {
+    references.push({ value, token: n, symbol });
     return mark(n, value);
   }
   // D059: a construct the reader cannot model becomes an opaque node that
@@ -576,6 +576,25 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return mark(n, { kind: "ts.chain", base, segments });
   }
 
+  // LIRA-124: property order is native, including prototype setters,
+  // computed keys and spreads. A literal property name is not a value read.
+  function objectProperty(p) {
+    if (ts.isSpreadAssignment(p)) return mark(p, { property: "spread", value: expr(p.expression) });
+    if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) {
+      const name = identifier(p.name);
+      return mark(p, { property: "shorthand", value: ref(p.name, { kind: "ref", name }, checker.getShorthandAssignmentValueSymbol(p)) });
+    }
+    if (!ts.isPropertyAssignment(p)) reject(p, "Native object methods/accessors stay opaque");
+    if (ts.isComputedPropertyName(p.name)) return mark(p, { property: "computed", key: expr(p.name.expression), value: expr(p.initializer) });
+    let key;
+    if (ts.isIdentifier(p.name)) key = { form: "name", text: identifier(p.name) };
+    else if (ts.isStringLiteral(p.name)) key = { form: "string", text: p.name.text };
+    else if (ts.isNumericLiteral(p.name) && Number.isFinite(Number(p.name.text))) key = { form: "number", value: Number(p.name.text) };
+    else reject(p.name);
+    return mark(p, { property: "named", key: mark(p.name,key), value: expr(p.initializer) });
+  }
+  const logical = n => ts.isBinaryExpression(n) && [K.AmpersandAmpersandToken,K.BarBarToken].includes(n.operatorToken.kind);
+  const nullish = n => ts.isBinaryExpression(n) && n.operatorToken.kind === K.QuestionQuestionToken;
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
     if (ts.isArrowFunction(n)) {
@@ -616,8 +635,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (assertionNode(n)) return mark(n, { kind: ts.isAsExpression(n) ? "ts.as" : ts.isSatisfiesExpression(n) ? "ts.satisfies" : "ts.angle", expr: expr(n.expression), annotation: typeUse(n.type) });
     if (ts.isNonNullExpression(n)) return ts.isOptionalChain(n) ? chain(n) : mark(n, { kind: "ts.non_null", expr: expr(n.expression) });
     if (ts.isTypeOfExpression(n)) return mark(n, { kind: "ts.typeof", expr: expr(n.expression) });
-    if (ts.isBinaryExpression(n) && n.operatorToken.kind === K.InstanceOfKeyword) {
-      return mark(n, { kind: "ts.instanceof", left: expr(n.left), right: expr(n.right) });
+    if (ts.isBinaryExpression(n)) {
+      const op = n.operatorToken.kind;
+      // Do not repair TS5076 by inserting parentheses around an invalid mix.
+      if ((nullish(n) && [n.left,n.right].some(logical)) || (logical(n) && [n.left,n.right].some(nullish))) reject(n, "Invalid unparenthesized nullish/logical mix");
+      if (op === K.InKeyword && ts.isPrivateIdentifier(n.left)) reject(n, "Private-brand test remains authentic native text");
+      if ([K.InstanceOfKeyword,K.InKeyword,K.QuestionQuestionToken].includes(op))
+        return mark(n, { kind: op === K.InstanceOfKeyword ? "ts.instanceof" : op === K.InKeyword ? "ts.in" : "ts.nullish", left: expr(n.left), right: expr(n.right) });
     }
     if (ts.isNewExpression(n)) {
       if (!n.typeArguments && ts.isIdentifier(n.expression)) return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
@@ -627,8 +651,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
     if (ts.isObjectLiteralExpression(n)) {
       if (!n.properties.length) return mark(n, { kind: "map", entries: [] });
-      // LIRA-84: plain named fields form a record; methods, spread, computed
-      // and quoted keys stay TypeScript-only.
+      // Preserve the portable record path for simple fields. Proto setter,
+      // spread or computed syntax requires a separate native-only object.
+      if (n.properties.some(p => ts.isSpreadAssignment(p) || (ts.isPropertyAssignment(p) && (ts.isComputedPropertyName(p.name) || p.name.text === "__proto__"))))
+        return mark(n, { kind: "ts.object", properties: n.properties.map(objectProperty) });
+      // Other quoted keys and methods remain opaque outside this bounded form.
       const fields = n.properties.map(p => {
         if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer)
           return { name: identifier(p.name), value: access(p.name), shorthand: true };

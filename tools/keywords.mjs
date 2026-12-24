@@ -97,6 +97,15 @@ export function keywordsOf(ir) {
       });
       return;
     }
+    if (e.kind === "ts.object") {
+      e.properties.forEach((p,i) => {
+        const at = `${path}/properties/${i}`;
+        if (p.property === "spread" || p.property === "computed") out.push({keyword: "ts.object."+p.property, path:at});
+        if (p.property === "computed") expression(p.key,at+"/key");
+        expression(p.value,at+"/value");
+      });
+      return;
+    }
     if (e.annotation) typeKeywords(e.annotation.type, path + "/annotation/type", out);
     (e.typeArgs ?? []).forEach((a,i) => typeKeywords(a.type, `${path}/typeArgs/${i}/type`, out));
     for (const key of ["expr", "receiver", "left", "right", "target", "index", "condition", "then", "else"]) expression(e[key], path + "/" + key);
@@ -294,6 +303,11 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.non_null", description: "TypeScript non-null assertion" },
   { id: "ts.new", description: "TypeScript native generic or qualified construction" },
   { id: "ts.typeof", description: "A TypeScript typeof expression (typeof x)" },
+  { id: "ts.in", description: "Native TypeScript property-presence test (in)" },
+  { id: "ts.nullish", description: "Native TypeScript nullish coalescing (??)" },
+  { id: "ts.object", description: "Native TypeScript object literal with ordered property entries" },
+  { id: "ts.object.spread", description: "Native TypeScript object spread" },
+  { id: "ts.object.computed", description: "Native TypeScript computed object property" },
   { id: "ts.instanceof", description: "A TypeScript instanceof expression (x instanceof C)" },
 ];
 

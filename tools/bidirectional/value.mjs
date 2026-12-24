@@ -50,7 +50,8 @@ export function value(e) {
     case "ts.non_null": return value(e.expr) + "!";
     case "ts.new": return "new " + value(e.target) + (e.typeArgs ? "<type arguments>" : "") + "(" + args(e.args) + ")";
     case "ts.typeof": return "typeof " + value(e.expr);
-    case "ts.instanceof": return "(" + value(e.left) + " instanceof " + value(e.right) + ")";
+    case "ts.instanceof": case "ts.in": case "ts.nullish": return "(" + value(e.left) + " " + (e.kind === "ts.nullish" ? "??" : e.kind.slice(3)) + " " + value(e.right) + ")";
+    case "ts.object": return "{" + e.properties.map(p => p.property === "spread" ? "..."+value(p.value) : p.property === "shorthand" ? value(p.value) : (p.property === "computed" ? "["+value(p.key)+"]" : p.key.form === "name" ? p.key.text : JSON.stringify(p.key.text ?? p.key.value)) + ": "+value(p.value)).join(", ") + "}";
     default: return unhandled(e);
   }
 }

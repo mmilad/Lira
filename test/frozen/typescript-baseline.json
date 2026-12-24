@@ -27,8 +27,8 @@
           "opaque": 1
         },
         "expression": {
-          "modeled": 143,
-          "opaque": 7
+          "modeled": 162,
+          "opaque": 3
         },
         "type": {
           "modeled": 44,
@@ -41,20 +41,8 @@
           "count": 3
         },
         {
-          "family": "expression ts.syntax.BinaryExpression.QuestionQuestionToken",
-          "count": 2
-        },
-        {
           "family": "type ts.syntax.LiteralType",
           "count": 2
-        },
-        {
-          "family": "expression ts.syntax.BinaryExpression.InKeyword",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.ObjectLiteralExpression",
-          "count": 1
         },
         {
           "family": "statement ts.syntax.ThrowStatement",
@@ -242,8 +230,8 @@
           "opaque": 1
         },
         "expression": {
-          "modeled": 302,
-          "opaque": 3
+          "modeled": 305,
+          "opaque": 2
         },
         "type": {
           "modeled": 62,
@@ -261,10 +249,6 @@
         },
         {
           "family": "expression ts.syntax.BinaryExpression.EqualsToken",
-          "count": 1
-        },
-        {
-          "family": "expression ts.syntax.ObjectLiteralExpression",
           "count": 1
         },
         {

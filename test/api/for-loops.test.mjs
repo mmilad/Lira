@@ -148,7 +148,7 @@ test("var, destructuring, labels, parenthesized clause values and unsupported st
 test("an unmodeled value at the root of init, test or update keeps the whole loop as authentic text", () => {
   const wrap = header => `export function f(a: number[]): number {\n  for (${header}) {\n    return i\n  }\n  return 0\n}\n`;
   // LIRA-118: a?.[0] was such a value; it is a modeled ts.chain now (below).
-  for (const header of ["let i = 0; i in a; i++"]) {
+  for (const header of ["let i = 0; i & a.length; i++"]) {
     const source = wrap(header);
     const r = read(source);
     assert.deepEqual(r.diagnostics, [], source);
@@ -156,6 +156,9 @@ test("an unmodeled value at the root of init, test or update keeps the whole loo
     assert.deepEqual([loop.op, loop.syntax, loop.text], ["opaque", "ForStatement", source.slice(source.indexOf("for ("), source.indexOf("\n  return 0"))], source);
     exact(source);
   }
+  const inSource=wrap("let i = 0; i in a; i++");
+  assert.equal(read(inSource).ir.body[0].body[0].condition.kind,"ts.in");
+  assert.ok(exact(inSource).code.includes("for (let i = 0; i in a; i++)"));
   // LIRA-122: non-null element accesses now remain native structured chains.
   for (const [header, at] of [["let i = a![0]; i !== undefined;", "/init/0/init"], ["let i = 0; a![i]; i++", "/condition"], ["let i = 0; i < 1; i = a![0]", "/update/0/value"]]) {
     const source = wrap(header), loop = read(source).ir.body[0].body[0];
@@ -185,9 +188,11 @@ test("unmodeled parts below a modeled clause value stay modeled loops; grouped o
   const r = read(source);
   assert.deepEqual(r.diagnostics, []);
   const f = r.ir.body[0].body[0], g = r.ir.body[1].body[1];
-  assert.deepEqual([f.op, f.condition.kind, f.condition.right.kind, f.condition.right.text], ["ts.for", "binary", "opaque", "a?.length ?? 0"]);
+  assert.deepEqual([f.op, f.condition.kind, f.condition.right.kind, f.condition.right.left.kind], ["ts.for", "binary", "ts.nullish", "ts.chain"]);
+  const opaque = read(source.replace("a?.length ?? 0", "a.length & 3")).ir.body[0].body[0];
+  assert.deepEqual([opaque.op,opaque.condition.right.kind,opaque.condition.right.text],["ts.for","opaque","a.length & 3"]);
   assert.deepEqual([g.op, g.condition.op, g.update.length], ["ts.for", "and", 2]);
-  // The opaque part keeps its parentheses, so f reprints exactly; g's nested groups gain parentheses only.
+  // Native nullish keeps its parentheses; g's nested groups gain parentheses only.
   const trip = sameRuns(source, [["f", [[5]], 0], ["f", [[]], 0], ["g", [[1, 2, 3, 4, 5]], 2], ["g", [[1, 0, 3]], 1]]);
   assert.ok(trip.code.includes("for (let i = 0; i < (a?.length ?? 0); i++) {"), trip.code);
   assert.equal(gate("export function f(a: number[]): number {\n  for (let i = 0; i < (a?.length ?? 0); i++) {\n    return i\n  }\n  return 0\n}\n").nativeAst, "equal");
