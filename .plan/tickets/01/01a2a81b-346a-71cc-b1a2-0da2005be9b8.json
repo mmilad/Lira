@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a81b-346a-71cc-b1a2-0da2005be9b8",
+  "number": 152,
+  "title": "Model native instantiated TypeScript namespace and type alias merge",
+  "kind": "task",
+  "description": "Represent uniquely instantiated identifier namespace and module with direct ordered native functions/variables/statements. Recover authentic VS Code CompareResult, separate value and type lanes, preserve lexical facts and exact native text; unsupported merge/ambient/nested scopes opaque. Explicit manifest11 fixture repin with historical receipts unchanged.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic DECL-01 and TYPE-03 breadth plus actual final opaque VS Code root",
+  "acceptance": [
+    {
+      "text": "Recover real namespace and all seven children with authentic spans",
+      "met": false
+    },
+    {
+      "text": "Authored runtime and honest type/value lanes",
+      "met": false
+    },
+    {
+      "text": "No fabricated shorthand arguments or shadow forwarding facts",
+      "met": false
+    },
+    {
+      "text": "Explicit unsupported portability and old reader refusal",
+      "met": false
+    },
+    {
+      "text": "Exact independent review and integrated gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T12:51:24.906Z",
+  "updatedAt": "2026-12-24T12:51:27.322Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T12:51:27.259Z",
+    "expiresAt": "2026-12-24T15:51:27.259Z"
+  }
+}
