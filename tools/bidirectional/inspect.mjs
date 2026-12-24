@@ -174,8 +174,18 @@ export function operations(ir) {
         break;
       }
       case "unary": child("expr"); break;
-      case "binary": child("left"); child("right"); break;
-      case "conditional": child("condition"); child("then"); child("else"); break;
+      case "binary": {
+        child("left"); const from=events.length; child("right");
+        // Syntactic RHS events may be skipped. A deferred nested callable
+        // owns its own scope rather than inheriting the surrounding branch.
+        if(["and","or"].includes(n.op))for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        break;
+      }
+      case "conditional": {
+        child("condition"); const from=events.length; child("then"); child("else");
+        for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        break;
+      }
       case "template": case "ts.template": list("parts"); break;
       case "record": n.fields.forEach((f, i) => visit(f.value, at + "/fields/" + i + "/value", scope)); break;
       case "ts.spread": child("expr"); break;
