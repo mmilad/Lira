@@ -4,7 +4,7 @@ import {mkdtempSync,realpathSync,writeFileSync,mkdirSync,rmSync,readFileSync} fr
 import {tmpdir} from 'node:os';import {join,relative,isAbsolute,sep} from 'node:path';
 import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';
 import {snapshotRepository,cachePins,readPaths,systemPaths,main} from '../../tools/verification-gate.mjs';
-import {parseTap,verifyBatch,assertManifest,verifyOutput,runFixedSteps,fixedSteps,CASE_IDS,FULL_NAMES,NPM_SCRIPTS,assertScripts,digest} from '../../tools/verification-gate-policy.mjs';
+import {parseTap,verifyBatch,assertManifest,verifyOutput,measured,runFixedSteps,fixedSteps,CASE_IDS,FULL_NAMES,NPM_SCRIPTS,assertScripts,digest} from '../../tools/verification-gate-policy.mjs';
 import {manifest} from '../../tools/ts_feature_receipts.mjs';
 const tap=(names,skip=0)=>'TAP version 13\n'+names.map((n,i)=>`# Subtest: ${n}\nok ${i+1} - ${n}\n  ---\n  duration_ms: 0.1\n  type: 'test'\n  ...`).join('\n')+`\n1..${names.length}\n# tests ${names.length}\n# suites 0\n# pass ${names.length-skip}\n# fail 0\n# cancelled 0\n# skipped ${skip}\n# todo 0\n# duration_ms 1\n`;
 const full=()=>[tap(FULL_NAMES),...Array.from({length:7},(_,i)=>tap(['other'+i]))].join('\n');
@@ -50,4 +50,19 @@ test('ambient Windows root and command shell cannot redirect fixed subprocess ro
   const root='C:\\Windows',shell=root+'\\System32\\cmd.exe';
   assert.deepEqual(systemPaths('win32',{SYSTEMROOT:root.toUpperCase(),ComSpec:shell,PATH:'untrusted',PATHEXT:'.EVIL'}),{search:[root+'\\System32',root],shell,vars:{SYSTEMROOT:root,WINDIR:root,COMSPEC:shell,PATHEXT:'.EXE;.COM;.BAT;.CMD'}});
   for(const key of ['SYSTEMROOT','WINDIR','COMSPEC'])assert.throws(()=>systemPaths('win32',{[key]:'C:\\unexpected'}),/Unexpected ambient Windows system role/);
+});
+
+test('native measurement counters, omissions and authored identity cannot contradict row facts',()=>{
+  const counts=(verified=0,missing=0)=>({verified,mismatch:0,missing,unverified:0});
+  const compiler={module:'NodeNext',moduleResolution:'NodeNext',strict:true,lib:['lib.es2022.d.ts'],typescript:'5.9.3',target:'ES2022',verbatimModuleSyntax:true};
+  const missing={from:'app.ts',specifier:'./missing.js',start:0,end:20,diagnostics:[2307]};
+  const positive={status:'measured',compiler,edges:[{status:'verified',native:{status:'resolved',diagnostics:[]}}],bindings:[{status:'verified'}],nativeOnly:[],virtualOnly:[],omissions:[],diagnostics:[],counts:{edges:counts(1),bindings:counts(1),nativeOnly:0,virtualOnly:0,omissions:0,diagnostics:0}};
+  const negative=structuredClone(positive);negative.edges.push({...missing,status:'missing',native:{status:'missing',diagnostics:[2307]}});negative.omissions.push(missing);negative.counts.edges=counts(1,1);negative.counts.omissions=1;
+  assert.equal(measured(positive),true);assert.equal(measured(negative),true);
+  for(const fn of [e=>e.bindings[0].status='mismatch',e=>e.edges[0].status='unverified',e=>e.omissions[0].start++,e=>e.omissions[0].diagnostics=[],e=>e.omissions.pop(),e=>e.edges[1].native.status='resolved',e=>e.edges[0].status='invented']){const e=structuredClone(negative);fn(e);assert.equal(measured(e),false);}
+  const fixtures=[['typed-barrel',true,true,['app.ts','barrel.ts','core.ts'],[]],['generic-callback',true,true,['app.ts','ops.ts','types.ts'],[]],['nodenext-declaration',true,true,['app.mts','contract.d.ts','dep.ts'],[]],['barrel-missing',false,false,['app.ts','barrel.ts'],[2307,2307]],['barrel-decoy',false,false,['app.ts','barrel.ts','core.js.ts'],[2307,2307]],['generic-invalid',true,false,['app.ts','ops.ts','types.ts'],[2322]]];
+  const cases=fixtures.map(([id,closed,valid,files,codes],i)=>{const e=structuredClone(closed?positive:negative);e.diagnostics=codes.map(code=>({category:'error',code}));e.counts.diagnostics=codes.length;return {id,kind:i<3?'positive':'negative',expectedClosed:closed,expectedValid:valid,sourceFiles:files,files:files.map(file=>({file,roundTrip:'equal',status:'modeled',errors:[]})),graphRoundTrip:{status:'equal',comparedMapsEqual:true,substituted:[]},diagnostics:{canonical:{status:'equal'},raw:{status:'equal'}},compiler,nativeClosure:{original:closed,reprint:closed},nativeEvidence:{original:e,reprint:structuredClone(e),identityEqual:true}};});
+  const report={positive:cases.slice(0,3),negative:cases.slice(3),failures:[]};
+  assert.deepEqual(verifyOutput('closed',JSON.stringify(report),{}),{positive:3,negative:3});
+  for(const fn of [r=>r.positive[0].nativeEvidence.identityEqual=false,r=>r.negative[0].nativeEvidence.identityEqual=false,r=>r.positive[0].nativeEvidence.reprint.bindings[0].status='mismatch',r=>r.negative[0].nativeEvidence.original.omissions[0].start++,r=>r.negative[2].nativeEvidence.original.diagnostics[0].category='warning']){const r=structuredClone(report);fn(r);assert.throws(()=>verifyOutput('closed',JSON.stringify(r),{}));}
 });
