@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a835-6e6d-7ccc-8887-d525eed72a76",
+  "number": 155,
+  "title": "Preserve top-level native TypeScript ordinary source trivia in strict opt-in profile",
+  "kind": "task",
+  "description": "Bounded strict sourceTrivia preserve profile and v3 exchange, exact top-level gap anchors, UTF16 spans and checked native reimport; covered ordinary comments already within exact text not duplicated; protected directives unchanged; unsupported internal or JSDoc attachments explicitly refuse. Legacy behavior and frozen gates unchanged.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic source trivia variants require actual comment retention before TypeScript readiness",
+  "acceptance": [
+    {
+      "text": "Exact ordinary file-leading/trailing and between-root gap retention with authentic source maps",
+      "met": false
+    },
+    {
+      "text": "Native strict mode API and v3 old-reader refusal",
+      "met": false
+    },
+    {
+      "text": "Covered exact comments no duplication and unsupported attachment or directive refusal",
+      "met": false
+    },
+    {
+      "text": "Authored runtime and raw AST diagnostic graph evidence",
+      "met": false
+    },
+    {
+      "text": "Independent review and integrated gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:20:03.693Z",
+  "updatedAt": "2026-12-24T13:20:05.865Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T13:20:05.773Z",
+    "expiresAt": "2026-12-24T16:20:05.773Z"
+  }
+}
