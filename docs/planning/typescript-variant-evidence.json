@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -16,7 +16,8 @@
     },
     {
       "path": "tools/ts_feature_receipts.mjs",
-      "blob": "daa29eea13e4c3425cea83788f653dbdd34149e8"
+      "blob": "90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c",
+      "originCommit": "bb7b9268132c248590a096328b4f418701f3f26e"
     },
     {
       "path": "tools/ts_matrix_git_facts.mjs",
@@ -270,8 +271,8 @@
         },
         {
           "path": "tools/bidirectional/ts-type-spelling.mjs",
-          "blob": "e0842d3211c9895e768bda8d13526588ef3c31d0",
-          "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+          "blob": "a4f97ba2be3bcaa7e735472d6c4995e6359a74dc",
+          "originCommit": "abbf9c6a81c8e77b5c56ba722e28ac902aeb81da"
         },
         {
           "path": "tools/bidirectional/dsl.mjs",
@@ -302,5 +303,27 @@
       "blob": "b0da4abe17a144bdc03c3cbecd0b570d343dcc04",
       "originCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d"
     }
+  },
+  "previousSchema2": {
+    "schemaVersion": 2,
+    "registryCommit": "5f1cada57b7b0f75a64ede00e1d23b7de8944e01",
+    "registryBlob": "80e8321b9f5e9b5e9819b6e1e78ef1c8ffc83b0a",
+    "policyDigest": "9bca51ee9fa53a71fc9d2ec9a687de0d6e9f3b21000a178727322cf4b9d24d7e",
+    "manifestVersion": 11,
+    "manifestDigest": "1a3dcc133fd76907f80336a3132c433fe1d95e20113ecfa48bc6669c639751df",
+    "supersededPins": [
+      {
+        "scope": "shared",
+        "path": "tools/ts_feature_receipts.mjs",
+        "blob": "daa29eea13e4c3425cea83788f653dbdd34149e8",
+        "originCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/bidirectional/ts-type-spelling.mjs",
+        "blob": "e0842d3211c9895e768bda8d13526588ef3c31d0",
+        "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+      }
+    ]
   }
 }
