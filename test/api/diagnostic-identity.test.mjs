@@ -45,7 +45,7 @@ test("a single-quoted import retains exact raw and canonical module diagnostic",
   const g = gate(SINGLE);
   assert.equal(g.roundTrip, "equal");
   assert.equal(g.rawDiagnostics.status, "equal");
-  
+
   assert.equal(after.start,r.after.source.indexOf(before.text));
   assert.equal(after.end-after.start,before.end-before.start);
   assert.deepEqual(g.rawDiagnostics,{status:"equal"});

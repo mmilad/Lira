@@ -1,4 +1,4 @@
-import { checkedModuleSpelling } from "./bidirectional/module-spelling.mjs";
+import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/module-spelling.mjs";
 import { validNativeTypeLiteral } from "./bidirectional/native-type-literals.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
 /**
@@ -1326,6 +1326,7 @@ function hasExportedMain(ir) {
 }
 
 export function emitTypeScript(ir, options = {}) {
+  checkModuleSpellings(ir,true);
   if (trace) trace.paths = indexPaths(ir);
   const lines = [];
   lines.push(`// module ${ir.module.name}`);
@@ -1581,6 +1582,7 @@ function needsAbc(ir) {
 }
 
 export function emitPython(ir, options = {}) {
+  checkModuleSpellings(ir,false);
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   // LIRA-85: Python has no portable way to receive environment-provided names.
   if (ir.module.externals?.length) throw Object.assign(Error("Python cannot know how the external " + ir.module.externals[0].name + " is provided"), { path: "/module/externals/0" });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {convert,roundTrip} from '@mmilad/lira/typescript';
 import {moduleTokenValue} from '../../tools/bidirectional/module-spelling.mjs';
 import {importTypeScript,serializeIR,importJSON,emit} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
 import {printDSL} from '../../tools/bidirectional/dsl.mjs';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const spellings=[['./missing.js',"'./missing.js'"],['./foo.test',"'./foo.test'"],['pkg',"'pkg'"],['@scope/pkg',"'@scope/pkg'"],['pkg',"'p\\x6bg'"],['pkg','"p\\u006bg"'],['pkg',"'p\\u{6b}g'"],['pkg',"'p\\\r\nkg'"],['😀',"'\\u{1f600}'"],['😀',"'\\ud83d\\ude00'"],['a\'b',"'a\\'b'"],['a"b','"a\\\"b"'],['a\\b',"'a\\\\b'"],['a\t',"'a\\t'"],['ab',"'a\\b'".replace('\\b','\\\nb')]];
@@ -24,4 +24,9 @@ test('portable projection drops validated spelling only and preserves existing t
 test('malformed token or cooked mismatch is rejected even by direct native and portable emitters',()=>{
  const ir=importTypeScript("import {n} from 'pkg';").ir;for(const text of ["'other'","'pkg';x()", "'pkg'\n", "'p\\xgkg'", "'p\\u{110000}kg'", "'p\\8kg'", "'p\\012kg'",'"pkg"',"'pkg", "'p\nkg'"]){const d=structuredClone(ir);d.body[0].sourceSpelling.text=text;assert.equal(importJSON(JSON.stringify({version:2,ir:d})).ir,null,text);assert.throws(()=>emitTypeScript(d),/Invalid|Unsupported|Legacy/);assert.throws(()=>printDSL(d),/Invalid|Unsupported|Legacy/);assert.equal(emit(d,'py').code,null);}
  const native=serializeIR(ir);assert.ok(native.code);assert.equal(JSON.parse(native.code).version,2);assert.equal(importJSON(JSON.stringify({version:1,ir})).ir,null);const legacy=structuredClone(ir);delete legacy.body[0].sourceSpelling;assert.ok(importJSON(JSON.stringify({version:1,ir:legacy})).ir);assert.match(emitTypeScript(legacy),/from "pkg"/);
+});
+
+test('raw writers reject misplaced or undefined provenance rather than silently dropping it',()=>{
+ const ir=importTypeScript("import {n} from 'pkg';").ir;for(const invalid of [undefined,null,{kind:'ts.module_spelling',text:"'other'"}]){const d=structuredClone(ir);d.body[0].sourceSpelling=invalid;assert.throws(()=>emitTypeScript(d),/spelling/);assert.throws(()=>printDSL(d),/spelling/);delete d.module.sourceKind;assert.throws(()=>emitPython(d),/spelling/);}
+ const d=structuredClone(ir);delete d.module.sourceKind;assert.throws(()=>emitPython(d),/spelling/);const ordinary=importTypeScript('const a=1;').ir;for(const n of [ordinary,ordinary.body[0],ordinary.body[0].init]){n.sourceSpelling={kind:'ts.module_spelling',text:"'pkg'"};assert.throws(()=>emitTypeScript(ordinary),/spelling/);assert.throws(()=>printDSL(ordinary),/spelling/);delete n.sourceSpelling;}
 });

@@ -34,13 +34,31 @@ export function checkedModuleSpelling(node,imported){
   if(!imported||!['import','export'].includes(node.op)||!spelling||spelling.kind!=='ts.module_spelling'||Object.keys(spelling).length!==2||!needsModuleSpelling(node.source,spelling.text)||moduleTokenValue(spelling.text)!==node.source)throw Error('Invalid module specifier spelling');
   return spelling.text;
 }
+// A spelling field may appear only on a native top-level static module
+// declaration. Raw writers must not silently ignore unexpected metadata.
+export function checkModuleSpellings(ir, allowNative) {
+  let found=false;
+  function visit(n,top=false){
+    if(!n||typeof n!=="object")return;
+    if(Object.hasOwn(n,"sourceSpelling")){
+      if(!allowNative||!top)throw Error("Unexpected module specifier spelling");
+      checkedModuleSpelling(n,["module","script"].includes(ir.module.sourceKind));found=true;
+    }
+    for(const child of Object.values(n))visit(child);
+  }
+  for(const [key,value] of Object.entries(ir)){
+    if(key==="body"&&Array.isArray(value)){for(const statement of value)visit(statement,true);}
+    else visit(value);
+  }
+  if(Object.hasOwn(ir,"sourceSpelling"))throw Error("Unexpected module specifier spelling");
+  return found;
+}
 // Portable semantic IR uses the cooked source; provenance is checked before
 // removal, and every remaining field must pass the existing DSL round trip.
 export function portableModuleSources(ir){
-  if(!ir.body.some(n=>Object.hasOwn(n,'sourceSpelling')))return ir;
+  if(!checkModuleSpellings(ir,true))return ir;
   return {...ir,body:ir.body.map(n=>{
     if(!Object.hasOwn(n,'sourceSpelling'))return n;
-    checkedModuleSpelling(n,['module','script'].includes(ir.module.sourceKind));
     const {sourceSpelling,...semantic}=n;return semantic;
   })};
 }
