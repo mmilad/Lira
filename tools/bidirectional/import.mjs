@@ -931,11 +931,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const substitutions = n.templateSpans.map(span=>expr(span.expression));
       const parts = [...text(chunks[0])];
       for (const [i, substitution] of substitutions.entries()) parts.push(substitution, ...text(chunks[i+1]));
-      // Shared parts collapse adjacent cooked strings and empty literal
-      // substitutions on reprint. Only these previously refusing forms need
-      // distinct native interpolation slots; existing portable forms stay shared.
-      const stringPart = p => p?.kind === "literal" && p.type === "string";
-      if(parts.some((p,i)=>stringPart(p)&&(p.value===""||stringPart(parts[i+1]))))
+      // Shared parts cannot distinguish literal substitutions from cooked
+      // text, even when reprinting happens to keep the runtime value.
+      // Preserve every direct string literal substitution, including groups.
+      if(substitutions.some(p=>p.kind==="literal"&&p.type==="string"))
         return mark(n,{kind:"ts.template",chunks,parts:substitutions,text:n.getText()});
       return mark(n, { kind: "template", parts });
     }
