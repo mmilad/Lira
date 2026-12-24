@@ -208,8 +208,8 @@ test("recorded real baseline retains known coverage gaps, not just passes", () =
   const files = Object.values(baseline.slices).flatMap(s => s.fileStatus);
   assert.equal(files.length, 6);
   // LIRA-104: Immer's src/internal.ts is eleven `export * from` lines, now modeled.
-  // LIRA-128 recovers the callback in arraysFind.ts, leaving three files partly opaque.
-  assert.equal(files.filter(([,status]) => status === "opaque").length, 3);
+  // LIRA-132 also recovers the Ky throw, leaving two files partly opaque.
+  assert.equal(files.filter(([,status]) => status === "opaque").length, 2);
   assert.deepEqual(baseline.slices["vscode-arrays"].fileStatus.find(([file])=>file==="src/vs/base/common/arraysFind.ts").slice(0,2),["src/vs/base/common/arraysFind.ts","modeled"]);
   assert.deepEqual(baseline.slices["ky-merge"].fileStatus.find(([file])=>file==="source/utils/is.ts").slice(0,2),["source/utils/is.ts","modeled"]);
   assert.deepEqual(baseline.slices["immer-common"].fileStatus.find(([file]) => file === "src/internal.ts").slice(0, 2), ["src/internal.ts", "modeled"]);

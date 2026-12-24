@@ -230,6 +230,19 @@ function emitTsElements(elements) {
   return slots.join(", ") + (elements.at(-1)?.kind === "ts.array_hole" ? "," : "");
 }
 
+// Exact native syntax is a checked spelling, not an independently editable
+// code payload. The TypeScript-profile reader reparses the entire output and
+// compares every IR field including each structured operand.
+function nativeOperatorText(e) {
+  const shape = {
+    "ts.binary_operator": ["kind","operator","left","right","text"],
+    "ts.assignment_expression": ["kind","operator","target","right","text"],
+    "ts.update_expression": ["kind","operator","prefix","target","text"],
+    "ts.delete": ["kind","expr","text"], "ts.bitwise_not": ["kind","expr","text"],
+  }[e.kind];
+  if (!shape || Object.keys(e).length !== shape.length || !shape.every(k=>Object.hasOwn(e,k)) || typeof e.text !== "string" || !e.text.trim()) throw Error("Invalid native operator shape");
+  return e.text;
+}
 function emitTsExprRaw(expr) {
   if (!expr) return "undefined";
   switch (expr.kind) {
@@ -324,6 +337,7 @@ function emitTsExprRaw(expr) {
       const op = expr.kind === "ts.instanceof" ? "instanceof" : expr.kind === "ts.in" ? "in" : "??";
       return `(${emitTsExpr(expr.left)} ${op} ${emitTsExpr(expr.right)})`;
     }
+    case "ts.binary_operator": case "ts.assignment_expression": case "ts.update_expression": case "ts.delete": case "ts.bitwise_not": return `(${nativeOperatorText(expr)})`;
     case "ts.object": return emitNativeObject(expr);
     default:
       throw Error("Unsupported TS expression " + expr.kind);
@@ -972,6 +986,10 @@ function emitTsStmtRaw(stmt, indent) {
   if (stmt.op === "throw") {
     return `${pad}throw new Error(${emitTsExpr(stmt.value)});`;
   }
+  if (stmt.op === "ts.throw") {
+    if (Object.keys(stmt).length !== 3 || !stmt.value || typeof stmt.text !== "string" || !stmt.text.trim()) throw Error("Invalid native throw");
+    return `${pad}throw ${stmt.text};`;
+  }
   if (stmt.op === "assign") {
     return `${pad}${stmt.name} = ${emitTsExpr(stmt.value)};`;
   }
@@ -1003,6 +1021,10 @@ function emitTsStmtRaw(stmt, indent) {
     return out;
   }
   if (stmt.op === "ts.expression") return pad + emitTsExpr(stmt.value) + ";";
+  if (stmt.op === "ts.operator_statement") {
+    if (Object.keys(stmt).length !== 3 || !stmt.value || typeof stmt.text !== "string" || !stmt.text.trim()) throw Error("Invalid native operator statement");
+    return pad + stmt.text + ";";
+  }
   if (stmt.op === "ts.for_of") {
     const body = emitTsBody(stmt.body, indent + 1);
     return `${pad}for (${stmt.mode} ${emitTsPattern(stmt.pattern)} of ${emitTsExpr(stmt.iterable)}) {\n${body}${pad}}`;

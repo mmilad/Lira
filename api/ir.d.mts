@@ -157,6 +157,12 @@ export interface NativeArrayHole { kind: "ts.array_hole" }
 /** Contextual slots only: a spread cannot be a standalone Expression. */
 export type Argument = Expression | NativeSpread;
 export type ArrayElement = Argument | NativeArrayHole;
+/** Checked exact native operator spelling plus modeled operands. */
+export type NativeOperator =
+  | { kind: "ts.binary_operator"; operator: "==" | "!=" | "&" | "|" | "^" | "<<" | ">>" | ">>>"; left: Expression; right: Expression; text: string }
+  | { kind: "ts.assignment_expression"; operator: "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "&&=" | "||=" | "??="; target: Expression; right: Expression; text: string }
+  | { kind: "ts.update_expression"; operator: "++" | "--"; prefix: boolean; target: Expression; text: string }
+  | { kind: "ts.delete" | "ts.bitwise_not"; expr: Expression; text: string };
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -171,7 +177,7 @@ export type Expression =
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
-  | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
+  | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: ArrayElement[] }
@@ -221,6 +227,8 @@ export type Statement = { id?: string } & (
   | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
+  | { op: "ts.operator_statement"; value: NativeOperator; text: string }
+  | { op: "ts.throw"; value: Expression; text: string }
   | { op: "for"; name: string; iterable: Expression; body: Statement[] }
   | { op: "while"; condition: Expression; body: Statement[] }
   /**

@@ -87,7 +87,7 @@ function opaqueNodes(value, path = "", out = []) {
   return out;
 }
 
-test("strict equality round trips as === and loose equality stays opaque at its operator", () => {
+test("strict equality round trips as === and loose equality is native only", () => {
   const strict = roundTrip(cases.find(c => c.id === "branches").source);
   assert.match(strict.code, /n === 1/);
   for (const [op, token] of [["==", "EqualsEqualsToken"], ["!=", "ExclamationEqualsToken"]]) {
@@ -95,8 +95,8 @@ test("strict equality round trips as === and loose equality stays opaque at its 
     const r = roundTrip(source);
     assert.ok(r.ok);
     assert.match(r.code, new RegExp(`n ${op} 1`));
-    const [{ path, node }] = opaqueNodes(r.before.ir);
-    assert.deepEqual([path, node.syntax, node.text], ["/body/0/body/0/value", "BinaryExpression." + token, `n ${op} 1`]);
+    const path = "/body/0/body/0/value", node = r.before.ir.body[0].body[0].value;
+    assert.equal(node.kind,"ts.binary_operator"); assert.equal(node.operator,op); assert.equal(node.text,`n ${op} 1`);
     const refusal = emit(r.before.ir, "py").errors.find(e => e.path === path);
     assert.match(refusal.message, /coerces/);
   }
