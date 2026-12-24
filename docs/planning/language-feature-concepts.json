@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1",
+  "version": "concepts-1.1",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -167,6 +167,7 @@
       "domain": "SOURCE",
       "description": "tokens and ranges",
       "currentOwners": [
+        "tools/bidirectional/ts-syntax-kind.mjs",
         "tools/bidirectional/import.mjs",
         "tools/bidirectional/python.mjs",
         "test/api/directives.test.mjs",
@@ -188,10 +189,13 @@
       "domain": "SOURCE",
       "description": "trivia and directives",
       "currentOwners": [
+        "tools/bidirectional/ts-source-trivia.mjs",
+        "tools/bidirectional/ts-syntax-kind.mjs",
         "tools/bidirectional/import.mjs",
         "tools/bidirectional/python.mjs",
         "test/api/directives.test.mjs",
-        "test/api/sourcemap.test.mjs"
+        "test/api/sourcemap.test.mjs",
+        "test/api/source-trivia-refactor.test.mjs"
       ]
     },
     {
@@ -709,7 +713,9 @@
       "tools/bidirectional/compiler.mjs",
       "tools/bidirectional/native-project.mjs",
       "tools/bidirectional/native-type-literals.mjs",
-      "tools/bidirectional/module-spelling.mjs"
+      "tools/bidirectional/module-spelling.mjs",
+      "tools/bidirectional/ts-source-trivia.mjs",
+      "tools/bidirectional/ts-syntax-kind.mjs"
     ],
     "python": [
       "tools/bidirectional/python.mjs"
@@ -736,5 +742,12 @@
     ],
     "evidence": "none",
     "readiness": "never_inferred"
+  },
+  "previousContract": {
+    "version": "concepts-1",
+    "digest": "c677680c3b9628b91e13081901b2bddb5f5b7b6339ac96576d8f1e89321fe44e",
+    "commit": "5c1fb4f68314df1aa8c4fa33a0588fd1a908b8fa",
+    "change": "ownership-only; approved TypeScript source-trivia extraction; no variant or profile changes",
+    "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }

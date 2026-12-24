@@ -6,7 +6,9 @@ import { createHash } from 'node:crypto';
 // Companion inventory only. These pins protect stable IDs, scope and mandatory
 // variant obligations against accidental deletion; they do not attest tests.
 const INVENTORY='292f3abe62733f75c7d11474bcbe4395d6757cc06283882999b92ecdeedb9783';
-const CONTRACT='c677680c3b9628b91e13081901b2bddb5f5b7b6339ac96576d8f1e89321fe44e';
+const CONTRACT='258a6be2188a1c3bac6182e8b4d511d1a9dc2fe87aba7839d53cb03f7ab3ff46';
+const PREVIOUS_CONTRACT='c677680c3b9628b91e13081901b2bddb5f5b7b6339ac96576d8f1e89321fe44e';
+const PROFILE_CONTRACT='b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc';
 const BASE='0c3aa51680bee70554cd63a107855fe41a5359b8';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const canonical=x=>Array.isArray(x)?x.map(canonical):record(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
@@ -41,10 +43,12 @@ function validateInventoryShape({matrix:m,concepts:c,profile:p},{root=ROOT}={}){
   if(errors.length)return errors.sort();
   const fileChecks=new Map(); // Only one invocation: never trust a prior filesystem check.
   const safeFile=p=>{if(!fileChecks.has(p))fileChecks.set(p,existsWithin(root,p));return fileChecks.get(p);};
-  check(c.schemaVersion===1&&c.version==='concepts-1'&&p.schemaVersion===1&&p.profile==='TS-Native-1'&&p.language==='typescript'&&p.compiler==='5.9.3'&&p.baselineCommit===BASE&&p.inventoryDigest===INVENTORY&&p.coverage==='catalog_only','invalid version/profile identity');
+  check(c.schemaVersion===1&&c.version==='concepts-1.1'&&p.schemaVersion===1&&p.profile==='TS-Native-1'&&p.language==='typescript'&&p.compiler==='5.9.3'&&p.baselineCommit===BASE&&p.inventoryDigest===INVENTORY&&p.coverage==='catalog_only','invalid version/profile identity');
+  check(digest(p)===PROFILE_CONTRACT&&c.previousContract?.version==='concepts-1'&&c.previousContract?.digest===PREVIOUS_CONTRACT&&c.previousContract?.commit==='5c1fb4f68314df1aa8c4fa33a0588fd1a908b8fa'&&c.previousContract?.unchangedProfileDigest===PROFILE_CONTRACT,'prior contract or unchanged variant profile identity invalid');
   check(c.policy?.readiness==='never_inferred'&&c.policy?.evidence==='none'&&exact(array(c.policy?.support),['untested','unsupported','opaque','structured'])&&exact(array(c.policy?.applicability),['legal','not_applicable']),'invalid companion evidence/support policy');
   const keys=(x,allowed)=>record(x)&&Object.keys(x).every(k=>allowed.includes(k));
-  check(keys(c,["schemaVersion","version","purpose","domains","dimensions","axes","concepts","ownership","policy"])&&keys(p,["schemaVersion","profile","language","compiler","baselineCommit","inventoryDigest","coverage","families","variants","exclusions"]),"unknown companion field; cannot add evidence/readiness claims");
+  check(keys(c,["schemaVersion","version","purpose","domains","dimensions","axes","concepts","ownership","policy","previousContract"])&&keys(p,["schemaVersion","profile","language","compiler","baselineCommit","inventoryDigest","coverage","families","variants","exclusions"]),"unknown companion field; cannot add evidence/readiness claims");
+  check(keys(c.previousContract,['version','digest','commit','change','unchangedProfileDigest'])&&Object.keys(c.previousContract).length===5&&text(c.previousContract.change),'invalid ownership-only history');
   check(keys(c.policy,['support','applicability','evidence','readiness'])&&Object.keys(c.policy).length===4,"invalid nested companion policy");
   check(keys(c.ownership,['sharedFixtures','sharedFixtureExamples','public','core','mixed','typescript','python'])&&Object.keys(c.ownership).length===7,"invalid nested ownership");
   check(record(c.domains)&&Object.values(c.domains).every(text),"invalid domain descriptions");
@@ -84,7 +88,7 @@ export function validateInventory(input,options={}){try{return validateInventory
 export function reportInventory(input,options={}){
   const errors=validateInventory(input,options);if(errors.length)throw Error(errors.join('\n'));
   const {matrix:m,profile:p}=input;
-  return {version:'concepts-1',profile:p.profile,inventoryStatus:'catalog_only',families:m.families.length,cases:m.cases.length,concepts:p.families.length,refinedFamilies:p.families.filter(f=>f.refinement==='variant_catalogued').length,requiredVariants:p.variants.length,positiveVariants:p.variants.filter(v=>v.kind==='positive').length,negativeVariants:p.variants.filter(v=>v.kind==='negative').length,notApplicableForms:p.exclusions.length,variantsAssessed:0,variantsAttested:0,readiness:'not_evaluated',caseEvidenceReady:false,releaseReady:null};
+  return {version:'concepts-1.1',profile:p.profile,inventoryStatus:'catalog_only',families:m.families.length,cases:m.cases.length,concepts:p.families.length,refinedFamilies:p.families.filter(f=>f.refinement==='variant_catalogued').length,requiredVariants:p.variants.length,positiveVariants:p.variants.filter(v=>v.kind==='positive').length,negativeVariants:p.variants.filter(v=>v.kind==='negative').length,notApplicableForms:p.exclusions.length,variantsAssessed:0,variantsAttested:0,readiness:'not_evaluated',caseEvidenceReady:false,releaseReady:null};
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}){
   if(args.length!==1||!['lint','report'].includes(args[0])){err('Usage: node tools/language-feature-inventory.mjs lint|report');return 2;}

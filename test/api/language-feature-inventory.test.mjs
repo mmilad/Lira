@@ -18,6 +18,11 @@ test('all existing TS families and cases map exactly once; refined variants are 
   assert.ok(trivia.some(v=>v.traits.form==='line')&&trivia.some(v=>v.traits.form==='block')&&trivia.some(v=>v.nativeKinds.includes('JSDocComment')));
   assert.ok(trivia.some(v=>v.kind==='negative'&&v.nativeKinds.includes('RegularExpressionLiteral')));
   assert.equal(x.concepts.ownership.sharedFixtures,'test/lira_scripts/shared');
+  assert.equal(r.version,'concepts-1.1');
+  assert.equal(x.concepts.previousContract.version,'concepts-1');
+  const source=x.concepts.concepts.find(c=>c.id==='SOURCE.trivia-and-directives');
+  assert.ok(source.currentOwners.includes('tools/bidirectional/ts-source-trivia.mjs')&&source.currentOwners.includes('tools/bidirectional/ts-syntax-kind.mjs')&&source.currentOwners.includes('tools/bidirectional/import.mjs'));
+  assert.equal(x.concepts.previousContract.unchangedProfileDigest,'b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc');
 });
 test('new source evidence rows and runtime coverage classifications do not alter concept identity or inherit credit',()=>{
   const x=fresh(),c=x.matrix.cases[0];c.evidence.push({codeSha:'new execution row',axes:['nativeAst']});c.axes.nativeAst='verified';c.classification='structured_subset';x.matrix.profile.codeEvidenceCommit='next evidence commit';
@@ -48,6 +53,8 @@ test('source inventory and concept mapping fail closed for drift, duplicates, or
   rejects(x=>{x.concepts.domains.SOURCE='Always supported'},/contract changed/);
   rejects(x=>{x.concepts.concepts[0].releaseReady=true},/contract changed/);
   rejects(x=>{x.concepts.policy.attested=true},/contract changed/);
+  rejects(x=>{x.concepts.previousContract.digest='0'.repeat(64)},/contract changed/);
+  rejects(x=>{x.concepts.previousContract.unchangedProfileDigest='0'.repeat(64)},/contract changed/);
   rejects(x=>{x.concepts.ownership.releaseReady=true},/contract changed/);
 });
 test('mandatory interactions cannot silently disappear, become waived, gain forged evidence or unknown forms',()=>{
