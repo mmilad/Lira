@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -265,7 +265,13 @@
         },
         {
           "path": "tools/emitters.mjs",
-          "blob": "b0da4abe17a144bdc03c3cbecd0b570d343dcc04"
+          "blob": "d18b576845b659618f16a69d2ef8a72f0dbc453a",
+          "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+        },
+        {
+          "path": "tools/bidirectional/ts-type-spelling.mjs",
+          "blob": "e0842d3211c9895e768bda8d13526588ef3c31d0",
+          "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
         },
         {
           "path": "tools/bidirectional/dsl.mjs",
@@ -283,5 +289,18 @@
       "outputDigest": "e9162f82b9c48d6f7dfedb606f80962522c4880a5e05c27fd17582077eaa7b5c",
       "oldReceiptCaseId": null
     }
-  ]
+  ],
+  "previousPolicy": {
+    "schemaVersion": 1,
+    "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
+    "registryCommit": "e8b8686fee540ceba2aad64cf7087d963bec4119",
+    "registryBlob": "a04c2ae1cc7c1942ad27a6372ec6ab29dbd55eb9",
+    "policyDigest": "a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590",
+    "supersededHelper": {
+      "proofId": "trivia-line-gap",
+      "path": "tools/emitters.mjs",
+      "blob": "b0da4abe17a144bdc03c3cbecd0b570d343dcc04",
+      "originCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d"
+    }
+  }
 }

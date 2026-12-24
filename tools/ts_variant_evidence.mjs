@@ -15,15 +15,46 @@ const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const REGISTRY='docs/planning/typescript-variant-evidence.json';
 const P0='docs/planning/typescript-p0-obligations.json';
 const BASE='5c8aecc272fba257a66cbf3d785cd5052b5b211d';
-const POLICY='a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590';
+const POLICY='9bca51ee9fa53a71fc9d2ec9a687de0d6e9f3b21000a178727322cf4b9d24d7e';
+// Reviewed ownership-only helper successor; the original schema-1 registry
+// and its emitter blob remain auditable at their exact historical commits.
+const PREVIOUS_POLICY='a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590';
+const PREVIOUS_REGISTRY_COMMIT='e8b8686fee540ceba2aad64cf7087d963bec4119';
+const PREVIOUS_REGISTRY_BLOB='a04c2ae1cc7c1942ad27a6372ec6ab29dbd55eb9';
+const HELPER_ORIGIN='63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549';
+const OLD_EMITTER=Object.freeze({path:'tools/emitters.mjs',blob:'b0da4abe17a144bdc03c3cbecd0b570d343dcc04'});
+const SUCCESSOR_HELPERS=Object.freeze([{path:'tools/emitters.mjs',blob:'d18b576845b659618f16a69d2ef8a72f0dbc453a',originCommit:HELPER_ORIGIN},{path:'tools/bidirectional/ts-type-spelling.mjs',blob:'e0842d3211c9895e768bda8d13526588ef3c31d0',originCommit:HELPER_ORIGIN}].map(Object.freeze));
 const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
 export const variantDigest=x=>createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex');
 const read=(root,p)=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
+const previousPolicy={schemaVersion:1,baselineCommit:BASE,registryCommit:PREVIOUS_REGISTRY_COMMIT,registryBlob:PREVIOUS_REGISTRY_BLOB,policyDigest:PREVIOUS_POLICY,supersededHelper:{proofId:'trivia-line-gap',...OLD_EMITTER,originCommit:BASE}};
+// The only allowed current pin transition is the exact reviewed emitter split.
+// All other observations still have the original historical baseline.
+function pinOrigin(pin){
+  if(!Object.hasOwn(pin,'originCommit'))return BASE;
+  if(!SUCCESSOR_HELPERS.some(p=>variantDigest(p)===variantDigest(pin)))throw Error('Unreviewed current helper origin');
+  return HELPER_ORIGIN;
+}
+function reconstructedPrevious(registry){
+  if(registry.schemaVersion!==2||variantDigest(registry.previousPolicy)!==variantDigest(previousPolicy))throw Error('Invalid previous variant policy identity');
+  const old=structuredClone(registry);old.schemaVersion=1;delete old.previousPolicy;
+  const mapping=old.mappings.find(m=>m.id==='trivia-line-gap'),i=mapping?.helperPins.findIndex(p=>p.path===OLD_EMITTER.path);
+  if(i===undefined||i<0||variantDigest(mapping.helperPins.slice(i,i+2))!==variantDigest(SUCCESSOR_HELPERS))throw Error('Unreviewed trivia helper successor');
+  mapping.helperPins.splice(i,2,OLD_EMITTER);
+  if(variantDigest(old)!==PREVIOUS_POLICY)throw Error('Original variant policy cannot be reconstructed');
+  return old;
+}
+// Pure check also used with actual historical Git bytes at execution.
+export function assertVariantSuccessorHistory(previous,registry){
+  if(variantDigest(previous)!==PREVIOUS_POLICY||variantDigest(reconstructedPrevious(registry))!==variantDigest(previous))throw Error('Historical variant policy differs');
+}
+
 export function readVariantRegistry(root=ROOT){return {registry:read(root,REGISTRY),p0:read(root,P0),...readInventory(root)};}
 export function validateVariantRegistry(input,{root=ROOT}={}){
   try{
     const {registry,p0,matrix,concepts,profile}=input;
     if(variantDigest(registry)!==POLICY||registry.baselineCommit!==BASE)throw Error('Variant registry differs from fixed reviewed mapping policy');
+    reconstructedPrevious(registry);
     const errors=[...validateObligations(p0,matrix),...validateInventory({matrix,concepts,profile},{root})];
     if(errors.length)return errors;
     const p0Variants=p0.cases.flatMap(c=>c.variants);
@@ -41,13 +72,13 @@ export function reportVariantRegistry(input,{root=ROOT}={}){
   const errors=validateVariantRegistry(input,{root});if(errors.length)throw Error(errors.join('\n'));
   const {registry,p0,profile}=input;
   const entries=(catalog,variants)=>variants.map(v=>({id:v.id,assessment:'unassessed',declaredProofIds:registry.mappings.filter(m=>m.catalog===catalog&&m.variantId===v.id).map(m=>m.id)}));
-  return {kind:'variant_registry_declarations',policyDigest:POLICY,profile:registry.profile,threshold:'partial-only',p0:entries('p0',p0.cases.flatMap(c=>c.variants)),concepts:entries('concept',profile.variants),mappedAssertions:registry.mappings.length,independentReview:null,caseEvidenceReady:false,releaseReady:null};
+  return {kind:'variant_registry_declarations',registrySchemaVersion:registry.schemaVersion,previousPolicy:registry.previousPolicy,policyDigest:POLICY,profile:registry.profile,threshold:'partial-only',p0:entries('p0',p0.cases.flatMap(c=>c.variants)),concepts:entries('concept',profile.variants),mappedAssertions:registry.mappings.length,independentReview:null,caseEvidenceReady:false,releaseReady:null};
 }
 function platformEnv(){return Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));}
 function git(root,args){const r=spawnSync('git',args,{cwd:root,env:{...platformEnv(),GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0',GIT_NO_LAZY_FETCH:'1'},encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:4*1024*1024});if(r.status!==0||r.signal||r.error||r.stderr.trim())throw Error('Git read failed: '+args[0]);return r.stdout;}
 function clean(root,commit,facts){facts.assertUnchanged();if(git(root,['rev-parse','HEAD']).trim()!==commit||git(root,['status','--porcelain=v1','--untracked-files=all']).trim()||git(root,['ls-files','-v']).split(/\r?\n/).some(s=>/^[a-zS] /.test(s)))throw Error('Expected exact clean candidate and visible Git index');}
 function physical(root,pin,commit,facts){
-  const historical=facts.file(BASE,pin.path),current=facts.file(commit,pin.path);if(historical?.oid!==pin.blob||current?.oid!==pin.blob)throw Error('Stale immutable pin: '+pin.path);
+  const historical=facts.file(pinOrigin(pin),pin.path),current=facts.file(commit,pin.path);if(historical?.oid!==pin.blob||current?.oid!==pin.blob)throw Error('Stale immutable pin: '+pin.path);
   const base=resolve(root),leaf=resolve(base,pin.path),rel=relative(base,leaf);
   if(!rel||isAbsolute(rel)||rel==='..'||rel.startsWith('..'+sep))throw Error('Pin outside root');
   for(let at=leaf;at!==base;at=dirname(at)){const s=lstatSync(at);if(s.isSymbolicLink()||(at===leaf?!s.isFile()||s.size!==Buffer.byteLength(historical.content)||s.size>4*1024*1024:!s.isDirectory()))throw Error('Nonregular pin: '+pin.path);}
@@ -61,9 +92,13 @@ export function checkedVariantRun(result,m){const measured=parseRun(result,m.tes
 export function runVariantProofs(commit,ids,{root=ROOT}={}){
   if(!historicalSha(commit))throw Error('Expected exact candidate SHA');
   const {registry}=checked(root),selected=select(registry,ids),pins=[...registry.sharedPins,...selected.flatMap(m=>[m.fixture,...m.helperPins])];
-  const paths=pins.flatMap(p=>[{commit:BASE,path:p.path},{commit,path:p.path}]);
-  const facts=readHistoricalFacts(root,[BASE,commit],paths,{expectedHead:commit});
-  if(!facts.exists(BASE)||!facts.exists(commit))throw Error('Historical baseline not ancestral');
+  const paths=[...pins.flatMap(p=>[{commit:pinOrigin(p),path:p.path},{commit,path:p.path}]),{commit:PREVIOUS_REGISTRY_COMMIT,path:REGISTRY},{commit:BASE,path:OLD_EMITTER.path}];
+  const commits=[BASE,PREVIOUS_REGISTRY_COMMIT,HELPER_ORIGIN,commit];
+  const facts=readHistoricalFacts(root,commits,paths,{expectedHead:commit});
+  if(commits.some(c=>!facts.exists(c)))throw Error('Historical baseline or reviewed successor not ancestral');
+  const previous=facts.file(PREVIOUS_REGISTRY_COMMIT,REGISTRY),oldEmitter=facts.file(BASE,OLD_EMITTER.path);
+  if(previous?.oid!==PREVIOUS_REGISTRY_BLOB||oldEmitter?.oid!==OLD_EMITTER.blob)throw Error('Historical variant policy or superseded emitter pin differs');
+  assertVariantSuccessorHistory(JSON.parse(previous.content),registry);
   const preflight=()=>{clean(root,commit,facts);checked(root);installedCompiler(root);for(const p of pins)physical(root,p,commit,facts);for(const m of selected){const body=physical(root,m.fixture,commit,facts);const quotes=[`test('${m.test}',`,`test(${JSON.stringify(m.test)},`];if(!body.split(/\r?\n/).some(line=>quotes.some(q=>line.startsWith(q))))throw Error('Exact top-level selector absent');}};
   preflight();
   const executions=[];
@@ -76,7 +111,7 @@ export function runVariantProofs(commit,ids,{root=ROOT}={}){
     executions.push({proofId:m.id,variantId:m.variantId,oracleDigest:m.oracleDigest,axis:m.axis,control:m.control,argv,fixture:m.fixture,helperPins:m.helperPins,mode:m.mode,cache:m.cache,...execution});
     if(execution.assessment==='failed')break;
   }
-  return {kind:'local_variant_execution',commit,baselineCommit:BASE,policyDigest:POLICY,profile:registry.profile,sharedPins:registry.sharedPins,node:process.version,requestedProofIds:selected.map(m=>m.id),executions,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Partial local execution only. No external attestation, complete variant, coverage threshold or release readiness. Trusted local Node and dependencies; compiler package version, not compiler-byte integrity.'};
+  return {kind:'local_variant_execution',registrySchemaVersion:registry.schemaVersion,previousPolicy:registry.previousPolicy,commit,baselineCommit:BASE,policyDigest:POLICY,profile:registry.profile,sharedPins:registry.sharedPins,node:process.version,requestedProofIds:selected.map(m=>m.id),executions,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Partial local execution only. No external attestation, complete variant, coverage threshold or release readiness. Trusted local Node and dependencies; compiler package version, not compiler-byte integrity.'};
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}){
   try{if(args.length===1&&['lint','report'].includes(args[0])){const input=checked(root);out(JSON.stringify(args[0]==='lint'?{valid:true,mappings:input.registry.mappings.length,caseEvidenceReady:false,releaseReady:null}:reportVariantRegistry(input,{root}),null,2));return 0;}
