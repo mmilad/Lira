@@ -151,4 +151,3 @@ const emitTsTypeParam = (name, bound) => name +
   (bound?.default !== undefined ? ` = ${emitTsType(bound.default)}` : "");
 export const emitTsTypeParams = node => node.typeParams?.length
   ? `<${node.typeParams.map((t, i) => emitTsTypeParam(t, node.typeBounds?.[i])).join(", ")}>` : "";
-
