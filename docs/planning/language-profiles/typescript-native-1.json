@@ -4,7 +4,7 @@
   "language": "typescript",
   "compiler": "5.9.3",
   "baselineCommit": "0c3aa51680bee70554cd63a107855fe41a5359b8",
-  "inventoryDigest": "1fc9bccaa2f4420fbd7c4081cb0201af5d3348ec1e7ace1901224a4c113feb6f",
+  "inventoryDigest": "292f3abe62733f75c7d11474bcbe4395d6757cc06283882999b92ecdeedb9783",
   "coverage": "catalog_only",
   "families": [
     {
@@ -644,7 +644,9 @@
         "name": "explicit",
         "placement": "module",
         "execution": "sync",
-        "body": "statement"
+        "body": "statement",
+        "bindingProvenance": "declaration",
+        "runtimeName": "explicit"
       },
       "cases": [
         "FUNC-01.function"
@@ -678,7 +680,9 @@
         "form": "declaration",
         "name": "explicit",
         "placement": "nested",
-        "receiver": "dynamic"
+        "receiver": "dynamic",
+        "bindingProvenance": "declaration",
+        "runtimeName": "explicit"
       },
       "cases": [
         "FUNC-01.function",
@@ -712,7 +716,9 @@
       "traits": {
         "form": "declaration",
         "name": "anonymous",
-        "placement": "default-export"
+        "placement": "default-export",
+        "bindingProvenance": "none",
+        "runtimeName": "default"
       },
       "cases": [
         "FUNC-01.function",
@@ -747,7 +753,9 @@
       "traits": {
         "form": "declaration",
         "name": "explicit",
-        "placement": "export"
+        "placement": "export",
+        "bindingProvenance": "declaration",
+        "runtimeName": "explicit"
       },
       "cases": [
         "FUNC-01.function"
@@ -780,10 +788,12 @@
       "dimension": "callable",
       "traits": {
         "form": "function-expression",
-        "name": "self-local",
+        "name": "explicit",
         "receiver": "dynamic",
         "body": "statement",
-        "execution": "sync"
+        "execution": "sync",
+        "bindingProvenance": "self-local",
+        "runtimeName": "explicit"
       },
       "cases": [
         "FUNC-03.ordinary-function-expression",
@@ -816,9 +826,11 @@
       "dimension": "callable",
       "traits": {
         "form": "function-expression",
-        "name": "inferred",
+        "name": "anonymous",
         "receiver": "dynamic",
-        "execution": "sync"
+        "execution": "sync",
+        "bindingProvenance": "outer-binding",
+        "runtimeName": "inferred"
       },
       "cases": [
         "FUNC-03.ordinary-function-expression",
@@ -852,7 +864,9 @@
       "traits": {
         "form": "function-expression",
         "name": "anonymous",
-        "use": "iife"
+        "use": "iife",
+        "bindingProvenance": "none",
+        "runtimeName": "empty"
       },
       "cases": [
         "FUNC-03.ordinary-function-expression",
@@ -890,7 +904,15 @@
         "body": "expression",
         "receiver": "lexical",
         "use": "callback",
-        "execution": "sync"
+        "execution": "sync",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
       },
       "cases": [
         "FUNC-03.expression-arrow",
@@ -902,7 +924,7 @@
       "support": "untested",
       "evidence": "none",
       "obligation": "required",
-      "oracle": "Expression arrow captures outer this/arguments in nested ordinary owner; runtime and source spans.",
+      "oracle": "Expression arrow captures outer this/arguments in nested ordinary owner; runtime and source spans. Test assigned arrow (inferred runtime name, outer variable binding) versus inline callback (no explicit syntax name or self-local binding; runtime name only as actually observed).",
       "axes": [
         "parseValidation",
         "structuredIr",
@@ -926,7 +948,15 @@
         "form": "arrow",
         "name": "absent",
         "body": "statement",
-        "receiver": "lexical"
+        "receiver": "lexical",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
       },
       "cases": [
         "FUNC-03.block-arrow",
@@ -962,7 +992,16 @@
       "traits": {
         "form": "arrow",
         "receiver": "lexical",
-        "use": "construct"
+        "use": "construct",
+        "name": "absent",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
       },
       "cases": [
         "FUNC-03.expression-arrow",
@@ -1196,7 +1235,8 @@
         "form": "signature",
         "body": "none",
         "execution": "none",
-        "receiver": "none"
+        "receiver": "none",
+        "runtimeName": "not-applicable"
       },
       "cases": [
         "FUNC-01.overload",
@@ -1387,10 +1427,20 @@
       "traits": {
         "form": "function-expression",
         "name": [
-          "self-local",
+          "explicit",
           "anonymous"
         ],
-        "execution": "async"
+        "execution": "async",
+        "bindingProvenance": [
+          "self-local",
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "explicit",
+          "inferred",
+          "empty"
+        ]
       },
       "cases": [
         "FUNC-05.async-function",
@@ -1427,7 +1477,16 @@
         "form": "arrow",
         "execution": "async",
         "receiver": "lexical",
-        "generic": "plain"
+        "generic": "plain",
+        "name": "absent",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
       },
       "cases": [
         "FUNC-05.async-arrow",
@@ -1538,10 +1597,20 @@
       "traits": {
         "form": "function-expression",
         "name": [
-          "self-local",
+          "explicit",
           "anonymous"
         ],
-        "execution": "generator"
+        "execution": "generator",
+        "bindingProvenance": [
+          "self-local",
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "explicit",
+          "inferred",
+          "empty"
+        ]
       },
       "cases": [
         "FUNC-06.generator-function",
@@ -1579,6 +1648,7 @@
         "form": "method",
         "placement": [
           "class-instance",
+          "class-static",
           "object"
         ],
         "execution": "generator"
@@ -1594,7 +1664,7 @@
       "support": "untested",
       "evidence": "none",
       "obligation": "required",
-      "oracle": "Both contexts, receiver and delegation/cleanup.",
+      "oracle": "All three contexts: instance and static class generators and object generator; receiver identity, delegated return and cleanup, exact spans and runtime order; no assumed support from generator declaration.",
       "axes": [
         "parseValidation",
         "structuredIr",
@@ -2186,6 +2256,44 @@
         "MethodDeclaration",
         "ComputedPropertyName",
         "PrivateIdentifier"
+      ]
+    },
+    {
+      "id": "TS.trivia.block-leading-trailing",
+      "dimension": "trivia",
+      "traits": {
+        "form": "block",
+        "placement": [
+          "file-leading",
+          "node-leading",
+          "node-trailing",
+          "file-trailing"
+        ],
+        "role": "plain",
+        "retention": [
+          "exact-text",
+          "attachment-order"
+        ]
+      },
+      "cases": [
+        "LEX-03.comments"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Ordinary non-doc block comments at file start/end, before declaration and after statement, including multi-line and same-line forms; independently locate exact delimiters, UTF16 spans and stable source attachment/order; no guessed JSDoc or directive role.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "MultiLineCommentTrivia"
       ]
     }
   ],

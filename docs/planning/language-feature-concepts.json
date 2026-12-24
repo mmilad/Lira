@@ -31,8 +31,6 @@
       "name": [
         "explicit",
         "anonymous",
-        "inferred",
-        "self-local",
         "absent"
       ],
       "placement": [
@@ -86,6 +84,19 @@
         "construct",
         "iife",
         "callback"
+      ],
+      "bindingProvenance": [
+        "declaration",
+        "self-local",
+        "outer-binding",
+        "none"
+      ],
+      "runtimeName": [
+        "explicit",
+        "inferred",
+        "default",
+        "empty",
+        "not-applicable"
       ]
     },
     "trivia": {
@@ -702,6 +713,14 @@
     ],
     "python": [
       "tools/bidirectional/python.mjs"
+    ],
+    "sharedFixtureExamples": [
+      "test/lira_scripts/shared/features/f1_return/greet.lira",
+      "test/lira_scripts/shared/features/f3_expressions/members.lira",
+      "test/lira_scripts/shared/features/f5_members/mixed.lira",
+      "test/lira_scripts/shared/imports/mixed_alias.lira",
+      "test/lira_scripts/shared/api_service/main.lira",
+      "test/lira_scripts/shared/notes_app/main.lira"
     ]
   },
   "policy": {

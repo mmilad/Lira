@@ -5,11 +5,12 @@ import { createHash } from 'node:crypto';
 
 // Companion inventory only. These pins protect stable IDs, scope and mandatory
 // variant obligations against accidental deletion; they do not attest tests.
-const INVENTORY='1fc9bccaa2f4420fbd7c4081cb0201af5d3348ec1e7ace1901224a4c113feb6f';
-const CONTRACT='668aa29863a491017a966830b503badf58a03a843ef11f93c2835849976921db';
+const INVENTORY='292f3abe62733f75c7d11474bcbe4395d6757cc06283882999b92ecdeedb9783';
+const CONTRACT='c677680c3b9628b91e13081901b2bddb5f5b7b6339ac96576d8f1e89321fe44e';
 const BASE='0c3aa51680bee70554cd63a107855fe41a5359b8';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
-const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const canonical=x=>Array.isArray(x)?x.map(canonical):record(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+const digest=x=>createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex');
 const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const text=x=>typeof x==='string'&&x.trim().length>0;
 const array=x=>Array.isArray(x)?x:[];
@@ -24,8 +25,13 @@ function pathDeclared(root,p){
   if(!validPath(p))return false;
   try {const base=realpathSync(root),file=realpathSync(resolve(base,p)),r=relative(base,file);return r!==''&&!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep)&&statSync(file).isDirectory();}catch{return false;}
 }
-function inventory(m){return {family:m.families.map(f=>[f.id,f.priority,f.caseIds]),cases:m.cases.map(c=>[c.id,c.family]),profile:Object.fromEntries(["id","typescript","baselineCommit","sourceExtensions","module","moduleResolution","target","runtimeControlModes","included","deferred"].map(k=>[k,m.profile[k]])),axisDefinitions:m.axisDefinitions};}
-function contract(c,p){return {concepts:c.concepts.map(x=>[x.id,x.domain]),dimensions:c.dimensions,axes:c.axes,mappings:p.families,variants:p.variants.map(x=>[x.id,x.dimension,x.traits,x.cases,x.kind,x.axes,x.notApplicableAxes??null,x.obligation,x.nativeKinds]),exclusions:p.exclusions.map(x=>[x.id,x.dimension,x.traits,x.reason])};}
+// Pin complete semantic scope, including policy/evaluator, state/axis definitions,
+// profile, family titles and portability, case defaults and exclusions. Only
+// evidence observations, documentation notes and their references may evolve.
+const omit=(x,keys)=>Object.fromEntries(Object.entries(x).filter(([k])=>!keys.includes(k)));
+function inventory(m){return {...omit(m,['profile','families','cases','frozenEvidence','relatedTickets']),profile:omit(m.profile,['codeEvidenceCommit']),families:m.families.map(f=>omit(f,['nativeSupport','notes','evidenceRefs'])),cases:m.cases.map(c=>omit(c,['classification','axes','evidence','notes']))};}
+// All companion content (including oracles and ownership) is version-bound.
+function contract(c,p){return {concepts:c,profile:p};}
 export function readInventory(root=ROOT){const read=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));return {matrix:read('docs/planning/typescript-feature-matrix.json'),concepts:read('docs/planning/language-feature-concepts.json'),profile:read('docs/planning/language-profiles/typescript-native-1.json')};}
 function validateInventoryShape({matrix:m,concepts:c,profile:p},{root=ROOT}={}){
   const errors=[],check=(yes,message)=>{if(!yes)errors.push(message);};
@@ -39,19 +45,24 @@ function validateInventoryShape({matrix:m,concepts:c,profile:p},{root=ROOT}={}){
   check(c.policy?.readiness==='never_inferred'&&c.policy?.evidence==='none'&&exact(array(c.policy?.support),['untested','unsupported','opaque','structured'])&&exact(array(c.policy?.applicability),['legal','not_applicable']),'invalid companion evidence/support policy');
   const keys=(x,allowed)=>record(x)&&Object.keys(x).every(k=>allowed.includes(k));
   check(keys(c,["schemaVersion","version","purpose","domains","dimensions","axes","concepts","ownership","policy"])&&keys(p,["schemaVersion","profile","language","compiler","baselineCommit","inventoryDigest","coverage","families","variants","exclusions"]),"unknown companion field; cannot add evidence/readiness claims");
+  check(keys(c.policy,['support','applicability','evidence','readiness'])&&Object.keys(c.policy).length===4,"invalid nested companion policy");
+  check(keys(c.ownership,['sharedFixtures','sharedFixtureExamples','public','core','mixed','typescript','python'])&&Object.keys(c.ownership).length===7,"invalid nested ownership");
+  check(record(c.domains)&&Object.values(c.domains).every(text),"invalid domain descriptions");
+  check(record(c.dimensions)&&Object.values(c.dimensions).every(d=>record(d)&&Object.values(d).every(v=>Array.isArray(v)&&v.length>0&&unique(v)&&v.every(text))),"invalid dimension definitions");
   const families=new Map(array(m.families).map(f=>[f.id,f])),cases=new Map(array(m.cases).map(x=>[x.id,x.family]));
   const ids=array(c.concepts).map(x=>x?.id);check(ids.length===47&&unique(ids),'expected 47 unique concept IDs');
   const concepts=new Map(array(c.concepts).map(x=>[x?.id,x]));
-  for(const x of array(c.concepts)){check(record(x)&&text(x.id)&&x.id.startsWith(x.domain+'.')&&Object.hasOwn(c.domains??{},x.domain)&&text(x.description),`invalid concept ${x?.id}`);check(array(x?.currentOwners).length>0&&unique(x.currentOwners)&&x.currentOwners.every(safeFile),`missing/unsafe current owners ${x?.id}`);}
-  check(pathDeclared(root,c.ownership?.sharedFixtures),'missing shared fixture directory');
+  for(const x of array(c.concepts)){check(keys(x,["id","domain","description","currentOwners"])&&Object.keys(x).length===4&&text(x.id)&&x.id.startsWith(x.domain+'.')&&Object.hasOwn(c.domains??{},x.domain)&&text(x.description),`invalid concept ${x?.id}`);check(array(x?.currentOwners).length>0&&unique(x.currentOwners)&&x.currentOwners.every(safeFile),`missing/unsafe current owners ${x?.id}`);}
+  check(c.ownership?.sharedFixtures==='test/lira_scripts/shared'&&pathDeclared(root,c.ownership.sharedFixtures),'missing or invalid shared fixture directory');
+  check(array(c.ownership?.sharedFixtureExamples).length===6&&unique(c.ownership.sharedFixtureExamples)&&c.ownership.sharedFixtureExamples.every(f=>f.startsWith(c.ownership.sharedFixtures+'/')&&f.endsWith('.lira')&&safeFile(f)),'missing or invalid shared fixture examples');
   for(const k of ['public','core','mixed','typescript','python'])check(array(c.ownership?.[k]).length>0&&unique(c.ownership[k])&&c.ownership[k].every(safeFile),`missing/unsafe ownership ${k}`);
   const rows=array(p.families), mapped=rows.flatMap(r=>array(r?.cases));
   check(rows.length===47&&unique(rows.map(r=>r?.family))&&exact(rows.map(r=>r?.family),[...families.keys()]),'family mapping incomplete or duplicate');
   check(unique(rows.map(r=>r?.concept))&&exact(rows.map(r=>r?.concept),ids),'concept mapping orphan or duplicate');
   check(mapped.length===298&&unique(mapped)&&exact(mapped,[...cases.keys()]),'case mapping incomplete or duplicate');
-  for(const row of rows){const f=families.get(row?.family);check(!!f&&concepts.has(row.concept)&&Array.isArray(row.cases)&&exact(row.cases,f.caseIds)&&row.cases.every(id=>cases.get(id)===row.family),`invalid family/case ownership ${row?.family}`);check(row.refinement===(row.family.startsWith('FUNC')||row.family==='LEX-03'?'variant_catalogued':'inventory_only'),`invalid refinement ${row.family}`);}
+  for(const row of rows){const f=families.get(row?.family);check(keys(row,["family","concept","cases","refinement"])&&Object.keys(row).length===4&&!!f&&concepts.has(row.concept)&&Array.isArray(row.cases)&&exact(row.cases,f.caseIds)&&row.cases.every(id=>cases.get(id)===row.family),`invalid family/case ownership ${row?.family}`);check(row.refinement===(row.family.startsWith('FUNC')||row.family==='LEX-03'?'variant_catalogued':'inventory_only'),`invalid refinement ${row.family}`);}
   const variants=array(p.variants), exclusions=array(p.exclusions), allIds=[...variants,...exclusions].map(v=>v?.id);
-  check(variants.length===43&&exclusions.length===3&&unique(allIds),'missing or duplicate required variants/exclusions');
+  check(variants.length===44&&exclusions.length===3&&unique(allIds),'missing or duplicate required variants/exclusions');
   const covered=new Set(variants.flatMap(v=>array(v?.cases)));
   check(rows.filter(r=>r.refinement==='variant_catalogued').every(r=>r.cases.every(id=>covered.has(id))),'refined family has a case without any required variant');
   function traits(v){const d=c.dimensions?.[v.dimension];return record(d)&&record(v.traits)&&Object.keys(v.traits).length>0&&Object.entries(v.traits).every(([k,val])=>{const values=Array.isArray(val)?val:[val];return Array.isArray(d[k])&&values.length>0&&unique(values)&&values.every(a=>d[k].includes(a));});}
