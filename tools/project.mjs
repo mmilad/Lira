@@ -66,7 +66,7 @@ function prepareDeclarationResolution(files,names,issues) {
 function resolveDeclarationSource(modules,setup,from,source) {
   const mode=setup.modeOf(from), withMode=r=>({...r,resolutionMode:mode});
   if(!source.startsWith("./")&&!source.startsWith("../")&&source!=="."&&source!=="..") return withMode({status:"external"});
-  if(source!==source.normalize("NFC")||/[\u0000-\u001f\u007f\\:*?"<>|#]/.test(source)||/%[0-9a-f]{2}/i.test(source)) return withMode({status:"unverified",reason:"outside-resolution-subset",tried:[]});
+  if(source.includes("//")||source!==source.normalize("NFC")||/[\u0000-\u001f\u007f\\:*?"<>|#]/.test(source)||/%[0-9a-f]{2}/i.test(source)) return withMode({status:"unverified",reason:"outside-resolution-subset",tried:[]});
   const base=normalize((dirname(from)?dirname(from)+"/":"")+source);
   if(base===null) return withMode({status:"outside"});
   const find=candidates=>{
@@ -88,7 +88,16 @@ function resolveDeclarationSource(modules,setup,from,source) {
   // source file. Do not lose that information in POSIX normalization.
   const directoryOnly=source.endsWith("/")||source==="."||source===".."||source.endsWith("/.")||source.endsWith("/..");
   if(directoryOnly) return mode==="esm"?withMode({status:"missing",reason:"esm-extension-required",tried:[]}):directoryLookup();
-  if(/\.(?:ts|mts|cts)$/.test(base)) return find([base])??withMode({status:"missing",tried:[base]});
+  // NodeNext also substitutes TypeScript extensions themselves, removing
+  // the optional declaration suffix before applying source-first priority.
+  const explicit=/\.(?:d\.)?(ts|mts|cts)$/.exec(base);
+  if(explicit){
+    const ext=explicit[1],stem=base.slice(0,-explicit[0].length),candidates=[`${stem}.${ext}`,`${stem}.d.${ext}`];
+    const result=find(candidates);
+    if(result)return result;
+    if(mode==="cjs"&&[".ts",".d.ts"].some(ext=>modules.has(base+ext))) return withMode({status:"unverified",reason:"outside-resolution-subset",tried:candidates});
+    return withMode({status:"missing",tried:candidates});
+  }
   const suffix=/\.(?:js|mjs|cjs)$/.exec(base)?.[0];
   if(suffix){
     const ext=suffix===".mjs"?"mts":suffix===".cjs"?"cts":"ts",stem=base.slice(0,-suffix.length),candidates=[`${stem}.${ext}`,`${stem}.d.${ext}`];

@@ -28,6 +28,19 @@ test('opt-in declaration resolution proves emitted extension mappings while pres
   const direct=run({'app.mts':app('./dep.d.ts'),'dep.d.ts':typed},'app.mts');assert.deepEqual(direct.diagnostics,[]);verified(direct,'app.mts','dep.d.ts','T','esm');
   const value=run({'app.mts':app('./dep.d.ts','value'),'dep.d.ts':read},'app.mts');assert.ok(value.diagnostics.some(d=>d.code===2846));verified(value,'app.mts','dep.d.ts','read','esm');assert.deepEqual(value.virtual.reachable,['app.mts']);
 });
+test('all explicit TypeScript and declaration suffix variants obey pinned source-first substitution without invented runtime targets',()=>{
+  const decoys={'dep.d.ts.ts':'export type T=boolean;','dep.js.ts':'export type T=never;'};
+  for(const from of ['app.cts','app.mts','app.ts']) for(const ext of ['ts','mts','cts']) for(const suffix of [ext,'d.'+ext]) for(const presence of ['source','declaration','both','neither']){
+    const source=`dep.${ext}`,decl=`dep.d.${ext}`;const files={[from]:app('./dep.'+suffix),...(presence!=='neither'?decoys:{})};
+    if(presence==='source'||presence==='both')files[source]='export type T=string;';
+    if(presence==='declaration'||presence==='both')files[decl]=typed;
+    const r=run(files,from);const e=r.edges[0],expected=presence==='source'||presence==='both'?source:presence==='declaration'?decl:null;
+    assert.equal(e.native.file??null,expected,JSON.stringify({from,ext,suffix,presence,e}));assert.equal(e.virtual.to,expected);assert.equal(e.status,expected?'verified':'missing');assert.equal(e.virtual.declarationOnly,expected===decl?true:undefined);
+    if(expected){const b=imported(r,from,'T');assert.equal(b.status,'verified');assert.deepEqual(b.matched,{file:expected,start:0,end:files[expected].length});assert.equal(b.virtual.declarationOnly,expected===decl?true:undefined);}else assert.equal(r.virtual.links.length,0);
+  }
+  for(const ext of ['ts','mts','cts'])for(const suffix of [ext,'d.'+ext]){const r=run({'app.cts':app('./dep.'+suffix),['dep.'+suffix+'.ts']:typed});assert.equal(r.edges[0].virtual.status,'unverified');assert.equal(r.edges[0].virtual.to,null);assert.equal(r.virtual.links.length,0);}
+  const r=run({'app.cts':app('./dep//'),'dep/index.d.ts':typed},'app.cts');assert.equal(r.edges[0].native.status,'missing');assert.equal(r.edges[0].virtual.status,'unverified');assert.equal(r.edges[0].virtual.to,null);assert.equal(r.virtual.links.length,0);assert.ok(r.diagnostics.some(d=>d.code===2307));
+});
 test('nearest package type and .mts/.cts format determine CJS extensionless declaration lookup, not guessed ESM paths',()=>{
   const variants=[
     ['app.ts','dep.d.ts',{},'cjs'],['app.cts','dep.d.ts',{'package.json':'{"type":"module"}'},'cjs'],
