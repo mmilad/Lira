@@ -5,7 +5,7 @@
   "title": "Resolve relative TypeScript declaration files under explicit NodeNext mode",
   "kind": "task",
   "description": "Prove relative declaration-file targets and bindings against the compiler in an explicitly scoped NodeNext virtual source map, with package type and .d.ts/.d.mts/.d.cts emitted extension rules. Separate declaration evidence from runtime dependency graph; fail closed on ambiguity, missing or unsupported metadata and bindings. Preserve legacy comparator semantics unless opting into the new mode.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,30 +14,47 @@
   "acceptance": [
     {
       "text": "Exact native and virtual declaration targets and authentic binding spans on real pinned source",
-      "met": false
+      "met": true
     },
     {
       "text": "Explicit NodeNext metadata and extension rules, CJS and ESM controls",
-      "met": false
+      "met": true
     },
     {
       "text": "No invented runtime reachability, distinct type/value declaration lanes and ambiguous/missing controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Full actual Chrome, installed package, frozen and real closure",
-      "met": false
+      "met": true
     },
     {
       "text": "Matrix literal evidence and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T01:47:33.251Z",
-  "updatedAt": "2026-12-24T01:47:35.128Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T01:47:35.011Z",
-    "expiresAt": "2026-12-24T02:47:35.011Z"
-  }
+  "updatedAt": "2026-12-24T02:09:29.345Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completed locally; closure conditional on coordinator publishing and merging the independently reviewed integration into develop. Legacy remains unchanged, explicit mode declaration-only. LIRA-136 remains todo for preexisting quote-excerpt diagnostic mismatch.",
+    "verifiedBy": "Exact integrated a881b9f29096e426e8e391312fb27a2e66c14547 independently approved; Windows npm test 836/836 zero skips, actual Chromium, actual both real caches; fresh installed package 1/1 strict consumer; frozen six strict, authored closed, date-fns 14 edges/28 bindings, type-fest opt-in 3 exact edges/3 bindings original/reprint; 24/24 named receipts with all prior/new digests unchanged; matrix 85/298 declared, lint/report exit0, ready exit1. No runtime execution of third-party sources.",
+    "changedFiles": [
+      "api/index.d.mts",
+      "api/typescript.d.mts",
+      "api/typescript.mjs",
+      "docs/conversion-api.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/declaration-resolution.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/native-project.mjs",
+      "tools/project.mjs"
+    ],
+    "commits": [
+      "a881b9f29096e426e8e391312fb27a2e66c14547"
+    ]
+  },
+  "completedAt": "2026-12-24T02:09:29.345Z"
 }

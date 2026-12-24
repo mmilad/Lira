@@ -5,7 +5,7 @@
   "title": "Harvest bounded P0 matrix execution receipts",
   "kind": "task",
   "description": "Integrate independently checked twelve named P0 receipts with unchanged prior twelve and literal bounded matrix evidence.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,26 +14,36 @@
   "acceptance": [
     {
       "text": "Preserve approved runner ancestry",
-      "met": false
+      "met": true
     },
     {
       "text": "Apply exact twelve proposed cases",
-      "met": false
+      "met": true
     },
     {
       "text": "All twenty-four receipt digests unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Readiness remains false",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T02:03:48.254Z",
-  "updatedAt": "2026-12-24T02:03:50.159Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T02:03:50.113Z",
-    "expiresAt": "2026-12-24T03:03:50.113Z"
-  }
+  "updatedAt": "2026-12-24T02:09:29.844Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completed locally; conditional on coordinator publishing/merging independently reviewed exact integration into develop. Prior 12 plus new 12 checks identical digests, literal P0 rows applied; independentReview remains null in receipts and no readiness claim.",
+    "verifiedBy": "Exact integrated a881b9f29096e426e8e391312fb27a2e66c14547 independently approved; Windows npm test 836/836 zero skips, actual Chromium, actual both real caches; fresh installed package 1/1 strict consumer; frozen six strict, authored closed, date-fns 14 edges/28 bindings, type-fest opt-in 3 exact edges/3 bindings original/reprint; 24/24 named receipts with all prior/new digests unchanged; matrix 85/298 declared, lint/report exit0, ready exit1. No runtime execution of third-party sources.",
+    "changedFiles": [
+      "docs/planning/p0-receipt-evidence-handoff.json",
+      "docs/planning/typescript-feature-matrix.json",
+      "test/api/typescript-feature-receipts.test.mjs",
+      "tools/ts_feature_receipts.mjs"
+    ],
+    "commits": [
+      "a881b9f29096e426e8e391312fb27a2e66c14547"
+    ]
+  },
+  "completedAt": "2026-12-24T02:09:29.844Z"
 }

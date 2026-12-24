@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5cf-812e-718f-a6eb-2b5e0bf14dfd",
+  "ticketId": "01a2a5bb-6c03-79f9-a661-78a78e0b188f",
+  "body": "Completed locally; closure conditional on coordinator publishing and merging the independently reviewed integration into develop. Legacy remains unchanged, explicit mode declaration-only. LIRA-136 remains todo for preexisting quote-excerpt diagnostic mismatch.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T02:09:29.390Z"
+}
