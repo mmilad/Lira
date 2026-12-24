@@ -4,9 +4,9 @@ import {fileURLToPath} from 'node:url';
 import {createHash,createPublicKey,verify} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
-import {readVariantRegistry,validateVariantRegistry,variantDigest,runVariantProofs} from './ts_variant_evidence.mjs';
+import {readVariantRegistry,validateVariantRegistry,variantDigest,runVariantProofs,variantHistoricalPins,assertVariantHistoryFacts} from './ts_variant_evidence.mjs';
 import {matrixSemanticProjection} from './ts_p0_obligations.mjs';
-import {manifest} from './ts_feature_receipts.mjs';
+import {manifest,manifest11,MANIFEST_VERSION} from './ts_feature_receipts.mjs';
 
 // Offline, owner-operated verification infrastructure. No repository role,
 // commit author string or procedural agent review is an external authority.
@@ -101,16 +101,17 @@ function expected(root,commit,ids){
   if(realpathSync(root)!==realpathSync(ROOT))fail('Verifier must execute from the exact candidate checkout');
   if(!historicalSha(commit)||!Array.isArray(ids)||!ids.length||ids.length>MAX_FILES||new Set(ids).size!==ids.length)fail('Expected exact commit and unique bounded fixed proof IDs');
   const input=readVariantRegistry(root),errors=validateVariantRegistry(input,{root});if(errors.length)fail(errors.join('\n'));
-  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||registry.schemaVersion!==2)fail('Unknown proof or unsupported review policy');
-  // Bind all selected exact inputs, including historical origins and schema2
-  // prior registry/emitter, without executing any envelope-provided path.
+  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||MANIFEST_VERSION!==12||registry.schemaVersion!==3||variantDigest(manifest)!=='c4d1d6f28a58a81ff623e4039b347c14cd5c23a9749887477c24e6da1308d093'||variantDigest(manifest11)!==registry.previousSchema2.manifestDigest)fail('Unknown proof or unsupported review policy');
+  // Bind all selected exact inputs and both historic registry policies, including
+  // the superseded emitter, type leaf and runner, without envelope paths.
   const pins=pinsWithOrigins([...registry.sharedPins,...selected.flatMap(m=>[m.fixture,...m.helperPins])],registry.baselineCommit);
-  const history=registry.previousPolicy,old=history.supersededHelper;
-  const historic=[...pins,{path:'docs/planning/typescript-variant-evidence.json',blob:history.registryBlob,originCommit:history.registryCommit},{path:old.path,blob:old.blob,originCommit:old.originCommit}];
+  const history={schema1:registry.previousPolicy,schema2:registry.previousSchema2};
+  const historic=[...pins,...variantHistoricalPins()];
   const paths=[...new Set([...FILES,...pins.map(p=>p.path)])],commits=[commit,...new Set(historic.map(p=>p.originCommit))];
   const facts=readHistoricalFacts(root,commits,[...paths.map(path=>({commit,path})),...historic.map(p=>({commit:p.originCommit,path:p.path}))],{expectedHead:commit});
   clean(root,commit,facts);if(commits.some(c=>!facts.exists(c)))fail('Historical review origin not ancestral');
   for(const p of historic)if(facts.file(p.originCommit,p.path)?.oid!==p.blob)fail('Historical proof pin differs: '+p.path);
+  assertVariantHistoryFacts(facts,registry);
   for(const p of pins)if(facts.file(commit,p.path)?.oid!==p.blob)fail('Current proof pin differs: '+p.path);
   const files=paths.map(path=>rawPin(root,path,commit,facts));
   const tree=git(root,['rev-parse','--verify',commit+'^{tree}']);if(!historicalSha(tree)||git(root,['cat-file','-t',tree])!=='tree')fail('Invalid actual Git tree');
@@ -119,7 +120,7 @@ function expected(root,commit,ids){
   const contractFiles=FILES.map(path=>files.find(f=>f.path===path));
   const verifierDigest=contractFiles.find(f=>f.path==='tools/ts_variant_review.mjs').sha256;
   if(sha256(readFileSync(fileURLToPath(import.meta.url)))!==verifierDigest)fail('Running verifier differs from tracked blob');
-  const context={repository:REPO,commit,tree,verifierDigest,toolchainDigest:variantDigest(contractFiles.filter(f=>f.path.startsWith('tools/'))),profile:registry.profile,registrySchemaVersion:registry.schemaVersion,registryPolicy:variantDigest(registry),registryHistory:history,matrixSemanticDigest:variantDigest(matrixSemanticProjection(matrix)),p0Digest:variantDigest(p0),conceptsDigest:variantDigest(concepts),profileDigest:variantDigest(profile),legacyManifestVersion:11,legacyManifestDigest:variantDigest(manifest),contractFiles,compilerVersion:'5.9.3',node:process.version,platform:process.platform,arch:process.arch,threshold:'partial-only',limitations:'Exact tracked candidate and named local test; trusted local Node, dependencies, reviewer custody and verifier. Compiler package version is not byte integrity. No complete variant, NA or raw-difference waiver.'};
+  const context={repository:REPO,commit,tree,verifierDigest,toolchainDigest:variantDigest(contractFiles.filter(f=>f.path.startsWith('tools/'))),profile:registry.profile,registrySchemaVersion:registry.schemaVersion,registryPolicy:variantDigest(registry),registryHistory:history,matrixSemanticDigest:variantDigest(matrixSemanticProjection(matrix)),p0Digest:variantDigest(p0),conceptsDigest:variantDigest(concepts),profileDigest:variantDigest(profile),legacyManifestVersion:MANIFEST_VERSION,legacyManifestDigest:variantDigest(manifest),previousManifest:{version:11,digest:variantDigest(manifest11)},contractFiles,compilerVersion:'5.9.3',node:process.version,platform:process.platform,arch:process.arch,threshold:'partial-only',limitations:'Exact tracked candidate and named local test; trusted local Node, dependencies, reviewer custody and verifier. Compiler package version is not byte integrity. No complete variant, NA or raw-difference waiver.'};
   const subjects=selected.map(m=>{
     const proofPins=pinsWithOrigins([m.fixture,...m.helperPins,...registry.sharedPins],registry.baselineCommit);
     const proof={proofId:m.id,catalog:m.catalog,variantId:m.variantId,oracleDigest:m.oracleDigest,axis:m.axis,control:m.control,assertion:m.assertion,limitations:m.limitations,fixture:m.fixture,test:m.test,argv:['--test','--test-reporter=tap','--test-name-pattern','^'+escapeRegex(m.test)+'$',m.fixture.path],mode:m.mode,cache:m.cache,legacyReceipt:m.oldReceiptCaseId,pins:proofPins.map(p=>({...p,sha256:files.find(f=>f.path===p.path).sha256}))};

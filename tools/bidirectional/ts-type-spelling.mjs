@@ -15,7 +15,7 @@ const wrapOpaque = t => t?.kind === "opaque" ? `(${t.text})` : emitTsType(t);
 // holds for any union, and `readonly T[][]` differs from `(readonly T[])[]`.
 // LIRA-107: below a TypeScript-only kind the reader keeps parentheses as
 // explicit ts.paren groups, so such parts are printed as they are.
-const grouped = t => ["ts.union","nullable","ts.function"].includes(t?.kind);
+const grouped = t => ["ts.union","nullable","ts.function","ts.conditional"].includes(t?.kind);
 // LIRA-112: `(keyof T)[]` differs from `keyof T[]`; above TypeScript-only
 // kinds the reader drops parentheses, so the writer restores them.
 const arrayElement = t => grouped(t) || ["ts.readonly", "ts.keyof", "ts.intersection", "ts.readonly_tuple"].includes(t?.kind) ? `(${emitTsType(t)})` : wrapOpaque(t);
@@ -103,6 +103,19 @@ export function emitTsType(t) {
     if (t.kind === "ts.readonly_tuple") {
       if (t.type?.kind !== "ts.tuple") throw Error("Readonly tuple requires a tuple operand");
       return `readonly ${emitTsType(t.type)}`;
+    }
+    if(t.kind==="ts.conditional") {
+      if(Object.keys(t).some(k=>!["kind","check","extends","whenTrue","whenFalse"].includes(k))||![t.check,t.extends,t.whenTrue,t.whenFalse].every(Boolean))throw Error("Invalid native conditional type");
+      return `${emitTsType(t.check)} extends ${emitTsType(t.extends)} ? ${emitTsType(t.whenTrue)} : ${emitTsType(t.whenFalse)}`;
+    }
+    if(t.kind==="ts.mapped"||t.kind==="ts.infer") {
+      const mapped=t.kind==="ts.mapped",b=t.binder;
+      if(Object.keys(t).some(k=>!(mapped?["kind","binder","readonly","nameType","optional","value"]:["kind","binder"]).includes(k))||!b||typeof b.name!=="string"||!CHAIN_NAME.test(b.name)||Object.keys(b).some(k=>!["name","constraint"].includes(k))||(b.constraint!==undefined&&!b.constraint))throw Error("Invalid native computation binder");
+      if(!mapped)return "infer "+b.name+(b.constraint!==undefined?" extends "+emitTsType(b.constraint):"");
+      const mod=(v,token)=>v===undefined?"":v==="plain"?token:v==="add"?"+"+token:v==="remove"?"-"+token:(()=>{throw Error("Invalid mapped modifier");})();
+      if(!b.constraint||!t.value||(t.nameType!==undefined&&!t.nameType))throw Error("Invalid native mapped type");
+      const ro=mod(t.readonly,"readonly"),opt=mod(t.optional,"?");
+      return "{ "+(ro?ro+" ":"")+"["+b.name+" in "+emitTsType(b.constraint)+(t.nameType?" as "+emitTsType(t.nameType):"")+"]"+opt+": "+emitTsType(t.value)+"; }";
     }
     if (t.kind === "ts.type_literal") {
       if(Object.keys(t).some(k=>!["kind","members"].includes(k))) throw Error("Invalid native type literal");

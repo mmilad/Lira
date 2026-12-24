@@ -59,7 +59,7 @@ function exactStructuralType(context, n,uncertain) {
 // (ts.paren), and a form the writer would respell (a function type, whose
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
-const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple", "ts.function", "ts.type_literal"]);
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple", "ts.function", "ts.type_literal", "ts.conditional", "ts.mapped", "ts.infer"]);
 function type(context, n, exact = false) {
   if (!n) return null;
   try {
@@ -180,6 +180,55 @@ function nativeInterfaceHeritage(context, n) {
   });
 }
 const nativeTypeShape = value => value && typeof value === "object" && (value.kind === "opaque" || value.kind?.startsWith("ts.") || Object.values(value).some(nativeTypeShape));
+// LIRA-170: first bounded computation roots are type-alias RHS syntax,
+// including nested operands, not arbitrary annotations or inferred types.
+// A type binder is compiler-proven and spans its declaration, never a runtime
+// declaration or fabricated link.
+function inTypeAliasValue(n) {
+  for(let child=n;child.parent;child=child.parent) {
+    if(ts.isTypeAliasDeclaration(child.parent)) return child.parent.type===child;
+    if(ts.isStatement(child)) break;
+  }
+  return false;
+}
+function computationType(context,n) {
+  if(!inTypeAliasValue(n) || context.hasStructuralDiagnostic(n) || context.hasInternalTypeTrivia(n))
+    reject(n,"Unproven or diagnostic/trivia-bearing type computation stays exact text");
+  const part=c=>type(context,c,true);
+  let value;
+  if(ts.isConditionalTypeNode(n)) {
+    value={kind:"ts.conditional",check:part(n.checkType),extends:part(n.extendsType),whenTrue:part(n.trueType),whenFalse:part(n.falseType)};
+  } else {
+    const p=n.typeParameter;
+    if(!context.ownsTypeBinder(p) || p.default || p.modifiers?.length) reject(n,"Unproven computation binder");
+    const binder={name:identifier(p.name)};
+    if(p.constraint) binder.constraint=part(p.constraint);
+    context.origins.set(binder,p);
+    if(ts.isInferTypeNode(n)) {
+      let owner=n;
+      while(owner.parent&&!ts.isConditionalTypeNode(owner.parent))owner=owner.parent;
+      if(!owner.parent||owner.parent.extendsType!==owner) reject(n,"Infer binder must belong to a conditional extends operand");
+      value={kind:"ts.infer",binder};
+    } else {
+      if(!p.constraint||!n.type||n.members?.length) reject(n,"Unsupported mapped type body");
+      const modifier=(token,plain)=> {
+        if(!token)return undefined;
+        if(token.kind===plain)return "plain";
+        if(token.kind===K.PlusToken)return "add";
+        if(token.kind===K.MinusToken)return "remove";
+        reject(token,"Unknown mapped modifier");
+      };
+      const readonly=modifier(n.readonlyToken,K.ReadonlyKeyword),optional=modifier(n.questionToken,K.QuestionToken);
+      value={kind:"ts.mapped",binder,...(readonly?{readonly}:{}),...(n.nameType?{nameType:part(n.nameType)}:{}),...(optional?{optional}:{}),value:part(n.type)};
+    }
+  }
+  const spelling=emitTsType(value);
+  // A project-dependent diagnostic can quote even whitespace in its type.
+  // Never normalize an uncertain computation spelling or a changed raw AST.
+  if((context.hasExternalTypeUse(n)||context.inExternalTypeApplication(n))&&spelling!==n.getText() || !context.sameTypeSyntax(n,spelling))
+    reject(n,"Uncertain or changed computation spelling stays exact text");
+  return value;
+}
 function modeledType(context, n, exact) {
   const part = c => type(context, c, exact);
   // A list or nullable part kept as opaque text would be parenthesized by
@@ -192,6 +241,7 @@ function modeledType(context, n, exact) {
   // LIRA-107: explicit parentheses below a TypeScript-only kind.
   if (exact && ts.isParenthesizedTypeNode(n)) return { kind: "ts.paren", type: part(n.type) };
   if (exact && ts.isFunctionTypeNode(n)) return nativeFunctionType(context, n);
+  if (ts.isConditionalTypeNode(n)||ts.isMappedTypeNode(n)||ts.isInferTypeNode(n)) return computationType(context,n);
   if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
   if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName) && n.typeName.text === "Record" &&
       n.typeArguments?.length === 2) {

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a8fd-b953-7b36-b3b6-958599486add",
+  "ticketId": "01a2a8dd-7476-70e4-a84f-3244285f913b",
+  "body": "Conditional closure on coordinator publication and merge to develop. Bounded actual native conditional/mapped/infer type alias RHS coverage only; compiler uncertainty and unsupported/trivia forms remain explicitly opaque.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T16:58:50.067Z"
+}

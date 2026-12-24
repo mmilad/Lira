@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a8dd-7476-70e4-a84f-3244285f913b",
+  "number": 170,
+  "title": "Model bounded native conditional and mapped TypeScript types",
+  "kind": "task",
+  "description": "Structure proven conditional and mapped type roots with exact source spans, compiler/native parity, honest opaque boundaries and native-only output. First measured date-fns FPFn and FormatDistanceLocale and type-fest mapped roots. No inferred type evaluation or portable lowering.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-24T16:23:35.286Z",
+  "updatedAt": "2026-12-24T16:58:50.015Z",
+  "assignee": null,
+  "why": "Pinned real date-fns and type-fest type computations currently remain opaque, limiting TypeScript structural analysis.",
+  "acceptance": [
+    {
+      "text": "Exact native conditional and mapped IR roots with authentic spans and explicit unsupported bounds",
+      "met": true
+    },
+    {
+      "text": "Raw compiler AST/diagnostic/graph parity and authored assignability controls",
+      "met": true
+    },
+    {
+      "text": "Native-only writer and malformed/older reader refusals",
+      "met": true
+    },
+    {
+      "text": "Actual measured frozen/date-fns/type-fest gates and reviewed versioned pin transitions only as necessary",
+      "met": true
+    },
+    {
+      "text": "Independent exact review and strict combined gate",
+      "met": true
+    }
+  ],
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and merge to develop. Bounded actual native conditional/mapped/infer type alias RHS coverage only; compiler uncertainty and unsupported/trivia forms remain explicitly opaque.",
+    "verifiedBy": "Exact independently approved833c821 strict15/15 full1009/1009; actual12 pinned roots, date-fns/type-fest compiler graph/diagnostic parity, frozen unchanged, all49 v12 and six fixed proofs exact expected output digests, historical/strict reader controls.",
+    "changedFiles": [
+      "test/keywords.test.mjs"
+    ],
+    "commits": [
+      "833c8218c6ad601a5f56033570647f49788bd18e"
+    ]
+  },
+  "completedAt": "2026-12-24T16:58:50.015Z"
+}

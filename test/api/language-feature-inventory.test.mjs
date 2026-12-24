@@ -18,10 +18,10 @@ test('all existing TS families and cases map exactly once; refined variants are 
   assert.ok(trivia.some(v=>v.traits.form==='line')&&trivia.some(v=>v.traits.form==='block')&&trivia.some(v=>v.nativeKinds.includes('JSDocComment')));
   assert.ok(trivia.some(v=>v.kind==='negative'&&v.nativeKinds.includes('RegularExpressionLiteral')));
   assert.equal(x.concepts.ownership.sharedFixtures,'test/lira_scripts/shared');
-  assert.equal(r.version,'concepts-1.4');
-  assert.equal(x.concepts.previousContract.version,'concepts-1.3');
-  assert.equal(x.concepts.previousContract.digest,'64f5f4d0bb81a097d147876efe3840b8162f1de944aabb9909f4fbf7da86612c');
-  assert.equal(x.concepts.previousContract.commit,'f723cf260f231277671102447b354906526c01a8');
+  assert.equal(r.version,'concepts-1.5');
+  assert.equal(x.concepts.previousContract.version,'concepts-1.4');
+  assert.equal(x.concepts.previousContract.digest,'ee8fde99c6819f8af6a017bffc7269624f9912f6c5a19e56e1cab17f730618a2');
+  assert.equal(x.concepts.previousContract.commit,'5f1cada57b7b0f75a64ede00e1d23b7de8944e01');
   const source=x.concepts.concepts.find(c=>c.id==='SOURCE.trivia-and-directives');
   assert.ok(source.currentOwners.includes('tools/bidirectional/ts-source-trivia.mjs')&&source.currentOwners.includes('tools/bidirectional/ts-syntax-kind.mjs')&&source.currentOwners.includes('tools/bidirectional/import.mjs')&&source.currentOwners.includes('tools/bidirectional/ts-trivia-preserve.mjs')&&source.currentOwners.includes('tools/bidirectional/native-projections.mjs'));
   const bindings=x.concepts.concepts.find(c=>c.id==='BINDING.declarations-and-scope');assert.ok(bindings.currentOwners.includes('tools/bidirectional/import.mjs')&&bindings.currentOwners.includes('tools/bidirectional/ts-lexical-evidence.mjs'));
@@ -31,6 +31,9 @@ test('all existing TS families and cases map exactly once; refined variants are 
   assert.ok(x.concepts.concepts.find(c=>c.id==='CALLABLE.generic-parameters').currentOwners.includes('tools/bidirectional/ts-type-spelling.mjs'));
   const typeContext='tools/bidirectional/ts-type-read-context.mjs';
   assert.deepEqual(x.concepts.concepts.filter(c=>c.currentOwners.includes(typeContext)).map(c=>c.id),[...["CALLABLE.definition-and-signature","CALLABLE.parameter-forms","CALLABLE.generic-parameters"],...x.concepts.concepts.filter(c=>c.domain==='TYPE').map(c=>c.id)]);
+  const admission='tools/bidirectional/project-map-admission.mjs';
+  assert.ok(x.concepts.ownership.mixed.includes(admission));
+  assert.deepEqual(x.concepts.concepts.filter(c=>c.currentOwners.includes(admission)).map(c=>c.id),["MODULE.module-boundaries","MODULE.package-resolution","MODULE.project-configuration"]);
   assert.equal(x.concepts.previousContract.unchangedProfileDigest,'b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc');
 });
 test('new source evidence rows and runtime coverage classifications do not alter concept identity or inherit credit',()=>{

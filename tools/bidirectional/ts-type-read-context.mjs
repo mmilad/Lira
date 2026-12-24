@@ -1,6 +1,7 @@
 // One isolated compiler unit owns its type origins, checker and diagnostics.
 // The caller keeps the same origin map for IR path finalization.
 import { ts } from "./platform.mjs";
+import { compilerComments } from "./ts-source-trivia.mjs";
 
 // LIRA-126: only compiler-proven tuple modifier/order errors keep their
 // exact native tuple text. This preserves raw diagnostic excerpts without
@@ -73,5 +74,20 @@ export function createTypeReadContext({file, checker, diagnostics}, origins) {
   function tupleHasFormDiagnostic(n) {
     return (n.getSourceFile()===file ? tupleDiagnostics : undefined)?.some(d=>d.start>=n.getStart() && d.end<=n.end);
   }
-  return { origins, hasExternalTypeUse, inExternalTypeApplication, hasStructuralDiagnostic, hasFunctionFormDiagnostic, hasGenericFormDiagnostic, tupleHasFormDiagnostic };
+  // New computation forms must not lose trivia formerly owned by opaque text.
+  let comments;
+  const hasInternalTypeTrivia = n => n.getSourceFile()===file && (comments??=compilerComments(file)).some(c=>c.pos>=n.getStart(file)&&c.end<=n.end);
+  const ownsTypeBinder = p => {
+    if(p.getSourceFile()!==file || !checker || !ts.isIdentifier(p.name)) return false;
+    const symbol=checker.getSymbolAtLocation(p.name);
+    return !!symbol && !!(symbol.flags&ts.SymbolFlags.TypeParameter) && symbol.declarations?.includes(p)===true;
+  };
+  // Compare actual raw compiler AST, not normalized parentheses or inferred types.
+  function sameTypeSyntax(n, spelling) {
+    const candidate=ts.createSourceFile("type.ts","type __Lira = "+spelling+";",ts.ScriptTarget.ES2022,true);
+    if(candidate.parseDiagnostics.length || candidate.statements.length!==1 || !ts.isTypeAliasDeclaration(candidate.statements[0])) return false;
+    function shape(node){const a=[node.kind];if(typeof node.text==="string")a.push(node.text);if(ts.isTemplateLiteralToken(node))a.push(node.rawText);ts.forEachChild(node,c=>{a.push(shape(c));});return a;}
+    return JSON.stringify(shape(n))===JSON.stringify(shape(candidate.statements[0].type));
+  }
+  return { origins, hasInternalTypeTrivia, ownsTypeBinder, sameTypeSyntax, hasExternalTypeUse, inExternalTypeApplication, hasStructuralDiagnostic, hasFunctionFormDiagnostic, hasGenericFormDiagnostic, tupleHasFormDiagnostic };
 }

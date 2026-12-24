@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { manifest, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
+import { createHash } from 'node:crypto';
+import { manifest, manifest11, MANIFEST_VERSION, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -69,7 +70,7 @@ test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earl
   assert.equal(p0.length,9);const repin=selectMapping('API-04.graph-native-separate');
   assert.equal(repin.evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(repin.fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
   const previous=spawnSync('git',['rev-parse','5dbd27499d7cb4ae83aa12435bc17261672f872a:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(previous.status,0);assert.equal(previous.stdout.trim(),'ed366791f0d64d1995405fbd67ba5785ce183df0');
-  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,11);
+  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,12);
   assert.doesNotThrow(()=>assertFixture(root,current(),repin));const old=spawnSync('git',['rev-parse','1600392e170ba7e01ddbbc424d26e41aaecfe227:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(old.status,0);assert.equal(old.stdout.trim(),'e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c');
   assert.equal(manifest.slice(12,24).filter(x=>x===repin||p0.includes(x)||["FUNC-01.function","CLASS-01.accessor"].includes(x.caseId)&&x.evidenceCommit==='b772acc2fed0a160d4b9cdefa96e8d42e9782675').length,12);assert.ok(manifest.length>=24);
   assert.deepEqual(manifest.slice(0,12).map(x=>x.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-03.namespace-reexport','MOD-03.star-reexport','FUNC-02.parameter-property','STMT-02.c-style-for','STMT-02.per-iteration-let','TYPE-06.keyof','TYPE-06.indexed-access']);
@@ -143,9 +144,9 @@ test('module P0 receipt batch appends exact ancestral cases and admits only two 
 });
 
 test('two fixed cache receipt modes pin their exact ancillary ancestors without exposing new selectors',()=>{
-  const base='2d4e053aa255b5f4f1aac359e351890ffc56b740', next=manifest.filter(x=>x.evidenceCommit===base);
+  const base='2d4e053aa255b5f4f1aac359e351890ffc56b740', next=manifest.slice(45,47);
   assert.deepEqual(manifest.filter(x=>x.cacheMode!==undefined).map(x=>[x.caseId,x.cacheMode]),[['API-04.frozen-slices','frozen-six'],['API-04.closed-real-maps','date-fns-closed']]);
-  assert.deepEqual(manifest.slice(45,47),next);assert.equal(next.length,2);
+  assert.equal(next.length,2);assert.equal(next[0].evidenceCommit,base);assert.equal(next[1].evidenceCommit,"f041c2cc8991cd9dddc0e3b5b56e8bcba92e36b1");
   assert.deepEqual(manifest.filter(x=>x.literalQuote!==undefined).map(x=>x.caseId),['MOD-01.emitted-js-mjs','API-03.type-value-lanes']);
   for(const entry of next){
     assert.doesNotThrow(()=>assertFixture(root,current(),entry),entry.caseId);
@@ -279,4 +280,24 @@ test('historical cache uses verified lock tarball bytes and leaves the designate
 test('module cycle receipt appends one fixed map without changing previous cache or history pins',()=>{
  const e=selectMapping('MOD-03.cycles');assert.equal(manifest.length,49);assert.equal(manifest[48],e);assert.equal(manifest[47].caseId,'API-01.previous-v2-reader');assert.deepEqual(e.axes,['nativeProjectResolution','sourceSpans','nativeReprintIr','nativeDiagnostics']);assert.equal(e.fixture,'test/api/native-module-cycles.test.mjs');assert.equal(e.fixtureBlob,'1f52c223fc945b4d93618e1df0ea74b356f1fb36');assert.equal(e.evidenceCommit,'c9ecd00d4dfdf4561737c8035ef8d67a064bf534');assert.doesNotThrow(()=>assertFixture(root,current(),e));assert.throws(()=>assertFixture(root,'ff89051b93aff52dfb6b8f49da5ad5c956fb2952',e),/not an ancestor/);assert.throws(()=>assertFixture(root,current(),{...e,test:'anything'}),/allowlisted object/);assert.throws(()=>parseRun(result(tap(e.test).replace('# pass 1','# pass 0')),e.test),/counts/);
  assert.deepEqual(selectBatch([e.caseId,manifest[0].caseId]),[manifest[0],e]);assert.equal(assertCacheAncillary(root,current(),e),null);assert.equal(assertHistoryAncillary(root,current(),e),null);
+});
+
+test('manifest 12 changes only the strengthened date-fns receipt and preserves the exact manifest 11 history',()=>{
+ const old=manifest11.find(x=>x.caseId==='API-04.closed-real-maps'),now=selectMapping(old.caseId);
+ assert.equal(MANIFEST_VERSION,12);
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest11)).digest('hex'),'9c36517ffe90b2bb12098135bffa7b8bb5aa0f91b9c960f481951208647b418d');
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'037e572b240bee39be088be40c36a35091d8ece2c3ec07d41629e16a642ca4bd');
+ assert.deepEqual(manifest.map(m=>m.caseId),manifest11.map(m=>m.caseId));
+ assert.deepEqual(manifest.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest11[i])).map(m=>m.caseId),[old.caseId]);
+ assert.equal(old.fixtureBlob,'c02566d887ae20be9ed06cf2b88b79b0f1225485');
+ assert.equal(now.fixtureBlob,'0da3f58ae7802babc4e801a1e43f74399a366288');
+ assert.equal(old.evidenceCommit,'2d4e053aa255b5f4f1aac359e351890ffc56b740');
+ assert.equal(now.evidenceCommit,'f041c2cc8991cd9dddc0e3b5b56e8bcba92e36b1');
+ assert.deepEqual({...now,fixtureBlob:old.fixtureBlob,evidenceCommit:old.evidenceCommit,compilerBasis:old.compilerBasis},old);
+ assert.match(now.compilerBasis,/Two exact files/);assert.ok(now.compilerBasis.includes("five authentic conditional/mapped roots"));
+ for(const m of [old,now]){
+  const blob=spawnSync('git',['rev-parse',m.evidenceCommit+':'+m.fixture],{cwd:root,encoding:'utf8'});assert.equal(blob.status,0);assert.equal(blob.stdout.trim(),m.fixtureBlob);
+ }
+ assert.throws(()=>assertFixture(root,current(),old),/allowlisted object/);
+ assert.doesNotThrow(()=>assertFixture(root,current(),now));
 });

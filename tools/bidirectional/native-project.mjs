@@ -15,6 +15,7 @@
 import { ts } from "./platform.mjs";
 import { diagnostic, librarySources } from "./compiler.mjs";
 import { DECLARATION_RESOLUTION } from "../project.mjs";
+import { isPackagePath, suppliedPathProblem, directoryPrefixes, foldedFileGroups, packageObject, supportedPackageType } from "./project-map-admission.mjs";
 
 const ROOT = "/project/", LIB = "/typescript-lib/";
 const key = name => name.startsWith(ROOT) ? name.slice(ROOT.length) : null;
@@ -37,7 +38,7 @@ const refusal = (code, message, extra = {}) => ({ origin: "api", code, severity:
 // their .d.ts/.d.mts declarations), a Lira source only the virtual resolver
 // reads, or a package.json the compiler may consult for module format.
 function kindOf(file,declarationMode=false) {
-  if (file === "package.json" || file.endsWith("/package.json")) return "package";
+  if (isPackagePath(file)) return "package";
   if (file.endsWith(".lira")) return "lira";
   if (/\.m?ts$/.test(file) || (declarationMode && file.endsWith(".cts"))) return "ts";
   return null;
@@ -48,10 +49,11 @@ function kindOf(file,declarationMode=false) {
 // systems reinterpret (backslash, drive colon, wildcards, control characters)
 // and no segment ending in a dot or space.
 function pathProblem(file) {
-  if (file !== file.normalize("NFC")) return ["path-not-canonical", `${JSON.stringify(file)} is not NFC-normalized.`];
-  if (!file.length || file.startsWith("/") || /[\u0000-\u001f\u007f\\:*?"<>|]/.test(file))
+  const fact=suppliedPathProblem(file);
+  if (fact==="nfc") return ["path-not-canonical", `${JSON.stringify(file)} is not NFC-normalized.`];
+  if (fact==="spelling")
     return ["invalid-native-path", `${JSON.stringify(file)} must be a project-relative POSIX path such as src/a.mts.`];
-  if (file.split("/").some(s => s === "" || s === "." || s === ".." || /[. ]$/.test(s)))
+  if (fact==="segment")
     return ["invalid-native-path", `${JSON.stringify(file)} has an empty, dot or trailing-dot segment.`];
   return null;
 }
@@ -70,13 +72,12 @@ function checkFiles(files, issues,declarationMode=false) {
     const kind = kindOf(file,declarationMode);
     if (!kind) { issues.push(refusal("unsupported-native-file", `${file} is not a .ts, .mts, .d.ts, .d.mts${declarationMode?", .cts, .d.cts":""}, .lira or package.json file.`, { file })); continue; }
     if (kind === "package") {
-      let parsed;
-      try { parsed = JSON.parse(files[file]); } catch { parsed = null; }
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      const parsed = packageObject(files[file]);
+      if (!parsed) {
         issues.push(refusal("invalid-package-json", `${file} must be a JSON object.`, { file }));
         continue;
       }
-      if(declarationMode&&Object.hasOwn(parsed,"type")&&!['module','commonjs'].includes(parsed.type)){
+      if(declarationMode&&!supportedPackageType(parsed)){
         issues.push(refusal("invalid-package-json",`${file} type must be module or commonjs in declaration resolution mode.`,{file}));continue;
       }
     }
@@ -84,25 +85,23 @@ function checkFiles(files, issues,declarationMode=false) {
   }
   // Case-insensitive file systems would merge these; a path cannot be both
   // a file and a directory. Every colliding path is reported.
-  const folded = new Map();
-  for (const file of names) folded.set(file.toLowerCase(), [...(folded.get(file.toLowerCase()) ?? []), file]);
+  const folded = foldedFileGroups(names);
   for (const group of folded.values()) if (group.length > 1)
     for (const file of group) issues.push(refusal("path-collision", `${file} differs from ${group.filter(f => f !== file).join(", ")} only by letter case.`, { file }));
   // Directory prefixes too: `A/x.ts` and `a/y.ts` would share one directory
   // on such a file system. Each file under a prefix spelled more than one way
   // is reported once, at its first such prefix.
-  const prefixesOf = file => { const out = []; for (let at = file.indexOf("/"); at >= 0; at = file.indexOf("/", at + 1)) out.push(file.slice(0, at)); return out; };
   const spellings = new Map();
-  for (const file of names) for (const dir of prefixesOf(file)) {
+  for (const file of names) for (const dir of directoryPrefixes(file)) {
     const fold = dir.toLowerCase();
     spellings.set(fold, new Set([...(spellings.get(fold) ?? []), dir]));
   }
   for (const file of names) {
-    for (const dir of prefixesOf(file)) {
+    for (const dir of directoryPrefixes(file)) {
       const clash = folded.get(dir.toLowerCase());
       if (clash) issues.push(refusal("path-collision", `${file} needs ${dir} as a directory, but ${clash.join(", ")} is a file.`, { file }));
     }
-    const mixed = prefixesOf(file).find(dir => spellings.get(dir.toLowerCase()).size > 1);
+    const mixed = directoryPrefixes(file).find(dir => spellings.get(dir.toLowerCase()).size > 1);
     if (mixed) issues.push(refusal("path-collision", `${file} is under ${mixed}, which differs from ${[...spellings.get(mixed.toLowerCase())].filter(d => d !== mixed).sort().join(", ")} only by letter case.`, { file }));
   }
   return accepted;

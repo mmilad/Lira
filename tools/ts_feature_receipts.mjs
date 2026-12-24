@@ -10,7 +10,8 @@ import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 11;
+export const MANIFEST_VERSION = 12;
+const VERSION = MANIFEST_VERSION;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -124,7 +125,17 @@ const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFr
 // Prior current pin ed366791f0d64d1995405fbd67ba5785ce183df0 at
 // 5dbd27499d7cb4ae83aa12435bc17261672f872a remains historical evidence.
 const CORE_REPIN_IDS=new Set(["FUNC-01.function","CLASS-01.accessor","FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);
-export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache,historyMapping,cycleMapping].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'799f7c0d7acb71ab851ac04ca385f1ab18b9f902',evidenceCommit:'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62'}:CORE_REPIN_IDS.has(m.caseId)?{...m,fixtureBlob:'c7b9a29e9248abf2292dc519c2956eead99f1858',evidenceCommit:'b772acc2fed0a160d4b9cdefa96e8d42e9782675'}:m));
+export const manifest11 = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache,historyMapping,cycleMapping].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'799f7c0d7acb71ab851ac04ca385f1ab18b9f902',evidenceCommit:'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62'}:CORE_REPIN_IDS.has(m.caseId)?{...m,fixtureBlob:'c7b9a29e9248abf2292dc519c2956eead99f1858',evidenceCommit:'b772acc2fed0a160d4b9cdefa96e8d42e9782675'}:m));
+// Version 12 changes only the strengthened real date-fns fixture/current
+// evidence commit and the literal bounded compiler basis. The complete v11
+// mapping and original fixture/cache evidence remain immutable in manifest11
+// and in the reviewed historical Git tree. No old result becomes a new receipt.
+const DATE_FNS_COMPUTATION_EVIDENCE='f041c2cc8991cd9dddc0e3b5b56e8bcba92e36b1';
+export const manifest=deepFreeze(manifest11.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
+  fixtureBlob:'0da3f58ae7802babc4e801a1e43f74399a366288',
+  evidenceCommit:DATE_FNS_COMPUTATION_EVIDENCE,
+  compilerBasis:m.compilerBasis.replace('Four files still have opaque descendants, raw AST differences separate.','Two exact files still have one opaque expression and one opaque type member; five authentic conditional/mapped roots in FPFn and FormatDistanceLocale and their raw AST parity are asserted. Other raw AST differences remain separate.')
+}:m));
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
 const normalize = x=>x.replace(/\r\n/g,'\n');

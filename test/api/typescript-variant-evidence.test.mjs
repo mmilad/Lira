@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,main} from '../../tools/ts_variant_evidence.mjs';
+import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,assertVariantSchema2History,variantHistoricalPins,main} from '../../tools/ts_variant_evidence.mjs';
 import {manifest} from '../../tools/ts_feature_receipts.mjs';
 const input=readVariantRegistry();
 const mutate=fn=>{const x=structuredClone(input);fn(x);assert.ok(validateVariantRegistry(x).length);};
@@ -10,7 +10,7 @@ test('atomic registry declares exactly six scoped proofs but all 243 required va
   assert.deepEqual([report.p0.length,report.concepts.length,report.mappedAssertions],[199,44,6]);
   assert.ok([...report.p0,...report.concepts].every(v=>v.assessment==='unassessed'));
   assert.equal(report.p0.find(v=>v.id==='MOD-03.cycles#runtime').declaredProofIds.length,2);
-  assert.equal(report.registrySchemaVersion,2);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
+  assert.equal(report.registrySchemaVersion,3);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
   assert.equal(manifest.length,49);assert.equal(input.registry.mappings.filter(m=>m.oldReceiptCaseId!==null).length,1);
 });
 test('registry rejects unknown, dropped, duplicate, widened or forged assertion and pin data',()=>{
@@ -23,16 +23,22 @@ test('registry rejects unknown, dropped, duplicate, widened or forged assertion 
     r=>r.threshold='complete',r=>r.profile='other',r=>r.independentReview={verified:true},r=>r.mappings[0].assessment='complete',r=>r.mappings[0].skip=true,
   ];for(const fn of mutations)mutate(x=>fn(x.registry));
 });
-test('reviewed schema-2 helper successor retains exact original policy and rejects mismatched history',()=>{
+test('reviewed schema-3 successor retains exact schema-1 and schema-2 policies and rejects mismatched history',()=>{
   const r=input.registry,p=r.previousPolicy,m=r.mappings.find(m=>m.id==='trivia-line-gap');
-  assert.equal(r.schemaVersion,2);assert.equal(r.baselineCommit,'5c8aecc272fba257a66cbf3d785cd5052b5b211d');assert.equal(p.registryBlob,'a04c2ae1cc7c1942ad27a6372ec6ab29dbd55eb9');assert.equal(p.policyDigest,'a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590');
+  assert.equal(r.schemaVersion,3);assert.equal(r.baselineCommit,'5c8aecc272fba257a66cbf3d785cd5052b5b211d');assert.equal(p.registryBlob,'a04c2ae1cc7c1942ad27a6372ec6ab29dbd55eb9');assert.equal(p.policyDigest,'a528877302060cfecb2c253fa0a26ebebcefa432eb2c0bab27ff8fee68f9d590');
   const emitter=m.helperPins.find(x=>x.path==='tools/emitters.mjs'),leaf=m.helperPins.find(x=>x.path==='tools/bidirectional/ts-type-spelling.mjs');
   assert.deepEqual(emitter,{path:'tools/emitters.mjs',blob:'d18b576845b659618f16a69d2ef8a72f0dbc453a',originCommit:'63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549'});
-  assert.deepEqual(leaf,{path:'tools/bidirectional/ts-type-spelling.mjs',blob:'e0842d3211c9895e768bda8d13526588ef3c31d0',originCommit:'63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549'});
-  const previous=structuredClone(r);previous.schemaVersion=1;delete previous.previousPolicy;const old=previous.mappings.find(m=>m.id==='trivia-line-gap');old.helperPins.splice(old.helperPins.findIndex(x=>x.path==='tools/emitters.mjs'),2,{path:'tools/emitters.mjs',blob:'b0da4abe17a144bdc03c3cbecd0b570d343dcc04'});
+  assert.deepEqual(leaf,{path:'tools/bidirectional/ts-type-spelling.mjs',blob:'a4f97ba2be3bcaa7e735472d6c4995e6359a74dc',originCommit:'abbf9c6a81c8e77b5c56ba722e28ac902aeb81da'});
+  const runner=r.sharedPins.find(x=>x.path==='tools/ts_feature_receipts.mjs');
+  assert.deepEqual(runner,{path:'tools/ts_feature_receipts.mjs',blob:'90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c',originCommit:'bb7b9268132c248590a096328b4f418701f3f26e'});
+  const h=r.previousSchema2;assert.equal(h.registryCommit,'5f1cada57b7b0f75a64ede00e1d23b7de8944e01');assert.equal(h.registryBlob,'80e8321b9f5e9b5e9819b6e1e78ef1c8ffc83b0a');assert.equal(h.policyDigest,'9bca51ee9fa53a71fc9d2ec9a687de0d6e9f3b21000a178727322cf4b9d24d7e');
+  assert.equal(variantHistoricalPins().length,5);assert.ok(variantHistoricalPins().every(Object.isFrozen));
+  const v2=structuredClone(r);v2.schemaVersion=2;delete v2.previousSchema2;v2.sharedPins[v2.sharedPins.findIndex(p=>p.path===runner.path)]={path:runner.path,blob:'daa29eea13e4c3425cea83788f653dbdd34149e8'};const v2m=v2.mappings.find(x=>x.id===m.id);v2m.helperPins[v2m.helperPins.findIndex(p=>p.path===leaf.path)]={path:leaf.path,blob:'e0842d3211c9895e768bda8d13526588ef3c31d0',originCommit:'63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549'};
+  assert.doesNotThrow(()=>assertVariantSchema2History(v2,r));assert.throws(()=>assertVariantSchema2History(r,r),/Historical schema-2/);
+  const previous=structuredClone(v2);previous.schemaVersion=1;delete previous.previousPolicy;const old=previous.mappings.find(m=>m.id==='trivia-line-gap');old.helperPins.splice(old.helperPins.findIndex(x=>x.path==='tools/emitters.mjs'),2,{path:'tools/emitters.mjs',blob:'b0da4abe17a144bdc03c3cbecd0b570d343dcc04'});
   assert.doesNotThrow(()=>assertVariantSuccessorHistory(previous,r));
   const stale=structuredClone(previous);stale.mappings.find(m=>m.id==='trivia-line-gap').helperPins.find(x=>x.path==='tools/emitters.mjs').blob=emitter.blob;assert.throws(()=>assertVariantSuccessorHistory(stale,r),/Historical variant policy differs/);
-  for(const fn of [x=>delete x.previousPolicy,x=>x.previousPolicy.supersededHelper.blob=emitter.blob,x=>x.previousPolicy.registryBlob='0'.repeat(40),x=>x.mappings.find(m=>m.id==='trivia-line-gap').helperPins.splice(m.helperPins.findIndex(p=>p.path===leaf.path),1),x=>x.mappings.find(m=>m.id==='trivia-line-gap').helperPins.find(p=>p.path===emitter.path).originCommit=r.baselineCommit,x=>x.mappings.find(m=>m.id==='trivia-line-gap').helperPins.find(p=>p.path===emitter.path).blob=p.supersededHelper.blob,x=>x.mappings[0].helperPins[0].originCommit=emitter.originCommit])mutate(data=>fn(data.registry));
+  for(const fn of [x=>delete x.previousSchema2,x=>x.previousSchema2.registryBlob="0".repeat(40),x=>x.previousSchema2.policyDigest="0".repeat(64),x=>x.previousSchema2.manifestDigest="0".repeat(64),x=>x.previousSchema2.supersededPins.pop(),x=>x.sharedPins.find(p=>p.path===runner.path).blob=v2.sharedPins.find(p=>p.path===runner.path).blob,x=>x.sharedPins.find(p=>p.path===runner.path).originCommit=r.baselineCommit,x=>x.mappings.find(m=>m.id==="trivia-line-gap").helperPins.find(p=>p.path===leaf.path).originCommit=v2m.helperPins.find(p=>p.path===leaf.path).originCommit,x=>delete x.previousPolicy,x=>x.previousPolicy.supersededHelper.blob=emitter.blob,x=>x.previousPolicy.registryBlob='0'.repeat(40),x=>x.mappings.find(m=>m.id==='trivia-line-gap').helperPins.splice(m.helperPins.findIndex(p=>p.path===leaf.path),1),x=>x.mappings.find(m=>m.id==='trivia-line-gap').helperPins.find(p=>p.path===emitter.path).originCommit=r.baselineCommit,x=>x.mappings.find(m=>m.id==='trivia-line-gap').helperPins.find(p=>p.path===emitter.path).blob=p.supersededHelper.blob,x=>x.mappings[0].helperPins[0].originCommit=emitter.originCommit])mutate(data=>fn(data.registry));
 });
 test('companion mandatory scope, NA and profile drift reject while ordinary matrix evidence-only growth is accepted',()=>{
   mutate(x=>x.p0.cases[0].variants[0].assertions='anything');
