@@ -145,7 +145,7 @@ test("Immer-shaped probes: isDraft(value: any) and AnyMap | AnyObject", () => {
     "export function has(thing: AnyMap | AnyObject, prop: string): boolean {\n  return true\n}\n";
   const r = read(source);
   assert.deepEqual([r.ir.body[0].op, r.ir.body[1].op], ["ts.type_alias", "ts.type_alias"]);
-  assert.equal(r.ir.body[0].type.syntax,"TypeLiteral");
+  assert.deepEqual(r.ir.body[0].type,{kind:"ts.type_literal",members:[{kind:"ts.index_signature",parameter:{name:"key",type:"string"},type:{kind:"ts.any"}}]});
   assert.deepEqual(r.ir.body[1].type,{kind:"ts.generic",name:"Map",args:[{kind:"ts.any"},{kind:"ts.any"}]});
   assert.deepEqual(typesOf(r, 2), [{ kind: "ts.any" }]);
   assert.deepEqual(typesOf(r, 3), [{ kind: "ts.union", types: ["AnyMap", "AnyObject"] }, "string"]);

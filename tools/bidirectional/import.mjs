@@ -2,7 +2,7 @@ import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
-import { TS_HELPERS } from "../emitters.mjs";
+import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
 // ts.SyntaxKind maps some values to range markers such as FirstStatement.
@@ -134,6 +134,67 @@ const tupleDiagnosticsByFile = new WeakMap();
 const NATIVE_GENERIC_FORM_DIAGNOSTICS = new Set([2314,2344,2707]);
 const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2677,2680,2706,...NATIVE_GENERIC_FORM_DIAGNOSTICS]);
 const functionTypeDiagnosticsByFile = new WeakMap();
+// Native structural forms preserve exact syntax when the isolated compiler
+// diagnoses any part of the newly modeled form. Do not normalize excerpts.
+const structuralDiagnosticsByFile = new WeakMap();
+const structuralCheckersByFile = new WeakMap();
+// The single-unit compiler deliberately does not resolve other files. A
+// checker alias to an external module can hide a constraint error (TS2344)
+// or a structural incompatibility from this pass. Keep the newly modeled
+// native syntax exact at the smallest uncertain boundary when its writer
+// would respell any token/trivia that a project diagnostic might quote.
+function inferredClassShape(d) {
+  return d.members.some(m=>{
+    if(ts.isPropertyDeclaration(m)) return !m.type;
+    if(ts.isMethodDeclaration(m)||ts.isGetAccessorDeclaration(m)) return !m.type || m.parameters.some(p=>!p.type);
+    if(ts.isConstructorDeclaration(m)||ts.isSetAccessorDeclaration(m)) return m.parameters.some(p=>!p.type);
+    return false;
+  });
+}
+function externalTypeReference(n,seen=new Set()) {
+  const checker=structuralCheckersByFile.get(n.getSourceFile());
+  if(!checker) return false;
+  if(ts.isImportTypeNode(n)) return true;
+  let name=ts.isTypeReferenceNode(n)?n.typeName:ts.isExpressionWithTypeArguments(n)?n.expression:ts.isTypeQueryNode(n)?n.exprName:ts.isComputedPropertyName(n)?n.expression:null;
+  if(!name) return false;
+  while(ts.isQualifiedName(name)||ts.isPropertyAccessExpression(name)) name=ts.isQualifiedName(name)?name.left:name.expression;
+  if(!ts.isIdentifier(name)) return true;
+  const symbol=checker.getSymbolAtLocation(name);
+  if(!symbol || (symbol.flags&ts.SymbolFlags.Alias)) return true;
+  const local=(symbol.declarations??[]).filter(d=>d.getSourceFile()===n.getSourceFile());
+  // Check query-dependent uncertainty before the visited-type guard: a
+  // prior ordinary type reference to a class is not proof of its value type.
+  if(local.length&&(ts.isTypeQueryNode(n)||ts.isComputedPropertyName(n))) return true;
+  if(seen.has(symbol)) return false;
+  seen.add(symbol);
+  // Local value types can be inferred through arbitrarily many initializer,
+  // factory and function-body references. The isolated checker cannot prove
+  // their project-dependent types. A local typeof/computed-key symbol or a
+  // class with inferred member types is uncertain, not a guessed constraint.
+  // The caller still keeps valid original spellings structured when exact.
+  // Local named type declarations can also transitively carry a constraint;
+  // follow same-file type syntax only, with a visited set for recursion.
+  return local.some(d=>{
+    if(ts.isModuleDeclaration(d)) return true;
+    if(ts.isClassDeclaration(d)&&inferredClassShape(d)) return true;
+    return (ts.isTypeAliasDeclaration(d)||ts.isTypeParameterDeclaration(d)||ts.isInterfaceDeclaration(d)||ts.isClassDeclaration(d)) && searchExternalTypeUse(d,seen);
+  });
+}
+function searchExternalTypeUse(n,seen) { return externalTypeReference(n,seen) || !!ts.forEachChild(n,c=>searchExternalTypeUse(c,seen)); }
+function hasExternalTypeUse(n) { return searchExternalTypeUse(n,new Set()); }
+function inExternalTypeApplication(n) {
+  for(let parent=n.parent;parent;parent=parent.parent) {
+    if((ts.isTypeReferenceNode(parent)||ts.isExpressionWithTypeArguments(parent)) && parent.typeArguments?.some(a=>a.pos<=n.pos&&a.end>=n.end) && externalTypeReference(parent)) return true;
+    if(ts.isStatement(parent)) break;
+  }
+  return false;
+}
+function exactStructuralType(n,uncertain) {
+  const value=type(n,true);
+  if(!uncertain || emitTsType(value)===n.getText()) return value;
+  const retained=opaque(n,"kind");typeOrigins?.set(retained,n);return retained;
+}
+const hasStructuralDiagnostic = n => structuralDiagnosticsByFile.get(n.getSourceFile())?.some(d => d.start < n.end && d.end > n.getStart());
 const hasFunctionFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
 const hasGenericFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>NATIVE_GENERIC_FORM_DIAGNOSTICS.has(d.code) && d.start>=n.getStart() && d.end<=n.end);
 function tupleHasFormDiagnostic(n) {
@@ -146,7 +207,7 @@ function tupleHasFormDiagnostic(n) {
 // (ts.paren), and a form the writer would respell (a function type, whose
 // parameter names it renames, or a list or nullable type with an opaque
 // part, which it would parenthesize) stays opaque text instead.
-const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple", "ts.function"]);
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple", "ts.function", "ts.type_literal"]);
 function type(n, exact = false) {
   if (!n) return null;
   try {
@@ -188,27 +249,83 @@ function nativeLiteralType(n) {
 // LIRA-128: these binders are type syntax, not executable parameter or
 // type declarations in the lexical runtime graph. Their original nodes own
 // their spans, including unbounded type parameters and named callback inputs.
-function nativeTypeParameters(n) {
+function nativeTypeParameters(n, structural=false) {
   if (!n.typeParameters) return {};
   if (!simpleTypeParameters(n)) reject(n,"Unsupported native type parameter modifier");
+  const uncertain=structural && n.typeParameters.some(hasExternalTypeUse);
   return {typeParameters:n.typeParameters.map(p=>{
     const entry={name:identifier(p.name)};
-    if(p.constraint) entry.constraint=type(p.constraint,true);
-    if(p.default) entry.default=type(p.default,true);
+    if(p.constraint) entry.constraint=exactStructuralType(p.constraint,uncertain);
+    if(p.default) entry.default=exactStructuralType(p.default,uncertain);
     typeOrigins?.set(entry,p);
     return entry;
   })};
 }
-function nativeFunctionType(n) {
-  if (hasFunctionFormDiagnostic(n) || !n.type || n.parameters.some(p=>p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name))) reject(n,"Unsupported or invalid function type form stays exact text");
-  const params=n.parameters.map(p=>{
+function nativeSignatureParameters(n) {
+  if (hasFunctionFormDiagnostic(n) || !n.type || n.parameters.some(p=>p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name))) reject(n,"Unsupported or invalid type signature stays exact text");
+  return n.parameters.map(p=>{
     const entry={name:identifier(p.name),type:type(p.type,true)};
     if(p.dotDotDotToken) entry.rest=true;
     if(p.questionToken) entry.optional=true;
     typeOrigins?.set(entry,p);
     return entry;
   });
-  return {kind:"ts.function",...nativeTypeParameters(n),params,returns:returnType(n,n.type,true)};
+}
+function nativeFunctionType(n) {
+  return {kind:"ts.function",...nativeTypeParameters(n),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
+}
+// LIRA-130: type-only members preserve order, exact binder and member ranges.
+// A member has no executable body, declaration in the runtime graph, or
+// synthesized default. An unsupported member is an explicit opaque child.
+function nativeTypeMember(n) {
+  let value;
+  try {
+    if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed signature stays exact text");
+    if (ts.isPropertySignature(n) && n.type && !n.initializer) {
+      const modifiers=flags(n,["readonly"]);
+      value={kind:"ts.property_signature",name:identifier(n.name),type:type(n.type,true),...(modifiers.readonly?{readonly:true}:{}),...(n.questionToken?{optional:true}:{})};
+    } else if (ts.isIndexSignatureDeclaration(n) && n.parameters.length===1 && !n.typeParameters) {
+      const modifiers=flags(n,["readonly"]);
+      const parameter=nativeSignatureParameters(n)[0];
+      if(parameter.optional || parameter.rest || parameter.name==="this") reject(n,"Unsupported index binder");
+      value={kind:"ts.index_signature",parameter,type:type(n.type,true),...(modifiers.readonly?{readonly:true}:{})};
+    } else if (ts.isMethodSignature(n) || ts.isCallSignatureDeclaration(n) || ts.isConstructSignatureDeclaration(n)) {
+      flags(n,[]);
+      const method=ts.isMethodSignature(n);
+      value={kind:method?"ts.method_signature":ts.isCallSignatureDeclaration(n)?"ts.call_signature":"ts.construct_signature",...(method?{name:identifier(n.name),...(n.questionToken?{optional:true}:{})}:{}),...nativeTypeParameters(n,true),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
+    } else reject(n,"Unsupported structural type member");
+    if((hasExternalTypeUse(n)||inExternalTypeApplication(n)) && emitNativeTypeMember(value)!==n.getText()) reject(n,"Project-dependent signature spelling stays exact text");
+  } catch(error) {
+    if(!(error instanceof Unsupported)) throw error;
+    value=opaque(n,"kind");
+  }
+  typeOrigins?.set(value,n);
+  return value;
+}
+function plainRecord(n) {
+  return n.members.length>0 && n.members.every(m=>ts.isPropertySignature(m) && !m.questionToken && !m.modifiers?.length && !!m.type && ts.isIdentifier(m.name) && m.name.getText()===m.name.text);
+}
+function nativeTypeLiteral(n) {
+  if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed structural type stays exact text");
+  const value={kind:"ts.type_literal",members:n.members.map(nativeTypeMember)};
+  if(inExternalTypeApplication(n) && emitTsType(value)!==n.getText()) reject(n,"Project-dependent type literal spelling stays exact text");
+  return value;
+}
+function needsNativeInterface(n) {
+  return !!n.typeParameters || !!n.heritageClauses?.length || n.modifiers?.some(t=>t.kind!==K.ExportKeyword) || n.members.some(m=>
+    ts.isPropertySignature(m) ? !m.type || !!m.questionToken || !!m.modifiers?.length || !ts.isIdentifier(m.name) :
+    !ts.isMethodSignature(m) || !!m.questionToken || !ts.isIdentifier(m.name));
+}
+function nativeInterfaceHeritage(n) {
+  return (n.heritageClauses??[]).flatMap(clause=>{
+    if(clause.token!==K.ExtendsKeyword) reject(clause,"Unsupported interface heritage");
+    return clause.types.map(h=>{
+      let entry={name:identifier(h.expression),...(h.typeArguments?.length?{args:h.typeArguments.map(a=>type(a,true))}:{})};
+      if(hasExternalTypeUse(h) && emitNativeHeritageEntry(entry)!==h.getText()) entry=opaque(h,"kind");
+      typeOrigins?.set(entry,h);
+      return entry;
+    });
+  });
 }
 const nativeTypeShape = value => value && typeof value === "object" && (value.kind === "opaque" || value.kind?.startsWith("ts.") || Object.values(value).some(nativeTypeShape));
 function modeledType(n, exact) {
@@ -283,13 +400,10 @@ function modeledType(n, exact) {
   // null, void (a missing result) and an omitted annotation (null).
   if (n.kind === K.UndefinedKeyword) return { kind: "ts.undefined" };
   // LIRA-84: { a: T; b: U } with plain required fields is a record type.
-  if (ts.isTypeLiteralNode(n) && n.members.length) {
-    return { kind: "record", fields: n.members.map(m => {
-      if (!ts.isPropertySignature(m) || m.questionToken || m.modifiers?.length || !m.type || !ts.isIdentifier(m.name))
-        reject(m, "Record type fields are required, plain and typed");
-      return { name: identifier(m.name), type: part(m.type) };
-    }) };
+  if (ts.isTypeLiteralNode(n) && plainRecord(n)) {
+    return { kind: "record", fields: n.members.map(m => ({ name: identifier(m.name), type: part(m.type) })) };
   }
+  if (ts.isTypeLiteralNode(n)) return nativeTypeLiteral(n);
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);
   // Keep the existing proven portable D071 subset unchanged; a native
   // callback cannot use that spelling because parameter names are significant
@@ -335,7 +449,7 @@ function predicate(owner, n) {
   if (ts.isThisTypeNode(subject)) {
     const host = owner.parent;
     if (!(ts.isMethodDeclaration(owner) || ts.isMethodSignature(owner)) ||
-        !(ts.isClassLike(host) || ts.isInterfaceDeclaration(host)) ||
+        !(ts.isClassLike(host) || ts.isInterfaceDeclaration(host) || ts.isTypeLiteralNode(host)) ||
         (owner.modifiers ?? []).some(m => m.kind === K.StaticKeyword)) reject(n, "A this predicate needs a non-static method");
     value.receiver = true;
   } else {
@@ -395,6 +509,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const { file, checker, syntax, diagnostics } = compileUnit(source);
   tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
   functionTypeDiagnosticsByFile.set(file,diagnostics.filter(d=>FUNCTION_TYPE_FORM_DIAGNOSTICS.has(d.code)));
+  structuralDiagnosticsByFile.set(file,diagnostics);
+  structuralCheckersByFile.set(file,checker);
   const base = { source, fileName: file.fileName, diagnostics };
   // True when an identifier resolves to the standard library, not to user code.
   const isGlobal = (n, name) => {
@@ -433,7 +549,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // modeling attempt can remove the ones it added (see ordinaryOrChain).
   const opaqueOrder = [];
   const signatureNodes = new Set();
-  const nativeAliasNodes = new Set();
+  const nativeTypeDeclarationNodes = new Set();
   const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
   const checkpoint = () => ({ refs: references.length, decls: declaredNodes.length, kept: opaqueOrder.length });
   function rollback({ refs, decls, kept }) {
@@ -1124,9 +1240,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isVariableStatement(n)) return variable(n);
     // LIRA-84: type User = { ... } names a record type.
     if (ts.isTypeAliasDeclaration(n)) {
-      // Preserve the established portable record aliases. Unsupported record
-      // members are represented under a native alias as opaque type text.
-      if (!n.typeParameters && ts.isTypeLiteralNode(n.type) && !directRecursiveAlias(n)) {
+      // Preserve the established portable record aliases. Other structural
+      // member forms use a native alias, with explicit opaque children.
+      if (!n.typeParameters && ts.isTypeLiteralNode(n.type) && plainRecord(n.type) && !directRecursiveAlias(n)) {
         try {
           const value=declare(n,{op:"define",kind:"type",name:identifier(n.name),modifiers:flags(n,["export"]),type:modeledType(n.type)});
           return mark(n,value);
@@ -1139,15 +1255,25 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const value={op:"ts.type_alias",name:identifier(n.name),modifiers,...nativeTypeParameters(n),type:type(n.type,true)};
       // A type alias is not a runtime declaration. Project type-only exports
       // have a separate declaration lane; value reads must not bind here.
-      nativeAliasNodes.add(n);
+      nativeTypeDeclarationNodes.add(n);
+      return mark(n,value);
+    }
+    if (ts.isInterfaceDeclaration(n) && needsNativeInterface(n)) {
+      if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed interface stays exact text");
+      const modifiers=flags(n,["export","declare"]);
+      const order=(n.modifiers??[]).map(t=>t.getText());
+      if(order.includes("declare") && order.indexOf("declare")<order.indexOf("export")) reject(n,"Unsupported interface modifier order");
+      const heritage=nativeInterfaceHeritage(n);
+      const value={op:"ts.interface",name:identifier(n.name),modifiers,...nativeTypeParameters(n,true),...(heritage.length?{heritage}:{}),members:n.members.map(nativeTypeMember)};
+      nativeTypeDeclarationNodes.add(n);
       return mark(n,value);
     }
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
       const isClass = ts.isClassDeclaration(n);
       // LIRA-115 (D113): a class may declare plain, constrained and defaulted
       // type parameters (TypeScript only); modifiers (in, out, const) and
-      // generic interfaces keep the declaration opaque. A heritage clause
-      // with type arguments stays opaque too (below).
+      // class heritage with type arguments stay opaque. Native interfaces
+      // were handled above; the legacy portable interface subset is retained.
       if (!n.name || (n.typeParameters && (!isClass || !simpleTypeParameters(n)))) reject(n);
       let base = null;
       const implemented = [];
@@ -1297,7 +1423,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       }
       const target = unresolvedOverload ? undefined : scopeNames.get(origin);
       // A name declared inside opaque text is "opaque", never "external".
-      const binding = nativeAliasNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
+      const binding = nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
         : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";

@@ -1,7 +1,8 @@
 // LIRA-115 (D113): a class may declare plain, constrained and defaulted type
 // parameters (TypeScript only), with the exact type nodes of D105-D110.
-// Heritage clauses with type arguments, type parameter modifiers and generic
-// interfaces keep the declaration opaque. In a generic class a constructor
+// Class heritage clauses with type arguments and class type parameter
+// modifiers remain opaque; LIRA-130 now models native generic interfaces.
+// In a generic class a constructor
 // with parameter properties kept its exact text (D113, and since LIRA-116,
 // D114, in every class). D115 models it as written, with ts.parameter_property
 // parameters printed back in the constructor signature: still no field or
@@ -249,16 +250,15 @@ test("constrained and defaulted class type parameters keep their exact bounds; a
   assert.deepEqual(nodeNext(source), []);
 });
 
-test("generic heritage, type parameter modifiers and generic interfaces keep the declaration opaque", () => {
+test("class generic heritage and class type parameter modifiers keep the declaration opaque", () => {
   for (const [label, source, at] of [
     ["generic extends", "export class Base<T> {\n}\nexport class Derived<T> extends Base<T> {\n}\n", 1],
     ["generic implements", "export interface Face<T> {\n  v: T\n}\nexport class Impl<T> implements Face<T> {\n  v!: T\n}\n", 1],
     ["const type parameter", "export class C<const T> {\n}\n", 0],
     ["variance modifier", "export class V<out T> {\n}\n", 0],
-    ["generic interface", "export interface G<T> {\n  v: T\n}\n", 0],
   ]) {
     const r = read(source);
-    assert.deepEqual([r.ir.body[at].op, r.ir.body[at].syntax], ["opaque", label === "generic interface" ? "InterfaceDeclaration" : "ClassDeclaration"], label);
+    assert.deepEqual([r.ir.body[at].op, r.ir.body[at].syntax], ["opaque", "ClassDeclaration"], label);
     exact(source);
     nodeNext(source);
   }
