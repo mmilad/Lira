@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a9be-195a-7efe-923f-13a96c39bd19",
+  "number": 186,
+  "title": "Defer optional data-format adapters for configuration and custom settings",
+  "kind": "task",
+  "description": "Discovery/design only after the module SDK is conformant and a concrete consumer and format are identified. Check whether trusted external writers can render typed structured data through existing validated contracts or need a separate data-domain adapter; do not require any core API expansion. Direct keyword or field mapping is suitable only when structure and semantics match. Lists, maps, scalars and their types, shape/schema constraints, quoting/escaping, format-specific validation and context-dependent distinctions (such as JSON string keys versus code identifiers or YAML plain scalars versus typed values) belong to the adapter. Use ordinary local parser/emitter rules only when needed by a real format, not a speculative rule DSL, arbitrary adjacent-token remapping or executable config evaluation. No shipped formats, no reader/writer code or runtime claims; no dependency from TS readiness, module or optional project SDK. Separate owner approval required before implementation.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [
+    "deferred",
+    "planning-only",
+    "owner-review-required"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "The owner wants eventual configuration and custom settings generation, but not as a primary goal or a dependency of core conversion or TypeScript readiness.",
+  "acceptance": [
+    {
+      "text": "Record concrete consumer and data format plus actual needs after LIRA-181 and owner review",
+      "met": false
+    },
+    {
+      "text": "Compare existing contracts against typed maps lists scalars and schema requirements without imposing a new core API",
+      "met": false
+    },
+    {
+      "text": "Specify deterministic mapping and quoting escaping validation refusal with authored matching and context-sensitive positive and negative examples",
+      "met": false
+    },
+    {
+      "text": "Do not add speculative rule DSL or executable config evaluation and do not claim new formats or language support",
+      "met": false
+    },
+    {
+      "text": "Verify no dependency on this ticket from SDK or TypeScript readiness and no implementation before separate owner approval",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot Planning",
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md"
+  ],
+  "createdAt": "2026-12-24T20:28:57.562Z",
+  "updatedAt": "2026-12-24T20:28:57.562Z"
+}

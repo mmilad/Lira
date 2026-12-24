@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a9bf-04e1-7d4d-9acf-f4cf8f18e69e",
+  "ticketId": "01a2a9be-195a-7efe-923f-13a96c39bd19",
+  "body": "Team handoff | planning only | Dot Planning | independent reviewer | Review only. Branch dot/module-imports-config-planning from published develop 1b4cd8912025939808c12a9263f99b5952ce78cf. Owner approved planning, not implementation. Optional config adapters are deferred and must not block core/TypeScript readiness. Plantool validate/check and dependency graph passed; no product changes.",
+  "author": "Dot Planning",
+  "createdAt": "2026-12-24T20:29:57.857Z"
+}
