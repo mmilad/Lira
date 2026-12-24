@@ -28,6 +28,26 @@ function emitTsImportSpecifier(source) {
   return source;
 }
 
+// LIRA-136: extensionless relative specifiers may get TS2834/TS2835 only
+// under the project compiler. Keep their original literal token if printing
+// the cooked value would change its spelling. Other module spelling remains
+// on the established canonical path (including D098 diagnostic identity).
+export function needsModuleSpelling(source, text) {
+  return typeof source === "string" && typeof text === "string" &&
+    /^\.{1,2}(?:\/|$)/.test(source) && (!source.split("/").at(-1).includes(".") || [".",".."].includes(source.split("/").at(-1))) &&
+    text !== JSON.stringify(source);
+}
+function emitModuleSpelling(node, imported) {
+  const canonical = JSON.stringify(emitTsImportSpecifier(node.source));
+  if (node.sourceSpelling === undefined) return canonical;
+  const spelling = node.sourceSpelling;
+  if (!imported || !spelling || spelling.kind !== "ts.module_spelling" || Object.keys(spelling).length !== 2 ||
+      !needsModuleSpelling(node.source, spelling.text) || !validNativeTypeLiteral("string", spelling.text)) throw Error("Invalid module specifier spelling");
+  // One lexical token only. The public checked emitter reimports and compares
+  // the cooked source field as well as the spelling, refusing stale edits.
+  return spelling.text;
+}
+const emitModuleSpellingTraced = (node, imported) => node.sourceSpelling ? emitModuleTokenTraced(node.sourceSpelling, node, imported) : emitModuleSpelling(node, imported);
 function isPrintCallee(callee) {
   return callee?.kind === "ref" && !callee.ordinary && callee.name === "print";
 }
@@ -1232,23 +1252,24 @@ function emitTsDeclRaw(node, imported) {
   // LIRA-84: a named record type.
   if (node.op === "define" && node.kind === "type") return `${node.modifiers?.export ? "export " : ""}type ${node.name} = ${emitTsType(node.type)};`;
   if (node.op === "import") {
-    const from = emitTsImportSpecifier(node.source);
+    const from = emitModuleSpellingTraced(node, imported);
     // LIRA-102: whole-clause `import type` and per-item `type` keep their form.
     const whole = node.typeOnly === true ? "type " : "";
     if (node.style === "namespace") {
-      return `import ${whole}* as ${node.alias} from ${JSON.stringify(from)};`;
+      return `import ${whole}* as ${node.alias} from ${from};`;
     }
     // LIRA-106: `import type D from`.
-    if (node.style === "default") return `import ${whole}${node.items[0].alias} from ${JSON.stringify(from)};`;
+    if (node.style === "default") return `import ${whole}${node.items[0].alias} from ${from};`;
     const parts = node.items.map((it) =>
       (it.typeOnly === true ? "type " : "") + (it.alias ? `${it.name} as ${it.alias}` : it.name),
     );
-    return `import ${whole}{ ${parts.join(", ")} } from ${JSON.stringify(from)};`;
+    return `import ${whole}{ ${parts.join(", ")} } from ${from};`;
   }
   if (node.op === "export") {
+    if (node.sourceSpelling !== undefined && typeof node.source !== "string") throw Error("A local export cannot carry a module specifier spelling");
     // LIRA-103: `export type`, per-item `type` and `from` keep their form.
     const whole = node.typeOnly === true ? "type " : "";
-    const from = typeof node.source === "string" ? ` from ${JSON.stringify(emitTsImportSpecifier(node.source))}` : "";
+    const from = typeof node.source === "string" ? ` from ${emitModuleSpellingTraced(node, imported)}` : "";
     // LIRA-104: `export * from` and `export type * from`.
     if (node.style === "star") return `export ${whole}*${from};`;
     // LIRA-105: `export * as ns from` and `export type * as ns from`.
@@ -1653,6 +1674,7 @@ const traced = emit => (node, ...rest) => {
   const lead = /^\s*/.exec(out)[0], tail = /\s*$/.exec(out.slice(lead.length))[0];
   return lead + OPEN + path + MID + out.slice(lead.length, out.length - tail.length) + CLOSE + tail;
 };
+const emitModuleTokenTraced = traced((_spelling, node, imported) => emitModuleSpelling(node, imported));
 const emitTsExpr = traced(emitTsExprRaw), emitPyExpr = traced(emitPyExprRaw);
 const emitTsSpreadTraced = traced(emitTsArgumentRaw);
 const emitTsDefaultTraced = traced(emitTsDefaultRaw);

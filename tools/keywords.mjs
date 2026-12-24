@@ -225,6 +225,7 @@ export function keywordsOf(ir) {
       case "define": return define(n, path);
       case "import":
         out.push({ keyword: n.style === "namespace" ? "decl.import.namespace" : "decl.import", path });
+        if (n.sourceSpelling) out.push({keyword:"ts.module_spelling",path:path+"/sourceSpelling"});
         // LIRA-102: TypeScript type-only imports, whole clause or per item.
         if (n.typeOnly === true) out.push({ keyword: "ts.import.type", path });
         // LIRA-106: a default import (import type D from) has its own keyword.
@@ -233,6 +234,7 @@ export function keywordsOf(ir) {
         return;
       case "export":
         out.push({ keyword: "decl.export", path });
+        if (n.sourceSpelling) out.push({keyword:"ts.module_spelling",path:path+"/sourceSpelling"});
         // LIRA-103: TypeScript type-only exports and static named re-exports.
         // LIRA-104: a star re-export has its own keyword.
         // LIRA-105: so does a namespace export (export * as ns from).
@@ -334,6 +336,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.annotation.omitted", description: "A parameter or field type left out, which TypeScript reads as any" },
   { id: "ts.lambda", description: "An arrow function with a block body" },
   { id: "ts.call.ordinary", description: "An ordinary call to a function named like a Lira builtin" },
+  { id: "ts.module_spelling", description: "Exact TypeScript module specifier spelling for extensionless relative imports and re-exports" },
   { id: "ts.import.type", description: "A TypeScript type-only import (import type, or type on one imported name)" },
   { id: "ts.export.type", description: "A TypeScript type-only export (export type, or type on one exported name)" },
   { id: "ts.export.from", description: "A TypeScript named re-export (export { name } from a module)" },

@@ -94,3 +94,21 @@ test('a stale later fixture prevents all execution, not just partial batch outpu
     assert.equal(out.length,0);assert.match(errors.at(-1),/Stale fixture blob/);
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
+
+test('second P0 evidence batch appends exact ancestral cases without duplicating previous mappings',()=>{
+  const base='62ab6bd7ddf407093e65f257a0c31112d19235a3', next=manifest.filter(x=>x.evidenceCommit===base);
+  const old=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
+  assert.equal(old.length,12);assert.equal(next.length,12);
+  assert.deepEqual(manifest.slice(24,36),next);
+  assert.deepEqual(next.map(x=>x.caseId),['FUNC-01.method','FUNC-01.constructor','FUNC-01.getter','FUNC-01.setter','CLASS-01.instance-field','CLASS-01.method','API-01.versioned-schema','API-01.explicit-migration-refusal','API-02.lexical-target','API-02.lexical-capture','API-02.stable-symbols','API-02.opaque-unverified']);
+  const catalog=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));
+  for(const entry of next){
+    const row=catalog.cases.find(c=>c.id===entry.caseId);
+    assert.equal(catalog.families.find(f=>f.id===row.family).priority,0);
+    assert.doesNotThrow(()=>assertFixture(root,current(),entry),entry.caseId);
+  }
+  const parent=spawnSync('git',['rev-parse',base+'^'],{cwd:root,encoding:'utf8'});
+  assert.equal(parent.status,0,parent.stderr);
+  assert.throws(()=>assertFixture(root,parent.stdout.trim(),next[0]),/not an ancestor/);
+  assert.deepEqual(selectBatch([next[11].caseId,old[0].caseId,next[0].caseId]),[old[0],next[0],next[11]]);
+});
