@@ -1,4 +1,4 @@
-import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {readFileSync,mkdirSync,writeFileSync,lstatSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import ts from 'typescript';
@@ -7,7 +7,24 @@ import {importTypeScript} from './bidirectional/import.mjs';
 import {checkManifest,gitBlobSha,sha256,rawUrl,measureProject} from './ts_project_gate.mjs';
 
 const manifestPath=fileURLToPath(new URL('../test/frozen/typescript-closed-real.json',import.meta.url));
-export const slice=Object.freeze(checkManifest(JSON.parse(readFileSync(manifestPath,'utf8'))).slices[0]);
+const safePath=p=>typeof p==='string'&&/^[\w.-]+(\/[\w.-]+)*$/.test(p)&&p.split('/').every(part=>part!=='.'&&part!=='..'&&!part.endsWith('.')&&!/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
+const deepFreeze=value=>{if(value&&typeof value==='object'){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
+export function validateRealManifest(manifest){
+  const checked=checkManifest(manifest);
+  if(checked.slices.length!==1)throw Error('Expected exactly one real closed slice');
+  const s=checked.slices[0];
+  if(s.metadata?.path!=='package.json')throw Error('Metadata path must be package.json');
+  if(s.license.path!=='LICENSE.md'||s.license.spdx!=='MIT')throw Error('Unexpected license path or type');
+  const paths=new Set();
+  for(const entry of [s.license,s.metadata,...s.files]){
+    if(!safePath(entry.path)||paths.has(entry.path.toLowerCase()))throw Error('Unsafe or duplicate pinned path: '+entry.path);
+    paths.add(entry.path.toLowerCase());
+    if(!Number.isSafeInteger(entry.bytes)||entry.bytes<=0||!/^[a-f0-9]{40}$/.test(entry.gitBlob??'')||!/^[a-f0-9]{64}$/.test(entry.sha256??''))throw Error('Invalid byte/hash pin: '+entry.path);
+  }
+  if(!s.files.some(e=>e.path===s.entry)||s.omitted.length)throw Error('Invalid closed entry or omitted dependency');
+  return deepFreeze(structuredClone(s));
+}
+export const slice=validateRealManifest(JSON.parse(readFileSync(manifestPath,'utf8')));
 const entries=[slice.license,slice.metadata,...slice.files];
 const compiler={module:'NodeNext',moduleResolution:'NodeNext',target:'ES2022',strict:true,lib:slice.compiler.lib,verbatimModuleSyntax:false};
 function verified(entry,bytes){
@@ -58,10 +75,37 @@ export function measureRealClosed(read){
   }
   return {id:slice.id,repository:slice.repository,commit:slice.commit,license:slice.license,metadata:slice.metadata,compiler,entry:slice.entry,coverage:{...gate.coverage,roots},files:gate.files,diagnostics:gate.diagnostics,graphRoundTrip:gate.graphRoundTrip,nativeClosure:{original:!!check(original,files),reprint:!!check(reprint,generated)},nativeEvidence:{original,reprint},failures,limitations:['Static source-only transitive relative-import closure, not the entire date-fns package. No third-party execution. Modeled roots may contain opaque children. Raw AST differences reported separately. Native compiler closure does not certify virtual bindings or runtime semantics.']};
 }
+// No link traversal in the cache (including existing ancestor directories).
+// Existing regular files are verified, never overwritten; exclusive create
+// also refuses an existing hardlink. This is not a concurrent hostile FS sandbox.
+function noLinks(target,leafFile=false){
+  const absolute=path.resolve(target), root=path.parse(absolute).root;
+  const segments=path.relative(root,absolute).split(path.sep).filter(Boolean);
+  let current=root;
+  for(let i=0;i<segments.length;i++){
+    current=path.join(current,segments[i]);let st;
+    try{st=lstatSync(current);}catch(e){if(e.code==='ENOENT')continue;throw e;}
+    if(st.isSymbolicLink()||!(leafFile&&i===segments.length-1?st.isFile():st.isDirectory()))throw Error('Unsafe cache path: '+current);
+  }
+}
+export function cacheFile(cache,name){
+  if(!safePath(name))throw Error('Unsafe cache file name: '+name);
+  const root=path.resolve(cache), dest=path.resolve(root,name), rel=path.relative(root,dest);
+  if(!rel||rel==='..'||rel.startsWith('..'+path.sep)||path.isAbsolute(rel))throw Error('Cache path escapes root');
+  noLinks(root);noLinks(dest,true);return dest;
+}
 export async function fetchRealClosed(cache){
-  for(const e of entries){const res=await fetch(rawUrl(slice,e.path),{redirect:'error'});if(!res.ok)throw Error('Fetch failed: '+e.path);const bytes=Buffer.from(await res.arrayBuffer());verified(e,bytes);const dest=path.join(cache,e.path);mkdirSync(path.dirname(dest),{recursive:true});writeFileSync(dest,bytes);}
+  // Validate every destination before even making a network request.
+  for(const e of entries)cacheFile(cache,e.path);
+  for(const e of entries){
+    const dest=cacheFile(cache,e.path);
+    try{verified(e,readFileSync(dest));continue;}catch(error){if(error.code!=='ENOENT')throw error;}
+    const res=await fetch(rawUrl(slice,e.path),{redirect:'error'});if(!res.ok)throw Error('Fetch failed: '+e.path);
+    const bytes=Buffer.from(await res.arrayBuffer());verified(e,bytes);
+    cacheFile(cache,e.path);mkdirSync(path.dirname(dest),{recursive:true});cacheFile(cache,e.path);writeFileSync(dest,bytes,{flag:'wx'});
+  }
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
   const [cmd,cache]=process.argv.slice(2);if(!cache||!['fetch','measure'].includes(cmd))throw Error('Usage: node tools/ts_real_closed_gate.mjs fetch|measure <cache directory>');
-  if(cmd==='fetch')await fetchRealClosed(cache);else {const r=measureRealClosed(p=>readFileSync(path.join(cache,p)));console.log(JSON.stringify(r,null,2));if(r.failures.length)process.exitCode=1;}
+  if(cmd==='fetch')await fetchRealClosed(cache);else {const r=measureRealClosed(p=>readFileSync(cacheFile(cache,p)));console.log(JSON.stringify(r,null,2));if(r.failures.length)process.exitCode=1;}
 }
