@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "note": "Type-fest v4.41.0 merge declaration-only transitive dependency map; exact Git tree blobs verified; no source committed or executed.",
+  "slices": [
+    {
+      "id": "type-fest-merge",
+      "repository": "sindresorhus/type-fest",
+      "commit": "68469722a9521122b6cb40376c4c4544aef28228",
+      "license": {
+        "spdx": "MIT",
+        "path": "license-mit",
+        "gitBlob": "fa7ceba3eb4a9657a9db7f3ffca4e4e97a9019de",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "alternativeLicense": {
+        "spdx": "CC0-1.0",
+        "path": "license-cc0",
+        "gitBlob": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+        "bytes": 7048,
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+      },
+      "metadata": {
+        "path": "package.json",
+        "gitBlob": "40e7ea61165459f7a1cea0d86a7ff9db2c15962b",
+        "bytes": 1859,
+        "sha256": "8c10f8a78aa5d18858b15696cd908cafd118286f11e13c4fdab32ea782160666"
+      },
+      "entry": "source/merge.d.ts",
+      "compiler": {
+        "packageType": "commonjs",
+        "lib": [
+          "lib.es2022.d.ts"
+        ]
+      },
+      "files": [
+        {
+          "path": "source/merge.d.ts",
+          "gitBlob": "e4c4a878fa8c77198d24f3503751519bac4b2051",
+          "bytes": 1113,
+          "sha256": "6927ceeb41bb451f47593de0180c8ff1be7403965d10dc9147ee8d5c91372fff"
+        },
+        {
+          "path": "source/omit-index-signature.d.ts",
+          "gitBlob": "2d74133f2b5ba922b7f7669924e3845b386e8d27",
+          "bytes": 3448,
+          "sha256": "e6804515ba7c8f647e145ecc126138dd9d27d3e6283291d0f50050700066a0ea"
+        },
+        {
+          "path": "source/pick-index-signature.d.ts",
+          "gitBlob": "ee6e7f4d7e7bb13e324d7f72b2fd53b236fb19e5",
+          "bytes": 1225,
+          "sha256": "9420a04edbe321959de3d1aab9fa88b45951a14c22d8a817f75eb4c0a80dba02"
+        },
+        {
+          "path": "source/simplify.d.ts",
+          "gitBlob": "f31f6da6e795f7636bc0b9657cfc18a7d30f30fb",
+          "bytes": 2343,
+          "sha256": "a8289d1d525cf4a3a2d5a8db6b8e14e19f43d122cc47f8fb6b894b0aa2e2bde6"
+        }
+      ],
+      "omitted": []
+    }
+  ]
+}
