@@ -27,8 +27,8 @@
           "opaque": 1
         },
         "expression": {
-          "modeled": 162,
-          "opaque": 3
+          "modeled": 168,
+          "opaque": 0
         },
         "type": {
           "modeled": 47,
@@ -36,10 +36,6 @@
         }
       },
       "topOpaque": [
-        {
-          "family": "expression ts.syntax.SpreadElement",
-          "count": 3
-        },
         {
           "family": "statement ts.syntax.ThrowStatement",
           "count": 1
@@ -563,8 +559,8 @@
           "opaque": 4
         },
         "expression": {
-          "modeled": 1235,
-          "opaque": 6
+          "modeled": 1244,
+          "opaque": 4
         },
         "type": {
           "modeled": 716,
@@ -574,10 +570,6 @@
       "topOpaque": [
         {
           "family": "expression ts.syntax.BinaryExpression.BarToken",
-          "count": 2
-        },
-        {
-          "family": "expression ts.syntax.SpreadElement",
           "count": 2
         },
         {

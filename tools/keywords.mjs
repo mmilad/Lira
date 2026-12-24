@@ -399,6 +399,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.typeof", description: "A TypeScript typeof expression (typeof x)" },
   { id: "ts.in", description: "Native TypeScript property-presence test (in)" },
   { id: "ts.nullish", description: "Native TypeScript nullish coalescing (??)" },
+  { id: "ts.spread", description: "Native TypeScript iterable argument or array element spread" },
+  { id: "ts.array_hole", description: "Native TypeScript array elision in an iterable spread array" },
   { id: "ts.object", description: "Native TypeScript object literal with ordered property entries" },
   { id: "ts.object.spread", description: "Native TypeScript object spread" },
   { id: "ts.object.computed", description: "Native TypeScript computed object property" },

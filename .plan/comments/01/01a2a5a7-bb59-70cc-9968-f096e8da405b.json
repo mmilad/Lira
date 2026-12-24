@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5a7-bb59-70cc-9968-f096e8da405b",
+  "ticketId": "01a2a59e-7ff6-7c5e-a887-bf1d7d20f0e7",
+  "body": "Completion contingent on coordinator publishing and merging the independently reviewed PR into develop; neither has happened yet. Native contextual ts.spread and ts.array_hole with structured operands, exact optional noncanonical spelling, no fixed arity, preserved iterator, receiver, optional and new/super behavior. Five authentic frozen roots and operand roots recovered: Ky modeled/opaque expr 162/3 to 168/0, VS Code 1235/6 to 1244/4; all six strict and graph/native diagnostic evidence unchanged. No external runtime execution, portable output or guessed bindings. Date-fns real eight files unchanged at 109 modeled roots, four partly opaque files, 14 edges, 28 verified bindings, zero missing/diagnostics. Matrix 64/298 declared only, ready false. No remote writes.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T01:26:02.841Z"
+}

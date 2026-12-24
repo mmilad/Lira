@@ -2,7 +2,7 @@ import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
-import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "../emitters.mjs";
+import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
 // ts.SyntaxKind maps some values to range markers such as FirstStatement.
@@ -683,6 +683,21 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return mark(n, { kind: "index", target: expr(n.arguments[0]), index: expr(n.arguments[1]) });
   }
 
+  // LIRA-131: a spread is a contextual argument/array element, never a
+  // standalone expression. Keep exact spelling when the usual expression
+  // printer would change it (including diagnostic excerpts in other files).
+  function argument(n) {
+    if (!ts.isSpreadElement(n)) return expr(n);
+    const operand = expr(n.expression);
+    const text = n.getText();
+    return mark(n, { kind: "ts.spread", expr: operand, ...(nativeSpreadSpelling(operand) === text ? {} : { text }) });
+  }
+  function arrayLiteral(n) {
+    const spread = n.elements.some(ts.isSpreadElement);
+    return mark(n, { kind: "list", elements: n.elements.map(e =>
+      spread && ts.isOmittedExpression(e) ? mark(e, {kind:"ts.array_hole"}) : argument(e)) });
+  }
+
   const isComputed = n => ts.isCallExpression(n) || ts.isParenthesizedExpression(n) || ts.isElementAccessExpression(n);
   function call(n, standalone = false) {
     const position = positionCall(n, standalone);
@@ -694,12 +709,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // would run unconditionally and drop the short-circuit.
     const chained = ts.isOptionalChain(target);
     if (!chained && ts.isPropertyAccessExpression(target) && target.name.text === "log" &&
-        isGlobal(target.expression, "console") && n.arguments.length === 1) {
+        isGlobal(target.expression, "console") && n.arguments.length === 1 && !n.arguments.some(ts.isSpreadElement)) {
       return mark(n, { ...(standalone ? { op: "call" } : { kind: "call" }),
-        callee: { kind: "ref", name: "print" }, args: n.arguments.map(expr) });
+        callee: { kind: "ref", name: "print" }, args: n.arguments.map(argument) });
     }
     if (!chained && standalone && ts.isPropertyAccessExpression(target) && target.name.text === "push" &&
-        n.arguments.length === 1 && checker.isArrayType(checker.getTypeAtLocation(target.expression))) {
+        n.arguments.length === 1 && !n.arguments.some(ts.isSpreadElement) && checker.isArrayType(checker.getTypeAtLocation(target.expression))) {
       return mark(n, { op: "call", callee: { kind: "ref", name: "append" },
         args: [access(target.expression), expr(n.arguments[0])] });
     }
@@ -710,13 +725,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // short-circuit, so such a call is read as one ts.chain instead.
     if (ts.isPropertyAccessExpression(target) && !chained && !target.questionDotToken && isComputed(target.expression)) {
       if (standalone) reject(n, "A chained call cannot be a statement yet");
-      return mark(n, { kind: "invoke", receiver: expr(target.expression), name: identifier(target.name), args: n.arguments.map(expr) });
+      return mark(n, { kind: "invoke", receiver: expr(target.expression), name: identifier(target.name), args: n.arguments.map(argument) });
     }
     const callee = access(n.expression);
     if (["print", "append"].includes(callee.name)) callee.ordinary = true;
     return mark(n, {
       ...(standalone ? { op: "call" } : { kind: "call" }),
-      callee, args: n.arguments.map(expr),
+      callee, args: n.arguments.map(argument),
     });
   }
 
@@ -770,7 +785,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       if (ts.isPropertyAccessExpression(step)) return mark(step, { segment: "property", name: identifier(step.name), optional });
       if (ts.isElementAccessExpression(step)) return mark(step, { segment: "element", index: expr(step.argumentExpression), optional });
       if (ts.isNonNullExpression(step)) return mark(step, { segment: "non-null", optional: false });
-      return mark(step, { segment: "call", ...(step.typeArguments ? { typeArgs: step.typeArguments.map(typeUse) } : {}), args: step.arguments.map(expr), optional });
+      return mark(step, { segment: "call", ...(step.typeArguments ? { typeArgs: step.typeArguments.map(typeUse) } : {}), args: step.arguments.map(argument), optional });
     });
     return mark(n, { kind: "ts.chain", base, segments });
   }
@@ -843,11 +858,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
         return mark(n, { kind: op === K.InstanceOfKeyword ? "ts.instanceof" : op === K.InKeyword ? "ts.in" : "ts.nullish", left: expr(n.left), right: expr(n.right) });
     }
     if (ts.isNewExpression(n)) {
-      if (!n.typeArguments && ts.isIdentifier(n.expression)) return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
+      if (!n.typeArguments && ts.isIdentifier(n.expression)) return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(argument) }));
       if (!ts.isIdentifier(n.expression) && !ts.isPropertyAccessExpression(n.expression)) reject(n);
-      return mark(n, { kind: "ts.new", target: access(n.expression), ...(n.typeArguments ? { typeArgs: n.typeArguments.map(typeUse) } : {}), args: (n.arguments ?? []).map(expr), parens: !!n.arguments });
+      return mark(n, { kind: "ts.new", target: access(n.expression), ...(n.typeArguments ? { typeArgs: n.typeArguments.map(typeUse) } : {}), args: (n.arguments ?? []).map(argument), parens: !!n.arguments });
     }
-    if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
+    if (ts.isArrayLiteralExpression(n)) return arrayLiteral(n);
     if (ts.isObjectLiteralExpression(n)) {
       if (!n.properties.length) return mark(n, { kind: "map", entries: [] });
       // Preserve the portable record path for simple fields. Proto setter,
@@ -1003,7 +1018,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isExpressionStatement(n)) {
       const e = n.expression;
       if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
-        return mark(n, { op: "super", args: e.arguments.map(expr) });
+        return mark(n, { op: "super", args: e.arguments.map(argument) });
       if (ts.isCallExpression(e)) {
         const before = checkpoint();
         try {
