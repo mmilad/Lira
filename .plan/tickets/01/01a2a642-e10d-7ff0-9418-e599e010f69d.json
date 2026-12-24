@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a642-e10d-7ff0-9418-e599e010f69d",
+  "number": 145,
+  "title": "Verify native class modifiers and computed member semantics",
+  "kind": "task",
+  "description": "Bounded authentic native computed class member keys and modifier compiler/runtime controls, exact validated source projection, no guessed member identity or portability.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Close remaining P0 CLASS-01 cases with truthful verification.",
+  "acceptance": [
+    {
+      "text": "Exact class modifier compiler semantics and spans",
+      "met": false
+    },
+    {
+      "text": "Bounded computed key structure and binding provenance",
+      "met": false
+    },
+    {
+      "text": "Evaluation order and receiver controls",
+      "met": false
+    },
+    {
+      "text": "Checked projection and portable refusal",
+      "met": false
+    },
+    {
+      "text": "Independent review and actual full gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T04:15:30.573Z",
+  "updatedAt": "2026-12-24T04:15:32.565Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T04:15:32.439Z",
+    "expiresAt": "2026-12-24T05:45:32.439Z"
+  }
+}
