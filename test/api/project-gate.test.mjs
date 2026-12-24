@@ -96,13 +96,14 @@ test("the read-only compiler sees only the file map and reports exact project di
 
 test("project measurement separates diagnostics, graph, bindings, omissions and coverage", () => {
   const m = measureProject(FILES, { omitted: OMITTED });
-  // Diagnostics: raw identity sees the reprinted quotes; canonical does not.
+  // LIRA-137: the same original module token now keeps both identities.
   assert.deepEqual(m.diagnostics.substituted, []);
   assert.deepEqual([m.diagnostics.original.count, m.diagnostics.original.byCode], [1, { 2307: 1 }]);
-  assert.deepEqual([m.diagnostics.generated.count, m.diagnostics.generated.diagnostics[0].text], [1, '"./gone.js"']);
-  assert.equal(m.diagnostics.raw.status, "changed");
-  assert.deepEqual(m.diagnostics.raw.onlyOriginal.map(d => [d.file, d.text, d.start]), [["lib/main.ts", "'./gone.js'", MAIN.indexOf("'./gone.js'")]]);
-  assert.deepEqual(m.diagnostics.raw.onlyGenerated.map(d => [d.file, d.text]), [["lib/main.ts", '"./gone.js"']]);
+  const original=m.diagnostics.original.diagnostics[0], generated=m.diagnostics.generated.diagnostics[0];
+  assert.deepEqual([m.diagnostics.generated.count, generated.text], [1, "'./gone.js'"]);
+  assert.deepEqual([original.file, original.text, original.start], ["lib/main.ts", "'./gone.js'", MAIN.indexOf("'./gone.js'")]);
+  assert.deepEqual([generated.file, generated.code, generated.message, generated.text, generated.end-generated.start], [original.file, original.code, original.message, original.text, original.end-original.start]);
+  assert.deepEqual(m.diagnostics.raw, { status: "equal" });
   assert.deepEqual(m.diagnostics.canonical, { status: "equal" });
   assert.deepEqual(m.graphRoundTrip, { status: "equal", comparedMapsEqual: true, substituted: [] });
   // Graph parity with the compiler's own resolution.
