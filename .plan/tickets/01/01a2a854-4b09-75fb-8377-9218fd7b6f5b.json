@@ -5,7 +5,7 @@
   "title": "Centralize exact native projection ownership and refusal contract",
   "kind": "task",
   "description": "Extract one pure leaf descriptor with separate capabilities: checked-native emission, portable refusal, exact text cover and shared inference suppression. Keep compatibility reexports. No semantics, serialized IR, version or profile change. Native writer/parser and Python behavior remain distinct.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -30,5 +30,10 @@
     }
   ],
   "createdAt": "2026-12-24T13:53:46.249Z",
-  "updatedAt": "2026-12-24T13:53:46.249Z"
+  "updatedAt": "2026-12-24T15:04:00.118Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T15:03:59.878Z",
+    "expiresAt": "2026-12-24T18:03:59.878Z"
+  }
 }
