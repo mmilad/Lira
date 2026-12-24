@@ -5,39 +5,51 @@
   "title": "Prove authored P0 module runtime cycles and host isolation",
   "kind": "task",
   "description": "Test-only bounded native ESM live and eager cycles, declaration-only type-star cycle, exact versus containing terminal spans, real host decoys and explicit supplied-map resolution. No implementation or readiness claim.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Systematic P0 mandatory variants require actual runtime and host isolation evidence",
   "acceptance": [
     {
       "text": "Authored live and eager ESM cycles preserve runtime",
-      "met": false
+      "met": true
     },
     {
       "text": "Declaration-only type star cycle emits no runtime import",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact and containing spans distinct",
-      "met": false
+      "met": true
     },
     {
       "text": "Both modes ignore physical host decoys and report actual diagnostics",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review and integrated gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T12:15:20.024Z",
-  "updatedAt": "2026-12-24T12:15:22.306Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T12:15:22.136Z",
-    "expiresAt": "2026-12-24T15:15:22.136Z"
-  }
+  "updatedAt": "2026-12-24T12:31:35.940Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and develop merge. Test-only authored ESM safe live bindings and eager TDZ cycles, declaration-only type star, actual host decoys, both resolution modes and exact vs containing span; independent approval, partial bounded evidence only.",
+    "verifiedBy": "Exact integrated e96502a independently approved; npm test 928/928 zero skips, real Chromium, installed package1/1 incl strict TS, frozen six strict baseline, authored closed 3+/3-, actual date-fns/type-fest CLIs exit0, fixed manifest10 actual49 single pass zero skip, matrix lint/report 47/298/138 declared/ready1, P0 companion11/11 lint/report0, 221/437 required axes declared and 216 missing, zero mandatory variants assessed/complete/attested. Full source preflight earlier nonclean run exit1 was superseded by this clean integrated full. No readiness or attestation claim.",
+    "changedFiles": [
+      ".plan/comments/01/01a2a7fa-35c8-74f7-b296-ffe71ce9b43b.json",
+      ".plan/comments/01/01a2a7fa-36bd-79c1-bb90-4c7c4eee3a77.json",
+      ".plan/tickets/01/01a2a7fa-2bd8-7931-8197-bd7697e0b4c7.json",
+      "docs/planning/typescript-feature-matrix.json"
+    ],
+    "commits": [
+      "e96502a067c60242e7f13e813e2f067ff2fe598d"
+    ]
+  },
+  "completedAt": "2026-12-24T12:31:35.940Z"
 }
