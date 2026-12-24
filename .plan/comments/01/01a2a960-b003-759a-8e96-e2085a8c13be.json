@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a960-b003-759a-8e96-e2085a8c13be",
+  "ticketId": "01a2a950-507c-7f20-91f0-64dacfac419e",
+  "body": "Exact 26e48ccd46ffb6783c7b70bf74eff3726020575b independently approved. Corrected all three authored AST walkers to complete traversal; explicit adversarial later sibling changes rejected by each new walker and prior truncated comparator shown to miss them. Both existing named shorthand matrix controls pass complete traversal. Two genuine raw AST ParenthesizedExpression additions (this.value+x and invalid {x=3}) specifically asserted as raw differences with exact subtree/path, no blanket normalization; compiler/lexical/runtime checks unchanged, TS1312 exact diagnostic retained. Registry schema4 only replaces callable-self lexicalLinks fixture pin (8078d7a010b2a81557818e6cc5d2efe11f870891 at 80a7e1ba233ad95d7da6ea89222fcc79c7541f35); prior schema3 and exact historic fixture, earlier policies and seven historical pins preserved, 24 observations/16 unique current pins; no mapping credit/axis widening. No product or manifest12/old49 mutation in this lane.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T18:46:55.747Z"
+}

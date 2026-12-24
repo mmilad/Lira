@@ -5,7 +5,7 @@
   "title": "Correct legacy authored TypeScript raw AST walkers without normalizing drift",
   "kind": "bug",
   "description": "Three old ts.forEachChild callbacks return Array.push truthy values and stop at first child: p0-authored-callable-proof.test.mjs:20 (registry callable-self lexicalLinks only, explicit checker assertions unaffected), shared-arguments-provenance.test.mjs:10 (unpinned), shared-shorthand-bindings.test.mjs:11 (EXPR-04.shorthand first matrix row declares nativeAst, second does not). Outside-checkout complete-walker experiment 9/11 pass: callable 4/4, arguments 3/3, shorthand 2/4 including both matrix-named controls. Two broader shorthand controls expose actual ParenthesizedExpression changes this.value+x to (this.value + x), invalid {x=3} to ({x=3}); diagnostic TS1312 and links equal; no inferred semantic defect. Preserve historical scope; no blanket normalization and no weakening. Correct old walkers separately with explicit raw difference vs equality, versioned registry successor only if pinned callable proof source changes, no old49 references.",
-  "status": "todo",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -13,27 +13,27 @@
   "acceptance": [
     {
       "text": "All three walkers visit every child and adversarial later sibling controls fail as expected",
-      "met": false
+      "met": true
     },
     {
       "text": "Both existing matrix-named controls pass complete walker",
-      "met": false
+      "met": true
     },
     {
       "text": "Explicit genuine raw AST differences distinguished from compiler/runtime parity",
-      "met": false
+      "met": true
     },
     {
       "text": "Maintain immutable historical receipt pins and version any affected registry mapping",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and strict combined gate",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T18:29:02.715Z",
-  "updatedAt": "2026-12-24T18:29:20.081Z",
+  "updatedAt": "2026-12-24T18:46:55.696Z",
   "repro": {
     "steps": [
       "Inspect the three walkers",
@@ -42,5 +42,17 @@
     ],
     "expected": "Every child is visited, actual raw AST differences reported distinctly",
     "actual": "Truthy push stops traversal after first child, hiding real ParenthesizedExpression differences"
-  }
+  },
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact 26e48ccd46ffb6783c7b70bf74eff3726020575b independently approved. Corrected all three authored AST walkers to complete traversal; explicit adversarial later sibling changes rejected by each new walker and prior truncated comparator shown to miss them. Both existing named shorthand matrix controls pass complete traversal. Two genuine raw AST ParenthesizedExpression additions (this.value+x and invalid {x=3}) specifically asserted as raw differences with exact subtree/path, no blanket normalization; compiler/lexical/runtime checks unchanged, TS1312 exact diagnostic retained. Registry schema4 only replaces callable-self lexicalLinks fixture pin (8078d7a010b2a81557818e6cc5d2efe11f870891 at 80a7e1ba233ad95d7da6ea89222fcc79c7541f35); prior schema3 and exact historic fixture, earlier policies and seven historical pins preserved, 24 observations/16 unique current pins; no mapping credit/axis widening. No product or manifest12/old49 mutation in this lane.",
+    "verifiedBy": "Exact integrated 19741b6c9aa2199369c28524cc9b561f85f1b47f independently approved. Strict integration 15/15, 1031/1031 full zero failures/skips/TODO incl actual Chrome and required15, package44, frozen6/date-fns8/type-fest4 CLI logs byte-identical PR73, closed3+/3-, manifest12 actual49/49 individual digests unchanged aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7. All six actual schema4 local partial proofs 1/1 expected digests match. Synthetic detached2 exact callable-self/trivia-line-gap partial, duplicate/revoked/forged tree/signed historical and signed prior schema3 policy/fixture refused; ephemeral keys and temporary files removed. Report SHA256 23bd76f56486884815c4063060bdcf3a49a90baaa17a53dc5b919422ec643001; local proof log 555b819fd9c8ddb9d7ef5e2c6a5a9f3c46e32a6c4029d09c13ce082c88ff6cf1; synthetic log 46cd08d69ceb5e086903d919079a621c84df0deed216c3552c5279d7fdd4bf8a. Matrix148/298 declared only, P0 199 and concepts44 assessed0, no actual authority, variant completion or readiness (false/null).",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json"
+    ],
+    "commits": [
+      "19741b6c9aa2199369c28524cc9b561f85f1b47f"
+    ]
+  },
+  "completedAt": "2026-12-24T18:46:55.696Z"
 }

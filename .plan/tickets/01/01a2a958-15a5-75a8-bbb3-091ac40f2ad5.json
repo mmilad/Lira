@@ -5,7 +5,7 @@
   "title": "Preserve strictly proven ordinary comments in native arrow statement blocks",
   "kind": "task",
   "description": "Extend strict sourceTrivia only for block-bodied ordinary arrow functions in a directly proven assignment or variable initializer, with exact compiler arrow span and every statement anchor. Actual VS Code arrays shuffle rand assignment contains an ordinary comment in an arrow block; preserve its exact ownership while retaining raw AST refusal if unrelated normalization persists. Leave unmodeled contexts, nested documentation and ambiguous ASI refused. Date-fns new assertion and computed signature require pinned emitter changes; defer as separately coordinated registry successor.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -13,31 +13,38 @@
   "acceptance": [
     {
       "text": "Exact ordinary arrow compiler block, statement anchors, original/generated spans and source maps",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored raw AST compiler diagnostics lexical captures and runtime receiver parity, unsafe cases refused",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual frozen arrow exact span and honest native refusal, legacy frozen and real closure reports unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Prior reader rejects new owner paths and forged owner/token controls fail closed",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and strict combined gate",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T18:37:31.941Z",
-  "updatedAt": "2026-12-24T18:38:07.119Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T18:37:34.008Z",
-    "expiresAt": "2026-12-24T19:37:34.008Z"
+  "updatedAt": "2026-12-24T18:46:55.967Z",
+  "assignee": null,
+  "why": "The actual pinned VS Code shuffle arrow comment is still a strict-profile refusal; exact compiler-owned arrows expand the existing conservative statement-list model without changing pinned writer or registry.",
+  "outcome": {
+    "summary": "Exact f7013ccc09372144012c6e9ac23b7272e42895c5 independently approved, 34/34 focused incl real Chrome and fresh package44. Ordinary block-arrow direct single let/const initializer or identifier assignment only, exact compiler arrow/child ordered spans and UTF16 source/generated maps, lexical capture/this, authored runtime ES2015 assign/ES2022 define, raw AST and diagnostics including TS2322. Forged owner/anchor/order/token cases fail closed; prior v3 accepts old nested but rejects new owner invalid-json-ir. Unparenthesized arrow can read but strict output refuses raw AST change; other differently grouped/unsupported expression/property/argument/ASI/nested doc contexts refuse. Actual pinned isolated shuffle declaration [14720,15379) comment [15079,15146) owner /body/0/body/1/then/1/value/body preserved, strict output still refuses prior normalization. Whole arrays first refusal advances to [20884,20966) nested documentation, strict six remains3/6 readable1/6 output, other strict boundaries unchanged. Only unpinned conditional prior frozen measurement assertion adjusted; historical named authored tests remain unchanged. Two bounded LEX03 evidence rows; no whole variant/project/portable/frozen-file certification.",
+    "verifiedBy": "Exact integrated 19741b6c9aa2199369c28524cc9b561f85f1b47f independently approved. Strict integration 15/15, 1031/1031 full zero failures/skips/TODO incl actual Chrome and required15, package44, frozen6/date-fns8/type-fest4 CLI logs byte-identical PR73, closed3+/3-, manifest12 actual49/49 individual digests unchanged aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7. All six actual schema4 local partial proofs 1/1 expected digests match. Synthetic detached2 exact callable-self/trivia-line-gap partial, duplicate/revoked/forged tree/signed historical and signed prior schema3 policy/fixture refused; ephemeral keys and temporary files removed. Report SHA256 23bd76f56486884815c4063060bdcf3a49a90baaa17a53dc5b919422ec643001; local proof log 555b819fd9c8ddb9d7ef5e2c6a5a9f3c46e32a6c4029d09c13ce082c88ff6cf1; synthetic log 46cd08d69ceb5e086903d919079a621c84df0deed216c3552c5279d7fdd4bf8a. Matrix148/298 declared only, P0 199 and concepts44 assessed0, no actual authority, variant completion or readiness (false/null).",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json"
+    ],
+    "commits": [
+      "19741b6c9aa2199369c28524cc9b561f85f1b47f"
+    ]
   },
-  "why": "The actual pinned VS Code shuffle arrow comment is still a strict-profile refusal; exact compiler-owned arrows expand the existing conservative statement-list model without changing pinned writer or registry."
+  "completedAt": "2026-12-24T18:46:55.967Z"
 }
