@@ -418,16 +418,36 @@ export function resolveProject(parsers, input) {
 
   const edges = [], links = [];
   const declarationProvenance=(...files)=>declarationMode&&files.some(f=>declarationFile(f))?{declarationOnly:true}:{};
-  const edgeFields=(m,r)=>({...declarationProvenance(m.file,r.to),...(r.declarationOnly?{declarationOnly:true}:{}),...(r.resolutionMode?{resolutionMode:r.resolutionMode}:{}),...(r.reason?{reason:r.reason}:{})});
+  const edgeFields=(m,r)=>({...declarationProvenance(m.file,r.to),...(r.declarationOnly?{declarationOnly:true}:{}),...(r.resolutionMode?{resolutionMode:r.resolutionMode}:{}),...(r.reason?{reason:r.reason}:{}),...(r.packageRoot?{packageRoot:r.packageRoot}:{}),...(r.ambientModule?{ambientModule:r.ambientModule}:{})});
   const unresolvedProblem=(m,path,r,source)=>{
-    if(r.status==="unverified") issues.push(problem(m.file,"import-unverified",`${source} is outside the bounded NodeNext relative declaration search (${r.reason}); no target was guessed.`,{path,blocking:false,reason:r.reason}));
+    if(r.status==="unverified") issues.push(problem(m.file,"import-unverified",`${source} is outside the bounded NodeNext ${/^(package|ambient)-/.test(r.reason)?"supplied declaration":"relative declaration"} search (${r.reason}); no target was guessed.`,{path,blocking:false,reason:r.reason}));
   };
   const missingProblem=(m,path,r,source)=>{
-    const message=r.reason==="esm-extension-required"?`${source} needs an explicit relative extension in NodeNext ESM.`:r.reason==="declaration-not-module"?`${source} selects a declaration script, not an external module.`:`${source} is not in the file map (tried ${r.tried.join(", ")}).`;
+    const message=r.reason==="package-export-unresolved"?`${source} has no resolved declaration in the supplied package export map.`:r.reason==="esm-extension-required"?`${source} needs an explicit relative extension in NodeNext ESM.`:r.reason==="declaration-not-module"?`${source} selects a declaration script, not an external module.`:`${source} is not in the file map (tried ${r.tried.join(", ")}).`;
     issues.push(problem(m.file,"import-missing",message,{path,...(r.reason?{reason:r.reason}:{})}));
   };
+  let bareOracle;
   const resolveSource = (from, source) => {
-    if(declarationMode&&modules.get(from)?.language==="ts") return resolveDeclarationSource(modules,setup,from,source);
+    if(declarationMode&&modules.get(from)?.language==="ts") {
+      if(!source.startsWith("./")&&!source.startsWith("../")&&source!=="."&&source!==".."&&parsers.suppliedBareOracle) {
+        bareOracle??=parsers.suppliedBareOracle(input.files);
+        const r=bareOracle(from,source);
+        if(r.status!=="resolved")return r;
+        const target=modules.get(r.to);
+        if(!target?.unit.ir)return {status:"unverified",reason:"package-target-unverified",resolutionMode:r.resolutionMode,declarationOnly:true};
+        if(r.ambientModule) {
+          // The original opaque root is an actual IR path; the member is
+          // deliberately a separate compiler span, not an invented path.
+          const {file,start,end}=r.ambientModule;
+          const root=target.unit.ir.body.findIndex((n,i)=>n.op==="opaque"&&n.syntax==="ModuleDeclaration"&&target.unit.spans[`/body/${i}`]?.start===start&&target.unit.spans[`/body/${i}`]?.end===end);
+          if(root<0)return {status:"unverified",reason:"ambient-module-unverified",resolutionMode:r.resolutionMode,declarationOnly:true};
+          return {...r,ambientModule:{file,path:`/body/${root}`,start,end,opaque:true}};
+        }
+        if(!target.declaration||target.unit.ir.module.sourceKind!=="module")return {status:"unverified",reason:"package-target-unverified",resolutionMode:r.resolutionMode,declarationOnly:true};
+        return r;
+      }
+      return resolveDeclarationSource(modules,setup,from,source);
+    }
     if (!source.startsWith("./") && !source.startsWith("../")) return { status: "external" };
     const base = normalize((dirname(from) ? dirname(from) + "/" : "") + source);
     if (base === null) return { status: "outside" };
@@ -545,7 +565,7 @@ export function resolveProject(parsers, input) {
     const at = identity;
     for (const s of m.stars) {
       const r = resolveSource(m.file, s.source);
-      const t = r.status === "resolved" ? modules.get(r.to) : null;
+      const t = r.status === "resolved" && !r.ambientModule ? modules.get(r.to) : null;
       if (!t?.unit.ir || t.language !== "ts") { uncertain ??= { kind: "unverified", reason: "unresolved" }; continue; }
       // export type * provides only type uses; a type use may reach a value through typeof.
       const sub = s.typeOnly ? "type" : lane;
@@ -588,12 +608,12 @@ export function resolveProject(parsers, input) {
     // unreadable module proves nothing: no target is synthesized.
     if (e.namespace) {
       const r = resolveSource(m.file, e.namespace.source);
-      if (r.status !== "resolved" || !modules.get(r.to).unit.ir) return { kind: "unverified", reason: "unresolved" };
+      if (r.status !== "resolved" || r.ambientModule || !modules.get(r.to).unit.ir) return { kind: "unverified", reason: "unresolved" };
       return { kind: "found", file: m.file, path: e.path, meaning: e.meaning, name: e.name, via: [], namespaceModule: r.to };
     }
     if (!e.forward) return { kind: "found", file: m.file, path: e.path, meaning: e.meaning, name: e.local ?? e.name, via: [] };
     const r = resolveSource(m.file, e.forward.source);
-    if (r.status !== "resolved") return { kind: "unverified", reason: "unresolved" };
+    if (r.status !== "resolved" || r.ambientModule) return { kind: "unverified", reason: "unresolved" };
     const x = lookup(r.to, e.forward.imported, lane, stack);
     if (x.kind === "found") return { ...x, via: [{ file: m.file, path: e.path }, ...x.via] };
     if (x.kind === "not-exported") return { kind: "unverified", reason: "unresolved" };
@@ -683,6 +703,17 @@ export function resolveProject(parsers, input) {
       if (r.status !== "resolved") return;
       const target = modules.get(r.to);
       if (!target.unit.ir) return;
+      if(r.ambientModule) {
+        if(n.style!=="named")return;
+        for(const [k,item] of n.items.entries()) {
+          const at=`${path}/items/${k}`,lane=typeEdge||item.typeOnly===true?"type":"value";
+          const declarations=r.ambientMembers.filter(d=>d.name===item.name),d=declarations.length===1?declarations[0]:null;
+          if(!d)issues.push(problem(m.file,"import-unverified",`${item.name} has no unique supported direct ambient declaration.`,{path:at,to:r.to,blocking:false,reason:"opaque"}));
+          else if(lane==="value"&&d.meaning==="type") issues.push(problem(m.file,"import-type-as-value",`${item.name} is only a type in ${n.source}.`,{path:at,to:r.to,blocking:false}));
+          else links.push({from:m.file,at,name:item.alias??item.name,to:r.to,binding:"export",imported:item.name,...(lane==="type"?{lane:"type",meaning:d.meaning}:{}),declarationOnly:true,ambientModule:r.ambientModule,ambientMember:{file:d.file,start:d.start,end:d.end}});
+        }
+        return;
+      }
       if (n.style === "namespace") {
         links.push({ from: m.file, at: path, name: n.alias, to: r.to, binding: "namespace", ...(typeEdge ? { lane: "type" } : {}), ...declarationProvenance(m.file,r.to) });
         return;

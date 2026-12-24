@@ -4,7 +4,9 @@
 // declaration spans are compared, edge by edge and item by item, with the
 // virtual links of resolveProject. Legacy mode keeps the exact old virtual
 // input without package.json. Explicit NodeNext-declarations mode passes the
-// same metadata to the independent bounded resolver (LIRA-133).
+// same metadata to the bounded resolver (LIRA-133). For LIRA-141 its bare
+// package/ambient target selection is a fixed compiler oracle over the same
+// virtual map; the comparator independently compiles and checks spans.
 //
 // The host serves only the supplied map (TypeScript sources and package.json
 // files) and the pinned standard library already loaded by compiler.mjs.
@@ -163,6 +165,119 @@ function virtualHost(texts) {
   };
 }
 
+// A bounded bare-package name. No package imports, URL/drive path, relative
+// segments, encoded traversal or wildcard. Exact subpaths only in this tranche.
+function packageName(specifier) {
+  const parts=specifier.split("/");
+  const segment=p=>/^[A-Za-z0-9_.-]+$/.test(p)&&p!=="."&&p!==".."&&p!=="node_modules"&&!p.endsWith(".");
+  if(specifier!==specifier.normalize("NFC"))return null;
+  if(parts[0]?.startsWith("@")) {
+    if(!segment(parts[0].slice(1))||parts.length<2||!parts.slice(1).every(segment))return null;
+    return parts.slice(0,2).join("/");
+  }
+  return parts.every(segment)?parts[0]:null;
+}
+function nearestPackage(files,from,pkg) {
+  const dirs=from.split("/").slice(0,-1);
+  for(;;) {
+    const root=[...dirs,"node_modules",pkg].join("/");
+    if(Object.hasOwn(files,root+"/package.json"))return root;
+    if(!dirs.length)return null;dirs.pop();
+  }
+}
+function safeTarget(text) {
+  return typeof text==="string"&&text.startsWith("./")&&text.slice(2).split("/").every(p=>/^[A-Za-z0-9_.-]+$/.test(p)&&p!=="."&&p!==".."&&p!=="node_modules"&&!p.endsWith("."));
+}
+function safeExportMap(value,root=true) {
+  if(value===null||typeof value==="string")return value===null||(safeTarget(value)&&/\.(?:[mc]?ts|[mc]?js)$/.test(value));
+  if(!value||typeof value!=="object"||Array.isArray(value))return false;
+  const keys=Object.keys(value);
+  if(root&&keys.every(k=>k==="."||(k.startsWith("./")&&safeTarget(k))))return keys.every(k=>safeExportMap(value[k],false));
+  return keys.every(k=>["types","import","require","default"].includes(k)&&safeExportMap(value[k],false));
+}
+function duplicateJsonKeys(text) {
+  const sf=ts.parseJsonText("package.json",text);let duplicate=false;
+  const walk=n=>{if(ts.isObjectLiteralExpression(n)){const names=new Set();for(const prop of n.properties){if(!ts.isPropertyAssignment(prop)||!ts.isStringLiteral(prop.name)||names.has(prop.name.text)){duplicate=true;break;}names.add(prop.name.text);}}ts.forEachChild(n,walk);};walk(sf);return duplicate;
+}
+function suppliedExports(files,root,pkg) {
+  const text=files[root+"/package.json"],json=JSON.parse(text);
+  if(!Object.hasOwn(json,"exports"))return "absent";
+  if(duplicateJsonKeys(text)||(Object.hasOwn(json,"name")&&json.name!==pkg)||!safeExportMap(json.exports))return "unsupported";
+  return "bounded";
+}
+
+// Fixed compiler oracle for bare specifiers in the opt-in resolver. It uses
+// the same strictly virtual host as compareNativeImports, never a package
+// manager, host resolution, disk or network. Its selected file or ambient
+// declaration is provenance, not a separately inferred runtime provider.
+// The resolver still checks the supplied IR/spans for every linked member.
+export function suppliedBareOracle(files) {
+  const issues=[],accepted=checkFiles(files,issues,true),compiler=checkCompiler({module:"NodeNext",moduleResolution:"NodeNext",target:"ES2022",strict:true},issues);
+  if(issues.length||!compiler)return ()=>({status:"unverified",reason:"package-map-unverified"});
+  const tsFiles=accepted.filter(f=>kindOf(f,true)==="ts"),texts=new Map(accepted.filter(f=>kindOf(f,true)!=="lira").map(f=>[ROOT+f,files[f]]));
+  const program=ts.createProgram({rootNames:tsFiles.map(f=>ROOT+f),options:compiler.options,host:virtualHost(texts)}),checker=program.getTypeChecker();
+  const span=n=>({file:key(n.getSourceFile().fileName),start:n.getStart(),end:n.end});
+  const cache=new Map();
+  return (from,source)=>{
+    const id=from+"\n"+source;if(cache.has(id))return cache.get(id);
+    const result=resolve(from,source);cache.set(id,result);return result;
+  };
+  function resolve(from,source) {
+    const pkg=packageName(source);if(!pkg)return {status:"unverified",reason:"package-specifier-unverified"};
+    const sf=program.getSourceFile(ROOT+from);if(!sf)return {status:"unverified",reason:"package-map-unverified"};
+    const statements=sf.statements.filter(n=>(ts.isImportDeclaration(n)||ts.isExportDeclaration(n))&&n.moduleSpecifier&&ts.isStringLiteral(n.moduleSpecifier)&&n.moduleSpecifier.text===source);
+    if(!statements.length)return {status:"external"};
+    const modes=statements.map(n=>formatName(ts.getModeForUsageLocation(sf,n.moduleSpecifier,compiler.options)));
+    const mode=modes[0],withMode=r=>({...r,...(mode?{resolutionMode:mode}:{})});
+    if(!mode||modes.some(m=>m!==mode)||statements.some(n=>n.attributes))return withMode({status:"unverified",reason:"package-specifier-unverified"});
+    const symbols=statements.map(n=>checker.getSymbolAtLocation(n.moduleSpecifier)),symbol=symbols[0];
+    if(symbols.some(s=>s!==symbol))return withMode({status:"unverified",reason:"package-target-ambiguous"});
+    const declarations=symbol?.declarations??[],sourceFile=declarations.find(ts.isSourceFile);
+    const matchingModules=tsFiles.flatMap(f=>program.getSourceFile(ROOT+f)?.statements.filter(n=>ts.isModuleDeclaration(n)&&ts.isStringLiteral(n.name)&&n.name.text===source)??[]);
+    if(sourceFile) {
+      if(matchingModules.length)return withMode({status:"unverified",reason:"ambient-module-unverified"});
+      const root=nearestPackage(files,from,pkg);
+      if(!root)return {status:"external"};
+      const exports=suppliedExports(files,root,pkg);
+      if(exports==="absent")return {status:"external"};
+      if(exports!=="bounded")return withMode({status:"unverified",reason:"package-exports-unverified"});
+      const file=key(sourceFile.fileName);
+      if(declarations.length!==1||!file||!file.startsWith(root+"/")||!Object.hasOwn(files,file)||!/\.d\.(?:ts|mts|cts)$/.test(file))return withMode({status:"unverified",reason:"package-target-unverified"});
+      // Do not certify a recovered singleton in a declaration package with
+      // duplicate direct names (including valid overloads/merges for now).
+      const names=sourceFile.statements.flatMap(n=>ts.isVariableStatement(n)?n.declarationList.declarations.filter(d=>ts.isIdentifier(d.name)).map(d=>d.name.text):n.name&&ts.isIdentifier(n.name)?[n.name.text]:[]);
+      if(new Set(names).size!==names.length)return withMode({status:"unverified",reason:"package-target-ambiguous"});
+      return withMode({status:"resolved",to:file,declarationOnly:true,packageRoot:root});
+    }
+    const ambient=declarations.find(ts.isModuleDeclaration);
+    if(ambient) {
+      // A script string-module declaration is not a module augmentation. A
+      // wildcard or merged declaration has no single authentic module/member.
+      if(declarations.length!==1||matchingModules.length!==1||matchingModules[0]!==ambient||ambient.modifiers?.length!==1||ambient.modifiers[0].kind!==ts.SyntaxKind.DeclareKeyword||!ts.isStringLiteral(ambient.name)||ambient.name.text!==source||ts.isExternalModule(ambient.getSourceFile())||!ambient.body||!ts.isModuleBlock(ambient.body)||!key(ambient.getSourceFile().fileName))return withMode({status:"unverified",reason:"ambient-module-unverified"});
+      if(statements.some(n=>!ts.isImportDeclaration(n)||!n.importClause||n.importClause.name||!n.importClause.namedBindings||!ts.isNamedImports(n.importClause.namedBindings)))return withMode({status:"unverified",reason:"ambient-module-unverified"});
+      const members=[];
+      for(const exported of checker.getExportsOfModule(symbol)) {
+        const ds=exported.declarations??[];if(ds.length!==1)continue;
+        const d=ds[0];if(d.parent!==ambient.body||!d.name||!ts.isIdentifier(d.name)||d.name.text!==exported.name)continue;
+        const sameName=ambient.body.statements.flatMap(n=>ts.isVariableStatement(n)?n.declarationList.declarations.filter(d=>ts.isIdentifier(d.name)).map(d=>d.name.text):n.name&&ts.isIdentifier(n.name)?[n.name.text]:[]).filter(n=>n===exported.name);
+        if(sameName.length!==1)continue;
+        const meaning=ts.isFunctionDeclaration(d)&&!d.body?"value":ts.isTypeAliasDeclaration(d)||ts.isInterfaceDeclaration(d)?"type":null;
+        if(meaning)members.push({name:exported.name,meaning,...span(d)});
+      }
+      return withMode({status:"resolved",to:key(ambient.getSourceFile().fileName),declarationOnly:true,ambientModule:span(ambient),ambientMembers:members});
+    }
+    if(matchingModules.length)return withMode({status:"unverified",reason:"ambient-module-unverified"});
+    const root=nearestPackage(files,from,pkg);
+    if(!root)return {status:"external"};
+    const exports=suppliedExports(files,root,pkg);
+    if(exports==="absent")return {status:"external"};
+    if(exports!=="bounded")return withMode({status:"unverified",reason:"package-exports-unverified"});
+    // A native missing bare target is a missing supplied-map declaration,
+    // not evidence about installed packages outside the map.
+    return withMode({status:"missing",reason:"package-export-unresolved",tried:[]});
+  }
+}
+
 // One native diagnostic. Provenance is added only as far as the compiler
 // gives it: a file without a start (possible for file-level diagnostics)
 // keeps its file but has no excerpt, offsets, line or column, rather than
@@ -198,8 +313,9 @@ export function compareNativeImports(resolve, input) {
   }
   const kinds = new Map(accepted.map(f => [f, kindOf(f,declarationMode)]));
   const tsFiles = accepted.filter(f => kinds.get(f) === "ts");
-  // The virtual side is the independent project resolver, not the native
-  // checker result. Only the explicit mode forwards actual package metadata.
+  // The virtual side is the project resolver; relative policy is independent,
+  // while explicit bare declaration target selection uses a second fixed
+  // compiler program over these supplied bytes. Only explicit mode forwards metadata.
   const virtualInput = { files: Object.fromEntries(accepted.filter(f => declarationMode || kinds.get(f) !== "package").map(f => [f, input.files[f]])),...(declarationMode?{resolution:DECLARATION_RESOLUTION}:{}) };
   if (input.entry !== undefined) virtualInput.entry = input.entry;
   const virtual = resolve(virtualInput);
@@ -244,7 +360,13 @@ export function compareNativeImports(resolve, input) {
     if (v.status === "absent") return ["unverified", "virtual-absent"];
     if (v.status === "unverified") return ["unverified", "virtual-resolution-unverified"];
     if(declarationMode&&v.resolutionMode&&native.mode&&v.resolutionMode!==native.mode) return ["mismatch","different-resolution-mode"];
-    if (native.status === "ambient") return v.status === "resolved" ? ["mismatch", "different-target"] : ["unverified", "native-ambient"];
+    if (native.status === "ambient") {
+      if(declarationMode&&v.status==="resolved"&&v.ambientModule) {
+        const a=v.ambientModule,d=native.declaration;
+        return a.file===d.file&&a.start===d.start&&a.end===d.end&&v.to===d.file?["verified",null]:["mismatch","different-target"];
+      }
+      return v.status === "resolved" ? ["mismatch", "different-target"] : ["unverified", "native-ambient"];
+    }
     if (native.status === "resolved") {
       if (v.status === "resolved") return v.to === native.file ? ["verified", null] : ["mismatch", "different-target"];
       if (v.status === "external") return ["unverified", "virtual-external"];
@@ -295,6 +417,7 @@ export function compareNativeImports(resolve, input) {
       matchedLinks.add(link);
       if (link.binding === "namespace") return { state: "linked", link, module: link.to };
       if (link.namespaceModule) return { state: "linked", link, module: link.namespaceModule };
+      if(link.ambientMember)return {state:"linked",link,ambientMember:link.ambientMember,ambientModule:link.ambientModule};
       const file = link.origin ? link.origin.file : link.to, path = link.origin ? link.origin.declaration : link.declaration;
       const at = path ? spanOf(file, path) : null;
       return { state: "linked", link, declaration: at ? { file, path, start: at.start, end: at.end } : null };
@@ -319,6 +442,10 @@ export function compareNativeImports(resolve, input) {
       if (n.state !== "resolved") return ["mismatch", nativeReason, null];
       if (v.module !== undefined) return n.module === v.module ? ["verified", null, "module"] : ["mismatch", "different-module", null];
       if (n.module !== undefined) return ["mismatch", "different-declaration", null];
+      if(v.ambientMember) {
+        const a=v.ambientMember,d=n.declarations.length===1?n.declarations[0]:null;
+        return d&&d.file===a.file&&d.start===a.start&&d.end===a.end?["verified",null,"exact",d]:["mismatch","different-declaration",null];
+      }
       if (!v.declaration) return ["unverified", "virtual-no-span", null];
       const d = v.declaration;
       const exact = n.declarations.find(x => x.file === d.file && x.start === d.start && x.end === d.end);
@@ -348,7 +475,7 @@ export function compareNativeImports(resolve, input) {
       // recorded span (a namespace import records `* as ns`, not the whole statement).
       const inside = s => s && s.start >= start && s.end <= statement.end;
       const vFound = virtual.edges.find(e => e.from === from && inside(spanOf(from, e.path)));
-      const vEdge = vFound ? { status: vFound.status, to: vFound.to ?? null, path: vFound.path, ...(vFound.declarationOnly?{declarationOnly:true}:{}), ...(vFound.resolutionMode?{resolutionMode:vFound.resolutionMode}:{}), ...(vFound.reason?{reason:vFound.reason}:{}) } : { status: "absent", to: null, path: null };
+      const vEdge = vFound ? { status: vFound.status, to: vFound.to ?? null, path: vFound.path, ...(vFound.declarationOnly?{declarationOnly:true}:{}), ...(vFound.resolutionMode?{resolutionMode:vFound.resolutionMode}:{}), ...(vFound.reason?{reason:vFound.reason}:{}),...(vFound.packageRoot?{packageRoot:vFound.packageRoot}:{}),...(vFound.ambientModule?{ambientModule:vFound.ambientModule}:{}) } : { status: "absent", to: null, path: null };
       const edge = nativeEdge(sf, specifier);
       const typeOnly = ts.isImportDeclaration(statement) ? !!statement.importClause?.isTypeOnly : !!statement.isTypeOnly;
       const [status, reason] = edgeStatus(edge.native, vEdge);
@@ -383,7 +510,7 @@ export function compareNativeImports(resolve, input) {
           native: { state: n.state, declarations: n.declarations, ...(n.module !== undefined ? { module: n.module } : {}), diagnostics: n.diagnostics },
           virtual: { state: v.state, ...(v.link ? { to: v.link.to, ...(v.link.origin ? { origin: v.link.origin } : {}) } : {}),
             ...(v.declaration !== undefined ? { declaration: v.declaration } : {}), ...(v.module !== undefined ? { module: v.module } : {}),
-            ...(v.issue ? { issue: v.issue } : {}), ...(v.link?.declarationOnly || vEdge.declarationOnly ? {declarationOnly:true}: {}) },
+            ...(v.issue ? { issue: v.issue } : {}), ...(v.ambientMember?{ambientMember:v.ambientMember,ambientModule:v.ambientModule}:{}), ...(v.link?.declarationOnly || vEdge.declarationOnly ? {declarationOnly:true}: {}) },
           status: bStatus, reason: bReason, ...(relation ? { relation } : {}), ...(matched ? { matched } : {}) };
         // Names the virtual resolver did not model at all are listed separately.
         (v.state === "absent" || v.state === "unsupported" ? nativeOnly : bindings).push(entry);

@@ -64,7 +64,7 @@ export interface NativeEdge {
     | { status: "ambient"; declaration: NativeSpan }
     | { status: "missing" });
   /** The resolveProject edge of the same statement, or absent when it has none. */
-  virtual: { status: import("./index.mjs").ProjectEdge["status"] | "absent"; to: string | null; path: string | null; declarationOnly?: true; resolutionMode?: "esm" | "cjs"; reason?: import("./index.mjs").ProjectEdge["reason"] };
+  virtual: { status: import("./index.mjs").ProjectEdge["status"] | "absent"; to: string | null; path: string | null; declarationOnly?: true; resolutionMode?: "esm" | "cjs"; reason?: import("./index.mjs").ProjectEdge["reason"]; packageRoot?:string; ambientModule?:import("./index.mjs").ProjectAmbientModule };
   status: NativeStatus;
   reason: null | "different-target" | "virtual-edge-unresolved" | "virtual-external" | "virtual-unsupported" | "virtual-absent"
     | "native-module-missing" | "native-ambient" | "virtual-resolution-unverified" | "different-resolution-mode";
@@ -88,7 +88,7 @@ export interface NativeBinding {
     to?: string; origin?: { file: string; declaration?: string; name: string };
     /** The proven declaration (origin when forwarded) with its source span, or null without one. */
     declaration?: { file: string; path: string; start: number; end: number } | null;
-    module?: string; issue?: string; declarationOnly?: true;
+    module?: string; issue?: string; declarationOnly?: true; ambientModule?:import("./index.mjs").ProjectAmbientModule; ambientMember?:import("./index.mjs").ProjectAmbientMember;
   };
   status: NativeStatus;
   reason: string | null;

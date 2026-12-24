@@ -82,13 +82,17 @@ export interface ProjectModule {
  * import or re-export statement (LIRA-104/105: also star and namespace
  * re-exports; `export type *` and `export type * as ns` are type edges).
  */
+/** Actual compiler-proven opaque ambient module root. The member span has no fabricated IR child path. */
+export interface ProjectAmbientModule extends Span { file:string; path:string; opaque:true }
+export interface ProjectAmbientMember extends Span { file:string }
 export interface ProjectEdge {
   from: string; path: string; source: string | null; to?: string;
   status: "resolved" | "external" | "missing" | "outside" | "opaque" | "unverified"; syntax?: string; lane?: "type";
   /** Explicit NodeNext-declarations mode only. This edge has a declaration endpoint, not an actual runtime dependency. */
   declarationOnly?: true;
   resolutionMode?: "esm" | "cjs";
-  reason?: "esm-extension-required" | "outside-resolution-subset" | "package-entry-unmodeled" | "declaration-unreadable" | "declaration-not-module";
+  reason?: "esm-extension-required" | "outside-resolution-subset" | "package-entry-unmodeled" | "declaration-unreadable" | "declaration-not-module" | "package-map-unverified" | "package-specifier-unverified" | "package-target-ambiguous" | "package-exports-unverified" | "package-target-unverified" | "package-export-unresolved" | "ambient-module-unverified";
+  packageRoot?:string; ambientModule?:ProjectAmbientModule;
 }
 /**
  * LIRA-102: a link with lane "type" comes from a type-only import; meaning is
@@ -116,6 +120,7 @@ export interface ProjectLink {
   namespaceModule?: string;
   /** Explicit NodeNext-declarations mode: a declaration-only source, target or forwarding hop; lane remains syntactic. */
   declarationOnly?: true;
+  ambientModule?:ProjectAmbientModule; ambientMember?:ProjectAmbientMember;
 }
 export interface Project {
   ok: boolean; issues: ProjectIssue[]; modules: ProjectModule[]; edges: ProjectEdge[]; links: ProjectLink[];

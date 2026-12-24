@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a617-9186-716b-8fff-dc19e6552210",
+  "number": 142,
+  "title": "Harvest bounded P0 actual-cache TypeScript execution receipts",
+  "kind": "task",
+  "description": "Integrate independently checked actual frozen-six and date-fns closure named evidence, pin supplied cache bytes and preserve all previous forty-five fixed receipts.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Reproducible real-source execution evidence without claiming semantic attestation.",
+  "acceptance": [
+    {
+      "text": "Preserve approved runner and cache helper ancestry",
+      "met": true
+    },
+    {
+      "text": "Apply exact two proposed P0 rows",
+      "met": true
+    },
+    {
+      "text": "Check all forty-seven pins and actual receipt digests",
+      "met": true
+    },
+    {
+      "text": "Complete independent review and exact full gates",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T03:28:12.166Z",
+  "updatedAt": "2026-12-24T03:43:35.309Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Integrated independently approved cache helper/runner/handoff exact ancestry e57817f/481599c/46db296, literal two API04 proposals and surgical immutable full-receipt guard f3f5ac9; conditional on coordinator publication and merge to develop, neither performed here.",
+    "verifiedBy": "Actual exact f3f5ac9 batch 47/47 no skips, all previous45 and two cache output digests match approved handoff; both cache input digests identical; all47 raw fixture and helper pins exact; full actual Windows Chrome/both real cache npm test 874/874 zero skip, installed package1/1, frozen6 strict, authored closed and both real CLI gates exit0; matrix lint/report 118/298 P0 50/61, ready exits1, independentReview remains null, no readiness claim.",
+    "changedFiles": [
+      "docs/planning/p0-cache-receipt-evidence-handoff.json",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/typescript-feature-receipts.test.mjs",
+      "test/api/typescript-feature-matrix.test.mjs",
+      "tools/ts_feature_matrix.mjs",
+      "tools/ts_feature_receipts.mjs",
+      "tools/ts_receipt_cache.mjs"
+    ],
+    "commits": [
+      "f3f5ac90e410f4ce02529bf1467f74299ba7a90b"
+    ]
+  },
+  "completedAt": "2026-12-24T03:43:35.309Z"
+}
