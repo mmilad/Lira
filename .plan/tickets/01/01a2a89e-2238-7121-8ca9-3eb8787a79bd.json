@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a89e-2238-7121-8ca9-3eb8787a79bd",
+  "number": 168,
+  "title": "Extract lexical evidence recorder and transactional checkpoint ownership",
+  "kind": "task",
+  "description": "Small explicit compiler/file/provenance/path recorder context. Extract origin/reference/declaration registration and rollback checkpoint only in bounded mechanical stages; preserve exact transaction order, failed guard cleanup, opaque order and identities, signature recovery and authentic spans. Keep grammar/type reader, operations, native projection and Python unchanged; no semantic widening.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "LIRA160 first mechanical finalization seam owns compiler-backed links; importer still has origin/ref recording and rollback arrays/sets that deserve independently reviewed context after the finalization seam is stable.",
+  "acceptance": [
+    {
+      "text": "Exact before/after origin reference and declaration registration order",
+      "met": false
+    },
+    {
+      "text": "Failed speculative guards restore all relevant paths sets and opaque entries without leaked or fabricated links",
+      "met": false
+    },
+    {
+      "text": "Independent controls for opaque rollback and forward/TDZ/capture shorthand/arguments/signature recovery",
+      "met": false
+    },
+    {
+      "text": "Exact IR facts spans diagnostics project graphs and all strict integration gates",
+      "met": false
+    },
+    {
+      "text": "Independent review of exact recorder and checkpoint stages",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T15:14:25.464Z",
+  "updatedAt": "2026-12-24T15:14:25.464Z"
+}
