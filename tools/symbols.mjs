@@ -62,7 +62,7 @@ export function symbolsOf(ir) {
       patterns(p, `${path}/params/${i}`, id, inner);
     });
     patterns(n.init, path + "/init", id, inner);
-    (n.members ?? []).forEach((m, i) => { if (m.op !== "opaque") define(m, `${path}/members/${i}`, id, inner); });
+    (n.members ?? []).forEach((m, i) => { if (m.op !== "opaque" && m.op !== "ts.computed_member") define(m, `${path}/members/${i}`, id, inner); });
     if (CALLABLE.has(n.kind) || n.body) statements(n.body, path + "/body", id, inner);
   }
   statements(ir.body, "/body", null, new Map());

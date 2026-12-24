@@ -208,7 +208,12 @@ export type Callable = Declaration & {
   /** LIRA-109 (D107): one bound per type parameter when any has a constraint or default (TypeScript only). */
   typeBounds?: TypeBound[];
 };
-export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> })
+/** Anonymous native class member; no resolved static member name is claimed. */
+export type NativeComputedMember = {op:"ts.computed_member"; key:Expression; modifiers:Declaration["modifiers"]} & (
+  {memberKind:"property"; type?:TypeRef|null; init?:Expression} |
+  {memberKind:"method"|"getter"; params:Parameter[]; returns:TypeRef|null; body:Statement[]} |
+  {memberKind:"setter";params:Parameter[];body:Statement[]});
+export type Member = NativeComputedMember | (Callable & { kind: Exclude<Callable["kind"], "function"> })
   | (Declaration & { kind: "property"; type?: TypeRef | null; init?: Expression }) | OpaqueStatement;
 /** LIRA-111 (D108): one step of a C-style for clause. */
 export type ForStep = { op: "assign"; name: string; value: Expression }
@@ -254,6 +259,8 @@ export interface NamedItem { name: string; alias: string | null }
 export interface NamedImportItem extends NamedItem { typeOnly?: true }
 export type ModuleItem = NativeVariableGroup | Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "class"; extends: string | null; implements: string[]; members: Member[];
+      /** Exact checked native source when computed members are present. */
+      nativeComputedText?:string;
       /** LIRA-115 (D113): type parameters of a TypeScript class, with their bounds (TypeScript only). */
       typeParams?: string[]; typeBounds?: TypeBound[] })
   | (Declaration & { kind: "interface"; extends: string | null; implements: string[]; members: Member[] })

@@ -199,6 +199,16 @@ export function keywordsOf(ir) {
   }
   function define(n, path) {
     if (n.op === "opaque") return out.push({ keyword: opaqueKeyword(n), path });
+    if(n.op==="ts.computed_member") {
+      out.push({keyword:n.op,path});
+      for(const m of Object.keys(n.modifiers??{}).sort())out.push({keyword:"mod."+m,path});
+      expression(n.key,path+"/key"); expression(n.init,path+"/init");
+      if("type" in n)typeKeywords(n.type,path+"/type",out);
+      if("returns" in n)typeKeywords(n.returns,path+"/returns",out);
+      (n.params??[]).forEach((p,i)=>param(p,`${path}/params/${i}`));
+      if(n.body)statements(n.body,path+"/body");
+      return;
+    }
     out.push({ keyword: "decl." + n.kind, path });
     for (const m of Object.keys(n.modifiers ?? {}).sort()) out.push({ keyword: "mod." + m, path });
     if (n.extends) out.push({ keyword: "rel.extends", path });
@@ -420,6 +430,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.operator_statement", description: "Native TypeScript operator expression statement" },
   { id: "ts.variable_group", description: "Ordered native TypeScript grouped declaration" },
   { id: "ts.nested_function", description: "Native ordinary nested TypeScript function declaration" },
+  { id: "ts.computed_member", description: "Native class element with a computed key and unknown member identity" },
   { id: "ts.throw", description: "Native TypeScript throw of an actual value" },
   { id: "ts.spread", description: "Native TypeScript iterable argument or array element spread" },
   { id: "ts.array_hole", description: "Native TypeScript array elision in an iterable spread array" },
@@ -443,6 +454,7 @@ export const WRITERS = {
 const HINTS = {
   "ts.variable_group": "Grouped native declarations retain TypeScript initialization order, hoisting and TDZ; splitting them is not a proven portable transformation (LIRA-139).",
   "ts.nested_function": "An ordinary nested function has native hoisting, receiver and arguments semantics with lexical captures; no proven portable lowering exists (LIRA-139).",
+  "ts.computed_member": "Computed native class keys have class-definition evaluation, receiver and field-initialization semantics with no proven portable lowering (LIRA-145).",
   "ts.interface": "Native TypeScript generic or structural interface syntax has no portable form (LIRA-130).",
   "ts.type.interface.heritage": "Native interface heritage cannot be converted to a shared type (LIRA-130).",
   "ts.type.type_literal": "Native structural type literals have no equivalent portable type (LIRA-130).",

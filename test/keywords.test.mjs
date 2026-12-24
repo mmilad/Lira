@@ -245,6 +245,7 @@ function blockersFor(keyword, target) {
     "ts.throw": () => parse({from:"ts",source:"function f(a:any){throw a;}"}).ir,
     "ts.variable_group": () => parse({from:"ts",source:"let a=1,b=a+1;"}).ir,
     "ts.nested_function": () => parse({from:"ts",source:"function f(){function h(){return 1}return h();}"}).ir,
+    "ts.computed_member": () => parse({from:"ts",source:"const key='m';class C{[key](){return 1;}}"}).ir,
     "ts.spread": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"list",elements:[{kind:"ts.spread",expr:{kind:"ref",name:"x"}}]}}]}]}),
     "ts.array_hole": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"list",elements:[{kind:"ts.spread",expr:{kind:"ref",name:"x"}},{kind:"ts.array_hole"}]}}]}]}),
     "ts.object": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),

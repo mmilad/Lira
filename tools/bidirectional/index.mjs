@@ -27,6 +27,10 @@ function blocked(target, reason) {
 // all original IR fields agree. No caller-supplied verifier or bypass.
 function nativeDeclarationCandidate(value) {
   if(!value||typeof value!=="object")return value;
+  if(value.op==="define"&&value.kind==="class"&&Object.hasOwn(value,"nativeComputedText")) {
+    if(typeof value.nativeComputedText!=="string"||!value.nativeComputedText.trim())throw Error("Missing native class spelling");
+    return {op:"opaque",language:"ts",syntax:"ClassDeclaration",text:value.nativeComputedText};
+  }
   if(value.op==="ts.variable_group"||value.op==="ts.nested_function") {
     if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native declaration spelling");
     return {op:"opaque",language:"ts",syntax:value.op==="ts.variable_group"?"VariableStatement":"FunctionDeclaration",text:value.text};
