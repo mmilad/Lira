@@ -262,7 +262,7 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   // LIRA-103 (TypeScript only): source makes a static named re-export
   // (`export { a as b } from "./m.js"`); typeOnly is `export type { }`, and
   // typeOnly on an item is `export { type A }`.
-  | { id?: string; op: "export"; source?: string; style?: never; typeOnly?: true; items: NamedImportItem[] }
+  | { id?: string; op: "export"; source?: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style?: never; typeOnly?: true; items: NamedImportItem[] }
   // LIRA-104 (TypeScript only): `export * from` or, with typeOnly, `export type * from`.
   | { id?: string; op: "export"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "star"; typeOnly?: true; items: [] }
   // LIRA-105 (TypeScript only): `export * as ns from` or, with typeOnly,

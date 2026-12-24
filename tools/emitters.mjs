@@ -1266,6 +1266,7 @@ function emitTsDeclRaw(node, imported) {
     return `import ${whole}{ ${parts.join(", ")} } from ${from};`;
   }
   if (node.op === "export") {
+    if (node.sourceSpelling !== undefined && typeof node.source !== "string") throw Error("A local export cannot carry a module specifier spelling");
     // LIRA-103: `export type`, per-item `type` and `from` keep their form.
     const whole = node.typeOnly === true ? "type " : "";
     const from = typeof node.source === "string" ? ` from ${emitModuleSpellingTraced(node, imported)}` : "";
