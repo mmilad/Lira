@@ -5,7 +5,7 @@
   "title": "Preserve strictly proven internal ordinary TypeScript statement trivia",
   "kind": "task",
   "description": "Extend strict native trivia only for compiler-owned ordered statement gaps with exact adjacent IR anchors and trusted source/generation spans; retain unsupported internal operators, attached nested docs and ambiguous owners as explicit refusals.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,30 +14,37 @@
   "acceptance": [
     {
       "text": "Exact compiler-owned nested statement gap identity and ordered token spans",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored raw AST diagnostic lexical graph and strict source map/runtime parity with unsafe controls refused",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual pinned strict measurement with honest remaining refusals and legacy baseline unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Malformed owner anchor token/version and prior reader refusal controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and strict combined gate",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T17:02:05.103Z",
-  "updatedAt": "2026-12-24T17:02:08.786Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T17:02:08.703Z",
-    "expiresAt": "2026-12-24T20:02:08.703Z"
-  }
+  "updatedAt": "2026-12-24T18:34:25.148Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Coordinator closure on independently approved lane: bounded strict v3 ordinary nested statement gaps complete, exact compiler block owners/adjacent anchors, ordered token UTF16 original/generated spans and source maps. Authored raw AST/diagnostic/lexical graph/runtime parity with unsafe ASI/unbraced/expression/method/attached nested docs refused; malformed owner/path/order/token/version controls fail closed. Previous v3 reader accepts older document and rejects new nested owner safely. Independent exact product 8368d24 and successor 6e68bdc approvals. Actual pinned strict opt-in stays 3/6 readable and 1/6 roundtrip; previous comment refusal boundaries advance to unsupported property/arrow, nested docs unchanged, legacy native corpus unchanged; no broad comments completion claimed. LEX-03.comments bounded evidence only.",
+    "verifiedBy": "Exact integrated f6b684adb73acd7d80479fd58da75614805107cd independently approved; strict integration 15/15, 1023/1023 zero skips/fails, package44 real Chrome, legacy frozen6, closed3+/3-, actual date-fns8/type-fest4, actual manifest12 49/49 prior digest differences zero, six local partial proofs match. Report SHA256 a1f497ac0828f588c2187eac0908c31f42af3498914e942f97bb396e64df9093; synthetic detached2 only, no real authority or release readiness.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json"
+    ],
+    "commits": [
+      "f6b684adb73acd7d80479fd58da75614805107cd"
+    ]
+  },
+  "completedAt": "2026-12-24T18:34:25.148Z"
 }

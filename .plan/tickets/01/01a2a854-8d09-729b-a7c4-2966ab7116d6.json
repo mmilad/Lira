@@ -5,7 +5,7 @@
   "title": "Add test-only exact authored TypeScript oracle helpers and concept navigation",
   "kind": "task",
   "description": "Add pure test/helpers/ts-authored-oracle.mjs for exact raw AST, explicit compiler profiles/diagnostics/span and authored runtime. Pilot unpinned test-only proof files; independent from product compiler. Read-only concept -> file/named test index. No move pinned fixtures, normalized raw differences or upstream runtime. If nested discovery later, explicitly verify runner.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,30 +14,37 @@
   "acceptance": [
     {
       "text": "Equivalent exact assertions and counts, no skips",
-      "met": false
+      "met": true
     },
     {
       "text": "Intentional wrong AST/range/receiver/empty adversarial checks fail",
-      "met": false
+      "met": true
     },
     {
       "text": "Pinned fixture paths/digests untouched",
-      "met": false
+      "met": true
     },
     {
       "text": "Read-only concept navigation and explicit test discovery evidence",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review before broad proof collection",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T13:54:03.145Z",
-  "updatedAt": "2026-12-24T17:01:58.445Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-24T17:01:58.320Z",
-    "expiresAt": "2026-12-24T19:01:58.320Z"
-  }
+  "updatedAt": "2026-12-24T18:34:24.879Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Coordinator closure on independently approved implementation lane: bounded test-only oracle pilot complete. Independent exact 2900192 and integrated f6b684a approvals; full raw AST visits every child, isolated TS5.9.3 compiler diagnostics and exact UTF16 spans/receiver/runtime traces verified. Negative wrong AST/later sibling/type-only/range/diagnostics/receiver/empty/profile controls fail closed. 7 new tests, 29 combined focused no skips. Read-only concept navigation covers 199+44 distinct obligations and explicit declared versus execution/attestation; no inferred registration or readiness. All 24 raw schema3 pin observations (16 unique) unchanged; old walker defects remain separately tracked in open LIRA-172, no product changes in this lane.",
+    "verifiedBy": "Exact integrated f6b684adb73acd7d80479fd58da75614805107cd independently approved; npm run verify:integration -- f6b684adb73acd7d80479fd58da75614805107cd passed 15/15, 1023/1023 no skips/failures, real Chromium, package44, frozen6, closed3+/3-, date-fns8/type-fest4, actual49 all prior output digests match, all6 partial local proofs match. Synthetic detached2 only, no authority or readiness. Matrix 148/298 declared only, P0 199/concepts44 unassessed. Strict report SHA256 a1f497ac0828f588c2187eac0908c31f42af3498914e942f97bb396e64df9093.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json"
+    ],
+    "commits": [
+      "f6b684adb73acd7d80479fd58da75614805107cd"
+    ]
+  },
+  "completedAt": "2026-12-24T18:34:24.879Z"
 }
