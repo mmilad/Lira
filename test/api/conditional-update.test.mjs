@@ -6,9 +6,9 @@ import { convert as fromLira } from "@mmilad/lira";
 
 const code = (r, t) => r.files.find(f => f.target === t)?.code;
 
-test("TypeScript ?:, ++, -- and compound assignment reach Lira and Python and read back", () => {
+test("TypeScript ?: and explicit compound assignment reach Lira and Python and read back", () => {
   const source = [
-    "class Tally { n: number = 0; up(): void { this.n++; this.n += 2 } down(): void { this.n-- } }",
+    "class Tally { n: number = 0; up(): void { this.n += 1; this.n += 2 } down(): void { this.n -= 1 } }",
     "function label(n: number): string { return n > 1 ? \"many\" : n === 1 ? \"one\" : \"none\" }",
     "function scale(x: number): number { let y = x; y *= 3; y /= 2; y -= 1; return y }",
   ].join("\n") + "\n";
@@ -28,8 +28,19 @@ test("TypeScript ?:, ++, -- and compound assignment reach Lira and Python and re
   assert.deepEqual(convert({ from: "ts", source: code(again, "ts") }, { target: "ir" }).ir.body, r.ir.body);
 });
 
+test("prior Tally ++/-- fixture now correctly refuses portable output", () => {
+  const source = "class Tally { n: number = 0; up(): void { this.n++; this.n += 2 } down(): void { this.n-- } }";
+  const r = convert({ from: "ts", source }, { target: ["ts", "py", "lira"] });
+  assert.deepEqual(r.files.map(f => f.target), ["ts"]);
+  assert.equal(r.ir.body[0].members[1].body[0].value.operator, "++");
+  assert.equal(r.ir.body[0].members[2].body[0].value.operator, "--");
+  assert.match(code(r,"ts"), /this\.n\+\+/);
+  assert.match(code(r,"ts"), /this\.n--/);
+  for(const target of ["py","lira"]) assert.ok(r.issues.some(i=>i.target===target&&i.keyword==="ts.update_expression"&&i.blocking));
+});
+
 test("updates outside the portable form stay TypeScript-only with a reason", () => {
-  for (const line of ["xs[0] += 1", "n %= 2", "n **= 2", "let m = n++"]) {
+  for (const line of ["xs[0] += 1", "n %= 2", "n **= 2", "let m = n++", "n++", "--n"]) {
     const r = convert({ from: "ts", source: `function f(xs: number[], n: number): void { ${line} }\n` }, { target: ["ts", "lira", "py"] });
     assert.deepEqual(r.files.map(f => f.target), ["ts"], line);
     assert.ok(r.issues.some(i => i.target === "py" && i.code === "unsupported-output"), line);

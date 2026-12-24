@@ -815,7 +815,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const nativeBinary = new Set(["==", "!=", "&", "|", "^", "<<", ">>", ">>>"]);
   const nativeAssignment = new Set(["=", "+=", "-=", "*=", "/=", "%=", "**=", "&=", "|=", "^=", "<<=", ">>=", ">>>=", "&&=", "||=", "??="]);
   const assignable = n => ts.isIdentifier(skipParens(n)) || ts.isPropertyAccessExpression(skipParens(n)) || ts.isElementAccessExpression(skipParens(n));
+  // The checked for-header grammar remains separate: this tranche does not
+  // expand its direct or nested clause-expression forms.
+  let forClauseDepth = 0;
   function nativeOperator(n) {
+    if (forClauseDepth) return null;
     if (ts.isBinaryExpression(n)) {
       const operator = n.operatorToken.getText();
       if (nativeBinary.has(operator)) return mark(n, {kind:"ts.binary_operator", operator, left:expr(n.left), right:expr(n.right), text:n.getText()});
@@ -1058,13 +1062,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // LIRA-31 (D082): await on one direct call, as a statement.
       if (ts.isAwaitExpression(e) && ts.isCallExpression(skipParens(e.expression)))
         return mark(n, { op: "await", value: call(skipParens(e.expression)) });
-      // LIRA-83: compound assignment and ++/-- as statements only.
+      // LIRA-83: shared compound assignment retains its exact native operator.
+      // LIRA-132: ++/-- must not lower to += 1/-= 1 (coercion and BigInt).
       const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
       if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind] && (ts.isIdentifier(e.left) || (ts.isPropertyAccessExpression(e.left) && !e.left.questionDotToken))) {
         return mark(n, update(e.left, compound[e.operatorToken.kind], expr(e.right)));
-      }
-      if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && [K.PlusPlusToken, K.MinusMinusToken].includes(e.operator) && (ts.isIdentifier(e.operand) || (ts.isPropertyAccessExpression(e.operand) && !e.operand.questionDotToken))) {
-        return mark(n, update(e.operand, e.operator === K.PlusPlusToken ? "+" : "-", { kind: "literal", type: "number", value: 1 }));
       }
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
@@ -1105,7 +1107,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // unmodeled part below a modeled value is still opaque text there.
   function clauseValue(e) {
     if (ts.isParenthesizedExpression(e)) reject(e, "A parenthesized for clause keeps its text");
-    const value = expr(e);
+    let value;
+    forClauseDepth++;
+    try { value = expr(e); } finally { forClauseDepth--; }
     if (value.kind === "opaque") reject(e, "An unmodeled for clause keeps the loop's text");
     return value;
   }
