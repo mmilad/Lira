@@ -23,7 +23,11 @@ export function directoryPrefixes(file) {
 
 export function foldedFileGroups(names) {
   const folded=new Map();
-  for(const file of names) folded.set(file.toLowerCase(),[...(folded.get(file.toLowerCase())??[]),file]);
+  for(const file of names) {
+    const key=file.toLowerCase(),group=folded.get(key);
+    if(group) group.push(file);
+    else folded.set(key,[file]);
+  }
   return folded;
 }
 
