@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a566-6ffe-744d-99b8-f1482e8a8509",
+  "number": 126,
+  "title": "Model native TypeScript atomic, literal, intersection and tuple types",
+  "kind": "feature",
+  "description": "Represent native TS-only atomic and literal types, intersections and ordered labelled, optional/rest and readonly tuples, preserving compiler syntax and real type-use spans.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Ky and VSCode retain object, literal, tuple and never roots as opaque.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen type roots and spans",
+      "met": false
+    },
+    {
+      "text": "Compiler assignability and grouping diagnostic/AST/IR controls",
+      "met": false
+    },
+    {
+      "text": "No runtime reads or portable lowering, v2 previous-reader refusal",
+      "met": false
+    },
+    {
+      "text": "Six strict frozen with native evidence, package and Chrome",
+      "met": false
+    },
+    {
+      "text": "Matrix axes only literal evidence and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T00:14:43.710Z",
+  "updatedAt": "2026-12-24T00:14:46.233Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T00:14:46.105Z",
+    "expiresAt": "2026-12-24T01:14:46.105Z"
+  }
+}
