@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f1b-c4eb-70be-bc8c-5ab2fd9b2f20",
+  "ticketId": "01a29f1b-1123-7466-8af1-e5cd05063e8e",
+  "body": "Team handoff | in implementation | Claude | Independent reviewer pending | TypeScript-first directive and trivia work on claude/typescript-directive-coverage. The native-readiness umbrella LIRA-99 separates this work from cross-language expansion LIRA-6.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T18:55:26.955Z"
+}

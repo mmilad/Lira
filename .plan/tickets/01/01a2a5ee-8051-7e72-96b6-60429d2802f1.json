@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5ee-8051-7e72-96b6-60429d2802f1",
+  "number": 139,
+  "title": "Model grouped declarations and scoped ordinary nested functions",
+  "kind": "task",
+  "description": "Represent authentic native TypeScript grouped declaration and ordinary nested function roots with proven binder identities, source ranges, hoisting and TDZ, captures, receiver and arguments semantics.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The frozen VS Code array corpus contains these native roots; systematic BIND and FUNC cases need truthful structured evidence.",
+  "acceptance": [
+    {
+      "text": "Exact native grouped declaration spans and lexical links",
+      "met": true
+    },
+    {
+      "text": "Compiler diagnostics and authored runtime order/TDZ",
+      "met": true
+    },
+    {
+      "text": "Scoped nested ordinary function hoisting/recursion/capture with safe fallback",
+      "met": true
+    },
+    {
+      "text": "JSON v2 and portable refusal boundaries",
+      "met": true
+    },
+    {
+      "text": "Independent review and full gates",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T02:43:20.785Z",
+  "updatedAt": "2026-12-24T03:15:00.728Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completed locally; closure conditional on coordinator publication and merge to develop, neither done here. Exact source-only native projections for grouped let/const/var and unique ordinary direct-body functions. Original VS Code group and pushSplice become structured (statement opaque 3 to 1); distinct lexical scopes, no invented argument binder, exact compiler raw diagnostics and source maps, native duplicate recovery stays opaque. Raw writer refuses; checked compiler private candidate validates entire unmarked unit. Shared type inference withheld for these units, no portable claim. Independent reviewers approved production correction and focused stale test/report fixes.",
+    "verifiedBy": "Exact 4ad1e974b72fce2800c242b895d8a1c9c0f14160 independently approved; exact clean Git blob worktree npm test 861/861 zero failures/skips, actual Chromium and both real caches; installed strict package1/1; frozen6 strict raw/canonical/graph equal; authored closed3+3; date-fns109 modeled roots/14 verified edges/28 verified bindings; type-fest8 modeled roots/3 exact opt edges and bindings, legacy3 mismatches each; real maps zero diagnostics/omissions. Actual45 named batch before line-ending-only worktree correction all45 digest matches, all45 actual raw fixture hashes subsequently verified exact; matrix lint/report0 ready1, 113/298 declared including P0 45/61. No external runtime execution.",
+    "changedFiles": [
+      "api/conversion.mjs",
+      "api/ir.d.mts",
+      "docs/conversion-api.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/lira-001-results.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/native-declaration-groups.test.mjs",
+      "test/bidirectional/corpus.test.mjs",
+      "test/browser/playground.browser.test.mjs",
+      "test/frozen/typescript-baseline.json",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs",
+      "tools/project.mjs",
+      "tools/symbols.mjs"
+    ],
+    "commits": [
+      "4ad1e974b72fce2800c242b895d8a1c9c0f14160"
+    ]
+  },
+  "completedAt": "2026-12-24T03:15:00.728Z"
+}

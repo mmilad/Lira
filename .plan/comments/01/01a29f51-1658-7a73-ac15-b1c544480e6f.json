@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f51-1658-7a73-ac15-b1c544480e6f",
+  "ticketId": "01a29f2a-c630-7def-ac68-0b2dc923529c",
+  "body": "Reviewed and merged PR #26 to develop only at 23f21f4. Exact frozen Ky/Immer/VS Code baseline: six opaque files, five strict roundtrips; VS Code generated project explicitly partial. LIRA-99 remains open. LIRA-101 tracks real parameter-property receiver-link drift.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T19:53:41.208Z"
+}

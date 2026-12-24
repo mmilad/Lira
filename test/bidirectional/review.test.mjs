@@ -8,7 +8,7 @@ import { convert } from "../../api/typescript.mjs";
 const blockers = (r, target) => r.issues.filter(i => i.blocking && i.target === target).map(i => i.keyword ?? i.code);
 const out = (r, target) => r.files.find(f => f.target === target)?.code ?? null;
 
-test("type-only and deferred module syntax stays opaque and never becomes a runtime import or export", () => {
+test("unsupported portable type-only and deferred module syntax never becomes a runtime import or export", () => {
   for (const source of [
     "class P {}\nexport { type P };",
     "class P {}\nconst q = 1;\nexport { type P, q };",
@@ -21,7 +21,9 @@ test("type-only and deferred module syntax stays opaque and never becomes a runt
     assert.ok(r.ir, source);
     assert.equal(out(r, "py"), null, source);
     assert.equal(out(r, "lira"), null, source);
-    assert.ok(blockers(r, "py").some(k => /^ts\.syntax\.(Export|Import)Declaration$/.test(k)), source);
+    // LIRA-102/103: type-only imports and exports are modeled with the
+    // ts.import.type and ts.export.type keywords.
+    assert.ok(blockers(r, "py").some(k => /^ts\.syntax\.(Export|Import)Declaration$|^ts\.(import|export)\.type$/.test(k)), source);
     // TypeScript output keeps the exact text.
     const ts = out(r, "ts");
     assert.ok(ts.includes(source.split("\n").find(l => /^(import|export) /.test(l) && !/function/.test(l))), source);

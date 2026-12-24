@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5ca-4490-7707-bfe7-974365b62c6e",
+  "number": 134,
+  "title": "Pin and compare real type-fest declaration closure",
+  "kind": "task",
+  "description": "Second real closed project benchmark, exact v4.41.0 declaration-only source, legacy and opt-in NodeNext comparisons.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Measure native declaration coverage without conflating virtual or runtime closure.",
+  "acceptance": [
+    {
+      "text": "Exact source and dual licenses pinned",
+      "met": true
+    },
+    {
+      "text": "Legacy mismatch remains visible",
+      "met": true
+    },
+    {
+      "text": "Opt-in edges and binding spans exact",
+      "met": true
+    },
+    {
+      "text": "Strict and independent gate verification",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T02:03:46.192Z",
+  "updatedAt": "2026-12-24T02:09:29.590Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completed locally; conditional on coordinator publishing/merging reviewed integration into develop. Pinned exact type-fest v4.41.0 closure, dual licenses; 8 modeled roots, all four files partly opaque due four nested mapped types; legacy 3 mismatches each, explicit 3 verified declaration-only edges and exact bindings each. No runtime reachability claim.",
+    "verifiedBy": "Exact integrated a881b9f29096e426e8e391312fb27a2e66c14547 independently approved; Windows npm test 836/836 zero skips, actual Chromium, actual both real caches; fresh installed package 1/1 strict consumer; frozen six strict, authored closed, date-fns 14 edges/28 bindings, type-fest opt-in 3 exact edges/3 bindings original/reprint; 24/24 named receipts with all prior/new digests unchanged; matrix 85/298 declared, lint/report exit0, ready exit1. No runtime execution of third-party sources.",
+    "changedFiles": [
+      "test/api/typescript-type-fest.test.mjs",
+      "test/frozen/typescript-closed-type-fest.json",
+      "tools/ts_type_fest_gate.mjs"
+    ],
+    "commits": [
+      "a881b9f29096e426e8e391312fb27a2e66c14547"
+    ]
+  },
+  "completedAt": "2026-12-24T02:09:29.590Z"
+}

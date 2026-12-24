@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29fd9-3c91-756e-800d-28dd22fb269a",
+  "number": 110,
+  "title": "Preserve parameter-property initialization semantics in native TS",
+  "kind": "bug",
+  "description": "Separate pre-existing receiver/default lowering gap: export class P { constructor(private x:number,y:number=this.x) {} } has no input TS diagnostics but generated explicit lowering adds TS2565 after converting a parameter property to field plus body assignment. Do not mix with LIRA-108 default link-order fix. Compare exact compiler semantics and preserve original or conservatively retain syntax.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T22:22:23.889Z",
+  "updatedAt": "2026-12-22T22:48:24.052Z",
+  "why": "Explicit lowering may change TypeScript initialization diagnostics in a default expression.",
+  "assignee": null,
+  "outcome": {
+    "summary": "Closed after independent approval of PR #37 exact a144d24. Receiver-dependent defaults preserve native opaque constructor source/span and compiler diagnostics without invented field/write; ordinary controls unchanged.",
+    "verifiedBy": "Windows/Chrome 637/637; packed 145/145, independent 149/149; frozen six strict unchanged; standard package smoke 1/1",
+    "commits": [
+      "40356c4a18d417cbfd88c743a85390a037a01171"
+    ]
+  },
+  "completedAt": "2026-12-22T22:48:24.052Z"
+}

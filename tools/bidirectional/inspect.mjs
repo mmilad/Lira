@@ -1,4 +1,5 @@
-import { params, value } from "./value.mjs";
+import { bindingLeaves } from "./binding-leaves.mjs";
+import { params, value, segment } from "./value.mjs";
 import { checkBindings, displayType } from "../lira_semantics.mjs";
 
 // Facts describe syntax and lexical ownership, never a guess about a role.
@@ -13,7 +14,63 @@ export function operations(ir) {
     const root = arg?.kind === "ref" ? arg.name : arg?.kind === "member" ? arg.parts[0] : null;
     if (root !== null && (root === "this" || inputs.has(root))) events.push({ action: "forward", name: value(arg), at, scope: currentScope });
   };
+  const inputNames = n => n.params.flatMap(p => p.pattern
+    ? bindingLeaves(p.pattern, "").map(l => l.name) : p.name ? [p.name] : []);
+  // The shared forwarding model lacks native block TDZ/hoisting. A new
+  // native group can shadow an input even before the declaration executes.
+  // Conservatively suppress forwarding of those names in this callable.
+  function withoutNativeShadows(names,n,native=false) {
+    const out=new Set(names);
+    function walk(v) {
+      if(!v||typeof v!=="object")return;
+      if(v.op==="ts.variable_group")for(const d of v.declarations)out.delete(d.name);
+      if(v.op==="ts.nested_function"){out.delete(v.name);return;}
+      // Native lexical TDZ/block or loop declarations can shadow an input
+      // before their declaration is visited. Suppress conservatively in new
+      // native contexts; catch binders are scoped locally in the try visitor.
+      if(native&&v.op==="define"&&!v.params&&["variable","constant"].includes(v.kind))out.delete(v.name);
+      if(native&&v.op==="for")out.delete(v.name);
+      if(native&&v.op==="ts.for_of")for(const d of bindingLeaves(v.pattern,""))out.delete(d.name);
+      if(v.kind==="lambda"||v.kind==="ts.native_callable"||v.kind==="ts.generator_expression"||(v.op==="define"&&v.params))return;
+      for(const child of Object.values(v))walk(child);
+    }
+    walk(n.body);return out;
+  }
   let currentScope = "";
+  const nativeScopes=new Set();
+  const inNativeScope=scope=>[...nativeScopes].some(p=>scope===p||scope.startsWith(p+"/"));
+  // LIRA-118 (D117): a native chain in evaluation order: the base once, then
+  // each segment (an element's index, a call's arguments) followed by its
+  // read or call of the prefix so far. From the first optional segment on,
+  // those events carry conditional: true, since a nullish value skips the
+  // rest of the chain; nothing claims they run. Arguments of an
+  // unconditional call segment are forwarded like other call arguments. As
+  // an assignment target, the last segment is the write, not a read.
+  function chain(n, at, scope, target = false) {
+    visit(n.base, at + "/base", scope);
+    currentScope = scope;
+    const root = n.base.kind === "ref" ? n.base.name : null;
+    let prefix = n.base.kind === "ts.chain" ? "(" + value(n.base) + ")" : value(n.base);
+    let conditional = false;
+    n.segments.forEach((s, i) => {
+      const where = at + "/segments/" + i;
+      conditional ||= s.optional === true;
+      // Events of an index or arguments after an optional segment may be skipped too.
+      const from = events.length;
+      if (s.segment === "element") visit(s.index, where + "/index", scope);
+      if (s.segment === "call") s.args.forEach((arg, k) => {
+        visit(arg, where + "/args/" + k, scope);
+        currentScope = scope;
+        if (!conditional) forwards(arg, where + "/args/" + k);
+      });
+      if (conditional) for (const e of events.slice(from)) if(e.scope===scope)e.conditional = true;
+      currentScope = scope;
+      prefix += segment(s);
+      if (s.segment === "non-null" || (target && i === n.segments.length - 1)) return;
+      events.push({ action: s.segment === "call" ? "call" : "read", name: prefix, at: where, scope,
+        ...(root !== null && externals.has(root) ? { external: true } : {}), ...(conditional ? { conditional: true } : {}) });
+    });
+  }
   function visit(n, at, scope) {
     if (!n) return;
     currentScope = scope;
@@ -23,7 +80,26 @@ export function operations(ir) {
     const list = key => n[key]?.forEach((item, i) => visit(item, at + "/" + key + "/" + i, scope));
     const args = key => n[key]?.forEach((item, i) => { visit(item, at + "/" + key + "/" + i, scope); currentScope = scope; forwards(item, at + "/" + key + "/" + i); });
     const saved = inputs;
+    const bindings = () => {
+      if (!n.params.some(p => p.pattern)) return;
+      n.params.forEach((p, i) => {
+        if (p.pattern) visit(p, at + "/params/" + i, scope);
+        else if (p.default) visit(p.default, at + "/params/" + i + "/default", scope);
+      });
+    };
     switch (n.op === "define" ? "define" : n.kind ?? n.op) {
+      case "ts.namespace":
+        events.push({action:"namespace",name:n.name,at,scope,syntactic:true});scope=at;nativeScopes.add(scope);inputs=new Set();list("body");inputs=saved;break;
+      case "ts.variable_group": list("declarations"); break;
+      case "ts.nested_function":
+        event("function",n.name);
+        scope=at; inputs=withoutNativeShadows(inputNames(n),n,inNativeScope(scope)); bindings(); list("body"); inputs=saved; break;
+      case "ts.computed_member":
+        // Syntactic key, not an actual evaluated property name or target.
+        child("key");
+        if(n.params){scope=at;inputs=withoutNativeShadows(inputNames(n),n,inNativeScope(scope));bindings();list("body");inputs=saved;}
+        else if(n.init)visit(n.init,at+"/init",at);
+        break;
       case "define":
         event(n.kind, n.name);
         // A local that shadows an input ends forwarding of that name for the
@@ -31,16 +107,35 @@ export function operations(ir) {
         if (!n.params && inputs.has(n.name)) { inputs = new Set(inputs); inputs.delete(n.name); }
         if (n.params) {
           scope = at;
-          inputs = new Set(n.params.filter(p => p.name).map(p => p.name));
+          if(n.nativeGeneratorText)nativeScopes.add(scope);
+          inputs = withoutNativeShadows(inputNames(n),n,inNativeScope(scope));
+          bindings();
         }
         child("init"); list("members"); list("body");
         if (n.params) inputs = saved;
         break;
+      case "ts.generator_expression":
+        event("function",n.name??"anonymous");scope=at;nativeScopes.add(scope);inputs=withoutNativeShadows(inputNames(n),n,true);bindings();list("body");inputs=saved;break;
+      case "ts.yield": child("expr");events.push({action:"yield",name:n.expr?value(n.expr):"",at,scope,syntactic:true});break;
+      case "ts.native_callable":
+        // Syntactic callable scope only; invocation and suspension timing are
+        // not inferred. Do not mix deferred body events into the outer scope.
+        event(n.form==="arrow"?"lambda":"function",n.form==="arrow"?"lexical":n.name??"anonymous");
+        scope=at;nativeScopes.add(scope);inputs=withoutNativeShadows(n.form==="arrow"?[...inputs,...inputNames(n)]:inputNames(n),n,true);bindings();
+        if(n.expression)child("expression");else list("body");inputs=saved;break;
+      case "ts.iife": child("callee");list("args");break;
+      case "ts.iife_chain":
+        child("base");n.segments.forEach((s,i)=>{
+          if(s.segment==="element")visit(s.index,`${at}/segments/${i}/index`,scope);
+          if(s.segment==="call")s.args.forEach((a,k)=>visit(a,`${at}/segments/${i}/args/${k}`,scope));
+        });break;
+      case "ts.await": child("expr");events.push({action:"await",name:value(n.expr),at,scope,syntactic:true});break;
       case "lambda":
         event("lambda", "lexical");
         scope = at;
         // A lambda's own parameters join the captured ones; captures stay inputs.
-        inputs = new Set([...inputs, ...n.params.filter(p => p.name).map(p => p.name)]);
+        inputs = withoutNativeShadows([...inputs, ...inputNames(n)],n,inNativeScope(scope));
+        bindings();
         if (n.expression) {
           child("expression");
           event("return", "expression");
@@ -62,29 +157,107 @@ export function operations(ir) {
         const call = n.op ? n.value : n.expr;
         child(n.op ? "value" : "expr");
         event("await", call.kind === "invoke" ? value(call.receiver) + "." + call.name : value(call.callee));
+        if(inNativeScope(scope))events.at(-1).syntactic=true;
         break;
       }
       case "construct": args("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
+      case "ts.chain": chain(n, at, scope); break;
+      // LIRA-119 (D118): the operand, then the test. typeof of an undeclared
+      // name reads nothing at runtime; the read event is syntactic, as
+      // everywhere. instanceof may run a custom Symbol.hasInstance; facts do
+      // not claim which code runs.
+      case "ts.as": case "ts.satisfies": case "ts.angle": case "ts.non_null": child("expr"); break;
+      case "ts.new": child("target"); args("args"); event("construct", value(n.target)); break;
+      case "ts.typeof": child("expr"); event("typeof", value(n.expr)); break;
+      case "ts.instanceof": case "ts.in": child("left"); child("right"); event(n.kind.slice(3), value(n)); break;
+      case "ts.nullish": {
+        child("left"); const from=events.length; child("right");
+        for (const e of events.slice(from)) if(e.scope===scope)e.conditional = true;
+        break;
+      }
+      case "ts.object": n.properties.forEach((p,i) => {
+        const where=at+"/properties/"+i;
+        if (p.property === "computed") visit(p.key,where+"/key",scope);
+        visit(p.value,where+"/value",scope);
+      }); break;
+      case "ts.binary_operator": child("left"); child("right"); break;
+      case "ts.bitwise_not": case "ts.unary_plus": child("expr"); break;
+      // Resolve only the syntax of an lvalue, not its getters, setter or
+      // actual storage identity. An ordinary assignment does not read it.
+      case "ts.assignment_expression": case "ts.update_expression": {
+        const target = n.target;
+        if (n.operator !== "=") child("target");
+        else if (target.kind === "index") {
+          visit(target.target, at+"/target/target",scope); visit(target.index,at+"/target/index",scope);
+        } else if (target.kind === "member") event("read",target.parts.slice(0,-1).join("."));
+        else if (target.kind === "ts.chain") chain(target,at+"/target",scope,true);
+        else if (target.kind === "opaque") child("target");
+        const from = events.length;
+        child("right"); event("write",value(target));
+        if (["&&=","||=","??="].includes(n.operator)) for (const e of events.slice(from)) if(e.scope===scope)e.conditional = true;
+        break;
+      }
+      case "ts.delete": {
+        const operand = n.expr;
+        if (operand.kind === "index") {visit(operand.target,at+"/expr/target",scope); visit(operand.index,at+"/expr/index",scope);}
+        else if (operand.kind === "member") event("read",operand.parts.slice(0,-1).join("."));
+        else if (operand.kind === "ts.chain" && ["property","element"].includes(operand.segments.at(-1)?.segment)) chain(operand,at+"/expr",scope,true);
+        else if (operand.kind !== "ref") child("expr");
+        // No guessed property existence, deletion success or getter read.
+        break;
+      }
       case "unary": child("expr"); break;
-      case "binary": child("left"); child("right"); break;
-      case "conditional": child("condition"); child("then"); child("else"); break;
-      case "template": list("parts"); break;
+      case "binary": {
+        child("left"); const from=events.length; child("right");
+        // Syntactic RHS events may be skipped. A deferred nested callable
+        // owns its own scope rather than inheriting the surrounding branch.
+        if(["and","or"].includes(n.op))for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        break;
+      }
+      case "conditional": {
+        child("condition"); const from=events.length; child("then"); child("else");
+        for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        break;
+      }
+      case "template": case "ts.template": list("parts"); break;
       case "record": n.fields.forEach((f, i) => visit(f.value, at + "/fields/" + i + "/value", scope)); break;
+      case "ts.spread": child("expr"); break;
+      case "ts.array_hole": break;
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
-      case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;
+      case "return": case "throw": case "ts.throw": child("value"); event(n.op === "ts.throw" ? "throw" : n.op, n.value ? value(n.value) : ""); break;
       case "if": child("condition"); event("branch", value(n.condition)); list("then"); list("else"); break;
+      case "ts.expression": case "ts.operator_statement": case "ts.native_expression_statement": child("value"); break;
+      case "ts.binding_parameter": child("default"); child("pattern"); break;
+      case "ts.array_pattern": case "ts.object_pattern": list("elements"); break;
+      case "ts.hole": break;
+      case "ts.binding_element": child("computed"); child("default"); child("target"); break;
+      case "ts.binding_name": event("bind", n.name); break;
+      case "ts.for_of":
+        child("iterable");
+        inputs = new Set(inputs);
+        for (const leaf of bindingLeaves(n.pattern, "")) inputs.delete(leaf.name);
+        event("loop", n.mode); child("pattern"); list("body");
+        inputs = saved;
+        break;
       case "for": child("iterable"); event("for", n.name); list("body"); break;
       case "break": case "continue": event(n.op, ""); break;
       case "while": child("condition"); event("loop", value(n.condition)); list("body"); break;
+      // LIRA-111 (D108): the clauses and body in schematic execution order, once each. The
+      // facts do not unroll iterations or claim how often a part runs.
+      case "ts.for":
+        list("init"); child("condition"); event("loop", n.condition ? value(n.condition) : ""); list("body"); list("update"); break;
       // D090: the try body, then the handler if it failed, then the cleanup.
       case "try":
         event("try", n.catch ? (n.finally ? "catch finally" : "catch") : "finally");
         list("body");
         if (n.catch) {
           if (n.catch.name) event("catch", n.catch.name);
+          const beforeCatch=inputs,shadow=inNativeScope(scope)&&!!n.catch.name;
+          if(shadow){inputs=new Set(inputs);inputs.delete(n.catch.name);}
           n.catch.body.forEach((item, i) => visit(item, at + "/catch/body/" + i, scope));
+          if(shadow)inputs=beforeCatch;
         }
         list("finally");
         break;
@@ -94,12 +267,15 @@ export function operations(ir) {
           visit(n.target.target, at + "/target/target", scope);
           visit(n.target.index, at + "/target/index", scope);
         } else if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
+        else if (n.target.kind === "ts.chain") { chain(n.target, at + "/target", scope, true); currentScope = scope; }
         child("value"); event("write", value(n.target)); break;
       // LIRA-83: an update reads its target, then writes it.
       case "update":
         if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
         event("read", value(n.target)); child("value"); event("write", value(n.target)); break;
       case "import": case "export": event(n.op, n.source ?? n.items.map(i => i.name).join(", ")); break;
+      // LIRA-113 (D111): a bodyless signature runs nothing and declares no binding.
+      case "ts.signature": case "ts.type_alias": case "ts.interface": break;
       default: throw Error("Unknown operation " + (n.kind ?? n.op));
     }
   }
@@ -117,11 +293,27 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.namespace") {
+      say("Keeps native namespace "+n.name+" with ordered members");many("body",depth+1);
+    } else if(n.op==="ts.variable_group") {
+      say("Declares an ordered native " + n.mode + " group"); many("declarations",depth+1);
+    } else if(n.op==="ts.nested_function") {
+      say("Declares ordinary nested function " + n.name + params(n)); many("body",depth+1);
+    } else if(n.op==="ts.computed_member") {
+      say("Keeps native computed " + n.memberKind + " with unknown member identity"); nested("key"); nested("init"); many("body",depth+1);
     } else if (n.op === "define") {
       const flags = Object.keys(n.modifiers).sort().join(" ");
       const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
       say("Defines " + subject + (n.init ? " as " + value(n.init) : ""));
       nested("init"); many("members", depth + 1); many("body", depth + 1);
+    } else if(n.kind==="ts.generator_expression") {
+      say("Keeps native generator expression "+params(n));many("body",depth+1);
+    } else if(n.kind==="ts.yield") {say(n.delegate?"Contains native delegated yield syntax":"Contains native yield syntax");nested("expr");
+    } else if(n.kind==="ts.native_callable") {
+      say("Keeps native "+(n.async?"async ":"")+(n.form==="arrow"?"lexical arrow":"ordinary function expression")+" "+params(n));nested("expression");many("body",depth+1);
+    } else if(n.kind==="ts.iife") {say("Contains an immediate callable expression and ordered argument syntax");nested("callee");many("args",depth+1);
+    } else if(n.kind==="ts.iife_chain") {say("Keeps immediate callable access chain syntax");nested("base");n.segments.forEach((s,i)=>{if(s.segment==="element")visit(s.index,at+"/segments/"+i+"/index",depth+1);if(s.segment==="call")s.args.forEach((a,k)=>visit(a,at+"/segments/"+i+"/args/"+k,depth+1));});
+    } else if(n.kind==="ts.await") {say("Contains native await syntax");nested("expr");
     } else if (n.kind === "lambda") {
       const captures = links.filter(l => l.capture && l.at.startsWith(at + "/") &&
         !l.binding.startsWith(at + "/")).map(l => l.name);
@@ -135,7 +327,7 @@ export function describe(ir, links = []) {
     } else if (n.op === "update") {
       say(`Updates ${value(n.target)} with ${n.operator} ${value(n.value)}`);
       nested("value");
-    } else if (n.op === "return" || n.op === "throw") {
+    } else if (n.op === "return" || n.op === "throw" || n.op === "ts.throw") {
       say((n.op === "return" ? "Returns" : "Throws") + (n.value ? " " + value(n.value) : ""));
       nested("value");
     } else if (n.op === "if") {
@@ -156,19 +348,44 @@ export function describe(ir, links = []) {
     } else if (n.op === "while") {
       say("Repeats while " + value(n.condition));
       nested("condition"); many("body", depth + 1);
+    } else if (n.op === "ts.interface") {
+      say("Declares a native interface " + n.name + " (type only)");
+    } else if (n.op === "ts.type_alias") {
+      say("Declares a native type alias " + n.name + " (type only)");
+    } else if (n.op === "ts.signature") {
+      // LIRA-113 (D111): types only; it runs nothing.
+      say("Declares a signature of " + n.name + params(n) + " without a body");
+    } else if ((n.op === "ts.expression" || n.op === "ts.operator_statement" || n.op === "ts.native_expression_statement")) {
+      say("Evaluates " + value(n.value)); nested("value");
+    } else if (n.op === "ts.for_of") {
+      say("Iterates over " + value(n.iterable) + " binding " +
+        bindingLeaves(n.pattern, "").map(l => l.name).join(", "));
+      nested("iterable"); many("body", depth + 1);
+    } else if (n.op === "ts.for") {
+      // LIRA-111 (D108): a C-style loop, described clause by clause.
+      say("Loops" + (n.condition ? " while " + value(n.condition) : " until it is left"));
+      if (n.init.length) { say("First"); many("init", depth + 1); }
+      nested("condition");
+      say("Each time"); many("body", depth + 1);
+      if (n.update.length) { say("Then, before testing again"); many("update", depth + 1); }
     } else if (n.op === "for") {
       say("Iterates over " + value(n.iterable) + " as " + n.name);
       nested("iterable"); many("body", depth + 1);
     } else if (n.op === "import" || n.op === "export") {
-      say(n.op === "import" ? "Imports from " + n.source : "Exports " + n.items.map(i => i.name).join(", "));
+      say(n.op === "import" ? "Imports from " + n.source : "Exports " + (n.style === "star" ? "everything" : n.style === "namespace" ? "the namespace " + n.namespace.name : n.items.map(i => i.name).join(", ")) + (typeof n.source === "string" ? " from " + n.source : ""));
     } else {
       if (n.op === "call") say("Calls " + value({ ...n, kind: "call" }));
       if (n.op === "super") say("Runs the base constructor with " + (n.args.length ? n.args.map(value).join(", ") : "no arguments"));
       if (n.op === "await") say("Calls " + value(n.value) + " and waits for its result");
       if (n.op && n.op !== "call" && n.op !== "super" && n.op !== "await" && !n.kind) throw Error("Unknown statement " + n.op);
-      for (const k of ["left", "right", "expr", "receiver", "index", "target"]) nested(k, depth);
+      for (const k of ["left", "right", "expr", "receiver", "index", "target", "base"]) nested(k, depth);
       if (n.op === "await") nested("value", depth);
       many("args", depth); many("elements", depth);
+      // LIRA-118: lambdas inside a chain's indices and arguments are described too.
+      if (n.kind === "ts.chain") n.segments.forEach((s, i) => {
+        if (s.segment === "element") visit(s.index, at + "/segments/" + i + "/index", depth);
+        if (s.segment === "call") s.args.forEach((x, k) => visit(x, at + "/segments/" + i + "/args/" + k, depth));
+      });
     }
   }
   ir.body.forEach((n, i) => visit(n, "/body/" + i, 0));
@@ -181,6 +398,10 @@ export function describe(ir, links = []) {
  * from this module alone, like every check (D053).
  */
 export function expressionTypes(ir) {
+  // Shared Lira type inference has no native grouped/hoisted lexical model.
+  // Do not infer a type for a same-named outer value or an uncalled helper.
+  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.computed_member","ts.native_expression_statement","ts.namespace"].includes(n.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(n.kind)||Object.hasOwn(n,"nativeGeneratorText")||Object.values(n).some(projected));
+  if(projected(ir))return {};
   const exprTypes = new WeakMap();
   try {
     checkBindings(ir.body, () => {}, { exprTypes, externals: ir.module?.externals });

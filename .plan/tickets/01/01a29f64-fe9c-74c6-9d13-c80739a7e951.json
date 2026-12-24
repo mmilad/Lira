@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f64-fe9c-74c6-9d13-c80739a7e951",
+  "number": 103,
+  "title": "Resolve explicit TypeScript named exports and re-exports",
+  "kind": "feature",
+  "description": "Model local export type and per-item typed/mixed aliases, local forwarding of imported names, and static named export from (whole/per-item forms). Link through proven explicit chains to original declaration, preserving type/value/both, NodeNext verbatim erasure/runtime evaluation, and distinct unknown or missing/cyclic outcomes. Keep star, namespace barrels and default type imports separate.",
+  "status": "done",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Opaque named re-exports hide bindings or let local forwarding of a type-only declaration look like a value. Proven chains must identify the actual declaration rather than guess through opaque or absent siblings.",
+  "acceptance": [
+    {
+      "text": "Native TS and compiler diagnostics parity, actual erase/load/mixed controls",
+      "met": false
+    },
+    {
+      "text": "Direct and multihop aliased links to exact source paths and spans",
+      "met": false
+    },
+    {
+      "text": "Local imported binding forwards only proven lanes",
+      "met": false
+    },
+    {
+      "text": "Same-name type/value/typeof and opaque absent cyclic no guessed links",
+      "met": false
+    },
+    {
+      "text": "Portable targets refuse unsupported modifiers",
+      "met": false
+    },
+    {
+      "text": "Real frozen baseline plus targeted complete companion controls",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-22T20:15:25.852Z",
+  "updatedAt": "2026-12-22T20:37:12.757Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Develop-only PR #29 merged from exact independently approved e44a79c; escaped/non-ASCII opaque locals are never false origins.",
+    "verifiedBy": "Windows Node 24, 554/554 with Chrome, fresh install 47/47, package 1/1; independent combined 60/60; frozen 6/6 and pinned Ky exact origin unchanged.",
+    "commits": [
+      "ad4f3ff188ff669f1c3f92f62038e08abe174ba9"
+    ]
+  },
+  "completedAt": "2026-12-22T20:37:12.757Z"
+}

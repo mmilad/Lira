@@ -1,0 +1,7 @@
+# Pinned TypeScript default type-import companion
+
+The complete upstream [importDefaultNamedType2.ts compiler fixture](https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/conformance/externalModules/typeOnly/importDefaultNamedType2.ts) comes from the exact TypeScript 5.9.3 revision. Its Git blob is `b56518a1dc8332ace5ca34fe4ddf80d2172d5015`; SHA-256 is `7bdc786b848c2b52ddab4a1f7943baf826b7e72bd1db39b56dbae0ae90559bc5`. The upstream [Apache-2.0 license](https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/LICENSE.txt) has blob `8746124b277914d0f0fd9cf4aef2ed3b587143d9`. Neither is vendored.
+
+Download the exact files into a disposable directory and verify both Git blobs. Split at `// @Filename: /...` without changing the source bytes. The entire explicit map comprises `a.ts` and `b.ts`, without authored replacements. NodeNext CommonJS without verbatim mode is used for the upstream extensionless specifier. Synthetic ESM maps independently check verbatim-mode compiler parity and erasure.
+
+The contextual alias in `import type from from './a'` links to the module's actual default class (`a.ts /body/0`; UTF-16 [0,25], exact compiler parity). The local identifier `from` is at UTF-16 [12,16]. The dependency has `lane: type` and no runtime load. Both strict native round trips pass with zero project diagnostics before and after generation. No source was executed.

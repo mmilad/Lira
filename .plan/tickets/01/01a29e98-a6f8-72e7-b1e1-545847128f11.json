@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29e98-a6f8-72e7-b1e1-545847128f11",
+  "number": 96,
+  "title": "Resolve TypeScript ESM .js specifiers to explicit .ts sources",
+  "kind": "bug",
+  "description": "Real Ky corpus found a TS ESM project resolution gap at fe1152d. Support only defensible resolution with explicit file inputs; preserve missing and ambiguous diagnostics, and do not read external files implicitly.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a289c6-3e18-76dd-9207-a16e3af667c8",
+  "acceptance": [
+    {
+      "text": "Exact minimal repro has located definition link",
+      "met": false
+    },
+    {
+      "text": "Absent and ambiguous cases do not guess",
+      "met": false
+    },
+    {
+      "text": "Run a real Ky multi-file slice and tests",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Install the packed Lira package at fe1152d",
+      "Pass resolveProject lib/main.ts containing import { id } from './is.js' and export const run = (x: number) => id(x)",
+      "Also pass lib/is.ts containing export function id(x: number): number { return x } then compare with that file omitted"
+    ],
+    "expected": "With lib/is.ts present the import and callable resolve to its source; with the source absent the import remains missing.",
+    "actual": "Present and absent sibling both report import-missing and zero links."
+  },
+  "createdAt": "2026-12-22T16:32:14.072Z",
+  "updatedAt": "2026-12-22T18:54:40.735Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reviewed and merged PR #23 to develop at 85ab6d8. Real Ky isObject resolves exact export. Decoy-only and missing both report missing; unrelated type-only diagnostics unchanged. Independent review complete.",
+    "verifiedBy": "Windows: npm test 503/503 incl Chrome, focused 22/22, fresh tarball 9/9, package 1/1; independent tarball 9/9, focused 22/22 and real Ky.",
+    "commits": [
+      "85ab6d8be88779e99d50af701ac5520aab597a63"
+    ]
+  },
+  "completedAt": "2026-12-22T18:54:40.735Z"
+}

@@ -78,12 +78,13 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   // makes UTF-16 offsets differ from code points and UTF-8 bytes.
   const astral = "\u{1F600}";
   const tsSource = `function label(): string { return "${astral}" }\n` +
-    "function loose(x: number): boolean { return x == 1 }\n" +
+    "function remainder(x: number): number { return x % 2 }\n" +
     "function twice(x: number): number { return x * 2 }\n";
+  const tsOpaqueSource = `function label(): string { return "${astral}" }\nfunction loop() { do {} while (false); }`;
   const pySource = `def label() -> str:\n    return "${astral}"\n\n` +
     "def clean(x: str) -> str:\n    tag = x.strip()\n    return tag\n";
   writeFileSync(join(full, "consumer.mts"), [
-    'import { convert as fromTs, type Issue, type Opaque, type Result } from "@mmilad/lira/typescript";',
+    'import { convert as fromTs, type Issue, type Opaque, type NativeOperator, type Result } from "@mmilad/lira/typescript";',
     'import { convert as fromPy } from "@mmilad/lira/python";',
     'const keyword = (i: Issue): string | undefined => i.keyword;',
     "const at = (value: unknown, path: string) => path.split(\"/\").slice(1)",
@@ -91,42 +92,170 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     "function read(r: Result, refused: \"ts\" | \"py\") {",
     '  const issue = r.issues.find(i => i.target === refused && i.code === "unsupported-output");',
     '  if (!issue?.path || !r.ir) throw Error("Expected a located refusal");',
-    "  const node = at(r.ir, issue.path) as Opaque;",
+    "  const node = at(r.ir, issue.path) as Opaque | NativeOperator;",
     "  return { ok: r.ok, source: r.source, targets: r.files.map(f => f.target), code: r.files[0]?.code,",
     "    refusal: { code: issue.code, target: issue.target, blocking: issue.blocking, keyword: keyword(issue),",
     "      path: issue.path, start: issue.start, end: issue.end, line: issue.line },",
-    "    opaque: { language: node.language, syntax: node.syntax, text: node.text },",
+    '    opaque: "language" in node ? { language: node.language, syntax: node.syntax, text: node.text } : null,',
+    '    native: "kind" in node && node.kind === "ts.binary_operator" ? node : null,',
     "    span: r.spans[issue.path], links: r.links };",
     "}",
     "console.log(JSON.stringify({",
     "  ts: read(fromTs({ from: \"ts\", source: " + JSON.stringify(tsSource) + " }, { target: [\"ts\", \"py\"] }), \"py\"),",
+    "  tsOpaque: read(fromTs({ from: \"ts\", source: " + JSON.stringify(tsOpaqueSource) + " }, { target: [\"ts\", \"py\"] }), \"py\"),",
     "  py: read(fromPy({ from: \"py\", source: " + JSON.stringify(pySource) + " }, { target: [\"py\", \"ts\"] }), \"ts\"),",
     "}));",
   ].join("\n"));
   tsc("consumer.mts");
   const consumer = JSON.parse(node(full, "consumer.mjs"));
   const contract = {
-    ts: { source: tsSource, path: "/body/1/body/0/value", line: 2, text: "x == 1",
-      syntax: "BinaryExpression.EqualsEqualsToken", refused: "py" },
+    ts: { source: tsSource, path: "/body/1/body/0/value", line: 2, text: "x % 2",
+      native: true, refused: "py" },
+    tsOpaque: { language: "ts", source: tsOpaqueSource, path: "/body/1/body/0", line: 2, text: "do {} while (false);", syntax: "DoStatement", refused: "py" },
     py: { source: pySource, path: "/body/1/body/0", line: 5, text: "tag = x.strip()",
       syntax: "AssignStatement", refused: "ts" },
   };
-  for (const [language, c] of Object.entries(contract)) {
-    const r = consumer[language];
+  for (const [key, c] of Object.entries(contract)) {
+    const language=c.language??key, r = consumer[key];
     // Same-language output is still returned; the other target is refused.
     assert.equal(r.ok, false, language);
     assert.equal(r.source, c.source, language);
     assert.deepEqual(r.targets, [language], language);
     assert.ok(r.code.includes(c.text), language);
-    assert.deepEqual(r.opaque, { language, syntax: c.syntax, text: c.text });
+    if(c.native){assert.equal(r.opaque,null);assert.deepEqual(r.native,{kind:"ts.binary_operator",operator:"%",left:{kind:"ref",name:"x"},right:{kind:"literal",type:"number",value:2},text:c.text});}
+    else{assert.equal(r.native,null);assert.deepEqual(r.opaque, { language, syntax: c.syntax, text: c.text });}
     assert.deepEqual(r.refusal, { code: "unsupported-output", target: c.refused, blocking: true,
-      keyword: `${language}.syntax.${c.syntax}`, path: c.path, start: r.span.start, end: r.span.end, line: c.line });
+      keyword: c.native ? "ts.binary_operator" : `${language}.syntax.${c.syntax}`, path: c.path, start: r.span.start, end: r.span.end, line: c.line });
     // Revision-local UTF-16 range into the original source.
     assert.equal(c.source.slice(r.span.start, r.span.end), c.text, language);
     assert.notEqual(r.span.start, [...c.source.slice(0, r.span.start)].length, language);
     // Conservative: no name link points into opaque text.
-    assert.ok(!r.links.some(l => l.at.startsWith(c.path)), language);
+    if(c.native)assert.ok(r.links.some(l=>l.at===c.path+"/left"&&l.binding==="/body/1/params/0"),language);
+    else assert.ok(!r.links.some(l => l.at.startsWith(c.path)), language);
   }
+  // LIRA-117: a strict consumer of the opt-in native import evidence. It
+  // only reads results; the virtual map below is compiled, never executed.
+  writeFileSync(join(full, "native.mts"), [
+    'import { compareNativeImports, resolveProject, type NativeImports, type NativeBinding, type TypeScriptProjectInput, type DeclarationResolution, type ProjectEdge, type ProjectLink, type ProjectAmbientModule, type ProjectAmbientMember } from "@mmilad/lira/typescript";',
+    "const files = {",
+    '  "app.mts": "import { id } from \\"./dep.js\\"\\nimport { id as other } from \\"./dep\\"\\n",',
+    '  "dep.ts": "export function id(x: number): number {\\n  return x\\n}\\n",',
+    "};",
+    'const r: NativeImports = compareNativeImports({ files, compiler: { module: "NodeNext", moduleResolution: "NodeNext" } });',
+    'if (r.status !== "measured") throw Error(JSON.stringify(r.issues));',
+    "const row = (b: NativeBinding) => [b.name, b.status, b.reason, b.relation ?? null, b.native.state, b.virtual.state];",
+    'const refused = compareNativeImports({ files: { "./x.ts": "" }, compiler: { module: "NodeNext", moduleResolution: "NodeNext", target: "ES2022" } });',
+    'const resolution: DeclarationResolution = "NodeNext-declarations";',
+    'const declarationInput: TypeScriptProjectInput={files:{"app.cts":' + JSON.stringify('import type {Shape} from "./contract.cjs";') + ',"contract.d.cts":"export interface Shape { size: number; }"}, entry:"app.cts", resolution};',
+    'const p=resolveProject(declarationInput), edge:ProjectEdge=p.edges[0], link:ProjectLink=p.links[0]; if (!p.ok || !edge.declarationOnly || edge.resolutionMode!=="cjs" || !link.declarationOnly || p.reachable?.includes("contract.d.cts")) throw Error("Missing declaration-only provenance");',
+    'const d:NativeImports=compareNativeImports({...declarationInput, compiler:{module:"NodeNext",moduleResolution:"NodeNext"}}); if (d.status!=="measured" || d.edges[0].status!=="verified" || !d.bindings[0].virtual.declarationOnly) throw Error("Native declaration evidence missing");',
+    'const ambient=compareNativeImports({files:{"app.mts":' + JSON.stringify('import {id} from "pkg";') + ',"ambient.d.ts":' + JSON.stringify('declare module "pkg" { export function id(n:number):number; }') + '},entry:"app.mts",resolution,compiler:{module:"NodeNext",moduleResolution:"NodeNext"}}); if(ambient.status!=="measured"||ambient.bindings[0].status!=="verified")throw Error("Missing ambient binding");',
+    'const am:ProjectAmbientModule|undefined=ambient.edges[0].virtual.ambientModule, member:ProjectAmbientMember|undefined=ambient.bindings[0].virtual.ambientMember; if(!am?.opaque||am.path!=="/body/0"||member?.start!==23||member.end!==59||ambient.bindings[0].virtual.declaration!==undefined)throw Error("Ambient compiler provenance missing");',
+    'const supplied=resolveProject({files:{"app.mts":' + JSON.stringify('import {id} from "pkg/sub";') + ',"node_modules/pkg/package.json":' + JSON.stringify('{"exports":{"./sub":"./sub.d.mts"}}') + ',"node_modules/pkg/sub.d.mts":"export function id(n:number):number;"},entry:"app.mts",resolution}); if(supplied.edges[0].packageRoot!=="node_modules/pkg"||!supplied.links[0].declarationOnly||supplied.reachable?.length!==1)throw Error("Package declaration provenance missing");',
+    "console.log(JSON.stringify({ edges: r.edges.map(e => [e.specifier, e.status, e.native.status, e.native.diagnostics]),",
+    "  bindings: r.bindings.map(row), counts: r.counts.edges, virtual: r.virtual.links.length, refused: refused.status }));",
+  ].join("\n"));
+  tsc("native.mts");
+  assert.deepEqual(JSON.parse(node(full, "native.mjs")), {
+    edges: [["./dep.js", "verified", "resolved", []], ["./dep", "mismatch", "missing", [2835]]],
+    bindings: [["id", "verified", null, "exact", "resolved", "linked"], ["other", "mismatch", "native-module-missing", null, "module-missing", "linked"]],
+    counts: { verified: 1, mismatch: 1, missing: 0, unverified: 0 }, virtual: 2, refused: "refused",
+  });
+  // LIRA-118/119: a strict consumer of the TypeScript-only expression kinds.
+  // It walks the published types with exhaustive switches and only reads
+  // results; the converted source is never executed.
+  const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
+    "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
+  writeFileSync(join(full, "expressions.mts"), [
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type NativeSpread, type NativeOperator, type NativeArrayHole, type Argument, type ArrayElement, type TypeRef, type NativeTupleElement, type NativeTypeAlias, type NativeFunctionType, type NativeTypeParameter, type NativeFunctionParameter, type NativeInterface, type NativeInterfaceHeritage, type NativeTypeLiteral, type NativeTypeMember, type NativeVariableGroup, type NativeNestedFunction, type NativeComputedMember, type NativeCallable, type NativeIife, type NativeIifeChain, type NativeAwait, type NativeExpressionStatement, type NativeGeneratorExpression, type NativeYield, type NativeNamespace, type NativeSourceTrivia } from "@mmilad/lira/typescript";',
+    "const segment = (s: ChainSegment): string => {",
+    "  switch (s.segment) {",
+    '    case "property": return (s.optional ? "?." : ".") + s.name;',
+    '    case "element": return (s.optional ? "?." : "") + "[" + s.index.kind + "]";',
+    '    case "call": return (s.optional ? "?." : "") + "(" + s.args.length + ")";',
+    '    case "non-null": return "!";',
+    "    default: { const never: never = s; return never; }",
+    "  }",
+    "};",
+    'const chain = (c: NativeChain): string => (c.base.kind === "ref" ? c.base.name : c.base.kind === "ts.chain" ? "(" + chain(c.base) + ")" : c.base.kind) + c.segments.map(segment).join("");',
+    "const found: string[] = [];",
+    "function walk(e: Expression): void {",
+    "  switch (e.kind) {",
+    '    case "ts.chain": found.push(chain(e)); e.segments.forEach(s => s.segment === "element" ? walk(s.index) : s.segment === "call" ? s.args.forEach(a => walk(a.kind === "ts.spread" ? a.expr : a)) : undefined); break;',
+    '    case "ts.typeof": { const t: NativeTypeOf = e; found.push("typeof " + t.expr.kind); walk(t.expr); break; }',
+    '    case "ts.instanceof": { const i: NativeInstanceOf = e; found.push(i.left.kind + " instanceof " + i.right.kind); break; }',
+    '    case "binary": walk(e.left); walk(e.right); break;',
+    '    case "unary": walk(e.expr); break;',
+    "    default: break;",
+    "  }",
+    "}",
+    "const r = convert({ from: \"ts\", source: " + JSON.stringify(nativeSource) + " }, { target: [\"json\", \"py\"] });",
+    'const fn = r.ir?.body[0];',
+    'if (!fn || !("body" in fn) || !fn.body) throw Error("Expected a function");',
+    'const ret = fn.body[0];',
+    'if (!ret || ret.op !== "return" || !ret.value) throw Error("Expected a return");',
+    "walk(ret.value);",
+    'const unit = convert({ from: "ts", source: "function run(xs: any) { for (let [a] of xs) { Object.entries(a).forEach(([k]) => run(k)); } }" }, { target: "ts" });',
+    'const root = unit.ir?.body[0];',
+    'const loop = root && "body" in root && root.body?.[0];',
+    'if (!loop || loop.op !== "ts.for_of") throw Error("Missing pattern loop");',
+    'const item = loop.pattern.elements[0], stmt = loop.body[0];',
+    'if (item?.kind !== "ts.binding_element" || item.target.kind !== "ts.binding_name" || item.target.name !== "a") throw Error("Missing leaf");',
+    'if (stmt?.op !== "ts.expression" || stmt.value.kind !== "invoke") throw Error("Missing receiver");',
+    'const cb = stmt.value.args[0];',
+    'if (cb?.kind !== "lambda" || cb.params[0]?.kind !== "ts.binding_parameter") throw Error("Missing callback pattern");',
+    "console.log(JSON.stringify({ found, version: JSON.parse(r.files[0]?.code ?? \"{}\").version, targets: r.files.map(f => f.target),",
+    "  refused: r.issues.filter(i => i.target === \"py\" && i.blocking).map(i => i.keyword).filter(k => k?.startsWith(\"ts.chain\") || k === \"ts.typeof\" || k === \"ts.instanceof\") }));",
+    'const native = convert({ from: "ts", source: "const a = 1 as const; const b = a!; const c = new Set<number>(); const d = c.has<number>(1);" }, { target: "json" });',
+    'const first = native.ir?.body[0], second = native.ir?.body[1], third = native.ir?.body[2];',
+    'if (!first || !("init" in first) || first.init?.kind !== "ts.as") throw Error("Missing assertion");',
+    'const assertion: NativeAssertion = first.init; if (assertion.annotation.type !== "const") throw Error("Expected const assertion");',
+    'if (!second || !("init" in second) || second.init?.kind !== "ts.non_null") throw Error("Missing non-null");',
+    'const nn: NativeNonNull = second.init; if (nn.expr.kind !== "ref") throw Error("Expected operand");',
+    'if (!third || !("init" in third) || third.init?.kind !== "ts.new") throw Error("Missing native new");',
+    'const construct: NativeNew = third.init; if (construct.typeArgs?.[0]?.type !== "number") throw Error("Expected generic construct");',
+    'const values = convert({from:"ts",source:"const a = k in o; const b = x ?? y; const c = {...o,[k]:v}"},{target:"json"});',
+    'const a=values.ir?.body[0], b=values.ir?.body[1], c=values.ir?.body[2];',
+    'if (!a || !("init" in a) || a.init?.kind !== "ts.in" || !b || !("init" in b) || b.init?.kind !== "ts.nullish" || !c || !("init" in c) || c.init?.kind !== "ts.object") throw Error("Native object expressions missing");',
+    'const tin:NativeIn=a.init, tn:NativeNullish=b.init, obj:NativeObject=c.init;',
+    'const prop:NativeObjectProperty=obj.properties[1]; if (tin.left.kind!=="ref" || tn.right.kind!=="ref" || prop.property!=="computed" || prop.key.kind!=="ref") throw Error("Native expression shape");',
+    'const spreadUnit=convert({from:"ts",source:"const xs=[1]; const ys=[...xs,,];"},{target:"json"});',
+    'const spreadDecl=spreadUnit.ir?.body[1]; if (!spreadDecl || !("init" in spreadDecl) || spreadDecl.init?.kind!=="list") throw Error("Missing spread array");',
+    'const slot:ArrayElement=spreadDecl.init.elements[0], hole:NativeArrayHole|undefined=spreadDecl.init.elements[1]?.kind==="ts.array_hole" ? spreadDecl.init.elements[1] : undefined; if (slot.kind!=="ts.spread" || !hole) throw Error("Missing native spread/hole");',
+    'const argument:Argument=slot, spread:NativeSpread=argument; if (spread.expr.kind!=="ref") throw Error("Missing structured spread operand");',
+    'const namedExport=convert({from:"ts",source:"export type {T} from \'./dep\';"},{target:"json"}).ir?.body[0]; if(!namedExport||namedExport.op!=="export"||namedExport.style!==undefined||namedExport.sourceSpelling?.kind!=="ts.module_spelling") throw Error("Named native re-export spelling missing"); const spelled:string=namedExport.sourceSpelling.text; if(!spelled)throw Error("Empty spelling");',
+    'const nativeOp:NativeOperator={kind:"ts.binary_operator",operator:"==",left:{kind:"literal",type:"number",value:1},right:{kind:"literal",type:"string",value:"1"},text:"1==\'1\'"}; if(nativeOp.operator!=="==") throw Error("Native operator type missing");',
+    'const projected=convert({from:"ts",source:"export function f(){let a=1,b=a+1;function h(){return b}return h();}"},{target:"ts",sourceMap:true});',
+    'const parent=projected.ir?.body[0]; if(!parent||!("body" in parent)||!parent.body) throw Error("Missing projected body"); const g=parent.body[0],h=parent.body[1]; if(g.op!=="ts.variable_group"||h.op!=="ts.nested_function")throw Error("Missing new native projections");',
+    'const group:NativeVariableGroup=g, helper:NativeNestedFunction=h; if(group.declarations[1].name!=="b"||helper.name!=="h"||!projected.ok) throw Error("Native projection mismatch"); const map=projected.files[0].map?.find(m=>m.path==="/body/0/body/0/declarations/1"); if(!map||projected.files[0].code.slice(map.start,map.end)!=="b=a+1")throw Error("Missing native child map");',
+    'const computed=convert({from:"ts",source:"const key=123; class C{[key](){return this;}}"},{target:"ts",sourceMap:true});',
+    'const cls=computed.ir?.body[1]; if(!cls||cls.op!=="define"||cls.kind!=="class"||!cls.nativeComputedText)throw Error("Missing projected class"); const member=cls.members[0]; if(member.op!=="ts.computed_member")throw Error("Missing computed member"); const nativeMember:NativeComputedMember=member; if(nativeMember.memberKind!=="method"||nativeMember.key.kind!=="ref"||"name" in nativeMember)throw Error("Invented computed name"); const cm=computed.files[0].map?.find(m=>m.path==="/body/1/members/0/key"); if(!cm||computed.files[0].code.slice(cm.start,cm.end)!=="key")throw Error("Missing computed key map");',
+    'const nativeAsync=convert({from:"ts",source:"const f=async (n:number)=>await n; function g(){(async()=>await 1)().then(f);}"},{target:"ts",sourceMap:true});',
+    'const asyncFn=nativeAsync.ir?.body[0],gfn=nativeAsync.ir?.body[1];if(!asyncFn||asyncFn.op!=="define"||asyncFn.kind!=="constant"||asyncFn.init?.kind!=="ts.native_callable"||!gfn||gfn.op!=="define"||gfn.kind!=="function"||!gfn.body)throw Error("Missing native async structures");const nc:NativeCallable=asyncFn.init,st=gfn.body[0];if(nc.form!=="arrow"||nc.expression?.kind!=="ts.await"||st.op!=="ts.native_expression_statement"||st.value.kind!=="ts.iife_chain")throw Error("Native async mismatch");const aws:NativeAwait=nc.expression,ns:NativeExpressionStatement=st,chain2:NativeIifeChain=st.value,iife:NativeIife=chain2.base;if(aws.expr.kind!=="ref"||!iife.callee.async||ns.text.length===0)throw Error("Native async children missing");const am=nativeAsync.files[0].map?.find(m=>m.path==="/body/0/init/expression/expr");if(!am||nativeAsync.files[0].code.slice(am.start,am.end)!=="n")throw Error("Missing await child map");',
+    'const gen=convert({from:"ts",source:"export function* f(n:number){yield n;}const h=function*(){yield* [1];};"},{target:"ts",sourceMap:true});',
+    'const gn=gen.ir?.body[0],ge=gen.ir?.body[1];if(!gn||gn.op!=="define"||gn.kind!=="function"||!gn.nativeGeneratorText||!gn.body||!ge||ge.op!=="define"||ge.kind!=="constant"||ge.init?.kind!=="ts.generator_expression")throw Error("Missing native generator structures");const gx:NativeGeneratorExpression=ge.init,gs=gn.body[0];if(gs.op!=="ts.native_expression_statement"||gs.value.kind!=="ts.yield")throw Error("Missing yield");const gy:NativeYield=gs.value;if(gy.delegate||gy.expr?.kind!=="ref"||gx.receiver!=="dynamic")throw Error("Generator IR mismatch");const gm=gen.files[0].map?.find(m=>m.path==="/body/0/body/0/value/expr");if(!gm||gen.files[0].code.slice(gm.start,gm.end)!=="n")throw Error("Missing yield map");',
+    'const nm=convert({from:"ts",source:"export namespace N{export const x=1;export function f(){return x;}}"},{target:"ts",sourceMap:true});',
+    'const nd=nm.ir?.body[0];if(!nd||nd.op!=="ts.namespace")throw Error("Missing namespace projection");const nativeNs:NativeNamespace=nd,nb=nativeNs.body[0];if(!nativeNs.modifiers.export||nb.op!=="define"||nb.kind!=="constant"||nb.name!=="x")throw Error("Missing namespace child");const nsm=nm.files[0].map?.find(m=>m.path==="/body/0/body/1/body/0/value");if(!nsm||nm.files[0].code.slice(nsm.start,nsm.end)!=="x")throw Error("Missing namespace child map");',
+    'const strictSource="// head\\nexport const x=1; // tail";',
+    'const strictTrivia=convert({from:"ts",source:strictSource,sourceTrivia:"preserve"},{target:["ts","json"],sourceMap:true});const trivia:NativeSourceTrivia|undefined=strictTrivia.ir?.module.tsTrivia;if(!trivia||trivia.kind!=="ts.trivia"||trivia.gaps.length!==2)throw Error("Missing strict source trivia");const tf=strictTrivia.files.find(f=>f.target==="ts"),tj=strictTrivia.files.find(f=>f.target==="json"),tm=tf?.map?.find(m=>m.path==="/module/tsTrivia/gaps/0/parts/0");if(!tf||!tj||JSON.parse(tj.code).version!==3||!tm||tf.code.slice(tm.start,tm.end)!=="// head"||!tm.source||strictSource.slice(tm.source.start,tm.source.end)!=="// head")throw Error("Strict trivia exchange/map mismatch");',
+    'const types=convert({from:"ts",source:"function f(a:object,b:never,c:symbol,d:bigint,e:readonly [value: 1, ...rest: string[]]) : void {}"},{target:"json"});',
+    'const f=types.ir?.body[0]; if (!f || !("params" in f)) throw Error("Native type function missing");',
+    'const p=f.params[4]; if (!p || !("type" in p)) throw Error("Native type parameter missing"); const t:TypeRef|null=p.type; if (!t || typeof t!=="object" || t.kind!=="ts.readonly_tuple") throw Error("Readonly tuple missing");',
+    'const el:NativeTupleElement=t.type.elements[0]; if (el.label!=="value" || typeof el.type!=="object" || el.type.kind!=="ts.literal" || el.type.text!=="1") throw Error("Native literal type missing");',
+    'const types2=convert({from:"ts",source:"export type F<T> = <U extends T>(this: T, value?: U, ...rest: U[]) => T;"},{target:"json"});',
+    'const alias=types2.ir?.body[0]; if (!alias || alias.op!=="ts.type_alias") throw Error("Native alias missing");',
+    'const nativeAlias:NativeTypeAlias=alias; if (typeof nativeAlias.type!=="object" || nativeAlias.type.kind!=="ts.function") throw Error("Native callback missing");',
+    'const nativeCallback:NativeFunctionType=nativeAlias.type, binder:NativeTypeParameter=nativeCallback.typeParameters![0], operand:NativeFunctionParameter=nativeCallback.params[1]; if (binder.name!=="U" || operand.name!=="value" || !operand.optional) throw Error("Native binders missing");',
+    'const types3=convert({from:"ts",source:"interface Base<T> {} export interface M<T> extends Base<T> {readonly x?: T; (v:T):T; } type Table = { [key:string]: number; };"},{target:"json"});',
+    'const rawInterface=types3.ir?.body[1], rawTable=types3.ir?.body[2]; if (!rawInterface || rawInterface.op!=="ts.interface" || !rawTable || rawTable.op!=="ts.type_alias" || typeof rawTable.type!=="object" || rawTable.type.kind!=="ts.type_literal") throw Error("Missing native interface or literal");',
+    'const face:NativeInterface=rawInterface, baseType:NativeInterfaceHeritage=face.heritage![0], table:NativeTypeLiteral=rawTable.type, signature:NativeTypeMember=table.members[0];',
+    'if (!("name" in baseType) || baseType.name!=="Base" || signature.kind!=="ts.index_signature" || signature.parameter.name!=="key" || face.members[1].kind!=="ts.call_signature" || face.members[1].params[0].name!=="v") throw Error("Native structural member binder missing");',
+  ].join("\n"));
+  tsc("expressions.mts");
+  assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {
+    found: ["o?.a[literal]", "typeof ref", "ref instanceof ref"], version: 2, targets: ["json"],
+    refused: ["ts.chain", "ts.typeof", "ts.instanceof"],
+  });
   assert.equal(consumer.py.code, pySource);
   // TS names are resolved; Python input currently reports no links at all.
   assert.deepEqual(consumer.ts.links.filter(l => l.at.startsWith("/body/2/")),

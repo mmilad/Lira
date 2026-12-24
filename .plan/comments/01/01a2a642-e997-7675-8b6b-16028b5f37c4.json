@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a642-e997-7675-8b6b-16028b5f37c4",
+  "ticketId": "01a2a642-e10d-7ff0-9418-e599e010f69d",
+  "body": "Team handoff | implementation | Pixel | independent reviewer next | exact develop ff89051b; isolated local/computed-class-p0, no remote writes; class computed key and modifier controls only.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T04:15:32.759Z"
+}

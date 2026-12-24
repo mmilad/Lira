@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a557-f20a-7107-8c0c-c8f8d1160073",
+  "ticketId": "01a2a54d-5bd0-7578-8d83-4f05bf4b5402",
+  "body": "Completion contingent on coordinator publishing and merging the independently reviewed PR into develop; neither has happened yet. Native assertions/generic invocation and construction exact code 7517deebc0a89bdfd8242ee6a8a929c26500d0e4; combined 3268e7d8c9b92aaff2c31026a371246b88e87f0c based on a27aee0d10c8872c87ec5f2a71c7924b6c541291. 13 frozen roots recovered with real spans; nested nullish and some type/statement children remain opaque; grouped non-null operands documented as refused. Prior installed reader rejects all six native new shapes, v2 JSON strict and portable refusals.",
+  "author": "Pixel",
+  "createdAt": "2026-12-23T23:58:53.962Z"
+}

@@ -91,18 +91,18 @@ function f(s: Stack): void { s.push(1) }` });
     "class Log { log(x: number) {} }\nfunction f(console: Log, q: Log) { console.log(1); q.push; }":
       ["ExpressionStatement", "/body/1/body/1"],
     'import d from "x";': ["ImportDeclaration", "/body/0"],
-    'import type { T } from "x";': ["ImportDeclaration", "/body/0"],
-    'export { a } from "x";': ["ExportDeclaration", "/body/0"],
-    'function f(): void { throw "x" }': ["ThrowStatement", "/body/0/body/0"],
-    // LIRA-32: Error with a computed message is modeled; other error classes stay opaque.
-    'function f(m: string): void { throw new TypeError(m) }': ["ThrowStatement", "/body/0/body/0"],
+    // LIRA-102 models import type { T }, LIRA-106 import type T from "x";
+    // a default import next to named bindings stays opaque.
+    'import d, { e } from "x";': ["ImportDeclaration", "/body/0"],
+    // LIRA-103 models export { a } from "x", LIRA-104 export * from "x",
+    // LIRA-105 export * as ns from "x"; string and default namespace names stay opaque.
+    'export * as "n s" from "x";': ["ExportDeclaration", "/body/0"],
+    'export type * as default from "x";': ["ExportDeclaration", "/body/0"],
     "function f(xs: number[]): void { for (let x of xs) {} }": ["ForOfStatement", "/body/0/body/0"],
     // LIRA-84: plain fields are records now; quoted keys stay opaque.
     'function f(): void { const m = { "a": 1 } }': ["ObjectLiteralExpression", "/body/0/body/0/init"],
-    "function f(x: string | number): void {}": ["UnionType", "/body/0/params/0/type"],
     "class C { x: unknown = 1 }": ["PropertyDeclaration", "/body/0/members/0"],
     "async function f(): Note { return null }": ["FunctionDeclaration", "/body/0"],
-    "function f(x: number): boolean { return x == 1 }": ["BinaryExpression.EqualsEqualsToken", "/body/0/body/0/value"],
   };
   for (const [source, [syntax, path]] of Object.entries(opaque)) {
     const result = convert({ from: "ts", source }, { target: ["ts", "lira"] });
@@ -115,6 +115,15 @@ function f(s: Stack): void { s.push(1) }` });
     assert.equal(node.syntax, syntax);
     assert.ok(source.includes(node.text) && ts.code.includes(node.text), source);
   }
+  const source="function f(x: number): number { return x % 2 }",path="/body/0/body/0/value";
+  const remainder=convert({from:"ts",source},{target:["ts","py","lira"]});
+  assert.deepEqual(remainder.files.map(f=>f.target),["ts"]);
+  for(const target of ["py","lira"])assert.ok(remainder.issues.some(i=>i.target===target&&i.blocking&&i.keyword==="ts.binary_operator"&&i.path===path&&i.message.length>10));
+  assert.deepEqual(remainder.ir.body[0].body[0].value,{kind:"ts.binary_operator",operator:"%",left:{kind:"ref",name:"x"},right:{kind:"literal",type:"number",value:2},text:"x % 2"});
+  const span=remainder.spans[path];assert.equal(source.slice(span.start,span.end),"x % 2");assert.ok(remainder.files[0].code.includes("x % 2"));assert.ok(remainder.links.some(l=>l.at===path+"/left"&&l.binding==="/body/0/params/0"));
+  const inter = convert({from:"ts",source:"function f(x: string & number): void {}"},{target:["ts","py","lira"]});
+  assert.deepEqual(inter.files.map(f=>f.target),["ts"]);
+  for(const target of ["py","lira"]) assert.ok(inter.issues.some(i=>i.target===target&&i.keyword==="ts.type.intersection"&&i.path==="/body/0/params/0/type"));
   const loose = convert({ from: "ts", source: "function f(x: number): boolean { return x == 1 }" }, { target: "py" });
   assert.match(loose.issues.find(i => i.keyword).message, /coerces/);
 });

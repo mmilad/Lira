@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a544-e918-7005-98ce-4ec06e1f4195",
+  "number": 121,
+  "title": "Validate and report TypeScript feature-matrix evidence without claiming readiness",
+  "kind": "feature",
+  "description": "Reviewed read-only deterministic lint/report/ready CLI validates case IDs, exact historical named test evidence and independent readiness axes. No trusted run attestation or approved exclusions implemented; ready fails closed.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The system-wide TS process requires stable catalog validation separate from implementation changes and no false readiness inferences.",
+  "acceptance": [
+    {
+      "text": "Read-only lint and report validate stable IDs, SHA and test evidence",
+      "met": true
+    },
+    {
+      "text": "Readiness fail-closed without attestations",
+      "met": true
+    },
+    {
+      "text": "Independent review exact validator SHA",
+      "met": true
+    },
+    {
+      "text": "Full combined tests and evidence remain bounded",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-23T23:38:06.488Z",
+  "updatedAt": "2026-12-23T23:45:39.275Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact independently approved validator df954e549dfc69580cdd2f70c48a8d72dc6b9e4d preserved unchanged in final combined candidate 619b9e5501720ac57df89b51b35b82c8258b5cac; completion effective only on reviewed PR merge into develop 1aca86154f4898790fce099a5cf3389838aa9133. No merge or publication asserted; no readiness claim.",
+    "verifiedBy": "Lint/report exit 0, ready exit 1 (declared_only, 18/298 evidence cases, 240 required). Independent validator approval exact df954e5 and combined independent final 34/34 + actual Chrome 1/1; full 739/739 no skips, package1/1 and frozen/native gate pass. No trusted run attestation or approved exclusions implemented.",
+    "changedFiles": [
+      "test/browser/playground.browser.test.mjs"
+    ],
+    "commits": [
+      "619b9e5501720ac57df89b51b35b82c8258b5cac"
+    ]
+  },
+  "completedAt": "2026-12-23T23:45:39.275Z"
+}

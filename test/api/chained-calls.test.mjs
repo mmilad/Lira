@@ -53,7 +53,9 @@ test("chained calls check their receiver like any call", () => {
   // A chained call cannot be a statement yet.
   const statement = fromLira({ from: "lira", source: "module m\ndefine function f(s: string)\n  call s.trim().toLowerCase()\n" }, { target: "ts" });
   assert.match(blocking(statement)[0].message, /chained call cannot be a statement/);
-  // A property of a call result has no Lira form yet and stays opaque.
+  // A property of a call result has no Lira form yet. LIRA-118 (D117): it is
+  // a TypeScript-only chain now (it was opaque text), so Lira still refuses it.
   const property = convert({ from: "ts", source: "const n = (s: string) => s.trim().length\n" }, { target: ["lira"] });
-  assert.ok(blocking(property).some(i => /ts\.syntax\./.test(i.keyword ?? "")));
+  assert.ok(blocking(property).some(i => i.keyword === "ts.chain"));
+  assert.equal(property.ir.body[0].init.expression.kind, "ts.chain");
 });

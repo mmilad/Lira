@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a013-9771-7d12-9266-f34a72ea598f",
+  "number": 116,
+  "title": "Preserve native field insertion order for nongeneric parameter properties",
+  "kind": "bug",
+  "description": "Existing reviewed develop (same code as exact packed 72b341f) accepts strict roundtrip of export class Box { a = 1; b = 2; constructor(public value:number){} } yet Object.keys(new Box(3)) is value,a,b in original and a,b,value in generated native TS after transpiling and running trusted authored code. Reproduces on all four compiler configurations: ES2015 and ES2022 each with useDefineForClassFields true and false. This is separate from LIRA-115 generic classes guard and LIRA-110 receiver-default diagnostics; do not broaden generic work. Scope a native-preserving representation or conservative fallback, while maintaining intentionally supported portable subset independently.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-22T23:26:08.241Z",
+  "updatedAt": "2026-12-23T22:13:44.080Z",
+  "acceptance": [
+    {
+      "text": "Native emitted TypeScript preserves insertion order across all four modes",
+      "met": true
+    },
+    {
+      "text": "Existing portable behavior remains tested separately",
+      "met": true
+    },
+    {
+      "text": "No guessed constructor or field-order metadata",
+      "met": true
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Round-trip trusted authored nongeneric Box source from description",
+      "Transpile source and generated text in each ES2015/ES2022 define/assignment config",
+      "Compare Object.keys entries in order"
+    ],
+    "expected": "Both original and generated report value,a,b in all four configurations",
+    "actual": "Original reports value,a,b and generated a,b,value; native strict incorrectly passes"
+  },
+  "assignee": null,
+  "outcome": {
+    "summary": "PR #41 includes exact independently reviewed native preservation fallback 4b9172fd. Portable explicit authored v1 remains supported, unsafe TS PP translation refused.",
+    "verifiedBy": "690/690 full real Chrome, package 1/1, independent 50/50 four compiler modes, six strict frozen.",
+    "commits": [
+      "e89c8dbb48905ea43b6ead2eba1aa71c2b494061"
+    ]
+  },
+  "completedAt": "2026-12-23T22:13:44.080Z"
+}

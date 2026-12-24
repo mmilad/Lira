@@ -1,0 +1,2137 @@
+{
+  "handoffVersion": 1,
+  "kind": "proposed_p0_matrix_evidence",
+  "sourceEvidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740",
+  "executionCommit": "481599ce54ce1a9fe65ba8eed8cf26882a7b657a",
+  "manifestVersion": 7,
+  "scope": "Two additional distinct priority-0 API-04 cases with actual fixed cache-backed named tests: frozen-six (six source files and three licenses) and dependency-closed date-fns only (eight sources plus package metadata and license). Earlier 45 literal mapping definitions and all current accepted pins/digests unchanged. No type-fest receipt, product source, gate/fixture changes, existing matrix or Plantool edits.",
+  "execution": {
+    "selected": [
+      "API-03.exact-native-declaration",
+      "API-03.nodenext-extensionless",
+      "API-03.namespace-module",
+      "API-03.host-isolation",
+      "MOD-03.named-reexport",
+      "MOD-03.namespace-reexport",
+      "MOD-03.star-reexport",
+      "FUNC-02.parameter-property",
+      "STMT-02.c-style-for",
+      "STMT-02.per-iteration-let",
+      "TYPE-06.keyof",
+      "TYPE-06.indexed-access",
+      "FUNC-01.function",
+      "FUNC-01.plain-parameter",
+      "FUNC-01.return-inference",
+      "FUNC-01.overload",
+      "CLASS-01.static-field",
+      "CLASS-01.accessor",
+      "CLASS-01.constructor",
+      "API-01.malformed-json",
+      "API-01.legacy-v1",
+      "API-02.utf16-spans",
+      "API-02.authentic-facts",
+      "API-04.graph-native-separate",
+      "FUNC-01.method",
+      "FUNC-01.constructor",
+      "FUNC-01.getter",
+      "FUNC-01.setter",
+      "CLASS-01.instance-field",
+      "CLASS-01.method",
+      "API-01.versioned-schema",
+      "API-01.explicit-migration-refusal",
+      "API-02.lexical-target",
+      "API-02.lexical-capture",
+      "API-02.stable-symbols",
+      "API-02.opaque-unverified",
+      "MOD-01.named-import-alias",
+      "MOD-01.namespace-import",
+      "MOD-01.emitted-js-mjs",
+      "MOD-03.local-export-alias",
+      "MOD-03.ambiguity",
+      "API-03.contains-native-declaration",
+      "API-03.missing-decoy-case-ambiguity",
+      "API-03.type-value-lanes",
+      "API-04.compiler-config-variants",
+      "API-04.frozen-slices",
+      "API-04.closed-real-maps"
+    ],
+    "passed": 47,
+    "previousMappings": 45,
+    "newMappings": 2,
+    "oldOutputDigestsIdentical": true,
+    "deterministicManifestOrder": true,
+    "bothNewIndividualReceiptsIdentical": true,
+    "focusedRunnerTests": {
+      "fixture": "test/api/typescript-feature-receipts.test.mjs",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "helper": {
+      "fixture": "tools/ts_receipt_cache.mjs",
+      "evidenceCommit": "e57817f9691f7b4cd9eda8b5e00ea549e684c539",
+      "fixtureBlob": "3661836bb171905bc38924a87c9eb7bd32af1ca3"
+    },
+    "flags": {
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    }
+  },
+  "priorReceiptChecks": [
+    {
+      "caseId": "API-03.exact-native-declaration",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "explicit ./dep.js: the checker's target and exact declaration span verify the virtual link",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "04d5af4b291e1037d517d00d28cc1996207b8c502cc3dacc5e22e8cfa95af438",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.nodenext-extensionless",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "extensionless ./dep: TS2835 and no native target, although the virtual map links dep.ts",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c6e99385e53ede08384357663c862e886f103fb57845334af52c93103860d663",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.namespace-module",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "export * as ns is a measured namespace binding with its exact `* as ns` range",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "5bcf81bbd883124467d649c1bb06b996ecf26b1aff5c04f91f9e875c89825c44",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.host-isolation",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "the host never reads outside the map: an authored file on disk is not found or touched",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "0143a5d3b5025fb26b2c5ffb316c6c852d2fbe3957f1a482714e7333d1884d9d",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.named-reexport",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "test": "aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c86b7f0d6c8bcc65a40eb4dc98e4edfdf4825be466fe7439b7fd958d41455fdf",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.namespace-reexport",
+      "fixture": "test/api/namespace-reexports.test.mjs",
+      "fixtureBlob": "89bebdfaeaa1e9a02ba2edc9f7d525092b029c37",
+      "test": "namespace re-exports keep their exact form, clause spans, JSON and compiler emit",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022",
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "verbatimModuleSyntax": true
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "fed7a8652082a9ddfe25b37229bb74091c6f042599dd0e59ba088cbe6cf5d541",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.star-reexport",
+      "fixture": "test/api/star-reexports.test.mjs",
+      "fixtureBlob": "d4f4052f178b7636425ead364de3f9c8fdebb6ae",
+      "test": "the compiler resolves every star binding to the same declaration, before and after reprinting",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true,
+        "verbatimModuleSyntax": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "76682349d6deb2beb708f28df31f3469a52e5e342f9c91589877c108f8079d0c",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-02.parameter-property",
+      "fixture": "test/api/parameter-property-structured.test.mjs",
+      "fixtureBlob": "0dc8361e4308184ddd96fe562c8d0883eb78574f",
+      "test": "exact JSON: kind, name, type, modifiers in source order, then optional or default; plain parameters unchanged",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "3bbbd2965dfd8b3ada7650497fc0448c2a3bd8361f483e2b0aa573dfb4300380",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "STMT-02.c-style-for",
+      "fixture": "test/api/for-loops.test.mjs",
+      "fixtureBlob": "95b0d61cc9f0095e171caab641c4b3caa84cb422",
+      "test": "several let declarators, a condition and a postfix update keep their structure, ranges and exact reprint",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "03dcfb578d07c89872c8cbeceef69a5f1476d08e9bb213301037db45d96b1fa8",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "STMT-02.per-iteration-let",
+      "fixture": "test/api/for-loops.test.mjs",
+      "fixtureBlob": "95b0d61cc9f0095e171caab641c4b3caa84cb422",
+      "test": "each iteration's let binding is its own: closures see their index, same names in sibling and nested loops stay apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022",
+          "module": "CommonJS"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "b75df520b98ec2d5ecd2f4257e29f03615cfa34f1eef77cda382a7801ce8902c",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "TYPE-06.keyof",
+      "fixture": "test/api/indexed-keyof.test.mjs",
+      "fixtureBlob": "aaa6afb9e00d5f2425fedcbf63d30ff7643fe65f",
+      "test": "Ky-shaped probe: K extends keyof Hooks and Required<Hooks>[K]",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "9eee405e723b0253f6d9ffce7577bc74446951bd3fa50f9d5ec880b956c3d4fb",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "TYPE-06.indexed-access",
+      "fixture": "test/api/indexed-keyof.test.mjs",
+      "fixtureBlob": "aaa6afb9e00d5f2425fedcbf63d30ff7643fe65f",
+      "test": "indexed access on generics, arrays, references and chains",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "14dbf9bdd8bbb089afdfefd8e1587ffe8b3624bff1cbce1e17d1ff3f542c6af0",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.function",
+      "fixture": "test/bidirectional/core.test.mjs",
+      "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "both frontends agree on typed addition and the IR edit controls execution",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "bb10d3ea8c4d104adb1219d0302885f46413a214177a8087ff96dd50b2966b21",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.plain-parameter",
+      "fixture": "test/api/callable-signatures.test.mjs",
+      "fixtureBlob": "8f4038153f5a198f4868be182c405c4ac39d9661",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "plain parameters keep their portable form, keywords and output",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "093d667e8d87d881fc4a966739a3b8e5cc17f861454b6de91818c71715f4e921",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.return-inference",
+      "fixture": "test/bidirectional/returns.test.mjs",
+      "fixtureBlob": "fa223f8ae3dc2b1c59af1c58c973b4a42c7ef91f",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "inferred, explicit void, typed and legacy missing results stay distinct (D060)",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "eb954feb413d03b7a653c9ae810136606ecefa83d8314f0f6c926fa9648c63c3",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.overload",
+      "fixture": "test/api/overload-signatures.test.mjs",
+      "fixtureBlob": "cdbe385a60aea76bd683e65ba1edb834f039efff",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "VS Code-shaped overloads: isNonEmptyArray and range keep each signature, in order, apart from the implementation",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "8ae1c98c3620beca31c142918c63cf1d29902cd795ad83e6dda974cd2b34cf47",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "CLASS-01.static-field",
+      "fixture": "test/api/generic-classes.test.mjs",
+      "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "CallbackIterable<T>: static and instance members keep their order, scope and receiver links",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "project": {
+          "typescript": "5.9.3",
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "target": "ES2022",
+          "strict": true,
+          "verbatimModuleSyntax": true
+        },
+        "transpile": {
+          "target": "ES2022",
+          "module": "CommonJS",
+          "useDefineForClassFields": "compiler default (omitted)"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "b7043c3d8078cb6e294447324b4fc8eb8b1fa88795a6c6d8df631c5d126dc617",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "CLASS-01.accessor",
+      "fixture": "test/bidirectional/core.test.mjs",
+      "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "accessor pair and arrow receiver keep separate identity and execute",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "bc30f69fa274d18df65b0abdd7661b90838a9533cf442cba7ad49f295c41534e",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "CLASS-01.constructor",
+      "fixture": "test/api/generic-classes.test.mjs",
+      "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "non-generic portable: the explicit form written in the source reaches Lira and Python",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "module": "CommonJS",
+          "targets": [
+            "ES2015",
+            "ES2022"
+          ],
+          "useDefineForClassFields": [
+            true,
+            false
+          ]
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "4a1a1bb5d5c6377ad8537f46669a51354ec00d714849dfe82cb15dc8572ac5f6",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-01.malformed-json",
+      "fixture": "test/api/conversion.test.mjs",
+      "fixtureBlob": "b814ce74076eba7a9de4e69d851188fb4bbd59e2",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "reject malformed inputs, bad options and non-JSON IR without leaking source",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "bc2a860ef04e11faa475cf93beac91b768087335e8cec871c90d4e6562721be7",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-01.legacy-v1",
+      "fixture": "test/bidirectional/version.test.mjs",
+      "fixtureBlob": "ce11327be558b5f3f7803878bd377b66f480265f",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "version 1 equality keeps its loose meaning or is refused",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "02192ac3107004cb63e9f9eb1ac29dd0c8f15f44121f1c35bdb997f9b786a943",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-02.utf16-spans",
+      "fixture": "test/api/sourcemap.test.mjs",
+      "fixtureBlob": "d3c79eb1c92f839d9b86c186138763418eae5abe",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "declarations and nested expressions map to exact UTF-16 source ranges",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "df13c08a467bd6f238c935a848fb4b2a0bd788cd9a61e0719e9ef0c24e66bb38",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-02.authentic-facts",
+      "fixture": "test/api/facts.test.mjs",
+      "fixtureBlob": "f00b3380978f5654be0743ab056aae90301df57d",
+      "evidenceCommit": "1600392e170ba7e01ddbbc424d26e41aaecfe227",
+      "test": "parameter and receiver arguments produce forward events",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "670e06e2f86a0a03c17800d48afa0faed60ac18d8aae720726b142690c04bc01",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-04.graph-native-separate",
+      "fixture": "test/api/project-gate.test.mjs",
+      "fixtureBlob": "ed366791f0d64d1995405fbd67ba5785ce183df0",
+      "evidenceCommit": "5dbd27499d7cb4ae83aa12435bc17261672f872a",
+      "test": "LIRA-117: native evidence is measured separately from graph stability under the same caps",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true,
+        "verbatimModuleSyntax": false,
+        "packageTypes": [
+          "module",
+          "commonjs"
+        ]
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "0cc40b0e7fad26cb327568c992bfcc571c9ee9ecc462e799c908488ec6ada153",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.method",
+      "fixture": "test/api/generic-classes.test.mjs",
+      "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "MonotonousArray<T>: a static read binds to the class, instance writes to the method's receiver",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "project": {
+          "typescript": "5.9.3",
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "target": "ES2022",
+          "strict": true,
+          "verbatimModuleSyntax": true
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "cad1f64080b3eb0191fc316d376589325abec7b1fac81c53fc508e8d68ac8d02",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.constructor",
+      "fixture": "test/api/parameter-property-links.test.mjs",
+      "fixtureBlob": "f262d37a8e4c598733cfe7a37046df73d34577a6",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "portable: the explicit form links its receiver and value with real spans",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "7f40c437475c4f37f961c5c83225c79db76edbb3068a711b80a416b9c163836a",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.getter",
+      "fixture": "test/bidirectional/core.test.mjs",
+      "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "accessor pair and arrow receiver keep separate identity and execute",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "bc30f69fa274d18df65b0abdd7661b90838a9533cf442cba7ad49f295c41534e",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "FUNC-01.setter",
+      "fixture": "test/bidirectional/core.test.mjs",
+      "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "accessor pair and arrow receiver keep separate identity and execute",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "bc30f69fa274d18df65b0abdd7661b90838a9533cf442cba7ad49f295c41534e",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "CLASS-01.instance-field",
+      "fixture": "test/api/generic-classes.test.mjs",
+      "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "non-generic native: initialized fields above the modeled constructor keep their own-key order",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "project": {
+          "typescript": "5.9.3",
+          "module": "NodeNext",
+          "moduleResolution": "NodeNext",
+          "target": "ES2022",
+          "strict": true,
+          "verbatimModuleSyntax": true
+        },
+        "diagnose": {
+          "module": "ESNext",
+          "targets": [
+            "ES2015",
+            "ES2022"
+          ],
+          "strict": true,
+          "noEmit": true,
+          "skipLibCheck": true,
+          "useDefineForClassFields": [
+            true,
+            false
+          ]
+        },
+        "transpile": {
+          "module": "CommonJS",
+          "targets": [
+            "ES2015",
+            "ES2022"
+          ],
+          "useDefineForClassFields": [
+            true,
+            false
+          ]
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "0581925cc83e854d00e07d8518359c823055b99fe615afc17797f9771e7bdb97",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "CLASS-01.method",
+      "fixture": "test/api/generic-classes.test.mjs",
+      "fixtureBlob": "e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "non-generic native: a class whose state is only its parameter properties is modeled too",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "module": "CommonJS",
+          "targets": [
+            "ES2015",
+            "ES2022"
+          ],
+          "useDefineForClassFields": [
+            true,
+            false
+          ]
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "59d3842e39fcfda8faf6b7ce5f1c7278dbbe228d31f821c923d300cdd8e8cdaf",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-01.versioned-schema",
+      "fixture": "test/bidirectional/version.test.mjs",
+      "fixtureBlob": "ce11327be558b5f3f7803878bd377b66f480265f",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "reject unknown versions, extra semantics and lossy serialization",
+      "compiler": {
+        "typescript": "5.9.3",
+        "mode": "versioned schema validation; no native compiler parity claim"
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "001f44458dbf984d20b699650d106a27caa726e70e4d72f2d7e6fba39f8f8162",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-01.explicit-migration-refusal",
+      "fixture": "test/bidirectional/version.test.mjs",
+      "fixtureBlob": "ce11327be558b5f3f7803878bd377b66f480265f",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "opaque nodes are refused in version 1 and in portable Lira IR",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "ab65f526e487aea03889c9a9e2099bea9acf5510e330c83f541fbcaf84d453f3",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-02.lexical-target",
+      "fixture": "test/bidirectional/core.test.mjs",
+      "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "inner binding, outer capture, and repeated member names resolve by scope",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true,
+        "transpile": {
+          "target": "ES2022"
+        }
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "0ae7f54b755198aeacc59cc3c5632f4e0b0af6a0bbd1e35780e6c4955382a20a",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-02.lexical-capture",
+      "fixture": "test/api/callable-signatures.test.mjs",
+      "fixtureBlob": "8f4038153f5a198f4868be182c405c4ac39d9661",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "a default reads earlier parameters and outer names through ordinary links; captures only across an arrow",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "de7e8e915a696f3a69c439854156055cd74222a61a8557743382f64be22685b1",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-02.stable-symbols",
+      "fixture": "test/api/symbols.test.mjs",
+      "fixtureBlob": "40bc79e0fcd1f51dbfbde9cdce6e419a28df28a4",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "TypeScript: inserting code above keeps every existing id and moves only paths",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "b80afec3f8520f52743bd070ba2b55907fcc339922d57c5ce154af569639ff8b",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-02.opaque-unverified",
+      "fixture": "test/bidirectional/core.test.mjs",
+      "fixtureBlob": "2af9fdd3cd838f9c687e872f2aebfae991ebb318",
+      "evidenceCommit": "62ab6bd7ddf407093e65f257a0c31112d19235a3",
+      "test": "a reference into opaque text is bound as opaque, never as external",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "f52144b66e126efd42539a0c0b100d2f03604bacdf6a952f75bcdfd8f97d6c5e",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-01.named-import-alias",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c86b7f0d6c8bcc65a40eb4dc98e4edfdf4825be466fe7439b7fd958d41455fdf",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-01.namespace-import",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c86b7f0d6c8bcc65a40eb4dc98e4edfdf4825be466fe7439b7fd958d41455fdf",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-01.emitted-js-mjs",
+      "fixture": "test/api/declaration-resolution.test.mjs",
+      "fixtureBlob": "b831da823a7efff910b112a7b29c53fc7ca0fad1",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "opt-in declaration resolution proves emitted extension mappings while preserving legacy comparator and receipt contract",
+      "literalQuote": "single",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true,
+        "resolution": "NodeNext-declarations",
+        "legacyControl": true,
+        "packageTypes": [
+          "module"
+        ]
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "faee2b94480d52e63fec425904dc041f05a5cf46b3d654bad8b6d3ce40289014",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.local-export-alias",
+      "fixture": "test/api/named-reexports.test.mjs",
+      "fixtureBlob": "51b558cf6c3d6b6342f269d2897b471fbc4d4b29",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "whole, per-item, aliased and local type exports and named re-exports keep their exact form",
+      "compiler": {
+        "typescript": "5.9.3",
+        "target": "ES2022",
+        "module": "ESNext",
+        "strict": true,
+        "noEmit": true,
+        "noResolve": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "b9e0c0c84dfa64e096849541135edbe20f05517bbdb22e6b0897ed09d7fe920f",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "MOD-03.ambiguity",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c86b7f0d6c8bcc65a40eb4dc98e4edfdf4825be466fe7439b7fd958d41455fdf",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.contains-native-declaration",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "c86b7f0d6c8bcc65a40eb4dc98e4edfdf4825be466fe7439b7fd958d41455fdf",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.missing-decoy-case-ambiguity",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "absent, decoy and declaration-only targets are reported as the compiler resolves them",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true,
+        "packageTypes": [
+          "module",
+          "commonjs"
+        ]
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "569e2871a76f71da6c5351f58fe1904fdcc4a11bfdede5e782f00a79db48570f",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-03.type-value-lanes",
+      "fixture": "test/api/declaration-resolution.test.mjs",
+      "fixtureBlob": "b831da823a7efff910b112a7b29c53fc7ca0fad1",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "declaration-only value and type bindings retain native spans but do not enter runtime reachability or cycles",
+      "literalQuote": "single",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": true,
+        "resolution": "NodeNext-declarations"
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "8c579521045900383d6a72ec0d52caccb96ce56c336526abf0130d49582aaddc",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    },
+    {
+      "caseId": "API-04.compiler-config-variants",
+      "fixture": "test/api/native-imports.test.mjs",
+      "fixtureBlob": "548591d07557357a53b76d50ba1f37d6568ad827",
+      "evidenceCommit": "bd9672b33d1e61225b8c4c94ff8612338e51ed93",
+      "test": "entry and constrained options pass through without changing the virtual result",
+      "compiler": {
+        "typescript": "5.9.3",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "target": "ES2022",
+        "strict": false,
+        "verbatimModuleSyntax": true,
+        "lib": [
+          "lib.es2022.d.ts"
+        ]
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputDigest": "32d53762d2fb23db1dc8844e13bcd6f857ac7ccdb16e33a94af79a9304b3b047",
+      "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+      "independentReview": null,
+      "caseEvidenceReady": false,
+      "releaseReady": null
+    }
+  ],
+  "proposals": [
+    {
+      "caseId": "API-04.frozen-slices",
+      "classification": "inventory_pending",
+      "axes": {
+        "parseValidation": "verified",
+        "sourceSpans": "verified",
+        "nativeReprintIr": "verified",
+        "nativeDiagnostics": "verified"
+      },
+      "notes": "Actual six pinned TypeScript files across three upstream slices are read and hash verified, every file strict roundtrips and canonical project diagnostics and virtual graph are equal. Named recovered access/type-test and statement source spans are asserted. Native project comparison is measured, not every link proved; raw AST/diagnostic parity and all opaque descendants are not claimed. Source is never executed; frozen licenses verified separately before actual test by the fixed cache preflight, synthetic package type as authored in manifest. Only these named assertions are proposed; every other axis remains untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "481599ce54ce1a9fe65ba8eed8cf26882a7b657a",
+        "typescript": "5.9.3",
+        "fixture": "test/api/native-expressions.test.mjs",
+        "test": "frozen: the pinned access and type-test roots are modeled with exact spans and every file round-trips strictly",
+        "axes": [
+          "parseValidation",
+          "sourceSpans",
+          "nativeReprintIr",
+          "nativeDiagnostics"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/native-expressions.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "project": {
+            "typescript": "5.9.3",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
+            "target": "ES2022",
+            "strict": true,
+            "lib": [
+              "lib.es2022.d.ts"
+            ],
+            "packageTypes": [
+              "module",
+              "commonjs"
+            ],
+            "verbatimModuleSyntax": false
+          }
+        },
+        "compilerBasis": "Actual six pinned TypeScript files across three upstream slices are read and hash verified, every file strict roundtrips and canonical project diagnostics and virtual graph are equal. Named recovered access/type-test and statement source spans are asserted. Native project comparison is measured, not every link proved; raw AST/diagnostic parity and all opaque descendants are not claimed. Source is never executed; frozen licenses verified separately before actual test by the fixed cache preflight, synthetic package type as authored in manifest.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 7,
+          "fixtureBlob": "82f156c9056c5f3877c251729d8e4c0eb335cea9",
+          "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740",
+          "cacheMode": "frozen-six",
+          "ancillaryPins": [
+            {
+              "path": "tools/ts_receipt_cache.mjs",
+              "blob": "3661836bb171905bc38924a87c9eb7bd32af1ca3",
+              "evidenceCommit": "e57817f9691f7b4cd9eda8b5e00ea549e684c539"
+            },
+            {
+              "path": "tools/ts_project_gate.mjs",
+              "blob": "5e731737c53a01ebc5ccac77959abb1ec9aa5954",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            },
+            {
+              "path": "tools/ts_directive_gate.mjs",
+              "blob": "8ab266afb01d3770d4643a883f27a2842f1922b4",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            },
+            {
+              "path": "tools/ts_real_closed_gate.mjs",
+              "blob": "6bbd4bb3dddb663abe6865ff0f3ecc9f50c4da29",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            },
+            {
+              "path": "test/frozen/typescript-closed-real.json",
+              "blob": "35cd46406cc059bf3c5644ed2dea18e288f251f2",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            },
+            {
+              "path": "test/frozen/typescript-slices.json",
+              "blob": "b4d6807d329d5891db89a0ddf1079d38c9cd6b7d",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            }
+          ],
+          "cacheEvidence": {
+            "mode": "frozen-six",
+            "envKey": "LIRA_FROZEN_CACHE",
+            "entries": [
+              {
+                "path": "ky-merge/3ba40cc6333cf1847c02c51744e22ab7c04407f5/license",
+                "role": "license",
+                "bytes": 1117,
+                "gitBlob": "fa7ceba3eb4a9657a9db7f3ffca4e4e97a9019de",
+                "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+              },
+              {
+                "path": "ky-merge/3ba40cc6333cf1847c02c51744e22ab7c04407f5/source/utils/merge.ts",
+                "role": "source",
+                "bytes": 2584,
+                "gitBlob": "525d49b5628428da986ffd32845a9d98cb542ee9",
+                "sha256": "21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755"
+              },
+              {
+                "path": "ky-merge/3ba40cc6333cf1847c02c51744e22ab7c04407f5/source/utils/is.ts",
+                "role": "source",
+                "bytes": 163,
+                "gitBlob": "b8dead96b23f8fd041101bb2c6a7c4134487922c",
+                "sha256": "de6d7f57390949b8bdf4f9e3cbf36dfc90a2ed98c79f3be7e2c97a0938bcbff9"
+              },
+              {
+                "path": "immer-common/e2d222bd4fb26abded04075c936290715e9ee335/LICENSE",
+                "role": "license",
+                "bytes": 1074,
+                "gitBlob": "c01411588adb07c56b6bb0cbf50aa112589df1eb",
+                "sha256": "99cf22f6960a6fe228ec84ea9aefb0d75b27999ece83a3a9801e1c2081fa270b"
+              },
+              {
+                "path": "immer-common/e2d222bd4fb26abded04075c936290715e9ee335/src/utils/common.ts",
+                "role": "source",
+                "bytes": 5866,
+                "gitBlob": "692157b7e7022f16b56b1896bdb3e07243e20397",
+                "sha256": "d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88"
+              },
+              {
+                "path": "immer-common/e2d222bd4fb26abded04075c936290715e9ee335/src/internal.ts",
+                "role": "source",
+                "bytes": 355,
+                "gitBlob": "de7236a6f02dd6a23480d8fcf0285fbc6afa5108",
+                "sha256": "3d8f2bd0bc4379a9f6709a907029d02029c93cad75fed586cfbab88060a35896"
+              },
+              {
+                "path": "vscode-arrays/912bb683695358a54ae0c670461738984cbb5b95/LICENSE.txt",
+                "role": "license",
+                "bytes": 1088,
+                "gitBlob": "0ac28ee234d232ac0691f39cebf95bf6b2a763a5",
+                "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+              },
+              {
+                "path": "vscode-arrays/912bb683695358a54ae0c670461738984cbb5b95/src/vs/base/common/arrays.ts",
+                "role": "source",
+                "bytes": 26489,
+                "gitBlob": "9035ffd9f18229dd019830545de1b919dedbf89d",
+                "sha256": "3d020bc93c949375fcc25df594482f1ca31937325d3df0219b2a5ae21674053c"
+              },
+              {
+                "path": "vscode-arrays/912bb683695358a54ae0c670461738984cbb5b95/src/vs/base/common/arraysFind.ts",
+                "role": "source",
+                "bytes": 6504,
+                "gitBlob": "176d5e69b1b889b52808f422afd0c001fd20867f",
+                "sha256": "26be6962f8931dd2b3e5dd3260e9893e4174cade7dfea6013a63c30bd1df046f"
+              }
+            ],
+            "inputDigest": "a8d351bef4917dc4a2e015c17dda21bd14eddff048e8c7bcef6c32039f683eb1",
+            "digestAlgorithm": "sha256 of JSON pinned byte observations in manifest order"
+          },
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "0f4bc6f050dc3df00331d51a3e6d4b5a210d59d942b60a6ba388ea8c31759418",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^frozen: the pinned access and type-test roots are modeled with exact spans and every file round-trips strictly$",
+            "test/api/native-expressions.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 7,
+        "kind": "local_test_execution",
+        "commit": "481599ce54ce1a9fe65ba8eed8cf26882a7b657a",
+        "caseId": "API-04.frozen-slices",
+        "axes": [
+          "parseValidation",
+          "sourceSpans",
+          "nativeReprintIr",
+          "nativeDiagnostics"
+        ],
+        "fixture": "test/api/native-expressions.test.mjs",
+        "fixtureBlob": "82f156c9056c5f3877c251729d8e4c0eb335cea9",
+        "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740",
+        "test": "frozen: the pinned access and type-test roots are modeled with exact spans and every file round-trips strictly",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "project": {
+            "typescript": "5.9.3",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
+            "target": "ES2022",
+            "strict": true,
+            "lib": [
+              "lib.es2022.d.ts"
+            ],
+            "packageTypes": [
+              "module",
+              "commonjs"
+            ],
+            "verbatimModuleSyntax": false
+          }
+        },
+        "compilerBasis": "Actual six pinned TypeScript files across three upstream slices are read and hash verified, every file strict roundtrips and canonical project diagnostics and virtual graph are equal. Named recovered access/type-test and statement source spans are asserted. Native project comparison is measured, not every link proved; raw AST/diagnostic parity and all opaque descendants are not claimed. Source is never executed; frozen licenses verified separately before actual test by the fixed cache preflight, synthetic package type as authored in manifest.",
+        "cacheMode": "frozen-six",
+        "ancillaryPins": [
+          {
+            "path": "tools/ts_receipt_cache.mjs",
+            "blob": "3661836bb171905bc38924a87c9eb7bd32af1ca3",
+            "evidenceCommit": "e57817f9691f7b4cd9eda8b5e00ea549e684c539"
+          },
+          {
+            "path": "tools/ts_project_gate.mjs",
+            "blob": "5e731737c53a01ebc5ccac77959abb1ec9aa5954",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          },
+          {
+            "path": "tools/ts_directive_gate.mjs",
+            "blob": "8ab266afb01d3770d4643a883f27a2842f1922b4",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          },
+          {
+            "path": "tools/ts_real_closed_gate.mjs",
+            "blob": "6bbd4bb3dddb663abe6865ff0f3ecc9f50c4da29",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          },
+          {
+            "path": "test/frozen/typescript-closed-real.json",
+            "blob": "35cd46406cc059bf3c5644ed2dea18e288f251f2",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          },
+          {
+            "path": "test/frozen/typescript-slices.json",
+            "blob": "b4d6807d329d5891db89a0ddf1079d38c9cd6b7d",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          }
+        ],
+        "cacheEvidence": {
+          "mode": "frozen-six",
+          "envKey": "LIRA_FROZEN_CACHE",
+          "entries": [
+            {
+              "path": "ky-merge/3ba40cc6333cf1847c02c51744e22ab7c04407f5/license",
+              "role": "license",
+              "bytes": 1117,
+              "gitBlob": "fa7ceba3eb4a9657a9db7f3ffca4e4e97a9019de",
+              "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+            },
+            {
+              "path": "ky-merge/3ba40cc6333cf1847c02c51744e22ab7c04407f5/source/utils/merge.ts",
+              "role": "source",
+              "bytes": 2584,
+              "gitBlob": "525d49b5628428da986ffd32845a9d98cb542ee9",
+              "sha256": "21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755"
+            },
+            {
+              "path": "ky-merge/3ba40cc6333cf1847c02c51744e22ab7c04407f5/source/utils/is.ts",
+              "role": "source",
+              "bytes": 163,
+              "gitBlob": "b8dead96b23f8fd041101bb2c6a7c4134487922c",
+              "sha256": "de6d7f57390949b8bdf4f9e3cbf36dfc90a2ed98c79f3be7e2c97a0938bcbff9"
+            },
+            {
+              "path": "immer-common/e2d222bd4fb26abded04075c936290715e9ee335/LICENSE",
+              "role": "license",
+              "bytes": 1074,
+              "gitBlob": "c01411588adb07c56b6bb0cbf50aa112589df1eb",
+              "sha256": "99cf22f6960a6fe228ec84ea9aefb0d75b27999ece83a3a9801e1c2081fa270b"
+            },
+            {
+              "path": "immer-common/e2d222bd4fb26abded04075c936290715e9ee335/src/utils/common.ts",
+              "role": "source",
+              "bytes": 5866,
+              "gitBlob": "692157b7e7022f16b56b1896bdb3e07243e20397",
+              "sha256": "d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88"
+            },
+            {
+              "path": "immer-common/e2d222bd4fb26abded04075c936290715e9ee335/src/internal.ts",
+              "role": "source",
+              "bytes": 355,
+              "gitBlob": "de7236a6f02dd6a23480d8fcf0285fbc6afa5108",
+              "sha256": "3d8f2bd0bc4379a9f6709a907029d02029c93cad75fed586cfbab88060a35896"
+            },
+            {
+              "path": "vscode-arrays/912bb683695358a54ae0c670461738984cbb5b95/LICENSE.txt",
+              "role": "license",
+              "bytes": 1088,
+              "gitBlob": "0ac28ee234d232ac0691f39cebf95bf6b2a763a5",
+              "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+            },
+            {
+              "path": "vscode-arrays/912bb683695358a54ae0c670461738984cbb5b95/src/vs/base/common/arrays.ts",
+              "role": "source",
+              "bytes": 26489,
+              "gitBlob": "9035ffd9f18229dd019830545de1b919dedbf89d",
+              "sha256": "3d020bc93c949375fcc25df594482f1ca31937325d3df0219b2a5ae21674053c"
+            },
+            {
+              "path": "vscode-arrays/912bb683695358a54ae0c670461738984cbb5b95/src/vs/base/common/arraysFind.ts",
+              "role": "source",
+              "bytes": 6504,
+              "gitBlob": "176d5e69b1b889b52808f422afd0c001fd20867f",
+              "sha256": "26be6962f8931dd2b3e5dd3260e9893e4174cade7dfea6013a63c30bd1df046f"
+            }
+          ],
+          "inputDigest": "a8d351bef4917dc4a2e015c17dda21bd14eddff048e8c7bcef6c32039f683eb1",
+          "digestAlgorithm": "sha256 of JSON pinned byte observations in manifest order"
+        },
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^frozen: the pinned access and type-test roots are modeled with exact spans and every file round-trips strictly$",
+          "test/api/native-expressions.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "0f4bc6f050dc3df00331d51a3e6d4b5a210d59d942b60a6ba388ea8c31759418",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    },
+    {
+      "caseId": "API-04.closed-real-maps",
+      "classification": "inventory_pending",
+      "axes": {
+        "parseValidation": "verified",
+        "sourceSpans": "verified",
+        "nativeReprintIr": "verified",
+        "nativeDiagnostics": "verified",
+        "nativeProjectResolution": "verified"
+      },
+      "notes": "Actual pinned date-fns eight-source transitive relative closure with package metadata/license; strict original/reprint IR and diagnostic/virtual graph parity, native closure both phases with 14 edges and 28 verified bindings, zero diagnostics/omissions, exact matched toDate target evidence and no refused roots. Four files still have opaque descendants, raw AST differences separate. This receipt is date-fns only, not type-fest, entire package, or runtime behavior; third-party source is never executed. Only these named assertions are proposed; every other axis remains untested. Receipt execution is not case or release readiness.",
+      "proposedEvidence": {
+        "codeSha": "481599ce54ce1a9fe65ba8eed8cf26882a7b657a",
+        "typescript": "5.9.3",
+        "fixture": "test/api/typescript-real-closed.test.mjs",
+        "test": "actual exact pinned date-fns closure, compiler spans and strict native/virtual roundtrip",
+        "axes": [
+          "parseValidation",
+          "sourceSpans",
+          "nativeReprintIr",
+          "nativeDiagnostics",
+          "nativeProjectResolution"
+        ],
+        "status": "verified",
+        "command": "node --test test/api/typescript-real-closed.test.mjs",
+        "mode": "as authored in fixture; runtime checks use explicit compiler options",
+        "compilerMode": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "project": {
+            "typescript": "5.9.3",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
+            "target": "ES2022",
+            "strict": true,
+            "lib": [
+              "lib.es2022.d.ts"
+            ],
+            "packageType": "module",
+            "verbatimModuleSyntax": false
+          }
+        },
+        "compilerBasis": "Actual pinned date-fns eight-source transitive relative closure with package metadata/license; strict original/reprint IR and diagnostic/virtual graph parity, native closure both phases with 14 edges and 28 verified bindings, zero diagnostics/omissions, exact matched toDate target evidence and no refused roots. Four files still have opaque descendants, raw AST differences separate. This receipt is date-fns only, not type-fest, entire package, or runtime behavior; third-party source is never executed.",
+        "executionReceipt": {
+          "kind": "local_test_execution",
+          "manifestVersion": 7,
+          "fixtureBlob": "c02566d887ae20be9ed06cf2b88b79b0f1225485",
+          "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740",
+          "cacheMode": "date-fns-closed",
+          "ancillaryPins": [
+            {
+              "path": "tools/ts_receipt_cache.mjs",
+              "blob": "3661836bb171905bc38924a87c9eb7bd32af1ca3",
+              "evidenceCommit": "e57817f9691f7b4cd9eda8b5e00ea549e684c539"
+            },
+            {
+              "path": "tools/ts_project_gate.mjs",
+              "blob": "5e731737c53a01ebc5ccac77959abb1ec9aa5954",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            },
+            {
+              "path": "tools/ts_directive_gate.mjs",
+              "blob": "8ab266afb01d3770d4643a883f27a2842f1922b4",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            },
+            {
+              "path": "tools/ts_real_closed_gate.mjs",
+              "blob": "6bbd4bb3dddb663abe6865ff0f3ecc9f50c4da29",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            },
+            {
+              "path": "test/frozen/typescript-closed-real.json",
+              "blob": "35cd46406cc059bf3c5644ed2dea18e288f251f2",
+              "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+            }
+          ],
+          "cacheEvidence": {
+            "mode": "date-fns-closed",
+            "envKey": "LIRA_REAL_CLOSED_CACHE",
+            "entries": [
+              {
+                "path": "LICENSE.md",
+                "role": "license",
+                "bytes": 1117,
+                "gitBlob": "29c6e85fd3248d26520354a84ee70e961f3475d1",
+                "sha256": "8d3951c38967b964b1fe259bfd200c2647cc04c858b55a4414e3122a60f1ef4b"
+              },
+              {
+                "path": "package.json",
+                "role": "metadata",
+                "bytes": 200594,
+                "gitBlob": "5c2fa610633fa82ec9f97d3e9664010cbf532570",
+                "sha256": "4569c5b08a8bc61281236014c2a43490142579e1f47550cf51297607feba4b9b"
+              },
+              {
+                "path": "src/_lib/getRoundingMethod/index.ts",
+                "role": "source",
+                "bytes": 320,
+                "gitBlob": "287d0184bac512932e3f60fe07f2b69174c281f5",
+                "sha256": "5558ad2d1389dc673e91eeb9f5e5ec5fe8e3adc72c95233932fdee39813ff2c0"
+              },
+              {
+                "path": "src/constants/index.ts",
+                "role": "source",
+                "bytes": 4278,
+                "gitBlob": "1d007f3778217fc959845f25e9b5bc513a30de0c",
+                "sha256": "aea1c60f9bdb446d9acc2099e4eecba797238925873cb654dae7f37dd7e19f47"
+              },
+              {
+                "path": "src/constructFrom/index.ts",
+                "role": "source",
+                "bytes": 2153,
+                "gitBlob": "0008cce11ec5789a8fb48d01155cb7029e2dc2e8",
+                "sha256": "09473b99a0b54be9f14f28ab9a37d15c3d2bf94069fafc900eb760db4478b403"
+              },
+              {
+                "path": "src/fp/types.ts",
+                "role": "source",
+                "bytes": 3017,
+                "gitBlob": "0783e97b8fe26933c38a09d77c56ed917fdefcd7",
+                "sha256": "e0157b4526518fd04b464a3f1dd84fa29a2f2c05fe9733266d73ac9bb16c288c"
+              },
+              {
+                "path": "src/locale/types.ts",
+                "role": "source",
+                "bytes": 11145,
+                "gitBlob": "222dc39bfb180bdc7587ac656db180eb64b9bc26",
+                "sha256": "13516f389b668919ae5cf08cf1154b916bd2a548002d2112e3b8b42948b7e9ed"
+              },
+              {
+                "path": "src/roundToNearestMinutes/index.ts",
+                "role": "source",
+                "bytes": 2955,
+                "gitBlob": "a5c52b097beecd253ab972790b254f784e9f15b2",
+                "sha256": "f021fa22b32855495d9e2bcc886493e9ab15d3418b7d48faba2151f6fcb5073b"
+              },
+              {
+                "path": "src/toDate/index.ts",
+                "role": "source",
+                "bytes": 1943,
+                "gitBlob": "21310cbb095b59ff9acdb54d7cb2e9db840bff38",
+                "sha256": "1ce328da42e0c6c3258b0253ff434306e8980789a4879415f4a687f7e239d9b6"
+              },
+              {
+                "path": "src/types.ts",
+                "role": "source",
+                "bytes": 9130,
+                "gitBlob": "7db1e56fdef04d39e347ee62c95890f2da818326",
+                "sha256": "0cfad83a7c9bb9fc63cf3c929d377b402518967205d0fecb357936d679a7ea98"
+              }
+            ],
+            "inputDigest": "53acfe04c65dd53abe54eaddb85d155f31d2d8667476076af432eb9b1e2ddf6a",
+            "digestAlgorithm": "sha256 of JSON pinned byte observations in manifest order"
+          },
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "outputDigest": "1b0320a88939078875c858565e9fb0c1541bc6bf0a5392fdaddcbc87ad5716a4",
+          "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+          "argv": [
+            "--test",
+            "--test-reporter=tap",
+            "--test-name-pattern",
+            "^actual exact pinned date-fns closure, compiler spans and strict native/virtual roundtrip$",
+            "test/api/typescript-real-closed.test.mjs"
+          ],
+          "independentReview": null
+        }
+      },
+      "actualReceipt": {
+        "receiptVersion": 1,
+        "manifestVersion": 7,
+        "kind": "local_test_execution",
+        "commit": "481599ce54ce1a9fe65ba8eed8cf26882a7b657a",
+        "caseId": "API-04.closed-real-maps",
+        "axes": [
+          "parseValidation",
+          "sourceSpans",
+          "nativeReprintIr",
+          "nativeDiagnostics",
+          "nativeProjectResolution"
+        ],
+        "fixture": "test/api/typescript-real-closed.test.mjs",
+        "fixtureBlob": "c02566d887ae20be9ed06cf2b88b79b0f1225485",
+        "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740",
+        "test": "actual exact pinned date-fns closure, compiler spans and strict native/virtual roundtrip",
+        "compiler": {
+          "typescript": "5.9.3",
+          "target": "ES2022",
+          "module": "ESNext",
+          "strict": true,
+          "noEmit": true,
+          "noResolve": true,
+          "project": {
+            "typescript": "5.9.3",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
+            "target": "ES2022",
+            "strict": true,
+            "lib": [
+              "lib.es2022.d.ts"
+            ],
+            "packageType": "module",
+            "verbatimModuleSyntax": false
+          }
+        },
+        "compilerBasis": "Actual pinned date-fns eight-source transitive relative closure with package metadata/license; strict original/reprint IR and diagnostic/virtual graph parity, native closure both phases with 14 edges and 28 verified bindings, zero diagnostics/omissions, exact matched toDate target evidence and no refused roots. Four files still have opaque descendants, raw AST differences separate. This receipt is date-fns only, not type-fest, entire package, or runtime behavior; third-party source is never executed.",
+        "cacheMode": "date-fns-closed",
+        "ancillaryPins": [
+          {
+            "path": "tools/ts_receipt_cache.mjs",
+            "blob": "3661836bb171905bc38924a87c9eb7bd32af1ca3",
+            "evidenceCommit": "e57817f9691f7b4cd9eda8b5e00ea549e684c539"
+          },
+          {
+            "path": "tools/ts_project_gate.mjs",
+            "blob": "5e731737c53a01ebc5ccac77959abb1ec9aa5954",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          },
+          {
+            "path": "tools/ts_directive_gate.mjs",
+            "blob": "8ab266afb01d3770d4643a883f27a2842f1922b4",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          },
+          {
+            "path": "tools/ts_real_closed_gate.mjs",
+            "blob": "6bbd4bb3dddb663abe6865ff0f3ecc9f50c4da29",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          },
+          {
+            "path": "test/frozen/typescript-closed-real.json",
+            "blob": "35cd46406cc059bf3c5644ed2dea18e288f251f2",
+            "evidenceCommit": "2d4e053aa255b5f4f1aac359e351890ffc56b740"
+          }
+        ],
+        "cacheEvidence": {
+          "mode": "date-fns-closed",
+          "envKey": "LIRA_REAL_CLOSED_CACHE",
+          "entries": [
+            {
+              "path": "LICENSE.md",
+              "role": "license",
+              "bytes": 1117,
+              "gitBlob": "29c6e85fd3248d26520354a84ee70e961f3475d1",
+              "sha256": "8d3951c38967b964b1fe259bfd200c2647cc04c858b55a4414e3122a60f1ef4b"
+            },
+            {
+              "path": "package.json",
+              "role": "metadata",
+              "bytes": 200594,
+              "gitBlob": "5c2fa610633fa82ec9f97d3e9664010cbf532570",
+              "sha256": "4569c5b08a8bc61281236014c2a43490142579e1f47550cf51297607feba4b9b"
+            },
+            {
+              "path": "src/_lib/getRoundingMethod/index.ts",
+              "role": "source",
+              "bytes": 320,
+              "gitBlob": "287d0184bac512932e3f60fe07f2b69174c281f5",
+              "sha256": "5558ad2d1389dc673e91eeb9f5e5ec5fe8e3adc72c95233932fdee39813ff2c0"
+            },
+            {
+              "path": "src/constants/index.ts",
+              "role": "source",
+              "bytes": 4278,
+              "gitBlob": "1d007f3778217fc959845f25e9b5bc513a30de0c",
+              "sha256": "aea1c60f9bdb446d9acc2099e4eecba797238925873cb654dae7f37dd7e19f47"
+            },
+            {
+              "path": "src/constructFrom/index.ts",
+              "role": "source",
+              "bytes": 2153,
+              "gitBlob": "0008cce11ec5789a8fb48d01155cb7029e2dc2e8",
+              "sha256": "09473b99a0b54be9f14f28ab9a37d15c3d2bf94069fafc900eb760db4478b403"
+            },
+            {
+              "path": "src/fp/types.ts",
+              "role": "source",
+              "bytes": 3017,
+              "gitBlob": "0783e97b8fe26933c38a09d77c56ed917fdefcd7",
+              "sha256": "e0157b4526518fd04b464a3f1dd84fa29a2f2c05fe9733266d73ac9bb16c288c"
+            },
+            {
+              "path": "src/locale/types.ts",
+              "role": "source",
+              "bytes": 11145,
+              "gitBlob": "222dc39bfb180bdc7587ac656db180eb64b9bc26",
+              "sha256": "13516f389b668919ae5cf08cf1154b916bd2a548002d2112e3b8b42948b7e9ed"
+            },
+            {
+              "path": "src/roundToNearestMinutes/index.ts",
+              "role": "source",
+              "bytes": 2955,
+              "gitBlob": "a5c52b097beecd253ab972790b254f784e9f15b2",
+              "sha256": "f021fa22b32855495d9e2bcc886493e9ab15d3418b7d48faba2151f6fcb5073b"
+            },
+            {
+              "path": "src/toDate/index.ts",
+              "role": "source",
+              "bytes": 1943,
+              "gitBlob": "21310cbb095b59ff9acdb54d7cb2e9db840bff38",
+              "sha256": "1ce328da42e0c6c3258b0253ff434306e8980789a4879415f4a687f7e239d9b6"
+            },
+            {
+              "path": "src/types.ts",
+              "role": "source",
+              "bytes": 9130,
+              "gitBlob": "7db1e56fdef04d39e347ee62c95890f2da818326",
+              "sha256": "0cfad83a7c9bb9fc63cf3c929d377b402518967205d0fecb357936d679a7ea98"
+            }
+          ],
+          "inputDigest": "53acfe04c65dd53abe54eaddb85d155f31d2d8667476076af432eb9b1e2ddf6a",
+          "digestAlgorithm": "sha256 of JSON pinned byte observations in manifest order"
+        },
+        "installedTypescript": "5.9.3",
+        "node": "v24.22.3",
+        "argv": [
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern",
+          "^actual exact pinned date-fns closure, compiler spans and strict native/virtual roundtrip$",
+          "test/api/typescript-real-closed.test.mjs"
+        ],
+        "exit": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "outputDigest": "1b0320a88939078875c858565e9fb0c1541bc6bf0a5392fdaddcbc87ad5716a4",
+        "digestAlgorithm": "sha256 of normalized TAP excluding durations",
+        "independentReview": null,
+        "caseEvidenceReady": false,
+        "releaseReady": null,
+        "limitations": "Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations."
+      }
+    }
+  ],
+  "cacheBoundary": "Fixed mode chooses the only designated environment key; no caller command, cache-path argument, arbitrary environment propagation, network fetching or upstream execution. Exact ancillary Git pins and compiler checked first; actual byte observations are verified before every batch member runs, before and after each cache test. Roots and leaf/ancestor symlinks/junctions fail closed; trusted local filesystem without concurrent hostile mutation is a prerequisite. Frozen license manifests pin Git blobs (not byte counts/SHA-256); exact Git blob verified and actual byte count/SHA-256 measured here. No absolute host cache paths stored. The real closure pins full source/metadata/license sizes and Git/SHA-256 hashes.",
+  "unclaimed": "Frozen canonical diagnostic and strict native IR parity, selected exact source spans and measured native comparison only; no universal raw AST/raw diagnostics equality or every native target certified. Date-fns actual closure comparison verifies named evidence and selected exact toDate span, all eight strict and zero omissions, 14 edges/28 bindings verified, four files still partly opaque; no type-fest or package-wide/runtime claim. No claim independent semantic attestation, profile exclusion or release readiness. The current matrix remains 113/298 declared cases until independently reviewed integration, expected 115/298 declared and 47/61 P0 with some evidence if both accepted. Frozen named TAP diagnostics include actual measured coverage and opacity; later independently reviewed product changes may legitimately change that digest, requiring fresh exact evidence and a disclosed measurement delta rather than a silent repin or identity assertion.",
+  "remaining": "Fourteen P0 cases would still have no declared evidence after the two proposals: MOD-03.cycles, MOD-06.package-exports, MOD-06.ambient-module, CLASS-01.visibility-readonly-abstract, CLASS-01.computed-member, EXPR-01.arithmetic, EXPR-01.strict-equality, EXPR-01.relational, EXPR-01.logical, EXPR-01.unary, EXPR-01.conditional, EXPR-01.template, API-01.previous-v2-reader, API-03.external-ambient. Multiple fixed evidence IDs per case are still needed to add a separate actual type-fest receipt to API-04.closed-real-maps. Previous-v2-reader requires an exact committed fixture/actual historical reader execution. No new axes beyond the literal named assertions."
+}

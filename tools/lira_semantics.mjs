@@ -92,6 +92,9 @@ function display(type) {
   if (type.kind === "map") return type.value ? `map[${display(type.key)}, ${display(type.value)}]` : "map";
   if (type.kind === "function") return `function(${type.params.map(display).join(", ")}) -> ${display(type.returns)}`;
   if (type.kind === "record") return `record[${type.fields.map(f => f.name + ": " + display(f.type)).join(", ")}]`;
+  // LIRA-114 (D112): a type predicate is a result annotation, not a value's
+  // type. It displays as the opaque text it was before; nothing is inferred.
+  if (type.kind === "ts.predicate") return "opaque";
   return family(type);
 }
 
@@ -1561,7 +1564,8 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
 
       } else if (node.op === "export") {
         for (const item of node.items) {
-          lookup(item.name);
+          // LIRA-103: a re-export names a binding of another module.
+          if (typeof node.source !== "string") lookup(item.name);
           if (item.alias) reserved(item.alias, node, path);
         }
       }

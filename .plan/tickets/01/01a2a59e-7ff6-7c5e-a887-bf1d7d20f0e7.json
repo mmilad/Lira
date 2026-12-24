@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a59e-7ff6-7c5e-a887-bf1d7d20f0e7",
+  "number": 131,
+  "title": "Model native TypeScript iterable argument and array spread",
+  "kind": "task",
+  "description": "Represent ordered iterable spread arguments and array elements with native TypeScript semantics, exact real spans, compiler diagnostics and honest opacity for unsupported children. Keep portable outputs refused; verify runtime effects only on authored samples.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and source spans",
+      "met": true
+    },
+    {
+      "text": "Native iteration/receiver/order semantics and compiler diagnostics",
+      "met": true
+    },
+    {
+      "text": "JSON v2 validation and previous-reader/portable refusal",
+      "met": true
+    },
+    {
+      "text": "Full actual Chrome, package, frozen and real closure",
+      "met": true
+    },
+    {
+      "text": "Matrix literal evidence and independent review",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T01:15:57.814Z",
+  "updatedAt": "2026-12-24T01:26:02.807Z",
+  "assignee": null,
+  "why": "The TypeScript-first frozen corpus contains five iterable-spread roots still opaque; native evaluation and accurate compiler evidence are required before consumers rely on them.",
+  "outcome": {
+    "summary": "Completion contingent on coordinator publishing and merging the independently reviewed PR into develop; neither has happened yet. Native contextual ts.spread and ts.array_hole with structured operands, exact optional noncanonical spelling, no fixed arity, preserved iterator, receiver, optional and new/super behavior. Five authentic frozen roots and operand roots recovered: Ky modeled/opaque expr 162/3 to 168/0, VS Code 1235/6 to 1244/4; all six strict and graph/native diagnostic evidence unchanged. No external runtime execution, portable output or guessed bindings. Date-fns real eight files unchanged at 109 modeled roots, four partly opaque files, 14 edges, 28 verified bindings, zero missing/diagnostics. Matrix 64/298 declared only, ready false. No remote writes.",
+    "verifiedBy": "Exact fbff7bb45405ee28a12327689425f0a8a2b10641 code independently APPROVED (26/26 focused actual corpus/cache, 14 additional authored contexts and runtime ES2015/ES2022, previous reader refusal, no JSON bypass); matrix-only b4ea637793268273e47730e906f426e160a59939 independently APPROVED. Exact b4ea637 full npm test 810/810 zero failures/skips/cancel/todo incl actual Chrome and real cache; fresh strict installed package 1/1; frozen exact baseline 6/6 strict CLI0; authored closed CLI0; actual real eight-file closure CLI0; all twelve fixed receipts 1/1 digest-identical matched earlier accepted test output; exact current manifest pins verified, no changes to receipt fixture blobs. Matrix lint/report exit0, ready exit1. Old exact 350d4e6 reader rejected six new v2 variants invalid-json-ir; malformed JSON/portable refusal verified. Raw AST differences separately measured; authored raw AST parity on named controls.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/native-spread.test.mjs",
+      "test/bidirectional/core.test.mjs",
+      "test/frozen/typescript-baseline.json",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/value.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs"
+    ],
+    "commits": [
+      "b4ea637793268273e47730e906f426e160a59939"
+    ]
+  },
+  "completedAt": "2026-12-24T01:26:02.807Z"
+}

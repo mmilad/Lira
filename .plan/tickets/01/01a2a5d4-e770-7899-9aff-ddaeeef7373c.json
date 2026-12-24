@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5d4-e770-7899-9aff-ddaeeef7373c",
+  "number": 137,
+  "title": "Evaluate exact spelling for extensionful and bare module specifiers",
+  "kind": "task",
+  "description": "Follow-up to LIRA-136. Evaluate exact token preservation for extensionful, dotted and bare static module specifiers, including TS2307 raw excerpt differences and module resolution modes. Retain the existing D098 canonical parity, source/binding identity, portable and legacy compatibility until independently justified. Do not silently widen scope.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The current narrow extensionless relative fix excludes other spelling differences; broader changes require independent compatibility evidence.",
+  "acceptance": [
+    {
+      "text": "Paired compiler and graph controls",
+      "met": true
+    },
+    {
+      "text": "Portable and legacy compatibility decision",
+      "met": true
+    },
+    {
+      "text": "Exact token and JSON validation",
+      "met": true
+    },
+    {
+      "text": "Independent review and gates",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T02:15:23.248Z",
+  "updatedAt": "2026-12-24T02:41:38.077Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and develop merge (neither yet). Exact reviewed native spelling of modeled extensionful, dotted, bare and scoped static import/re-export string tokens; validated compiler-free cooked-value provenance and lexeme-only portable projection. Existing semantic refusals and legacy canonical documents retained; prior exact reader explicitly rejects four newly expanded forms, accepts canonical and prior extensionless forms. Six frozen strict with raw Ky and VS Code diagnostic parity improved and unchanged other structural/graph/canonical measures. Single reviewed neighboring assertion strengthened without changing named receipt; fixed manifest v5 repin only API-04.graph-native-separate, fresh identical digest with historical record preserved. Unsupported static shapes remain opaque; no universal TS or readiness claim.",
+    "verifiedBy": "Exact tested 486ca7e8259cd4502dd6fe87af393375819bb00f; independent code 67e630c, fixture-only 5dbd274, manifest repin d002a61, matrix 486ca7e approvals. Windows Node 24.22.3 TS5.9.3 npm test 846/846 actual Chromium, 0 skips/failures; installed package1/1; actual frozen six, authored closed, actual 8-file date-fns and 4-file type-fest closure CLI no failures. All 36 actual current fixed receipt cases passed 1/1 with prior digest equality and 35 identical pins plus one exact approved repin; matrix lint/report pass, ready exit1 98/298 declared only, P0 36/61, null attestation. Prior exact reader fa7896e isolated npm ci offline 4/4 explicit invalid-json-ir and canonical/extensionless controls accepted.",
+    "changedFiles": [
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/diagnostic-identity.test.mjs",
+      "test/api/module-spelling-complete.test.mjs",
+      "test/api/module-spelling.test.mjs",
+      "test/api/project-gate.test.mjs",
+      "test/api/typescript-feature-receipts.test.mjs",
+      "test/frozen/typescript-baseline.json",
+      "test/keywords.test.mjs",
+      "tools/bidirectional/dsl.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/module-spelling.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs",
+      "tools/serve.mjs",
+      "tools/ts_feature_receipts.mjs"
+    ],
+    "commits": [
+      "486ca7e8259cd4502dd6fe87af393375819bb00f"
+    ]
+  },
+  "completedAt": "2026-12-24T02:41:38.077Z"
+}

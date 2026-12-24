@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a566-6ffe-744d-99b8-f1482e8a8509",
+  "number": 126,
+  "title": "Model native TypeScript atomic, literal, intersection and tuple types",
+  "kind": "feature",
+  "description": "Represent native TS-only atomic and literal types, intersections and ordered labelled, optional/rest and readonly tuples, preserving compiler syntax and real type-use spans.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Ky and VSCode retain object, literal, tuple and never roots as opaque.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen type roots and spans",
+      "met": true
+    },
+    {
+      "text": "Compiler assignability and grouping diagnostic/AST/IR controls",
+      "met": true
+    },
+    {
+      "text": "No runtime reads or portable lowering, v2 previous-reader refusal",
+      "met": true
+    },
+    {
+      "text": "Six strict frozen with native evidence, package and Chrome",
+      "met": true
+    },
+    {
+      "text": "Matrix axes only literal evidence and independent review",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T00:14:43.710Z",
+  "updatedAt": "2026-12-24T00:28:14.840Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on coordinator publishing and merging independently reviewed PR into develop; neither has happened yet. Native type code exact 8a7c8ef9a6d6d4c57dbdaa7d5912f9d5100530b9; bounded compiler-diagnosed tuple compact invalid text fallback and exact browser static route f24f816af9785fe2dc1c067d7a6a063cc92d52d2; final f9efea472165917a026c022931bc0e1749f66aa1 based on 60b0b726475c76c25e6a3ac574bc4dad07b9d731. Five frozen roots recovered with actual spans (Ky two string literal headers and object predicate; VSCode tuple and never). Ky type modeled/opaque44/3 to47/0, VSCode647/9 to652/7, Immer unchanged; Ky is.ts now modeled, four frozen files still partly opaque. Invalid tuple modifier/order forms use authentic opaque fallback and preserve raw diagnostics; valid variadics structured. No broad type resolution or portability claim. Indexed fixture reviewed repin d98828bdcdd352825c31ba6de83dbd49bc943fd6 with new evidence ancestor 84e97ad7db55038dda3dd67b1e6cea3ab5123ca4, prior evidence retained; documentation cross-reference cleanup can be deferred.",
+    "verifiedBy": "Windows npm test 776/776, zero skips/fails/cancel/todo; actual Chrome1/1 incl readonly/literal UI TS/JSON/portable refusal; offline package1/1 strict consumer; actual frozen six strict incl graph and canonical diagnostics equality and native evidence baseline gate exit0. Prior installed exact-base reader refused all nine new forms with zero files. Independent initial code 165/165 incl strict checkJs; final exact 19/19 combined, repins and benchmark approved. All12 actual named receipts1/1 no skips, digest equal including new TYPE-06 runs. Matrix48/298 declared only, lint exit0, ready exit1 unattested.",
+    "commits": [
+      "f9efea472165917a026c022931bc0e1749f66aa1"
+    ]
+  },
+  "completedAt": "2026-12-24T00:28:14.840Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f1c-8505-7ad8-8992-189973172722",
+  "ticketId": "01a29f1b-1b05-7e1e-8156-fbfdc91aa496",
+  "body": "Exact frozen Ky revision 3ba40cc6333cf1847c02c51744e22ab7c04407f5, merge.ts blob 525d49b5628428da986ffd32845a9d98cb542ee9: native roundTrip compares [code,message,text]. All before/after codes/messages match. Sole excerpt change is TS2792 for ./is.js: source single quote at [136,145], regenerated double quote at [155,164]. Opaque import type diagnostics unchanged. Investigate token-aware diagnostic excerpt normalization or preserving spelling; do not strip meaningful diagnostic evidence or fold into LIRA-97.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T18:56:16.133Z"
+}

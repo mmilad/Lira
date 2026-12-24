@@ -1,16 +1,15 @@
+import {needsModuleSpelling,moduleTokenValue} from "./module-spelling.mjs";
+import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
-import { TS_HELPERS } from "../emitters.mjs";
+import { kindName } from "./ts-syntax-kind.mjs";
+import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
+import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
+export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
+import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
-// ts.SyntaxKind maps some values to range markers such as FirstStatement.
-// Name each kind by its first real member instead.
-const KIND_NAMES = new Map();
-for (const [name, value] of Object.entries(K)) {
-  if (typeof value === "number" && !/^(First|Last)[A-Z]/.test(name) && !KIND_NAMES.has(value)) KIND_NAMES.set(value, name);
-}
-const kindName = kind => KIND_NAMES.get(kind) ?? String(kind);
 // D059: the syntax of an opaque node names its kind, refined by the operator
 // where one kind covers many constructs, so refusal reports stay precise.
 function syntaxOf(n) {
@@ -47,10 +46,98 @@ function identifier(n) {
 // D059: an unmodeled type is kept as an opaque type with its original text.
 // The analysis that is running records its source range (synchronous only).
 let typeOrigins = null;
-function type(n) {
+// LIRA-126: only compiler-proven tuple modifier/order errors keep their
+// exact native tuple text. This preserves raw diagnostic excerpts without
+// guessing whether a variadic generic rest is legal.
+const TUPLE_FORM_DIAGNOSTICS = new Set([1257,1265,1266,2574,5085,5086,5087]);
+const tupleDiagnosticsByFile = new WeakMap();
+// Compiler diagnostics can include the literal type syntax as their source
+// excerpt. Keep affected newly modeled native forms exact, never normalize
+// or suppress their diagnostic facts.
+const NATIVE_GENERIC_FORM_DIAGNOSTICS = new Set([2314,2344,2707]);
+const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2677,2680,2706,...NATIVE_GENERIC_FORM_DIAGNOSTICS]);
+const functionTypeDiagnosticsByFile = new WeakMap();
+// Native structural forms preserve exact syntax when the isolated compiler
+// diagnoses any part of the newly modeled form. Do not normalize excerpts.
+const structuralDiagnosticsByFile = new WeakMap();
+const structuralCheckersByFile = new WeakMap();
+// The single-unit compiler deliberately does not resolve other files. A
+// checker alias to an external module can hide a constraint error (TS2344)
+// or a structural incompatibility from this pass. Keep the newly modeled
+// native syntax exact at the smallest uncertain boundary when its writer
+// would respell any token/trivia that a project diagnostic might quote.
+function inferredClassShape(d) {
+  return d.members.some(m=>{
+    if(ts.isPropertyDeclaration(m)) return !m.type;
+    if(ts.isMethodDeclaration(m)||ts.isGetAccessorDeclaration(m)) return !m.type || m.parameters.some(p=>!p.type);
+    if(ts.isConstructorDeclaration(m)||ts.isSetAccessorDeclaration(m)) return m.parameters.some(p=>!p.type);
+    return false;
+  });
+}
+function externalTypeReference(n,seen=new Set()) {
+  const checker=structuralCheckersByFile.get(n.getSourceFile());
+  if(!checker) return false;
+  if(ts.isImportTypeNode(n)) return true;
+  let name=ts.isTypeReferenceNode(n)?n.typeName:ts.isExpressionWithTypeArguments(n)?n.expression:ts.isTypeQueryNode(n)?n.exprName:ts.isComputedPropertyName(n)?n.expression:null;
+  if(!name) return false;
+  while(ts.isQualifiedName(name)||ts.isPropertyAccessExpression(name)) name=ts.isQualifiedName(name)?name.left:name.expression;
+  if(!ts.isIdentifier(name)) return true;
+  const symbol=checker.getSymbolAtLocation(name);
+  if(!symbol || (symbol.flags&ts.SymbolFlags.Alias)) return true;
+  const local=(symbol.declarations??[]).filter(d=>d.getSourceFile()===n.getSourceFile());
+  // Check query-dependent uncertainty before the visited-type guard: a
+  // prior ordinary type reference to a class is not proof of its value type.
+  if(local.length&&(ts.isTypeQueryNode(n)||ts.isComputedPropertyName(n))) return true;
+  if(seen.has(symbol)) return false;
+  seen.add(symbol);
+  // Local value types can be inferred through arbitrarily many initializer,
+  // factory and function-body references. The isolated checker cannot prove
+  // their project-dependent types. A local typeof/computed-key symbol or a
+  // class with inferred member types is uncertain, not a guessed constraint.
+  // The caller still keeps valid original spellings structured when exact.
+  // Local named type declarations can also transitively carry a constraint;
+  // follow same-file type syntax only, with a visited set for recursion.
+  return local.some(d=>{
+    if(ts.isModuleDeclaration(d)) return true;
+    if(ts.isClassDeclaration(d)&&inferredClassShape(d)) return true;
+    return (ts.isTypeAliasDeclaration(d)||ts.isTypeParameterDeclaration(d)||ts.isInterfaceDeclaration(d)||ts.isClassDeclaration(d)) && searchExternalTypeUse(d,seen);
+  });
+}
+function searchExternalTypeUse(n,seen) { return externalTypeReference(n,seen) || !!ts.forEachChild(n,c=>searchExternalTypeUse(c,seen)); }
+function hasExternalTypeUse(n) { return searchExternalTypeUse(n,new Set()); }
+function inExternalTypeApplication(n) {
+  for(let parent=n.parent;parent;parent=parent.parent) {
+    if((ts.isTypeReferenceNode(parent)||ts.isExpressionWithTypeArguments(parent)) && parent.typeArguments?.some(a=>a.pos<=n.pos&&a.end>=n.end) && externalTypeReference(parent)) return true;
+    if(ts.isStatement(parent)) break;
+  }
+  return false;
+}
+function exactStructuralType(n,uncertain) {
+  const value=type(n,true);
+  if(!uncertain || emitTsType(value)===n.getText()) return value;
+  const retained=opaque(n,"kind");typeOrigins?.set(retained,n);return retained;
+}
+const hasStructuralDiagnostic = n => structuralDiagnosticsByFile.get(n.getSourceFile())?.some(d => d.start < n.end && d.end > n.getStart());
+const hasFunctionFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
+const hasGenericFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>NATIVE_GENERIC_FORM_DIAGNOSTICS.has(d.code) && d.start>=n.getStart() && d.end<=n.end);
+function tupleHasFormDiagnostic(n) {
+  return tupleDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
+}
+// LIRA-107: TypeScript-only type kinds (`ts.` prefix) record their exact
+// source range; portable kinds keep their earlier, span-free form.
+// Everything below a TypeScript-only kind is read `exact`: the writer must
+// reprint the same native syntax there. Parentheses become an explicit group
+// (ts.paren), and a form the writer would respell (a function type, whose
+// parameter names it renames, or a list or nullable type with an opaque
+// part, which it would parenthesize) stays opaque text instead.
+const TS_TYPE_KINDS = new Set(["ts.any", "ts.unknown", "ts.undefined", "ts.generic", "ts.union", "ts.readonly", "ts.paren", "ts.keyof", "ts.indexed", "ts.object", "ts.never", "ts.symbol", "ts.bigint", "ts.literal", "ts.intersection", "ts.tuple", "ts.readonly_tuple", "ts.function", "ts.type_literal"]);
+function type(n, exact = false) {
   if (!n) return null;
   try {
-    return modeledType(n);
+    const value = modeledType(n, exact);
+    // Outside exact parts a parenthesized type keeps the range inside the parentheses.
+    if (TS_TYPE_KINDS.has(value?.kind) && !typeOrigins?.has(value)) typeOrigins?.set(value, n);
+    return value;
   } catch (error) {
     if (!(error instanceof Unsupported)) throw error;
     const value = opaque(n, "kind");
@@ -59,38 +146,252 @@ function type(n) {
   }
 }
 
-function modeledType(n) {
+function tupleElement(n) {
+  const entry = {};
+  let value = n;
+  if (ts.isNamedTupleMember(n)) {
+    entry.label = identifier(n.name);
+    if (n.questionToken) entry.optional = true;
+    if (n.dotDotDotToken) entry.rest = true;
+    value = n.type;
+  } else if (ts.isOptionalTypeNode(n)) { entry.optional = true; value = n.type; }
+  else if (ts.isRestTypeNode(n)) { entry.rest = true; value = n.type; }
+  entry.type = type(value, true);
+  typeOrigins?.set(entry,n);
+  return entry;
+}
+function nativeLiteralType(n) {
+  const literal = n.literal;
+  const value = ts.isPrefixUnaryExpression(literal) && literal.operator === K.MinusToken ? literal.operand : literal;
+  const form = ts.isStringLiteral(value) ? "string" : ts.isNumericLiteral(value) ? "number" : ts.isBigIntLiteral(value) ? "bigint" :
+    value.kind === K.TrueKeyword || value.kind === K.FalseKeyword ? "boolean" : ts.isNoSubstitutionTemplateLiteral(value) ? "template" : null;
+  const text = literal.getText();
+  if (!validNativeTypeLiteral(form,text)) reject(n,"Literal type stays exact opaque text");
+  return { kind:"ts.literal", form, text };
+}
+// LIRA-128: these binders are type syntax, not executable parameter or
+// type declarations in the lexical runtime graph. Their original nodes own
+// their spans, including unbounded type parameters and named callback inputs.
+function nativeTypeParameters(n, structural=false) {
+  if (!n.typeParameters) return {};
+  if (!simpleTypeParameters(n)) reject(n,"Unsupported native type parameter modifier");
+  const uncertain=structural && n.typeParameters.some(hasExternalTypeUse);
+  return {typeParameters:n.typeParameters.map(p=>{
+    const entry={name:identifier(p.name)};
+    if(p.constraint) entry.constraint=exactStructuralType(p.constraint,uncertain);
+    if(p.default) entry.default=exactStructuralType(p.default,uncertain);
+    typeOrigins?.set(entry,p);
+    return entry;
+  })};
+}
+function nativeSignatureParameters(n) {
+  if (hasFunctionFormDiagnostic(n) || !n.type || n.parameters.some(p=>p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name))) reject(n,"Unsupported or invalid type signature stays exact text");
+  return n.parameters.map(p=>{
+    const entry={name:identifier(p.name),type:type(p.type,true)};
+    if(p.dotDotDotToken) entry.rest=true;
+    if(p.questionToken) entry.optional=true;
+    typeOrigins?.set(entry,p);
+    return entry;
+  });
+}
+function nativeFunctionType(n) {
+  return {kind:"ts.function",...nativeTypeParameters(n),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
+}
+// LIRA-130: type-only members preserve order, exact binder and member ranges.
+// A member has no executable body, declaration in the runtime graph, or
+// synthesized default. An unsupported member is an explicit opaque child.
+function nativeTypeMember(n) {
+  let value;
+  try {
+    if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed signature stays exact text");
+    if (ts.isPropertySignature(n) && n.type && !n.initializer) {
+      const modifiers=flags(n,["readonly"]);
+      value={kind:"ts.property_signature",name:identifier(n.name),type:type(n.type,true),...(modifiers.readonly?{readonly:true}:{}),...(n.questionToken?{optional:true}:{})};
+    } else if (ts.isIndexSignatureDeclaration(n) && n.parameters.length===1 && !n.typeParameters) {
+      const modifiers=flags(n,["readonly"]);
+      const parameter=nativeSignatureParameters(n)[0];
+      if(parameter.optional || parameter.rest || parameter.name==="this") reject(n,"Unsupported index binder");
+      value={kind:"ts.index_signature",parameter,type:type(n.type,true),...(modifiers.readonly?{readonly:true}:{})};
+    } else if (ts.isMethodSignature(n) || ts.isCallSignatureDeclaration(n) || ts.isConstructSignatureDeclaration(n)) {
+      flags(n,[]);
+      const method=ts.isMethodSignature(n);
+      value={kind:method?"ts.method_signature":ts.isCallSignatureDeclaration(n)?"ts.call_signature":"ts.construct_signature",...(method?{name:identifier(n.name),...(n.questionToken?{optional:true}:{})}:{}),...nativeTypeParameters(n,true),params:nativeSignatureParameters(n),returns:returnType(n,n.type,true)};
+    } else reject(n,"Unsupported structural type member");
+    if((hasExternalTypeUse(n)||inExternalTypeApplication(n)) && emitNativeTypeMember(value)!==n.getText()) reject(n,"Project-dependent signature spelling stays exact text");
+  } catch(error) {
+    if(!(error instanceof Unsupported)) throw error;
+    value=opaque(n,"kind");
+  }
+  typeOrigins?.set(value,n);
+  return value;
+}
+function plainRecord(n) {
+  return n.members.length>0 && n.members.every(m=>ts.isPropertySignature(m) && !m.questionToken && !m.modifiers?.length && !!m.type && ts.isIdentifier(m.name) && m.name.getText()===m.name.text);
+}
+function nativeTypeLiteral(n) {
+  if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed structural type stays exact text");
+  const value={kind:"ts.type_literal",members:n.members.map(nativeTypeMember)};
+  if(inExternalTypeApplication(n) && emitTsType(value)!==n.getText()) reject(n,"Project-dependent type literal spelling stays exact text");
+  return value;
+}
+function needsNativeInterface(n) {
+  return !!n.typeParameters || !!n.heritageClauses?.length || n.modifiers?.some(t=>t.kind!==K.ExportKeyword) || n.members.some(m=>
+    ts.isPropertySignature(m) ? !m.type || !!m.questionToken || !!m.modifiers?.length || !ts.isIdentifier(m.name) :
+    !ts.isMethodSignature(m) || !!m.questionToken || !ts.isIdentifier(m.name));
+}
+function nativeInterfaceHeritage(n) {
+  return (n.heritageClauses??[]).flatMap(clause=>{
+    if(clause.token!==K.ExtendsKeyword) reject(clause,"Unsupported interface heritage");
+    return clause.types.map(h=>{
+      let entry={name:identifier(h.expression),...(h.typeArguments?.length?{args:h.typeArguments.map(a=>type(a,true))}:{})};
+      if(hasExternalTypeUse(h) && emitNativeHeritageEntry(entry)!==h.getText()) entry=opaque(h,"kind");
+      typeOrigins?.set(entry,h);
+      return entry;
+    });
+  });
+}
+const nativeTypeShape = value => value && typeof value === "object" && (value.kind === "opaque" || value.kind?.startsWith("ts.") || Object.values(value).some(nativeTypeShape));
+function modeledType(n, exact) {
+  const part = c => type(c, exact);
+  // A list or nullable part kept as opaque text would be parenthesized by
+  // the writer; below a TypeScript-only kind the whole list or nullable stays opaque.
+  const plain = (c, owner) => {
+    const value = part(c);
+    if (exact && value?.kind === "opaque") reject(owner, "Exact type part kept as text");
+    return value;
+  };
+  // LIRA-107: explicit parentheses below a TypeScript-only kind.
+  if (exact && ts.isParenthesizedTypeNode(n)) return { kind: "ts.paren", type: part(n.type) };
+  if (exact && ts.isFunctionTypeNode(n)) return nativeFunctionType(n);
   if (ts.isTypeReferenceNode(n) && !n.typeArguments) return identifier(n.typeName);
   if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName) && n.typeName.text === "Record" &&
       n.typeArguments?.length === 2) {
-    return { kind: "map", key: type(n.typeArguments[0]), value: type(n.typeArguments[1]) };
+    return { kind: "map", key: part(n.typeArguments[0]), value: part(n.typeArguments[1]) };
   }
-  if (ts.isArrayTypeNode(n)) return { kind: "list", element: type(n.elementType) };
+  // LIRA-107: Name<A, B> keeps its plain name and ordered arguments
+  // (TypeScript only; Array<T> stays distinct from T[]). A qualified name
+  // stays opaque; an argument the reader cannot model is an opaque argument.
+  if (ts.isTypeReferenceNode(n) && n.typeArguments?.length) {
+    return { kind: "ts.generic", name: identifier(n.typeName), args: n.typeArguments.map(a => type(a, true)) };
+  }
+  if (ts.isArrayTypeNode(n)) return { kind: "list", element: plain(n.elementType, n) };
+  // LIRA-107: `readonly T[]` (TypeScript only). Other readonly operands
+  // (tuples) and other type operators (keyof, unique) stay opaque.
+  if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isArrayTypeNode(n.type)) {
+    return { kind: "ts.readonly", element: type(n.type.elementType, true) };
+  }
+  if (ts.isTypeOperatorNode(n) && n.operator === K.ReadonlyKeyword && ts.isTupleTypeNode(n.type)) {
+    const inner=type(n.type,true);
+    if (inner.kind !== "ts.tuple") reject(n,"Readonly tuple operand stays exact opaque text");
+    return {kind:"ts.readonly_tuple",type:inner};
+  }
+  if (ts.isTupleTypeNode(n)) {
+    if (tupleHasFormDiagnostic(n)) reject(n,"Compiler-diagnosed tuple modifier/order stays exact opaque text");
+    return {kind:"ts.tuple",elements:n.elements.map(tupleElement)};
+  }
+  if (ts.isIntersectionTypeNode(n)) return {kind:"ts.intersection", types:n.types.map(t=>type(t,true))};
+  // LIRA-112 (D110): `keyof T` and `T[K]` (TypeScript only), with exact
+  // operands: `keyof (A | B)` keeps its group, `keyof A | keyof B` is a union
+  // of two keyof types, and `T[K][J]` nests indexed types. No keys or
+  // property types are computed. Other type operators (unique) stay opaque.
+  if (ts.isTypeOperatorNode(n) && n.operator === K.KeyOfKeyword) return { kind: "ts.keyof", type: type(n.type, true) };
+  if (ts.isIndexedAccessTypeNode(n)) {
+    return { kind: "ts.indexed", object: type(n.objectType, true), index: type(n.indexType, true) };
+  }
   // T | null is the only union with a portable meaning (nullable).
   if (ts.isUnionTypeNode(n) && n.types.length === 2 && ts.isLiteralTypeNode(n.types[1]) &&
       n.types[1].literal.kind === K.NullKeyword && !ts.isUnionTypeNode(n.types[0])) {
-    const inner = type(n.types[0]);
+    const inner = plain(n.types[0], n);
     if (inner === "void") reject(n, "Unsupported type void | null");
     return { kind: "nullable", inner };
   }
+  // LIRA-107: any other union keeps its members in source order (TypeScript
+  // only). The parser makes `A | B | C` one union; a parenthesized member is
+  // an explicit ts.paren group.
+  if (ts.isUnionTypeNode(n)) return { kind: "ts.union", types: n.types.map(m => type(m, true)) };
   if (ts.isLiteralTypeNode(n) && n.literal.kind === K.NullKeyword) return "null";
+  if (ts.isLiteralTypeNode(n)) return nativeLiteralType(n);
+  if (n.kind === K.ObjectKeyword) return {kind:"ts.object"};
+  if (n.kind === K.NeverKeyword) return {kind:"ts.never"};
+  if (n.kind === K.SymbolKeyword) return {kind:"ts.symbol"};
+  if (n.kind === K.BigIntKeyword) return {kind:"ts.bigint"};
+  // LIRA-107: explicit any and unknown (TypeScript only); an omitted
+  // annotation stays null. An untyped field is still `name: unknown` (D042).
+  if (n.kind === K.AnyKeyword) return { kind: "ts.any" };
+  if (n.kind === K.UnknownKeyword) return { kind: "ts.unknown" };
+  // LIRA-108 (D106): explicit `undefined` (TypeScript only), distinct from
+  // null, void (a missing result) and an omitted annotation (null).
+  if (n.kind === K.UndefinedKeyword) return { kind: "ts.undefined" };
   // LIRA-84: { a: T; b: U } with plain required fields is a record type.
-  if (ts.isTypeLiteralNode(n) && n.members.length) {
-    return { kind: "record", fields: n.members.map(m => {
-      if (!ts.isPropertySignature(m) || m.questionToken || m.modifiers?.length || !m.type || !ts.isIdentifier(m.name))
-        reject(m, "Record type fields are required, plain and typed");
-      return { name: identifier(m.name), type: type(m.type) };
-    }) };
+  if (ts.isTypeLiteralNode(n) && plainRecord(n)) {
+    return { kind: "record", fields: n.members.map(m => ({ name: identifier(m.name), type: part(m.type) })) };
   }
+  if (ts.isTypeLiteralNode(n)) return nativeTypeLiteral(n);
   if (ts.isParenthesizedTypeNode(n)) return type(n.type);
-  // D071: (a: number) => number. Parameter names in a type carry no meaning.
+  // Keep the existing proven portable D071 subset unchanged; a native
+  // callback cannot use that spelling because parameter names are significant
+  // for predicates, exact diagnostic excerpts, and native AST identity.
   if (ts.isFunctionTypeNode(n)) {
-    if (n.typeParameters || n.parameters.some(p => p.dotDotDotToken || p.questionToken || p.initializer || !p.type ||
-        !ts.isIdentifier(p.name) || p.name.text === "this")) reject(n, "Unsupported function type");
-    return { kind: "function", params: n.parameters.map(p => type(p.type)), returns: type(n.type) };
+    if (hasFunctionFormDiagnostic(n) || (n.type && ts.isTypePredicateNode(n.type)) || n.typeParameters || n.parameters.some(p=>p.dotDotDotToken || p.questionToken || p.initializer || p.modifiers?.length || !p.type || !ts.isIdentifier(p.name) || p.name.text === "this")) return nativeFunctionType(n);
+    const shared={kind:"function",params:n.parameters.map(p=>type(p.type)),returns:type(n.type)};
+    if(nativeTypeShape(shared)) return nativeFunctionType(n);
+    return shared;
   }
   return primitive.get(n.kind) ?? reject(n, `Unsupported type ${kindName(n.kind)}`);
 }
+
+// LIRA-114 (D112): the result type of a function, method, arrow function or
+// signature (`owner`) may be a type predicate: `x is T`, `asserts x`,
+// `asserts x is T` or `this is T`. It is { kind: "ts.predicate", parameter
+// or receiver, asserts?, type? } with an exact operand, only when the
+// compiler grammar holds and the subject is proven: a parameter of this
+// same callable, by its unique plain name (not a rest element, not a name
+// inside a destructuring pattern, never an outer or global name), or `this`
+// in a non-static method of a class or interface (never a function, an arrow
+// with a lexical this, or a static method). Anything else stays opaque text,
+// as before, so its diagnostics reprint unchanged. Nothing is read at runtime:
+// the predicate adds no references, facts or narrowing.
+const boundNames = name => ts.isIdentifier(name) ? [name.text]
+  : name.elements.flatMap(e => ts.isOmittedExpression(e) ? [] : boundNames(e.name));
+function returnType(owner, n, exact = false) {
+  if (!n || !ts.isTypePredicateNode(n)) return type(n, exact);
+  let value;
+  try {
+    value = predicate(owner, n);
+  } catch (error) {
+    if (!(error instanceof Unsupported)) throw error;
+    value = opaque(n, "kind");
+  }
+  typeOrigins?.set(value, n);
+  return value;
+}
+function predicate(owner, n) {
+  if (n.parent !== owner || owner.type !== n) reject(n, "A type predicate outside a result type");
+  const value = { kind: "ts.predicate" };
+  const subject = n.parameterName;
+  if (ts.isThisTypeNode(subject)) {
+    const host = owner.parent;
+    if (!(ts.isMethodDeclaration(owner) || ts.isMethodSignature(owner)) ||
+        !(ts.isClassLike(host) || ts.isInterfaceDeclaration(host) || ts.isTypeLiteralNode(host)) ||
+        (owner.modifiers ?? []).some(m => m.kind === K.StaticKeyword)) reject(n, "A this predicate needs a non-static method");
+    value.receiver = true;
+  } else {
+    const name = subject.text;
+    const own = owner.parameters.filter(p => boundNames(p.name).includes(name));
+    if (subject.getText() !== name || own.length !== 1 || !ts.isIdentifier(own[0].name) || own[0].dotDotDotToken)
+      reject(n, "A predicate names one plain parameter of its own callable");
+    value.parameter = name;
+  }
+  if (n.assertsModifier) value.asserts = true;
+  if (n.type) value.type = type(n.type, true);
+  else if (!n.assertsModifier) reject(n, "A predicate needs a type");
+  return value;
+}
+
+// D091, LIRA-108: `<T, U>`; LIRA-109: also `<T extends C = D>`. A modifier
+// (in, out, const) keeps the callable opaque.
+const simpleTypeParameters = n => n.typeParameters.length > 0 &&
+  n.typeParameters.every(t => !t.modifiers?.length);
 
 function flags(n, allowed) {
   const result = {};
@@ -123,12 +424,17 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
+  if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
-  moduleName ??= /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source)?.[1] ?? "input";
+  moduleName ??= moduleMarker(source)?.[1] ?? "input";
   if (!/^[A-Za-z_]\w*$/.test(moduleName)) throw new TypeError("Invalid module name");
   const { file, checker, syntax, diagnostics } = compileUnit(source);
+  tupleDiagnosticsByFile.set(file,diagnostics.filter(d=>TUPLE_FORM_DIAGNOSTICS.has(d.code)));
+  functionTypeDiagnosticsByFile.set(file,diagnostics.filter(d=>FUNCTION_TYPE_FORM_DIAGNOSTICS.has(d.code)));
+  structuralDiagnosticsByFile.set(file,diagnostics);
+  structuralCheckersByFile.set(file,checker);
   const base = { source, fileName: file.fileName, diagnostics };
   // True when an identifier resolves to the standard library, not to user code.
   const isGlobal = (n, name) => {
@@ -145,6 +451,16 @@ function analyze(source, moduleName, { externals = false } = {}) {
   typeOrigins = origins;
   const scopeNames = new Map();
   const references = [];
+  const ambiguousNativeSymbols = new Set();
+  const nestedNativeNodes = new Set();
+  const computedNativeNodes = new Set();
+  const nativeCallableNodes = new Set();
+  const nativeNamespaceNodes = new Set();
+  function moduleSpelling(n) {
+    if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
+    try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
+    return {sourceSpelling:mark(n,{kind:"ts.module_spelling",text:n.getText()})};
+  }
   function mark(n, value) {
     origins.set(value, n);
     return value;
@@ -154,8 +470,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
     declaredNodes.push(n);
     return mark(n, value);
   }
-  function ref(n, value) {
-    references.push({ value, token: n, symbol: checker.getSymbolAtLocation(n) });
+  function ref(n, value, symbol = checker.getSymbolAtLocation(n)) {
+    references.push({ value, token: n, symbol });
     return mark(n, value);
   }
   // D059: a construct the reader cannot model becomes an opaque node that
@@ -163,7 +479,18 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // model it are rolled back, so links never point into a discarded tree.
   const declaredNodes = [];
   const opaqueNodes = new Set();
+  // LIRA-118: opaque nodes in the order they were added, so a discarded
+  // modeling attempt can remove the ones it added (see ordinaryOrChain).
+  const opaqueOrder = [];
+  const signatureNodes = new Set();
+  const nativeTypeDeclarationNodes = new Set();
   const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
+  const checkpoint = () => ({ refs: references.length, decls: declaredNodes.length, kept: opaqueOrder.length });
+  function rollback({ refs, decls, kept }) {
+    references.length = refs;
+    for (const d of declaredNodes.splice(decls)) scopeNames.delete(d);
+    for (const o of opaqueOrder.splice(kept)) opaqueNodes.delete(o);
+  }
   function guard(model, key) {
     return n => {
       const refs = references.length, decls = declaredNodes.length;
@@ -174,16 +501,88 @@ function analyze(source, moduleName, { externals = false } = {}) {
         references.length = refs;
         for (const d of declaredNodes.splice(decls)) scopeNames.delete(d);
         opaqueNodes.add(n);
+        opaqueOrder.push(n);
         return mark(n, opaque(n, key));
       }
     };
   }
 
-  const parameter = guard(modelParameter, "kind");
-  function modelParameter(n) {
-    if (n.modifiers || n.dotDotDotToken || n.questionToken || n.initializer || n.name.getText() === "this")
+  // LIRA-109 (D107): type parameter names in declaration order (typeParams,
+  // as before) and, when any has a constraint or a default, one bound per
+  // type parameter (typeBounds). A bound spans its whole declaration; its
+  // types are read exactly, so grouping reprints as written. Bounds are
+  // annotations only: they add no reads, links or instantiations.
+  function typeParameters(n, value) {
+    value.typeParams = n.typeParameters.map(t => identifier(t.name));
+    if (!n.typeParameters.some(t => t.constraint || t.default)) return;
+    value.typeBounds = n.typeParameters.map(t => {
+      const bound = {};
+      if (t.constraint) bound.constraint = type(t.constraint, true);
+      if (t.default) bound.default = type(t.default, true);
+      return mark(t, bound);
+    });
+  }
+
+  const parameter = guard(n => modelParameter(n), "kind");
+  // LIRA-113 (D111): a signature's parameters have exactly read types.
+  const exactParameter = guard(n => modelParameter(n, true), "kind");
+  // BindingElement owns the symbol, but only its identifier spells the local.
+  function bindingPattern(n) {
+    const array = ts.isArrayBindingPattern(n);
+    const elements = n.elements.map((e, i) => {
+      if (ts.isOmittedExpression(e)) return mark(e, { kind: "ts.hole" });
+      const element = { kind: "ts.binding_element" };
+      if (e.dotDotDotToken) {
+        if (e.propertyName || e.initializer || i !== n.elements.length - 1 ||
+            n.elements.hasTrailingComma || (!array && !ts.isIdentifier(e.name))) reject(e);
+        element.rest = true;
+      }
+      const key = e.propertyName;
+      if (key) {
+        if (ts.isComputedPropertyName(key)) element.computed = bindingExpression(key.expression);
+        else if (ts.isIdentifier(key) || ts.isStringLiteral(key) || ts.isNumericLiteral(key)) element.key = key.getText();
+        else reject(key);
+      }
+      element.target = ts.isIdentifier(e.name)
+        ? mark(e.name, declare(e, { kind: "ts.binding_name", name: identifier(e.name) }))
+        : bindingPattern(e.name);
+      if (e.initializer) element.default = bindingExpression(e.initializer);
+      return mark(e, element);
+    });
+    return mark(n, { kind: array ? "ts.array_pattern" : "ts.object_pattern", elements });
+  }
+
+  function bindingExpression(n) {
+    const result = expr(n);
+    if (containsOpaque(result)) reject(n);
+    return result;
+  }
+
+  function inputParameter(n) {
+    if (ts.isIdentifier(n.name)) return parameter(n);
+    if (n.modifiers || n.dotDotDotToken || n.questionToken) reject(n);
+    const value = { kind: "ts.binding_parameter", pattern: bindingPattern(n.name), type: type(n.type) };
+    if (n.initializer) value.default = bindingExpression(n.initializer);
+    return mark(n, value);
+  }
+
+  // LIRA-108: ordinary identifier parameters may be optional, defaulted or rest.
+  function modelParameter(n, exact = false) {
+    if (n.modifiers || !ts.isIdentifier(n.name) || n.name.getText() === "this" ||
+        (n.questionToken && n.initializer) || (n.dotDotDotToken && (n.questionToken || n.initializer)))
       reject(n, "Expected a plain parameter");
-    return declare(n, { name: identifier(n.name), type: type(n.type) });
+    const value = declare(n, { name: identifier(n.name), type: type(n.type, exact) });
+    if (n.dotDotDotToken) value.rest = true;
+    if (n.questionToken) value.optional = true;
+    if (n.initializer) {
+      value.default = expr(n.initializer);
+      // Opaque text starts inside parentheses; printing it bare can turn a
+      // comma expression into two parameters. Keep the whole parameter in
+      // that case; structured defaults may receive safe printer grouping.
+      if (ts.isParenthesizedExpression(n.initializer) && value.default.kind === "opaque")
+        reject(n, "A parenthesized opaque default keeps its text");
+    }
+    return value;
   }
 
   function access(n) {
@@ -218,6 +617,21 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return mark(n, { kind: "index", target: expr(n.arguments[0]), index: expr(n.arguments[1]) });
   }
 
+  // LIRA-131: a spread is a contextual argument/array element, never a
+  // standalone expression. Keep exact spelling when the usual expression
+  // printer would change it (including diagnostic excerpts in other files).
+  function argument(n) {
+    if (!ts.isSpreadElement(n)) return expr(n);
+    const operand = expr(n.expression);
+    const text = n.getText();
+    return mark(n, { kind: "ts.spread", expr: operand, ...(nativeSpreadSpelling(operand) === text ? {} : { text }) });
+  }
+  function arrayLiteral(n) {
+    const spread = n.elements.some(ts.isSpreadElement);
+    return mark(n, { kind: "list", elements: n.elements.map(e =>
+      spread && ts.isOmittedExpression(e) ? mark(e, {kind:"ts.array_hole"}) : argument(e)) });
+  }
+
   const isComputed = n => ts.isCallExpression(n) || ts.isParenthesizedExpression(n) || ts.isElementAccessExpression(n);
   function call(n, standalone = false) {
     const position = positionCall(n, standalone);
@@ -229,36 +643,208 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // would run unconditionally and drop the short-circuit.
     const chained = ts.isOptionalChain(target);
     if (!chained && ts.isPropertyAccessExpression(target) && target.name.text === "log" &&
-        isGlobal(target.expression, "console") && n.arguments.length === 1) {
+        isGlobal(target.expression, "console") && n.arguments.length === 1 && !n.arguments.some(ts.isSpreadElement)) {
       return mark(n, { ...(standalone ? { op: "call" } : { kind: "call" }),
-        callee: { kind: "ref", name: "print" }, args: n.arguments.map(expr) });
+        callee: { kind: "ref", name: "print" }, args: n.arguments.map(argument) });
     }
     if (!chained && standalone && ts.isPropertyAccessExpression(target) && target.name.text === "push" &&
-        n.arguments.length === 1 && checker.isArrayType(checker.getTypeAtLocation(target.expression))) {
+        n.arguments.length === 1 && !n.arguments.some(ts.isSpreadElement) && checker.isArrayType(checker.getTypeAtLocation(target.expression))) {
       return mark(n, { op: "call", callee: { kind: "ref", name: "append" },
         args: [access(target.expression), expr(n.arguments[0])] });
     }
     // LIRA-29 (D087): a method on a computed receiver (a call, an index or a
     // parenthesized value) is an invoke node; a name path stays a callee.
-    if (ts.isPropertyAccessExpression(target) && !target.questionDotToken && isComputed(target.expression)) {
+    // LIRA-118: never inside an optional chain (`a?.[0].m()`, `a?.b().m()`):
+    // an invoke would evaluate the receiver as a value and drop the
+    // short-circuit, so such a call is read as one ts.chain instead.
+    if (ts.isPropertyAccessExpression(target) && !chained && !target.questionDotToken && isComputed(target.expression)) {
       if (standalone) reject(n, "A chained call cannot be a statement yet");
-      return mark(n, { kind: "invoke", receiver: expr(target.expression), name: identifier(target.name), args: n.arguments.map(expr) });
+      return mark(n, { kind: "invoke", receiver: expr(target.expression), name: identifier(target.name), args: n.arguments.map(argument) });
     }
     const callee = access(n.expression);
     if (["print", "append"].includes(callee.name)) callee.ordinary = true;
     return mark(n, {
       ...(standalone ? { op: "call" } : { kind: "call" }),
-      callee, args: n.arguments.map(expr),
+      callee, args: n.arguments.map(argument),
     });
   }
 
+  // LIRA-118 (D117): native access chains. A property access, element
+  // access or call that the ordinary forms (ref, member, call, invoke,
+  // index) cannot express, and every node of an optional chain, is
+  //   { kind: "ts.chain", base, segments }
+  // read purely from the syntax tree. `base` is the name or `this` the chain
+  // starts at, or a parenthesized optional chain: a nested ts.chain base is
+  // always a group `( ... )`, the boundary where a short-circuit ends. Each
+  // segment is { segment: "property", name } | { segment: "element", index }
+  // | { segment: "call", args }, with `optional` true for `?.` and false
+  // otherwise, in source (evaluation) order. One chain is one short-circuit
+  // unit, exactly as TypeScript parses it: `a?.b.c` is one chain with an
+  // optional and a plain segment, `(a?.b).c` a plain segment on a group. The
+  // writer reprints the same native syntax, so the receiver of a call, the
+  // single evaluation of the base, indices and arguments, and the skipped
+  // rest of the chain stay TypeScript's. No member, target or call result
+  // is resolved: only the base name and names inside indices and arguments
+  // link. A generic call (`f<T>()`), `super`, a non-null assertion, a
+  // private name, a tagged template and any other base keep their text.
+  function ordinaryOrChain(n, ordinary) {
+    if (!ts.isOptionalChain(n)) {
+      const before = checkpoint();
+      try {
+        return ordinary();
+      } catch (error) {
+        if (!(error instanceof Unsupported)) throw error;
+        rollback(before);
+      }
+    }
+    return chain(n);
+  }
+  function typeUse(n) { return mark(n, { type: type(n, true) }); }
+  const assertionNode = n => ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isTypeAssertionExpression(n);
+  function chain(n) {
+    const steps = [];
+    let node = n;
+    while (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) || ts.isCallExpression(node) || ts.isNonNullExpression(node)) {
+      steps.unshift(node);
+      node = node.expression;
+    }
+    if (!steps.length) reject(n, "Expected an access chain");
+    let base;
+    if (ts.isIdentifier(node) || node.kind === K.ThisKeyword) base = access(node);
+    else if (ts.isParenthesizedExpression(node) && ts.isOptionalChain(skipParens(node))) base = chain(skipParens(node));
+    else if (ts.isParenthesizedExpression(node) && assertionNode(skipParens(node))) base = expr(skipParens(node));
+    else reject(node, "A chain starts at a name, this or a parenthesized optional chain");
+    const segments = steps.map(step => {
+      const optional = !!step.questionDotToken;
+      if (ts.isPropertyAccessExpression(step)) return mark(step, { segment: "property", name: identifier(step.name), optional });
+      if (ts.isElementAccessExpression(step)) return mark(step, { segment: "element", index: expr(step.argumentExpression), optional });
+      if (ts.isNonNullExpression(step)) return mark(step, { segment: "non-null", optional: false });
+      return mark(step, { segment: "call", ...(step.typeArguments ? { typeArgs: step.typeArguments.map(typeUse) } : {}), args: step.arguments.map(argument), optional });
+    });
+    return mark(n, { kind: "ts.chain", base, segments });
+  }
+
+  // LIRA-124: property order is native, including prototype setters,
+  // computed keys and spreads. A literal property name is not a value read.
+  function objectProperty(p) {
+    if (ts.isSpreadAssignment(p)) return mark(p, { property: "spread", value: expr(p.expression) });
+    if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) {
+      const name = identifier(p.name);
+      return mark(p, { property: "shorthand", value: ref(p.name, { kind: "ref", name }, checker.getShorthandAssignmentValueSymbol(p)??null) });
+    }
+    if (!ts.isPropertyAssignment(p)) reject(p, "Native object methods/accessors stay opaque");
+    if (ts.isComputedPropertyName(p.name)) return mark(p, { property: "computed", key: expr(p.name.expression), value: expr(p.initializer) });
+    let key;
+    if (ts.isIdentifier(p.name)) key = { form: "name", text: identifier(p.name) };
+    else if (ts.isStringLiteral(p.name)) key = { form: "string", text: p.name.text };
+    else if (ts.isNumericLiteral(p.name) && Number.isFinite(Number(p.name.text))) key = { form: "number", value: Number(p.name.text) };
+    else reject(p.name);
+    return mark(p, { property: "named", key: mark(p.name,key), value: expr(p.initializer) });
+  }
+  const logical = n => ts.isBinaryExpression(n) && [K.AmpersandAmpersandToken,K.BarBarToken].includes(n.operatorToken.kind);
+  const nullish = n => ts.isBinaryExpression(n) && n.operatorToken.kind === K.QuestionQuestionToken;
+  // Native operator syntax carries its exact spelling as well as modeled
+  // children. This retains grouping, token spelling and diagnostic excerpts
+  // (even where imported values make isolated type checking inconclusive).
+  const nativeBinary = new Set(["==", "!=", "&", "|", "^", "<<", ">>", ">>>", "%", "**"]);
+  const nativeAssignment = new Set(["=", "+=", "-=", "*=", "/=", "%=", "**=", "&=", "|=", "^=", "<<=", ">>=", ">>>=", "&&=", "||=", "??="]);
+  const assignable = n => ts.isIdentifier(skipParens(n)) || ts.isPropertyAccessExpression(skipParens(n)) || ts.isElementAccessExpression(skipParens(n));
+  // The checked for-header grammar remains separate: this tranche does not
+  // expand its direct or nested clause-expression forms.
+  let forClauseDepth = 0;
+  function nativeOperator(n) {
+    if (forClauseDepth) return null;
+    if (ts.isBinaryExpression(n)) {
+      const operator = n.operatorToken.getText();
+      if (nativeBinary.has(operator)) return mark(n, {kind:"ts.binary_operator", operator, left:expr(n.left), right:expr(n.right), text:n.getText()});
+      if (nativeAssignment.has(operator) && assignable(n.left)) return mark(n, {kind:"ts.assignment_expression", operator, target:expr(n.left), right:expr(n.right), text:n.getText()});
+    }
+    if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) && [K.PlusPlusToken,K.MinusMinusToken].includes(n.operator) && assignable(n.operand))
+      return mark(n, {kind:"ts.update_expression", operator:n.operator === K.PlusPlusToken ? "++" : "--", prefix:ts.isPrefixUnaryExpression(n), target:expr(n.operand), text:n.getText()});
+    if (ts.isDeleteExpression(n)) return mark(n, {kind:"ts.delete", expr:expr(n.expression), text:n.getText()});
+    if (ts.isPrefixUnaryExpression(n) && n.operator === K.TildeToken) return mark(n, {kind:"ts.bitwise_not", expr:expr(n.operand), text:n.getText()});
+    if (ts.isPrefixUnaryExpression(n) && n.operator === K.PlusToken) return mark(n, {kind:"ts.unary_plus", expr:expr(n.operand), text:n.getText()});
+    return null;
+  }
+  // Native expression projections keep exact source. Ordinary expressions
+  // have dynamic receivers; an async arrow keeps its lexical receiver. An
+  // explicit function-expression name is a local self-binding, not an export.
+  function nativeGenerator(n) {
+    if(forClauseDepth||!n.asteriskToken||!n.body||n.modifiers?.some(m=>m.kind===K.AsyncKeyword)||
+       (n.typeParameters&&!simpleTypeParameters(n)))reject(n,"Unsupported native generator");
+    const expression=ts.isFunctionExpression(n),named=!!n.name;
+    if(!expression&&!named)reject(n);
+    if((named&&!uniqueBinding(n))||!n.parameters.filter(p=>p.name.getText()!=="this").map(uniqueBinding).every(Boolean)||
+       duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous generator binder");
+    const modifiers=flags(n,expression?[]:["export"]);
+    const value=declare(n,{...(expression?{kind:"ts.generator_expression",receiver:"dynamic",text:n.getText()}:{op:"define",kind:"function",modifiers,nativeGeneratorText:n.getText()}),
+      ...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true)});
+    nativeCallableNodes.add(n);
+    if(n.typeParameters)typeParameters(n,value);
+    value.body=n.body.statements.map(statement);
+    return value;
+  }
+  function nativeYield(n) {
+    const owner=ts.findAncestor(n,ts.isFunctionLike);
+    if(forClauseDepth||!owner?.asteriskToken||!nativeCallableNodes.has(owner))reject(n,"Yield outside modeled generator");
+    return mark(n,{kind:"ts.yield",delegate:!!n.asteriskToken,expr:n.expression?expr(n.expression):null,text:n.getText()});
+  }
+  function nativeCallable(n) {
+    if(forClauseDepth||n.asteriskToken||n.typeParameters||!n.body)reject(n);
+    const arrow=ts.isArrowFunction(n),modifiers=flags(n,["async"]);
+    if(arrow&&!modifiers.async)reject(n);
+    const named=!arrow&&!!n.name;
+    const ordinaryParams=n.parameters.filter(p=>p.name.getText()!=="this");
+    if((named&&!uniqueBinding(n))||!ordinaryParams.map(uniqueBinding).every(Boolean))reject(n,"Ambiguous native callable binder");
+    if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Recovered ambiguous native callable stays opaque");
+    const value=declare(n,{kind:"ts.native_callable",form:arrow?"arrow":"function",receiver:arrow?"lexical":"dynamic",
+      async:!!modifiers.async,...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true),text:n.getText()});
+    nativeCallableNodes.add(n);
+    if(ts.isBlock(n.body))value.body=n.body.statements.map(statement);
+    else value.expression=expr(n.body);
+    return value;
+  }
+  // Only an immediate parenthesized callable invocation, optionally followed
+  // by ordinary property/element/call segments. No inferred call or promise
+  // target; the original spelling is authoritative and checked in full scope.
+  function nativeIife(n) {
+    if(forClauseDepth)return null;
+    const steps=[];let base=n;
+    while(ts.isPropertyAccessExpression(base)||ts.isElementAccessExpression(base)||ts.isCallExpression(base)){
+      steps.unshift(base);base=base.expression;
+    }
+    if(!ts.isParenthesizedExpression(base)||!steps.length||!ts.isCallExpression(steps[0]))return null;
+    const inner=skipParens(base);
+    if(!ts.isFunctionExpression(inner)&&!(ts.isArrowFunction(inner)&&inner.modifiers?.some(m=>m.kind===K.AsyncKeyword)))return null;
+    if(steps.some(s=>s.questionDotToken||s.typeArguments))reject(n,"Unsupported IIFE chain stays opaque");
+    const first=steps[0],callee=nativeCallable(inner);
+    const call=mark(first,{kind:"ts.iife",callee,args:first.arguments.map(argument),text:first.getText()});
+    if(steps.length===1)return call;
+    const segments=steps.slice(1).map(s=>ts.isPropertyAccessExpression(s)?mark(s,{segment:"property",name:identifier(s.name),optional:false}):
+      ts.isElementAccessExpression(s)?mark(s,{segment:"element",index:expr(s.argumentExpression),optional:false}):
+      mark(s,{segment:"call",args:s.arguments.map(argument),optional:false}));
+    return mark(n,{kind:"ts.iife_chain",base:call,segments,text:n.getText()});
+  }
+  function nativeAwait(n) {
+    if(forClauseDepth)reject(n,"Await in unsupported loop header");
+    return mark(n,{kind:"ts.await",expr:expr(n.expression),text:n.getText()});
+  }
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
+    if(ts.isFunctionExpression(n)&&n.asteriskToken)return nativeGenerator(n);
+    if(ts.isYieldExpression(n))return nativeYield(n);
+    if(ts.isFunctionExpression(n)||(ts.isArrowFunction(n)&&n.modifiers?.some(m=>m.kind===K.AsyncKeyword)))return nativeCallable(n);
+    if(ts.isCallExpression(n)||ts.isPropertyAccessExpression(n)||ts.isElementAccessExpression(n)){
+      const immediate=nativeIife(n);if(immediate)return immediate;
+    }
     if (ts.isArrowFunction(n)) {
-      if (n.typeParameters || n.modifiers) reject(n, "Generic or modified lambda");
+      // LIRA-108 (D106): type parameters `<T, U>(...) =>` are TypeScript only;
+      // LIRA-109 (D107): with constraints and defaults too; modifiers keep the lambda opaque.
+      if (n.modifiers || (n.typeParameters && !simpleTypeParameters(n))) reject(n, "Generic or modified lambda");
       const lambda = declare(n, {
-        kind: "lambda", receiver: "lexical", params: n.parameters.map(parameter), returns: type(n.type),
+        kind: "lambda", receiver: "lexical", params: n.parameters.map(inputParameter), returns: returnType(n, n.type),
       });
+      if (n.typeParameters) typeParameters(n, lambda);
       if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
       else lambda.expression = expr(n.body);
       return lambda;
@@ -267,32 +853,71 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // LIRA-31 (D082): await suspends on one direct call; anything else stays opaque.
     if (ts.isAwaitExpression(n)) {
       const operand = skipParens(n.expression);
-      if (ts.isCallExpression(operand)) return mark(n, { kind: "await", expr: call(operand) });
-      reject(n, "await needs a direct call");
+      if (ts.isCallExpression(operand)) {
+        const before=checkpoint();try{
+          const immediate=nativeIife(operand);if(immediate)return mark(n,{kind:"ts.await",expr:immediate,text:n.getText()});
+          return mark(n,{kind:"await",expr:call(operand)});
+        }catch(error){if(!(error instanceof Unsupported))throw error;rollback(before);}
+      }
+      return nativeAwait(n);
     }
-    if (ts.isIdentifier(n) || ts.isPropertyAccessExpression(n) || n.kind === K.ThisKeyword) return access(n);
-    if (ts.isCallExpression(n)) return call(n);
-    if (ts.isNewExpression(n) && !n.typeArguments) {
-      return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(expr) }));
+    if (ts.isIdentifier(n) || n.kind === K.ThisKeyword) return access(n);
+    // LIRA-118 (D117): a property access, element access or call keeps its
+    // ordinary form when the reader models it as before; otherwise (and
+    // always inside an optional chain) it is one native ts.chain.
+    if (ts.isPropertyAccessExpression(n)) return ordinaryOrChain(n, () => access(n));
+    if (ts.isCallExpression(n)) return ordinaryOrChain(n, () => call(n));
+    if (ts.isElementAccessExpression(n)) {
+      return ordinaryOrChain(n, () => {
+        // LIRA-81: a nested position (grid[i][j]) indexes the inner result.
+        const target = ts.isElementAccessExpression(n.expression) ? expr(n.expression) : access(n.expression);
+        return mark(n, { kind: "index", target, index: expr(n.argumentExpression) });
+      });
     }
-    if (ts.isArrayLiteralExpression(n)) return mark(n, { kind: "list", elements: n.elements.map(expr) });
+    // LIRA-119 (D118): native type tests, kept as written. `typeof x` reads
+    // its operand as an ordinary expression, so a name links to the
+    // compiler's symbol (or stays unresolved); nothing is evaluated here.
+    if (assertionNode(n)) return mark(n, { kind: ts.isAsExpression(n) ? "ts.as" : ts.isSatisfiesExpression(n) ? "ts.satisfies" : "ts.angle", expr: expr(n.expression), annotation: typeUse(n.type) });
+    if (ts.isNonNullExpression(n)) return ts.isOptionalChain(n) ? chain(n) : mark(n, { kind: "ts.non_null", expr: expr(n.expression) });
+    if (ts.isTypeOfExpression(n)) return mark(n, { kind: "ts.typeof", expr: expr(n.expression) });
+    const nativeOp = nativeOperator(n);
+    if (nativeOp) return nativeOp;
+    if (ts.isBinaryExpression(n)) {
+      const op = n.operatorToken.kind;
+      // Do not repair TS5076 by inserting parentheses around an invalid mix.
+      if ((nullish(n) && [n.left,n.right].some(logical)) || (logical(n) && [n.left,n.right].some(nullish))) reject(n, "Invalid unparenthesized nullish/logical mix");
+      if (op === K.InKeyword && ts.isPrivateIdentifier(n.left)) reject(n, "Private-brand test remains authentic native text");
+      if ([K.InstanceOfKeyword,K.InKeyword,K.QuestionQuestionToken].includes(op))
+        return mark(n, { kind: op === K.InstanceOfKeyword ? "ts.instanceof" : op === K.InKeyword ? "ts.in" : "ts.nullish", left: expr(n.left), right: expr(n.right) });
+    }
+    if (ts.isNewExpression(n)) {
+      if (!n.typeArguments && ts.isIdentifier(n.expression)) return mark(n, ref(n.expression, { kind: "construct", type: identifier(n.expression), args: (n.arguments ?? []).map(argument) }));
+      if (!ts.isIdentifier(n.expression) && !ts.isPropertyAccessExpression(n.expression)) reject(n);
+      return mark(n, { kind: "ts.new", target: access(n.expression), ...(n.typeArguments ? { typeArgs: n.typeArguments.map(typeUse) } : {}), args: (n.arguments ?? []).map(argument), parens: !!n.arguments });
+    }
+    if (ts.isArrayLiteralExpression(n)) return arrayLiteral(n);
     if (ts.isObjectLiteralExpression(n)) {
       if (!n.properties.length) return mark(n, { kind: "map", entries: [] });
-      // LIRA-84: plain named fields form a record; methods, spread, computed
-      // and quoted keys stay TypeScript-only.
+      // Preserve the portable record path for simple fields. Proto setter,
+      // spread or computed syntax requires a separate native-only object.
+      if (n.properties.some(p => ts.isSpreadAssignment(p) || (ts.isPropertyAssignment(p) && (ts.isComputedPropertyName(p.name) || p.name.text === "__proto__"))))
+        return mark(n, { kind: "ts.object", properties: n.properties.map(objectProperty) });
+      // Other quoted keys and methods remain opaque outside this bounded form.
       const fields = n.properties.map(p => {
-        if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer)
-          return { name: identifier(p.name), value: access(p.name), shorthand: true };
+        if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) {
+          const name=identifier(p.name);
+          // The compiler's symbol on the shorthand name itself is the record
+          // property, not the lexical value. New native callable scopes must
+          // not advertise that property as an external binding. Keep the
+          // established shared record path outside this native scope.
+          const nativeScope=ts.findAncestor(p,t=>nativeCallableNodes.has(t)||nativeNamespaceNodes.has(t));
+          return {name,value:nativeScope?ref(p.name,{kind:"ref",name},checker.getShorthandAssignmentValueSymbol(p)??null):access(p.name),shorthand:true};
+        }
         if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name))
           return { name: identifier(p.name), value: expr(p.initializer) };
         reject(p, "Record fields are name: value or a shorthand name");
       });
       return mark(n, { kind: "record", fields });
-    }
-    if (ts.isElementAccessExpression(n) && !n.questionDotToken) {
-      // LIRA-81: a nested position (grid[i][j]) indexes the inner result.
-      const target = ts.isElementAccessExpression(n.expression) ? expr(n.expression) : access(n.expression);
-      return mark(n, { kind: "index", target, index: expr(n.argumentExpression) });
     }
     if (ts.isStringLiteral(n)) return mark(n, { kind: "literal", type: "string", value: n.text });
     if (ts.isNumericLiteral(n) && Number.isFinite(Number(n.text)))
@@ -309,8 +934,15 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isTemplateExpression(n)) {
       const text = value => value ? [{ kind: "literal", type: "string", value }] : [];
-      const parts = [...text(n.head.text)];
-      for (const span of n.templateSpans) parts.push(expr(span.expression), ...text(span.literal.text));
+      const chunks = [n.head.text, ...n.templateSpans.map(span=>span.literal.text)];
+      const substitutions = n.templateSpans.map(span=>expr(span.expression));
+      const parts = [...text(chunks[0])];
+      for (const [i, substitution] of substitutions.entries()) parts.push(substitution, ...text(chunks[i+1]));
+      // Shared parts cannot distinguish literal substitutions from cooked
+      // text, even when reprinting happens to keep the runtime value.
+      // Preserve every direct string literal substitution, including groups.
+      if(substitutions.some(p=>p.kind==="literal"&&p.type==="string"))
+        return mark(n,{kind:"ts.template",chunks,parts:substitutions,text:n.getText()});
       return mark(n, { kind: "template", parts });
     }
     // LIRA-83: c ? a : b evaluates c, then exactly one branch, in both targets.
@@ -332,9 +964,82 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(n);
   }
 
+  // Native group is an exact-source projection. Each plain declarator owns its
+  // compiler binding and span; the list is not split into separate statements.
+  // In particular `var`, TDZ and same-list references remain native semantics.
+  // The compiler can recover duplicate lexical binders as separate symbols,
+  // each with one declaration. Its duplicate-name diagnostics are authoritative
+  // evidence that selecting either recovered symbol is not a unique binding.
+  const duplicateCodes=new Set([2300,2393,2403,2440,2451]);
+  const duplicateDiagnostics=diagnostics.filter(d=>duplicateCodes.has(d.code));
+  const diagnosedName=id=>duplicateDiagnostics.some(d=>d.start===id.getStart()&&d.end===id.end);
+  function markDuplicateSymbols(id) {
+    const matching=duplicateDiagnostics.filter(d=>d.text===id.getText());
+    const walk=n=>{
+      if(ts.isIdentifier(n)&&matching.some(d=>d.start===n.getStart()&&d.end===n.end)) {
+        const symbol=checker.getSymbolAtLocation(n);if(symbol)ambiguousNativeSymbols.add(symbol);
+      }
+      ts.forEachChild(n,walk);
+    };
+    walk(file);
+  }
+  function bindingNames(name) {
+    if(ts.isIdentifier(name))return [name];
+    if(ts.isBindingPattern(name))return name.elements.flatMap(e=>ts.isBindingElement(e)?bindingNames(e.name):[]);
+    return [];
+  }
+  function recoveredAmbiguousReference(n) {
+    let found=false;
+    function inspectReference(t) {
+      if(ts.isIdentifier(t)) {
+        const sym=ts.isShorthandPropertyAssignment(t.parent)&&t.parent.name===t?checker.getShorthandAssignmentValueSymbol(t.parent):checker.getSymbolAtLocation(t);
+        for(const d of sym?.declarations??[])for(const id of d.name?bindingNames(d.name):[]) {
+          if(diagnosedName(id)) {markDuplicateSymbols(id);found=true;}
+        }
+      }
+      ts.forEachChild(t,inspectReference);
+    }
+    inspectReference(n);return found;
+  }
+  function uniqueBinding(n) {
+    if(!n.name)return false;
+    const ids=bindingNames(n.name);
+    // Visit every name before rejecting any unsupported pattern or duplicate.
+    const valid=ids.map(id=>{
+      const symbol=checker.getSymbolAtLocation(id), diagnosed=diagnosedName(id);
+      if(diagnosed)markDuplicateSymbols(id);
+      if(!symbol||symbol.declarations?.length!==1||diagnosed) {
+        if(symbol)ambiguousNativeSymbols.add(symbol);
+        return false;
+      }
+      return symbol.declarations[0]===n;
+    });
+    return ids.length===1&&valid.every(Boolean);
+  }
+  function variableGroup(n) {
+    const list=n.declarationList, mode=list.getFirstToken().getText();
+    // Validate all symbols before recording any reads or rejecting modifiers,
+    // including ambiguities in otherwise unsupported grouped syntax.
+    const unique=list.declarations.map(uniqueBinding).every(Boolean);
+    if(!unique)reject(n,"Ambiguous declaration keeps authentic source");
+    if(!["let","const","var"].includes(mode)||list.declarations.length<2) reject(n);
+    const modifiers=flags(n,["export"]);
+    if(modifiers.export && !ts.isSourceFile(n.parent)) reject(n);
+    for(const d of list.declarations) {
+      if(!ts.isIdentifier(d.name)||d.exclamationToken||(mode==="const"&&!d.initializer)) reject(d);
+    }
+    const declarations=list.declarations.map(d=>{
+      const value=declare(d,{op:"define",kind:mode==="const"?"constant":"variable",name:identifier(d.name),modifiers:{}});
+      if(d.type) value.type=type(d.type,true);
+      if(d.initializer) value.init=expr(d.initializer);
+      return value;
+    });
+    return mark(n,{op:"ts.variable_group",mode,modifiers,declarations,text:n.getText()});
+  }
   function variable(n) {
     const list = n.declarationList;
     const token = list.getFirstToken();
+    if (list.declarations.length > 1) return variableGroup(n);
     if (list.declarations.length !== 1 || ![K.LetKeyword, K.ConstKeyword].includes(token.kind))
       reject(list, "Expected a single let or const");
     const d = list.declarations[0];
@@ -354,6 +1059,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
 
   const statement = guard(modelStatement, "op");
   function modelStatement(n) {
+    if(ts.isFunctionDeclaration(n)) return nestedFunction(n);
     if (ts.isReturnStatement(n)) {
       return mark(n, { op: "return", value: n.expression ? expr(n.expression) : null });
     }
@@ -361,10 +1067,40 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isForOfStatement(n) && !n.awaitModifier && ts.isVariableDeclarationList(n.initializer)) {
       const list = n.initializer;
       const d = list.declarations[0];
+      if (d && !ts.isIdentifier(d.name)) {
+        const mode = list.getFirstToken().getText();
+        if (!["const", "let"].includes(mode) || list.declarations.length !== 1 || d.type || d.initializer || d.exclamationToken) reject(n);
+        return mark(n, { op: "ts.for_of", mode, iterable: expr(n.expression),
+          pattern: bindingPattern(d.name), body: branch(n.statement) });
+      }
       if (list.getFirstToken().kind !== K.ConstKeyword || list.declarations.length !== 1 || d.type || d.initializer)
         reject(list, "Expected for (const name of items)");
       const loop = declare(d, { op: "for", name: identifier(d.name) });
       loop.iterable = expr(n.expression);
+      loop.body = branch(n.statement);
+      return mark(n, loop);
+    }
+    // LIRA-111 (D108): for (init; condition; update) body, TypeScript only.
+    // A let or const initializer declares its names as define nodes (links
+    // bind to them; TypeScript gives each iteration its own let binding).
+    // Clauses are kept as written, never desugared into a while loop.
+    if (ts.isForStatement(n)) {
+      const loop = { op: "ts.for", init: [], condition: null, update: [], body: [] };
+      const init = n.initializer;
+      if (init && ts.isVariableDeclarationList(init)) {
+        const token = init.getFirstToken();
+        if (![K.LetKeyword, K.ConstKeyword].includes(token.kind)) reject(init, "Expected let or const");
+        const kind = token.kind === K.ConstKeyword ? "constant" : "variable";
+        loop.init = init.declarations.map(d => {
+          if (!ts.isIdentifier(d.name) || d.exclamationToken || (kind === "constant" && !d.initializer)) reject(d, "Expected a plain declarator");
+          const value = declare(d, { op: "define", kind, name: identifier(d.name), modifiers: {} });
+          if (d.type) value.type = type(d.type);
+          if (d.initializer) value.init = clauseValue(d.initializer);
+          return value;
+        });
+      } else if (init) loop.init = forClause(init);
+      if (n.condition) loop.condition = clauseValue(n.condition);
+      if (n.incrementor) loop.update = forClause(n.incrementor);
       loop.body = branch(n.statement);
       return mark(n, loop);
     }
@@ -394,7 +1130,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
           e.arguments?.length === 1 && !ts.isSpreadElement(e.arguments[0])) {
         return mark(n, { op: "throw", value: expr(e.arguments[0]) });
       }
-      reject(n, "Only throw new Error(message) or throw Error(message) is supported");
+      if (e) return mark(n, {op:"ts.throw", value:expr(e), text:e.getText()});
+      reject(n, "Throw requires an expression");
     }
     if (ts.isIfStatement(n)) {
       return mark(n, { op: "if", condition: expr(n.expression), then: branch(n.thenStatement),
@@ -402,19 +1139,44 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isExpressionStatement(n)) {
       const e = n.expression;
-      if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
-        return mark(n, { op: "super", args: e.arguments.map(expr) });
-      if (ts.isCallExpression(e)) return mark(n, call(e, true));
-      // LIRA-31 (D082): await on one direct call, as a statement.
-      if (ts.isAwaitExpression(e) && ts.isCallExpression(skipParens(e.expression)))
-        return mark(n, { op: "await", value: call(skipParens(e.expression)) });
-      // LIRA-83: compound assignment and ++/-- as statements only.
-      const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
-      if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind]) {
-        return mark(n, update(e.left, compound[e.operatorToken.kind], expr(e.right)));
+      if(ts.isYieldExpression(e))return mark(n,{op:"ts.native_expression_statement",value:nativeYield(e),text:n.getText()});
+      if(ts.isCallExpression(e)) {
+        const immediate=nativeIife(e);
+        if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});
       }
-      if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && [K.PlusPlusToken, K.MinusMinusToken].includes(e.operator)) {
-        return mark(n, update(e.operand, e.operator === K.PlusPlusToken ? "+" : "-", { kind: "literal", type: "number", value: 1 }));
+      if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
+        return mark(n, { op: "super", args: e.arguments.map(argument) });
+      if (ts.isCallExpression(e)) {
+        const before = checkpoint();
+        try {
+          return mark(n, call(e, true));
+        } catch (error) {
+          if (!(error instanceof Unsupported)) throw error;
+          rollback(before);
+        }
+        const value = modelExpr(e);
+        if (value.kind !== "invoke" && value.kind !== "ts.chain") reject(n);
+        // (obj).method() and (obj.field).method() lose their grouping
+        // in an invoke and would reparse as ordinary name-path calls.
+        if (value.kind === "invoke" && ["ref", "member", "opaque"].includes(value.receiver.kind)) reject(n);
+        return mark(n, { op: "ts.expression", value });
+      }
+      // LIRA-31 (D082): await on one direct call, as a statement.
+      if(ts.isAwaitExpression(e)) {
+        if(ts.isCallExpression(skipParens(e.expression))) {
+          const before=checkpoint();try{
+            const immediate=nativeIife(skipParens(e.expression));
+            if(immediate)return mark(n,{op:"ts.native_expression_statement",value:mark(e,{kind:"ts.await",expr:immediate,text:e.getText()}),text:n.getText()});
+            return mark(n,{op:"await",value:call(skipParens(e.expression))});
+          }catch(error){if(!(error instanceof Unsupported))throw error;rollback(before);}
+        }
+        return mark(n,{op:"ts.native_expression_statement",value:nativeAwait(e),text:n.getText()});
+      }
+      // LIRA-83: shared compound assignment retains its exact native operator.
+      // LIRA-132: ++/-- must not lower to += 1/-= 1 (coercion and BigInt).
+      const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
+      if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind] && (ts.isIdentifier(e.left) || (ts.isPropertyAccessExpression(e.left) && !e.left.questionDotToken))) {
+        return mark(n, update(e.left, compound[e.operatorToken.kind], expr(e.right)));
       }
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
@@ -422,8 +1184,44 @@ function analyze(source, moduleName, { externals = false } = {}) {
         if (ts.isPropertyAccessExpression(e.left) || ts.isElementAccessExpression(e.left))
           return mark(n, { op: "set", target: expr(e.left), value: expr(e.right) });
       }
+      const native = nativeOperator(skipParens(e));
+      if (native) return mark(n, {op:"ts.operator_statement", value:native, text:e.getText()});
     }
     reject(n);
+  }
+
+  // LIRA-111 (D108): a for clause is a comma list of simple steps in source
+  // order: ++ and -- (with their prefix or postfix form), compound and plain
+  // assignment and calls. Anything else, and explicit parentheses, keep the
+  // whole loop opaque.
+  function forClause(e) {
+    if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.CommaToken) return [...forClause(e.left), ...forClause(e.right)];
+    const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
+    if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && [K.PlusPlusToken, K.MinusMinusToken].includes(e.operator)) {
+      const step = update(e.operand, e.operator === K.PlusPlusToken ? "+" : "-", { kind: "literal", type: "number", value: 1 });
+      return [mark(e, { ...step, form: ts.isPrefixUnaryExpression(e) ? "prefix" : "postfix" })];
+    }
+    if (ts.isBinaryExpression(e) && compound[e.operatorToken.kind]) return [mark(e, update(e.left, compound[e.operatorToken.kind], clauseValue(e.right)))];
+    if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
+      if (ts.isIdentifier(e.left)) return [mark(e, ref(e.left, { op: "assign", name: identifier(e.left), value: clauseValue(e.right) }))];
+      if (ts.isPropertyAccessExpression(e.left) && !e.left.questionDotToken)
+        return [mark(e, { op: "set", target: access(e.left), value: clauseValue(e.right) })];
+    }
+    if (ts.isCallExpression(e) && e.expression.kind !== K.SuperKeyword) return [mark(e, call(e, true))];
+    reject(e, "Unsupported for clause");
+  }
+  // A clause value the writer prints bare: parentheses there would be dropped,
+  // so a parenthesized value keeps the loop opaque. So does a value the reader
+  // cannot model at the root of a clause (a?.[0], i in a): the writer would
+  // parenthesize its text, and the reprint would read back differently. An
+  // unmodeled part below a modeled value is still opaque text there.
+  function clauseValue(e) {
+    if (ts.isParenthesizedExpression(e)) reject(e, "A parenthesized for clause keeps its text");
+    let value;
+    forClauseDepth++;
+    try { value = expr(e); } finally { forClauseDepth--; }
+    if (value.kind === "opaque") reject(e, "An unmodeled for clause keeps the loop's text");
+    return value;
   }
 
   function update(target, operator, value) {
@@ -432,12 +1230,27 @@ function analyze(source, moduleName, { externals = false } = {}) {
     reject(target, "Compound assignment needs a name or a property as its target");
   }
 
-  function callable(n, kind, allowed, properties = false) {
+  // Only an ordinary direct function-body declaration. Block-level function
+  // declarations have distinct Annex B/strict-mode rules and remain opaque.
+  // The text is authoritative for native emission; projected children and
+  // bindings are rechecked on JSON read, never treated as edited native code.
+  function nestedFunction(n) {
+    const unique=[n,...n.parameters].map(uniqueBinding).every(Boolean);
+    if(!unique)reject(n,"Ambiguous nested declaration keeps authentic source");
+    if(!n.name||!n.body||n.asteriskToken||n.typeParameters||n.modifiers?.length||
+       !ts.isBlock(n.parent)||!ts.isFunctionLike(n.parent.parent)||n.parent.parent.body!==n.parent) reject(n);
+    if(n.parameters.some(p=>!ts.isIdentifier(p.name)||p.modifiers?.length)) reject(n);
+    const value=declare(n,{op:"ts.nested_function",name:identifier(n.name),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true),body:n.body.statements.map(statement),text:n.getText()});
+    nestedNativeNodes.add(n);
+    return value;
+  }
+  function callable(n, kind, allowed, readParameter = parameter) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);
-    // D091: plain type parameters of functions; constraints and defaults stay opaque.
-    const generic = n.typeParameters && kind === "function" &&
-      n.typeParameters.every(t => !t.constraint && !t.default && !t.modifiers?.length);
+    // D091: plain type parameters of functions.
+    // LIRA-108 (D106): methods too (TypeScript only), with or without a body.
+    // LIRA-109 (D107): constraints and defaults are kept as typeBounds.
+    const generic = n.typeParameters && (kind === "function" || kind === "method") && simpleTypeParameters(n);
     if ((!signature && !n.body) || (n.typeParameters && !generic) || n.asteriskToken || n.questionToken) reject(n);
     if (!n.name && kind !== "constructor") reject(n, "Anonymous declaration");
     let result = n.type;
@@ -451,39 +1264,138 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     const value = declare(n, {
       op: "define", kind, name: kind === "constructor" ? "constructor" : identifier(n.name),
-      modifiers, params: n.parameters.map(p => properties && p.modifiers?.length ? declare(p, { name: identifier(p.name), type: type(p.type) }) : parameter(p)),
+      modifiers, params: n.parameters.map(!signature && (kind === "function" || kind === "method")
+        ? inputParameter : readParameter),
     });
-    if (kind !== "constructor" && kind !== "setter") value.returns = type(result);
-    if (generic) value.typeParams = n.typeParameters.map(t => identifier(t.name));
+    // LIRA-114 (D112): a function or method result may be a type predicate;
+    // an accessor's or an async result's predicate stays opaque.
+    if (kind !== "constructor" && kind !== "setter") {
+      value.returns = result === n.type && (kind === "function" || kind === "method") ? returnType(n, result) : type(result);
+    }
+    if (generic) typeParameters(n, value);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
   }
 
-  // LIRA-26 (D085): constructor(private name: T) declares a property and
-  // assigns it from the parameter right after super(...), as TypeScript does.
-  // Lira keeps the explicit form: a property, a plain parameter and a set.
-  const extraMembers = new WeakMap();
-  function parameterProperties(n, visibility) {
-    const properties = [], writes = [];
-    for (const p of n.parameters) {
-      if (!p.modifiers?.length) continue;
-      if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer)
-        reject(p, "A parameter property needs a plain name");
-      const name = identifier(p.name);
-      properties.push(mark(p, { op: "define", kind: "property", name, modifiers: flags(p, [...visibility, "readonly"]),
-        type: type(p.type) }));
-      writes.push(mark(p, { op: "set", target: { kind: "member", parts: ["this", name] }, value: ref(p.name, { kind: "ref", name }) }));
-    }
-    const ctor = callable(n, "constructor", visibility, true);
-    const at = ctor.body[0]?.op === "super" ? 1 : 0;
-    ctor.body.splice(at, 0, ...writes);
-    extraMembers.set(ctor, properties);
-    return ctor;
+  // LIRA-116 (D114, replacing the D085 lowering): a constructor with
+  // parameter properties keeps its exact text as an opaque member, in every
+  // class. The explicit form (a declared field plus `this.x = x` after
+  // super(...)) is not the same program: it changes own-key order and the
+  // field initializers' view of the property (LIRA-115, D113), a parameter
+  // default's diagnostics (LIRA-110), and, with ES2015 define semantics, the
+  // definition itself (once with the value versus undefined and then a
+  // write), which a replaced Object.defineProperty or a Proxy receiver from
+  // any base or re-prototyped constructor observes. No static class shape
+  // proves those away, so no field, write, link or fact is synthesized.
+  // Lira and Python refuse the kept constructor (ts.syntax.Constructor).
+  // Saved documents in the explicit form are ordinary classes and still load.
+  //
+  // D115: a constructor implementation whose parameter properties have a
+  // supported native form is modeled as written instead. Each such parameter
+  // is { kind: "ts.parameter_property", name, type, modifiers, optional?,
+  // default? } with its modifiers in source order; the TypeScript writer
+  // prints them back in the actual constructor signature, so the program
+  // keeps TypeScript's own initialization semantics in every configuration.
+  // Still nothing is synthesized: no field, no write, no write fact; a
+  // `this.x` read links only its receiver, and reads of `x` link to the real
+  // parameter. The whole constructor keeps its exact text (D114) when any
+  // part is outside that form or not fully modeled: a decorator, a
+  // destructured, rest or `this` parameter, another modifier or order
+  // (`override`, `readonly public`, a repeated one), a default reading
+  // `this` or `super` (LIRA-110, conservatively also inside nested
+  // functions), an overload signature, or any opaque type, default or body
+  // part, whose reprint could not be proven to be the same native program.
+  const PROPERTY_ORDERS = new Set(["public", "protected", "private", "readonly",
+    "public readonly", "protected readonly", "private readonly"]);
+  function readsReceiver(n) {
+    if (n.kind === K.ThisKeyword || n.kind === K.SuperKeyword) return true;
+    return !!ts.forEachChild(n, c => readsReceiver(c) || undefined);
+  }
+  const containsOpaque = value => !!value && typeof value === "object" &&
+    (value.kind === "opaque" || value.op === "opaque" || Object.values(value).some(containsOpaque));
+  function modelParameterProperty(n) {
+    if (n.modifiers.some(m => m.kind === K.Decorator)) reject(n, "A decorated parameter keeps its constructor's text");
+    const modifiers = n.modifiers.map(m => m.getText());
+    if (!PROPERTY_ORDERS.has(modifiers.join(" "))) reject(n, "Unsupported parameter-property modifiers");
+    if (!ts.isIdentifier(n.name) || n.name.getText() === "this" || n.dotDotDotToken || (n.questionToken && n.initializer))
+      reject(n, "Expected a plain parameter property");
+    const value = declare(n, { kind: "ts.parameter_property", name: identifier(n.name), type: type(n.type), modifiers });
+    if (n.questionToken) value.optional = true;
+    if (n.initializer) value.default = expr(n.initializer);
+    return value;
+  }
+  // Only plain parameters and supported parameter properties; anything else
+  // makes the parameter opaque, which keeps the whole constructor as text.
+  const constructorParameter = guard(n => n.modifiers?.length ? modelParameterProperty(n) : modelParameter(n), "kind");
+  function parameterPropertyConstructor(n, visibility) {
+    if (!n.body) reject(n, "A constructor signature cannot have parameter properties");
+    if (n.parameters.some(p => p.initializer && readsReceiver(p.initializer)))
+      reject(n, "A parameter-property constructor whose default reads this or super keeps its exact text");
+    const value = callable(n, "constructor", visibility, constructorParameter);
+    if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
+    // New native projections are not evidence about constructor field/default
+    // initialization; preserve the previously reviewed constructor boundary.
+    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement"].includes(v.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(v.kind)||Object.hasOwn(v,"nativeGeneratorText")||Object.values(v).some(newDeclaration));
+    if(newDeclaration(value))reject(n,"A parameter-property constructor with grouped or nested declarations keeps its exact text");
+    // LIRA-132 does not widen the independently reviewed constructor-default
+    // boundary. Native operators are useful structured expressions elsewhere,
+    // but no constructor initialization/diagnostic evidence was added here.
+    const newOperatorDefault = v => !!v && typeof v === "object" &&
+      (["ts.binary_operator","ts.bitwise_not","ts.unary_plus","ts.template","ts.assignment_expression","ts.update_expression","ts.delete"].includes(v.kind) || v.op === "ts.operator_statement" || Object.values(v).some(newOperatorDefault));
+    if (value.params.some(p => newOperatorDefault(p.default))) reject(n, "A parameter-property constructor with a new native operator default keeps its exact text");
+    return value;
   }
 
+  // A computed class element has an expression, not a proven static member
+  // name. Keep the key's lexical expression and separately scoped body, and
+  // preserve the containing class's exact spelling for checked re-emission.
+  // In particular no symbol ID or member target is inferred from that key.
+  function computedMember(n) {
+    const visibility=["public","private","protected"];
+    const keyNode=n.name.expression;
+    // These expressions have special lexical receiver/arguments semantics in
+    // a computed name (not the member body). Do not use the ordinary member
+    // receiver finder for them or claim a property identity.
+    const uncertainKey=t=>readsReceiver(t)||!!ts.forEachChild(t,c=>
+      (ts.isIdentifier(c)&&c.text==="arguments")||uncertainKey(c)||undefined);
+    if((ts.isIdentifier(keyNode)&&keyNode.text==="arguments")||uncertainKey(keyNode))reject(n,"Computed receiver or arguments key stays opaque");
+    // A reference to a compiler-recovered duplicate outer binder is not an
+    // authentic unique origin, even when the checker selected one singleton.
+    if(recoveredAmbiguousReference(n))reject(n,"Recovered ambiguous lexical reference stays opaque");
+    const key=expr(keyNode);
+    if(containsOpaque(key))reject(n,"Unsupported computed key stays opaque");
+    const result={op:"ts.computed_member",key};
+    if(ts.isPropertyDeclaration(n)) {
+      if(n.questionToken||n.exclamationToken)reject(n);
+      result.memberKind="property";
+      result.modifiers=flags(n,[...visibility,"static","readonly"]);
+      if(n.type)result.type=type(n.type,true);
+      if(!n.type&&!n.initializer)result.type=null;
+      if(n.initializer)result.init=expr(n.initializer);
+      return mark(n,result);
+    }
+    const getter=ts.isGetAccessorDeclaration(n),setter=ts.isSetAccessorDeclaration(n);
+    if(!getter&&!setter&&!ts.isMethodDeclaration(n))reject(n);
+    if(!n.body||n.typeParameters||n.asteriskToken||n.questionToken||
+       (getter&&n.parameters.length!==0)||(setter&&(n.parameters.length!==1||n.type)))reject(n);
+    // Refuse recovered duplicate local binders before modeling their body.
+    if(!n.parameters.map(uniqueBinding).every(Boolean))reject(n,"Ambiguous computed callable parameter stays opaque");
+    const duplicate=duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end);
+    if(duplicate)reject(n,"Compiler-diagnosed ambiguous computed member stays opaque");
+    result.memberKind=getter?"getter":setter?"setter":"method";
+    result.modifiers=flags(n,[...visibility,"static"]);
+    result.params=n.parameters.map(inputParameter);
+    if(!setter)result.returns=type(n.type,true);
+    result.body=n.body.statements.map(statement);
+    // This is a genuine receiver scope, never a named member declaration.
+    // Only the special `this` link may target this anonymous IR path.
+    computedNativeNodes.add(n);
+    return declare(n,result);
+  }
   const member = guard(modelMember, "op");
   function modelMember(n) {
     const visibility = ["public", "private", "protected"];
+    if (ts.isClassDeclaration(n.parent) && n.name && ts.isComputedPropertyName(n.name)) return computedMember(n);
     if (ts.isGetAccessorDeclaration(n) || ts.isSetAccessorDeclaration(n)) {
       const getter = ts.isGetAccessorDeclaration(n);
       if (n.parameters.length !== (getter ? 0 : 1) || (!getter && n.type))
@@ -492,7 +1404,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isConstructorDeclaration(n)) {
       if (!n.parameters.some(p => p.modifiers?.length)) return callable(n, "constructor", visibility);
-      return parameterProperties(n, visibility);
+      return parameterPropertyConstructor(n, visibility);
     }
     if (ts.isMethodSignature(n)) return callable(n, "method", []);
     if (ts.isMethodDeclaration(n)) return callable(n, "method", [...visibility, "static", "async", "abstract"]);
@@ -515,17 +1427,117 @@ function analyze(source, moduleName, { externals = false } = {}) {
   }
 
   const declaration = guard(modelDeclaration, "op");
+  // LIRA-113 (D111): a top-level function signature without a body (an
+  // overload or a `declare function`) is a non-executable ts.signature in
+  // source order. It is never merged with its implementation and declares
+  // no binding; reads of the name bind to the implementation (see links).
+  // `default`, `async`, generators, parameter initializers (TS2371) and
+  // type parameter modifiers keep the signature opaque.
+  // Its types are read exactly, so the writer reprints them as written: a
+  // function type stays text (D071 would rename its parameters, which a
+  // type predicate such as `input is string` refers to). `declare export`
+  // (TS1029) keeps its text, since the writer prints `export declare`.
+  function signature(n) {
+    const modifiers = flags(n, ["export", "declare"]);
+    const order = (n.modifiers ?? []).map(t => t.getText());
+    if (!n.name || n.asteriskToken || n.parameters.some(p => p.initializer) ||
+        (n.typeParameters && !simpleTypeParameters(n)) ||
+        (order.includes("declare") && order.indexOf("declare") < order.indexOf("export"))) reject(n, "Unsupported signature");
+    const value = { op: "ts.signature", name: identifier(n.name), modifiers, params: n.parameters.map(exactParameter), returns: returnType(n, n.type, true) };
+    if (n.typeParameters) typeParameters(n, value);
+    signatureNodes.add(n);
+    return mark(n, value);
+  }
+  function directRecursiveAlias(n) {
+    const alias=checker.getSymbolAtLocation(n.name);
+    if (!alias) return false;
+    function self(t) {
+      if(ts.isTypeReferenceNode(t) && checker.getSymbolAtLocation(t.typeName) === alias) return true;
+      return ts.forEachChild(t,self) || false;
+    }
+    return self(n.type);
+  }
+  // Native instantiated namespace, with an ordered declaration/statement body.
+  // Only a unique ModuleDeclaration value binder is represented. A single
+  // same-scope type alias may share the name (separate type/value lanes).
+  // Reopened namespaces, value merges, augmentation and ambient modules
+  // retain opaque source instead of inventing merged object/member identity.
+  function nativeNamespace(n) {
+    if(!ts.isIdentifier(n.name)||!n.body||!ts.isModuleBlock(n.body)||n.flags&ts.NodeFlags.GlobalAugmentation)reject(n);
+    const modifiers=flags(n,["export"]);
+    const symbol=checker.getSymbolAtLocation(n.name);
+    const declarations=symbol?.declarations??[];
+    if(symbol?.valueDeclaration!==n||declarations.filter(d=>d===n).length!==1||
+       declarations.length>2||declarations.some(d=>d!==n&&(!ts.isTypeAliasDeclaration(d)||d.parent!==n.parent||
+         !!d.modifiers?.some(m=>m.kind===K.ExportKeyword)!==!!modifiers.export)))reject(n,"Unproven namespace merge stays opaque");
+    if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous namespace binder");
+    const value=declare(n,{op:"ts.namespace",name:identifier(n.name),modifiers,text:n.getText(),body:[]});
+    nativeNamespaceNodes.add(n);
+    for(const child of n.body.statements){
+      let member;
+      if(ts.isFunctionDeclaration(child)&&child.body&&!child.asteriskToken&&child.name&&uniqueBinding(child)) {
+        // Namespace functions own the ordinary receiver and arguments
+        // even when a nested shared arrow refers to them. Mark before
+        // descending so shorthand reads are resolved as lexical values.
+        nativeCallableNodes.add(child);
+        member=declaration(child);
+      } else if(ts.isVariableStatement(child)&&child.declarationList.declarations.length===1&&uniqueBinding(child.declarationList.declarations[0])) {
+        member=declaration(child);
+      } else if(ts.isExpressionStatement(child)) member=statement(child);
+      else reject(n,"Unsupported namespace member declaration");
+      if(member.op==="opaque")reject(n,"Unmodeled namespace member root");
+      value.body.push(member);
+    }
+    if(!value.body.some(m=>m.op==="define"&&m.modifiers.export))reject(n,"No modeled exported runtime member");
+    return value;
+  }
   function modelDeclaration(n) {
+    if(ts.isModuleDeclaration(n))return nativeNamespace(n);
+    if(ts.isExpressionStatement(n)&&ts.isCallExpression(n.expression)) {
+      const immediate=nativeIife(n.expression);
+      if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});
+    }
+    if (ts.isFunctionDeclaration(n) && !n.body) return signature(n);
+    if (ts.isFunctionDeclaration(n)&&n.asteriskToken) return nativeGenerator(n);
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
     // LIRA-84: type User = { ... } names a record type.
-    if (ts.isTypeAliasDeclaration(n) && !n.typeParameters && ts.isTypeLiteralNode(n.type)) {
-      const value = declare(n, { op: "define", kind: "type", name: identifier(n.name), modifiers: flags(n, ["export"]), type: modeledType(n.type) });
-      return mark(n, value);
+    if (ts.isTypeAliasDeclaration(n)) {
+      // Preserve the established portable record aliases. Other structural
+      // member forms use a native alias, with explicit opaque children.
+      if (!n.typeParameters && ts.isTypeLiteralNode(n.type) && plainRecord(n.type) && !directRecursiveAlias(n)) {
+        try {
+          const value=declare(n,{op:"define",kind:"type",name:identifier(n.name),modifiers:flags(n,["export"]),type:modeledType(n.type)});
+          return mark(n,value);
+        } catch(error) { if(!(error instanceof Unsupported)) throw error; }
+      }
+      if (hasGenericFormDiagnostic(n)) reject(n,"Invalid generic alias type stays exact text");
+      const modifiers=flags(n,["export","declare"]);
+      const order=(n.modifiers??[]).map(t=>t.getText());
+      if (order.includes("declare") && order.indexOf("declare") < order.indexOf("export")) reject(n,"Unsupported type alias modifier order");
+      const value={op:"ts.type_alias",name:identifier(n.name),modifiers,...nativeTypeParameters(n),type:type(n.type,true)};
+      // A type alias is not a runtime declaration. Project type-only exports
+      // have a separate declaration lane; value reads must not bind here.
+      nativeTypeDeclarationNodes.add(n);
+      return mark(n,value);
+    }
+    if (ts.isInterfaceDeclaration(n) && needsNativeInterface(n)) {
+      if (hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed interface stays exact text");
+      const modifiers=flags(n,["export","declare"]);
+      const order=(n.modifiers??[]).map(t=>t.getText());
+      if(order.includes("declare") && order.indexOf("declare")<order.indexOf("export")) reject(n,"Unsupported interface modifier order");
+      const heritage=nativeInterfaceHeritage(n);
+      const value={op:"ts.interface",name:identifier(n.name),modifiers,...nativeTypeParameters(n,true),...(heritage.length?{heritage}:{}),members:n.members.map(nativeTypeMember)};
+      nativeTypeDeclarationNodes.add(n);
+      return mark(n,value);
     }
     if (ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) {
       const isClass = ts.isClassDeclaration(n);
-      if (!n.name || n.typeParameters) reject(n);
+      // LIRA-115 (D113): a class may declare plain, constrained and defaulted
+      // type parameters (TypeScript only); modifiers (in, out, const) and
+      // class heritage with type arguments stay opaque. Native interfaces
+      // were handled above; the legacy portable interface subset is retained.
+      if (!n.name || (n.typeParameters && (!isClass || !simpleTypeParameters(n)))) reject(n);
       let base = null;
       const implemented = [];
       for (const clause of n.heritageClauses ?? []) {
@@ -537,41 +1549,88 @@ function analyze(source, moduleName, { externals = false } = {}) {
           else reject(h, "Interfaces cannot extend in Lira yet");
         }
       }
-      return declare(n, { op: "define", kind: isClass ? "class" : "interface",
+      // Members are read first, as before, so declarations keep their order.
+      const members = n.members.map(member);
+      const value = declare(n, { op: "define", kind: isClass ? "class" : "interface",
         name: identifier(n.name), modifiers: flags(n, isClass ? ["export", "abstract"] : ["export"]),
-        extends: base, implements: implemented, members: n.members.flatMap(m => { const out = member(m); return [...(extraMembers.get(out) ?? []), out]; }) });
+        extends: base, implements: implemented, members });
+      if (n.typeParameters) typeParameters(n, value);
+      if (isClass && members.some(m=>m.op==="ts.computed_member")) value.nativeComputedText=n.getText();
+      return value;
     }
     if (ts.isImportDeclaration(n)) {
       const clause = n.importClause;
-      // `import defer` and `import type` change when or whether the module
-      // loads; a plain import would make it eager (LIRA-58).
-      if (!clause || clause.isTypeOnly || clause.phaseModifier || clause.name || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
+      // `import defer` changes when the module loads; a plain import would
+      // make it eager (LIRA-58). LIRA-102: `import type` (whole clause,
+      // erased with the module load) and `type` on single items (the module
+      // still loads) keep their exact form as typeOnly flags.
+      if (!clause || (clause.phaseModifier && clause.phaseModifier !== K.TypeKeyword) || n.attributes || !ts.isStringLiteral(n.moduleSpecifier))
         reject(n, "Only named or namespace imports are supported");
       const source = n.moduleSpecifier.text;
       const bindings = clause.namedBindings;
+      const whole = clause.isTypeOnly ? { typeOnly: true } : {};
+      // LIRA-106: whole-clause `import type D from "./m.js"` binds the
+      // module's default export for type uses (style "default", one item
+      // { name: "default", alias: D }). The item's span is the local name;
+      // the clause declares it for references. A runtime default import, and
+      // a type default next to named or namespace bindings (TS1363), stay
+      // opaque.
+      if (clause.name) {
+        if (!clause.isTypeOnly || bindings) reject(n, "Only type-only default imports without other bindings are supported");
+        const item = { name: "default", alias: identifier(clause.name) };
+        scopeNames.set(clause, item);
+        declaredNodes.push(clause);
+        mark(clause.name, item);
+        return mark(n, { op: "import", source, ...moduleSpelling(n.moduleSpecifier), style: "default", typeOnly: true, items: [item] });
+      }
       if (ts.isNamespaceImport(bindings)) {
-        return declare(bindings, { op: "import", source, style: "namespace", alias: identifier(bindings.name) });
+        return declare(bindings, { op: "import", source, ...moduleSpelling(n.moduleSpecifier), style: "namespace", ...whole, alias: identifier(bindings.name) });
       }
       const items = bindings.elements.map(e => {
-        if (e.isTypeOnly) reject(e, "Type-only imports are outside the subset");
-        const item = { name: identifier(e.propertyName ?? e.name), alias: e.propertyName ? identifier(e.name) : null };
+        // `import type { type A }` is a TypeScript error (TS2206).
+        if (e.isTypeOnly && clause.isTypeOnly) reject(e, "A type modifier inside import type is not allowed");
+        const item = { name: identifier(e.propertyName ?? e.name), alias: e.propertyName ? identifier(e.name) : null,
+          ...(e.isTypeOnly ? { typeOnly: true } : {}) };
         return declare(e, item);
       });
       if (!items.length) reject(n, "Empty import");
-      return mark(n, { op: "import", source, style: "named", items });
+      return mark(n, { op: "import", source, ...moduleSpelling(n.moduleSpecifier), style: "named", ...whole, items });
     }
     if (ts.isExportDeclaration(n)) {
-      if (n.isTypeOnly || n.moduleSpecifier || !n.exportClause || !ts.isNamedExports(n.exportClause))
+      // LIRA-103: `export type { A }` (whole list, erased) and `type` on one
+      // item keep their exact form as typeOnly flags, like imports (LIRA-102).
+      // A static named re-export `export { a as b } from "./m.js"` records
+      // its source. An empty list, attributes and `default` re-exports stay
+      // opaque.
+      const from = n.moduleSpecifier;
+      // LIRA-104: static `export * from "./m.js"` and whole `export type *
+      // from` are star re-exports (style "star", no items).
+      if (!n.exportClause && from && ts.isStringLiteral(from) && !n.attributes) {
+        return mark(n, { op: "export", source: from.text, ...moduleSpelling(from), style: "star", ...(n.isTypeOnly ? { typeOnly: true } : {}), items: [] });
+      }
+      // LIRA-105: `export * as ns from "./m.js"` and `export type * as ns
+      // from` export one name, the namespace object of m (style "namespace",
+      // no items). `namespace` keeps the `* as ns` clause and its span; ns
+      // binds nothing in this module. A string or escaped name, `as default`
+      // and attributes stay opaque.
+      if (n.exportClause && ts.isNamespaceExport(n.exportClause) && from && ts.isStringLiteral(from) && !n.attributes) {
+        const name = identifier(n.exportClause.name);
+        if (name === "default") reject(n, "Default re-exports are outside the subset");
+        return mark(n, { op: "export", source: from.text, ...moduleSpelling(from), style: "namespace", ...(n.isTypeOnly ? { typeOnly: true } : {}),
+          namespace: mark(n.exportClause, { name }), items: [] });
+      }
+      if (!n.exportClause || !ts.isNamedExports(n.exportClause) || n.attributes || (from && !ts.isStringLiteral(from)))
         reject(n, "Only export { name } lists are supported");
-      return mark(n, { op: "export", items: n.exportClause.elements.map(e => {
-        // export { type A } erases A at runtime; a plain export item would
-        // make it a value export in every target.
-        if (e.isTypeOnly) reject(e, "Type-only export specifiers are outside the subset");
-        return mark(e, {
-        name: identifier(e.propertyName ?? e.name),
-        alias: e.propertyName ? identifier(e.name) : null,
+      if (from && !n.exportClause.elements.length) reject(n, "Empty re-export");
+      const items = n.exportClause.elements.map(e => {
+        // `export type { type A }` is a TypeScript error (TS2207).
+        if (e.isTypeOnly && n.isTypeOnly) reject(e, "A type modifier inside export type is not allowed");
+        const item = { name: identifier(e.propertyName ?? e.name), alias: e.propertyName ? identifier(e.name) : null,
+          ...(e.isTypeOnly ? { typeOnly: true } : {}) };
+        if (from && (item.name === "default" || item.alias === "default")) reject(e, "Default re-exports are outside the subset");
+        return mark(e, item);
       });
-      }) });
+      return mark(n, { op: "export", ...(from ? { source: from.text, ...moduleSpelling(from) } : {}), ...(n.isTypeOnly ? { typeOnly: true } : {}), items });
     }
     reject(n);
   }
@@ -580,12 +1639,33 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const liraHelpers = new Map(file.statements
     .filter(n => ts.isFunctionDeclaration(n) && n.name && Object.hasOwn(TS_HELPERS, n.name.text) && n.getText() === TS_HELPERS[n.name.text])
     .map(n => [n.name.text, n]));
+  // LIRA-97: directives come from compiler tokens; see directivePlan.
+  const directives = directivePlan(file);
+  if (directives.refused.length) {
+    return { ...base, ir: null, errors: directives.refused.map(({ kind, message, start, end }) => ({ code: "unsupported", kind, message, start, end })) };
+  }
+  const topLevel = n => {
+    if (!directives.keep.has(n)) return declaration(n);
+    opaqueNodes.add(n);
+    return mark(n, opaque(n, "op"));
+  };
   try {
-    if (/^#!|^\s*\/\/\/\s*<|@ts-|@jsx|@sourceMappingURL/m.test(source)) reject(file, "Source directives");
     const ir = {
       module: { op: "module", name: moduleName, sourceKind: ts.isExternalModule(file) ? "module" : "script" },
-      body: file.statements.filter(n => !liraHelpers.has(n.name?.text) || n !== liraHelpers.get(n.name.text)).map(declaration),
+      body: file.statements.filter(n => !liraHelpers.has(n.name?.text) || n !== liraHelpers.get(n.name.text)).map(topLevel),
     };
+    // If a newly rejected ambiguous group collided with an earlier top-level
+    // declaration, that earlier declaration must not advertise a recovered
+    // singleton as an exact module export. Keep the actual declaration text.
+    ir.body=ir.body.map(value=>{
+      if(value.op==="opaque"||value.op==="import"||value.op==="export")return value;
+      const n=origins.get(value);
+      if(!n)return value;
+      const names=ts.isVariableStatement(n)?n.declarationList.declarations.flatMap(d=>bindingNames(d.name)):
+        n.name&&ts.isIdentifier(n.name)?[n.name]:[];
+      if(!names.some(id=>ambiguousNativeSymbols.has(checker.getSymbolAtLocation(id))))return value;
+      opaqueNodes.add(n);return mark(n,opaque(n,"op"));
+    });
     if (externals) {
       const names = externalNames(file, diagnostics);
       if (names.length) ir.module.externals = names;
@@ -599,23 +1679,64 @@ function analyze(source, moduleName, { externals = false } = {}) {
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
-    const links = references.map(({ value, token, symbol }) => {
+    if(sourceTrivia==="preserve"){
+      const trivia=collectSourceTrivia(file,ir,spans);ir.module.tsTrivia=trivia.table;Object.assign(spans,trivia.ranges);
+    }
+    const links = references.filter(({value})=>paths.has(value)).map(({ value, token, symbol }) => {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
-      const origin = receiver
+      const argumentsName=token.getText()==="arguments";
+      // Legacy shared shorthand records may carry the property symbol here.
+      // For arguments only, use the compiler's value symbol (or no symbol),
+      // so the implicit pseudo-symbol and actual shadows follow one rule.
+      if(argumentsName&&ts.isShorthandPropertyAssignment(token.parent)&&token.parent.name===token)
+        symbol=checker.getShorthandAssignmentValueSymbol(token.parent)??null;
+      const argumentsOwner=argumentsName?ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)):undefined;
+      // A shared arrow nested under a native callable can still reference the
+      // actual outer ordinary arguments pseudo-symbol. It has no declaration
+      // span; consult every callable ancestor up to the ordinary owner, not
+      // merely the nearest (possibly shared) arrow.
+      let nativeArgumentsContext=false;
+      if(argumentsName)for(let p=token.parent;p;p=p.parent){
+        if(nativeCallableNodes.has(p)){nativeArgumentsContext=true;break;}
+        if(p===argumentsOwner)break;
+      }
+      // The pinned compiler creates an implicit arguments pseudo-symbol for
+      // ordinary functions/methods, also reached through lexical arrows.
+      // A modeled shadow has a genuine declaration; never invent an owner
+      // binding or classify the declaration-free pseudo-symbol as external.
+      const implicitArguments=!!(argumentsOwner?.body&&symbol?.name==="arguments"&&
+        symbol.flags===(ts.SymbolFlags.Property|ts.SymbolFlags.Transient)&&
+        !symbol.valueDeclaration&&!symbol.declarations?.length);
+      let origin = receiver
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
         : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
-      const target = scopeNames.get(origin);
+      // LIRA-113 (D111): a function with overloads binds to its one
+      // implementation (the compiler symbol's only declaration with a body),
+      // never to a signature. With none (declare function, TS2389, TS2391)
+      // or several (TS2393) the binding is "signature": nothing is guessed.
+      // This holds whenever the symbol has a modeled signature, whichever
+      // declaration comes first (a body before its signatures included).
+      let unresolvedOverload = false;
+      if (!receiver && symbol?.declarations?.some(d => signatureNodes.has(d))) {
+        const bodies = symbol.declarations.filter(d => ts.isFunctionDeclaration(d) && d.body);
+        if (bodies.length === 1) origin = bodies[0];
+        else unresolvedOverload = true;
+      }
+      const ambiguous = ambiguousNativeSymbols.has(symbol);
+      const target = unresolvedOverload || ambiguous || (!receiver && computedNativeNodes.has(origin)) ? undefined : scopeNames.get(origin);
       // A name declared inside opaque text is "opaque", never "external".
-      const binding = target ? paths.get(target) ?? "opaque"
-        : insideOpaque(origin) ? "opaque" : symbol ? "external" : "unresolved";
+      const binding = ambiguous ? "opaque" : !receiver && computedNativeNodes.has(origin) ? "unresolved" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
+        : target ? paths.get(target) ?? "opaque"
+        : signatureNodes.has(origin) ? "signature"
+        : insideOpaque(origin) ? "opaque" : (implicitArguments||nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeArgumentsContext) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
-      const capture = !!(target && owner && ts.isArrowFunction(owner) && localOwner && owner !== localOwner);
+      const capture = !!(target && owner && (ts.isArrowFunction(owner)||((nestedNativeNodes.has(owner)||nativeCallableNodes.has(owner))&&owner!==origin)) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };
     });
     return { ...base, ir, spans, links, errors: [] };
   } catch (error) {
-    if (!(error instanceof Unsupported)) throw error;
+    if (!(error instanceof Unsupported) && !(error instanceof TriviaRefusal)) throw error;
     return { ...base, ir: null, errors: [error.diagnostic] };
   }
 }

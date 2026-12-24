@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a534-3f35-70b5-a8e0-94580c729916",
+  "ticketId": "01a2a511-b10f-791e-8438-b630d5f8ea2d",
+  "body": "Exact code d6515bdae0fb647650a97a8da0f46c5014a1d538 independently approved; completion is effective only on reviewed PR merge into verified develop f16c791334e83e1cac52b4cdb5ee44e0cb155bdb. No merge or remote publication asserted. Eight exact typeof/instanceof roots modeled, native-only semantics and refusal.",
+  "author": "Pixel",
+  "createdAt": "2026-12-23T23:19:54.421Z"
+}

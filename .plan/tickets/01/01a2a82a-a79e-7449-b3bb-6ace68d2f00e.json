@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a82a-a79e-7449-b3bb-6ace68d2f00e",
+  "number": 154,
+  "title": "Extract TypeScript source-trivia and syntax-kind helpers without behavior change",
+  "kind": "task",
+  "description": "Move existing comment/directive discovery and exact kind naming to dedicated TS leaves while keeping importer reexports, browser and package compatibility. Mechanical extraction only; ordinary comments behavior not changed.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [
+    "typescript",
+    "refactor",
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "createdAt": "2026-12-24T13:08:17.438Z",
+  "updatedAt": "2026-12-24T13:17:53.790Z",
+  "assignee": null,
+  "why": "The source trivia logic has a narrow independent responsibility inside the broad TS importer. A mechanical seam permits later semantic feature work without rewriting the importer.",
+  "acceptance": [
+    {
+      "text": "Exact existing function bodies and behavior preserved",
+      "met": false
+    },
+    {
+      "text": "import reexports and browser/package compatibility unchanged",
+      "met": false
+    },
+    {
+      "text": "independent review and focused real source tests",
+      "met": false
+    },
+    {
+      "text": "catalog ownership-only version updated without variant evidence or scope widening",
+      "met": false
+    },
+    {
+      "text": "complete combined actual gates before publication",
+      "met": false
+    }
+  ],
+  "outcome": {
+    "summary": "Conditional on publication and merge to develop of the exact reviewed candidate ancestry: combined 7132dae full npm test 944/944 no skips including actual Chromium; installed package1/1; focused catalog/trivia/directives/sourcemap14/14; frozen six strict baseline, authored closed3+/3-, actual date-fns/type-fest CLIs green; manifest11 all49 fixed receipts each1/1 zero skips, p0 companion11/11, matrix lint/report140 declared and ready1, catalog 47/298/44 required variants and zero assessed/attested. No readiness or ordinary comment support claim."
+  },
+  "completedAt": "2026-12-24T13:17:35.313Z"
+}

@@ -1,3 +1,4 @@
+import {portableModuleSources} from "./module-spelling.mjs";
 import { checkBindings } from "../lira_semantics.mjs";
 import { liraIssues } from "./issues.mjs";
 import { TARGETS } from "../emitters.mjs";
@@ -44,6 +45,7 @@ function expression(e) {
     case "record": return "record(" + e.fields.map(f => f.shorthand ? f.name : f.name + ": " + expression(f.value)).join(", ") + ")";
     case "conditional": return `(if ${expression(e.condition)} then ${expression(e.then)} else ${expression(e.else)})`;
     case "lambda":
+      if (e.params.some(p => p.kind === "ts.binding_parameter")) throw Error("Lira cannot express ts.binding_parameter");
       // D071: always parenthesized, because the body extends as far as possible.
       if (!e.expression) throw Error("Lira lambdas have one expression as their body (LIRA-27)");
       return `(lambda(${e.params.map(p => p.type === null ? p.name : p.name + ": " + type(p.type)).join(", ")}) -> ${e.returns === null ? "inferred" : type(e.returns)}: ${expression(e.expression)})`;
@@ -63,6 +65,10 @@ function header(n) {
   if (n.typeParams) s += "[" + n.typeParams.join(", ") + "]";
   if (n.extends) s += " extends " + n.extends;
   if (n.implements?.length) s += " implements " + n.implements.join(", ");
+  // D115: a TypeScript parameter property has no Lira form (ts.param.property);
+  // the keyword check refuses it first, and this writer never drops its modifiers.
+  if (n.params?.some(p => p.kind === "ts.binding_parameter")) throw Error("Lira cannot express ts.binding_parameter");
+  if (n.params?.some(p => p.kind === "ts.parameter_property")) throw Error("Lira cannot express ts.param.property (D115)");
   if (n.params) s += "(" + n.params.map(p => p.name + ": " + type(p.type)).join(", ") + ")";
   // Lira spells a void result by omitting the arrow (legacy default, D039).
   // An inferred result (D060) is spelled -> inferred.
@@ -163,7 +169,8 @@ function verifyDSL(ir) {
 }
 
 export function printDSL(ir) {
-  return verifyDSL(ir).code;
+  if(Object.hasOwn(ir.module??{},"tsTrivia"))throw Error("Native source trivia has no proven portable Lira lowering");
+  return verifyDSL(portableModuleSources(ir)).code;
 }
 
 // Authored Lira uses the parser's normalized IR, including derived IDs.
@@ -191,7 +198,7 @@ export function emitDSL(ir, target, { entry = false } = {}) {
 export const IR_VERSION = 1;
 // D059: exchange version 2 adds opaque nodes. A document without them is
 // still written as version 1, so existing readers keep working.
-export const IR_VERSIONS = [1, 2];
+export const IR_VERSIONS = [1, 2, 3];
 export function hasOpaque(value) {
   if (!value || typeof value !== "object") return false;
   if (value.kind === "opaque" || value.op === "opaque") return true;
@@ -204,7 +211,31 @@ export function hasEquality(value) {
   if (value.kind === "binary" && (value.op === "==" || value.op === "!=")) return true;
   return Object.values(value).some(hasEquality);
 }
-export const exchangeVersion = ir => ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) ? 2 : IR_VERSION;
+// LIRA-107: TypeScript-only type kinds (ts.any, ts.union, ...) were opaque
+// types before, so they keep needing version 2; a version 1 reader cannot know them.
+// LIRA-108: so do rest, optional and default parameters and type parameters
+// of lambdas and methods, which were opaque parameters or callables before.
+// D115: a ts.parameter_property parameter (kind prefix ts.) is version 2 as
+// well, like the opaque constructor it replaces. Version 2 suffices: a reader
+// of the prior package checks a TypeScript-profile document by printing and
+// re-reading it, and its reader keeps the constructor opaque, so the IR
+// differs and the document is refused; its Lira writer re-parses and refuses too.
+export function hasTsTypes(value) {
+  if (!value || typeof value !== "object") return false;
+  if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;
+  if (typeof value.name === "string" && (value.rest === true || value.optional === true || Object.hasOwn(value, "default"))) return true;
+  // LIRA-115: so do type parameters of classes, which kept the class opaque before.
+  if (value.typeParams && (value.kind === "lambda" || value.kind === "method" || value.kind === "class")) return true;
+  // LIRA-109: type parameter constraints and defaults (also on module functions).
+  if (value.typeBounds) return true;
+  // LIRA-118, LIRA-119: TypeScript-only expressions (ts.chain, ts.typeof,
+  // ts.instanceof) are covered by the kind prefix above; they were opaque
+  // expressions before, which needed version 2 too.
+  // LIRA-111: TypeScript-only statements (ts.for), which were opaque before.
+  if (typeof value.op === "string" && value.op.startsWith("ts.")) return true;
+  return Object.values(value).some(hasTsTypes);
+}
+export const exchangeVersion = ir => Object.hasOwn(ir.module??{},"tsTrivia") ? 3 : ir.module?.sourceKind === "python" || hasOpaque(ir) || hasEquality(ir) || hasTsTypes(ir) ? 2 : IR_VERSION;
 
 // JSON may represent any frontend. Always dispatch source units to the
 // checked path before exposing any result. Rebuild derived IDs after DSL edits.
@@ -212,11 +243,16 @@ export function readJSON(source, onDSL, onTypeScript, onPython) {
   const document = JSON.parse(source);
   let ir = document;
   if (document && typeof document === "object" && Object.hasOwn(document, "version")) {
-    if (!IR_VERSIONS.includes(document.version)) {
+    const strictTrivia=Object.hasOwn(document.ir?.module??{},"tsTrivia");
+    if(strictTrivia&&(document.version!==3||!["script","module"].includes(document.ir?.module?.sourceKind)))throw Object.assign(Error("Strict TypeScript trivia requires version 3 and a TypeScript source profile."), {code:"unsupported-ir-version"});
+    if (!IR_VERSIONS.includes(document.version)||document.version===3&&!strictTrivia) {
       throw Object.assign(Error("Unsupported IR version. Expected 1 or 2."), { code: "unsupported-ir-version" });
     }
     if (document.version === 1 && hasOpaque(document.ir)) {
       throw Object.assign(Error("Opaque nodes require IR version 2."), { code: "unsupported-ir-version" });
+    }
+    if (document.version === 1 && hasTsTypes(document.ir)) {
+      throw Object.assign(Error("TypeScript-only type kinds require IR version 2."), { code: "unsupported-ir-version" });
     }
     if (!Object.hasOwn(document, "ir") || Object.keys(document).length !== 2) {
       throw Error("A versioned document must contain only version and ir.");
@@ -229,6 +265,7 @@ export function readJSON(source, onDSL, onTypeScript, onPython) {
   }
   // Only saved exchange documents (always versioned) carry version 1
   // semantics. Bare IR is the in-memory form and has current semantics.
+  if(Object.hasOwn(ir.module,"tsTrivia")&&!["script","module"].includes(ir.module.sourceKind))throw Error("Strict source trivia requires TypeScript IR");
   if (ir.module.sourceKind === "python") {
     if (document.version === 1) throw Error("Python input requires version 2");
     if (!onPython) throw Error("Use @mmilad/lira/python for Python IR");

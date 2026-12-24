@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29fce-1bfb-7bd8-b18f-0c10a9008493",
+  "ticketId": "01a29fc1-10fb-72ad-b7d7-9cf292920d8c",
+  "body": "Develop-only PR #33 reviewed native structural TypeScript annotations with exact grouping and v2 boundary.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T22:10:14.651Z"
+}

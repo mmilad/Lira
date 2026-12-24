@@ -66,16 +66,16 @@ test("a portable program blocks no target and Python alone refuses namespace imp
   assert.equal(ns.issues[0].keyword, "decl.import.namespace");
 });
 
-test("opaque TypeScript is written only by the TypeScript writer", () => {
+test("native nullish TypeScript is written only by the TypeScript writer", () => {
   const source = "export function f(xs: number[]): number {\n  return xs.reduce((a, b) => a + b, 0) ?? 0\n}";
   const result = convert({ from: "ts", source }, { target: ["ts", "py", "lira", "keywords"] });
   assert.deepEqual(result.files.map(f => f.target), ["ts", "keywords"]);
-  assert.match(result.files[0].code, /xs\.reduce\(\(a, b\) => a \+ b, 0\) \?\? 0/);
+  assert.match(result.files[0].code, /xs\.reduce.*\?\? 0/);
   const report = JSON.parse(result.files[1].code);
   assert.deepEqual(report.targets.ts, []);
   for (const target of ["py", "lira"]) {
     const [issue] = result.issues.filter(i => i.target === target);
-    assert.deepEqual([issue.keyword, issue.path, issue.line], ["ts.syntax.BinaryExpression.QuestionQuestionToken", "/body/0/body/0/value", 2]);
+    assert.deepEqual([issue.keyword, issue.path, issue.line], ["ts.nullish", "/body/0/body/0/value", 2]);
     assert.match(issue.message, /no shared keyword/);
   }
   assert.equal(isOpaqueKeyword("ts.syntax.WhileStatement"), true);
@@ -145,13 +145,124 @@ test("the keywords report is shape-only: checker refusals such as py.str.order a
 function blockersFor(keyword, target) {
   // Smallest IR that uses each language keyword.
   const fn = (params, returns) => ({ op: "define", kind: "function", name: "f", modifiers: {}, params, returns, body: [] });
+  const structural = () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{op:"ts.interface",name:"I",modifiers:{},heritage:[{name:"Base",args:["number"]}],members:[
+    {kind:"ts.property_signature",name:"x",type:"number",readonly:true,optional:true},
+    {kind:"ts.method_signature",name:"m",params:[],returns:"number"},
+    {kind:"ts.index_signature",parameter:{name:"k",type:"string"},type:{kind:"ts.any"}},
+    {kind:"ts.call_signature",params:[],returns:"number"},
+    {kind:"ts.construct_signature",params:[],returns:{kind:"ts.type_literal",members:[]}},
+  ]}]});
   const ir = {
+    "ts.interface": structural,
+    "ts.type.interface.heritage": structural,
+    "ts.type.type_literal": structural,
+    "ts.type.property_signature": structural,
+    "ts.type.method_signature": structural,
+    "ts.type.index_signature": structural,
+    "ts.type.call_signature": structural,
+    "ts.type.construct_signature": structural,
+    "ts.type.member.readonly": structural,
+    "ts.type.member.optional": structural,
     "py.type.int": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [fn([{ name: "x", type: "py.int" }], "void")] }),
     "py.type.self": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [fn([{ name: "self", type: "py.self" }], "void")] }),
     "py.class": () => ({ module: { op: "module", name: "m", sourceKind: "python", gaps: ["", ""] }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [], members: [] }] }),
     "ts.annotation.omitted": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: null }], "void")] }),
     "ts.lambda": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "g", modifiers: {}, type: null, init: { kind: "lambda", params: [], returns: "number", body: [{ op: "return", value: { kind: "literal", type: "number", value: 1 } }] } }] }),
     "ts.call.ordinary": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "call", callee: { kind: "ref", name: "print", ordinary: true }, args: [] }] }),
+    "ts.import.type": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "import", source: "./a.js", style: "named", typeOnly: true, items: [{ name: "T", alias: null }] }] }),
+    "ts.export.type": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "define", kind: "interface", name: "T", modifiers: {}, extends: null, implements: [], members: [] }, { op: "export", typeOnly: true, items: [{ name: "T", alias: null }] }] }),
+    "ts.export.star": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "star", items: [] }] }),
+    "ts.export.from": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", items: [{ name: "f", alias: null }] }] }),
+    "ts.type.any": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.any" } }], "void")] }),
+    "ts.type.unknown": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], "void")] }),
+    "ts.type.generic": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.generic", name: "Box", args: ["number"] } }], "void")] }),
+    "ts.type.object": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.object"}}],"void")]}),
+    "ts.type.never": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.never"}}],"void")]}),
+    "ts.type.symbol": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.symbol"}}],"void")]}),
+    "ts.type.bigint": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.bigint"}}],"void")]}),
+    "ts.type.literal": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.literal",form:"number",text:"1"}}],"void")]}),
+    "ts.type.intersection": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.intersection",types:["A","B"]}}],"void")]}),
+    "ts.type.tuple": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.tuple",elements:[{type:"number"}]}}],"void")]}),
+    "ts.type.tuple.label": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.tuple",elements:[{label:"x",type:"number"}]}}],"void")]}),
+    "ts.type.tuple.optional": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.tuple",elements:[{optional:true,type:"number"}]}}],"void")]}),
+    "ts.type.tuple.rest": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.tuple",elements:[{rest:true,type:{kind:"list",element:"number"}}]}}],"void")]}),
+    "ts.type.readonly_tuple": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"x",type:{kind:"ts.readonly_tuple",type:{kind:"ts.tuple",elements:[{type:"number"}]}}}],"void")]}),
+    "ts.type.union": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.union", types: ["string", "number"] } }], "void")] }),
+    "ts.type.readonly": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.readonly", element: "number" } }], "void")] }),
+    "ts.type.paren": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.paren", type: "number" } }], "void")] }),
+    "ts.import.default": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "import", source: "./a.js", style: "default", typeOnly: true, items: [{ name: "default", alias: "D" }] }] }),
+    "ts.export.namespace": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "namespace", namespace: { name: "ns" }, items: [] }] }),
+    "ts.type.undefined": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.undefined" } }], "void")] }),
+    "ts.param.optional": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: "number", optional: true }], "void")] }),
+    "ts.param.default": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: "number", default: { kind: "literal", type: "number", value: 1 } }], "void")] }),
+    "ts.param.rest": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "xs", type: { kind: "list", element: "number" }, rest: true }], "void")] }),
+    "ts.param.property": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "class", name: "C", modifiers: {}, extends: null, implements: [],
+      members: [{ op: "define", kind: "constructor", name: "constructor", modifiers: {}, params: [{ kind: "ts.parameter_property", name: "x", type: "number", modifiers: ["private"] }], body: [] }] }] }),
+    "ts.type_parameter": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "id", modifiers: {}, type: null,
+      init: { kind: "lambda", receiver: "lexical", typeParams: ["T"], params: [{ name: "x", type: "T" }], returns: "T", expression: { kind: "ref", name: "x" } } }] }),
+    "ts.type.keyof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.keyof", type: "Box" } }], "void")] }),
+    "ts.type.indexed": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.indexed", object: "Box", index: "K" } }], "void")] }),
+    "ts.type_alias": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{op:"ts.type_alias",name:"A",modifiers:{},type:"number"}]}),
+    "ts.type.function": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"cb",type:{kind:"ts.function",typeParameters:[{name:"T"}],params:[{name:"this",type:"T"},{name:"x",type:"number",optional:true},{name:"rest",type:{kind:"list",element:"number"},rest:true}],returns:"void"}}],"void")]}),
+    "ts.type.function.parameter": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"cb",type:{kind:"ts.function",typeParameters:[{name:"T"}],params:[{name:"this",type:"T"},{name:"x",type:"number",optional:true},{name:"rest",type:{kind:"list",element:"number"},rest:true}],returns:"void"}}],"void")]}),
+    "ts.type.function.optional": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"cb",type:{kind:"ts.function",typeParameters:[{name:"T"}],params:[{name:"this",type:"T"},{name:"x",type:"number",optional:true},{name:"rest",type:{kind:"list",element:"number"},rest:true}],returns:"void"}}],"void")]}),
+    "ts.type.function.rest": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"cb",type:{kind:"ts.function",typeParameters:[{name:"T"}],params:[{name:"this",type:"T"},{name:"x",type:"number",optional:true},{name:"rest",type:{kind:"list",element:"number"},rest:true}],returns:"void"}}],"void")]}),
+    "ts.type.function.this": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"cb",type:{kind:"ts.function",typeParameters:[{name:"T"}],params:[{name:"this",type:"T"},{name:"x",type:"number",optional:true},{name:"rest",type:{kind:"list",element:"number"},rest:true}],returns:"void"}}],"void")]}),
+    "ts.type.parameter": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[fn([{name:"cb",type:{kind:"ts.function",typeParameters:[{name:"T"}],params:[{name:"this",type:"T"},{name:"x",type:"number",optional:true},{name:"rest",type:{kind:"list",element:"number"},rest:true}],returns:"void"}}],"void")]}),
+    "ts.signature": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "ts.signature", name: "f", modifiers: {}, params: [{ name: "x", type: "number" }], returns: "void" }, fn([{ name: "x", type: "number" }], "void")] }),
+    "ts.declare": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "ts.signature", name: "g", modifiers: { declare: true }, params: [], returns: "void" }] }),
+    "ts.binding_parameter": () => ({ module: { op: "module", name: "m", sourceKind: "script" },
+      body: [fn([{ kind: "ts.binding_parameter", pattern: { kind: "ts.object_pattern", elements: [] }, type: null }], "void")] }),
+    "ts.expression": () => ({ module: { op: "module", name: "m", sourceKind: "script" },
+      body: [{ ...fn([], "void"), body: [{ op: "ts.expression", value: { kind: "invoke", receiver: { kind: "ref", name: "x" }, name: "run", args: [] } }] }] }),
+    "ts.for_of": () => ({ module: { op: "module", name: "m", sourceKind: "script" },
+      body: [{ ...fn([], "void"), body: [{ op: "ts.for_of", mode: "const", pattern: { kind: "ts.array_pattern", elements: [] }, iterable: { kind: "ref", name: "xs" }, body: [] }] }] }),
+    "ts.for": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([], "void"),
+      body: [{ op: "ts.for", init: [], condition: null, update: [], body: [{ op: "break" }] }] }] }),
+    "ts.type_parameter.constraint": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ constraint: "string" }] }] }),
+    "ts.type_parameter.default": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "T" }], "void"), typeParams: ["T"], typeBounds: [{ default: "number" }] }] }),
+    "ts.type.predicate": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], { kind: "ts.predicate", parameter: "x", type: "string" })] }),
+    "ts.type.asserts": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.unknown" } }], { kind: "ts.predicate", parameter: "x", asserts: true })] }),
+    "ts.chain": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null),
+      body: [{ op: "return", value: { kind: "ts.chain", base: { kind: "ref", name: "x" }, segments: [{ segment: "property", name: "length", optional: true }] } }] }] }),
+    "ts.as": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null), body: [{ op: "return", value: { kind: "ts.as", expr: { kind: "ref", name: "x" }, annotation: {type:"string"} } }] }] }),
+    "ts.angle": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null), body: [{ op: "return", value: { kind: "ts.angle", expr: { kind: "ref", name: "x" }, annotation: {type:"string"} } }] }] }),
+    "ts.satisfies": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null), body: [{ op: "return", value: { kind: "ts.satisfies", expr: { kind: "ref", name: "x" }, annotation: {type:"string"} } }] }] }),
+    "ts.non_null": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null), body: [{ op: "return", value: { kind: "ts.non_null", expr: { kind: "ref", name: "x" } } }] }] }),
+    "ts.new": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null), body: [{ op: "return", value: { kind: "ts.new", target: { kind: "ref", name: "Set" }, typeArgs: [{type:"string"}], args: [], parens:true } }] }] }),
+    "ts.typeof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: "string" }], null),
+      body: [{ op: "return", value: { kind: "ts.typeof", expr: { kind: "ref", name: "x" } } }] }] }),
+    "ts.in": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.in",left:{kind:"ref",name:"x"},right:{kind:"ref",name:"y"}}}]}]}),
+    "ts.nullish": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.nullish",left:{kind:"ref",name:"x"},right:{kind:"ref",name:"y"}}}]}]}),
+    "ts.binary_operator": () => parse({from:"ts",source:"function f(a:number,b:number){return a==b}"}).ir,
+    "ts.bitwise_not": () => parse({from:"ts",source:"function f(a:number){return ~a}"}).ir,
+    "ts.unary_plus": () => parse({from:"ts",source:"function f(a:number){return +a}"}).ir,
+    "ts.template": () => parse({from:"ts",source:'function f(){return `a${"x"}b`}'}).ir,
+    "ts.assignment_expression": () => parse({from:"ts",source:"function f(a:number,b:number){return a=b}"}).ir,
+    "ts.update_expression": () => parse({from:"ts",source:"function f(a:number){return a++}"}).ir,
+    "ts.delete": () => parse({from:"ts",source:"function f(a:any){return delete a.x}"}).ir,
+    "ts.operator_statement": () => parse({from:"ts",source:"function f(a:any){delete a.x;}"}).ir,
+    "ts.throw": () => parse({from:"ts",source:"function f(a:any){throw a;}"}).ir,
+    "ts.variable_group": () => parse({from:"ts",source:"let a=1,b=a+1;"}).ir,
+    "ts.nested_function": () => parse({from:"ts",source:"function f(){function h(){return 1}return h();}"}).ir,
+    "ts.native_callable": () => parse({from:"ts",source:"const f=async()=>1;"}).ir,
+    "ts.iife": () => parse({from:"ts",source:"const p=(async()=>1)();"}).ir,
+    "ts.iife_chain": () => parse({from:"ts",source:"const p=(async()=>1)().then(f);"}).ir,
+    "ts.source_trivia": () => parse({from:"ts",source:"// head\nconst x=1;",sourceTrivia:"preserve"}).ir,
+    "ts.namespace": () => parse({from:"ts",source:"namespace N {export const x=1;}"}).ir,
+    "ts.generator": () => parse({from:"ts",source:"function* g(){}"}).ir,
+    "ts.generator_expression": () => parse({from:"ts",source:"const g=function*(){};"}).ir,
+    "ts.yield": () => parse({from:"ts",source:"function* g(){yield 1;}"}).ir,
+    "ts.await": () => parse({from:"ts",source:"async function f(){return await 1;}"}).ir,
+    "ts.native_expression_statement": () => parse({from:"ts",source:"async function f(){await 1;}"}).ir,
+    "ts.computed_member": () => parse({from:"ts",source:"const key='m';class C{[key](){return 1;}}"}).ir,
+    "ts.spread": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"list",elements:[{kind:"ts.spread",expr:{kind:"ref",name:"x"}}]}}]}]}),
+    "ts.array_hole": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"list",elements:[{kind:"ts.spread",expr:{kind:"ref",name:"x"}},{kind:"ts.array_hole"}]}}]}]}),
+    "ts.object": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),
+    "ts.object.spread": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),
+    "ts.object.computed": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.object",properties:[{property:"spread",value:{kind:"ref",name:"x"}},{property:"computed",key:{kind:"ref",name:"x"},value:{kind:"ref",name:"y"}}]}}]}]}),
+    "ts.instanceof": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ ...fn([{ name: "x", type: { kind: "ts.unknown" } }], null),
+      body: [{ op: "return", value: { kind: "ts.instanceof", left: { kind: "ref", name: "x" }, right: { kind: "ref", name: "Map" } } }] }] }),
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);
   const found = blockers(ir(), target).filter(b => b.keyword === keyword);

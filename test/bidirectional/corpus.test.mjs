@@ -41,8 +41,15 @@ const checks = {
   // D090: try with a catch is modeled; send and queue stay unresolved names.
   deliver: f => f.modifiers.async && f.body[0].op === "try" && f.body[0].catch.name === null &&
     f.body[0].catch.body[0].value.callee.name === "queue" && f.body[0].finally === null,
+  fail: f => f.returns.kind === "ts.never" && f.body[0].op === "throw",
   // D054: strict equality is Lira equality. Loose equality stays refused below.
   branches: f => f.body[0].condition.op === "==" && f.body[0].condition.right.value === 1,
+  // LIRA-108 (D106): the optional parameter is modeled. LIRA-118 (D117): so
+  // is the optional access, as a TypeScript-only chain (refused below).
+  "current-user": (f, links) => f.init.expression.kind === "ts.chain" && f.init.params[0].optional === true &&
+    f.init.expression.base.name === "s" && f.init.expression.segments.length === 1 &&
+    f.init.expression.segments[0].segment === "property" && f.init.expression.segments[0].name === "user" &&
+    f.init.expression.segments[0].optional === true && links[0].binding === "/body/0/init/params/0",
 };
 
 for (const [id, check] of Object.entries(checks)) {
@@ -68,9 +75,7 @@ for (const [id, check] of Object.entries(checks)) {
 // other target is refused with its ts.syntax keyword at that path.
 const opaque = {
   shadow: ["Block", '{ const x = "local"; log(x) }'],
-  "current-user": ["Parameter", "s?: Session"],
-  capture: ["FunctionDeclaration", "function own(this: Labels, x: string) { return this.prefix + x }"],
-  fail: ["NeverKeyword", "never"],
+  capture: ["Parameter", "this: Labels"],
 };
 
 assert.deepEqual([...Object.keys(checks), ...Object.keys(opaque)].sort(), cases.map(c => c.id).sort());
@@ -82,7 +87,7 @@ function opaqueNodes(value, path = "", out = []) {
   return out;
 }
 
-test("strict equality round trips as === and loose equality stays opaque at its operator", () => {
+test("strict equality round trips as === and loose equality is native only", () => {
   const strict = roundTrip(cases.find(c => c.id === "branches").source);
   assert.match(strict.code, /n === 1/);
   for (const [op, token] of [["==", "EqualsEqualsToken"], ["!=", "ExclamationEqualsToken"]]) {
@@ -90,12 +95,55 @@ test("strict equality round trips as === and loose equality stays opaque at its 
     const r = roundTrip(source);
     assert.ok(r.ok);
     assert.match(r.code, new RegExp(`n ${op} 1`));
-    const [{ path, node }] = opaqueNodes(r.before.ir);
-    assert.deepEqual([path, node.syntax, node.text], ["/body/0/body/0/value", "BinaryExpression." + token, `n ${op} 1`]);
+    const path = "/body/0/body/0/value", node = r.before.ir.body[0].body[0].value;
+    assert.equal(node.kind,"ts.binary_operator"); assert.equal(node.operator,op); assert.equal(node.text,`n ${op} 1`);
     const refusal = emit(r.before.ir, "py").errors.find(e => e.path === path);
     assert.match(refusal.message, /coerces/);
   }
 });
+// LIRA-118 (D117): the current-user row's optional access was opaque; it is
+// now a ts.chain with the same exact span, and DSL and Python still refuse it there.
+test("current-user keeps its optional access as a TypeScript-only chain that other targets refuse", () => {
+  const { source } = cases.find(c => c.id === "current-user");
+  const r = roundTrip(source);
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.deepEqual(opaqueNodes(r.before.ir), []);
+  const path = "/body/0/init/expression";
+  assert.equal(source.slice(r.before.spans[path].start, r.before.spans[path].end), "s?.user");
+  assert.match(r.code, /s\?\.user/);
+  for (const target of ["dsl", "py"]) {
+    const refused = emit(r.before.ir, target);
+    assert.equal(refused.code, null);
+    assert.ok(refused.errors.some(e => e.keyword === "ts.chain" && e.path === path), target);
+  }
+});
+test("fail preserves the never annotation and refuses portable lowering",()=>{
+  const {source}=cases.find(c=>c.id==="fail");const r=roundTrip(source);assert.ok(r.ok);
+  assert.deepEqual(opaqueNodes(r.before.ir),[]);const p="/body/0/returns";assert.equal(source.slice(r.before.spans[p].start,r.before.spans[p].end),"never");
+  for(const target of ["dsl","py"]) assert.ok(emit(r.before.ir,target).errors.some(e=>e.keyword==="ts.type.never"&&e.path===p));
+});
+// LIRA-139: the formerly opaque ordinary function is now an exact native
+// declaration; its explicitly typed receiver remains an opaque parameter.
+// Keep the contrasting arrow and ordinary receiver identities, not merely
+// the existing roundtrip and portable refusal checks below.
+test("capture preserves the ordinary nested function and distinct lexical and own receivers", () => {
+  const {source}=cases.find(c=>c.id==="capture");const r=roundTrip(source);
+  assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.diagnostics,baseline.capture);
+  const method="/body/0/members/1",own=method+"/body/1",lexical=method+"/body/0";
+  const n=r.before.ir.body[0].members[1].body[1];
+  assert.equal(n.op,"ts.nested_function");assert.equal(n.name,"own");
+  assert.equal(n.text,"function own(this: Labels, x: string) { return this.prefix + x }");
+  const span=r.before.spans[own];assert.equal(source.slice(span.start,span.end),n.text);
+  assert.deepEqual(opaqueNodes(r.before.ir),[{path:own+"/params/0",node:{kind:"opaque",language:"ts",syntax:"Parameter",text:"this: Labels"}}]);
+  assert.deepEqual(r.before.links.filter(l=>l.name==="this"),[
+    {at:lexical+"/init/expression/left",name:"this",binding:method,capture:true},
+    {at:own+"/body/0/value/left",name:"this",binding:own,capture:false},
+  ]);
+  assert.deepEqual(r.before.links.find(l=>l.name==="own"),{at:method+"/body/2/value/elements/1",name:"own",binding:own,capture:false});
+  assert.deepEqual(r.before.links.find(l=>l.at===own+"/body/0/value/right"),{at:own+"/body/0/value/right",name:"x",binding:own+"/params/1",capture:false});
+  for(const target of ["dsl","py"]){const refused=emit(r.before.ir,target);assert.equal(refused.code,null);assert.ok(refused.errors.some(e=>e.keyword==="ts.nested_function"&&e.path===own));}
+});
+
 for (const [id, [syntax, text]] of Object.entries(opaque)) {
   test("preserve opaque " + id, () => {
     const { source } = cases.find(c => c.id === id);

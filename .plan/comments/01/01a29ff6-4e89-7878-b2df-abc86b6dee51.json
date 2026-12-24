@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29ff6-4e89-7878-b2df-abc86b6dee51",
+  "ticketId": "01a29ff1-5a25-7d5b-87cc-6a75c5a9610d",
+  "body": "Closed after independent approval of PR #38 exact bcda23d. Native keyof and indexed-access type nodes preserve syntax/grouping, no invented type/runtime links. Ky modeled types 25 to 31 and two opaque leaves eliminated from original generic bound and return.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T22:54:09.033Z"
+}

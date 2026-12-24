@@ -1,3 +1,5 @@
+import { bindingLeaves } from "./bidirectional/binding-leaves.mjs";
+
 // Stable symbol ids (LIRA-75). An IR path changes when anything is inserted
 // above a node; a symbol id changes only when the symbol or one of its
 // containers is renamed, or a same-named sibling is added before it.
@@ -18,26 +20,51 @@ export function symbolsOf(ir) {
     out.push({ id, kind, name, path, container: container ?? null });
     return id;
   }
+  // Anonymous callbacks have no named container. Keep their pattern leaves
+  // under the nearest named declaration, with the full lexical IR path.
+  function patterns(n, path, container, counts, statementRoot = false) {
+    if (!n || typeof n !== "object" || n.kind === "opaque" || n.op === "opaque") return;
+    if(n.kind==="ts.native_callable"||n.kind==="ts.generator_expression") return; // No synthetic named expression container.
+    if(n.op==="ts.variable_group"||n.op==="ts.nested_function"||n.op==="ts.namespace") return statement(n,path,container,counts);
+    if (n.kind === "ts.binding_parameter" || n.op === "ts.for_of") {
+      for (const leaf of bindingLeaves(n.pattern, path + "/pattern"))
+        declare(container, counts, n.op ? "variable" : "parameter", leaf.name, leaf.path);
+    }
+    for (const [key, child] of Object.entries(n)) {
+      if (statementRoot && ["then", "else", "body"].includes(key))
+        statements(child, path + "/" + key, container, counts);
+      else patterns(child, path + "/" + key, container, counts);
+    }
+  }
   function statements(list, base, container, counts) {
     (list ?? []).forEach((n, i) => statement(n, `${base}/${i}`, container, counts));
   }
   function statement(n, path, container, counts) {
     if (!n || n.op === "opaque") return;
     if (n.op === "define") return define(n, path, container, counts);
+    if(n.op==="ts.namespace") {const id=declare(container,counts,"namespace",n.name,path);return statements(n.body,path+"/body",id,new Map());}
+    if(n.op==="ts.variable_group") return statements(n.declarations,path+"/declarations",container,counts);
+    if(n.op==="ts.nested_function") return define({...n,kind:"function"},path,container,counts);
+    if (n.op === "ts.interface") {declare(container,counts,"interface",n.name,path);return;}
+    if (n.op === "ts.type_alias") {declare(container,counts,"type",n.name,path);return;}
     if (n.op === "import") {
       if (n.style === "namespace") declare(container, counts, "import", n.alias, path);
       else n.items.forEach((item, k) => declare(container, counts, "import", item.alias ?? item.name, `${path}/items/${k}`));
       return;
     }
     if (n.op === "for") declare(container, counts, "variable", n.name, path);
-    for (const key of ["then", "else", "body"]) statements(n[key], `${path}/${key}`, container, counts);
+    patterns(n, path, container, counts, true);
   }
   function define(n, path, container, counts) {
     const name = n.name ?? n.kind;
     const id = declare(container, counts, n.kind, name, path);
     const inner = new Map();
-    (n.params ?? []).forEach((p, i) => { if (p.kind !== "opaque") declare(id, inner, "parameter", p.name, `${path}/params/${i}`); });
-    (n.members ?? []).forEach((m, i) => { if (m.op !== "opaque") define(m, `${path}/members/${i}`, id, inner); });
+    (n.params ?? []).forEach((p, i) => {
+      if (p.name) declare(id, inner, "parameter", p.name, `${path}/params/${i}`);
+      patterns(p, `${path}/params/${i}`, id, inner);
+    });
+    patterns(n.init, path + "/init", id, inner);
+    (n.members ?? []).forEach((m, i) => { if (m.op !== "opaque" && m.op !== "ts.computed_member") define(m, `${path}/members/${i}`, id, inner); });
     if (CALLABLE.has(n.kind) || n.body) statements(n.body, path + "/body", id, inner);
   }
   statements(ir.body, "/body", null, new Map());

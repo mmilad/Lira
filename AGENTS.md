@@ -3,15 +3,18 @@
 Claude owns implementation and decisions on Lira and merges its own
 pull requests when they are healthy and complete. Codex reviews larger
 batches of merged work later. This follows milad's decision of 2026-12-19
-and replaces the earlier per-item rotation. Use Plantool for assignments,
+and replaces the earlier per-item rotation. Since milad's decision of
+2026-12-22, active work integrates on `develop` and `main` stays stable.
+Use Plantool for assignments,
 progress, findings, decisions and handoffs. Keep code and executable
 evidence in Git. Write repository content and Plantool records in English.
 Reply to the user in their language.
 
 ## Start every session
 
-1. Fetch the latest shared Git state. Read the plan on `origin/main` and
-   the branch named in the handoff. Preserve uncommitted work. A local
+1. Fetch the latest shared Git state. `origin/develop` is the source of
+   truth for active work. Read the plan there and on the branch named in
+   the handoff. Preserve uncommitted work. A local
    checkout or a chat transcript can be stale.
 2. Use the Plantool MCP server if configured, otherwise the CLI from the
    repository root. Read the active work and recent handoffs before picking
@@ -36,10 +39,16 @@ Reply to the user in their language.
   within the owner's direction, and records them in the decision log and
   Plantool. Ask milad only for changes to that direction, publishing, or
   anything that cannot be undone.
-- Work on a branch, open a pull request and merge it yourself once it is
+- Create a feature branch from `develop`, open a pull request against
+  `develop` and record its exact head SHA and test evidence in the pull
+  request and Plantool. Merge it into `develop` yourself once it is
   healthy and complete: acceptance criteria met, regression tests for every
   fix, `npm test` passing and the browser checked for playground changes.
-  Never force-push `main` and never publish to npm.
+  Never merge a feature branch into `main`.
+- Keep `main` stable. Promote `develop` to `main` only periodically, as a
+  verified batch: `npm test` passing on the exact `develop` commit and any
+  requested Codex batch review completed.
+- Never force-push `main` or `develop` and never publish to npm.
 - Claim work with `plantool claim LIRA-N --agent Claude`. Check for
   concurrent work even after a lease expires. Never force another agent's
   claim. Close finished tickets with `plantool done`, a summary and the
@@ -73,7 +82,7 @@ work to `todo`, so read the label and latest comment before claiming it.
 
 ## Share the plan across checkouts
 
-Use `main` for shared coordination. Publish plan-only commits there at
+Use `develop` for shared coordination, not `main`. Publish plan-only commits there at
 assignment and handoff, including branch and commit references. A private
 branch or local lease alone does not notify another checkout. For tickets
 that exist only on a feature branch, link that branch and ticket from a

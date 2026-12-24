@@ -45,10 +45,23 @@ test("generic forms Lira cannot keep portable are refused or stay opaque", () =>
     const r = convert({ from: "ts", source }, { target: ["lira"] });
     assert.ok(blocking(r).some(i => i.keyword === "ts.syntax." + syntax), source + JSON.stringify(r.issues));
   };
-  opaque("function f<T extends string>(x: T) { return x }\n", "FunctionDeclaration");
-  opaque("function f<T = number>(x: T) { return x }\n", "FunctionDeclaration");
-  opaque("function f<T>(x: T) { return x }\nconst y = f<number>(1)\n", "CallExpression");
-  opaque("class A { m<T>(x: T) { return x } }\n", "MethodDeclaration");
+  // LIRA-109 (D107): constraints and defaults are modeled and refused as TypeScript-only bounds.
+  const bound = (source, keyword, path) => {
+    const r = convert({ from: "ts", source }, { target: ["lira"] });
+    assert.ok(blocking(r).some(i => i.keyword === keyword && i.path === path), source + JSON.stringify(r.issues));
+  };
+  bound("function f<T extends string>(x: T) { return x }\n", "ts.type_parameter.constraint", "/body/0/typeBounds/0/constraint");
+  bound("function f<T = number>(x: T) { return x }\n", "ts.type_parameter.default", "/body/0/typeBounds/0/default");
+  opaque("function f<const T>(x: T) { return x }\n", "FunctionDeclaration");
+  bound("function f<T>(x: T) { return x }\nconst y = f<number>(1)\n", "ts.chain", "/body/1/init");
+  // LIRA-108 (D106): a plain generic method is modeled, with a TypeScript-only type parameter.
+  const method = convert({ from: "ts", source: "class A { m<T>(x: T) { return x } }\n" }, { target: ["lira"] });
+  assert.ok(blocking(method).some(i => i.keyword === "ts.type_parameter" && i.path === "/body/0/members/0/typeParams/0"), JSON.stringify(method.issues));
+  bound("class A { m<T extends string>(x: T) { return x } }\n", "ts.type_parameter.constraint", "/body/0/members/0/typeBounds/0/constraint");
+  // LIRA-115 (D113): a class type parameter is modeled and refused as TypeScript only.
+  const generic = convert({ from: "ts", source: "class A<T> { m(x: T) { return x } }\n" }, { target: ["lira"] });
+  assert.ok(blocking(generic).some(i => i.keyword === "ts.type_parameter" && i.path === "/body/0/typeParams/0"), JSON.stringify(generic.issues));
+  opaque("class A<const T> { m(x: T) { return x } }\n", "ClassDeclaration");
   const refuse = (source, pattern) => {
     const r = convert({ from: "ts", source }, { target: ["lira"] });
     assert.ok(blocking(r).some(i => pattern.test(i.message)), source + JSON.stringify(r.issues));

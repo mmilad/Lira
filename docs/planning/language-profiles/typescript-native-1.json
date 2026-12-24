@@ -1,0 +1,2331 @@
+{
+  "schemaVersion": 1,
+  "profile": "TS-Native-1",
+  "language": "typescript",
+  "compiler": "5.9.3",
+  "baselineCommit": "0c3aa51680bee70554cd63a107855fe41a5359b8",
+  "inventoryDigest": "292f3abe62733f75c7d11474bcbe4395d6757cc06283882999b92ecdeedb9783",
+  "coverage": "catalog_only",
+  "families": [
+    {
+      "family": "LEX-01",
+      "concept": "SOURCE.tokens-and-ranges",
+      "cases": [
+        "LEX-01.identifier-unicode",
+        "LEX-01.identifier-escape",
+        "LEX-01.string-literal",
+        "LEX-01.numeric-literal",
+        "LEX-01.boolean-null",
+        "LEX-01.unicode-range",
+        "LEX-01.crlf-range",
+        "LEX-01.numeric-separators",
+        "LEX-01.hex-negative-zero"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "LEX-02",
+      "concept": "VALUE.special-literals",
+      "cases": [
+        "LEX-02.bigint",
+        "LEX-02.regex",
+        "LEX-02.undefined",
+        "LEX-02.nan-infinity",
+        "LEX-02.number-precision"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "LEX-03",
+      "concept": "SOURCE.trivia-and-directives",
+      "cases": [
+        "LEX-03.comments",
+        "LEX-03.shebang",
+        "LEX-03.ts-directives",
+        "LEX-03.triple-slash",
+        "LEX-03.jsdoc"
+      ],
+      "refinement": "variant_catalogued"
+    },
+    {
+      "family": "MOD-01",
+      "concept": "MODULE.import-binding",
+      "cases": [
+        "MOD-01.named-import-alias",
+        "MOD-01.namespace-import",
+        "MOD-01.emitted-js-mjs"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "MOD-02",
+      "concept": "MODULE.type-value-lanes",
+      "cases": [
+        "MOD-02.type-only-clause",
+        "MOD-02.type-only-item",
+        "MOD-02.default-type-import",
+        "MOD-02.type-value-lanes",
+        "MOD-02.mixed-default-import",
+        "MOD-02.string-import-name"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "MOD-03",
+      "concept": "MODULE.export-resolution",
+      "cases": [
+        "MOD-03.local-export-alias",
+        "MOD-03.named-reexport",
+        "MOD-03.star-reexport",
+        "MOD-03.namespace-reexport",
+        "MOD-03.cycles",
+        "MOD-03.ambiguity"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "MOD-04",
+      "concept": "MODULE.module-boundaries",
+      "cases": [
+        "MOD-04.runtime-default-import",
+        "MOD-04.runtime-default-export",
+        "MOD-04.export-assignment",
+        "MOD-04.import-equals",
+        "MOD-04.side-effect-import",
+        "MOD-04.import-attributes"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "MOD-05",
+      "concept": "MODULE.dynamic-loading",
+      "cases": [
+        "MOD-05.dynamic-import",
+        "MOD-05.import-type-expression",
+        "MOD-05.import-meta",
+        "MOD-05.require",
+        "MOD-05.top-level-await"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "MOD-06",
+      "concept": "MODULE.package-resolution",
+      "cases": [
+        "MOD-06.package-type",
+        "MOD-06.package-exports",
+        "MOD-06.declaration-files",
+        "MOD-06.ambient-module",
+        "MOD-06.omitted-dependency"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "MOD-07",
+      "concept": "MODULE.project-configuration",
+      "cases": [
+        "MOD-07.paths-baseurl",
+        "MOD-07.bundler",
+        "MOD-07.node16",
+        "MOD-07.cjs-variants",
+        "MOD-07.types-discovery",
+        "MOD-07.project-references",
+        "MOD-07.module-augmentation"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "BIND-01",
+      "concept": "BINDING.declarations-and-scope",
+      "cases": [
+        "BIND-01.const",
+        "BIND-01.let",
+        "BIND-01.assignment",
+        "BIND-01.lexical-shadowing",
+        "BIND-01.capture",
+        "BIND-01.multi-declarator",
+        "BIND-01.var",
+        "BIND-01.hoisting-tdz"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "BIND-02",
+      "concept": "BINDING.patterns",
+      "cases": [
+        "BIND-02.array-binding",
+        "BIND-02.object-binding",
+        "BIND-02.defaults",
+        "BIND-02.rest",
+        "BIND-02.nested",
+        "BIND-02.alias",
+        "BIND-02.for-of-const-pattern",
+        "BIND-02.for-of-let-pattern",
+        "BIND-02.destructured-parameter"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "BIND-03",
+      "concept": "BINDING.assignment-and-lifetime",
+      "cases": [
+        "BIND-03.destructuring-assignment",
+        "BIND-03.catch-pattern",
+        "BIND-03.for-init-pattern",
+        "BIND-03.var-global",
+        "BIND-03.computed-binding-key"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "FUNC-01",
+      "concept": "CALLABLE.definition-and-signature",
+      "cases": [
+        "FUNC-01.function",
+        "FUNC-01.method",
+        "FUNC-01.constructor",
+        "FUNC-01.getter",
+        "FUNC-01.setter",
+        "FUNC-01.plain-parameter",
+        "FUNC-01.return-inference",
+        "FUNC-01.overload"
+      ],
+      "refinement": "variant_catalogued"
+    },
+    {
+      "family": "FUNC-02",
+      "concept": "CALLABLE.parameter-forms",
+      "cases": [
+        "FUNC-02.optional-parameter",
+        "FUNC-02.default-parameter",
+        "FUNC-02.rest-parameter",
+        "FUNC-02.parameter-property",
+        "FUNC-02.typed-this",
+        "FUNC-02.signature-no-body"
+      ],
+      "refinement": "variant_catalogued"
+    },
+    {
+      "family": "FUNC-03",
+      "concept": "CALLABLE.expression-and-capture",
+      "cases": [
+        "FUNC-03.expression-arrow",
+        "FUNC-03.block-arrow",
+        "FUNC-03.lexical-this",
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-03.iife",
+        "FUNC-03.arguments",
+        "FUNC-03.self-recursion"
+      ],
+      "refinement": "variant_catalogued"
+    },
+    {
+      "family": "FUNC-04",
+      "concept": "CALLABLE.generic-parameters",
+      "cases": [
+        "FUNC-04.generic-function",
+        "FUNC-04.generic-method",
+        "FUNC-04.constraint",
+        "FUNC-04.default-type-param",
+        "FUNC-04.instantiation-expression",
+        "FUNC-04.variance-const-modifiers"
+      ],
+      "refinement": "variant_catalogued"
+    },
+    {
+      "family": "FUNC-05",
+      "concept": "CALLABLE.async-execution",
+      "cases": [
+        "FUNC-05.async-function",
+        "FUNC-05.await-expression",
+        "FUNC-05.async-arrow",
+        "FUNC-05.async-iterable",
+        "FUNC-05.async-generator"
+      ],
+      "refinement": "variant_catalogued"
+    },
+    {
+      "family": "FUNC-06",
+      "concept": "CALLABLE.generator-execution",
+      "cases": [
+        "FUNC-06.generator-function",
+        "FUNC-06.generator-method",
+        "FUNC-06.yield",
+        "FUNC-06.yield-star",
+        "FUNC-06.generator-abrupt-completion"
+      ],
+      "refinement": "variant_catalogued"
+    },
+    {
+      "family": "CLASS-01",
+      "concept": "OBJECT.class-members",
+      "cases": [
+        "CLASS-01.instance-field",
+        "CLASS-01.static-field",
+        "CLASS-01.method",
+        "CLASS-01.accessor",
+        "CLASS-01.constructor",
+        "CLASS-01.visibility-readonly-abstract",
+        "CLASS-01.computed-member"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "CLASS-02",
+      "concept": "OBJECT.inheritance-and-generics",
+      "cases": [
+        "CLASS-02.generic-class",
+        "CLASS-02.plain-heritage",
+        "CLASS-02.super-constructor",
+        "CLASS-02.super-method",
+        "CLASS-02.generic-heritage",
+        "CLASS-02.generic-interface-heritage",
+        "CLASS-02.mixin"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "CLASS-03",
+      "concept": "OBJECT.declaration-forms",
+      "cases": [
+        "CLASS-03.member-overload",
+        "CLASS-03.abstract-declare-member",
+        "CLASS-03.definite-assignment",
+        "CLASS-03.auto-accessor",
+        "CLASS-03.class-expression",
+        "CLASS-03.private-field"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "CLASS-04",
+      "concept": "OBJECT.decorators-and-initialization",
+      "cases": [
+        "CLASS-04.legacy-decorator",
+        "CLASS-04.modern-decorator",
+        "CLASS-04.metadata",
+        "CLASS-04.static-block-initialization"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "TYPE-01",
+      "concept": "TYPE.basic-and-composed",
+      "cases": [
+        "TYPE-01.primitives",
+        "TYPE-01.any",
+        "TYPE-01.unknown",
+        "TYPE-01.undefined",
+        "TYPE-01.never-symbol-bigint",
+        "TYPE-01.nullable",
+        "TYPE-01.union",
+        "TYPE-01.readonly-array",
+        "TYPE-01.named-type",
+        "TYPE-01.generic-reference",
+        "TYPE-01.type-grouping",
+        "TYPE-01.object-keyword"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "TYPE-02",
+      "concept": "TYPE.sequence-and-intersection",
+      "cases": [
+        "TYPE-02.literal-type",
+        "TYPE-02.tuple",
+        "TYPE-02.labelled-tuple",
+        "TYPE-02.optional-rest-tuple",
+        "TYPE-02.intersection",
+        "TYPE-02.readonly-tuple"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "TYPE-03",
+      "concept": "TYPE.alias-and-recursion",
+      "cases": [
+        "TYPE-03.type-alias",
+        "TYPE-03.generic-alias",
+        "TYPE-03.recursive-alias",
+        "TYPE-03.type-namespace-merge"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "TYPE-04",
+      "concept": "TYPE.structured-members",
+      "cases": [
+        "TYPE-04.generic-interface",
+        "TYPE-04.parameterized-heritage",
+        "TYPE-04.index-signature",
+        "TYPE-04.member-signature",
+        "TYPE-04.call-signature",
+        "TYPE-04.construct-signature",
+        "TYPE-04.type-literal"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "TYPE-05",
+      "concept": "TYPE.callable-signature",
+      "cases": [
+        "TYPE-05.function-type",
+        "TYPE-05.callback-union",
+        "TYPE-05.callback-default-rest-this",
+        "TYPE-05.generic-function-type",
+        "TYPE-05.predicate",
+        "TYPE-05.assertion",
+        "TYPE-05.callback-predicate"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "TYPE-06",
+      "concept": "TYPE.computation-and-projection",
+      "cases": [
+        "TYPE-06.keyof",
+        "TYPE-06.indexed-access",
+        "TYPE-06.type-query",
+        "TYPE-06.conditional",
+        "TYPE-06.infer",
+        "TYPE-06.mapped",
+        "TYPE-06.key-remap",
+        "TYPE-06.template-literal-type"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "TYPE-07",
+      "concept": "TYPE.assertion-and-variance",
+      "cases": [
+        "TYPE-07.as-assertion",
+        "TYPE-07.angle-assertion",
+        "TYPE-07.satisfies",
+        "TYPE-07.non-null",
+        "TYPE-07.const-assertion",
+        "TYPE-07.variance",
+        "TYPE-07.const-type-param"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "EXPR-01",
+      "concept": "EXPRESSION.basic-operations",
+      "cases": [
+        "EXPR-01.arithmetic",
+        "EXPR-01.strict-equality",
+        "EXPR-01.relational",
+        "EXPR-01.logical",
+        "EXPR-01.unary",
+        "EXPR-01.conditional",
+        "EXPR-01.template",
+        "EXPR-01.loose-equality"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "EXPR-02",
+      "concept": "EXPRESSION.access-and-call",
+      "cases": [
+        "EXPR-02.member",
+        "EXPR-02.call",
+        "EXPR-02.index",
+        "EXPR-02.optional-chain",
+        "EXPR-02.computed-receiver",
+        "EXPR-02.grouped-optional-call",
+        "EXPR-02.group-boundary",
+        "EXPR-02.optional-index-effects",
+        "EXPR-02.nullish-vs-falsy",
+        "EXPR-02.generic-private-super-non-null-fallback",
+        "EXPR-02.standalone-optional-call"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "EXPR-03",
+      "concept": "EXPRESSION.runtime-type-tests",
+      "cases": [
+        "EXPR-03.typeof-tdz-undeclared",
+        "EXPR-03.typeof-precedence",
+        "EXPR-03.instanceof-hasinstance",
+        "EXPR-03.instanceof-precedence-shadowing"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "EXPR-04",
+      "concept": "EXPRESSION.arguments-and-composition",
+      "cases": [
+        "EXPR-04.generic-call",
+        "EXPR-04.generic-new",
+        "EXPR-04.spread-args",
+        "EXPR-04.spread-array",
+        "EXPR-04.object-spread",
+        "EXPR-04.computed-object-key",
+        "EXPR-04.shorthand"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "EXPR-05",
+      "concept": "EXPRESSION.advanced-operations",
+      "cases": [
+        "EXPR-05.nullish",
+        "EXPR-05.logical-assignment",
+        "EXPR-05.in",
+        "EXPR-05.delete",
+        "EXPR-05.void",
+        "EXPR-05.bitwise",
+        "EXPR-05.remainder-power",
+        "EXPR-05.comma",
+        "EXPR-05.update-expression",
+        "EXPR-05.compound-assignment-expression"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "EXPR-06",
+      "concept": "EXPRESSION.special-context",
+      "cases": [
+        "EXPR-06.tagged-template",
+        "EXPR-06.new-target",
+        "EXPR-06.super-property",
+        "EXPR-06.private-name"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "STMT-01",
+      "concept": "CONTROL.statement-and-return",
+      "cases": [
+        "STMT-01.return",
+        "STMT-01.throw-error",
+        "STMT-01.arbitrary-throw",
+        "STMT-01.call-statement",
+        "STMT-01.assign",
+        "STMT-01.set",
+        "STMT-01.update",
+        "STMT-01.block",
+        "STMT-01.expression-statement"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "STMT-02",
+      "concept": "CONTROL.conditional-and-loop",
+      "cases": [
+        "STMT-02.if-else",
+        "STMT-02.while",
+        "STMT-02.for-of-plain-const",
+        "STMT-02.c-style-for",
+        "STMT-02.per-iteration-let",
+        "STMT-02.break-continue"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "STMT-03",
+      "concept": "CONTROL.extended-branch-and-loop",
+      "cases": [
+        "STMT-03.for-in",
+        "STMT-03.for-await",
+        "STMT-03.do-while",
+        "STMT-03.switch-fallthrough",
+        "STMT-03.labels"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "STMT-04",
+      "concept": "CONTROL.exceptions-and-empty",
+      "cases": [
+        "STMT-04.try-catch-finally",
+        "STMT-04.catch-binding",
+        "STMT-04.abrupt-completion",
+        "STMT-04.debugger",
+        "STMT-04.empty-statement"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "STMT-05",
+      "concept": "CONTROL.resource-lifetime",
+      "cases": [
+        "STMT-05.using",
+        "STMT-05.await-using",
+        "STMT-05.disposal-stack"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "DECL-01",
+      "concept": "DECLARATION.named-containers",
+      "cases": [
+        "DECL-01.enum",
+        "DECL-01.const-enum",
+        "DECL-01.namespace",
+        "DECL-01.ambient-module",
+        "DECL-01.augmentation",
+        "DECL-01.global-declaration"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "JSX-01",
+      "concept": "SYNTAX.embedded-markup",
+      "cases": [
+        "JSX-01.tsx",
+        "JSX-01.jsx-element",
+        "JSX-01.fragment",
+        "JSX-01.jsx-spread",
+        "JSX-01.jsx-runtime"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "API-01",
+      "concept": "CONTRACT.ir-versioning",
+      "cases": [
+        "API-01.versioned-schema",
+        "API-01.malformed-json",
+        "API-01.legacy-v1",
+        "API-01.previous-v2-reader",
+        "API-01.explicit-migration-refusal"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "API-02",
+      "concept": "CONTRACT.source-and-symbol-evidence",
+      "cases": [
+        "API-02.utf16-spans",
+        "API-02.lexical-target",
+        "API-02.lexical-capture",
+        "API-02.stable-symbols",
+        "API-02.authentic-facts",
+        "API-02.opaque-unverified"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "API-03",
+      "concept": "CONTRACT.project-resolution",
+      "cases": [
+        "API-03.exact-native-declaration",
+        "API-03.contains-native-declaration",
+        "API-03.namespace-module",
+        "API-03.nodenext-extensionless",
+        "API-03.missing-decoy-case-ambiguity",
+        "API-03.type-value-lanes",
+        "API-03.external-ambient",
+        "API-03.host-isolation"
+      ],
+      "refinement": "inventory_only"
+    },
+    {
+      "family": "API-04",
+      "concept": "CONTRACT.reproducibility",
+      "cases": [
+        "API-04.frozen-slices",
+        "API-04.closed-real-maps",
+        "API-04.compiler-config-variants",
+        "API-04.diagnostic-equivalence",
+        "API-04.graph-native-separate"
+      ],
+      "refinement": "inventory_only"
+    }
+  ],
+  "variants": [
+    {
+      "id": "TS.callable.declaration-hoisting",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "name": "explicit",
+        "placement": "module",
+        "execution": "sync",
+        "body": "statement",
+        "bindingProvenance": "declaration",
+        "runtimeName": "explicit"
+      },
+      "cases": [
+        "FUNC-01.function"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Before/after declaration call, exact declaration and lexical binding; original/reprint diagnostics and runtime.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.nested-declaration",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "name": "explicit",
+        "placement": "nested",
+        "receiver": "dynamic",
+        "bindingProvenance": "declaration",
+        "runtimeName": "explicit"
+      },
+      "cases": [
+        "FUNC-01.function",
+        "FUNC-03.self-recursion"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Nested declaration capture/shadowing, no invented global target.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.default-anonymous-declaration",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "name": "anonymous",
+        "placement": "default-export",
+        "bindingProvenance": "none",
+        "runtimeName": "default"
+      },
+      "cases": [
+        "FUNC-01.function",
+        "MOD-04.runtime-default-export"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Default export anonymous declaration distinct from explicit local name; exact native binding/export.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion",
+        "nativeProjectResolution"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.export-named-declaration",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "name": "explicit",
+        "placement": "export",
+        "bindingProvenance": "declaration",
+        "runtimeName": "explicit"
+      },
+      "cases": [
+        "FUNC-01.function"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Exported named declaration and terminal origin; no guessed alias.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion",
+        "nativeProjectResolution"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.named-expression-self-binding",
+      "dimension": "callable",
+      "traits": {
+        "form": "function-expression",
+        "name": "explicit",
+        "receiver": "dynamic",
+        "body": "statement",
+        "execution": "sync",
+        "bindingProvenance": "self-local",
+        "runtimeName": "explicit"
+      },
+      "cases": [
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-03.self-recursion"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Named expression recursive self-binding shadows outer name; not hoisted or exported; source spans and runtime.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.anonymous-expression-inferred-name",
+      "dimension": "callable",
+      "traits": {
+        "form": "function-expression",
+        "name": "anonymous",
+        "receiver": "dynamic",
+        "execution": "sync",
+        "bindingProvenance": "outer-binding",
+        "runtimeName": "inferred"
+      },
+      "cases": [
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-03.arguments"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Anonymous syntax with inferred runtime name, dynamic this/arguments and receiver call vs detached; no explicit declaration name invented.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.anonymous-expression-iife",
+      "dimension": "callable",
+      "traits": {
+        "form": "function-expression",
+        "name": "anonymous",
+        "use": "iife",
+        "bindingProvenance": "none",
+        "runtimeName": "empty"
+      },
+      "cases": [
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-03.iife"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Immediate evaluation order, argument/default side effects and no fabricated target.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionExpression",
+        "CallExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.arrow-expression-lexical",
+      "dimension": "callable",
+      "traits": {
+        "form": "arrow",
+        "name": "absent",
+        "body": "expression",
+        "receiver": "lexical",
+        "use": "callback",
+        "execution": "sync",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
+      },
+      "cases": [
+        "FUNC-03.expression-arrow",
+        "FUNC-03.lexical-this",
+        "FUNC-03.arguments"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Expression arrow captures outer this/arguments in nested ordinary owner; runtime and source spans. Test assigned arrow (inferred runtime name, outer variable binding) versus inline callback (no explicit syntax name or self-local binding; runtime name only as actually observed).",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "ArrowFunction"
+      ]
+    },
+    {
+      "id": "TS.callable.arrow-block-lexical",
+      "dimension": "callable",
+      "traits": {
+        "form": "arrow",
+        "name": "absent",
+        "body": "statement",
+        "receiver": "lexical",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
+      },
+      "cases": [
+        "FUNC-03.block-arrow",
+        "FUNC-03.lexical-this",
+        "FUNC-03.arguments",
+        "FUNC-01.method"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Block arrow nested in method, detached call retains receiver and arguments; exact local bindings.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "ArrowFunction"
+      ]
+    },
+    {
+      "id": "TS.callable.arrow-not-constructor",
+      "dimension": "callable",
+      "traits": {
+        "form": "arrow",
+        "receiver": "lexical",
+        "use": "construct",
+        "name": "absent",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
+      },
+      "cases": [
+        "FUNC-03.expression-arrow",
+        "EXPR-04.generic-new"
+      ],
+      "kind": "negative",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Legal attempted new arrow expression: compiler diagnostic/runtime TypeError, no constructible fact.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "ArrowFunction"
+      ]
+    },
+    {
+      "id": "TS.callable.method-instance",
+      "dimension": "callable",
+      "traits": {
+        "form": "method",
+        "placement": "class-instance",
+        "receiver": "class-instance",
+        "use": "call"
+      },
+      "cases": [
+        "FUNC-01.method"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Instance receiver and call target, extraction loses this as native semantics require.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.method-static",
+      "dimension": "callable",
+      "traits": {
+        "form": "method",
+        "placement": "class-static",
+        "receiver": "class-static"
+      },
+      "cases": [
+        "FUNC-01.method"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Static receiver differs from instance; inherited/static call and exact owner.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.method-object",
+      "dimension": "callable",
+      "traits": {
+        "form": "method",
+        "placement": "object",
+        "receiver": "dynamic"
+      },
+      "cases": [
+        "FUNC-01.method"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Object method computed name evaluation and receiver, distinguish ordinary function property.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.constructor-derived",
+      "dimension": "callable",
+      "traits": {
+        "form": "constructor",
+        "placement": "class-instance",
+        "receiver": "class-instance",
+        "use": "construct"
+      },
+      "cases": [
+        "FUNC-01.constructor",
+        "FUNC-02.parameter-property"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Derived super/field/write sequencing; authentic parameter property syntax or explicit opaque.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "Constructor"
+      ]
+    },
+    {
+      "id": "TS.callable.getter",
+      "dimension": "callable",
+      "traits": {
+        "form": "getter",
+        "placement": "class-instance"
+      },
+      "cases": [
+        "FUNC-01.getter"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Getter invocation via read differs from method; real access span and effect.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "GetAccessor"
+      ]
+    },
+    {
+      "id": "TS.callable.setter",
+      "dimension": "callable",
+      "traits": {
+        "form": "setter",
+        "placement": "class-instance"
+      },
+      "cases": [
+        "FUNC-01.setter"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Setter invocation via write differs from function call and read.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "SetAccessor"
+      ]
+    },
+    {
+      "id": "TS.callable.signature-overload-no-execution",
+      "dimension": "callable",
+      "traits": {
+        "form": "signature",
+        "body": "none",
+        "execution": "none",
+        "receiver": "none",
+        "runtimeName": "not-applicable"
+      },
+      "cases": [
+        "FUNC-01.overload",
+        "FUNC-02.signature-no-body"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Ordered overload declarations and implementation; signature has no executable body or invented runtime fact.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "portableConversion"
+      ],
+      "notApplicableAxes": {
+        "runtimeSemantics": "Signature has no executable body; the implementation is covered by executable callable variants."
+      },
+      "nativeKinds": [
+        "FunctionDeclaration",
+        "MethodSignature",
+        "CallSignature"
+      ]
+    },
+    {
+      "id": "TS.callable.optional-rest-default",
+      "dimension": "callable",
+      "traits": {
+        "parameters": [
+          "plain",
+          "optional",
+          "default",
+          "rest",
+          "destructured"
+        ]
+      },
+      "cases": [
+        "FUNC-01.plain-parameter",
+        "FUNC-02.optional-parameter",
+        "FUNC-02.default-parameter",
+        "FUNC-02.rest-parameter",
+        "BIND-02.destructured-parameter"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Exact parameter patterns/default order, omitted/rest calls, destructure errors; no implicit value guessing.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration",
+        "FunctionExpression",
+        "ArrowFunction",
+        "MethodDeclaration",
+        "Parameter"
+      ]
+    },
+    {
+      "id": "TS.callable.typed-this",
+      "dimension": "callable",
+      "traits": {
+        "form": "function-expression",
+        "parameters": "typed-this",
+        "receiver": "dynamic"
+      },
+      "cases": [
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-02.typed-this"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Typed receiver parameter not counted as runtime argument; lexical arrow counterexample.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.generic-constraint-and-default",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "generic": [
+          "plain",
+          "constraint",
+          "default",
+          "const"
+        ]
+      },
+      "cases": [
+        "FUNC-04.generic-function",
+        "FUNC-04.constraint",
+        "FUNC-04.default-type-param",
+        "FUNC-04.variance-const-modifiers"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Each legal modifier/constraint/default form; exact diagnostics; type erasure and runtime.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.async-declaration",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "execution": "async"
+      },
+      "cases": [
+        "FUNC-05.async-function",
+        "FUNC-05.await-expression"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Await microtask/thenable/rejection/finally order, compiler parity.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration",
+        "AwaitExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.async-named-and-anonymous-expression",
+      "dimension": "callable",
+      "traits": {
+        "form": "function-expression",
+        "name": [
+          "explicit",
+          "anonymous"
+        ],
+        "execution": "async",
+        "bindingProvenance": [
+          "self-local",
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "explicit",
+          "inferred",
+          "empty"
+        ]
+      },
+      "cases": [
+        "FUNC-05.async-function",
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-03.self-recursion"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Both forms, self recursion/capture/arguments, thenable and rejection.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionExpression",
+        "AwaitExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.async-arrow-lexical-generic",
+      "dimension": "callable",
+      "traits": {
+        "form": "arrow",
+        "execution": "async",
+        "receiver": "lexical",
+        "generic": "plain",
+        "name": "absent",
+        "bindingProvenance": [
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "inferred",
+          "empty"
+        ]
+      },
+      "cases": [
+        "FUNC-05.async-arrow",
+        "FUNC-03.lexical-this",
+        "FUNC-04.generic-function"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Generic async arrow captures receiver; expression and block body; native diagnostic and runtime.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "ArrowFunction",
+        "AwaitExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.async-method",
+      "dimension": "callable",
+      "traits": {
+        "form": "method",
+        "placement": [
+          "class-instance",
+          "class-static",
+          "object"
+        ],
+        "execution": "async"
+      },
+      "cases": [
+        "FUNC-05.async-function",
+        "FUNC-01.method"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Each context: receiver, rejection, await order; no assumed support from async declaration.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "MethodDeclaration",
+        "AwaitExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.generator-declaration",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "execution": "generator"
+      },
+      "cases": [
+        "FUNC-06.generator-function",
+        "FUNC-06.yield",
+        "FUNC-06.yield-star",
+        "FUNC-06.generator-abrupt-completion"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Yield/yield* order, lazy start, return/throw/finally.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration",
+        "YieldExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.generator-expression",
+      "dimension": "callable",
+      "traits": {
+        "form": "function-expression",
+        "name": [
+          "explicit",
+          "anonymous"
+        ],
+        "execution": "generator",
+        "bindingProvenance": [
+          "self-local",
+          "outer-binding",
+          "none"
+        ],
+        "runtimeName": [
+          "explicit",
+          "inferred",
+          "empty"
+        ]
+      },
+      "cases": [
+        "FUNC-06.generator-function",
+        "FUNC-03.ordinary-function-expression",
+        "FUNC-06.yield",
+        "FUNC-06.generator-abrupt-completion"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Named self-binding and anonymous forms; iteration and abrupt close semantics.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionExpression",
+        "YieldExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.generator-method",
+      "dimension": "callable",
+      "traits": {
+        "form": "method",
+        "placement": [
+          "class-instance",
+          "class-static",
+          "object"
+        ],
+        "execution": "generator"
+      },
+      "cases": [
+        "FUNC-06.generator-method",
+        "FUNC-06.yield",
+        "FUNC-06.yield-star",
+        "FUNC-06.generator-abrupt-completion"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "All three contexts: instance and static class generators and object generator; receiver identity, delegated return and cleanup, exact spans and runtime order; no assumed support from generator declaration.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "MethodDeclaration",
+        "YieldExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.async-generator-forms",
+      "dimension": "callable",
+      "traits": {
+        "form": [
+          "declaration",
+          "function-expression",
+          "method"
+        ],
+        "execution": "async-generator"
+      },
+      "cases": [
+        "FUNC-05.async-generator",
+        "FUNC-05.async-iterable",
+        "FUNC-06.yield",
+        "FUNC-06.yield-star",
+        "FUNC-06.generator-abrupt-completion"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "All three syntax forms; async iterator next/return/throw, await/yield and cleanup ordering.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration",
+        "FunctionExpression",
+        "MethodDeclaration",
+        "YieldExpression",
+        "AwaitExpression"
+      ]
+    },
+    {
+      "id": "TS.trivia.line-leading-trailing",
+      "dimension": "trivia",
+      "traits": {
+        "form": "line",
+        "placement": [
+          "file-leading",
+          "node-leading",
+          "node-trailing",
+          "file-trailing"
+        ],
+        "role": "plain",
+        "retention": [
+          "exact-text",
+          "attachment-order"
+        ]
+      },
+      "cases": [
+        "LEX-03.comments"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Real comment tokens, exact text/UTF16 spans, order and owner; leading/trailing plain comments currently lost.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "SingleLineCommentTrivia"
+      ]
+    },
+    {
+      "id": "TS.trivia.block-inline-dangling",
+      "dimension": "trivia",
+      "traits": {
+        "form": "block",
+        "placement": [
+          "inline",
+          "between-tokens",
+          "dangling"
+        ],
+        "role": "plain",
+        "retention": [
+          "exact-text",
+          "attachment-order"
+        ]
+      },
+      "cases": [
+        "LEX-03.comments"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Inline, between-token and unattached block comments; never arbitrarily attach to nearest AST node.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "MultiLineCommentTrivia"
+      ]
+    },
+    {
+      "id": "TS.trivia.jsdoc-attached",
+      "dimension": "trivia",
+      "traits": {
+        "form": "doc",
+        "placement": "node-leading",
+        "role": "documentation",
+        "scope": "node",
+        "retention": [
+          "exact-text",
+          "attachment-order"
+        ]
+      },
+      "cases": [
+        "LEX-03.jsdoc",
+        "FUNC-01.function",
+        "FUNC-01.method",
+        "FUNC-01.overload"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "JSDoc on declaration, method, overload, type; raw tags and recognized compiler meaning separately.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "MultiLineCommentTrivia",
+        "JSDocComment"
+      ]
+    },
+    {
+      "id": "TS.trivia.directives-governed-line",
+      "dimension": "trivia",
+      "traits": {
+        "form": [
+          "line",
+          "block"
+        ],
+        "role": "compiler-directive",
+        "scope": "line",
+        "retention": "opaque-preservation"
+      },
+      "cases": [
+        "LEX-03.ts-directives"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Compiler-recognized @ts-ignore/expect-error inside same statement preserve actual governed line, diagnostic identity.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "SingleLineCommentTrivia",
+        "MultiLineCommentTrivia"
+      ]
+    },
+    {
+      "id": "TS.trivia.directives-outside-boundary",
+      "dimension": "trivia",
+      "traits": {
+        "form": "line",
+        "role": "compiler-directive",
+        "placement": "file-leading",
+        "scope": "file",
+        "retention": "explicit-refusal",
+        "negative": "invalid-placement"
+      },
+      "cases": [
+        "LEX-03.ts-directives"
+      ],
+      "kind": "negative",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Outside owned statement/file pragma fail closed at exact source range; no moved directive.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "SingleLineCommentTrivia"
+      ]
+    },
+    {
+      "id": "TS.trivia.triple-slash",
+      "dimension": "trivia",
+      "traits": {
+        "form": "triple-slash",
+        "role": "compiler-directive",
+        "scope": "file",
+        "placement": "file-leading",
+        "retention": "explicit-refusal"
+      },
+      "cases": [
+        "LEX-03.triple-slash"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Compiler-recognized triple slash reference, exact span and position/refusal; not ordinary line comment.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "SingleLineCommentTrivia"
+      ]
+    },
+    {
+      "id": "TS.trivia.shebang",
+      "dimension": "trivia",
+      "traits": {
+        "form": "shebang",
+        "role": "interpreter-marker",
+        "scope": "file",
+        "placement": "file-leading",
+        "retention": "explicit-refusal"
+      },
+      "cases": [
+        "LEX-03.shebang"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Only actual file-start interpreter marker; exact range/refusal, not comment syntax.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "ShebangTrivia"
+      ]
+    },
+    {
+      "id": "TS.trivia.source-map-directive",
+      "dimension": "trivia",
+      "traits": {
+        "form": [
+          "line",
+          "block"
+        ],
+        "role": "tool-directive",
+        "scope": "file",
+        "retention": "explicit-refusal"
+      },
+      "cases": [
+        "LEX-03.ts-directives"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Actual sourceURL/sourceMappingURL tokens separately from strings/templates.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "SingleLineCommentTrivia",
+        "MultiLineCommentTrivia"
+      ]
+    },
+    {
+      "id": "TS.trivia.string-directive-prologue",
+      "dimension": "trivia",
+      "traits": {
+        "form": "string-directive",
+        "role": "runtime-directive",
+        "scope": "node",
+        "retention": "exact-text"
+      },
+      "cases": [
+        "LEX-03.ts-directives"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "use strict is executable directive prologue string statement, not comment; preserve or refuse rather than drop.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment",
+        "runtimeSemantics"
+      ],
+      "nativeKinds": [
+        "ExpressionStatement",
+        "StringLiteral"
+      ]
+    },
+    {
+      "id": "TS.trivia.comment-like-literal-negative",
+      "dimension": "trivia",
+      "traits": {
+        "form": [
+          "line",
+          "block"
+        ],
+        "negative": [
+          "literal-delimiter",
+          "template-delimiter",
+          "regex-delimiter"
+        ]
+      },
+      "cases": [
+        "LEX-03.comments",
+        "LEX-03.ts-directives"
+      ],
+      "kind": "negative",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Comment-looking string/template/regex content yields no comment or directive facts.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "SingleLineCommentTrivia",
+        "MultiLineCommentTrivia",
+        "StringLiteral",
+        "TemplateExpression",
+        "RegularExpressionLiteral"
+      ]
+    },
+    {
+      "id": "TS.trivia.linebreak-and-utf16",
+      "dimension": "trivia",
+      "traits": {
+        "form": [
+          "line",
+          "block"
+        ],
+        "negative": "line-break-sensitive",
+        "placement": "between-tokens"
+      },
+      "cases": [
+        "LEX-03.comments",
+        "LEX-01.unicode-range",
+        "LEX-01.crlf-range"
+      ],
+      "kind": "negative",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "CRLF, astral character and return/* newline */ expression ASI; preserve exact ranges and actual runtime grouping.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment",
+        "runtimeSemantics"
+      ],
+      "nativeKinds": [
+        "SingleLineCommentTrivia",
+        "MultiLineCommentTrivia"
+      ]
+    },
+    {
+      "id": "TS.callable.invalid-variance-parameter",
+      "dimension": "callable",
+      "traits": {
+        "form": "declaration",
+        "generic": "variance"
+      },
+      "cases": [
+        "FUNC-04.variance-const-modifiers"
+      ],
+      "kind": "negative",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Legal parser input with invalid variance modifier on function type parameter: preserve compiler diagnostic or explicit refusal, no type fact.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration"
+      ],
+      "notApplicableAxes": {
+        "runtimeSemantics": "Invalid type-parameter modifier is a diagnostic control, not a valid executable callable target."
+      }
+    },
+    {
+      "id": "TS.callable.return-inference",
+      "dimension": "callable",
+      "traits": {
+        "form": [
+          "declaration",
+          "function-expression",
+          "arrow",
+          "method"
+        ]
+      },
+      "cases": [
+        "FUNC-01.return-inference"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Explicit/omitted return annotations, inferred void and value returns; compiler inference not guessed, exact diagnostics and behavior.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "FunctionDeclaration",
+        "FunctionExpression",
+        "ArrowFunction",
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "id": "TS.callable.generic-method-instantiation",
+      "dimension": "callable",
+      "traits": {
+        "form": "method",
+        "generic": [
+          "plain",
+          "constraint",
+          "default"
+        ],
+        "use": "call"
+      },
+      "cases": [
+        "FUNC-04.generic-method",
+        "FUNC-04.instantiation-expression"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Generic method, generic callable instantiation expression, receiver and erased type arguments; actual compiler selected declaration.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "MethodDeclaration",
+        "ExpressionWithTypeArguments",
+        "CallExpression"
+      ]
+    },
+    {
+      "id": "TS.callable.computed-private-member",
+      "dimension": "callable",
+      "traits": {
+        "form": "method",
+        "placement": "class-instance",
+        "receiver": "class-instance"
+      },
+      "cases": [
+        "FUNC-01.method",
+        "CLASS-01.method"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Computed/private member identity and computed key evaluation order; no invented lexical property declaration.",
+      "axes": [
+        "parseValidation",
+        "structuredIr",
+        "sourceSpans",
+        "lexicalLinks",
+        "facts",
+        "nativeReprintIr",
+        "nativeAst",
+        "nativeDiagnostics",
+        "runtimeSemantics",
+        "portableConversion"
+      ],
+      "nativeKinds": [
+        "MethodDeclaration",
+        "ComputedPropertyName",
+        "PrivateIdentifier"
+      ]
+    },
+    {
+      "id": "TS.trivia.block-leading-trailing",
+      "dimension": "trivia",
+      "traits": {
+        "form": "block",
+        "placement": [
+          "file-leading",
+          "node-leading",
+          "node-trailing",
+          "file-trailing"
+        ],
+        "role": "plain",
+        "retention": [
+          "exact-text",
+          "attachment-order"
+        ]
+      },
+      "cases": [
+        "LEX-03.comments"
+      ],
+      "kind": "positive",
+      "applicability": "legal",
+      "support": "untested",
+      "evidence": "none",
+      "obligation": "required",
+      "oracle": "Ordinary non-doc block comments at file start/end, before declaration and after statement, including multi-line and same-line forms; independently locate exact delimiters, UTF16 spans and stable source attachment/order; no guessed JSDoc or directive role.",
+      "axes": [
+        "parseValidation",
+        "sourceSpans",
+        "nativeAst",
+        "nativeDiagnostics",
+        "triviaRetention",
+        "triviaAttachment"
+      ],
+      "nativeKinds": [
+        "MultiLineCommentTrivia"
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "TS.callable.arrow-generator-syntax",
+      "dimension": "callable",
+      "traits": {
+        "form": "arrow",
+        "execution": "generator"
+      },
+      "applicability": "not_applicable",
+      "reason": "TypeScript has no generator arrow syntax; function and method generators are separate legal forms."
+    },
+    {
+      "id": "TS.callable.arrow-signature-no-body",
+      "dimension": "callable",
+      "traits": {
+        "form": "arrow",
+        "body": "none"
+      },
+      "applicability": "not_applicable",
+      "reason": "Arrow expression requires a body; function type and overload signatures are separate forms."
+    },
+    {
+      "id": "TS.trivia.nested-block-comment-delimiter",
+      "dimension": "trivia",
+      "traits": {
+        "form": "block"
+      },
+      "applicability": "not_applicable",
+      "reason": "TypeScript block comments do not nest; delimiter-like interior text is lexical input, not a nested comment."
+    }
+  ]
+}

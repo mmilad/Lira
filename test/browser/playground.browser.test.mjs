@@ -56,13 +56,76 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   await until(() => document.querySelector("#validation").classList.contains("error"));
   assert.match(await page.textContent("#validation"), /^Line 3, column \d+ · and returns one of its operands/);
 
-  // TypeScript input runs the compiler in the worker; opaque syntax keeps TS
-  // output and refuses Python with the keyword.
+  // The native optional call stays in TypeScript and blocks Python (LIRA-120).
   await page.selectOption("#language", "ts");
   await edit("export function f(xs: number[]): void { xs?.push(5) }");
   assert.match(await show("ts", "xs?.push"), /xs\?\.push\(5\)/);
-  await page.check('input[name="target"][value="py"]');
-  await until(() => /ts\.syntax\./.test(document.querySelector("#generated").textContent));
+  const refusal = await show("py", "ts.expression");
+  assert.ok(refusal.includes("This call statement requires TypeScript receiver semantics (LIRA-120)."));
+
+  // LIRA-126: exercise the exact served native type module, including a literal and readonly tuple.
+  await edit("export function f(xs: readonly [value: 1, rest?: string]): 1 { return xs[0] }");
+  assert.match(await show("ts", "readonly [value: 1, rest?: string]"), /readonly \[value: 1, rest\?: string\]/);
+  await show("json", '"kind": "ts.readonly_tuple"');
+  await show("py", "ts.type.readonly_tuple");
+  await edit("export type Fn<T> = (value: T, fallback?: T) => T;");
+  assert.match(await show("ts", "type Fn<T>"), /type Fn<T> = \(value: T, fallback\?: T\) => T/);
+  await show("json", '"op": "ts.type_alias"');
+  await show("py", "ts.type_alias");
+
+  // LIRA-139: the served compiler validates exact native projections and
+  // source maps without trace markers, including genuine child ranges.
+  const projectedSource="export function f(){let a=1,b=a+1;function h(){return b}return h();}";
+  await edit(projectedSource);
+  await show("ts", "let a=1,b=a+1;");
+  await show("json", '"op": "ts.nested_function"');
+  await show("py", "ts.variable_group");
+  const projected=await page.evaluate(async source=>{
+    const api=await import("/api/typescript.mjs");
+    const r=api.convert({from:"ts",source},{target:"ts",sourceMap:true});
+    const f=r.files[0],m=f?.map?.find(m=>m.path==="/body/0/body/0/declarations/1");
+    return {ok:r.ok,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
+  },projectedSource);
+  assert.deepEqual(projected,{ok:true,mapped:"b=a+1",original:"b=a+1"});
+
+  // LIRA-145: checked whole-class projection and genuine computed key ranges.
+  const classSource="const key='x';export class C{[key](){return this;}}";
+  await edit(classSource);
+  await show("ts", "[key](){return this;}");
+  await show("json", '"op": "ts.computed_member"');
+  await show("py", "ts.computed_member");
+  const computed=await page.evaluate(async source=>{
+    const api=await import("/api/typescript.mjs");
+    const r=api.convert({from:"ts",source},{target:"ts",sourceMap:true}),f=r.files[0];
+    const m=f?.map?.find(m=>m.path==="/body/1/members/0/key");
+    return {ok:r.ok,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
+  },classSource);
+  assert.deepEqual(computed,{ok:true,mapped:"key",original:"key"});
+
+  // LIRA-147: exact async projection and genuine await operand source map.
+  const asyncSource="const f=async(n:number)=>await n;export function g(){(async()=>await 1)().then(f);}";
+  await edit(asyncSource);
+  await show("ts", "async(n:number)=>await n");
+  await show("json", '"kind": "ts.native_callable"');
+  await show("py", "ts.native_callable");
+  const nativeAsync=await page.evaluate(async source=>{
+    const api=await import("/api/typescript.mjs");
+    const r=api.convert({from:"ts",source},{target:"ts",sourceMap:true}),f=r.files[0];
+    const m=f?.map?.find(m=>m.path==="/body/0/init/expression/expr");
+    return {ok:r.ok,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
+  },asyncSource);
+  assert.deepEqual(nativeAsync,{ok:true,mapped:"n",original:"n"});
+  const strictTrivia=await page.evaluate(async()=>{
+    const {convert}=await import('/api/typescript.mjs');
+    const source='// head\nexport const x=1; // tail';
+    const r=convert({from:'ts',source,sourceTrivia:'preserve'},{target:['ts','json'],sourceMap:true});
+    const f=r.files.find(f=>f.target==='ts'),j=r.files.find(f=>f.target==='json'),m=f?.map?.find(m=>m.path==='/module/tsTrivia/gaps/0/parts/0');
+    return {ok:r.ok,version:j&&JSON.parse(j.code).version,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end),tail:f?.code.endsWith('// tail')};
+  });
+  assert.deepEqual(strictTrivia,{ok:true,version:3,mapped:'// head',original:'// head',tail:true});
+
+
+
 
   await page.selectOption("#language", "py");
   await edit("def triple(x: float) -> float:\n    return x * 3.0");

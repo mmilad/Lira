@@ -135,19 +135,40 @@ test("formatting is incidental, unlike receiver, order, accessor and binding", (
 
 test("nested unmodeled syntax stays opaque at the smallest enclosing node", () => {
   for (const [code, syntax, path] of [
-    ["function f(u: User) { return u?.name }", "PropertyAccessExpression.QuestionDotToken", "/body/1/body/0/value"],
-    ["function f() { throw 42 }", "ThrowStatement", "/body/1/body/0"],
-    ["function f() { return [1, ...xs] }", "SpreadElement", "/body/1/body/0/value/elements/1"],
-    ["function f() { return a ?? b }", "BinaryExpression.QuestionQuestionToken", "/body/1/body/0/value"],
-    ["function f() { return x as number }", "AsExpression", "/body/1/body/0/value"],
-    ["function f(): void { doSomething<string>() }", "ExpressionStatement", "/body/1/body/0"],
-    ["function f(): number { const x = 1; return x++ }", "PostfixUnaryExpression.PlusPlusToken", "/body/1/body/1/value"],
+    ["function f() { do {} while (false); }", "DoStatement", "/body/1/body/0"],
   ]) {
     const r = roundTrip(typed + "\n" + code);
     assert.ok(r.ok, code);
     assert.deepEqual(keywordsOf(r.before.ir).filter(k => isOpaqueKeyword(k.keyword)), [{ keyword: "ts.syntax." + syntax, path }], code);
     assert.equal(emit(r.before.ir, "py").code, null, code);
   }
+  // LIRA-143: retain the original remainder source: it now has real operands,
+  // authentic span/link and still refuses portable output.
+  const remainderSource=typed+"\nfunction f(): number { const x = 1; return x % 2 }";
+  const remainder=roundTrip(remainderSource),p="/body/1/body/1/value";
+  assert.ok(remainder.ok);assert.deepEqual(keywordsOf(remainder.before.ir).filter(k=>isOpaqueKeyword(k.keyword)),[]);
+  assert.deepEqual(remainder.before.ir.body[1].body[1].value,{kind:"ts.binary_operator",operator:"%",left:{kind:"ref",name:"x"},right:{kind:"literal",type:"number",value:2},text:"x % 2"});
+  assert.equal(remainderSource.slice(remainder.before.spans[p].start,remainder.before.spans[p].end),"x % 2");
+  assert.ok(remainder.before.links.some(l=>l.at===p+"/left"&&l.binding==="/body/1/body/0"));
+  for(const target of ["dsl","py"])assert.ok(emit(remainder.before.ir,target).errors.some(e=>e.keyword==="ts.binary_operator"&&e.path===p));
+  // LIRA-122: formerly opaque roots are now explicitly native-only.
+  for (const [source, keyword] of [["function f(u: User) { return u!.name }", "ts.chain"],
+    ["function f() { return x as number }", "ts.as"], ["function f() { return a ?? b }", "ts.nullish"], ["function f() { return [1, ...xs] }", "ts.spread"],
+    ["function f() { throw 42 }", "ts.throw"], ["function f(): number { let x = 1; return x++ }", "ts.update_expression"],
+    ["function f(): void { doSomething<string>() }", "ts.expression"]]) {
+    const recovered = roundTrip(typed + "\n" + source);
+    assert.ok(recovered.ok, source);
+    assert.deepEqual(keywordsOf(recovered.before.ir).filter(k => isOpaqueKeyword(k.keyword)), []);
+    assert.ok(emit(recovered.before.ir, "py").errors.some(e => e.keyword === keyword));
+  }
+  // LIRA-118 (D117): the former opaque optional access is a TypeScript-only
+  // chain at the same path; Python is still refused there, with ts.chain.
+  const r = roundTrip(typed + "\nfunction f(u: User) { return u?.name }");
+  assert.ok(r.ok);
+  assert.deepEqual(r.before.ir.body[1].body[0].value, { kind: "ts.chain", base: { kind: "ref", name: "u" },
+    segments: [{ segment: "property", name: "name", optional: true }] });
+  assert.deepEqual(keywordsOf(r.before.ir).filter(k => isOpaqueKeyword(k.keyword)), []);
+  assert.ok(emit(r.before.ir, "py").errors.some(e => e.keyword === "ts.chain" && e.path === "/body/1/body/0/value"));
 });
 
 test("a reference into opaque text is bound as opaque, never as external", () => {

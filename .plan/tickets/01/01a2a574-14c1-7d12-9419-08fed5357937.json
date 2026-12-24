@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a574-14c1-7d12-9419-08fed5357937",
+  "number": 128,
+  "title": "Model native TypeScript function annotations and type aliases",
+  "kind": "feature",
+  "description": "Represent native function types with exact binder names and modifiers, and type alias declarations with ordered generic bounds, recursive and opaque nested types; preserve type/value lane without invented runtime declarations.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Immer and VSCode retain native function annotations and three callback-related type aliases opaque.",
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and spans",
+      "met": true
+    },
+    {
+      "text": "Compiler assignability, modifiers, grouping and diagnostics",
+      "met": true
+    },
+    {
+      "text": "Type/value lane and no invented runtime facts",
+      "met": true
+    },
+    {
+      "text": "Strict JSON v2, previous-reader rejection and portable refusal",
+      "met": true
+    },
+    {
+      "text": "Six strict frozen, closed benchmark, package and Chrome",
+      "met": true
+    },
+    {
+      "text": "Matrix literal evidence and independent review",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T00:29:37.857Z",
+  "updatedAt": "2026-12-24T00:52:43.580Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on coordinator publishing and merging the independently reviewed PR into develop; neither has happened yet. Exact code b6b3bec27c6ad255aeabe987e71b2aa3b42f3bdf, matrix 5235fb287d020169ef2bd240298507c8a982feed, diagnostic correction 3992415a515e62d48ef0269ef5cbadced7de9fad independently approved. All eight real callback and alias roots structured with authentic ranges; arraysFind fully modeled. Compiler-proven invalid predicate/generic alias forms retain exact text and diagnostics; no guessed runtime facts. Unsupported nested type children remain explicit opaque, namespace/interface scope not claimed. Seven new matrix cases only per named assertions, 55/298 declared, no semantic attestation or readiness.",
+    "verifiedBy": "Independent exact 3992415 review 22/22 diagnostic probes and 11/11 focused with actual eight frozen roots; author final combined f45b87b 792/792 full no skips incl actual Chrome; fresh offline package 1/1; frozen 6/6 strict, native evidence/diagnostic/graph unchanged; authored closed 6/6; actual real eight-file gate exit0, all12 receipts 1/1 identical nonempty normalized TAP digests; matrix lint/report pass, ready exit1. Previous-reader rejection verified on exact prior baseline.",
+    "changedFiles": [
+      ".plan/tickets/01/01a2a586-bdae-71d0-a7a5-344fe5c62baf.json"
+    ],
+    "commits": [
+      "f45b87baa49a376fc7d8e5acd4ad88cc73c15c06"
+    ]
+  },
+  "completedAt": "2026-12-24T00:52:43.580Z"
+}

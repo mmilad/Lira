@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a842-7406-7e5e-a299-a0cb3fc873d3",
+  "number": 157,
+  "title": "Correct general shared shorthand value binding provenance",
+  "kind": "bug",
+  "description": "Shared structured shorthand x and missing may receive property instead of value symbols, reporting genuine local as external and TS18004 unresolved shorthand as false external binding. Correct with compiler shorthand value symbol and retain honest declarations/captures, lexical/facts, native runtime and diagnostic evidence. Not part of LIRA-156 narrow arguments fix.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Actual local parameter and declared shadow shorthand binds correctly",
+      "met": false
+    },
+    {
+      "text": "Missing shorthand TS18004 never fabricates external binding",
+      "met": false
+    },
+    {
+      "text": "Check property identities, destructuring, captures and native versus shared paths",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and integrated tests",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:34:17.094Z",
+  "updatedAt": "2026-12-24T13:34:26.042Z",
+  "repro": {
+    "steps": [
+      "Import native TS function f(x:number){return {x}",
+      "}",
+      "Import native TS function g(){return {missing}",
+      "}",
+      "Inspect structured shorthand reference and compiler diagnostic"
+    ],
+    "expected": "Actual parameter x is bound, missing is unresolved and TS18004 retained",
+    "actual": "Shared shorthand may mark both x and missing incorrectly external by observing a property symbol"
+  }
+}

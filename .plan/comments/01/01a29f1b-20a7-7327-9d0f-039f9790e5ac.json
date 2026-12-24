@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f1b-20a7-7327-9d0f-039f9790e5ac",
+  "ticketId": "01a28533-d088-7aa3-93ec-157bc7a607f5",
+  "body": "TS-first gates: (1) explicit project ESM links, missing/ambiguous/re-export/type-only controls; (2) measured directive/trivia and structural evidence (LIRA-27/87: nested functions, receiver captures, opaque effects); (3) accepted type and signature fidelity (LIRA-33/84: constraints, generic methods, optional/rest/destructured parameters and null vs undefined); (4) control-flow fidelity (LIRA-29/32/87: optional chains, equality, await, loops, exits and cleanup); (5) freeze >=3 exact-revision multi-file projects and report files/declarations/bodies accepted, opaque and refused separately, exact links, TS→IR/facts→TS AST/compiler diagnostic parity and trusted runtime fixtures. Track shared DSL/Python portability separately; Recognizer validation after native TS gate.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T18:54:44.903Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a81b-3f38-75a7-92c2-b9b634f91029",
+  "ticketId": "01a2a81b-346a-71cc-b1a2-0da2005be9b8",
+  "body": "Team handoff | integrated validation | Claude | independent reviewer | product c21f7ae approved after lexical corrections and manifest11 repin. Test-only 9139ca7 and matrix-only 34777f4 successor; integrated perf exact 8d777945 in fedf2aa. Actual standalone49 pass, final integrated gates pending; no remote writes.",
+  "author": "Claude",
+  "createdAt": "2026-12-24T12:51:27.672Z"
+}

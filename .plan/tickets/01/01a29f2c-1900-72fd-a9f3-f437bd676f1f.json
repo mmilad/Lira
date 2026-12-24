@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f2c-1900-72fd-a9f3-f437bd676f1f",
+  "number": 101,
+  "title": "Preserve lowered TypeScript parameter-property receiver bindings",
+  "kind": "bug",
+  "description": "Frozen VS Code arrays.ts at 912bb683695358a54ae0c670461738984cbb5b95 (blob 9035ffd9f18229dd019830545de1b919dedbf89d) fails native roundtrip at Permutation constructor's lowered assignment. IR and diagnostic counts agree, but a receiver link only appears after emitting and re-importing the explicit assignment.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Minimal parameter property and explicit assignment control",
+      "met": false
+    },
+    {
+      "text": "Verify correct constructor receiver ownership and value binding",
+      "met": false
+    },
+    {
+      "text": "No fabricated real source span for generated synthetic target",
+      "met": false
+    },
+    {
+      "text": "Re-evaluate frozen VS Code arrays.ts separately from compiler/graph parity",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Call TypeScript roundTrip on export class P { constructor(private xs: number) {} }",
+      "Compare the parameter-property lowering to an explicit private xs field and constructor assignment"
+    ],
+    "expected": "Equivalent trustworthy receiver and parameter links through lowering and native roundtrip; keep exact original and generated span policy.",
+    "actual": "structure-changed: only normalized value binding before, additional target/this binding to the constructor after."
+  },
+  "createdAt": "2026-12-22T19:13:17.056Z",
+  "updatedAt": "2026-12-22T19:59:01.500Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reviewed and merged PR #27 exclusively to develop at ceca753. All six pinned TypeScript files now strict-roundtrip with partial opacity; VS Code arrays.ts 302 before/after links, complete project graph. Synthetic receiver gets binding, not fabricated source span. Stable main untouched.",
+    "verifiedBy": "Windows: npm test 525/525 incl Chrome, focused source and installed 15/15 each, package 1/1, pinned replay matches; independent installed 13/13 and real frozen baseline.",
+    "commits": [
+      "ceca7539ba05256a014aa28de85d2f4e09b97a43"
+    ]
+  },
+  "completedAt": "2026-12-22T19:59:01.500Z"
+}

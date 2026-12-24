@@ -52,6 +52,49 @@ export function compileUnit(source) {
   return { file, checker: program.getTypeChecker(), syntax, diagnostics };
 }
 
+// Raw identity: code, message and exact source excerpt, with multiplicity.
 export function fingerprint(diagnostics) {
   return diagnostics.map(({ code, message, text }) => JSON.stringify([code, message, text])).sort();
+}
+
+// LIRA-98: the printer writes every module specifier with double quotes, so
+// `from './is.js'` comes back as `from "./is.js"` and a module-not-found
+// diagnostic on it has a different excerpt for the same module. Only for
+// those diagnostic codes, and only when the diagnostic spans exactly the
+// string literal that is the module specifier of an import or export
+// declaration in the parsed file (with the same raw text as the excerpt),
+// the excerpt is replaced by the specifier's value and the declaration's
+// syntax shape (kinds, names, literal values, type-only and phase flags; no
+// quote style, positions or trivia). Every other diagnostic keeps its raw
+// identity. Code, message and multiplicity always count.
+const MODULE_NOT_FOUND = new Set([2307, 2792]);
+function syntaxShape(n) {
+  const shape = [n.kind];
+  if (typeof n.text === "string") shape.push(n.text);
+  if (n.isTypeOnly) shape.push("type-only");
+  if (n.phaseModifier) shape.push(n.phaseModifier);
+  ts.forEachChild(n, child => { shape.push(syntaxShape(child)); });
+  return shape;
+}
+function specifierDeclaration(file, start, end) {
+  let found = null;
+  (function visit(n) {
+    if (found || n.end < start || n.pos > end) return;
+    if ((ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier) &&
+        n.moduleSpecifier.getStart(file) === start && n.moduleSpecifier.end === end) { found = n; return; }
+    ts.forEachChild(n, visit);
+  })(file);
+  return found;
+}
+export function diagnosticIdentity(d, file) {
+  const declaration = MODULE_NOT_FOUND.has(d.code) ? specifierDeclaration(file, d.start, d.end) : null;
+  if (declaration && declaration.moduleSpecifier.getText(file) === d.text) {
+    return JSON.stringify([d.code, d.message, { moduleSpecifier: declaration.moduleSpecifier.text, declaration: syntaxShape(declaration) }]);
+  }
+  return JSON.stringify([d.code, d.message, d.text]);
+}
+// Canonical identity of the diagnostics of one source text, with multiplicity.
+export function canonicalFingerprint(diagnostics, source) {
+  const file = ts.createSourceFile(input, source, options.target, true);
+  return diagnostics.map(d => diagnosticIdentity(d, file)).sort();
 }

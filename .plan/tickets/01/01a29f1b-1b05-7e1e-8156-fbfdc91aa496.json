@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "01a29f1b-1b05-7e1e-8156-fbfdc91aa496",
+  "number": 98,
+  "title": "Explain native TypeScript diagnostic drift on Ky merge.ts",
+  "kind": "bug",
+  "description": "On the frozen Ky slice, parse and conversion expose JSON facts and native TS, but roundTrip reports diagnostics-changed. Reproduce separately from ESM project link success and directive refusal. Explain exact before/after diagnostic codes/locations and fix only with same bounded cause or independent evidence.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "acceptance": [
+    {
+      "text": "Pin exact source and Lira revisions",
+      "met": false
+    },
+    {
+      "text": "Distinguish raw spelling and offset drift from code/message/canonical relevant expression",
+      "met": false
+    },
+    {
+      "text": "Never hide newly missing added or changed diagnostic facts",
+      "met": false
+    },
+    {
+      "text": "Keep each form's exact source spans",
+      "met": false
+    },
+    {
+      "text": "Measure strict compiler diagnostics for real resolved Ky pair separately from isolated unresolved import diagnostic",
+      "met": false
+    }
+  ],
+  "repro": {
+    "steps": [
+      "Pack develop",
+      "Run native TypeScript roundTrip on corpus/typescript/ky/merge.ts",
+      "Compare compiler diagnostics"
+    ],
+    "expected": "Equivalent diagnostics or a precise actionable refusal",
+    "actual": "diagnostics-changed"
+  },
+  "createdAt": "2026-12-22T18:54:43.461Z",
+  "updatedAt": "2026-12-22T19:11:30.001Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reviewed and merged PR #25 exclusively to develop at 1921a82. Packed frozen Ky single-file canonical identity now roundtrips; raw TS2792 quote/spans and raw shape separately tracked. True TS2345 raw drift still blocks. Exact pair NodeNext strict context retained all diagnostics (7 ES-only, 2 with DOM) and resolves real isObject. Independent review complete.",
+    "verifiedBy": "Windows: npm test 512/512 incl Chrome, package 1/1, fresh tarball 5/5; independent installed 5/5 plus exact Ky pair contexts.",
+    "commits": [
+      "1921a825a57c84a7b22e02232d15970af77d01e1"
+    ]
+  },
+  "completedAt": "2026-12-22T19:11:30.001Z"
+}

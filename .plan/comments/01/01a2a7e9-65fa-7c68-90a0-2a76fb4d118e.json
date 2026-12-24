@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a7e9-65fa-7c68-90a0-2a76fb4d118e",
+  "ticketId": "01a2a65f-8658-749e-b284-fdddd0deac7d",
+  "body": "Team handoff | conditional closure | Pixel | independent review approved | coordinator publication/merge next only. Exact tested c341957, full actual Windows npm test exit0, all separate gates passed; main and preview untouched.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T11:57:00.794Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a003-8580-7a65-bef5-6285d0670a8c",
+  "ticketId": "01a29ff6-ad7c-7a1b-be0c-ff201d6b0c5f",
+  "body": "Closed after independent approval of PR #39 exact 7a32839. Represent separately 11 top-level frozen overload signatures with original spans; no additional executable callables, ambiguous body orders now never pick a guessed implementation.",
+  "author": "Claude",
+  "createdAt": "2026-12-22T23:08:35.072Z"
+}
