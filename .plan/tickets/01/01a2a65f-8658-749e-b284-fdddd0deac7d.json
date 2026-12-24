@@ -5,7 +5,7 @@
   "title": "Model native async arrows ordinary expressions IIFEs and await",
   "kind": "task",
   "description": "Preserve authentic native asynchronous callable/await structure, spans and lexical scope, exact checked projection and explicit unsupported opacity. Prove real frozen roots and authored runtime/diagnostic semantics without fabricating effects.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,30 +14,38 @@
   "acceptance": [
     {
       "text": "Recover both actual frozen native async roots with authentic spans",
-      "met": false
+      "met": true
     },
     {
       "text": "Native ordinary and arrow receiver/arguments/capture distinction",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored async order rejection and thenable controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact checked projection JSON/refusal and source maps",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review and actual full gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T04:46:47.896Z",
-  "updatedAt": "2026-12-24T04:46:50.004Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T04:46:49.882Z",
-    "expiresAt": "2026-12-24T06:46:49.882Z"
-  }
+  "updatedAt": "2026-12-24T11:56:59.992Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and develop merge (neither performed here). Independently approved 361d249/ed9f08c/724ea0f and exact integrated c341957: authentic async native arrow/ordinary callable IIFE/then/await structure, real VS Code spans [9455,9954] and [26362,26438], checked projection and raw refusal, authored async order/thenable/rejection/finally, ordinary receiver and capture; lexical correction preserves unresolved pseudo arguments, catch/TDZ and missing shorthand facts without guessing.",
+    "verifiedBy": "Exact c341957 Windows Node24.22.3 TS5.9.3 npm test exit0 with real Chromium browser passing and both real cache environments; aggregate count not retained. Installed package1/1 no skips, actual six frozen strict baseline exit0, authored3+/3- exit0, actual date-fns and type-fest measurement CLIs exit0. Fixed manifest10 actual49 single-test execution receipts returned exit0 (strict parser validates pass1 no skip and exact fixture/ancillary/historical byte pins); independently checked integrated candidate c341957. Matrix lint/report exit0 47/298/134 declared, ready exit1 false/null; companion lint/report exit0, tests11/11 no skips. No readiness or attestation claim.",
+    "changedFiles": [
+      ".plan/comments/01/01a2a66e-3564-784b-85cd-cf1a8e87292f.json",
+      ".plan/tickets/01/01a2a66e-2cdc-739d-80e5-88427268609e.json"
+    ],
+    "commits": [
+      "c34195714434f2b918a05ff607277e19317b7aca"
+    ]
+  },
+  "completedAt": "2026-12-24T11:56:59.992Z"
 }
