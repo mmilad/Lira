@@ -108,9 +108,9 @@ export type TypeBound = { constraint?: TypeRef; default?: TypeRef };
 export type Reference = { kind: "ref"; name: string; ordinary?: true } | { kind: "member"; parts: string[] };
 export type Index = { kind: "index"; target: Expression; index: Expression };
 export type Operator = "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "and" | "or";
-export interface Call { callee: Reference; args: Expression[] }
+export interface Call { callee: Reference; args: Argument[] }
 /** LIRA-29: a method called on a computed receiver (a call result or a parenthesized value). */
-export interface Invoke { kind: "invoke"; receiver: Expression; name: string; args: Expression[] }
+export interface Invoke { kind: "invoke"; receiver: Expression; name: string; args: Argument[] }
 /**
  * LIRA-118 (D117, TypeScript only): one segment of a native access chain, in
  * source and evaluation order. `optional` is true for `?.` (`a?.b`,
@@ -119,7 +119,7 @@ export interface Invoke { kind: "invoke"; receiver: Expression; name: string; ar
 export type ChainSegment =
   | { segment: "property"; name: string; optional: boolean }
   | { segment: "element"; index: Expression; optional: boolean }
-  | { segment: "call"; args: Expression[]; optional: boolean; typeArgs?: NativeTypeUse[] }
+  | { segment: "call"; args: Argument[]; optional: boolean; typeArgs?: NativeTypeUse[] }
   | { segment: "non-null"; optional: false };
 /**
  * LIRA-118 (D117, TypeScript only): a property access, element access or
@@ -134,7 +134,7 @@ export type ChainSegment =
 export interface NativeTypeUse { type: TypeRef }
 export interface NativeAssertion { kind: "ts.as" | "ts.satisfies" | "ts.angle"; expr: Expression; annotation: NativeTypeUse }
 export interface NativeNonNull { kind: "ts.non_null"; expr: Expression }
-export interface NativeNew { kind: "ts.new"; target: Reference; typeArgs?: NativeTypeUse[]; args: Expression[]; parens: boolean }
+export interface NativeNew { kind: "ts.new"; target: Reference; typeArgs?: NativeTypeUse[]; args: Argument[]; parens: boolean }
 export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: string } | NativeChain | NativeAssertion; segments: [ChainSegment, ...ChainSegment[]] }
 /** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
 export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression }
@@ -150,6 +150,13 @@ export type NativeObjectProperty =
   | { property: "computed"; key: Expression; value: Expression }
   | { property: "named"; key: NativeObjectKey; value: Expression };
 export interface NativeObject { kind: "ts.object"; properties: NativeObjectProperty[] }
+/** TypeScript-only contextual argument/array spread. `text`, when present, is the checked exact noncanonical spelling, not an independently editable expression. */
+export interface NativeSpread { kind: "ts.spread"; expr: Expression; text?: string }
+/** TypeScript-only elision in an array containing iterable spread. */
+export interface NativeArrayHole { kind: "ts.array_hole" }
+/** Contextual slots only: a spread cannot be a standalone Expression. */
+export type Argument = Expression | NativeSpread;
+export type ArrayElement = Argument | NativeArrayHole;
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -157,7 +164,7 @@ export type Expression =
   | { kind: "literal"; type: "null"; value: null }
   | Reference | Index | OpaqueExpression
   | ({ kind: "call" } & Call)
-  | { kind: "construct"; type: string; args: Expression[] }
+  | { kind: "construct"; type: string; args: Argument[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
@@ -167,7 +174,7 @@ export type Expression =
   | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
-  | { kind: "list"; elements: Expression[] }
+  | { kind: "list"; elements: ArrayElement[] }
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
   | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] }
@@ -199,13 +206,13 @@ export type Member = (Callable & { kind: Exclude<Callable["kind"], "function"> }
 /** LIRA-111 (D108): one step of a C-style for clause. */
 export type ForStep = { op: "assign"; name: string; value: Expression }
   | { op: "set"; target: Reference; value: Expression }
-  | { op: "call"; callee: Reference; args: Expression[] }
+  | { op: "call"; callee: Reference; args: Argument[] }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression; form?: "prefix" | "postfix" };
 export type Statement = { id?: string } & (
   | Binding | ({ op: "call" } & Call)
   | { op: "return"; value: Expression | null }
   | { op: "throw"; value: Expression }
-  | { op: "super"; args: Expression[] }
+  | { op: "super"; args: Argument[] }
   | { op: "await"; value: ({ kind: "call" } & Call) | Invoke }
   | { op: "assign"; name: string; value: Expression }
   /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */

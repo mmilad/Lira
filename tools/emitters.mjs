@@ -208,6 +208,28 @@ function emitTsLambda(expr) {
   return signature + body;
 }
 
+// LIRA-131: lexical spread text is optional only when the normal expression
+// printer differs. Checked emission re-imports it and compares every field,
+// so edited or inconsistent source spelling cannot override the operand.
+export function nativeSpreadSpelling(operand) { return `...${emitTsExpr(operand)}`; }
+function emitTsArgumentRaw(arg) {
+  if (arg?.kind !== "ts.spread") return emitTsExpr(arg);
+  if (!arg.expr || typeof arg.expr !== "object" || Object.keys(arg).some(k => !["kind", "expr", "text"].includes(k))) throw Error("Invalid native spread");
+  if (arg.text === undefined) return nativeSpreadSpelling(arg.expr);
+  if (typeof arg.text !== "string" || !arg.text.startsWith("...") || arg.text.length <= 3) throw Error("Invalid native spread spelling");
+  return arg.text;
+}
+const emitTsArgument = arg => arg?.kind === "ts.spread" ? emitTsSpreadTraced(arg) : emitTsExpr(arg);
+function emitTsElements(elements) {
+  if (!elements.some(e => e?.kind === "ts.spread")) return elements.map(emitTsExpr).join(", ");
+  const slots = elements.map(e => {
+    if (e?.kind !== "ts.array_hole") return emitTsArgument(e);
+    if (Object.keys(e).length !== 1) throw Error("Invalid native array hole");
+    return "";
+  });
+  return slots.join(", ") + (elements.at(-1)?.kind === "ts.array_hole" ? "," : "");
+}
+
 function emitTsExprRaw(expr) {
   if (!expr) return "undefined";
   switch (expr.kind) {
@@ -236,7 +258,7 @@ function emitTsExprRaw(expr) {
       return `(await ${emitTsExpr(expr.expr)})`;
     // LIRA-29 (D087): a method on a computed receiver.
     case "invoke":
-      return `${chainReceiver(expr.receiver, emitTsExpr)}.${expr.name}(${(expr.args || []).map(emitTsExpr).join(", ")})`;
+      return `${chainReceiver(expr.receiver, emitTsExpr)}.${expr.name}(${(expr.args || []).map(emitTsArgument).join(", ")})`;
     case "record":
       return `{ ${expr.fields.map(f => f.shorthand ? f.name : `${f.name}: ${emitTsExpr(f.value)}`).join(", ")} }`;
     case "template":
@@ -246,12 +268,12 @@ function emitTsExprRaw(expr) {
         : "${" + emitTsExpr(part) + "}").join("") + "`";
     case "call": {
       if (isPrintCallee(expr.callee)) {
-        if (expr.args?.length !== 1) throw Error("print requires one argument");
-        const args = (expr.args || []).map(emitTsExpr).join(", ");
+        if (expr.args?.length !== 1 || expr.args.some(a => a.kind === "ts.spread")) throw Error("print requires one ordinary argument");
+        const args = (expr.args || []).map(emitTsArgument).join(", ");
         return `console.log(${args})`;
       }
       if (isAppendCallee(expr.callee)) {
-        if (expr.args?.length !== 2) throw Error("append requires two arguments");
+        if (expr.args?.length !== 2 || expr.args.some(a => a.kind === "ts.spread")) throw Error("append requires two ordinary arguments");
         const [list, item] = expr.args || [];
         return `${emitTsExpr(list)}.push(${emitTsExpr(item)})`;
       }
@@ -259,15 +281,15 @@ function emitTsExprRaw(expr) {
         expr.callee.kind === "member"
           ? expr.callee.parts.join(".")
           : expr.callee.name;
-      const args = (expr.args || []).map(emitTsExpr).join(", ");
+      const args = (expr.args || []).map(emitTsArgument).join(", ");
       return `${callee}(${args})`;
     }
     case "construct": {
-      const args = (expr.args || []).map(emitTsExpr).join(", ");
+      const args = (expr.args || []).map(emitTsArgument).join(", ");
       return `new ${expr.type}(${args})`;
     }
     case "list":
-      return `[${(expr.elements || []).map(emitTsExpr).join(", ")}]`;
+      return `[${emitTsElements(expr.elements || [])}]`;
     case "map":
       return "{}";
     case "index": {
@@ -290,7 +312,7 @@ function emitTsExprRaw(expr) {
     case "ts.non_null": return `${emitTsExpr(expr.expr)}!`;
     case "ts.new": {
       if (!["ref", "member"].includes(expr.target?.kind) || typeof expr.parens !== "boolean" || !Array.isArray(expr.args) || (!expr.parens && expr.args.length)) throw Error("Invalid native construction");
-      return `new ${emitTsExpr(expr.target)}${emitNativeTypeArgs(expr.typeArgs)}${expr.parens ? `(${expr.args.map(emitTsExpr).join(", ")})` : ""}`;
+      return `new ${emitTsExpr(expr.target)}${emitNativeTypeArgs(expr.typeArgs)}${expr.parens ? `(${expr.args.map(emitTsArgument).join(", ")})` : ""}`;
     }
     // LIRA-119 (D118): native type tests. typeof binds tighter than every
     // operand the writer prints bare; instanceof is parenthesized like binary.
@@ -359,7 +381,7 @@ function emitTsChain(chain) {
       out += `${q}[${emitTsExpr(s.index)}]`;
     } else {
       if (!Array.isArray(s.args)) throw Error("A call segment needs arguments");
-      out += `${q}${emitNativeTypeArgs(s.typeArgs)}(${s.args.map(emitTsExpr).join(", ")})`;
+      out += `${q}${emitNativeTypeArgs(s.typeArgs)}(${s.args.map(emitTsArgument).join(", ")})`;
     }
   }
   return out;
@@ -969,7 +991,7 @@ function emitTsStmtRaw(stmt, indent) {
     return `${pad}await ${emitTsExpr(stmt.value)};`;
   }
   if (stmt.op === "super") {
-    return `${pad}super(${(stmt.args || []).map(emitTsExpr).join(", ")});`;
+    return `${pad}super(${(stmt.args || []).map(emitTsArgument).join(", ")});`;
   }
   if (stmt.op === "if") {
     const thenBody = emitTsBody(stmt.then, indent + 1);
@@ -1610,6 +1632,7 @@ const traced = emit => (node, ...rest) => {
   return lead + OPEN + path + MID + out.slice(lead.length, out.length - tail.length) + CLOSE + tail;
 };
 const emitTsExpr = traced(emitTsExprRaw), emitPyExpr = traced(emitPyExprRaw);
+const emitTsSpreadTraced = traced(emitTsArgumentRaw);
 const emitTsDefaultTraced = traced(emitTsDefaultRaw);
 const emitTsClauseValueTraced = traced(emitTsClauseValueRaw), emitTsForStepTraced = traced(emitTsForStepRaw);
 const emitTsStmt = traced(emitTsStmtRaw), emitPyStmt = traced(emitPyStmtRaw);

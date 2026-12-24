@@ -134,6 +134,8 @@ export function operations(ir) {
       case "conditional": child("condition"); child("then"); child("else"); break;
       case "template": list("parts"); break;
       case "record": n.fields.forEach((f, i) => visit(f.value, at + "/fields/" + i + "/value", scope)); break;
+      case "ts.spread": child("expr"); break;
+      case "ts.array_hole": break;
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": child("value"); event(n.op, n.value ? value(n.value) : ""); break;

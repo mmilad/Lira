@@ -154,7 +154,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const nativeSource = "export function f(o: { a: number[] } | null, v: unknown): boolean {\n" +
     "  return o?.a[0] === 1 && typeof v === \"string\" && !(v instanceof Map)\n}\n";
   writeFileSync(join(full, "expressions.mts"), [
-    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type TypeRef, type NativeTupleElement, type NativeTypeAlias, type NativeFunctionType, type NativeTypeParameter, type NativeFunctionParameter, type NativeInterface, type NativeInterfaceHeritage, type NativeTypeLiteral, type NativeTypeMember } from "@mmilad/lira/typescript";',
+    'import { convert, type Expression, type NativeChain, type ChainSegment, type NativeTypeOf, type NativeInstanceOf, type NativeAssertion, type NativeNonNull, type NativeNew, type NativeIn, type NativeNullish, type NativeObject, type NativeObjectProperty, type NativeSpread, type NativeArrayHole, type Argument, type ArrayElement, type TypeRef, type NativeTupleElement, type NativeTypeAlias, type NativeFunctionType, type NativeTypeParameter, type NativeFunctionParameter, type NativeInterface, type NativeInterfaceHeritage, type NativeTypeLiteral, type NativeTypeMember } from "@mmilad/lira/typescript";',
     "const segment = (s: ChainSegment): string => {",
     "  switch (s.segment) {",
     '    case "property": return (s.optional ? "?." : ".") + s.name;',
@@ -168,7 +168,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     "const found: string[] = [];",
     "function walk(e: Expression): void {",
     "  switch (e.kind) {",
-    '    case "ts.chain": found.push(chain(e)); e.segments.forEach(s => s.segment === "element" ? walk(s.index) : s.segment === "call" ? s.args.forEach(walk) : undefined); break;',
+    '    case "ts.chain": found.push(chain(e)); e.segments.forEach(s => s.segment === "element" ? walk(s.index) : s.segment === "call" ? s.args.forEach(a => walk(a.kind === "ts.spread" ? a.expr : a)) : undefined); break;',
     '    case "ts.typeof": { const t: NativeTypeOf = e; found.push("typeof " + t.expr.kind); walk(t.expr); break; }',
     '    case "ts.instanceof": { const i: NativeInstanceOf = e; found.push(i.left.kind + " instanceof " + i.right.kind); break; }',
     '    case "binary": walk(e.left); walk(e.right); break;',
@@ -206,6 +206,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'if (!a || !("init" in a) || a.init?.kind !== "ts.in" || !b || !("init" in b) || b.init?.kind !== "ts.nullish" || !c || !("init" in c) || c.init?.kind !== "ts.object") throw Error("Native object expressions missing");',
     'const tin:NativeIn=a.init, tn:NativeNullish=b.init, obj:NativeObject=c.init;',
     'const prop:NativeObjectProperty=obj.properties[1]; if (tin.left.kind!=="ref" || tn.right.kind!=="ref" || prop.property!=="computed" || prop.key.kind!=="ref") throw Error("Native expression shape");',
+    'const spreadUnit=convert({from:"ts",source:"const xs=[1]; const ys=[...xs,,];"},{target:"json"});',
+    'const spreadDecl=spreadUnit.ir?.body[1]; if (!spreadDecl || !("init" in spreadDecl) || spreadDecl.init?.kind!=="list") throw Error("Missing spread array");',
+    'const slot:ArrayElement=spreadDecl.init.elements[0], hole:NativeArrayHole|undefined=spreadDecl.init.elements[1]?.kind==="ts.array_hole" ? spreadDecl.init.elements[1] : undefined; if (slot.kind!=="ts.spread" || !hole) throw Error("Missing native spread/hole");',
+    'const argument:Argument=slot, spread:NativeSpread=argument; if (spread.expr.kind!=="ref") throw Error("Missing structured spread operand");',
     'const types=convert({from:"ts",source:"function f(a:object,b:never,c:symbol,d:bigint,e:readonly [value: 1, ...rest: string[]]) : void {}"},{target:"json"});',
     'const f=types.ir?.body[0]; if (!f || !("params" in f)) throw Error("Native type function missing");',
     'const p=f.params[4]; if (!p || !("type" in p)) throw Error("Native type parameter missing"); const t:TypeRef|null=p.type; if (!t || typeof t!=="object" || t.kind!=="ts.readonly_tuple") throw Error("Readonly tuple missing");',

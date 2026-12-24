@@ -21,9 +21,9 @@ export function params(n) {
     : "name" in p ? p.name : p.text).join(", ") + ")";
 }
 
-/** @param {import("../../api/ir.mjs").Expression} e @returns {string} */
+/** @param {import("../../api/ir.mjs").ArrayElement} e @returns {string} */
 export function value(e) {
-  /** @param {import("../../api/ir.mjs").Expression[]} a */
+  /** @param {import("../../api/ir.mjs").ArrayElement[]} a */
   const args = a => a.map(value).join(", ");
   switch (e.kind) {
     case "literal": return JSON.stringify(e.value);
@@ -36,7 +36,9 @@ export function value(e) {
     case "construct": return "new " + e.type + "(" + args(e.args) + ")";
     case "unary": return e.op + " (" + value(e.expr) + ")";
     case "binary": return "(" + value(e.left) + " " + e.op + " " + value(e.right) + ")";
-    case "list": return "[" + args(e.elements) + "]";
+    case "ts.spread": return e.text ?? "..." + value(e.expr);
+    case "ts.array_hole": return "";
+    case "list": return "[" + args(e.elements) + (e.elements.at(-1)?.kind === "ts.array_hole" ? "," : "") + "]";
     case "map": return "{}";
     case "record": return "{" + e.fields.map(f => f.name + ": " + value(f.value)).join(", ") + "}";
     case "template": return "template(" + args(e.parts) + ")";
