@@ -15,33 +15,33 @@
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
   "createdAt": "2026-12-24T13:03:04.004Z",
-  "updatedAt": "2026-12-24T13:17:53.568Z",
+  "updatedAt": "2026-12-24T18:51:28.915Z",
   "assignee": null,
   "why": "The current language case matrix mixes syntax and behavior; a concept and native variant layer catches missed forms before a second language is added.",
   "acceptance": [
     {
       "text": "All 47 families and 298 existing cases mapped exactly once",
-      "met": false
+      "met": true
     },
     {
       "text": "44 callable and trivia variant obligations explicitly scoped and untested",
-      "met": false
+      "met": true
     },
     {
       "text": "complete pinned semantic contract rejects weakened oracle, forged readiness, wrong ownership and source scope changes",
-      "met": false
+      "met": true
     },
     {
       "text": "actual newer evidence rows accepted without inherited credit",
-      "met": false
+      "met": true
     },
     {
       "text": "document current ownership and first mechanical extraction",
-      "met": false
+      "met": true
     },
     {
       "text": "independent review and combined gates before merge",
-      "met": false
+      "met": true
     }
   ],
   "outcome": {
