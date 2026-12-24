@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a963-0448-7648-a6ff-f3a33b0949c9",
+  "number": 174,
+  "title": "Model bounded native construction with an asserted direct constructor target",
+  "kind": "task",
+  "description": "Structure native new (reference or direct member as Type)(arguments), retaining explicit parentheses and true declaration spans, constructor/argument evaluation order and compiler diagnostics. Unproved target forms remain exact opaque. Historical date-fns receipt fixture currently asserts the original opacity and must receive an explicit reviewed manifest successor alongside pinned emitter registry change; leave historical inputs reproducible. Computed type signature is separately assessed, not silently normalized.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine date-fns constructFrom generic constructor target is one of two remaining opaque descendants in the frozen closed map. Preserve exact native semantics, not portable inference.",
+  "acceptance": [
+    {
+      "text": "Exact native asserted constructor model, spans and lexical links with authored raw AST/diagnostic/runtime/evaluation order",
+      "met": false
+    },
+    {
+      "text": "Explicit unsupported target and forged IR reader refusal, prior reader refusal",
+      "met": false
+    },
+    {
+      "text": "Actual date-fns closure gains structured expression, exact source span and graph/diagnostic parity, other corpus unchanged or documented",
+      "met": false
+    },
+    {
+      "text": "Reviewed pinned registry and receipt successor preserving historical evidence and actual old49 outputs",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and strict combined gate",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T18:49:28.392Z",
+  "updatedAt": "2026-12-24T18:49:30.665Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T18:49:30.579Z",
+    "expiresAt": "2026-12-24T19:49:30.579Z"
+  }
+}
