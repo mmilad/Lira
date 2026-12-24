@@ -5,7 +5,7 @@
   "title": "Verify native class modifiers and computed member semantics",
   "kind": "task",
   "description": "Bounded authentic native computed class member keys and modifier compiler/runtime controls, exact validated source projection, no guessed member identity or portability.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,30 +14,51 @@
   "acceptance": [
     {
       "text": "Exact class modifier compiler semantics and spans",
-      "met": false
+      "met": true
     },
     {
       "text": "Bounded computed key structure and binding provenance",
-      "met": false
+      "met": true
     },
     {
       "text": "Evaluation order and receiver controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Checked projection and portable refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review and actual full gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T04:15:30.573Z",
-  "updatedAt": "2026-12-24T04:15:32.565Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T04:15:32.439Z",
-    "expiresAt": "2026-12-24T05:45:32.439Z"
-  }
+  "updatedAt": "2026-12-24T04:44:52.808Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and develop merge (neither performed here). Independently approved cbdf25c/faf0d95 and combined 0f58788, anonymous native computed class keys, property/method/getter/setter/static with exact containing class projection, fixed compiler validation and authentic source maps; computed identity unknown, duplicate recovered lexical binders and unsupported receiver/arguments opaque, no portable lowering or inferred member targets. Ordinary visibility/readonly/abstract controls preserve behavior and diagnostics.",
+    "verifiedBy": "Exact 0f58788 Windows Node24.22.3 TS5.9.3 npm test actual Chromium/both real caches 899/899 zero fail/skip, package1/1; independent extra30 compiler cases, four ES2015/22 define/assign controls,77 actual maps,10 malformed projections refused five paths, focused45 then combined26/26, prior exact disposable ff89051 reader refused new v2 and accepted old v1. Frozen6 strict raw/graph equal, authored3+/3-, actual date-fns28 bindings/14 edges and type-fest opt-in3 exact declaration-only vs legacy3 mismatches, diagnostics/omissions0. Actual49 receipt digests and raw pins exact. Matrix lint/report129/298, P0 61/61 some evidence, ready1 false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/native-computed-classes.test.mjs",
+      "test/browser/playground.browser.test.mjs",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs",
+      "tools/symbols.mjs"
+    ],
+    "commits": [
+      "0f5878839a33b01d10056c20bd010d6bd9314ba3"
+    ]
+  },
+  "completedAt": "2026-12-24T04:44:52.808Z"
 }
