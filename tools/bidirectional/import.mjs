@@ -531,6 +531,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const ambiguousNativeSymbols = new Set();
   const nestedNativeNodes = new Set();
   const computedNativeNodes = new Set();
+  const nativeCallableNodes = new Set();
   function moduleSpelling(n) {
     if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
     try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
@@ -841,8 +842,55 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isPrefixUnaryExpression(n) && n.operator === K.PlusToken) return mark(n, {kind:"ts.unary_plus", expr:expr(n.operand), text:n.getText()});
     return null;
   }
+  // Native expression projections keep exact source. Ordinary expressions
+  // have dynamic receivers; an async arrow keeps its lexical receiver. An
+  // explicit function-expression name is a local self-binding, not an export.
+  function nativeCallable(n) {
+    if(forClauseDepth||n.asteriskToken||n.typeParameters||!n.body)reject(n);
+    const arrow=ts.isArrowFunction(n),modifiers=flags(n,["async"]);
+    if(arrow&&!modifiers.async)reject(n);
+    const named=!arrow&&!!n.name;
+    const ordinaryParams=n.parameters.filter(p=>p.name.getText()!=="this");
+    if((named&&!uniqueBinding(n))||!ordinaryParams.map(uniqueBinding).every(Boolean))reject(n,"Ambiguous native callable binder");
+    if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Recovered ambiguous native callable stays opaque");
+    const value=declare(n,{kind:"ts.native_callable",form:arrow?"arrow":"function",receiver:arrow?"lexical":"dynamic",
+      async:!!modifiers.async,...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true),text:n.getText()});
+    nativeCallableNodes.add(n);
+    if(ts.isBlock(n.body))value.body=n.body.statements.map(statement);
+    else value.expression=expr(n.body);
+    return value;
+  }
+  // Only an immediate parenthesized callable invocation, optionally followed
+  // by ordinary property/element/call segments. No inferred call or promise
+  // target; the original spelling is authoritative and checked in full scope.
+  function nativeIife(n) {
+    if(forClauseDepth)return null;
+    const steps=[];let base=n;
+    while(ts.isPropertyAccessExpression(base)||ts.isElementAccessExpression(base)||ts.isCallExpression(base)){
+      steps.unshift(base);base=base.expression;
+    }
+    if(!ts.isParenthesizedExpression(base)||!steps.length||!ts.isCallExpression(steps[0]))return null;
+    const inner=skipParens(base);
+    if(!ts.isFunctionExpression(inner)&&!(ts.isArrowFunction(inner)&&inner.modifiers?.some(m=>m.kind===K.AsyncKeyword)))return null;
+    if(steps.some(s=>s.questionDotToken||s.typeArguments))reject(n,"Unsupported IIFE chain stays opaque");
+    const first=steps[0],callee=nativeCallable(inner);
+    const call=mark(first,{kind:"ts.iife",callee,args:first.arguments.map(argument),text:first.getText()});
+    if(steps.length===1)return call;
+    const segments=steps.slice(1).map(s=>ts.isPropertyAccessExpression(s)?mark(s,{segment:"property",name:identifier(s.name),optional:false}):
+      ts.isElementAccessExpression(s)?mark(s,{segment:"element",index:expr(s.argumentExpression),optional:false}):
+      mark(s,{segment:"call",args:s.arguments.map(argument),optional:false}));
+    return mark(n,{kind:"ts.iife_chain",base:call,segments,text:n.getText()});
+  }
+  function nativeAwait(n) {
+    if(forClauseDepth)reject(n,"Await in unsupported loop header");
+    return mark(n,{kind:"ts.await",expr:expr(n.expression),text:n.getText()});
+  }
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
+    if(ts.isFunctionExpression(n)||(ts.isArrowFunction(n)&&n.modifiers?.some(m=>m.kind===K.AsyncKeyword)))return nativeCallable(n);
+    if(ts.isCallExpression(n)||ts.isPropertyAccessExpression(n)||ts.isElementAccessExpression(n)){
+      const immediate=nativeIife(n);if(immediate)return immediate;
+    }
     if (ts.isArrowFunction(n)) {
       // LIRA-108 (D106): type parameters `<T, U>(...) =>` are TypeScript only;
       // LIRA-109 (D107): with constraints and defaults too; modifiers keep the lambda opaque.
@@ -859,8 +907,13 @@ function analyze(source, moduleName, { externals = false } = {}) {
     // LIRA-31 (D082): await suspends on one direct call; anything else stays opaque.
     if (ts.isAwaitExpression(n)) {
       const operand = skipParens(n.expression);
-      if (ts.isCallExpression(operand)) return mark(n, { kind: "await", expr: call(operand) });
-      reject(n, "await needs a direct call");
+      if (ts.isCallExpression(operand)) {
+        const before=checkpoint();try{
+          const immediate=nativeIife(operand);if(immediate)return mark(n,{kind:"ts.await",expr:immediate,text:n.getText()});
+          return mark(n,{kind:"await",expr:call(operand)});
+        }catch(error){if(!(error instanceof Unsupported))throw error;rollback(before);}
+      }
+      return nativeAwait(n);
     }
     if (ts.isIdentifier(n) || n.kind === K.ThisKeyword) return access(n);
     // LIRA-118 (D117): a property access, element access or call keeps its
@@ -905,8 +958,15 @@ function analyze(source, moduleName, { externals = false } = {}) {
         return mark(n, { kind: "ts.object", properties: n.properties.map(objectProperty) });
       // Other quoted keys and methods remain opaque outside this bounded form.
       const fields = n.properties.map(p => {
-        if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer)
-          return { name: identifier(p.name), value: access(p.name), shorthand: true };
+        if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) {
+          const name=identifier(p.name);
+          // The compiler's symbol on the shorthand name itself is the record
+          // property, not the lexical value. New native callable scopes must
+          // not advertise that property as an external binding. Keep the
+          // established shared record path outside this native scope.
+          const nativeScope=ts.findAncestor(p,t=>nativeCallableNodes.has(t));
+          return {name,value:nativeScope?ref(p.name,{kind:"ref",name},checker.getShorthandAssignmentValueSymbol(p)??null):access(p.name),shorthand:true};
+        }
         if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name))
           return { name: identifier(p.name), value: expr(p.initializer) };
         reject(p, "Record fields are name: value or a shorthand name");
@@ -981,6 +1041,19 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if(ts.isIdentifier(name))return [name];
     if(ts.isBindingPattern(name))return name.elements.flatMap(e=>ts.isBindingElement(e)?bindingNames(e.name):[]);
     return [];
+  }
+  function recoveredAmbiguousReference(n) {
+    let found=false;
+    function inspectReference(t) {
+      if(ts.isIdentifier(t)) {
+        const sym=ts.isShorthandPropertyAssignment(t.parent)&&t.parent.name===t?checker.getShorthandAssignmentValueSymbol(t.parent):checker.getSymbolAtLocation(t);
+        for(const d of sym?.declarations??[])for(const id of d.name?bindingNames(d.name):[]) {
+          if(diagnosedName(id)) {markDuplicateSymbols(id);found=true;}
+        }
+      }
+      ts.forEachChild(t,inspectReference);
+    }
+    inspectReference(n);return found;
   }
   function uniqueBinding(n) {
     if(!n.name)return false;
@@ -1120,6 +1193,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isExpressionStatement(n)) {
       const e = n.expression;
+      if(ts.isCallExpression(e)) {
+        const immediate=nativeIife(e);
+        if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});
+      }
       if (ts.isCallExpression(e) && e.expression.kind === K.SuperKeyword && !e.typeArguments)
         return mark(n, { op: "super", args: e.arguments.map(argument) });
       if (ts.isCallExpression(e)) {
@@ -1138,8 +1215,16 @@ function analyze(source, moduleName, { externals = false } = {}) {
         return mark(n, { op: "ts.expression", value });
       }
       // LIRA-31 (D082): await on one direct call, as a statement.
-      if (ts.isAwaitExpression(e) && ts.isCallExpression(skipParens(e.expression)))
-        return mark(n, { op: "await", value: call(skipParens(e.expression)) });
+      if(ts.isAwaitExpression(e)) {
+        if(ts.isCallExpression(skipParens(e.expression))) {
+          const before=checkpoint();try{
+            const immediate=nativeIife(skipParens(e.expression));
+            if(immediate)return mark(n,{op:"ts.native_expression_statement",value:mark(e,{kind:"ts.await",expr:immediate,text:e.getText()}),text:n.getText()});
+            return mark(n,{op:"await",value:call(skipParens(e.expression))});
+          }catch(error){if(!(error instanceof Unsupported))throw error;rollback(before);}
+        }
+        return mark(n,{op:"ts.native_expression_statement",value:nativeAwait(e),text:n.getText()});
+      }
       // LIRA-83: shared compound assignment retains its exact native operator.
       // LIRA-132: ++/-- must not lower to += 1/-= 1 (coercion and BigInt).
       const compound = { [K.PlusEqualsToken]: "+", [K.MinusEqualsToken]: "-", [K.AsteriskEqualsToken]: "*", [K.SlashEqualsToken]: "/" };
@@ -1303,7 +1388,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
     // New native projections are not evidence about constructor field/default
     // initialization; preserve the previously reviewed constructor boundary.
-    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function"].includes(v.op)||Object.values(v).some(newDeclaration));
+    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement"].includes(v.op)||["ts.native_callable","ts.iife","ts.iife_chain","ts.await"].includes(v.kind)||Object.values(v).some(newDeclaration));
     if(newDeclaration(value))reject(n,"A parameter-property constructor with grouped or nested declarations keeps its exact text");
     // LIRA-132 does not widen the independently reviewed constructor-default
     // boundary. Native operators are useful structured expressions elsewhere,
@@ -1329,18 +1414,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if((ts.isIdentifier(keyNode)&&keyNode.text==="arguments")||uncertainKey(keyNode))reject(n,"Computed receiver or arguments key stays opaque");
     // A reference to a compiler-recovered duplicate outer binder is not an
     // authentic unique origin, even when the checker selected one singleton.
-    let ambiguousReference=false;
-    function inspectReference(t) {
-      if(ts.isIdentifier(t)) {
-        const sym=checker.getSymbolAtLocation(t);
-        for(const d of sym?.declarations??[])for(const id of d.name?bindingNames(d.name):[]) {
-          if(diagnosedName(id)) {markDuplicateSymbols(id);ambiguousReference=true;}
-        }
-      }
-      ts.forEachChild(t,inspectReference);
-    }
-    inspectReference(n);
-    if(ambiguousReference)reject(n,"Recovered ambiguous lexical reference stays opaque");
+    if(recoveredAmbiguousReference(n))reject(n,"Recovered ambiguous lexical reference stays opaque");
     const key=expr(keyNode);
     if(containsOpaque(key))reject(n,"Unsupported computed key stays opaque");
     const result={op:"ts.computed_member",key};
@@ -1437,6 +1511,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return self(n.type);
   }
   function modelDeclaration(n) {
+    if(ts.isExpressionStatement(n)&&ts.isCallExpression(n.expression)) {
+      const immediate=nativeIife(n.expression);
+      if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});
+    }
     if (ts.isFunctionDeclaration(n) && !n.body) return signature(n);
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
@@ -1643,9 +1721,9 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const binding = ambiguous ? "opaque" : !receiver && computedNativeNodes.has(origin) ? "unresolved" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
-        : insideOpaque(origin) ? "opaque" : (nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
+        : insideOpaque(origin) ? "opaque" : (nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeCallableNodes.has(argumentsOwner)||(argumentsOwner&&nativeCallableNodes.has(owner))) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
-      const capture = !!(target && owner && (ts.isArrowFunction(owner)||(nestedNativeNodes.has(owner)&&owner!==origin)) && localOwner && owner !== localOwner);
+      const capture = !!(target && owner && (ts.isArrowFunction(owner)||((nestedNativeNodes.has(owner)||nativeCallableNodes.has(owner))&&owner!==origin)) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };
     });
     return { ...base, ir, spans, links, errors: [] };

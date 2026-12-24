@@ -102,6 +102,21 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   },classSource);
   assert.deepEqual(computed,{ok:true,mapped:"key",original:"key"});
 
+  // LIRA-147: exact async projection and genuine await operand source map.
+  const asyncSource="const f=async(n:number)=>await n;export function g(){(async()=>await 1)().then(f);}";
+  await edit(asyncSource);
+  await show("ts", "async(n:number)=>await n");
+  await show("json", '"kind": "ts.native_callable"');
+  await show("py", "ts.native_callable");
+  const nativeAsync=await page.evaluate(async source=>{
+    const api=await import("/api/typescript.mjs");
+    const r=api.convert({from:"ts",source},{target:"ts",sourceMap:true}),f=r.files[0];
+    const m=f?.map?.find(m=>m.path==="/body/0/init/expression/expr");
+    return {ok:r.ok,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
+  },asyncSource);
+  assert.deepEqual(nativeAsync,{ok:true,mapped:"n",original:"n"});
+
+
 
   await page.selectOption("#language", "py");
   await edit("def triple(x: float) -> float:\n    return x * 3.0");
