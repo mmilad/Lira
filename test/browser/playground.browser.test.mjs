@@ -88,6 +88,21 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   },projectedSource);
   assert.deepEqual(projected,{ok:true,mapped:"b=a+1",original:"b=a+1"});
 
+  // LIRA-145: checked whole-class projection and genuine computed key ranges.
+  const classSource="const key='x';export class C{[key](){return this;}}";
+  await edit(classSource);
+  await show("ts", "[key](){return this;}");
+  await show("json", '"op": "ts.computed_member"');
+  await show("py", "ts.computed_member");
+  const computed=await page.evaluate(async source=>{
+    const api=await import("/api/typescript.mjs");
+    const r=api.convert({from:"ts",source},{target:"ts",sourceMap:true}),f=r.files[0];
+    const m=f?.map?.find(m=>m.path==="/body/1/members/0/key");
+    return {ok:r.ok,mapped:m&&f.code.slice(m.start,m.end),original:m?.source&&source.slice(m.source.start,m.source.end)};
+  },classSource);
+  assert.deepEqual(computed,{ok:true,mapped:"key",original:"key"});
+
+
   await page.selectOption("#language", "py");
   await edit("def triple(x: float) -> float:\n    return x * 3.0");
   await show("lira", "define function triple");

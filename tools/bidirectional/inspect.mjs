@@ -84,6 +84,12 @@ export function operations(ir) {
       case "ts.nested_function":
         event("function",n.name);
         scope=at; inputs=withoutNativeShadows(inputNames(n),n); bindings(); list("body"); inputs=saved; break;
+      case "ts.computed_member":
+        // Syntactic key, not an actual evaluated property name or target.
+        child("key");
+        if(n.params){scope=at;inputs=withoutNativeShadows(inputNames(n),n);bindings();list("body");inputs=saved;}
+        else if(n.init)visit(n.init,at+"/init",at);
+        break;
       case "define":
         event(n.kind, n.name);
         // A local that shadows an input ends forwarding of that name for the
@@ -260,6 +266,8 @@ export function describe(ir, links = []) {
       say("Declares an ordered native " + n.mode + " group"); many("declarations",depth+1);
     } else if(n.op==="ts.nested_function") {
       say("Declares ordinary nested function " + n.name + params(n)); many("body",depth+1);
+    } else if(n.op==="ts.computed_member") {
+      say("Keeps native computed " + n.memberKind + " with unknown member identity"); nested("key"); nested("init"); many("body",depth+1);
     } else if (n.op === "define") {
       const flags = Object.keys(n.modifiers).sort().join(" ");
       const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
@@ -351,7 +359,7 @@ export function describe(ir, links = []) {
 export function expressionTypes(ir) {
   // Shared Lira type inference has no native grouped/hoisted lexical model.
   // Do not infer a type for a same-named outer value or an uncalled helper.
-  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function"].includes(n.op)||Object.values(n).some(projected));
+  const projected=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function","ts.computed_member"].includes(n.op)||Object.values(n).some(projected));
   if(projected(ir))return {};
   const exprTypes = new WeakMap();
   try {

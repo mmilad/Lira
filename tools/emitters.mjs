@@ -1328,7 +1328,9 @@ function hasExportedMain(ir) {
 // The dependency-free raw writer cannot validate exact native projections.
 // They can only be emitted by the compiler-backed checked conversion path.
 export const isNativeExpressionProjection=n=>!!n&&typeof n==="object"&&(n.kind==="ts.template"||n.kind==="ts.unary_plus"||(n.kind==="ts.binary_operator"&&["%","**"].includes(n.operator)));
-export const hasNativeDeclarationProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function"].includes(n.op)||isNativeExpressionProjection(n)||Object.values(n).some(hasNativeDeclarationProjection));
+const isNativeComputedProjection=n=>n.op==="ts.computed_member"||Object.hasOwn(n,"nativeComputedText");
+const hasNativeComputedProjection=n=>!!n&&typeof n==="object"&&(isNativeComputedProjection(n)||Object.values(n).some(hasNativeComputedProjection));
+export const hasNativeDeclarationProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function"].includes(n.op)||isNativeComputedProjection(n)||isNativeExpressionProjection(n)||Object.values(n).some(hasNativeDeclarationProjection));
 export function emitTypeScript(ir, options = {}) {
   if(hasNativeDeclarationProjection(ir)) throw Error("Native projection requires compiler validation");
   checkModuleSpellings(ir,true);
@@ -1587,6 +1589,7 @@ function needsAbc(ir) {
 }
 
 export function emitPython(ir, options = {}) {
+  if(hasNativeComputedProjection(ir)) throw Error("Native projection has no proven Python lowering");
   checkModuleSpellings(ir,false);
   if (ir.module.sourceKind) throw Error("Use checked emission for imported Python output");
   // LIRA-85: Python has no portable way to receive environment-provided names.

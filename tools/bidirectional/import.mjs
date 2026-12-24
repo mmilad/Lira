@@ -530,6 +530,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const references = [];
   const ambiguousNativeSymbols = new Set();
   const nestedNativeNodes = new Set();
+  const computedNativeNodes = new Set();
   function moduleSpelling(n) {
     if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
     try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
@@ -1313,9 +1314,67 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return value;
   }
 
+  // A computed class element has an expression, not a proven static member
+  // name. Keep the key's lexical expression and separately scoped body, and
+  // preserve the containing class's exact spelling for checked re-emission.
+  // In particular no symbol ID or member target is inferred from that key.
+  function computedMember(n) {
+    const visibility=["public","private","protected"];
+    const keyNode=n.name.expression;
+    // These expressions have special lexical receiver/arguments semantics in
+    // a computed name (not the member body). Do not use the ordinary member
+    // receiver finder for them or claim a property identity.
+    const uncertainKey=t=>readsReceiver(t)||!!ts.forEachChild(t,c=>
+      (ts.isIdentifier(c)&&c.text==="arguments")||uncertainKey(c)||undefined);
+    if((ts.isIdentifier(keyNode)&&keyNode.text==="arguments")||uncertainKey(keyNode))reject(n,"Computed receiver or arguments key stays opaque");
+    // A reference to a compiler-recovered duplicate outer binder is not an
+    // authentic unique origin, even when the checker selected one singleton.
+    let ambiguousReference=false;
+    function inspectReference(t) {
+      if(ts.isIdentifier(t)) {
+        const sym=checker.getSymbolAtLocation(t);
+        for(const d of sym?.declarations??[])for(const id of d.name?bindingNames(d.name):[]) {
+          if(diagnosedName(id)) {markDuplicateSymbols(id);ambiguousReference=true;}
+        }
+      }
+      ts.forEachChild(t,inspectReference);
+    }
+    inspectReference(n);
+    if(ambiguousReference)reject(n,"Recovered ambiguous lexical reference stays opaque");
+    const key=expr(keyNode);
+    if(containsOpaque(key))reject(n,"Unsupported computed key stays opaque");
+    const result={op:"ts.computed_member",key};
+    if(ts.isPropertyDeclaration(n)) {
+      if(n.questionToken||n.exclamationToken)reject(n);
+      result.memberKind="property";
+      result.modifiers=flags(n,[...visibility,"static","readonly"]);
+      if(n.type)result.type=type(n.type,true);
+      if(!n.type&&!n.initializer)result.type=null;
+      if(n.initializer)result.init=expr(n.initializer);
+      return mark(n,result);
+    }
+    const getter=ts.isGetAccessorDeclaration(n),setter=ts.isSetAccessorDeclaration(n);
+    if(!getter&&!setter&&!ts.isMethodDeclaration(n))reject(n);
+    if(!n.body||n.typeParameters||n.asteriskToken||n.questionToken||
+       (getter&&n.parameters.length!==0)||(setter&&(n.parameters.length!==1||n.type)))reject(n);
+    // Refuse recovered duplicate local binders before modeling their body.
+    if(!n.parameters.map(uniqueBinding).every(Boolean))reject(n,"Ambiguous computed callable parameter stays opaque");
+    const duplicate=duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end);
+    if(duplicate)reject(n,"Compiler-diagnosed ambiguous computed member stays opaque");
+    result.memberKind=getter?"getter":setter?"setter":"method";
+    result.modifiers=flags(n,[...visibility,"static"]);
+    result.params=n.parameters.map(inputParameter);
+    if(!setter)result.returns=type(n.type,true);
+    result.body=n.body.statements.map(statement);
+    // This is a genuine receiver scope, never a named member declaration.
+    // Only the special `this` link may target this anonymous IR path.
+    computedNativeNodes.add(n);
+    return declare(n,result);
+  }
   const member = guard(modelMember, "op");
   function modelMember(n) {
     const visibility = ["public", "private", "protected"];
+    if (ts.isClassDeclaration(n.parent) && n.name && ts.isComputedPropertyName(n.name)) return computedMember(n);
     if (ts.isGetAccessorDeclaration(n) || ts.isSetAccessorDeclaration(n)) {
       const getter = ts.isGetAccessorDeclaration(n);
       if (n.parameters.length !== (getter ? 0 : 1) || (!getter && n.type))
@@ -1435,6 +1494,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
         name: identifier(n.name), modifiers: flags(n, isClass ? ["export", "abstract"] : ["export"]),
         extends: base, implements: implemented, members });
       if (n.typeParameters) typeParameters(n, value);
+      if (isClass && members.some(m=>m.op==="ts.computed_member")) value.nativeComputedText=n.getText();
       return value;
     }
     if (ts.isImportDeclaration(n)) {
@@ -1578,12 +1638,12 @@ function analyze(source, moduleName, { externals = false } = {}) {
         else unresolvedOverload = true;
       }
       const ambiguous = ambiguousNativeSymbols.has(symbol);
-      const target = unresolvedOverload || ambiguous ? undefined : scopeNames.get(origin);
+      const target = unresolvedOverload || ambiguous || (!receiver && computedNativeNodes.has(origin)) ? undefined : scopeNames.get(origin);
       // A name declared inside opaque text is "opaque", never "external".
-      const binding = ambiguous ? "opaque" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
+      const binding = ambiguous ? "opaque" : !receiver && computedNativeNodes.has(origin) ? "unresolved" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
-        : insideOpaque(origin) ? "opaque" : nestedNativeNodes.has(argumentsOwner) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
+        : insideOpaque(origin) ? "opaque" : (nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
       const capture = !!(target && owner && (ts.isArrowFunction(owner)||(nestedNativeNodes.has(owner)&&owner!==origin)) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };
