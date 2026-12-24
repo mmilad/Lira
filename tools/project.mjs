@@ -3,11 +3,12 @@
 // is reported, never looked up. Each file is parsed on its own by the
 // caller's single-file parsers, so the isolated compiler host is unchanged.
 
+import { isPackagePath as packageFile, suppliedPathProblem, directoryPrefixes, foldedFileGroups, packageObject, supportedPackageType } from "./bidirectional/project-map-admission.mjs";
+
 const EXTENSIONS = { ".lira": "lira", ".ts": "ts", ".mts": "ts", ".py": "py" };
 export const DECLARATION_RESOLUTION = "NodeNext-declarations";
 const languageOf = (file,declarationMode=false) => declarationMode && file.endsWith(".cts") ? "ts" : Object.entries(EXTENSIONS).find(([ext]) => file.endsWith(ext))?.[1];
 const declarationFile = file => /\.d\.(?:ts|mts|cts)$/.test(file??"");
-const packageFile = file => file==="package.json" || file.endsWith("/package.json");
 
 function problem(file, code, message, extra = {}) {
   return { origin: "api", code, severity: "error", blocking: extra.blocking ?? true, message, file,
@@ -32,22 +33,21 @@ const dirname = file => file.includes("/") ? file.slice(0, file.lastIndexOf("/")
 // legacy no-option resolver: it has no package metadata or module format.
 // No disk, network, package discovery or actual runtime file is consulted.
 function prepareDeclarationResolution(files,names,issues) {
-  const packages=new Map(), spellings=new Map(), whole=new Set(names.map(n=>n.toLowerCase()));
+  const packages=new Map(), spellings=new Map(), whole=foldedFileGroups(names);
   for(const name of names){
-    const segments=name.split("/");
-    if(!name.length||name!==name.normalize("NFC")||name.startsWith("/")||/[\u0000-\u001f\u007f\\:*?"<>|]/.test(name)||segments.some(s=>!s||s==="."||s===".."||/[. ]$/.test(s))) {
+    if(suppliedPathProblem(name)) {
       issues.push(problem(name,"invalid-project-path","NodeNext requires canonical project-relative POSIX paths."));continue;
     }
     if(typeof files[name]!=="string") {issues.push(problem(name,"invalid-project-path","A project source must be a string."));continue;}
-    for(let i=1;i<=segments.length;i++){
-      const prefix=segments.slice(0,i).join("/"),fold=prefix.toLowerCase(),previous=spellings.get(fold);
+    for(const prefix of [...directoryPrefixes(name),name]){
+      const fold=prefix.toLowerCase(),previous=spellings.get(fold);
       if(previous&&previous!==prefix) issues.push(problem(name,"project-path-collision",`${prefix} and ${previous} differ only by letter case.`));
       spellings.set(fold,prefix);
-      if(i<segments.length&&whole.has(fold)) issues.push(problem(name,"project-path-collision",`${prefix} is both a file and directory.`));
+      if(prefix!==name&&whole.has(fold)) issues.push(problem(name,"project-path-collision",`${prefix} is both a file and directory.`));
     }
     if(packageFile(name)){
-      let json;try{json=JSON.parse(files[name]);}catch{json=null;}
-      if(!json||typeof json!=="object"||Array.isArray(json)||(Object.hasOwn(json,"type")&&!['module','commonjs'].includes(json.type))) {
+      const json=packageObject(files[name]);
+      if(!json||!supportedPackageType(json)) {
         issues.push(problem(name,"invalid-project-package","NodeNext package metadata must be a JSON object; type, if present, must be module or commonjs."));continue;
       }
       packages.set(dirname(name),json);
