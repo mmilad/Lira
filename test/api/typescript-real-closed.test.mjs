@@ -66,11 +66,24 @@ if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual exact pinned date-fns closure
     assert.equal(n.counts.edges.verified,14);assert.equal(n.counts.diagnostics,0);assert.equal(n.omissions.length,0);
     assert.ok(n.bindings.some(b=>b.name==='toDate'&&b.from===slice.entry&&b.relation==='exact'&&b.matched.file==='src/toDate/index.ts'));
   }
-  // LIRA-170 recovers authentic conditional/mapped types; only two files
-  // retain opaque descendants. Never equate root coverage with completeness.
+  // LIRA-170 recovered authentic conditional/mapped types; LIRA-174
+  // models the final opaque construction expression. One type member remains.
+  // Never equate root coverage with completeness.
   assert.equal(r.coverage.roots.reduce((sum,f)=>sum+f.opaque,0),0);
-  assert.deepEqual(r.coverage.files.opaque,["src/constructFrom/index.ts","src/types.ts"]);
-  assert.deepEqual(r.coverage.topOpaque.map(x=>[x.family,x.count]),[["expression ts.syntax.NewExpression",1],["type ts.syntax.PropertySignature",1]]);
+  assert.deepEqual(r.coverage.files.opaque,["src/types.ts"]);
+  assert.deepEqual(r.coverage.categories.expression,{modeled:178,opaque:0});
+  assert.deepEqual(r.coverage.categories.type,{modeled:757,opaque:1});
+  assert.deepEqual(r.coverage.topOpaque.map(x=>[x.family,x.count]),[["type ts.syntax.PropertySignature",1]]);
+  for(const [phase,start,end] of [["original",1605,2152],["reprint",177,743]]){
+    const bindings=r.nativeEvidence[phase].bindings.filter(b=>b.name==='constructFrom');
+    assert.deepEqual(bindings.map(b=>b.from),['src/roundToNearestMinutes/index.ts','src/toDate/index.ts']);
+    for(const b of bindings){
+      const target={file:'src/constructFrom/index.ts',start,end};
+      assert.equal(b.status,'verified');assert.equal(b.relation,'exact');assert.deepEqual(b.matched,target);
+      assert.deepEqual(b.native.declarations,[target]);
+      assert.deepEqual(b.virtual.declaration,{file:target.file,path:'/body/2',start,end});
+    }
+  }
   const files=loadRealMap(read);
   for(const [file,name,expected] of [["src/fp/types.ts","FPFn",[[378,857,"ts.conditional"],[536,857,"ts.conditional"],[683,857,"ts.conditional"],[775,857,"ts.conditional"]]],["src/locale/types.ts","FormatDistanceLocale",[[2520,2567,"ts.mapped"]]]]){
     const unit=importTypeScript(files[file]),i=unit.ir.body.findIndex(n=>n.name===name);assert.ok(i>=0);
