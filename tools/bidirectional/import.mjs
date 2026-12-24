@@ -806,7 +806,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (ts.isSpreadAssignment(p)) return mark(p, { property: "spread", value: expr(p.expression) });
     if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) {
       const name = identifier(p.name);
-      return mark(p, { property: "shorthand", value: ref(p.name, { kind: "ref", name }, checker.getShorthandAssignmentValueSymbol(p)) });
+      return mark(p, { property: "shorthand", value: ref(p.name, { kind: "ref", name }, checker.getShorthandAssignmentValueSymbol(p)??null) });
     }
     if (!ts.isPropertyAssignment(p)) reject(p, "Native object methods/accessors stay opaque");
     if (ts.isComputedPropertyName(p.name)) return mark(p, { property: "computed", key: expr(p.name.expression), value: expr(p.initializer) });
@@ -1699,7 +1699,17 @@ function analyze(source, moduleName, { externals = false } = {}) {
     const links = references.filter(({value})=>paths.has(value)).map(({ value, token, symbol }) => {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
-      const argumentsOwner = token.getText()==="arguments" ? ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)) : undefined;
+      const argumentsName=token.getText()==="arguments";
+      const argumentsOwner=argumentsName?ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)):undefined;
+      // A shared arrow nested under a native callable can still reference the
+      // actual outer ordinary arguments pseudo-symbol. It has no declaration
+      // span; consult every callable ancestor up to the ordinary owner, not
+      // merely the nearest (possibly shared) arrow.
+      let nativeArgumentsContext=false;
+      if(argumentsName)for(let p=token.parent;p;p=p.parent){
+        if(nativeCallableNodes.has(p)){nativeArgumentsContext=true;break;}
+        if(p===argumentsOwner)break;
+      }
       let origin = receiver
         ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
         : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
@@ -1721,7 +1731,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       const binding = ambiguous ? "opaque" : !receiver && computedNativeNodes.has(origin) ? "unresolved" : nativeTypeDeclarationNodes.has(origin) && !symbol?.valueDeclaration ? "unresolved" : unresolvedOverload ? "signature"
         : target ? paths.get(target) ?? "opaque"
         : signatureNodes.has(origin) ? "signature"
-        : insideOpaque(origin) ? "opaque" : (nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeCallableNodes.has(argumentsOwner)||(argumentsOwner&&nativeCallableNodes.has(owner))) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
+        : insideOpaque(origin) ? "opaque" : (nestedNativeNodes.has(argumentsOwner)||computedNativeNodes.has(argumentsOwner)||nativeArgumentsContext) && !origin ? "unresolved" : symbol ? "external" : "unresolved";
       const localOwner = origin && (receiver ? origin : ts.findAncestor(origin.parent, ts.isFunctionLike));
       const capture = !!(target && owner && (ts.isArrowFunction(owner)||((nestedNativeNodes.has(owner)||nativeCallableNodes.has(owner))&&owner!==origin)) && localOwner && owner !== localOwner);
       return { at: paths.get(value), name: token.getText(), binding, capture };
