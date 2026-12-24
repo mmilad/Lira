@@ -2,6 +2,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CATALOG = 'docs/planning/typescript-feature-matrix.json';
@@ -40,12 +41,32 @@ function commitExists(root, id) {
 const DATE_FNS_FIXTURE="test/api/typescript-real-closed.test.mjs";
 const DATE_FNS_NAME="actual exact pinned date-fns closure, compiler spans and strict native/virtual roundtrip";
 const DATE_FNS_BLOB="c02566d887ae20be9ed06cf2b88b79b0f1225485";
-export function fixedCacheDeclaration(content,fixture,name,blob,caseId,receipt) {
-  if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME||blob!==DATE_FNS_BLOB||caseId!=="API-04.closed-real-maps")return false;
-  if(receipt?.kind!=="local_test_execution"||receipt.manifestVersion!==7||receipt.fixtureBlob!==DATE_FNS_BLOB||receipt.cacheMode!=="date-fns-closed"||receipt.cacheEvidence?.mode!=="date-fns-closed"||receipt.cacheEvidence?.envKey!=="LIRA_REAL_CLOSED_CACHE"||receipt.independentReview!==null||receipt.exit!==0)return false;
-  const counts=receipt.counts;
-  if(!record(counts)||Object.keys(counts).length!==6||counts.tests!==1||counts.pass!==1||counts.fail!==0||counts.cancelled!==0||counts.skipped!==0||counts.todo!==0)return false;
-  return content.split(/\r?\n/).includes("if(process.env.LIRA_REAL_CLOSED_CACHE)test('"+DATE_FNS_NAME+"',()=>{");
+const DATE_FNS_EXECUTION="481599ce54ce1a9fe65ba8eed8cf26882a7b657a";
+const CACHE_HANDOFF="46db296b6c714d03d42f02f8c9cba1831cc2b8ba";
+const CACHE_HANDOFF_FILE="docs/planning/p0-cache-receipt-evidence-handoff.json";
+const CACHE_HANDOFF_BLOB="aeba00d3579e5d0ebcf8cb58d07486ae95ad2fbc";
+function approvedCacheReceipt(root) {
+  // Use only the independently reviewed Git object, not editable current
+  // handoff content or a caller-provided expected receipt. Its full record
+  // pins source lineage, argv, input/output digests, ancillary and cache
+  // hashes, exact counters and non-attestation flags.
+  if(!commitExists(root,CACHE_HANDOFF))return null;
+  const key=CACHE_HANDOFF+":"+CACHE_HANDOFF_FILE;
+  const blob=spawnSync('git',['rev-parse',key],{cwd:root,encoding:'utf8',windowsHide:true});
+  if(blob.status!==0||blob.stdout.trim()!==CACHE_HANDOFF_BLOB)return null;
+  const data=spawnSync('git',['show',key],{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:4*1024*1024});
+  if(data.status!==0)return null;
+  try {
+    const handoff=JSON.parse(data.stdout),p=handoff.proposals.find(p=>p.caseId==="API-04.closed-real-maps");
+    if(p?.proposedEvidence.codeSha!==DATE_FNS_EXECUTION)return null;
+    return p.proposedEvidence.executionReceipt;
+  }catch{return null;}
+}
+export function fixedCacheDeclaration(content,fixture,name,blob,caseId,receipt,codeSha,root=ROOT) {
+  if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME||blob!==DATE_FNS_BLOB||caseId!=="API-04.closed-real-maps"||codeSha!==DATE_FNS_EXECUTION)return false;
+  if(!content.split(/\r?\n/).includes("if(process.env.LIRA_REAL_CLOSED_CACHE)test('"+DATE_FNS_NAME+"',()=>{"))return false;
+  const approved=approvedCacheReceipt(root);
+  return approved!==null&&isDeepStrictEqual(receipt,approved);
 }
 function historicalTest(root, id, fixture, name, exists, catalog, caseId,receipt) {
   if (!exists(id) || !/^test\/[\w./-]+\.test\.mjs$/.test(fixture ?? '') || fixture.split('/').includes('..') || !nonempty(name)) return false;
@@ -58,7 +79,7 @@ function historicalTest(root, id, fixture, name, exists, catalog, caseId,receipt
   if([...content.matchAll(/^test\(\s*(?:"([^"\r\n]*)"|'([^'\r\n]*)')\s*,/gm)].some(m=>(m[1]??m[2])===name))return true;
   if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME)return false;
   const blob=spawnSync('git',['rev-parse',key],{cwd:root,encoding:'utf8',windowsHide:true});
-  return blob.status===0&&fixedCacheDeclaration(content,fixture,name,blob.stdout.trim(),caseId,receipt);
+  return blob.status===0&&fixedCacheDeclaration(content,fixture,name,blob.stdout.trim(),caseId,receipt,id,root);
 }
 function knownMode(mode,m) {
   // Existing named fixtures document options inline; no mode is thereby proven.
