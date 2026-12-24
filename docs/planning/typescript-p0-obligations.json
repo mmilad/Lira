@@ -1,0 +1,4424 @@
+{
+  "schemaVersion": 1,
+  "profile": "TS-Native-1",
+  "priority": 0,
+  "sourceMatrixCommit": "de78332903a414491e6467a6e0470b3240686052",
+  "status": "review_proposal",
+  "nativeAxes": [
+    "parseValidation",
+    "structuredIr",
+    "sourceSpans",
+    "lexicalLinks",
+    "facts",
+    "nativeReprintIr",
+    "nativeAst",
+    "nativeDiagnostics",
+    "runtimeSemantics",
+    "nativeProjectResolution"
+  ],
+  "reasonCodes": {
+    "isolated_no_project": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations.",
+    "declaration_only_no_runtime": "The scoped declaration is non-executable; require exact compiler target, spans and reprint, never invent a runtime target.",
+    "schema_contract_not_source": "JSON/schema/version acceptance or refusal is not native TS source modeling/execution; feature obligations remain separate.",
+    "metadata_contract_scope": "This specific metadata API is not the unrelated source/runtime/project axis; relevant positive feature and API cases retain their obligations.",
+    "project_contract_scope": "This supplied-map project API does not assert unrelated local syntax/facts/runtime; positive module cases retain those obligations.",
+    "negative_no_runtime_target": "Expected unresolved/ambiguous target must not be invented; no accepted target to execute; positive module runtime remains required.",
+    "opaque_child_not_modeled": "This negative metadata control expects an opaque root, never guessed children; it does not certify positive source modeling.",
+    "real_corpus_no_execution": "Pinned third-party corpus is parsed and measured, never executed; authored runtime obligations remain separate."
+  },
+  "cases": [
+    {
+      "id": "MOD-01.named-import-alias",
+      "outcome": "positive_structured",
+      "scope": "ordinary named static import alias and live binding",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-01.named-import-alias#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact source/imported/local names and type/value clause. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-01.named-import-alias#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Local alias references bind to its declaration; terminal compiler target separate. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-01.named-import-alias#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary named static import alias and live binding; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-01.named-import-alias#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored ESM origin mutates export, alias observes new value and evaluation order. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-01.named-import-alias#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual checker selects same supplied declaration; missing/decoy explicit. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-01.namespace-import",
+      "outcome": "positive_structured",
+      "scope": "ordinary runtime namespace import",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-01.namespace-import#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Namespace clause/name/token and member-use structure. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-01.namespace-import#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Namespace receiver local link; actual exported member identity, no fabricated child. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-01.namespace-import#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary runtime namespace import; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-01.namespace-import#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored namespace object observes live exports; access/call order and receiver behavior. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-01.namespace-import#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual checker module span and member declaration separately verified; absent member diagnostic. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-01.emitted-js-mjs",
+      "outcome": "positive_structured",
+      "scope": "relative emitted .js/.mjs from executable .ts/.mts and declaration-only variants",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-01.emitted-js-mjs#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact spelling and alias/token spans; distinguish executable and declaration variants. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-01.emitted-js-mjs#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Local binding and compiler target provenance separate; no runtime fact for declaration-only target. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-01.emitted-js-mjs#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for relative emitted .js/.mjs from executable .ts/.mts and declaration-only variants; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-01.emitted-js-mjs#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored compiled executable pair resolves .js/.mjs; declaration-only target not executed. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-01.emitted-js-mjs#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Checker source-first target spans and declaration-only under opted-in and legacy modes, no appended decoy. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-03.local-export-alias",
+      "outcome": "positive_structured",
+      "scope": "local value/type aliases, whole and per-item export type",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-03.local-export-alias#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact local alias/value/type clause and item spans. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-03.local-export-alias#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Local alias target by lane; no runtime declaration for type-only alias. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-03.local-export-alias#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for local value/type aliases, whole and per-item export type; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-03.local-export-alias#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored live local export and whole-type/per-item module evaluation behavior. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-03.local-export-alias#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Checker local export target plus importer binding; wrong-lane target unverified. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-03.named-reexport",
+      "outcome": "positive_structured",
+      "scope": "named remote forwarding and aliases",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-03.named-reexport#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact forwarding names, source token, alias and lane. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-03.named-reexport#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Alias chain versus actual terminal declaration; no invented lexical/call fact. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-03.named-reexport#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for named remote forwarding and aliases; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-03.named-reexport#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored multihop live binding and type-only erasure. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-03.named-reexport#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Exact terminal checker span, chain and omitted intermediate explicit. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-03.star-reexport",
+      "outcome": "positive_structured",
+      "scope": "star re-export unique runtime and type names, excluding default and ambiguity",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-03.star-reexport#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact star clause/token and lane, no synthetic unknown export. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-03.star-reexport#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Unique terminal identity only, ambiguous/default excluded. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-03.star-reexport#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for star re-export unique runtime and type names, excluding default and ambiguity; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-03.star-reexport#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored unique value star retains live binding and module side effects; default absent/type-only erasure. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-03.star-reexport#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Checker unique terminal, ambiguity/default absence, omitted dependency and lanes. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-03.namespace-reexport",
+      "outcome": "positive_structured",
+      "scope": "namespace re-export value and type forms",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-03.namespace-reexport#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact ordered declaration/name/token and JSON reopening. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-03.namespace-reexport#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Namespace module identity separate from actual child member. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-03.namespace-reexport#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for namespace re-export value and type forms; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-03.namespace-reexport#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored live namespace members; type-only has no invented runtime export. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-03.namespace-reexport#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Checker namespace and imported member target provenance. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-03.cycles",
+      "outcome": "positive_structured",
+      "scope": "named/star cyclic source modules, uniquely resolvable terminals and unresolved pure cycles, declaration/type lanes",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-03.cycles#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact clauses and terminal spans; pure cycles explicit. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "MOD-03.cycles#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "No invented terminal link/fact in unresolved cycle; real targets distinct from SCC. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "MOD-03.cycles#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for named/star cyclic source modules, uniquely resolvable terminals and unresolved pure cycles, declaration/type lanes; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "MOD-03.cycles#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored safe function cycle and eager cyclic const read ReferenceError, evaluation order; type-only/declaration-only never spuriously executes. Compare actual authored original and reprint under explicit compiler/runtime options."
+        },
+        {
+          "id": "MOD-03.cycles#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Unique exact native target and pure/self/long/ambiguous cycles unverified; SCC/reachability separate. Compare actual checker targets/ranges and virtual graph separately in both phases."
+        }
+      ]
+    },
+    {
+      "id": "MOD-03.ambiguity",
+      "outcome": "negative_preservation",
+      "scope": "negative project conflicting star terminal declarations, no fabricated unique link",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: negative project conflicting star terminal declarations, no fabricated unique link"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: negative project conflicting star terminal declarations, no fabricated unique link"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "negative_no_runtime_target",
+          "rationale": "Expected unresolved/ambiguous target must not be invented; no accepted target to execute; positive module runtime remains required. Case scope: negative project conflicting star terminal declarations, no fabricated unique link"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-03.ambiguity#negative-targets",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Both star declarations structured with exact spans; compare actual checker and virtual ambiguity, same-terminal diamond positive control."
+        },
+        {
+          "id": "MOD-03.ambiguity#negative-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Original/reprint maps strict IR/AST (review specific differences) and raw/canonical ambiguity or missing diagnostics."
+        }
+      ]
+    },
+    {
+      "id": "MOD-06.package-type",
+      "outcome": "api_contract",
+      "scope": "explicit supplied package metadata chooses ESM/CJS format for source and declarations",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: explicit supplied package metadata chooses ESM/CJS format for source and declarations"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: explicit supplied package metadata chooses ESM/CJS format for source and declarations"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: explicit supplied package metadata chooses ESM/CJS format for source and declarations"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: explicit supplied package metadata chooses ESM/CJS format for source and declarations"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-06.package-type#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Nearest supplied package type, fixed .mts/.cts format, invalid/missing/outside-map metadata, actual compiler ranges, no host lookup."
+        },
+        {
+          "id": "MOD-06.package-type#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint ESM/CJS legacy and opt-in target comparison. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        },
+        {
+          "id": "MOD-06.package-type#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored equivalent executable ESM/CJS packages run in supplied maps; declaration-only not executed."
+        }
+      ]
+    },
+    {
+      "id": "MOD-06.package-exports",
+      "outcome": "api_contract",
+      "scope": "supplied-map package exports with types/import/require conditions and nearest scoped package; ordinary source/runtime providers remain required",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: supplied-map package exports with types/import/require conditions and nearest scoped package; ordinary source/runtime providers remain required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: supplied-map package exports with types/import/require conditions and nearest scoped package; ordinary source/runtime providers remain required"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: supplied-map package exports with types/import/require conditions and nearest scoped package; ordinary source/runtime providers remain required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: supplied-map package exports with types/import/require conditions and nearest scoped package; ordinary source/runtime providers remain required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-06.package-exports#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual checker ranges for source and declaration providers; unexported physical subpath TS2307, invalid/unsupported conditions unverified, no host/network discovery."
+        },
+        {
+          "id": "MOD-06.package-exports#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Preserve safe metadata/condition selection and missing diagnostics across reprint. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        },
+        {
+          "id": "MOD-06.package-exports#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored executable conditional exports import/require select correct supplied provider, no real external package execution."
+        }
+      ]
+    },
+    {
+      "id": "MOD-06.declaration-files",
+      "outcome": "positive_structured",
+      "scope": "ordinary supplied .d.ts/.d.mts/.d.cts signatures and relative target resolution",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "declaration_only_no_runtime",
+          "rationale": "The scoped declaration is non-executable; require exact compiler target, spans and reprint, never invent a runtime target. Case scope: ordinary supplied .d.ts/.d.mts/.d.cts signatures and relative target resolution"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-06.declaration-files#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Representative declaration signatures/type children and declaration-only provenance. Exact original/generated spans."
+        },
+        {
+          "id": "MOD-06.declaration-files#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual type/value signature bindings and declaration provenance, no fabricated executable reachability. No invented executable operation."
+        },
+        {
+          "id": "MOD-06.declaration-files#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Strict IR, raw AST and raw/canonical diagnostics for ordinary supplied .d.ts/.d.mts/.d.cts signatures and relative target resolution; explicit differences."
+        },
+        {
+          "id": "MOD-06.declaration-files#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Source-first ESM/CJS declaration resolution, exact targets and omission/decoy negatives. Actual compiler targets, original/reprint graph separate."
+        }
+      ]
+    },
+    {
+      "id": "MOD-06.ambient-module",
+      "outcome": "positive_structured",
+      "scope": "standalone string ambient declarations with direct members, supported merges/augmentation remain open until modeled—not opaque-only completion",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "declaration_only_no_runtime",
+          "rationale": "The scoped declaration is non-executable; require exact compiler target, spans and reprint, never invent a runtime target. Case scope: standalone string ambient declarations with direct members, supported merges/augmentation remain open until modeled—not opaque-only completion"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-06.ambient-module#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Structured ambient module name/member/signature/type, distinguish standalone/merge/augmentation; no synthetic runtime member. Exact original/generated spans."
+        },
+        {
+          "id": "MOD-06.ambient-module#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual checker member declaration through merges/augmentation, absent/ambiguous unverified; genuine declaration facts. No invented executable operation."
+        },
+        {
+          "id": "MOD-06.ambient-module#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Strict IR, raw AST and raw/canonical diagnostics for standalone string ambient declarations with direct members, supported merges/augmentation remain open until modeled—not opaque-only completion; explicit differences."
+        },
+        {
+          "id": "MOD-06.ambient-module#project",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Explicit map compiler root/member ranges, standalone vs external augmentation, no runtime target. Actual compiler targets, original/reprint graph separate."
+        }
+      ]
+    },
+    {
+      "id": "MOD-06.omitted-dependency",
+      "outcome": "negative_preservation",
+      "scope": "negative supplied map missing relative/bare dependency or unsupported metadata",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: negative supplied map missing relative/bare dependency or unsupported metadata"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: negative supplied map missing relative/bare dependency or unsupported metadata"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: negative supplied map missing relative/bare dependency or unsupported metadata"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: negative supplied map missing relative/bare dependency or unsupported metadata"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "negative_no_runtime_target",
+          "rationale": "Expected unresolved/ambiguous target must not be invented; no accepted target to execute; positive module runtime remains required. Case scope: negative supplied map missing relative/bare dependency or unsupported metadata"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "MOD-06.omitted-dependency#negative-targets",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual missing/unsupported edge and token span, outside-map/host decoy and omission, no invented declaration."
+        },
+        {
+          "id": "MOD-06.omitted-dependency#negative-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Native IR and raw/canonical missing-target diagnostics, distinct wrong-case and missing controls."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.function",
+      "outcome": "positive_structured",
+      "scope": "ordinary module function definition, call and result",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary module function definition, call and result"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.function#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact header/name, parameters/body and ranges. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.function#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual local parameter/call target, scope and invocation/return facts. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.function#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary module function definition, call and result; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.function#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored actual function results, throw/side-effect order and same argument binding. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.method",
+      "outcome": "positive_structured",
+      "scope": "ordinary instance method and receiver identity",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary instance method and receiver identity"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.method#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Containing class/method/signature/body, same-name methods distinct. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.method#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Receiver this bound to method, class/parameter links and actual invocation/return facts. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.method#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary instance method and receiver identity; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.method#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Two original/reprint receivers, method invocation and side effects under explicit field modes where relevant. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.constructor",
+      "outcome": "positive_structured",
+      "scope": "ordinary explicit constructor parameters/body including derived super",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary explicit constructor parameters/body including derived super"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.constructor#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Constructor identity, ordered params/body/member ranges, no synthetic parameter property. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.constructor#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Receiver and parameter links, explicit field write/super invocation facts. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.constructor#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary explicit constructor parameters/body including derived super; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.constructor#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Constructor initialization/super order and exceptions under explicit class field modes. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.getter",
+      "outcome": "positive_structured",
+      "scope": "ordinary getter distinct from method/setter",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary getter distinct from method/setter"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.getter#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Getter kind/name/signature/body, separate paired setter. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.getter#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Getter receiver/capture and actual return/read facts. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.getter#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary getter distinct from method/setter; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.getter#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored getter evaluation once per read, receiver identity and side-effect order. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.setter",
+      "outcome": "positive_structured",
+      "scope": "ordinary setter distinct from getter/method",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary setter distinct from getter/method"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.setter#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Setter name/param/body and ordered distinct paired member. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.setter#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Receiver/parameter target and write facts; no invented return value. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.setter#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary setter distinct from getter/method; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.setter#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Assignment invokes setter once, receiver/side effects equal; paired getter sees same value. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.plain-parameter",
+      "outcome": "positive_structured",
+      "scope": "ordinary named typed or omitted parameter distinct from special native forms",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary named typed or omitted parameter distinct from special native forms"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.plain-parameter#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact ordinary name/type/default absence and ranges, stable schema reopening. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.plain-parameter#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual local references, shadowing and parameter identity; no guessed special modifier. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.plain-parameter#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary named typed or omitted parameter distinct from special native forms; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.plain-parameter#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Positional argument result and omitted argument behavior. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.return-inference",
+      "outcome": "positive_structured",
+      "scope": "ordinary return annotation omitted vs explicit vs void; compiler inference, no guessed public type",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary return annotation omitted vs explicit vs void; compiler inference, no guessed public type"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.return-inference#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact signature distinction (omitted metadata vs explicit), body and return span. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.return-inference#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Authentic return operations/links; actual checker return type (inferred number/string/void) before and after, separate from Lira metadata; compare exposed fact only where claimed, no invented type. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.return-inference#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary return annotation omitted vs explicit vs void; compiler inference, no guessed public type; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.return-inference#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Inferred/explicit behavior and no-return undefined incl nested branch. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "FUNC-01.overload",
+      "outcome": "positive_structured",
+      "scope": "ordered overload declarations with implementation; signature non-executable",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordered overload declarations with implementation; signature non-executable"
+        }
+      },
+      "variants": [
+        {
+          "id": "FUNC-01.overload#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Ordered signature and implementation ranges, metadata and bodyless declaration. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "FUNC-01.overload#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual overload declaration/implementation relationship, checker selected signature; actual invocation/return facts only executable implementation. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "FUNC-01.overload#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordered overload declarations with implementation; signature non-executable; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "FUNC-01.overload#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Authored implementation dispatch/results; signature non-executable. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "CLASS-01.instance-field",
+      "outcome": "positive_structured",
+      "scope": "ordinary initialized per-instance fields and order",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary initialized per-instance fields and order"
+        }
+      },
+      "variants": [
+        {
+          "id": "CLASS-01.instance-field#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact field/member name/type/initializer, order, no synthetic property. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "CLASS-01.instance-field#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Field/receiver links and initialization/read/write facts. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "CLASS-01.instance-field#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary initialized per-instance fields and order; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "CLASS-01.instance-field#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Initialization and own-key order, instance separation ES2015/ES2022 × define/assign. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "CLASS-01.static-field",
+      "outcome": "positive_structured",
+      "scope": "ordinary initialized static fields and class identity",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary initialized static fields and class identity"
+        }
+      },
+      "variants": [
+        {
+          "id": "CLASS-01.static-field#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Static member kind/order and initializer/key ranges. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "CLASS-01.static-field#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual class/static symbol link and static initializer facts. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "CLASS-01.static-field#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary initialized static fields and class identity; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "CLASS-01.static-field#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Static initialization and own-key order, no instance key, four field configurations. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "CLASS-01.method",
+      "outcome": "positive_structured",
+      "scope": "ordinary class method order and receiver identity",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary class method order and receiver identity"
+        }
+      },
+      "variants": [
+        {
+          "id": "CLASS-01.method#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Method/member order, signature/body distinct. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "CLASS-01.method#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual class/method/receiver identity and invocation/return facts. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "CLASS-01.method#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary class method order and receiver identity; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "CLASS-01.method#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Two instance calls, side effects/own keys in four field modes. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "CLASS-01.accessor",
+      "outcome": "positive_structured",
+      "scope": "paired class getter/setter and neighboring method, receiver/capture",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: paired class getter/setter and neighboring method, receiver/capture"
+        }
+      },
+      "variants": [
+        {
+          "id": "CLASS-01.accessor#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Ordered getter/setter/method, params/body/source ranges; invalid accessors distinct. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "CLASS-01.accessor#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Receiver, setter parameter and captured arrow identity; authentic reads/writes. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "CLASS-01.accessor#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for paired class getter/setter and neighboring method, receiver/capture; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "CLASS-01.accessor#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Paired setter/getter effects, descriptor/keys, receiver in four field modes. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "CLASS-01.constructor",
+      "outcome": "positive_structured",
+      "scope": "ordinary constructor and field initialization without parameter-property lowering",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary constructor and field initialization without parameter-property lowering"
+        }
+      },
+      "variants": [
+        {
+          "id": "CLASS-01.constructor#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact constructor/member order, params/ranges, explicit field. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "CLASS-01.constructor#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual receiver/param/field/super initialization facts, no synthetic property. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "CLASS-01.constructor#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary constructor and field initialization without parameter-property lowering; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "CLASS-01.constructor#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Initialized values/key order and super order/exception in four modes. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "CLASS-01.visibility-readonly-abstract",
+      "outcome": "positive_structured",
+      "scope": "ordinary public/protected/private (not #), readonly and abstract class/member declarations",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary public/protected/private (not #), readonly and abstract class/member declarations"
+        }
+      },
+      "variants": [
+        {
+          "id": "CLASS-01.visibility-readonly-abstract#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Ordered modifiers, actual field/abstract method source ranges; abstract signatures bodyless; compiler diagnostics TS2540 readonly, TS2511 instantiation, TS2515 missing impl. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "CLASS-01.visibility-readonly-abstract#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Receiver/param/field links and genuine declaration facts, no abstract runtime body. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "CLASS-01.visibility-readonly-abstract#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary public/protected/private (not #), readonly and abstract class/member declarations; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "CLASS-01.visibility-readonly-abstract#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Concrete subclass behavior across field modes, modifier erasure/no abstract body; invalid diagnostics separate. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "CLASS-01.computed-member",
+      "outcome": "positive_structured",
+      "scope": "ordinary computed string/symbol instance/static field, method/getter/setter; dynamic unsupported forms remain pending",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary computed string/symbol instance/static field, method/getter/setter; dynamic unsupported forms remain pending"
+        }
+      },
+      "variants": [
+        {
+          "id": "CLASS-01.computed-member#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Structured computed key expression, distinct member kind/receiver and key/member original ranges; no invented stable name. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "CLASS-01.computed-member#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual key expression binding and callable receiver; unknown dynamic identity remains unknown. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "CLASS-01.computed-member#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary computed string/symbol instance/static field, method/getter/setter; dynamic unsupported forms remain pending; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "CLASS-01.computed-member#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "String and symbol keys, static/instance evaluation order and once-only key evaluation, getter/setter effects/Reflect.ownKeys in four modes. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.arithmetic",
+      "outcome": "positive_structured",
+      "scope": "ordinary +,-,*,/,%,** arithmetic incl BigInt/coercion/precedence",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary +,-,*,/,%,** arithmetic incl BigInt/coercion/precedence"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.arithmetic#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact operator and structured operand spans, exponent grouping/native projection. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.arithmetic#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual operand links and arithmetic/evaluation facts; no guessed conversion type. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.arithmetic#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary +,-,*,/,%,** arithmetic incl BigInt/coercion/precedence; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.arithmetic#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Signed zero, remainder, exponential associativity, BigInt, coercion and once-only effects. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.strict-equality",
+      "outcome": "positive_structured",
+      "scope": "=== and !== including object identity and numeric edges",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: === and !== including object identity and numeric edges"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.strict-equality#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact strict operator and operand spans, no loose equality conflation. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.strict-equality#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual operand identity and equality facts, no fabricated alias/conversion. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.strict-equality#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for === and !== including object identity and numeric edges; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.strict-equality#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Identity, NaN, signed zero, string/number, side-effect order. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.relational",
+      "outcome": "positive_structured",
+      "scope": "<,<=,>,>= JS relational coercion and operand order",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: <,<=,>,>= JS relational coercion and operand order"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.relational#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact relational op and child spans, distinct grouping. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.relational#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual links and relational facts only, no guessed comparison type/value. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.relational#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for <,<=,>,>= JS relational coercion and operand order; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.relational#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "String/number comparisons, BigInt, coercion/side-effect order. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.logical",
+      "outcome": "positive_structured",
+      "scope": "&& and || short circuit and value propagation",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: && and || short circuit and value propagation"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.logical#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact logical operator/operands/grouping. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.logical#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual operand links and potentially skipped RHS facts, deferred callable body own scope. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.logical#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for && and || short circuit and value propagation; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.logical#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Lazy RHS ordering, returned operand identity, falsy/truthy values. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.unary",
+      "outcome": "positive_structured",
+      "scope": "ordinary unary !,-,+ and exact operand precedence",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary unary !,-,+ and exact operand precedence"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.unary#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact operator/operand spans, native plus projection/grouping. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.unary#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual operand links and unary/evaluation facts, no invented coercion type. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.unary#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary unary !,-,+ and exact operand precedence; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.unary#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Signed zero, coercion effects, Boolean and BigInt invalid conversion. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.conditional",
+      "outcome": "positive_structured",
+      "scope": "ternary expression branch order and value selection",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ternary expression branch order and value selection"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.conditional#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact condition/then/else spans and grouping as distinct IR. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.conditional#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual operand links and potentially skipped branch facts; deferred body local. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.conditional#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ternary expression branch order and value selection; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.conditional#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Condition once, one branch only, returned identity and nested conditional effects. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.template",
+      "outcome": "positive_structured",
+      "scope": "ordinary template chunks/interpolation, direct literal/parenthesized interpolation stays distinct",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: ordinary template chunks/interpolation, direct literal/parenthesized interpolation stays distinct"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.template#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact raw/cooked chunks and interpolation children, direct literal and mixed cases. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.template#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual interpolation reference links and ordered expression facts, no fabricated literal-as-expression. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.template#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for ordinary template chunks/interpolation, direct literal/parenthesized interpolation stays distinct; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.template#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Interpolation coercion, escape/cooked values and exactly once left-to-right effects. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "EXPR-01.loose-equality",
+      "outcome": "positive_structured",
+      "scope": "== and != native coercion distinct from strict equality",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "required"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "isolated_no_project",
+          "rationale": "Isolated authored syntax has no module-dependent declaration or project-resolution assertion; MOD/API-03 cases retain project obligations. Case scope: == and != native coercion distinct from strict equality"
+        }
+      },
+      "variants": [
+        {
+          "id": "EXPR-01.loose-equality#structure-spans",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans"
+          ],
+          "assertions": "Exact native operator, structured child operands and original ranges. Assert exact original and generated UTF16 ranges."
+        },
+        {
+          "id": "EXPR-01.loose-equality#identity-facts",
+          "axes": [
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual operand links/comparison facts; no invented portable lowering. Assert actual binding/fact and negative no-guessed control."
+        },
+        {
+          "id": "EXPR-01.loose-equality#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked native IR and raw AST comparison for == and != native coercion distinct from strict equality; record exact raw/canonical compiler diagnostics, not blanket normalization."
+        },
+        {
+          "id": "EXPR-01.loose-equality#runtime",
+          "axes": [
+            "runtimeSemantics"
+          ],
+          "assertions": "Null/undefined, string/number, object coercion and ordering for both operators. Compare actual authored original and reprint under explicit compiler/runtime options."
+        }
+      ]
+    },
+    {
+      "id": "API-01.versioned-schema",
+      "outcome": "api_contract",
+      "scope": "versioned schema acceptance, compatibility and rejection",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON/schema acceptance is not a TypeScript AST model. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "sourceSpans": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "JSON schema/reader issue identity is not a native source offset. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Serialized valid/refused schema documents do not establish native lexical binding. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema/derived IDs do not assert source operation facts. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "nativeReprintIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON reopening is the contract, not native TypeScript code reprint. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "No native compiler AST equivalence is asserted for the schema boundary. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema blocking issue codes are not TypeScript compiler diagnostics. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Reader validation/refusal does not execute authored TypeScript. Case scope: versioned schema acceptance, compatibility and rejection"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "There is no supplied project resolution target in this schema contract. Case scope: versioned schema acceptance, compatibility and rejection"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-01.versioned-schema#accepted-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Supported canonical documents and IR reopening; stale derived IDs reconstructed."
+        },
+        {
+          "id": "API-01.versioned-schema#refused-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Unknown/malformed version, unsupported extra semantics, invalid wrapper/serialization explicitly block with null IR."
+        }
+      ]
+    },
+    {
+      "id": "API-01.malformed-json",
+      "outcome": "negative_preservation",
+      "scope": "public conversion refusal for malformed/non-JSON/invalid option inputs",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON/schema acceptance is not a TypeScript AST model. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "sourceSpans": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "JSON schema/reader issue identity is not a native source offset. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Serialized valid/refused schema documents do not establish native lexical binding. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema/derived IDs do not assert source operation facts. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "nativeReprintIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON reopening is the contract, not native TypeScript code reprint. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "No native compiler AST equivalence is asserted for the schema boundary. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema blocking issue codes are not TypeScript compiler diagnostics. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Reader validation/refusal does not execute authored TypeScript. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "There is no supplied project resolution target in this schema contract. Case scope: public conversion refusal for malformed/non-JSON/invalid option inputs"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-01.malformed-json#accepted-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Valid authored JSON control succeeds through same public path."
+        },
+        {
+          "id": "API-01.malformed-json#refused-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Malformed JSON, wrong shape/extra fields, invalid options and cyclic/non-JSON data produce exact blocking issues, no partial IR/files."
+        }
+      ]
+    },
+    {
+      "id": "API-01.legacy-v1",
+      "outcome": "api_contract",
+      "scope": "legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON/schema acceptance is not a TypeScript AST model. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "sourceSpans": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "JSON schema/reader issue identity is not a native source offset. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Serialized valid/refused schema documents do not establish native lexical binding. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema/derived IDs do not assert source operation facts. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "nativeReprintIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON reopening is the contract, not native TypeScript code reprint. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "No native compiler AST equivalence is asserted for the schema boundary. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema blocking issue codes are not TypeScript compiler diagnostics. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Reader validation/refusal does not execute authored TypeScript. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "There is no supplied project resolution target in this schema contract. Case scope: legacy v1 reader/writer migration, supported old shared data and explicit incompatible semantics"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-01.legacy-v1#accepted-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Known valid v1 shared IR reopened with exact preserved semantics and canonical supported version."
+        },
+        {
+          "id": "API-01.legacy-v1#refused-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Legacy equality/new-native variants incompatible with v1 and unknown version refused, no silent migration."
+        }
+      ]
+    },
+    {
+      "id": "API-01.previous-v2-reader",
+      "outcome": "api_contract",
+      "scope": "actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON/schema acceptance is not a TypeScript AST model. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "sourceSpans": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "JSON schema/reader issue identity is not a native source offset. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Serialized valid/refused schema documents do not establish native lexical binding. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema/derived IDs do not assert source operation facts. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "nativeReprintIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON reopening is the contract, not native TypeScript code reprint. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "No native compiler AST equivalence is asserted for the schema boundary. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema blocking issue codes are not TypeScript compiler diagnostics. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Reader validation/refusal does not execute authored TypeScript. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "There is no supplied project resolution target in this schema contract. Case scope: actual fixed previous v2 reader accepts known canonical controls and refuses newer unsupported variants"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-01.previous-v2-reader#accepted-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Exact historical source/lock, offline verified dependency bytes; old equality/opaque/module-spelling/tuple docs accepted, current reads same IR."
+        },
+        {
+          "id": "API-01.previous-v2-reader#refused-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Actual old reader refuses separate newer group/nested, arithmetic remainder/power/unary-plus, direct literal interpolation and computed class member native variants with invalid-json-ir where not supported by the fixed predecessor; current accepts exact IR. Explicitly distinguish already-supported historical forms; never claim universal refusal from one new node."
+        }
+      ]
+    },
+    {
+      "id": "API-01.explicit-migration-refusal",
+      "outcome": "negative_preservation",
+      "scope": "native v2 and portable/version1 migration refusal when semantics cannot be preserved",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON/schema acceptance is not a TypeScript AST model. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "sourceSpans": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "JSON schema/reader issue identity is not a native source offset. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Serialized valid/refused schema documents do not establish native lexical binding. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema/derived IDs do not assert source operation facts. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "nativeReprintIr": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Canonical JSON reopening is the contract, not native TypeScript code reprint. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "No native compiler AST equivalence is asserted for the schema boundary. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Schema blocking issue codes are not TypeScript compiler diagnostics. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "Reader validation/refusal does not execute authored TypeScript. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "schema_contract_not_source",
+          "rationale": "There is no supplied project resolution target in this schema contract. Case scope: native v2 and portable/version1 migration refusal when semantics cannot be preserved"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-01.explicit-migration-refusal#accepted-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Known valid v2/native opaque and current bare IR accept canonical semantics."
+        },
+        {
+          "id": "API-01.explicit-migration-refusal#refused-control",
+          "axes": [
+            "parseValidation"
+          ],
+          "assertions": "Version1/portable refusal for unsupported native/forged metadata, no dropped semantics/partial output."
+        }
+      ]
+    },
+    {
+      "id": "API-02.utf16-spans",
+      "outcome": "api_contract",
+      "scope": "UTF16 source ranges and generated source maps with CRLF/astral characters",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Positive source modeling belongs to FUNC/CLASS/EXPR/MOD cases; this contract is about exact public metadata. Case scope: UTF16 source ranges and generated source maps with CRLF/astral characters"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Local/capture identity is separately required by API-02.lexical-target and lexical-capture. Case scope: UTF16 source ranges and generated source maps with CRLF/astral characters"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Public symbol/operation facts are separately required by API-02.stable-symbols and authentic-facts. Case scope: UTF16 source ranges and generated source maps with CRLF/astral characters"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Raw AST parity is required for positive native source cases, not this metadata-only assertion. Case scope: UTF16 source ranges and generated source maps with CRLF/astral characters"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Native compiler diagnostics are separate source-feature obligations, not this metadata result. Case scope: UTF16 source ranges and generated source maps with CRLF/astral characters"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Static metadata is not actual execution; positive runtime-bearing source cases still require original/reprint execution. Case scope: UTF16 source ranges and generated source maps with CRLF/astral characters"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "The metadata case has no inter-file resolution oracle; API-03 separately requires actual project targets. Case scope: UTF16 source ranges and generated source maps with CRLF/astral characters"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-02.utf16-spans#metadata-exact",
+          "axes": [
+            "parseValidation",
+            "sourceSpans"
+          ],
+          "assertions": "Exact source slicing offsets for astral/CRLF, nested identifier/return/literal range and line fallback."
+        },
+        {
+          "id": "API-02.utf16-spans#metadata-reopen",
+          "axes": [
+            "sourceSpans",
+            "nativeReprintIr"
+          ],
+          "assertions": "Checked reprint, exact generated/compiler span and mapped original range, no synthetic opaque child or private marker."
+        }
+      ]
+    },
+    {
+      "id": "API-02.lexical-target",
+      "outcome": "api_contract",
+      "scope": "lexical binding identity across nested contexts and same-name members",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Positive source modeling belongs to FUNC/CLASS/EXPR/MOD cases; this contract is about exact public metadata. Case scope: lexical binding identity across nested contexts and same-name members"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Public symbol/operation facts are separately required by API-02.stable-symbols and authentic-facts. Case scope: lexical binding identity across nested contexts and same-name members"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Raw AST parity is required for positive native source cases, not this metadata-only assertion. Case scope: lexical binding identity across nested contexts and same-name members"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Native compiler diagnostics are separate source-feature obligations, not this metadata result. Case scope: lexical binding identity across nested contexts and same-name members"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Static metadata is not actual execution; positive runtime-bearing source cases still require original/reprint execution. Case scope: lexical binding identity across nested contexts and same-name members"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "The metadata case has no inter-file resolution oracle; API-03 separately requires actual project targets. Case scope: lexical binding identity across nested contexts and same-name members"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-02.lexical-target#metadata-exact",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "lexicalLinks"
+          ],
+          "assertions": "Exact declaration/ref spans and binding paths for inner parameter, shadowing, same-name distinct methods/receivers."
+        },
+        {
+          "id": "API-02.lexical-target#metadata-reopen",
+          "axes": [
+            "sourceSpans",
+            "lexicalLinks",
+            "nativeReprintIr"
+          ],
+          "assertions": "Native reprint and JSON reopen preserve exact links; ambiguous/duplicate binder no guessed link."
+        }
+      ]
+    },
+    {
+      "id": "API-02.lexical-capture",
+      "outcome": "api_contract",
+      "scope": "captured versus uncaptured/local binding identity across callable/default scopes",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Positive source modeling belongs to FUNC/CLASS/EXPR/MOD cases; this contract is about exact public metadata. Case scope: captured versus uncaptured/local binding identity across callable/default scopes"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Public symbol/operation facts are separately required by API-02.stable-symbols and authentic-facts. Case scope: captured versus uncaptured/local binding identity across callable/default scopes"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Raw AST parity is required for positive native source cases, not this metadata-only assertion. Case scope: captured versus uncaptured/local binding identity across callable/default scopes"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Native compiler diagnostics are separate source-feature obligations, not this metadata result. Case scope: captured versus uncaptured/local binding identity across callable/default scopes"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Static metadata is not actual execution; positive runtime-bearing source cases still require original/reprint execution. Case scope: captured versus uncaptured/local binding identity across callable/default scopes"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "The metadata case has no inter-file resolution oracle; API-03 separately requires actual project targets. Case scope: captured versus uncaptured/local binding identity across callable/default scopes"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-02.lexical-capture#metadata-exact",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "lexicalLinks"
+          ],
+          "assertions": "Exact parameter/default, outer reference and arrow capture spans/bindings with capture true/false, ordinary method/arrow this."
+        },
+        {
+          "id": "API-02.lexical-capture#metadata-reopen",
+          "axes": [
+            "sourceSpans",
+            "lexicalLinks",
+            "nativeReprintIr"
+          ],
+          "assertions": "Reprint/JSON preserve captures and shadowing, no fabricated default/implicit argument declaration."
+        }
+      ]
+    },
+    {
+      "id": "API-02.stable-symbols",
+      "outcome": "api_contract",
+      "scope": "public symbol inventory stable IDs and exact paths/ranges under insertion and reopening",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Positive source modeling belongs to FUNC/CLASS/EXPR/MOD cases; this contract is about exact public metadata. Case scope: public symbol inventory stable IDs and exact paths/ranges under insertion and reopening"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Local/capture identity is separately required by API-02.lexical-target and lexical-capture. Case scope: public symbol inventory stable IDs and exact paths/ranges under insertion and reopening"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Raw AST parity is required for positive native source cases, not this metadata-only assertion. Case scope: public symbol inventory stable IDs and exact paths/ranges under insertion and reopening"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Native compiler diagnostics are separate source-feature obligations, not this metadata result. Case scope: public symbol inventory stable IDs and exact paths/ranges under insertion and reopening"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Static metadata is not actual execution; positive runtime-bearing source cases still require original/reprint execution. Case scope: public symbol inventory stable IDs and exact paths/ranges under insertion and reopening"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "The metadata case has no inter-file resolution oracle; API-03 separately requires actual project targets. Case scope: public symbol inventory stable IDs and exact paths/ranges under insertion and reopening"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-02.stable-symbols#metadata-exact",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "facts"
+          ],
+          "assertions": "Exact symbols/kinds/ranges/paths, unchanged IDs under unrelated insertion and exact new IDs."
+        },
+        {
+          "id": "API-02.stable-symbols#metadata-reopen",
+          "axes": [
+            "sourceSpans",
+            "facts",
+            "nativeReprintIr"
+          ],
+          "assertions": "Native reprint/JSON reopen retain identity; duplicates and unknown/opaque targets not invented."
+        }
+      ]
+    },
+    {
+      "id": "API-02.authentic-facts",
+      "outcome": "api_contract",
+      "scope": "public operation fact inventory matches genuine source links/scopes; no guessed forwarding or deferred execution",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Positive source modeling belongs to FUNC/CLASS/EXPR/MOD cases; this contract is about exact public metadata. Case scope: public operation fact inventory matches genuine source links/scopes; no guessed forwarding or deferred execution"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Raw AST parity is required for positive native source cases, not this metadata-only assertion. Case scope: public operation fact inventory matches genuine source links/scopes; no guessed forwarding or deferred execution"
+        },
+        "nativeDiagnostics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Native compiler diagnostics are separate source-feature obligations, not this metadata result. Case scope: public operation fact inventory matches genuine source links/scopes; no guessed forwarding or deferred execution"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Static metadata is not actual execution; positive runtime-bearing source cases still require original/reprint execution. Case scope: public operation fact inventory matches genuine source links/scopes; no guessed forwarding or deferred execution"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "The metadata case has no inter-file resolution oracle; API-03 separately requires actual project targets. Case scope: public operation fact inventory matches genuine source links/scopes; no guessed forwarding or deferred execution"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-02.authentic-facts#metadata-exact",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Exact genuine forwards/read/write/call events actual source/IR paths/scope; literal/computed or ambiguous target no guessed forward."
+        },
+        {
+          "id": "API-02.authentic-facts#metadata-reopen",
+          "axes": [
+            "sourceSpans",
+            "lexicalLinks",
+            "facts",
+            "nativeReprintIr"
+          ],
+          "assertions": "Checked reprint facts stable; conditional/lazy same-scope events distinguished from deferred body, no actual execution claim."
+        }
+      ]
+    },
+    {
+      "id": "API-02.opaque-unverified",
+      "outcome": "negative_preservation",
+      "scope": "negative metadata contract for authored opaque declaration and unresolved references, exact native preservation but no modeled child claim",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "opaque_child_not_modeled",
+          "rationale": "This negative metadata control expects an opaque root, never guessed children; it does not certify positive source modeling. Case scope: negative metadata contract for authored opaque declaration and unresolved references, exact native preservation but no modeled child claim"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "Static metadata is not actual execution; positive runtime-bearing source cases still require original/reprint execution. Case scope: negative metadata contract for authored opaque declaration and unresolved references, exact native preservation but no modeled child claim"
+        },
+        "nativeProjectResolution": {
+          "status": "not_applicable",
+          "reason": "metadata_contract_scope",
+          "rationale": "The metadata case has no inter-file resolution oracle; API-03 separately requires actual project targets. Case scope: negative metadata contract for authored opaque declaration and unresolved references, exact native preservation but no modeled child claim"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-02.opaque-unverified#opaque-provenance",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual opaque root text/range, later references bound opaque/unverified not external, no fabricated child path/symbol/fact."
+        },
+        {
+          "id": "API-02.opaque-unverified#opaque-preservation",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Checked reprint exact opaque text, raw AST and raw/canonical diagnostics; unsupported portable target explicitly refused."
+        }
+      ]
+    },
+    {
+      "id": "API-03.exact-native-declaration",
+      "outcome": "api_contract",
+      "scope": "exact actual checker declaration target for supplied source and declaration-only import",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: exact actual checker declaration target for supplied source and declaration-only import"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: exact actual checker declaration target for supplied source and declaration-only import"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: exact actual checker declaration target for supplied source and declaration-only import"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: exact actual checker declaration target for supplied source and declaration-only import"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: exact actual checker declaration target for supplied source and declaration-only import"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.exact-native-declaration#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual .js-to-.ts and declaration-only control exact native declaration and matching virtual span/kind; no exact claim for containing/opaque span."
+        },
+        {
+          "id": "API-03.exact-native-declaration#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint match actual targets and missing controls. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        }
+      ]
+    },
+    {
+      "id": "API-03.contains-native-declaration",
+      "outcome": "api_contract",
+      "scope": "actual native child range contained in larger Lira declaration, not falsely exact",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: actual native child range contained in larger Lira declaration, not falsely exact"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: actual native child range contained in larger Lira declaration, not falsely exact"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: actual native child range contained in larger Lira declaration, not falsely exact"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: actual native child range contained in larger Lira declaration, not falsely exact"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: actual native child range contained in larger Lira declaration, not falsely exact"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.contains-native-declaration#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Exact native variable range and containing Lira declaration separately, relation contains; noncontaining decoy no verified link."
+        },
+        {
+          "id": "API-03.contains-native-declaration#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint same contained relation. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        }
+      ]
+    },
+    {
+      "id": "API-03.namespace-module",
+      "outcome": "api_contract",
+      "scope": "namespace module binding rather than invented member/declaration target",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: namespace module binding rather than invented member/declaration target"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: namespace module binding rather than invented member/declaration target"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: namespace module binding rather than invented member/declaration target"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: namespace module binding rather than invented member/declaration target"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: namespace module binding rather than invented member/declaration target"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.namespace-module#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Exact namespace clause/module source range, native/virtual module relation and member target separately measured; opaque target unverified."
+        },
+        {
+          "id": "API-03.namespace-module#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint namespace result and errors. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        }
+      ]
+    },
+    {
+      "id": "API-03.nodenext-extensionless",
+      "outcome": "api_contract",
+      "scope": "native NodeNext extensionless import diagnostic vs virtual policy, positive CJS paths and exact token provenance",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: native NodeNext extensionless import diagnostic vs virtual policy, positive CJS paths and exact token provenance"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: native NodeNext extensionless import diagnostic vs virtual policy, positive CJS paths and exact token provenance"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: native NodeNext extensionless import diagnostic vs virtual policy, positive CJS paths and exact token provenance"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.nodenext-extensionless#mode-boundary",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "ESM extensionless TS2835/TS2834 native missing while virtual policy may differ; CJS positive declaration/source exact target; exact single/double/escaped token spans and structured clause."
+        },
+        {
+          "id": "API-03.nodenext-extensionless#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint strict IR, raw AST and raw/canonical excerpts in both legacy and explicit modes; no compiler agreement inferred from graph."
+        }
+      ]
+    },
+    {
+      "id": "API-03.missing-decoy-case-ambiguity",
+      "outcome": "negative_preservation",
+      "scope": "negative project missing, physical decoy, wrong-case and ambiguous declaration",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: negative project missing, physical decoy, wrong-case and ambiguous declaration"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: negative project missing, physical decoy, wrong-case and ambiguous declaration"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: negative project missing, physical decoy, wrong-case and ambiguous declaration"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: negative project missing, physical decoy, wrong-case and ambiguous declaration"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "negative_no_runtime_target",
+          "rationale": "Expected unresolved/ambiguous target must not be invented; no accepted target to execute; positive module runtime remains required. Case scope: negative project missing, physical decoy, wrong-case and ambiguous declaration"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.missing-decoy-case-ambiguity#negative-targets",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual checker missing/decoy ESM vs CJS, wrong-case/duplicate physical path and ambiguity; exact edge/real declaration spans only when available, no invented unique link."
+        },
+        {
+          "id": "API-03.missing-decoy-case-ambiguity#negative-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics"
+          ],
+          "assertions": "Original/reprint IR/graph and raw/canonical TS2307 and ambiguous/case-control diagnostics; truthful mismatch/unverified."
+        }
+      ]
+    },
+    {
+      "id": "API-03.type-value-lanes",
+      "outcome": "api_contract",
+      "scope": "actual type/value syntactic lanes and compiler meanings incl declaration-only provenance and same-name controls",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: actual type/value syntactic lanes and compiler meanings incl declaration-only provenance and same-name controls"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: actual type/value syntactic lanes and compiler meanings incl declaration-only provenance and same-name controls"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: actual type/value syntactic lanes and compiler meanings incl declaration-only provenance and same-name controls"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: actual type/value syntactic lanes and compiler meanings incl declaration-only provenance and same-name controls"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: actual type/value syntactic lanes and compiler meanings incl declaration-only provenance and same-name controls"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.type-value-lanes#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Exact checker signature/type/value ranges; distinct lanes, same-name conflict and wrong-lane no guessed link."
+        },
+        {
+          "id": "API-03.type-value-lanes#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint lane result; declaration-only path not runtime reachable. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        }
+      ]
+    },
+    {
+      "id": "API-03.external-ambient",
+      "outcome": "api_contract",
+      "scope": "compiler-owned external ambient declaration/member provenance with opaque-root no invented child; ordinary ambient structured support belongs MOD-06.ambient-module",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: compiler-owned external ambient declaration/member provenance with opaque-root no invented child; ordinary ambient structured support belongs MOD-06.ambient-module"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: compiler-owned external ambient declaration/member provenance with opaque-root no invented child; ordinary ambient structured support belongs MOD-06.ambient-module"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: compiler-owned external ambient declaration/member provenance with opaque-root no invented child; ordinary ambient structured support belongs MOD-06.ambient-module"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: compiler-owned external ambient declaration/member provenance with opaque-root no invented child; ordinary ambient structured support belongs MOD-06.ambient-module"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: compiler-owned external ambient declaration/member provenance with opaque-root no invented child; ordinary ambient structured support belongs MOD-06.ambient-module"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.external-ambient#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Unique supplied ambient direct member actual compiler range, opaque root path and unknown child; standalone vs merge/augmentation boundary no guessed target."
+        },
+        {
+          "id": "API-03.external-ambient#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint native/virtual data, omitted/wrong-lane ambient control, no runtime target. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        }
+      ]
+    },
+    {
+      "id": "API-03.host-isolation",
+      "outcome": "api_contract",
+      "scope": "explicit supplied-map resolver cannot discover arbitrary host project files or paths",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: explicit supplied-map resolver cannot discover arbitrary host project files or paths"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: explicit supplied-map resolver cannot discover arbitrary host project files or paths"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: explicit supplied-map resolver cannot discover arbitrary host project files or paths"
+        },
+        "nativeReprintIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "The fixed host/explicit map query is about discovery isolation, not native emission; native reprint is tested in the other project cases. Case scope: explicit supplied-map resolver cannot discover arbitrary host project files or paths"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: explicit supplied-map resolver cannot discover arbitrary host project files or paths"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: explicit supplied-map resolver cannot discover arbitrary host project files or paths"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-03.host-isolation#host-decoy",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Authored outside-map physical decoy, missing host path, traversal and absolute path refused or omitted; exact import token/edge span and no host declaration link."
+        },
+        {
+          "id": "API-03.host-isolation#diagnostics",
+          "axes": [
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual compiler and virtual missing/omitted diagnostics and graph state in both modes; do not claim operating-system sandbox."
+        }
+      ]
+    },
+    {
+      "id": "API-04.frozen-slices",
+      "outcome": "api_contract",
+      "scope": "actual pinned six frozen TypeScript files across three upstream slices with exact licenses, selected genuine modeled/opaque boundaries, no upstream execution",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "real_corpus_no_execution",
+          "rationale": "Pinned third-party corpus is parsed and measured, never executed; authored runtime obligations remain separate. Case scope: actual pinned six frozen TypeScript files across three upstream slices with exact licenses, selected genuine modeled/opaque boundaries, no upstream execution"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-04.frozen-slices#pinned-structure",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans",
+            "lexicalLinks",
+            "facts"
+          ],
+          "assertions": "Actual six cache source+license pins, structured/opaque/refused roots measured not hidden; independently assert selected authentic spans/links and genuine facts, no fabricated opaque children."
+        },
+        {
+          "id": "API-04.frozen-slices#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics"
+          ],
+          "assertions": "All six strict native IR roundtrip; raw AST differences separately measured and specific reviewed harmless differences documented; raw/canonical diagnostic results separate."
+        },
+        {
+          "id": "API-04.frozen-slices#project-omissions",
+          "axes": [
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual original/reprint native compiler comparison, virtual graph equality separately, exact selected target ranges and omitted dependencies/no guessed links."
+        }
+      ]
+    },
+    {
+      "id": "API-04.closed-real-maps",
+      "outcome": "api_contract",
+      "scope": "actual pinned dependency-closed real maps: date-fns and type-fest distinct evidence variants; representative larger map LIRA-99 release gate separately",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "required"
+        },
+        "facts": {
+          "status": "required"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "real_corpus_no_execution",
+          "rationale": "Pinned third-party corpus is parsed and measured, never executed; authored runtime obligations remain separate. Case scope: actual pinned dependency-closed real maps: date-fns and type-fest distinct evidence variants; representative larger map LIRA-99 release gate separately"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-04.closed-real-maps#date-fns-actual",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans",
+            "lexicalLinks",
+            "facts",
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual date-fns eight-file closure source/metadata/license pins, no diagnostics/omissions, exact chosen spans/links and authentic facts; all strict IR, raw AST/diagnostics separate and actual native edges/bindings vs virtual graph; record opacity."
+        },
+        {
+          "id": "API-04.closed-real-maps#type-fest-actual",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans",
+            "lexicalLinks",
+            "facts",
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual type-fest pinned source/metadata/license declaration closure, native target/edge ranges in opt-in and legacy separately, selected genuine structured/opaque/link/fact observations; strict reprint, raw AST+diagnostics and explicit omissions, distinct receipt not inferred from date-fns."
+        }
+      ]
+    },
+    {
+      "id": "API-04.compiler-config-variants",
+      "outcome": "api_contract",
+      "scope": "explicit compiler option forwarding and independent measured graph/diagnostics across supported TS modes",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: explicit compiler option forwarding and independent measured graph/diagnostics across supported TS modes"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: explicit compiler option forwarding and independent measured graph/diagnostics across supported TS modes"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: explicit compiler option forwarding and independent measured graph/diagnostics across supported TS modes"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: explicit compiler option forwarding and independent measured graph/diagnostics across supported TS modes"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: explicit compiler option forwarding and independent measured graph/diagnostics across supported TS modes"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-04.compiler-config-variants#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual NodeNext target/strict/lib/verbatimModuleSyntax/package format variants; exact compiler target spans and independent virtual result, unsupported config refused."
+        },
+        {
+          "id": "API-04.compiler-config-variants#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint configured compiler errors/excerpts retained; native comparison and graph separately. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        }
+      ]
+    },
+    {
+      "id": "API-04.diagnostic-equivalence",
+      "outcome": "api_contract",
+      "scope": "native diagnostics across original/reprint, raw and canonical distinct, module and nonmodule controls",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "required"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: native diagnostics across original/reprint, raw and canonical distinct, module and nonmodule controls"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: native diagnostics across original/reprint, raw and canonical distinct, module and nonmodule controls"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "required"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: native diagnostics across original/reprint, raw and canonical distinct, module and nonmodule controls"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-04.diagnostic-equivalence#diagnostic-oracle",
+          "axes": [
+            "parseValidation",
+            "structuredIr",
+            "sourceSpans",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Actual compiler code/category/text/excerpt/start and target/range original/reprint; TS2834/TS2835/TS2307 and ordinary invalid declaration/expression; no canonical masking of raw differences."
+        },
+        {
+          "id": "API-04.diagnostic-equivalence#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeAst",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Strict checked IR, raw AST comparison with specific reviewed harmless difference, raw/canonical diagnostics separately reported and graph/native independently measured."
+        }
+      ]
+    },
+    {
+      "id": "API-04.graph-native-separate",
+      "outcome": "api_contract",
+      "scope": "independent virtual graph roundtrip and native checker comparison, no graph stability implying compiler agreement",
+      "axes": {
+        "parseValidation": {
+          "status": "required"
+        },
+        "structuredIr": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "This project metadata/target relation is not source syntax modeling; actual imports/re-exports and ambient source structure are required by MOD-01/MOD-03/MOD-06. Case scope: independent virtual graph roundtrip and native checker comparison, no graph stability implying compiler agreement"
+        },
+        "sourceSpans": {
+          "status": "required"
+        },
+        "lexicalLinks": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project edge/target identity is not a lexical-local link; API-02 lexical cases separately require local bindings. Case scope: independent virtual graph roundtrip and native checker comparison, no graph stability implying compiler agreement"
+        },
+        "facts": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project resolution does not certify local operation/feature facts; API-02 and positive source cases require genuine facts. Case scope: independent virtual graph roundtrip and native checker comparison, no graph stability implying compiler agreement"
+        },
+        "nativeReprintIr": {
+          "status": "required"
+        },
+        "nativeAst": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "Project graph/config/metadata outcomes are distinct from raw syntax AST; positive import/re-export syntax and API-04 diagnostic-equivalence retain raw AST obligations. Case scope: independent virtual graph roundtrip and native checker comparison, no graph stability implying compiler agreement"
+        },
+        "nativeDiagnostics": {
+          "status": "required"
+        },
+        "runtimeSemantics": {
+          "status": "not_applicable",
+          "reason": "project_contract_scope",
+          "rationale": "A supplied-map checker/graph comparison is not execution; authored runtime module cases (MOD-01/MOD-03, package type/exports) remain required. Case scope: independent virtual graph roundtrip and native checker comparison, no graph stability implying compiler agreement"
+        },
+        "nativeProjectResolution": {
+          "status": "required"
+        }
+      },
+      "variants": [
+        {
+          "id": "API-04.graph-native-separate#project-target",
+          "axes": [
+            "parseValidation",
+            "sourceSpans",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Authored exact/contains/mismatch/missing/opaque target ranges, native comparison and virtual graph explicitly separate; CJS/ESM negative modes/omissions."
+        },
+        {
+          "id": "API-04.graph-native-separate#native-parity",
+          "axes": [
+            "nativeReprintIr",
+            "nativeDiagnostics",
+            "nativeProjectResolution"
+          ],
+          "assertions": "Original/reprint strict IR and distinct native diagnostic/graph results; graph equality with intentional compiler mismatch remains truthful. Strict IR and raw/canonical diagnostics; native comparison and virtual graph separate."
+        }
+      ]
+    }
+  ]
+}
