@@ -30,6 +30,9 @@ export type TypeRef = string | { kind: "list"; element: TypeRef }
   | { kind: "ts.readonly_tuple"; type: { kind: "ts.tuple"; elements: NativeTupleElement[] } }
   | NativeFunctionType
   | NativeTypeLiteral
+  | { kind: "ts.conditional"; check: TypeRef; extends: TypeRef; whenTrue: TypeRef; whenFalse: TypeRef }
+  | { kind: "ts.mapped"; binder: { name: string; constraint: TypeRef }; readonly?: "plain"|"add"|"remove"; optional?: "plain"|"add"|"remove"; nameType?: TypeRef; value: TypeRef }
+  | { kind: "ts.infer"; binder: { name: string; constraint?: TypeRef } }
   | { kind: "ts.generic"; name: string; args: TypeRef[] }
   | { kind: "ts.union"; types: TypeRef[] }
   | { kind: "ts.readonly"; element: TypeRef }

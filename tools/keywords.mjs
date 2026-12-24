@@ -70,6 +70,21 @@ function typeKeywords(type, path, out) {
     if (e.rest) out.push({keyword:"ts.type.tuple.rest",path:at});
     typeKeywords(e.type,at+"/type",out);
   });
+  if(type.kind==="ts.conditional") {
+    for(const k of ["check","extends","whenTrue","whenFalse"])typeKeywords(type[k],path+"/"+k,out);
+    return;
+  }
+  if(type.kind==="ts.mapped"||type.kind==="ts.infer") {
+    out.push({keyword:"ts.type.computation_binder",path:path+"/binder"});
+    typeKeywords(type.binder?.constraint,path+"/binder/constraint",out);
+    if(type.kind==="ts.mapped"){
+      if(type.readonly)out.push({keyword:"ts.type.mapped.readonly",path});
+      if(type.optional)out.push({keyword:"ts.type.mapped.optional",path});
+      if(type.nameType){out.push({keyword:"ts.type.mapped.remap",path:path+"/nameType"});typeKeywords(type.nameType,path+"/nameType",out);}
+      typeKeywords(type.value,path+"/value",out);
+    }
+    return;
+  }
   if(type.kind==="ts.type_literal") {nativeTypeMemberKeywords(type.members,path,out);return;}
   if(type.kind==="ts.function") {
     nativeTypeParameterKeywords(type.typeParameters,path,out);
@@ -381,6 +396,13 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type_alias", description: "A native TypeScript type alias declaration" },
   { id: "ts.interface", description: "Native TypeScript interface declaration" },
   { id: "ts.type.interface.heritage", description: "Native TypeScript interface base type" },
+  { id: "ts.type.conditional", description: "Native TypeScript conditional type (no evaluated inference)" },
+  { id: "ts.type.mapped", description: "Native TypeScript mapped type" },
+  { id: "ts.type.infer", description: "Native TypeScript conditional infer binder" },
+  { id: "ts.type.computation_binder", description: "Type-only compiler binder in a mapped or infer type" },
+  { id: "ts.type.mapped.readonly", description: "Mapped readonly modifier as written" },
+  { id: "ts.type.mapped.optional", description: "Mapped optional modifier as written" },
+  { id: "ts.type.mapped.remap", description: "Mapped key remapping type" },
   { id: "ts.type.type_literal", description: "Native TypeScript structural type literal" },
   { id: "ts.type.property_signature", description: "TypeScript type-only property signature" },
   { id: "ts.type.method_signature", description: "TypeScript type-only method signature" },
