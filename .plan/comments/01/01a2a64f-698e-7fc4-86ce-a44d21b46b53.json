@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a64f-698e-7fc4-86ce-a44d21b46b53",
+  "ticketId": "01a2a64f-60df-7ed5-9ece-786a89dab8a1",
+  "body": "Team handoff | integration | Pixel | independent review next | approved runner db1b9bd and handoff d6e3502 exact local merge into LIRA-145; no remote writes.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T04:29:11.950Z"
+}

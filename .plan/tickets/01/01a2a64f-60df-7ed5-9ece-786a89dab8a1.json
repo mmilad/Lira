@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a64f-60df-7ed5-9ece-786a89dab8a1",
+  "number": 146,
+  "title": "Harvest bounded P0 native module cycle evidence",
+  "kind": "task",
+  "description": "Integrate independently checked eleven supplied-map module cycle controls and fixed execution receipt; preserve prior forty-eight digests and exact lineage.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Record cycle resolution without claiming evaluation order or complete TypeScript readiness.",
+  "acceptance": [
+    {
+      "text": "Preserve approved runner and handoff ancestry",
+      "met": false
+    },
+    {
+      "text": "Apply exact one MOD-03 cycles proposal",
+      "met": false
+    },
+    {
+      "text": "Verify actual forty-nine receipt digests and pins",
+      "met": false
+    },
+    {
+      "text": "Independent review and actual full gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T04:29:09.727Z",
+  "updatedAt": "2026-12-24T04:29:11.725Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T04:29:11.675Z",
+    "expiresAt": "2026-12-24T05:59:11.675Z"
+  }
+}
