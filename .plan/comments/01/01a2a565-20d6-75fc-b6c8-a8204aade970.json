@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a565-20d6-75fc-b6c8-a8204aade970",
+  "ticketId": "01a2a559-986d-7c80-a325-687e92c1c3be",
+  "body": "Completion contingent on coordinator publishing and merging independently reviewed PR into develop; neither has happened yet. Native object, in and nullish implementation exact 0bc05deb8413739a7095c971d074ee6db25732f1, arrow correction 665490d55cfc083f76895d678935866472a4ce47, typed visitor and constructor default control 50434edf2657ca2f70cf41ca893f981c6f0f155f; final combined fe616b2349587d673c6c08f68f0f079a2fffd943 based on fed1388e2d928f27d60868061fa316c76747db5e. Five actual roots with exact spans: Ky 4 (two ??, in, spread/computed object), Immer spread 1. Ky expression modeled/opaque 143/7 to 162/3, Immer302/3 to305/2, VSCode unchanged. Still partly opaque; methods/accessors, invalid nullish logical mix and unsupported children stay native opaque; checked diagnostic-changing output refused.",
+  "author": "Pixel",
+  "createdAt": "2026-12-24T00:13:17.910Z"
+}

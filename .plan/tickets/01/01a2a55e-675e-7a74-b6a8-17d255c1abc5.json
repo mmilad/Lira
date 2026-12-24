@@ -5,7 +5,7 @@
   "title": "Harvest bounded compiler-backed TypeScript fixture evidence and receipts",
   "kind": "task",
   "description": "Bundle independently approved fccd58fe795c01f6cba26cbfe22e256831b368e2 with runner 978f1cc; 12 fixed tests and 39 newly inspected axes, execution only; two loop fixture pins require explicit fresh review after LIRA-124 test updates.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,21 +14,33 @@
   "acceptance": [
     {
       "text": "Exact reviewed evidence branch preserved",
-      "met": false
+      "met": true
     },
     {
       "text": "Only inspected case-axis changes",
-      "met": false
+      "met": true
     },
     {
       "text": "Fixed receipt manifest fails closed on stale blobs",
-      "met": false
+      "met": true
     },
     {
       "text": "Combined gates and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T00:05:57.214Z",
-  "updatedAt": "2026-12-24T00:05:57.214Z"
+  "updatedAt": "2026-12-24T00:13:18.234Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on same reviewed PR merge into develop, not yet published or merged. Exact independently reviewed evidence-harvest fccd58fe795c01f6cba26cbfe22e256831b368e2 with runner 978f1cc; two loop fixture pins independently approved c457b91861b000880d53502eee8701c4fa615d68, parameter-property pin independently approved fe616b2349587d673c6c08f68f0f079a2fffd943. Named test bodies unchanged, fail-closed stale blob guards observed; historical evidence retained. Receipts establish execution only, not semantic/release attestation.",
+    "verifiedBy": "Initial harvest 9/9 focused and all12 actual receipts, 39 separately inspected axes beyond prior 25 cases. Final exact fe616b2 all12 fixed named runs each 1/1 no skips, digest equal including three repinned unchanged named tests. Lint/report 47 families, 298 cases, 40 evidence-declared; ready exit1. Combined npm test 760/760 zero skips, package1/1, frozen baseline exit0, independent code and both repin deltas approved.",
+    "changedFiles": [
+      "tools/ts_feature_receipts.mjs"
+    ],
+    "commits": [
+      "fe616b2349587d673c6c08f68f0f079a2fffd943"
+    ]
+  },
+  "completedAt": "2026-12-24T00:13:18.234Z"
 }
