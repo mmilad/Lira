@@ -1,3 +1,4 @@
+import {portableModuleSources} from "./module-spelling.mjs";
 import { checkBindings } from "../lira_semantics.mjs";
 import { liraIssues } from "./issues.mjs";
 import { TARGETS } from "../emitters.mjs";
@@ -168,7 +169,7 @@ function verifyDSL(ir) {
 }
 
 export function printDSL(ir) {
-  return verifyDSL(ir).code;
+  return verifyDSL(portableModuleSources(ir)).code;
 }
 
 // Authored Lira uses the parser's normalized IR, including derived IDs.

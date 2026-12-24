@@ -169,7 +169,6 @@ function blockersFor(keyword, target) {
     "ts.annotation.omitted": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: null }], "void")] }),
     "ts.lambda": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "define", kind: "constant", name: "g", modifiers: {}, type: null, init: { kind: "lambda", params: [], returns: "number", body: [{ op: "return", value: { kind: "literal", type: "number", value: 1 } }] } }] }),
     "ts.call.ordinary": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [{ op: "call", callee: { kind: "ref", name: "print", ordinary: true }, args: [] }] }),
-    "ts.module_spelling": () => parse({from:"ts",source:"import type {T} from './dep';"}).ir,
     "ts.import.type": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "import", source: "./a.js", style: "named", typeOnly: true, items: [{ name: "T", alias: null }] }] }),
     "ts.export.type": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "define", kind: "interface", name: "T", modifiers: {}, extends: null, implements: [], members: [] }, { op: "export", typeOnly: true, items: [{ name: "T", alias: null }] }] }),
     "ts.export.star": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "star", items: [] }] }),

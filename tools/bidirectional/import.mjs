@@ -1,8 +1,9 @@
+import {needsModuleSpelling,moduleTokenValue} from "./module-spelling.mjs";
 import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
-import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling, needsModuleSpelling } from "../emitters.mjs";
+import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
 // ts.SyntaxKind maps some values to range markers such as FirstStatement.
@@ -529,6 +530,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
   const references = [];
   function moduleSpelling(n) {
     if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
+    try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
     return {sourceSpelling:mark(n,{kind:"ts.module_spelling",text:n.getText()})};
   }
   function mark(n, value) {

@@ -19,7 +19,7 @@ const diagnostics = source => importTypeScript(source).diagnostics;
 const same = (a, b) => assert.deepEqual(canonicalFingerprint(diagnostics(a), a), canonicalFingerprint(diagnostics(b), b));
 const differ = (a, b) => assert.notDeepEqual(canonicalFingerprint(diagnostics(a), a), canonicalFingerprint(diagnostics(b), b));
 
-test("a single-quoted import reprinted with double quotes keeps an equivalent module diagnostic", () => {
+test("a single-quoted import retains exact raw and canonical module diagnostic", () => {
   const r = roundTrip(SINGLE);
   assert.equal(r.ok, true, JSON.stringify(r.errors));
   const [before] = r.before.diagnostics, [after] = r.after.diagnostics;
@@ -33,19 +33,22 @@ test("a single-quoted import reprinted with double quotes keeps an equivalent mo
   assert.equal(before.text, "'./is.js'");
   assert.equal(SINGLE.slice(before.start, before.end), "'./is.js'");
   assert.equal(before.start, SINGLE.indexOf("'./is.js'"));
-  assert.equal(after.text, '"./is.js"');
-  assert.equal(r.after.source.slice(after.start, after.end), '"./is.js"');
-  assert.match(r.code, /from "\.\/is\.js"/);
-  // The raw identity differs; the canonical one does not.
-  assert.notDeepEqual(fingerprint(r.before.diagnostics), fingerprint(r.after.diagnostics));
+  assert.equal(after.text, before.text);
+  assert.equal(r.after.source.slice(after.start, after.end), before.text);
+  assert.ok(r.code.includes("from './is.js'"));
+  // Native spelling now keeps the raw identity too. The explicit canonical
+  // spelling control still exercises D098 on independently supplied sources.
+  assert.deepEqual(fingerprint(r.before.diagnostics), fingerprint(r.after.diagnostics));
+  assert.notDeepEqual(fingerprint(diagnostics(SINGLE)),fingerprint(diagnostics(DOUBLE)));
+  assert.deepEqual(canonicalFingerprint(diagnostics(SINGLE),SINGLE),canonicalFingerprint(diagnostics(DOUBLE),DOUBLE));
   assert.deepEqual(canonicalFingerprint(r.before.diagnostics, SINGLE), canonicalFingerprint(r.after.diagnostics, r.after.source));
   const g = gate(SINGLE);
   assert.equal(g.roundTrip, "equal");
-  assert.equal(g.rawDiagnostics.status, "changed");
-  assert.deepEqual(g.rawDiagnostics.onlyBefore.map(x => x[2]), ["'./is.js'"]);
-  assert.deepEqual(g.rawDiagnostics.onlyAfter.map(x => x[2]), ['"./is.js"']);
-  assert.deepEqual(g.rawDiagnostics.before.map(d => [d.code, d.start, d.end, d.line]), [[2792, before.start, before.end, 1]]);
-  assert.deepEqual(g.rawDiagnostics.after.map(d => [d.code, d.start, d.end]), [[2792, after.start, after.end]]);
+  assert.equal(g.rawDiagnostics.status, "equal");
+
+  assert.equal(after.start,r.after.source.indexOf(before.text));
+  assert.equal(after.end-after.start,before.end-before.start);
+  assert.deepEqual(g.rawDiagnostics,{status:"equal"});
   assert.deepEqual(g.canonicalDiagnostics, { status: "equal" });
   // The double-quoted source is the raw control.
   const d = gate(DOUBLE);

@@ -39,7 +39,7 @@
       "diagnosticParity": [
         7,
         7,
-        "changed",
+        "equal",
         "equal",
         []
       ],
@@ -579,7 +579,7 @@
       "diagnosticParity": [
         7,
         7,
-        "changed",
+        "equal",
         "equal",
         []
       ],

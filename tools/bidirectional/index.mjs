@@ -91,8 +91,8 @@ export function roundTrip(source, moduleName) {
   if (!output.code) return { ok: false, before, ...output };
   const after = importTypeScript(output.code, moduleName);
   const same = equalData(semanticView(before), semanticView(after));
-  // LIRA-98: module specifiers are reprinted with double quotes; see
-  // canonicalFingerprint. Public diagnostics keep their exact text and spans.
+  // LIRA-98 canonical identity remains for independent differently quoted
+  // sources. LIRA-137 native emission retains modeled module token spelling.
   const stable = equalData(canonicalFingerprint(before.diagnostics, before.source), canonicalFingerprint(after.diagnostics, output.code));
   if (!same || !stable) {
     const errors = [issue("emitter", same ? "diagnostics-changed" : "structure-changed",
