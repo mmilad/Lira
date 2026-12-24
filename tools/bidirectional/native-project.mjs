@@ -2,9 +2,9 @@
 // explicit TypeScript project map. The TypeScript 5.9.3 checker compiles the
 // map with a strictly virtual host and its actual module targets and
 // declaration spans are compared, edge by edge and item by item, with the
-// virtual links of resolveProject. resolveProject itself is not changed: the
-// `virtual` part of the result is exactly its result for the same map
-// without package.json files.
+// virtual links of resolveProject. Legacy mode keeps the exact old virtual
+// input without package.json. Explicit NodeNext-declarations mode passes the
+// same metadata to the independent bounded resolver (LIRA-133).
 //
 // The host serves only the supplied map (TypeScript sources and package.json
 // files) and the pinned standard library already loaded by compiler.mjs.
@@ -12,6 +12,7 @@
 // outside the map, no user path. No source is executed and nothing is emitted.
 import { ts } from "./platform.mjs";
 import { diagnostic, librarySources } from "./compiler.mjs";
+import { DECLARATION_RESOLUTION } from "../project.mjs";
 
 const ROOT = "/project/", LIB = "/typescript-lib/";
 const key = name => name.startsWith(ROOT) ? name.slice(ROOT.length) : null;
@@ -26,17 +27,17 @@ const MODULE_SYSTEMS = [
 const TARGETS = { ES2022: ts.ScriptTarget.ES2022 };
 const BOOLEAN_OPTIONS = ["strict", "verbatimModuleSyntax", "allowImportingTsExtensions"];
 const OPTION_KEYS = ["module", "moduleResolution", "target", "lib", ...BOOLEAN_OPTIONS];
-const INPUT_KEYS = ["files", "entry", "compiler"];
+const INPUT_KEYS = ["files", "entry", "compiler", "resolution"];
 
 const refusal = (code, message, extra = {}) => ({ origin: "api", code, severity: "error", blocking: true, message, ...extra });
 
 // What a map key is: a TypeScript source the compiler reads (.ts, .mts and
 // their .d.ts/.d.mts declarations), a Lira source only the virtual resolver
 // reads, or a package.json the compiler may consult for module format.
-function kindOf(file) {
+function kindOf(file,declarationMode=false) {
   if (file === "package.json" || file.endsWith("/package.json")) return "package";
   if (file.endsWith(".lira")) return "lira";
-  if (/\.m?ts$/.test(file)) return "ts";
+  if (/\.m?ts$/.test(file) || (declarationMode && file.endsWith(".cts"))) return "ts";
   return null;
 }
 
@@ -53,7 +54,7 @@ function pathProblem(file) {
   return null;
 }
 
-function checkFiles(files, issues) {
+function checkFiles(files, issues,declarationMode=false) {
   if (!files || typeof files !== "object" || Array.isArray(files)) {
     issues.push(refusal("invalid-native-input", "Expected files: { [path]: source }."));
     return [];
@@ -64,14 +65,17 @@ function checkFiles(files, issues) {
     const problem = pathProblem(file);
     if (problem) { issues.push(refusal(problem[0], problem[1], { file })); continue; }
     if (typeof files[file] !== "string") { issues.push(refusal("invalid-native-source", `${file} must have a string source.`, { file })); continue; }
-    const kind = kindOf(file);
-    if (!kind) { issues.push(refusal("unsupported-native-file", `${file} is not a .ts, .mts, .d.ts, .d.mts, .lira or package.json file.`, { file })); continue; }
+    const kind = kindOf(file,declarationMode);
+    if (!kind) { issues.push(refusal("unsupported-native-file", `${file} is not a .ts, .mts, .d.ts, .d.mts${declarationMode?", .cts, .d.cts":""}, .lira or package.json file.`, { file })); continue; }
     if (kind === "package") {
       let parsed;
       try { parsed = JSON.parse(files[file]); } catch { parsed = null; }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         issues.push(refusal("invalid-package-json", `${file} must be a JSON object.`, { file }));
         continue;
+      }
+      if(declarationMode&&Object.hasOwn(parsed,"type")&&!['module','commonjs'].includes(parsed.type)){
+        issues.push(refusal("invalid-package-json",`${file} type must be module or commonjs in declaration resolution mode.`,{file}));continue;
       }
     }
     accepted.push(file);
@@ -184,16 +188,19 @@ export function compareNativeImports(resolve, input) {
   for (const name of Object.keys(input).sort()) if (!INPUT_KEYS.includes(name))
     issues.push(refusal("unsupported-native-input", `${name} is not an input of compareNativeImports. Supported: ${INPUT_KEYS.join(", ")}.`, { option: name }));
   if (input.entry !== undefined && typeof input.entry !== "string") issues.push(refusal("invalid-native-input", "entry must be a path string.", { option: "entry" }));
-  const accepted = checkFiles(input.files, issues);
+  const declarationMode=input.resolution===DECLARATION_RESOLUTION;
+  if(input.resolution!==undefined&&!declarationMode) issues.push(refusal("unsupported-native-input",`resolution must be ${DECLARATION_RESOLUTION} when supplied.`,{option:"resolution"}));
+  const accepted = checkFiles(input.files, issues,declarationMode);
   const compiler = checkCompiler(input.compiler, issues);
   if (issues.length || !compiler) {
     return { status: "refused", issues, compiler: null, files: [], diagnostics: [], edges: [], bindings: [], nativeOnly: [],
       virtualOnly: [], omissions: [], counts: null, virtual: null };
   }
-  const kinds = new Map(accepted.map(f => [f, kindOf(f)]));
+  const kinds = new Map(accepted.map(f => [f, kindOf(f,declarationMode)]));
   const tsFiles = accepted.filter(f => kinds.get(f) === "ts");
-  // The virtual side: resolveProject on the same sources, exactly as without this option.
-  const virtualInput = { files: Object.fromEntries(accepted.filter(f => kinds.get(f) !== "package").map(f => [f, input.files[f]])) };
+  // The virtual side is the independent project resolver, not the native
+  // checker result. Only the explicit mode forwards actual package metadata.
+  const virtualInput = { files: Object.fromEntries(accepted.filter(f => declarationMode || kinds.get(f) !== "package").map(f => [f, input.files[f]])),...(declarationMode?{resolution:DECLARATION_RESOLUTION}:{}) };
   if (input.entry !== undefined) virtualInput.entry = input.entry;
   const virtual = resolve(virtualInput);
 
@@ -235,6 +242,8 @@ export function compareNativeImports(resolve, input) {
   const edgeStatus = (native, v) => {
     if (v.status === "opaque") return ["unverified", "virtual-unsupported"];
     if (v.status === "absent") return ["unverified", "virtual-absent"];
+    if (v.status === "unverified") return ["unverified", "virtual-resolution-unverified"];
+    if(declarationMode&&v.resolutionMode&&native.mode&&v.resolutionMode!==native.mode) return ["mismatch","different-resolution-mode"];
     if (native.status === "ambient") return v.status === "resolved" ? ["mismatch", "different-target"] : ["unverified", "native-ambient"];
     if (native.status === "resolved") {
       if (v.status === "resolved") return v.to === native.file ? ["verified", null] : ["mismatch", "different-target"];
@@ -264,7 +273,7 @@ export function compareNativeImports(resolve, input) {
   // issue contract (D100-D105). Nothing is inferred beyond those fields.
   const edgeState = vEdge => vEdge.status === "absent" ? { state: "absent" } : vEdge.status === "opaque" ? { state: "unsupported" }
     : vEdge.status === "missing" || vEdge.status === "outside" ? { state: "edge-unresolved" }
-    : vEdge.status === "external" ? { state: "edge-external" } : null;
+    : vEdge.status === "external" ? { state: "edge-external" } : vEdge.status === "unverified" ? {state:"edge-unverified"} : null;
   // `export * as ns from "./m.js"` (D103): the module exports ns at the
   // statement and its `* as ns` clause is recorded at /namespace; ns names
   // the resolved module. It binds no link, so it is read from the module's
@@ -339,7 +348,7 @@ export function compareNativeImports(resolve, input) {
       // recorded span (a namespace import records `* as ns`, not the whole statement).
       const inside = s => s && s.start >= start && s.end <= statement.end;
       const vFound = virtual.edges.find(e => e.from === from && inside(spanOf(from, e.path)));
-      const vEdge = vFound ? { status: vFound.status, to: vFound.to ?? null, path: vFound.path } : { status: "absent", to: null, path: null };
+      const vEdge = vFound ? { status: vFound.status, to: vFound.to ?? null, path: vFound.path, ...(vFound.declarationOnly?{declarationOnly:true}:{}), ...(vFound.resolutionMode?{resolutionMode:vFound.resolutionMode}:{}), ...(vFound.reason?{reason:vFound.reason}:{}) } : { status: "absent", to: null, path: null };
       const edge = nativeEdge(sf, specifier);
       const typeOnly = ts.isImportDeclaration(statement) ? !!statement.importClause?.isTypeOnly : !!statement.isTypeOnly;
       const [status, reason] = edgeStatus(edge.native, vEdge);
@@ -368,13 +377,13 @@ export function compareNativeImports(resolve, input) {
         const v = item.binding === "import-equals" ? { state: vEdge.status === "absent" ? "absent" : "unsupported" }
           : item.binding === "namespace-reexport" ? virtualNamespaceExport(from, vEdge, item.node.text, itemStart)
           : virtualBinding(from, vEdge, itemPath, itemStart, !!item.namespace);
-        const [bStatus, bReason, relation, matched] = bindingStatus(n, v);
+        const [bStatus, bReason, relation, matched] = reason==="different-resolution-mode" ? ["unverified",reason,null] : bindingStatus(n, v);
         const entry = { from, name: item.node.text, imported: item.imported, binding: item.binding,
           typeOnly: typeOnly || !!item.typeOnly, at: { start: itemStart, end: (item.at ?? item.node).end },
           native: { state: n.state, declarations: n.declarations, ...(n.module !== undefined ? { module: n.module } : {}), diagnostics: n.diagnostics },
           virtual: { state: v.state, ...(v.link ? { to: v.link.to, ...(v.link.origin ? { origin: v.link.origin } : {}) } : {}),
             ...(v.declaration !== undefined ? { declaration: v.declaration } : {}), ...(v.module !== undefined ? { module: v.module } : {}),
-            ...(v.issue ? { issue: v.issue } : {}) },
+            ...(v.issue ? { issue: v.issue } : {}), ...(v.link?.declarationOnly || vEdge.declarationOnly ? {declarationOnly:true}: {}) },
           status: bStatus, reason: bReason, ...(relation ? { relation } : {}), ...(matched ? { matched } : {}) };
         // Names the virtual resolver did not model at all are listed separately.
         (v.state === "absent" || v.state === "unsupported" ? nativeOnly : bindings).push(entry);

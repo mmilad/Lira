@@ -4,7 +4,10 @@
 // caller's single-file parsers, so the isolated compiler host is unchanged.
 
 const EXTENSIONS = { ".lira": "lira", ".ts": "ts", ".mts": "ts", ".py": "py" };
-const languageOf = file => Object.entries(EXTENSIONS).find(([ext]) => file.endsWith(ext))?.[1];
+export const DECLARATION_RESOLUTION = "NodeNext-declarations";
+const languageOf = (file,declarationMode=false) => declarationMode && file.endsWith(".cts") ? "ts" : Object.entries(EXTENSIONS).find(([ext]) => file.endsWith(ext))?.[1];
+const declarationFile = file => /\.d\.(?:ts|mts|cts)$/.test(file??"");
+const packageFile = file => file==="package.json" || file.endsWith("/package.json");
 
 function problem(file, code, message, extra = {}) {
   return { origin: "api", code, severity: "error", blocking: extra.blocking ?? true, message, file,
@@ -23,6 +26,92 @@ function normalize(path) {
 
 const dirname = file => file.includes("/") ? file.slice(0, file.lastIndexOf("/")) : "";
 
+// LIRA-133: explicitly bounded relative NodeNext source/declaration search.
+// This is an independent virtual-map policy, NOT the native compiler's
+// result. compareNativeImports measures the latter separately. Preserve the
+// legacy no-option resolver: it has no package metadata or module format.
+// No disk, network, package discovery or actual runtime file is consulted.
+function prepareDeclarationResolution(files,names,issues) {
+  const packages=new Map(), spellings=new Map(), whole=new Set(names.map(n=>n.toLowerCase()));
+  for(const name of names){
+    const segments=name.split("/");
+    if(!name.length||name!==name.normalize("NFC")||name.startsWith("/")||/[\u0000-\u001f\u007f\\:*?"<>|]/.test(name)||segments.some(s=>!s||s==="."||s===".."||/[. ]$/.test(s))) {
+      issues.push(problem(name,"invalid-project-path","NodeNext requires canonical project-relative POSIX paths."));continue;
+    }
+    if(typeof files[name]!=="string") {issues.push(problem(name,"invalid-project-path","A project source must be a string."));continue;}
+    for(let i=1;i<=segments.length;i++){
+      const prefix=segments.slice(0,i).join("/"),fold=prefix.toLowerCase(),previous=spellings.get(fold);
+      if(previous&&previous!==prefix) issues.push(problem(name,"project-path-collision",`${prefix} and ${previous} differ only by letter case.`));
+      spellings.set(fold,prefix);
+      if(i<segments.length&&whole.has(fold)) issues.push(problem(name,"project-path-collision",`${prefix} is both a file and directory.`));
+    }
+    if(packageFile(name)){
+      let json;try{json=JSON.parse(files[name]);}catch{json=null;}
+      if(!json||typeof json!=="object"||Array.isArray(json)||(Object.hasOwn(json,"type")&&!['module','commonjs'].includes(json.type))) {
+        issues.push(problem(name,"invalid-project-package","NodeNext package metadata must be a JSON object; type, if present, must be module or commonjs."));continue;
+      }
+      packages.set(dirname(name),json);
+    }
+  }
+  const modeOf=file=>{
+    if(file.endsWith(".mts")) return "esm";
+    if(file.endsWith(".cts")) return "cjs";
+    for(let dir=dirname(file);;dir=dirname(dir)){
+      if(packages.has(dir)) return packages.get(dir).type==="module"?"esm":"cjs";
+      if(!dir) return "cjs";
+    }
+  };
+  return {packages,modeOf};
+}
+function resolveDeclarationSource(modules,setup,from,source) {
+  const mode=setup.modeOf(from), withMode=r=>({...r,resolutionMode:mode});
+  if(!source.startsWith("./")&&!source.startsWith("../")&&source!=="."&&source!=="..") return withMode({status:"external"});
+  if(source!==source.normalize("NFC")||/[\u0000-\u001f\u007f\\:*?"<>|#]/.test(source)||/%[0-9a-f]{2}/i.test(source)) return withMode({status:"unverified",reason:"outside-resolution-subset",tried:[]});
+  const base=normalize((dirname(from)?dirname(from)+"/":"")+source);
+  if(base===null) return withMode({status:"outside"});
+  const find=candidates=>{
+    const to=candidates.find(c=>modules.get(c)?.language==="ts");
+    if(!to) return null;
+    const target=modules.get(to);
+    // Declaration scripts are not implicit external modules (even .d.mts
+    // and .d.cts), and an unreadable declaration file proves no module.
+    if(target.declaration&&!target.unit.ir) return withMode({status:"unverified",reason:"declaration-unreadable",tried:candidates,declarationOnly:true});
+    if(target.declaration&&target.unit.ir.module.sourceKind!=="module") return withMode({status:"missing",reason:"declaration-not-module",tried:candidates,declarationOnly:true});
+    return withMode({status:"resolved",to});
+  };
+  const directoryLookup=(prior=[])=>{
+    if(setup.packages.has(base)) return withMode({status:"unverified",reason:"package-entry-unmodeled",tried:prior});
+    const prefix=base?base+"/":"",directory=[prefix+"index.ts",prefix+"index.d.ts"];
+    return find(directory)??withMode({status:"missing",tried:[...prior,...directory]});
+  };
+  // A slash or terminal dot segment names a directory, not a same-stem
+  // source file. Do not lose that information in POSIX normalization.
+  const directoryOnly=source.endsWith("/")||source==="."||source===".."||source.endsWith("/.")||source.endsWith("/..");
+  if(directoryOnly) return mode==="esm"?withMode({status:"missing",reason:"esm-extension-required",tried:[]}):directoryLookup();
+  if(/\.(?:ts|mts|cts)$/.test(base)) return find([base])??withMode({status:"missing",tried:[base]});
+  const suffix=/\.(?:js|mjs|cjs)$/.exec(base)?.[0];
+  if(suffix){
+    const ext=suffix===".mjs"?"mts":suffix===".cjs"?"cts":"ts",stem=base.slice(0,-suffix.length),candidates=[`${stem}.${ext}`,`${stem}.d.${ext}`];
+    // The pinned TS resolver prefers source .ts/.mts/.cts to declarations
+    // of the same stem; the physical .js.ts or .mjs.ts is not that mapping.
+    const result=find(candidates);
+    if(result)return result;
+    if(mode==="cjs"&&[".ts",".d.ts"].some(ext=>modules.has(base+ext))) return withMode({status:"unverified",reason:"outside-resolution-subset",tried:candidates});
+    return withMode({status:"missing",tried:candidates});
+  }
+  if(mode==="esm") return withMode({status:"missing",reason:"esm-extension-required",tried:[]});
+  // NodeNext CJS allows extensionless relative TypeScript lookup. No .mts,
+  // .cts or .lira sibling is appended. Directory package entry algorithms
+  // are intentionally not guessed; without a package boundary simple index
+  // .ts/.d.ts is supported. A package entry remains an explicit unknown.
+  const candidates=[base+".ts",base+".d.ts"];
+  if(base.split("/").at(-1).includes(".")) return withMode({status:"unverified",reason:"outside-resolution-subset",tried:candidates});
+  const result=find(candidates);
+  if(result)return result;
+  return directoryLookup(candidates);
+}
+
+
 // LIRA-102: what a declaration means. Interfaces and type aliases are types,
 // functions and variables are values, a class is both. A namespace import
 // or a re-exported value import gets its meaning from another module ("any");
@@ -40,11 +129,19 @@ const collide = (a, b) => a === "any" || b === "any" || a === "both" || b === "b
 // `exportLane: "type"` (export type, a type item, or a type-only import:
 // TypeScript erases the name at run time, so only type uses can reach it).
 const typeLane = flag => flag ? { exportLane: "type" } : {};
-function exportsOf(ir) {
+// Ambient external declaration files implicitly export named declarations
+// only in the absence of an explicit export declaration/assignment. Export
+// modifiers do not disable that binder rule. Imports are never implicitly
+// re-exported. Unsupported ambient text is an uncertain provider, not proof.
+function implicitDeclarationExports(ir) {
+  return ir.module.sourceKind==="module"&&!ir.body.some(n=>n.op==="export"||(n.op==="opaque"&&/^(ExportDeclaration|ExportAssignment|NamespaceExportDeclaration)$/.test(n.syntax)));
+}
+function exportsOf(ir, includeDeclarationSignatures=false, implicit=false) {
+  const declaredShape=n=>n.op==="define"||n.op==="ts.type_alias"||n.op==="ts.interface"||(includeDeclarationSignatures&&n.op==="ts.signature");
   const declared = new Map();
   const add = (name, entry) => declared.set(name, [...(declared.get(name) ?? []), entry]);
   ir.body.forEach((n, i) => {
-    if ((n.op === "define" || n.op === "ts.type_alias" || n.op === "ts.interface") && n.name) add(n.name, { path: "/body/" + i, meaning: meaningOf(n) });
+    if (declaredShape(n) && n.name) add(n.name, { path: "/body/" + i, meaning: meaningOf(n) });
     // A re-exported import points at its import item; follow the import edge
     // from there. LIRA-106: so does `import type D from` (item name "default").
     if (n.op === "import" && (n.style === "named" || n.style === "default")) n.items.forEach((item, k) => add(item.alias ?? item.name, {
@@ -55,7 +152,7 @@ function exportsOf(ir) {
   });
   const out = [];
   ir.body.forEach((n, i) => {
-    if ((n.op === "define" || n.op === "ts.type_alias" || n.op === "ts.interface") && n.modifiers?.export) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
+    if (declaredShape(n) && (n.modifiers?.export || implicit)) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
     // LIRA-106: `export default class|interface|function` kept as opaque
     // text is still a default declaration of a known kind (typeProof: it
     // proves the default for type uses only; value uses stay as before).
@@ -189,17 +286,21 @@ function opaqueDefaultKind(n) {
 // Top-level opaque text that may add exports the IR does not list, such as
 // `export { f as g } from "./a"`, `export * from`, `export =` or an exported
 // declaration the reader could not model.
-function opaqueExportsOf(ir) {
+function opaqueExportsOf(ir, includeDeclarationSignatures=false, implicit=false) {
   const out = [];
   ir.body.forEach((n, i) => {
     // LIRA-113 (D111): an exported bodyless signature provides its name as
     // its opaque text did before; it proves no binding on its own.
-    if (n.op === "ts.signature" && n.modifiers?.export) return out.push({ path: "/body/" + i, names: [n.name] });
+    if (n.op === "ts.signature" && n.modifiers?.export && !includeDeclarationSignatures) return out.push({ path: "/body/" + i, names: [n.name] });
     if (n.op !== "opaque") return;
     const declared = /^(ExportDeclaration|ExportAssignment)$/.test(n.syntax);
     const found = exportedNames(typeof n.text === "string" ? n.text : "") ?? (declared ? ANY : undefined);
     if (found) out.push({ path: "/body/" + i, ...found });
   });
+  if(implicit) for(const local of opaqueLocalsOf(ir,includeDeclarationSignatures)){
+    const root=ir.body[Number(local.path.split("/").at(-1))];
+    if(!/^(ImportDeclaration|ImportEqualsDeclaration)$/.test(root?.syntax??"")&&!out.some(o=>o.path===local.path)) out.push(local);
+  }
   return out;
 }
 
@@ -209,11 +310,11 @@ const mayProvide = (o, name) => o.names ? o.names.includes(name) : !(o.default =
 // header. Only use that name to rule out unrelated opaque locals; never use
 // it as proof of a binding or namespace. Lists, imports and tricky headers
 // remain possible providers of any name.
-function opaqueLocalsOf(ir) {
+function opaqueLocalsOf(ir, includeDeclarationSignatures=false) {
   const out = [];
   ir.body.forEach((n, i) => {
     // LIRA-113 (D111): a bodyless signature names one local, as its opaque text did.
-    if (n.op === "ts.signature") return out.push({ path: "/body/" + i, names: [n.name] });
+    if (n.op === "ts.signature" && !includeDeclarationSignatures) return out.push({ path: "/body/" + i, names: [n.name] });
     if (n.op !== "opaque" || !/^(ClassDeclaration|FunctionDeclaration|TypeAliasDeclaration|InterfaceDeclaration|VariableStatement|EnumDeclaration|ModuleDeclaration|ImportDeclaration|ImportEqualsDeclaration)$/.test(n.syntax)) return;
     const next = tokens(typeof n.text === "string" ? n.text : "");
     let t = next();
@@ -250,27 +351,35 @@ export function resolveProject(parsers, input) {
   }
   const issues = [];
   const names = Object.keys(input.files).sort();
+  const declarationMode=input.resolution===DECLARATION_RESOLUTION;
+  if(input.resolution!==undefined && (!declarationMode || !parsers.ts)) return {ok:false,issues:[problem("<project>","unsupported-project-resolution",`Only the TypeScript entry supports resolution ${DECLARATION_RESOLUTION}.`)],modules:[],edges:[],links:[]};
+  if(declarationMode&&input.entry!==undefined&&typeof input.entry!=="string") return {ok:false,issues:[problem("<project>","invalid-project-entry","NodeNext entry must be a project-relative path string.")],modules:[],edges:[],links:[]};
+  const setup=declarationMode?prepareDeclarationResolution(input.files,names,issues):null;
+  if(declarationMode&&issues.length) return {ok:false,issues,modules:[],edges:[],links:[]};
   const modules = new Map();
   for (const file of names) {
     const source = input.files[file];
+    if(declarationMode&&packageFile(file)) continue;
     const normal = normalize(file);
     if (typeof source !== "string" || normal !== file) {
       issues.push(problem(file, "invalid-project-path", "Use project-relative POSIX paths such as src/a.ts with string sources."));
       continue;
     }
-    const language = languageOf(file);
+    const language = languageOf(file,declarationMode);
     const parse = language && parsers[language];
     if (!parse) {
       issues.push(problem(file, "unsupported-project-file", `No reader for ${file} in this entry. Use .lira${parsers.ts ? ", .ts or .mts" : ""} files.`, { blocking: false }));
       continue;
     }
     const unit = parse({ from: language, source });
-    modules.set(file, { file, language, unit, exports: unit.ir ? exportsOf(unit.ir) : [],
-      opaqueExports: unit.ir ? opaqueExportsOf(unit.ir) : [],
+    const declaration=declarationMode&&language==="ts"&&declarationFile(file);
+    const implicit=declaration&&unit.ir&&implicitDeclarationExports(unit.ir);
+    modules.set(file, { file, language, unit, declaration, exports: unit.ir ? exportsOf(unit.ir,declaration,implicit) : [],
+      opaqueExports: unit.ir ? opaqueExportsOf(unit.ir,declaration,implicit) : [],
       // LIRA-104: `export * from` and `export type * from`, in source order.
       stars: unit.ir && language === "ts" ? unit.ir.body.flatMap((n, i) => n.op === "export" && n.style === "star"
         ? [{ path: "/body/" + i, source: n.source, typeOnly: n.typeOnly === true }] : []) : [],
-      opaqueLocals: unit.ir && language === "ts" ? opaqueLocalsOf(unit.ir) : [] });
+      opaqueLocals: unit.ir && language === "ts" ? opaqueLocalsOf(unit.ir,declaration) : [] });
     if (!unit.ir) issues.push(problem(file, "unreadable-module", unit.issues[0]?.message ?? "The file could not be read."));
   }
   for (const m of modules.values()) {
@@ -284,7 +393,7 @@ export function resolveProject(parsers, input) {
       const where = e.at ?? e.path;
       if (seen.some(s => s.name === e.name && (s.at ?? s.path) !== where && collide(s.meaning, e.meaning)) &&
           !seen.some(s => s.name === e.name && (s.at ?? s.path) === where))
-        issues.push(problem(m.file, "duplicate-export", `${e.name} is exported twice.`, { path: where }));
+        issues.push(problem(m.file, "duplicate-export", m.declaration?`${e.name} is exported twice; no single declaration is proven.`:`${e.name} is exported twice.`, { path: where, ...(m.declaration?{blocking:false}:{}) }));
       seen.push(e);
       if (e.path === null) {
         const opaque = m.opaqueLocals.filter(o => mayProvide(o, e.local)).map(o => o.path);
@@ -297,7 +406,17 @@ export function resolveProject(parsers, input) {
   }
 
   const edges = [], links = [];
+  const declarationProvenance=(...files)=>declarationMode&&files.some(f=>declarationFile(f))?{declarationOnly:true}:{};
+  const edgeFields=(m,r)=>({...declarationProvenance(m.file,r.to),...(r.declarationOnly?{declarationOnly:true}:{}),...(r.resolutionMode?{resolutionMode:r.resolutionMode}:{}),...(r.reason?{reason:r.reason}:{})});
+  const unresolvedProblem=(m,path,r,source)=>{
+    if(r.status==="unverified") issues.push(problem(m.file,"import-unverified",`${source} is outside the bounded NodeNext relative declaration search (${r.reason}); no target was guessed.`,{path,blocking:false,reason:r.reason}));
+  };
+  const missingProblem=(m,path,r,source)=>{
+    const message=r.reason==="esm-extension-required"?`${source} needs an explicit relative extension in NodeNext ESM.`:r.reason==="declaration-not-module"?`${source} selects a declaration script, not an external module.`:`${source} is not in the file map (tried ${r.tried.join(", ")}).`;
+    issues.push(problem(m.file,"import-missing",message,{path,...(r.reason?{reason:r.reason}:{})}));
+  };
   const resolveSource = (from, source) => {
+    if(declarationMode&&modules.get(from)?.language==="ts") return resolveDeclarationSource(modules,setup,from,source);
     if (!source.startsWith("./") && !source.startsWith("../")) return { status: "external" };
     const base = normalize((dirname(from) ? dirname(from) + "/" : "") + source);
     if (base === null) return { status: "outside" };
@@ -486,7 +605,8 @@ export function resolveProject(parsers, input) {
         ...(first.path ? { declaration: first.path } : {}),
         ...(lane === "type" ? { lane: "type", meaning: x.meaning } : {}),
         ...(x.via.length ? { origin: { file: x.file, ...(x.path ? { declaration: x.path } : {}), name: x.name }, via: x.via } : {}),
-        ...(x.namespaceModule ? { namespaceModule: x.namespaceModule } : {}) });
+        ...(x.namespaceModule ? { namespaceModule: x.namespaceModule } : {}),
+        ...declarationProvenance(m.file,to,x.file,x.namespaceModule,...x.via.map(h=>h.file)) });
       return;
     }
     if (x.kind === "not-exported") {
@@ -513,7 +633,7 @@ export function resolveProject(parsers, input) {
     m.unit.ir.body.forEach((n, i) => {
       const path = "/body/" + i;
       if (n.op === "opaque" && /^(ImportDeclaration|ExportDeclaration|ImportEqualsDeclaration|ExportAssignment)$/.test(n.syntax)) {
-        edges.push({ from: m.file, path, source: null, status: "opaque", syntax: n.syntax });
+        edges.push({ from: m.file, path, source: null, status: "opaque", syntax: n.syntax, ...declarationProvenance(m.file) });
         issues.push(problem(m.file, "unsupported-import", `${n.language}.syntax.${n.syntax} is kept as text; its edge is not resolved.`, { path, blocking: false }));
         return;
       }
@@ -527,9 +647,10 @@ export function resolveProject(parsers, input) {
       if (n.op === "export" && typeof n.source === "string") {
         const r = resolveSource(m.file, n.source);
         const typeEdge = n.typeOnly === true;
-        edges.push({ from: m.file, path, source: n.source, status: r.status, ...(r.to ? { to: r.to } : {}), ...(typeEdge ? { lane: "type" } : {}) });
+        edges.push({ from: m.file, path, source: n.source, status: r.status, ...(r.to ? { to: r.to } : {}), ...(typeEdge ? { lane: "type" } : {}), ...edgeFields(m,r) });
+        unresolvedProblem(m,path,r,n.source);
         if (r.status === "outside") issues.push(problem(m.file, "import-outside-project", `${n.source} leaves the project root.`, { path }));
-        if (r.status === "missing") issues.push(problem(m.file, "import-missing", `${n.source} is not in the file map (tried ${r.tried.join(", ")}).`, { path }));
+        if (r.status === "missing") missingProblem(m,path,r,n.source);
         if (r.status !== "resolved" || !modules.get(r.to).unit.ir) return;
         n.items.forEach((item, k) => {
           const lane = typeEdge || item.typeOnly === true ? "type" : "value";
@@ -544,14 +665,15 @@ export function resolveProject(parsers, input) {
       // LIRA-102: `import type` is erased with its module load (a type edge).
       // An ordinary clause loads the module even when every item is a type.
       const typeEdge = n.typeOnly === true;
-      edges.push({ from: m.file, path, source: n.source, status: r.status, ...(r.to ? { to: r.to } : {}), ...(typeEdge ? { lane: "type" } : {}) });
+      edges.push({ from: m.file, path, source: n.source, status: r.status, ...(r.to ? { to: r.to } : {}), ...(typeEdge ? { lane: "type" } : {}), ...edgeFields(m,r) });
+      unresolvedProblem(m,path,r,n.source);
       if (r.status === "outside") issues.push(problem(m.file, "import-outside-project", `${n.source} leaves the project root.`, { path }));
-      if (r.status === "missing") issues.push(problem(m.file, "import-missing", `${n.source} is not in the file map (tried ${r.tried.join(", ")}).`, { path }));
+      if (r.status === "missing") missingProblem(m,path,r,n.source);
       if (r.status !== "resolved") return;
       const target = modules.get(r.to);
       if (!target.unit.ir) return;
       if (n.style === "namespace") {
-        links.push({ from: m.file, at: path, name: n.alias, to: r.to, binding: "namespace", ...(typeEdge ? { lane: "type" } : {}) });
+        links.push({ from: m.file, at: path, name: n.alias, to: r.to, binding: "namespace", ...(typeEdge ? { lane: "type" } : {}), ...declarationProvenance(m.file,r.to) });
         return;
       }
       n.items.forEach((item, k) => {
@@ -587,14 +709,15 @@ export function resolveProject(parsers, input) {
         links.push({ from: m.file, at, name: item.alias ?? item.name, to: r.to, binding: "export",
           imported: item.name, ...(exported.path ? { declaration: exported.path } : {}),
           ...(lane === "type" ? { lane: "type", meaning: exported.meaning } : {}),
-          ...(ns ? { namespaceModule: ns.to } : {}) });
+          ...(ns ? { namespaceModule: ns.to } : {}), ...declarationProvenance(m.file,r.to,ns?.to) });
       });
     });
   }
 
   // Cycles are legal ES modules but initialize partially; report each once.
-  // Only runtime edges count: type edges (import type) load nothing.
-  const graph = new Map([...modules.keys()].map(f => [f, edges.filter(e => e.from === f && e.to && e.lane !== "type").map(e => e.to)]));
+  // Only runtime-source edges count: type edges load nothing, and explicit
+  // declaration-only endpoints do not prove an executable module.
+  const graph = new Map([...modules.keys()].map(f => [f, edges.filter(e => e.from === f && e.to && e.lane !== "type" && e.declarationOnly!==true).map(e => e.to)]));
   const state = new Map(), stack = [], cycles = [];
   const visit = f => {
     state.set(f, 1); stack.push(f);
@@ -612,6 +735,7 @@ export function resolveProject(parsers, input) {
   let reachable = null;
   if (input.entry !== undefined) {
     if (!modules.has(input.entry)) issues.push(problem(input.entry, "missing-entry", "The entry is not a readable file of the project."));
+    else if(declarationMode&&modules.get(input.entry).declaration) {reachable=[];issues.push(problem(input.entry,"declaration-entry","A declaration file has no runtime entry; reachable is empty.",{blocking:false}));}
     else {
       reachable = new Set();
       const walk = f => { if (reachable.has(f)) return; reachable.add(f); for (const n of graph.get(f)) walk(n); };
@@ -625,6 +749,7 @@ export function resolveProject(parsers, input) {
     issues: sortedIssues,
     modules: [...modules.values()].map(m => ({ file: m.file, language: m.language, ok: m.unit.ok, ir: m.unit.ir,
       issues: m.unit.issues, links: m.unit.links, spans: m.unit.spans,
+      ...(m.declaration?{declarationOnly:true}:{}),
       // LIRA-106: type-only proofs of opaque defaults are not listed (the list is unchanged).
       exports: m.exports.filter(e => !e.typeProof).map(({ name, path }) => ({ name, path })) })),
     edges, links, ...(reachable ? { reachable } : {}),
