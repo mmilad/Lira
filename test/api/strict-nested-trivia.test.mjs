@@ -1,0 +1,147 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {parse,convert,compile,resolveProject,roundTrip} from '@mmilad/lira/typescript';
+import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
+import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {measureProject} from '../../tools/ts_project_gate.mjs';
+import {ts} from '../../tools/bidirectional/platform.mjs';
+
+const strict={sourceTrivia:'preserve'};
+const table=r=>r.ir.module.tsTrivia,at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
+const text=(s,r,p)=>s.slice(r.spans[p].start,r.spans[p].end);
+function keep(s){
+ const r=roundTrip(s,undefined,strict);assert.ok(r.ok,JSON.stringify(r.errors));
+ assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);
+ assert.deepEqual(fingerprint(r.before.diagnostics),fingerprint(r.after.diagnostics));
+ assert.deepEqual(triviaAstShape(compileUnit(s).file),triviaAstShape(compileUnit(r.code).file));
+ return r;
+}
+function runtime(s,expression){const out=ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;return new Function('exports',out+'\nreturn '+expression+';')({});}
+function refused(s,fragment,message=/internal comment/){const r=importTypeScript(s,undefined,strict);assert.equal(r.ir,null,s);assert.equal(r.errors.length,1);const e=r.errors[0];assert.match(e.message,message);assert.equal(s.slice(e.start,e.end),fragment);return e;}
+
+test('nested ordinary gaps use exact explicit statement-list owners, ordering, UTF16 and generated source maps',()=>{
+ const s='// top\nexport function f(x:boolean){\r\n  // leading 🚀\r\n  if(x){ /* yes */ return 1; // trailing\n } else { /* no */ return 2; }\r\n  /* end */\r\n}\n// eof';
+ const r=keep(s),t=table(r.before),base='/body/0/body',branch=base+'/0';
+ assert.deepEqual(t.gaps.map(g=>[g.owner??null,g.left,g.right]),[
+  [null,null,'/body/0'],[base,null,base+'/0'],
+  [branch+'/then',null,branch+'/then/0'],
+  [branch+'/then',branch+'/then/0',null],
+  [branch+'/else',null,branch+'/else/0'],
+  [base,base+'/0',null],[null,'/body/0',null]
+ ]);
+ assert.deepEqual(t.gaps.flatMap(g=>g.parts.filter(p=>p.kind==='ts.comment').map(p=>p.text)),['// top','// leading 🚀','/* yes */','// trailing','/* no */','/* end */','// eof']);
+ assert.deepEqual(t.covered,[]);assert.ok(!operations(r.before.ir).some(e=>e.at.startsWith('/module/tsTrivia')));
+ assert.equal(runtime(s,'f(true)'),1);assert.equal(runtime(r.code,'f(false)'),2);
+ const result=convert({from:'ts',source:s,...strict},{target:['ts','json','lira','py'],sourceMap:true});
+ assert.deepEqual(result.files.map(f=>f.target),['ts','json']);const generated=result.files[0];
+ for(const [i,g]of t.gaps.entries())for(const [j,piece]of g.parts.entries()){
+  const p=`/module/tsTrivia/gaps/${i}/parts/${j}`,map=generated.map.find(m=>m.path===p);assert.ok(map,p);
+  assert.equal(text(s,r.before,p),piece.text);assert.deepEqual(map.source,{path:p,...r.before.spans[p]});assert.equal(generated.code.slice(map.start,map.end),piece.text);
+ }
+ const doc=JSON.parse(result.files[1].code);assert.equal(doc.version,3);assert.deepEqual(doc.ir,r.before.ir);
+ const json=convert({from:'json',source:JSON.stringify(doc)},{target:'ts',sourceMap:true});assert.ok(json.ok);assert.ok(json.files[0].map.some(m=>m.path.includes('tsTrivia')));assert.ok(json.files[0].map.every(m=>!m.source));
+ assert.deepEqual(importJSON(JSON.stringify(doc)).ir,doc.ir);assert.ok(compile(doc.ir,{target:'ts'}).ok);
+ for(const target of ['lira','py'])assert.ok(result.issues.some(i=>i.target===target&&i.keyword==='ts.source_trivia'&&i.blocking));
+});
+test('explicit empty blocks, within-block adjacent statements and ordinary loop bodies preserve actual runtime',()=>{
+ for(const [s,call,value]of [
+  ['export function f(){/* empty */}','f()',undefined],
+  ['export function f(){if(true){/* a */}else{/* b */}}','f()',undefined],
+  ['export function f(){const x=1; /* gap */ return x;}','f()',1],
+  ['export function f(flag:boolean){while(flag){\n// loop\nbreak;\n}return 2;}','f(true)',2],
+  ['export function f(xs:number[]){for(const x of xs){/* each */ return x;}return 0;}','f([3])',3],
+ ]){
+  const r=keep(s);assert.ok(table(r.before).gaps.every(g=>g.owner));
+  assert.equal(runtime(s,call),value);assert.equal(runtime(r.code,call),value);
+ }
+ const e=keep('export function f(){/* empty */}');assert.deepEqual(table(e.before).gaps.map(g=>[g.owner,g.left,g.right]),[['/body/0/body',null,null]]);
+ const adjacent=keep('export function f(){const x=1; /* gap */ return x;}');assert.deepEqual(table(adjacent.before).gaps.map(g=>[g.left,g.right]),[['/body/0/body/0','/body/0/body/1']]);
+});
+test('ordinary nested gaps retain genuine captures and distinguish comment-looking literal/template/regex text',()=>{
+ const capture='export function outer(x:number){function f(){/* retained */ return x;} /* gap */ return f;}';
+ const c=keep(capture);assert.ok(c.before.links.some(l=>l.name==='x'&&l.capture&&l.binding==='/body/0/params/0'));
+ assert.equal(runtime(capture,'outer(17)()'),17);assert.equal(runtime(c.code,'outer(17)()'),17);
+ assert.equal(table(c.before).covered.length,1);assert.equal(c.code.match(/\/\* retained \*\//g).length,1);assert.equal(c.code.match(/\/\* gap \*\//g).length,1);
+ const literals='export function f(){const a="/* literal */"; /* gap */ const b=`// template ${1}`; const r=(/a\\/\\/b/); // last\n return a;}';
+ const r=keep(literals);assert.deepEqual(table(r.before).gaps.flatMap(g=>g.parts.filter(p=>p.kind==='ts.comment').map(p=>p.text)),['/* gap */','// last']);assert.equal(runtime(r.code,'f()'),'/* literal */');
+ const normalized='export function outer(x:number){const f=()=>x; /* gap */ return f;}';assert.ok(parse({from:'ts',source:normalized,...strict}).ok);assert.equal(roundTrip(normalized,undefined,strict).ok,false);
+});
+test('unsafe nested ASI, unbraced branches, internal expressions, methods and attached docs remain explicit refusals',()=>{
+ refused('export function f(x:number){return/*\n*/x;}','/*\n*/');
+ refused('export function f(){if(true) /* unbraced */ return 1;}','/* unbraced */');
+ refused('function f(){return 1 /* operand */ + 2;}','/* operand */');
+ refused('export function f(){const b=`text ${1 /* substitution */ + 2}`; return b;}','/* substitution */');
+ refused('class C{m(){/* unknown owner */ return 1;}}','/* unknown owner */');
+ refused('function f(){/** nested documentation */\nconst x=1;return x;}','/** nested documentation */',/documentation/);
+ refused('function f(){return 1;} //# sourceMappingURL=foo.map','//# sourceMappingURL=foo.map',/source map comment/);
+ // Actual governed directives remain exact outer retained text; no duplicate.
+ const protectedSource='export function f(){\n/* @ts-expect-error */\n// ordinary\nreturn missing;\n}';
+ // Directive semantics can prevent ordinary structured coverage; it must
+ // never be moved as a nested gap.
+ const p=keep(protectedSource);assert.equal(p.before.ir.body[0].op,'opaque');assert.deepEqual(table(p.before).gaps,[]);assert.equal(table(p.before).covered.length,1);assert.equal(p.code.match(/@ts-expect-error/g).length,1);assert.equal(p.code.split("// ordinary").length-1,1);
+});
+test('manual nested gap anchors, owner paths, ordering and smuggled source fail closed',()=>{
+ const s='// top\nexport function f(){const x=1; /* between */ return x; // tail\n}\n// eof',r=keep(s),doc=JSON.parse(serializeIR(r.before.ir).code),i=1;
+ assert.equal(doc.ir.module.tsTrivia.gaps[i].owner,'/body/0/body');
+ const mutations=[
+  x=>delete x.module.tsTrivia.gaps[i].owner,
+  x=>x.module.tsTrivia.gaps[i].owner='/body/00/body',
+  x=>x.module.tsTrivia.gaps[i].owner='/body/0/__proto__',
+  x=>x.module.tsTrivia.gaps[i].owner='/body/0/body/0/body',
+  x=>x.module.tsTrivia.gaps[i].owner='/body/0/body/1',
+  x=>x.module.tsTrivia.gaps[i].left='/body/0/body/00',
+  x=>x.module.tsTrivia.gaps[i].right='/body/0/body/0',
+  x=>x.module.tsTrivia.gaps[i].right='/body/0/body/2',
+  x=>x.module.tsTrivia.gaps[i].right='/body/0',
+  x=>x.module.tsTrivia.gaps[i].extra=true,
+  x=>x.module.tsTrivia.gaps.reverse(),
+  x=>x.module.tsTrivia.gaps.push(x.module.tsTrivia.gaps[i]),
+  x=>x.module.tsTrivia.gaps[i].parts[1].text='/* */evil();/* */',
+  x=>x.module.tsTrivia.gaps[i].parts[0].text='evil();',
+  x=>{const p=x.module.tsTrivia.gaps[i].parts[1];p.form='doc';p.text='/** doc */';p.owner=x.module.tsTrivia.gaps[i].right;p.ordinal=0;},
+  x=>{const p=x.module.tsTrivia.gaps[i].parts[1];p.form='line';p.text='// @ts-ignore';x.module.tsTrivia.gaps[i].parts[2].text='\n';},
+  x=>{const p=x.module.tsTrivia.gaps[i].parts[1];p.form='line';p.text='//# sourceMappingURL=evil.map';x.module.tsTrivia.gaps[i].parts[2].text='\n';},
+  x=>x.module.tsTrivia.gaps[2].parts.pop(),
+ ];
+ for(const mutate of mutations){const bad=structuredClone(doc.ir);mutate(bad);assert.equal(emit(bad,'ts').code,null,String(mutate));assert.equal(importJSON(JSON.stringify({...doc,ir:bad})).ir,null,String(mutate));assert.equal(serializeIR(bad).code,null,String(mutate));}
+ for(const version of [1,2,4])assert.equal(importJSON(JSON.stringify({...doc,version})).ir,null);
+ // A previously non-block branch is not a compiler Block and cannot be
+ // guessed from an original source conversion; checked source still refuses.
+ const legacy=importTypeScript('function f(){if(true)return 1;}').ir;assert.ok(legacy);
+});
+test('nested comments preserve supplied-map compiler diagnostics and captured binding evidence',()=>{
+ const files={'dep.ts':'export const n:number=1;','use.ts':'import {n} from "./dep.js"; export function f():number{ /* nested */ return n; }','bad.ts':'import {n} from "./dep.js"; export function f():string{ /* nested */ return n; }'};
+ const generated=Object.fromEntries(Object.entries(files).map(([name,s])=>[name,keep(s).code]));
+ assert.deepEqual(resolveProject({files}).links,resolveProject({files:generated}).links);
+ assert.deepEqual(resolveProject({files}).edges,resolveProject({files:generated}).edges);
+ const old=measureProject(files,{compiler:{packageType:'module'}}),now=measureProject(generated,{compiler:{packageType:'module'}});
+ assert.equal(old.graphRoundTrip.status,'equal');assert.equal(now.graphRoundTrip.status,'equal');
+ const raw=r=>r.diagnostics.original.diagnostics.map(d=>[d.file,d.code,d.message,d.text]);
+ assert.deepEqual(raw(old),raw(now));assert.ok(old.diagnostics.original.diagnostics.some(d=>d.code===2322));
+ assert.ok(now.nativeEvidence.bindings.every(b=>b.status==='verified'));
+});
+
+if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross previous refusal boundaries without broadening unsupported syntax',()=>{
+ const m=JSON.parse(fs.readFileSync(new URL('../frozen/typescript-slices.json',import.meta.url)));
+ const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',next:[4502,4547]},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',next:[15079,15146]},'src/vs/base/common/arraysFind.ts':{next:[3954,4215]}};
+ let parsed=0,passed=0,total=0;
+ for(const slice of m.slices)for(const f of slice.files){
+  const b=fs.readFileSync(path.join(process.env.LIRA_FROZEN_CACHE,slice.id,slice.commit,f.path));assert.equal(b.length,f.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256);
+  const s=b.toString('utf8'),p=parse({from:'ts',source:s,...strict}),r=roundTrip(s,undefined,strict);total++;parsed+=p.ok;passed+=r.ok;
+  const w=wanted[f.path];if(!w)continue;
+  assert.equal(p.ok,false);assert.deepEqual([p.issues[0].start,p.issues[0].end],w.next);
+  if(!w.root)continue;
+  const [a,z]=w.root,source=s.slice(a,z),single=importTypeScript(source,undefined,strict);assert.ok(single.ir,JSON.stringify(single.errors));
+  const exact=Object.entries(single.spans).filter(([path,range])=>range.start+a===w.comment[0]&&range.end+a===w.comment[1]);assert.equal(exact.length,1);
+  const [p0]=exact[0],gapIndex=Number(p0.split('/')[4]);const gap=table(single).gaps[gapIndex];
+  assert.equal(gap.owner,w.owner);assert.equal(at(single.ir,p0).text,s.slice(...w.comment));
+  // These isolated genuine declarations still refuse pre-existing raw AST
+  // normalization. No whole-file or strict-output success is inferred.
+  assert.equal(roundTrip(source,undefined,strict).ok,false);
+ }
+ assert.deepEqual([total,parsed,passed],[6,3,1]);
+});
