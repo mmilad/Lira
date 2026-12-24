@@ -220,7 +220,7 @@ test('six unchanged core named tests use the exact separately reviewed fixture r
 });
 
 test('previous reader is one exact fixed historical mode with pinned fixture and helper',()=>{
-  const entry=selectMapping('API-01.previous-v2-reader');assert.equal(manifest.length,48);assert.equal(manifest[47],entry);
+  const entry=selectMapping('API-01.previous-v2-reader');assert.equal(manifest.length,49);assert.equal(manifest[47],entry);
   assert.deepEqual(manifest.filter(m=>m.historyMode).map(m=>m.caseId),[entry.caseId]);
   assert.deepEqual(entry.axes,['parseValidation']);assert.doesNotThrow(()=>assertFixture(root,current(),entry));assert.deepEqual(assertHistoryAncillary(root,current(),entry),entry.historyHelper);
   for(const forged of [{...entry,historyMode:'anything'},{...entry,historyHelper:{...entry.historyHelper,path:'../private'}},{...entry,historyInputDigest:'0'.repeat(64)}])assert.throws(()=>assertHistoryAncillary(root,current(),forged),/allowlisted object/);
@@ -273,3 +273,8 @@ test('historical cache uses verified lock tarball bytes and leaves the designate
   }finally{const rel=relative(parent,realpathSync(dir));assert.ok(rel.startsWith('lira-history-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));rmSync(dir,{recursive:true,force:true});}
 });
 
+
+test('module cycle receipt appends one fixed map without changing previous cache or history pins',()=>{
+ const e=selectMapping('MOD-03.cycles');assert.equal(manifest.length,49);assert.equal(manifest[48],e);assert.equal(manifest[47].caseId,'API-01.previous-v2-reader');assert.deepEqual(e.axes,['nativeProjectResolution','sourceSpans','nativeReprintIr','nativeDiagnostics']);assert.equal(e.fixture,'test/api/native-module-cycles.test.mjs');assert.equal(e.fixtureBlob,'1f52c223fc945b4d93618e1df0ea74b356f1fb36');assert.equal(e.evidenceCommit,'c9ecd00d4dfdf4561737c8035ef8d67a064bf534');assert.doesNotThrow(()=>assertFixture(root,current(),e));assert.throws(()=>assertFixture(root,'ff89051b93aff52dfb6b8f49da5ad5c956fb2952',e),/not an ancestor/);assert.throws(()=>assertFixture(root,current(),{...e,test:'anything'}),/allowlisted object/);assert.throws(()=>parseRun(result(tap(e.test).replace('# pass 1','# pass 0')),e.test),/counts/);
+ assert.deepEqual(selectBatch([e.caseId,manifest[0].caseId]),[manifest[0],e]);assert.equal(assertCacheAncillary(root,current(),e),null);assert.equal(assertHistoryAncillary(root,current(),e),null);
+});
