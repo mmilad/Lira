@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a825-df44-7e17-a7f3-90a4af0977ef",
+  "number": 153,
+  "title": "Define language-independent concept inventory and TypeScript variant profile",
+  "kind": "task",
+  "description": "Versioned companion inventory mapping all existing TS families/cases; refined callable and source-trivia variants, native applicability, explicit unknown support, exact ownership and staged semantic layout. Validate stable semantic scope and mandatory oracles without widening existing readiness gate. Independently reviewed candidate integrated on exact published develop; no production changes.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "typescript",
+    "planning",
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "createdAt": "2026-12-24T13:03:04.004Z",
+  "updatedAt": "2026-12-24T13:17:53.568Z",
+  "assignee": null,
+  "why": "The current language case matrix mixes syntax and behavior; a concept and native variant layer catches missed forms before a second language is added.",
+  "acceptance": [
+    {
+      "text": "All 47 families and 298 existing cases mapped exactly once",
+      "met": false
+    },
+    {
+      "text": "44 callable and trivia variant obligations explicitly scoped and untested",
+      "met": false
+    },
+    {
+      "text": "complete pinned semantic contract rejects weakened oracle, forged readiness, wrong ownership and source scope changes",
+      "met": false
+    },
+    {
+      "text": "actual newer evidence rows accepted without inherited credit",
+      "met": false
+    },
+    {
+      "text": "document current ownership and first mechanical extraction",
+      "met": false
+    },
+    {
+      "text": "independent review and combined gates before merge",
+      "met": false
+    }
+  ],
+  "outcome": {
+    "summary": "Conditional on publication and merge to develop of the exact reviewed candidate ancestry: combined 7132dae full npm test 944/944 no skips including actual Chromium; installed package1/1; focused catalog/trivia/directives/sourcemap14/14; frozen six strict baseline, authored closed3+/3-, actual date-fns/type-fest CLIs green; manifest11 all49 fixed receipts each1/1 zero skips, p0 companion11/11, matrix lint/report140 declared and ready1, catalog 47/298/44 required variants and zero assessed/attested. No readiness or ordinary comment support claim."
+  },
+  "completedAt": "2026-12-24T13:17:34.545Z"
+}

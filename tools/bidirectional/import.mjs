@@ -3,16 +3,12 @@ import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
+import { kindName } from "./ts-syntax-kind.mjs";
+import { directivePlan } from "./ts-source-trivia.mjs";
+export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
 import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
-// ts.SyntaxKind maps some values to range markers such as FirstStatement.
-// Name each kind by its first real member instead.
-const KIND_NAMES = new Map();
-for (const [name, value] of Object.entries(K)) {
-  if (typeof value === "number" && !/^(First|Last)[A-Z]/.test(name) && !KIND_NAMES.has(value)) KIND_NAMES.set(value, name);
-}
-const kindName = kind => KIND_NAMES.get(kind) ?? String(kind);
 // D059: the syntax of an opaque node names its kind, refined by the operator
 // where one kind covers many constructs, so refusal reports stay precise.
 function syntaxOf(n) {
@@ -34,81 +30,6 @@ class Unsupported extends Error {
     super(message);
     this.diagnostic = { code: "unsupported", kind: kindName(node.kind), message, ...range(node) };
   }
-}
-
-// LIRA-97: source directives as the compiler itself finds them, never by
-// matching string, template or ordinary comment content. The compiler's
-// scanner records @ts-ignore and @ts-expect-error comments
-// (file.commentDirectives) and its pragma table records leading-comment
-// pragmas such as /// <reference>, @ts-nocheck, @ts-check, amd-* and @jsx*
-// (file.pragmas). Both are internal fields of the pinned TypeScript 5.9.3
-// (compiler.mjs refuses any other version); an absent field means none.
-// Source map comments have no compiler meaning but locate the generated
-// file for tools; they are found among real comment tokens only.
-const SOURCE_MAP_COMMENT = /^\/[/*][#@][ \t]*source(?:Mapping)?URL=/;
-const EXPECT_ERROR = ts.CommentDirectiveType?.ExpectError ?? 0;
-function commentsOf(file) {
-  const text = file.text, found = new Map();
-  const add = list => list?.forEach(c => found.set(c.pos, c));
-  (function visit(n) {
-    if (n.kind >= K.FirstJSDocNode && n.kind <= K.LastJSDocNode) return;
-    if (n.kind <= K.LastToken) { add(ts.getLeadingCommentRanges(text, n.pos)); add(ts.getTrailingCommentRanges(text, n.end)); return; }
-    for (const c of n.getChildren(file)) visit(c);
-  })(file);
-  return [...found.values()];
-}
-const commentKind = (text, start) => text.startsWith("//", start) ? "SingleLineCommentTrivia" : "MultiLineCommentTrivia";
-export function sourceDirectives(file) {
-  const text = file.text, out = [];
-  const shebang = ts.getShebang(text);
-  if (shebang) out.push({ directive: "shebang", kind: "ShebangTrivia", start: 0, end: shebang.length });
-  for (const [name, value] of file.pragmas ?? []) {
-    for (const p of [value].flat()) out.push({ directive: name, kind: commentKind(text, p.range.pos), start: p.range.pos, end: p.range.end });
-  }
-  for (const d of file.commentDirectives ?? []) {
-    out.push({ directive: d.type === EXPECT_ERROR ? "ts-expect-error" : "ts-ignore", kind: commentKind(text, d.range.pos), start: d.range.pos, end: d.range.end });
-  }
-  for (const c of commentsOf(file)) {
-    if (SOURCE_MAP_COMMENT.test(text.slice(c.pos, c.end))) out.push({ directive: "source-map", kind: kindName(c.kind), start: c.pos, end: c.end });
-  }
-  return out.sort((a, b) => a.start - b.start || a.end - b.end);
-}
-
-// The checker applies @ts-ignore and @ts-expect-error to the first later line
-// that is neither blank nor a // comment line, counting from the line where
-// the directive ends (checker markPrecedingCommentDirectiveLine). Returns the
-// end of that line's content, or the directive's end when no line follows.
-function governedEnd(file, end) {
-  const starts = file.getLineStarts(), text = file.text;
-  for (let line = file.getLineAndCharacterOfPosition(end).line + 1; line < starts.length; line++) {
-    const raw = text.slice(starts[line], starts[line + 1] ?? text.length);
-    const trimmed = raw.trim();
-    if (trimmed !== "" && !/^\s*\/\/.*$/.test(trimmed)) return starts[line] + raw.trimEnd().length;
-  }
-  return end;
-}
-
-// A @ts-ignore or @ts-expect-error comment keeps its exact meaning when it
-// and the line it governs lie inside the text of one top-level statement:
-// that statement is then kept opaque with its exact text, so the directive
-// governs the same code in the output. Every other directive (file pragmas,
-// a shebang, source map comments, a directive in leading trivia or one that
-// governs code outside its statement) cannot be kept and is refused at its
-// own range. Returns the statements to keep opaque and the refusals.
-export function directivePlan(file) {
-  const keep = new Set(), refused = [], accepted = [];
-  for (const d of sourceDirectives(file)) {
-    if (d.directive === "ts-ignore" || d.directive === "ts-expect-error") {
-      const governs = governedEnd(file, d.end);
-      const owner = file.statements.find(n => n.getStart() <= d.start && governs <= n.end);
-      if (owner) { keep.add(owner); accepted.push({ ...d, statement: file.statements.indexOf(owner) }); continue; }
-      refused.push({ ...d, message: `// @${d.directive} must lie, with the line it governs, inside one top-level statement to be kept` });
-      continue;
-    }
-    const what = d.directive === "shebang" ? "A shebang line" : d.directive === "source-map" ? "A source map comment" : `The ${d.directive} pragma`;
-    refused.push({ ...d, message: `${what} cannot be kept in its position; source directives are outside the supported TypeScript subset` });
-  }
-  return { keep, accepted, refused };
 }
 
 // Name the construct so a reader need not look up the kind field.

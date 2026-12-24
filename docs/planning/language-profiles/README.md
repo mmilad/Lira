@@ -1,0 +1,5 @@
+# Language profiles
+
+A profile maps stable language-independent concept IDs to native forms and existing case IDs. The only implemented profile here is the **inventory** `typescript-native-1.json`, pinned to TypeScript 5.9.3 and the reviewed TS-Native-1 case inventory. No second compiler or runtime support is added.
+
+Future profiles reuse concept IDs when semantics really correspond, define native forms and additional language-local dimensions, explicitly record legal syntax, unknown support and N/A with rationale, and add independent mandatory positive/negative interactions, source and semantic evidence. A Python example is `def`/`async def` vs a `lambda` expression, `yield` generator and `#` comment; no native arrow or block-comment syntax, and docstrings are executable string AST nodes rather than comments. These are conceptual examples, not evidence. One language's support, test pass, or portable subset never certifies another language. Never rewrite historical test evidence or imply release readiness from this inventory.
