@@ -455,7 +455,6 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
   const nestedNativeNodes = new Set();
   const computedNativeNodes = new Set();
   const nativeCallableNodes = new Set();
-  const nativeNamespaceNodes = new Set();
   function moduleSpelling(n) {
     if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
     try { if(moduleTokenValue(n.getText())!==n.text) reject(n,"Unsupported module string token"); } catch(error) { reject(n,"Unsupported module string token"); }
@@ -726,11 +725,17 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
 
   // LIRA-124: property order is native, including prototype setters,
   // computed keys and spreads. A literal property name is not a value read.
+  // A shorthand property's symbol is its property declaration, not the
+  // lexical value. Use the actual checker value symbol in both object paths;
+  // explicit null prevents ref() falling back on a missing value's property.
+  function shorthandRef(p) {
+    const name=identifier(p.name);
+    return ref(p.name,{kind:"ref",name},checker.getShorthandAssignmentValueSymbol(p)??null);
+  }
   function objectProperty(p) {
     if (ts.isSpreadAssignment(p)) return mark(p, { property: "spread", value: expr(p.expression) });
     if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) {
-      const name = identifier(p.name);
-      return mark(p, { property: "shorthand", value: ref(p.name, { kind: "ref", name }, checker.getShorthandAssignmentValueSymbol(p)??null) });
+      return mark(p, { property: "shorthand", value: shorthandRef(p) });
     }
     if (!ts.isPropertyAssignment(p)) reject(p, "Native object methods/accessors stay opaque");
     if (ts.isComputedPropertyName(p.name)) return mark(p, { property: "computed", key: expr(p.name.expression), value: expr(p.initializer) });
@@ -906,12 +911,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       const fields = n.properties.map(p => {
         if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) {
           const name=identifier(p.name);
-          // The compiler's symbol on the shorthand name itself is the record
-          // property, not the lexical value. New native callable scopes must
-          // not advertise that property as an external binding. Keep the
-          // established shared record path outside this native scope.
-          const nativeScope=ts.findAncestor(p,t=>nativeCallableNodes.has(t)||nativeNamespaceNodes.has(t));
-          return {name,value:nativeScope?ref(p.name,{kind:"ref",name},checker.getShorthandAssignmentValueSymbol(p)??null):access(p.name),shorthand:true};
+          return {name,value:shorthandRef(p),shorthand:true};
         }
         if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name))
           return { name: identifier(p.name), value: expr(p.initializer) };
@@ -1472,7 +1472,6 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
          !!d.modifiers?.some(m=>m.kind===K.ExportKeyword)!==!!modifiers.export)))reject(n,"Unproven namespace merge stays opaque");
     if(duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous namespace binder");
     const value=declare(n,{op:"ts.namespace",name:identifier(n.name),modifiers,text:n.getText(),body:[]});
-    nativeNamespaceNodes.add(n);
     for(const child of n.body.statements){
       let member;
       if(ts.isFunctionDeclaration(child)&&child.body&&!child.asteriskToken&&child.name&&uniqueBinding(child)) {
@@ -1686,11 +1685,6 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
       const argumentsName=token.getText()==="arguments";
-      // Legacy shared shorthand records may carry the property symbol here.
-      // For arguments only, use the compiler's value symbol (or no symbol),
-      // so the implicit pseudo-symbol and actual shadows follow one rule.
-      if(argumentsName&&ts.isShorthandPropertyAssignment(token.parent)&&token.parent.name===token)
-        symbol=checker.getShorthandAssignmentValueSymbol(token.parent)??null;
       const argumentsOwner=argumentsName?ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)):undefined;
       // A shared arrow nested under a native callable can still reference the
       // actual outer ordinary arguments pseudo-symbol. It has no declaration
