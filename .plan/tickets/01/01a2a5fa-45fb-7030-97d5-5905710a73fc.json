@@ -5,7 +5,7 @@
   "title": "Harvest bounded P0 TypeScript module execution evidence",
   "kind": "task",
   "description": "Integrate independently checked nine named P0 module cases and fixed receipt mappings, preserving previous thirty-six pins and digests.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,26 +14,37 @@
   "acceptance": [
     {
       "text": "Preserve approved runner and handoff ancestry",
-      "met": false
+      "met": true
     },
     {
       "text": "Apply exact nine literal P0 rows",
-      "met": false
+      "met": true
     },
     {
       "text": "All forty-five receipt digests unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Complete full exact gates and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T02:56:12.283Z",
-  "updatedAt": "2026-12-24T02:56:14.153Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T02:56:14.105Z",
-    "expiresAt": "2026-12-24T03:56:14.105Z"
-  }
+  "updatedAt": "2026-12-24T03:15:00.992Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completed locally; closure conditional on coordinator publication and merge to develop, neither done here. Independently reviewed exact runner da572a13408e54b950f996229b71220c476f98d4 and handoff 38fa874b0d5bb00c636bf6fdd90e85ed4674f4d0 preserved at merge 809a8b913455782985dc7d8bc4321305a98ff714; nine literal proposals applied, modes and compiler basis unchanged, all45 prior36+new9 digest matches. Shared named test controls are not independent behaviors; independentReview remains null, readiness false.",
+    "verifiedBy": "Exact 4ad1e974b72fce2800c242b895d8a1c9c0f14160 independently approved; exact clean Git blob worktree npm test 861/861 zero failures/skips, actual Chromium and both real caches; installed strict package1/1; frozen6 strict raw/canonical/graph equal; authored closed3+3; date-fns109 modeled roots/14 verified edges/28 verified bindings; type-fest8 modeled roots/3 exact opt edges and bindings, legacy3 mismatches each; real maps zero diagnostics/omissions. Actual45 named batch before line-ending-only worktree correction all45 digest matches, all45 actual raw fixture hashes subsequently verified exact; matrix lint/report0 ready1, 113/298 declared including P0 45/61. No external runtime execution.",
+    "changedFiles": [
+      "docs/planning/p0-receipt-evidence-handoff-3.json",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/typescript-feature-receipts.test.mjs",
+      "tools/ts_feature_receipts.mjs"
+    ],
+    "commits": [
+      "4ad1e974b72fce2800c242b895d8a1c9c0f14160"
+    ]
+  },
+  "completedAt": "2026-12-24T03:15:00.992Z"
 }
