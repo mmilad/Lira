@@ -987,7 +987,6 @@ function emitPyParams(params, { staticMethod = false, isCtor = false } = {}) {
 function emitTsStmtRaw(stmt, indent) {
   const pad = "  ".repeat(indent);
   if (stmt.op === "opaque") return pad + stmt.text;
-  if (stmt.op === "ts.variable_group" || stmt.op === "ts.nested_function") return pad + nativeDeclarationText(stmt);
   if (stmt.op === "return") {
     if (stmt.value == null) return `${pad}return;`;
     return `${pad}return ${emitTsExpr(stmt.value)};`;
@@ -1226,17 +1225,7 @@ function emitTsMemberRaw(member, indent, imported) {
   throw Error("Unsupported TS member " + member.kind);
 }
 
-// Exact text is an immutable source projection: checked native JSON is
-// printed and imported again, so child edits inconsistent with text refuse.
-function nativeDeclarationText(node) {
-  if(typeof node.text!=="string"||!node.text.trim()) throw Error("Missing native declaration spelling");
-  if(node.op==="ts.variable_group") {
-    if(!["let","const","var"].includes(node.mode)||!Array.isArray(node.declarations)||node.declarations.length<2) throw Error("Invalid grouped declaration");
-  } else if(!Array.isArray(node.params)||!Array.isArray(node.body)||typeof node.name!=="string") throw Error("Invalid nested function");
-  return node.text;
-}
 function emitTsDeclRaw(node, imported) {
-  if(node.op==="ts.variable_group") return nativeDeclarationText(node);
   if (node.op === "opaque") return node.text;
   if (node.op === "ts.interface") {
     if(typeof node.name!=="string" || !CHAIN_NAME.test(node.name) || !node.modifiers || Object.keys(node.modifiers).some(k=>!["export","declare"].includes(k)||node.modifiers[k]!==true)) throw Error("Invalid native interface");
@@ -1336,18 +1325,11 @@ function hasExportedMain(ir) {
   );
 }
 
-// Source-analysis registers the pinned compiler-backed verifier. The portable
-// writer remains dependency-free; without a verifier these exact projections
-// cannot be emitted, including by the raw writer. No caller-supplied bypass.
-let verifyNativeProjection;
-export function registerNativeProjectionVerifier(verify) {
-  if(verifyNativeProjection || typeof verify!=="function") throw Error("Native projection verifier already registered or invalid");
-  verifyNativeProjection=verify;
-}
-const hasNativeProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function"].includes(n.op)||Object.values(n).some(hasNativeProjection));
+// The dependency-free raw writer cannot validate exact native projections.
+// They can only be emitted by the compiler-backed checked conversion path.
+export const hasNativeDeclarationProjection=n=>!!n&&typeof n==="object"&&(["ts.variable_group","ts.nested_function"].includes(n.op)||Object.values(n).some(hasNativeDeclarationProjection));
 export function emitTypeScript(ir, options = {}) {
-  const projected=hasNativeProjection(ir);
-  if(projected&&(!verifyNativeProjection||!ir.module?.sourceKind)) throw Error("Native declaration projection requires compiler validation");
+  if(hasNativeDeclarationProjection(ir)) throw Error("Native declaration projection requires compiler validation");
   checkModuleSpellings(ir,true);
   if (trace) trace.paths = indexPaths(ir);
   const lines = [];
@@ -1379,9 +1361,7 @@ export function emitTypeScript(ir, options = {}) {
     lines.push("main();");
     lines.push("");
   }
-  const code=lines.join("\n").replace(/\n+$/, "\n");
-  if(projected&&!verifyNativeProjection(ir,code)) throw Error("Native declaration projection disagrees with source text or structure");
-  return code;
+  return lines.join("\n").replace(/\n+$/, "\n");
 }
 
 // Moving field initializers into __init__ must not capture a parameter

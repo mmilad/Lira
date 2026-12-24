@@ -3,8 +3,7 @@ import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
-import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling, registerNativeProjectionVerifier } from "../emitters.mjs";
-import { equalData } from "./equal.mjs";
+import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
 // ts.SyntaxKind maps some values to range markers such as FirstStatement.
@@ -953,22 +952,53 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // Native group is an exact-source projection. Each plain declarator owns its
   // compiler binding and span; the list is not split into separate statements.
   // In particular `var`, TDZ and same-list references remain native semantics.
+  // The compiler can recover duplicate lexical binders as separate symbols,
+  // each with one declaration. Its duplicate-name diagnostics are authoritative
+  // evidence that selecting either recovered symbol is not a unique binding.
+  const duplicateCodes=new Set([2300,2393,2403,2440,2451]);
+  const duplicateDiagnostics=diagnostics.filter(d=>duplicateCodes.has(d.code));
+  const diagnosedName=id=>duplicateDiagnostics.some(d=>d.start===id.getStart()&&d.end===id.end);
+  function markDuplicateSymbols(id) {
+    const matching=duplicateDiagnostics.filter(d=>d.text===id.getText());
+    const walk=n=>{
+      if(ts.isIdentifier(n)&&matching.some(d=>d.start===n.getStart()&&d.end===n.end)) {
+        const symbol=checker.getSymbolAtLocation(n);if(symbol)ambiguousNativeSymbols.add(symbol);
+      }
+      ts.forEachChild(n,walk);
+    };
+    walk(file);
+  }
+  function bindingNames(name) {
+    if(ts.isIdentifier(name))return [name];
+    if(ts.isBindingPattern(name))return name.elements.flatMap(e=>ts.isBindingElement(e)?bindingNames(e.name):[]);
+    return [];
+  }
   function uniqueBinding(n) {
-    const symbol=checker.getSymbolAtLocation(n.name);
-    if(!symbol || symbol.declarations?.length!==1 || symbol.declarations[0]!==n) {
-      if(symbol) ambiguousNativeSymbols.add(symbol);
-      reject(n,"Ambiguous declaration keeps authentic source");
-    }
+    if(!n.name)return false;
+    const ids=bindingNames(n.name);
+    // Visit every name before rejecting any unsupported pattern or duplicate.
+    const valid=ids.map(id=>{
+      const symbol=checker.getSymbolAtLocation(id), diagnosed=diagnosedName(id);
+      if(diagnosed)markDuplicateSymbols(id);
+      if(!symbol||symbol.declarations?.length!==1||diagnosed) {
+        if(symbol)ambiguousNativeSymbols.add(symbol);
+        return false;
+      }
+      return symbol.declarations[0]===n;
+    });
+    return ids.length===1&&valid.every(Boolean);
   }
   function variableGroup(n) {
     const list=n.declarationList, mode=list.getFirstToken().getText();
+    // Validate all symbols before recording any reads or rejecting modifiers,
+    // including ambiguities in otherwise unsupported grouped syntax.
+    const unique=list.declarations.map(uniqueBinding).every(Boolean);
+    if(!unique)reject(n,"Ambiguous declaration keeps authentic source");
     if(!["let","const","var"].includes(mode)||list.declarations.length<2) reject(n);
     const modifiers=flags(n,["export"]);
     if(modifiers.export && !ts.isSourceFile(n.parent)) reject(n);
-    // Validate all symbols before recording any reads, including duplicates.
     for(const d of list.declarations) {
       if(!ts.isIdentifier(d.name)||d.exclamationToken||(mode==="const"&&!d.initializer)) reject(d);
-      uniqueBinding(d);
     }
     const declarations=list.declarations.map(d=>{
       const value=declare(d,{op:"define",kind:mode==="const"?"constant":"variable",name:identifier(d.name),modifiers:{}});
@@ -1164,11 +1194,11 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // The text is authoritative for native emission; projected children and
   // bindings are rechecked on JSON read, never treated as edited native code.
   function nestedFunction(n) {
+    const unique=[n,...n.parameters].map(uniqueBinding).every(Boolean);
+    if(!unique)reject(n,"Ambiguous nested declaration keeps authentic source");
     if(!n.name||!n.body||n.asteriskToken||n.typeParameters||n.modifiers?.length||
        !ts.isBlock(n.parent)||!ts.isFunctionLike(n.parent.parent)||n.parent.parent.body!==n.parent) reject(n);
-    uniqueBinding(n);
     if(n.parameters.some(p=>!ts.isIdentifier(p.name)||p.modifiers?.length)) reject(n);
-    for(const p of n.parameters) uniqueBinding(p);
     const value=declare(n,{op:"ts.nested_function",name:identifier(n.name),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true),body:n.body.statements.map(statement),text:n.getText()});
     nestedNativeNodes.add(n);
     return value;
@@ -1262,6 +1292,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
       reject(n, "A parameter-property constructor whose default reads this or super keeps its exact text");
     const value = callable(n, "constructor", visibility, constructorParameter);
     if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
+    // New native projections are not evidence about constructor field/default
+    // initialization; preserve the previously reviewed constructor boundary.
+    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function"].includes(v.op)||Object.values(v).some(newDeclaration));
+    if(newDeclaration(value))reject(n,"A parameter-property constructor with grouped or nested declarations keeps its exact text");
     // LIRA-132 does not widen the independently reviewed constructor-default
     // boundary. Native operators are useful structured expressions elsewhere,
     // but no constructor initialization/diagnostic evidence was added here.
@@ -1491,6 +1525,18 @@ function analyze(source, moduleName, { externals = false } = {}) {
       module: { op: "module", name: moduleName, sourceKind: ts.isExternalModule(file) ? "module" : "script" },
       body: file.statements.filter(n => !liraHelpers.has(n.name?.text) || n !== liraHelpers.get(n.name.text)).map(topLevel),
     };
+    // If a newly rejected ambiguous group collided with an earlier top-level
+    // declaration, that earlier declaration must not advertise a recovered
+    // singleton as an exact module export. Keep the actual declaration text.
+    ir.body=ir.body.map(value=>{
+      if(value.op==="opaque"||value.op==="import"||value.op==="export")return value;
+      const n=origins.get(value);
+      if(!n)return value;
+      const names=ts.isVariableStatement(n)?n.declarationList.declarations.flatMap(d=>bindingNames(d.name)):
+        n.name&&ts.isIdentifier(n.name)?[n.name]:[];
+      if(!names.some(id=>ambiguousNativeSymbols.has(checker.getSymbolAtLocation(id))))return value;
+      opaqueNodes.add(n);return mark(n,opaque(n,"op"));
+    });
     if (externals) {
       const names = externalNames(file, diagnostics);
       if (names.length) ir.module.externals = names;
@@ -1504,7 +1550,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
-    const links = references.map(({ value, token, symbol }) => {
+    const links = references.filter(({value})=>paths.has(value)).map(({ value, token, symbol }) => {
       const receiver = token.kind === K.ThisKeyword;
       const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
       const argumentsOwner = token.getText()==="arguments" ? ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)) : undefined;
@@ -1540,7 +1586,3 @@ function analyze(source, moduleName, { externals = false } = {}) {
     return { ...base, ir: null, errors: [error.diagnostic] };
   }
 }
-
-// Keep the raw native writer fail-closed without requiring TypeScript for the
-// portable writer. Verify in full lexical context, not an isolated snippet.
-registerNativeProjectionVerifier((ir,code)=>equalData(ir,importTypeScript(code,ir.module.name,{externals:!!ir.module.externals}).ir));

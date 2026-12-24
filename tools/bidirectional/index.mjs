@@ -1,6 +1,6 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
-import { emitTypeScript } from "../emitters.mjs";
+import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint } from "./compiler.mjs";
 import { blockerIssues } from "../keywords.mjs";
@@ -20,6 +20,20 @@ function blocked(target, reason) {
   return { code: null, errors, issues: errors };
 }
 
+// Exact native declaration projections are not editable ASTs. Their native
+// spelling is the private candidate, represented to the dependency-free
+// writer using its existing opaque-text path. Never expose the candidate
+// until the fixed pinned compiler re-imports it in full lexical context and
+// all original IR fields agree. No caller-supplied verifier or bypass.
+function nativeDeclarationCandidate(value) {
+  if(!value||typeof value!=="object")return value;
+  if(value.op==="ts.variable_group"||value.op==="ts.nested_function") {
+    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native declaration spelling");
+    return {op:"opaque",language:"ts",syntax:value.op==="ts.variable_group"?"VariableStatement":"FunctionDeclaration",text:value.text};
+  }
+  if(Array.isArray(value))return value.map(nativeDeclarationCandidate);
+  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v)]));
+}
 // Candidate output stays private until every field survives the target check.
 export function emit(ir, target = "ts", { entry = false } = {}) {
   if (!ir?.module || !Array.isArray(ir.body)) return blocked(target, "Expected a complete IR unit");
@@ -34,7 +48,7 @@ export function emit(ir, target = "ts", { entry = false } = {}) {
       const code = emitDSL(ir, target, { entry });
       return { code, errors: [], issues: [], strength: "compatible" };
     }
-    const code = emitTypeScript(ir);
+    const code = emitTypeScript(hasNativeDeclarationProjection(ir)?nativeDeclarationCandidate(ir):ir);
     const check = importTypeScript(code, ir.module.name, { externals: !!ir.module.externals });
     if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
     if (target === "py") {

@@ -3,7 +3,7 @@ import { equalData } from "../tools/bidirectional/equal.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { blockerIssues, keywordReport } from "../tools/keywords.mjs";
-import { emitTypeScript, traceEmission } from "../tools/emitters.mjs";
+import { emitTypeScript, traceEmission, hasNativeDeclarationProjection } from "../tools/emitters.mjs";
 import { checkBindings } from "../tools/lira_semantics.mjs";
 
 const extensions = {
@@ -135,6 +135,17 @@ export function createAPI(analysis, python) {
       return Object.entries(python.emitPython(ir).spans).map(([path, range]) =>
         ({ path, ...range, ...(spans[path] ? { source: { path, ...spans[path] } } : {}) }))
         .sort((a, b) => a.start - b.start || b.end - a.end);
+    }
+    // A native declaration projection was already checked in render(). Its
+    // exact generated compiler spans are available from the unmarked output,
+    // including individual declarators and nested children. Never feed trace
+    // marker characters into the TypeScript compiler or invent child offsets.
+    if(target==="ts"&&hasNativeDeclarationProjection(ir)) {
+      if(!analysis)return null;
+      const generated=analysis.importTypeScript(code,ir.module.name,{externals:!!ir.module.externals});
+      if(!equalData(ir,generated.ir))return null;
+      return Object.entries(generated.spans).map(([path,range])=>({path,...range,...(spans[path]?{source:{path,...spans[path]}}:{})}))
+        .sort((a,b)=>a.start-b.start||b.end-a.end);
     }
     const portable = ir.module.sourceKind === "python"
       ? { module: { op: "module", name: ir.module.name }, body: ir.body } : ir;
