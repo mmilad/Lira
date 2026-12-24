@@ -5,7 +5,7 @@
   "title": "Extract compiler-owned lexical evidence and fact session",
   "kind": "task",
   "description": "Small explicit checker/file/provenance/path context. Mechanical finalization extraction first; recorder/checkpoint extraction separately. Avoid grammar, type grammar, operations or Python rewrite; retain ordering and exact evidence spans.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -30,5 +30,10 @@
     }
   ],
   "createdAt": "2026-12-24T13:53:48.686Z",
-  "updatedAt": "2026-12-24T13:53:48.686Z"
+  "updatedAt": "2026-12-24T15:04:21.247Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T15:04:21.178Z",
+    "expiresAt": "2026-12-24T17:04:21.178Z"
+  }
 }
