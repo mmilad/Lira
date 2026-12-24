@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a900-b32f-7477-982a-7bc60ec4bde6",
+  "number": 171,
+  "title": "Preserve strictly proven internal ordinary TypeScript statement trivia",
+  "kind": "task",
+  "description": "Extend strict native trivia only for compiler-owned ordered statement gaps with exact adjacent IR anchors and trusted source/generation spans; retain unsupported internal operators, attached nested docs and ambiguous owners as explicit refusals.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Pinned Immer and VS Code files still refuse ordinary internal comments outside exact retained text; safe nested statement gaps can retain comment identity without reconstructing source.",
+  "acceptance": [
+    {
+      "text": "Exact compiler-owned nested statement gap identity and ordered token spans",
+      "met": false
+    },
+    {
+      "text": "Authored raw AST diagnostic lexical graph and strict source map/runtime parity with unsafe controls refused",
+      "met": false
+    },
+    {
+      "text": "Actual pinned strict measurement with honest remaining refusals and legacy baseline unchanged",
+      "met": false
+    },
+    {
+      "text": "Malformed owner anchor token/version and prior reader refusal controls",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and strict combined gate",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T17:02:05.103Z",
+  "updatedAt": "2026-12-24T17:02:08.786Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T17:02:08.703Z",
+    "expiresAt": "2026-12-24T20:02:08.703Z"
+  }
+}
