@@ -22,7 +22,8 @@ test('manifest matches real canonical cases and is immutable, only exact reviewe
   assert.throws(()=>assertFixture(root,current(),{...m,compiler:{...m.compiler,target:'ES5'}}),/allowlisted object/);
 });
 test('actual historical fixture blob is checked; unrelated commit or modified blob refused',()=>{
-  assert.doesNotThrow(()=>assertFixture(root,current(),m));
+  const head=current();
+  for(const entry of manifest) assert.doesNotThrow(()=>assertFixture(root,head,entry),entry.caseId);
   assert.throws(()=>assertFixture(root,'0'.repeat(40),m),/Git read failed/);
   // Temporary local repo with the same path but a different blob; no remote.
   const dir=mkdtempSync(join(tmpdir(),'lira-receipt-test-'));

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 1;
+const VERSION = 2;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -18,7 +18,20 @@ const mappings = [
   ['API-03.host-isolation',['nativeProjectResolution'],"the host never reads outside the map: an authored file on disk is not found or touched"],
   ['MOD-03.named-reexport',['nativeProjectResolution'],"aliases, re-exports, stars, namespaces and omissions keep native and virtual evidence apart"],
 ];
-export const manifest = Object.freeze(mappings.map(([caseId,axes,test])=>Object.freeze({caseId,axes:Object.freeze(axes),fixture:FIXTURE,fixtureBlob:BLOB,test,compiler:COMPILER,compilerBasis:'Fixture blob reviewed: NODENEXT module/resolution supplied to compareNativeImports; exact comparator defaults asserted in first test. Other mappings use this same run helper; no inference from test name.'})));
+const originalMappings = mappings.map(([caseId,axes,test])=>({caseId,axes,fixture:FIXTURE,fixtureBlob:BLOB,test,compiler:COMPILER,compilerBasis:'Fixture blob reviewed: NODENEXT module/resolution supplied to compareNativeImports; exact comparator defaults asserted in first test. Other mappings use this same run helper; no inference from test name.'}));
+const SINGLE = {typescript:'5.9.3', target:'ES2022', module:'ESNext', strict:true, noEmit:true, noResolve:true};
+const TRANSPILE_NODE_NEXT = {target:'ES2022', module:'NodeNext', moduleResolution:'NodeNext', verbatimModuleSyntax:true};
+const extended = [
+  ['MOD-03.namespace-reexport',['parseValidation','structuredIr','sourceSpans','nativeReprintIr'],'namespace-reexports','89bebdfaeaa1e9a02ba2edc9f7d525092b029c37','namespace re-exports keep their exact form, clause spans, JSON and compiler emit',{...SINGLE, transpile:TRANSPILE_NODE_NEXT},'importTypeScript/roundTrip use compiler.mjs; moduleLines explicitly asserts NodeNext ES2022 verbatim emit; no runtime claim.'],
+  ['MOD-03.star-reexport',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],'star-reexports','d4f4052f178b7636425ead364de3f9c8fdebb6ae','the compiler resolves every star binding to the same declaration, before and after reprinting',{...COMPILER,verbatimModuleSyntax:true},'measureProject and compileProject in ts_project_gate.mjs with verbatimModuleSyntax true explicitly compare compiler declarations, variable span and canonical diagnostics, including wrong-lane control.'],
+  ['FUNC-02.parameter-property',['parseValidation','structuredIr','sourceSpans','nativeReprintIr','nativeAst'],'parameter-property-structured','8df46065de75e0723a52599d1b7f706970baa74f','exact JSON: kind, name, type, modifiers in source order, then optional or default; plain parameters unchanged',SINGLE,'importTypeScript, gate and roundTrip use compiler.mjs ES2022 ESNext strict/noResolve; exact JSON, native AST and declared parameter spans, not runtime.'],
+  ['STMT-02.c-style-for',['parseValidation','structuredIr','sourceSpans','lexicalLinks','nativeReprintIr','nativeAst'],'for-loops','3fac2478f92b302542786859e94532a83e2996aa','several let declarators, a condition and a postfix update keep their structure, ranges and exact reprint',SINGLE,'read/roundTrip and directive gate use compiler.mjs; only original source is executed in this test, so no runtime equivalence asserted.'],
+  ['STMT-02.per-iteration-let',['parseValidation','lexicalLinks','nativeReprintIr','runtimeSemantics'],'for-loops','3fac2478f92b302542786859e94532a83e2996aa',"each iteration's let binding is its own: closures see their index, same names in sibling and nested loops stay apart",{...SINGLE,transpile:{target:'ES2022',module:'CommonJS'}},'sameRuns uses stable roundTrip/read links and authored source plus reprint transpileModule ES2022 CommonJS; expected closure values and nested grid.'],
+  ['TYPE-06.keyof',['parseValidation','structuredIr','sourceSpans','nativeReprintIr','nativeAst'],'indexed-keyof','fdc87368d60720f07fb1a6af553e6fd4f1bc2e34','Ky-shaped probe: K extends keyof Hooks and Required<Hooks>[K]',SINGLE,'read checks exact keyof constraint IR/span, exact() checks directive-gate AST and native roundtrip normalized IR; compiler.mjs options.'],
+  ['TYPE-06.indexed-access',['parseValidation','structuredIr','sourceSpans','nativeReprintIr','nativeAst'],'indexed-keyof','fdc87368d60720f07fb1a6af553e6fd4f1bc2e34','indexed access on generics, arrays, references and chains',SINGLE,'read asserts native indexed roots, including explicit opaque literal operands, and nested object span; exact() gates AST/IR; compiler.mjs options. Not complete child coverage.'],
+].map(([caseId,axes,file,fixtureBlob,test,compiler,compilerBasis])=>({caseId,axes,fixture:'test/api/'+file+'.test.mjs',fixtureBlob,test,compiler,compilerBasis}));
+const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFrozen(value)){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
+export const manifest = deepFreeze([...originalMappings,...extended]);
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
