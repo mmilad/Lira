@@ -128,9 +128,14 @@ let typeOrigins = null;
 // guessing whether a variadic generic rest is legal.
 const TUPLE_FORM_DIAGNOSTICS = new Set([1257,1265,1266,2574,5085,5086,5087]);
 const tupleDiagnosticsByFile = new WeakMap();
-const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2677,2680,2706]);
+// Compiler diagnostics can include the literal type syntax as their source
+// excerpt. Keep affected newly modeled native forms exact, never normalize
+// or suppress their diagnostic facts.
+const NATIVE_GENERIC_FORM_DIAGNOSTICS = new Set([2314,2344,2707]);
+const FUNCTION_TYPE_FORM_DIAGNOSTICS = new Set([1013,1014,1015,1016,1047,1048,1229,2369,2370,2371,2677,2680,2706,...NATIVE_GENERIC_FORM_DIAGNOSTICS]);
 const functionTypeDiagnosticsByFile = new WeakMap();
 const hasFunctionFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
+const hasGenericFormDiagnostic = n => functionTypeDiagnosticsByFile.get(n.getSourceFile())?.some(d=>NATIVE_GENERIC_FORM_DIAGNOSTICS.has(d.code) && d.start>=n.getStart() && d.end<=n.end);
 function tupleHasFormDiagnostic(n) {
   return tupleDiagnosticsByFile.get(n.getSourceFile())?.some(d=>d.start>=n.getStart() && d.end<=n.end);
 }
@@ -1127,6 +1132,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
           return mark(n,value);
         } catch(error) { if(!(error instanceof Unsupported)) throw error; }
       }
+      if (hasGenericFormDiagnostic(n)) reject(n,"Invalid generic alias type stays exact text");
       const modifiers=flags(n,["export","declare"]);
       const order=(n.modifiers??[]).map(t=>t.getText());
       if (order.includes("declare") && order.indexOf("declare") < order.indexOf("export")) reject(n,"Unsupported type alias modifier order");

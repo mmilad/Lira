@@ -34,10 +34,16 @@ test("callback predicate and assertion preserve named subject and compiler check
   const good=same('type F = (x: number) => string; const f: F = (x: number): string => x.toFixed(0);',false);assert.deepEqual(good.diagnostics,[]);const bad=same('type F = (x: number) => string; const f: F = (x: string): string => x;',false);assert.ok(bad.diagnostics.some(d=>d.code===2322));
 });
 test("invalid callback predicate targets preserve the diagnostic-bearing native function text",()=>{
-  for(const inner of ["(x: number) => x is (()=>number)","(x: number) => asserts x is (()=>number)","(x: number) => x is [string,number]"]){
+  for(const inner of ["(x: number) => x is (()=>number)","(x: number) => asserts x is (()=>number)","(x: number) => x is [string,number]","(x: number) => x is string|boolean","(x: number) => x is {a:number}"]){
     const src=`type F = ${inner};`;const r=same(src);assert.ok(r.diagnostics.some(d=>d.code===2677),JSON.stringify(r.diagnostics));assert.equal(r.ir.body[0].type.kind,"opaque");assert.equal(r.ir.body[0].type.text,inner);assert.equal(text(src,r,"/body/0/type"),inner);
   }
   const valid=same("type F = (x: unknown) => x is (()=>number);");assert.deepEqual(valid.diagnostics,[]);assert.equal(valid.ir.body[0].type.returns.kind,"ts.predicate");
+});
+test("invalid generic alias applications and defaults preserve exact compiler diagnostic excerpts",()=>{
+  for(const [src,code] of [["type A<T>=T; type F=A<number,string>;",2314],["type A<T extends object>=T; type F=A<number|string>;",2344],["type F = Record<{a:number},number>;",2344],["type X<T extends number|string = true|false> = T;",2344],["type F = <T extends {a:number} = {a:string}>(x:T)=>T;",2344]]){
+    const r=same(src);assert.ok(r.diagnostics.some(d=>d.code===code),JSON.stringify(r.diagnostics));const n=r.ir.body.at(-1),start=src.lastIndexOf("type ");assert.equal(n.op,"opaque");assert.equal(n.text,src.slice(start));assert.equal(text(src,r,`/body/${r.ir.body.length-1}`),src.slice(start));
+  }
+  const valid=same("type A<T extends object>=T; type F=A<{a:number}>; type X<T extends number|string = number> = T;");assert.deepEqual(valid.diagnostics,[]);assert.ok(valid.ir.body.every(n=>n.op==="ts.type_alias"));
 });
 test("native type alias declarations preserve generic and recursive types, nested opacity and exact declaration spans",()=>{
   const src="type Compare<T> = (a: T, b: T) => number; export type CompareResult = number; export type Comparator<T> = (a: T, b: T) => CompareResult; type Nested<T extends object = object> = T | Nested<T>[]; type Conditional<T> = T extends object ? T : never; type Mapped<T> = { [K in keyof T]: T[K] };";
