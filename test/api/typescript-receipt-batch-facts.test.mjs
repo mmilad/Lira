@@ -13,7 +13,11 @@ const require=createRequire(import.meta.url),cp=require('node:child_process'),or
 const root=fileURLToPath(new URL('../..',import.meta.url));
 const first=manifest[0],second=manifest[1]; // same reviewed blob, no ancestral pin
 const tap=m=>({status:0,stderr:'',stdout:`TAP version 13\n# Subtest: ${m.test}\nok 1 - ${m.test}\n1..1\n# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n`});
-function git(dir,...args){const r=original('git',args,{cwd:dir,encoding:'utf8',windowsHide:true});assert.equal(r.status,0,r.stderr);return r.stdout.trim();}
+function gitRead(dir,env,args){const r=original('git',args,{cwd:dir,env,encoding:'utf8',windowsHide:true});assert.equal(r.status,0,r.stderr);return r.stdout.trim();}
+function git(dir,...args){return gitRead(dir,process.env,args);}
+// Deliberately opt in only for the synthetic positive control. The receipt
+// runner and original raw fixture checks retain their no-replace environment.
+function replacementView(dir,...args){return gitRead(dir,Object.fromEntries(Object.entries(process.env).filter(([key])=>key.toUpperCase()!=='GIT_NO_REPLACE_OBJECTS')),args);}
 function repo(fn){const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'lira-receipt-facts-test-'));try{
   const r=original('git',['show',`HEAD:${first.fixture}`],{cwd:root,windowsHide:true});assert.equal(r.status,0,r.stderr?.toString());const fixture=join(dir,first.fixture);mkdirSync(dirname(fixture),{recursive:true});writeFileSync(fixture,r.stdout);
   mkdirSync(join(dir,'node_modules/typescript'),{recursive:true});const compiler=join(dir,'node_modules/typescript/package.json');writeFileSync(compiler,'{"version":"5.9.3"}');writeFileSync(join(dir,'.gitignore'),'node_modules/\n');writeFileSync(join(dir,'.gitattributes'),'*.mjs text eol=lf\n');git(dir,'init','-q');git(dir,'config','core.autocrlf','false');git(dir,'config','user.name','Receipt Control');git(dir,'config','user.email','receipt@example.invalid');git(dir,'add','.');git(dir,'commit','-qm','fixed fixture and dependency metadata');const head=git(dir,'rev-parse','HEAD');assert.equal(git(dir,'status','--porcelain'),'');return fn({dir,head,fixture,compiler,bytes:r.stdout});
@@ -51,7 +55,7 @@ test('missing immutable blob, graft, raw drift, wrong HEAD or hidden index fails
     [c=>{writeFileSync(join(c.dir,'.git/info/grafts'),c.head+'\n');},/Historical Git evidence|Git read failed: status/],
     [c=>{git(c.dir,'update-index','--assume-unchanged',first.fixture);},/Hidden assume-unchanged/],
     [c=>{git(c.dir,'commit','--allow-empty','-qm','changed HEAD');},/HEAD does not match/],
-    [c=>{const previous=c.head;writeFileSync(c.fixture,'// stale actual fixture\n');git(c.dir,'add',first.fixture);git(c.dir,'commit','-qm','stale actual');c.head=git(c.dir,'rev-parse','HEAD');git(c.dir,'replace',c.head,previous);assert.equal(git(c.dir,'rev-parse',c.head+':'+first.fixture),first.fixtureBlob);},/Stale fixture blob/],
+    [c=>{const previous=c.head;writeFileSync(c.fixture,'// stale actual fixture\n');git(c.dir,'add',first.fixture);git(c.dir,'commit','-qm','stale actual');c.head=git(c.dir,'rev-parse','HEAD');git(c.dir,'replace',c.head,previous);assert.equal(replacementView(c.dir,'rev-parse',c.head+':'+first.fixture),first.fixtureBlob);},/Stale fixture blob/],
     [c=>unlinkSync(c.fixture),/Working tree is not clean|Fixture outside|ENOENT/],
     [c=>{const blob=first.fixtureBlob;const loose=join(c.dir,'.git/objects',blob.slice(0,2),blob.slice(2));assert.ok(existsSync(loose));unlinkSync(loose);git(c.dir,'config','remote.origin.url','file:///does-not-exist');git(c.dir,'config','remote.origin.promisor','true');git(c.dir,'config','remote.origin.partialclonefilter','blob:none');},/Git read failed|Historical Git evidence|Stale fixture blob/]
   ])repo(ctx=>{mutate(ctx);withMock(()=>{throw Error('must not execute');},events=>{reject(invoke(ctx),expected);assert.equal(events.filter(e=>e[0]==='test').length,0);});});
