@@ -170,6 +170,8 @@ export type NativeCallable = {kind:"ts.native_callable";params:Parameter[];retur
 export type NativeIife = {kind:"ts.iife";callee:NativeCallable;args:Argument[];text:string};
 export type NativeIifeSegment = {segment:"property";name:string;optional:false}|{segment:"element";index:Expression;optional:false}|{segment:"call";args:Argument[];optional:false;typeArgs?:never};
 export type NativeIifeChain = {kind:"ts.iife_chain";base:NativeIife;segments:NativeIifeSegment[];text:string};
+export type NativeGeneratorExpression = {kind:"ts.generator_expression";receiver:"dynamic";name?:string;params:Parameter[];returns:TypeRef|null;typeParams?:string[];typeBounds?:TypeBound[];body:Statement[];text:string};
+export type NativeYield = {kind:"ts.yield";delegate:boolean;expr:Expression|null;text:string};
 export type NativeAwait = {kind:"ts.await";expr:Expression;text:string};
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
@@ -186,7 +188,7 @@ export type Expression =
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
   | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string }
-  | NativeCallable | NativeIife | NativeIifeChain | NativeAwait
+  | NativeCallable | NativeIife | NativeIifeChain | NativeAwait | NativeGeneratorExpression | NativeYield
   | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
@@ -209,6 +211,8 @@ export type Callable = Declaration & {
   params: Parameter[];
   returns?: TypeRef | null;
   body: Statement[] | null;
+  /** Exact native spelling of a generator declaration, checked before emission. */
+  nativeGeneratorText?: string;
   /**
    * D091: type parameters of a generic function, inferred at each call.
    * LIRA-108: also plain type parameters of a TypeScript method (TypeScript only).
@@ -232,7 +236,7 @@ export type ForStep = { op: "assign"; name: string; value: Expression }
 /** Native exact-source projections; inconsistent spelling and children refuse on checked JSON read. */
 export type NativeVariableGroup = { id?: string; op: "ts.variable_group"; mode: "let"|"const"|"var"; modifiers: {export?:true}; declarations: Binding[]; text: string };
 export type NativeNestedFunction = { id?: string; op: "ts.nested_function"; name: string; params: Parameter[]; returns: TypeRef|null; body: Statement[]; text: string };
-export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait;text:string};
+export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait|NativeYield;text:string};
 export type Statement = { id?: string } & (
   | NativeVariableGroup | NativeNestedFunction
   | Binding | ({ op: "call" } & Call)

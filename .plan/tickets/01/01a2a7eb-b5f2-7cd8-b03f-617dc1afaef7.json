@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a7eb-b5f2-7cd8-b03f-617dc1afaef7",
+  "number": 149,
+  "title": "Model native TypeScript generators and yield",
+  "kind": "task",
+  "description": "Represent native generator functions and yield/delegation with authentic source spans and checked native reprint. Recover pinned VS Code groupAdjacentBy, preserve lazy iteration semantics and refuse unsupported portability.",
+  "status": "done",
+  "priority": "normal",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Recover genuine frozen VS Code generator",
+      "met": true
+    },
+    {
+      "text": "Preserve exact native compiler and graph evidence",
+      "met": true
+    },
+    {
+      "text": "Authored runtime laziness yield delegation cleanup return throw",
+      "met": true
+    },
+    {
+      "text": "Explicit unsupported portability and old reader refusal",
+      "met": true
+    },
+    {
+      "text": "Independent review and gates",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-24T11:59:32.337Z",
+  "updatedAt": "2026-12-24T12:31:35.501Z",
+  "assignee": null,
+  "why": "Systematic FUNC-06 native TypeScript breadth and remaining authentic frozen generator root",
+  "outcome": {
+    "summary": "Conditional closure on coordinator publication and develop merge. Native sync generator declaration/expression exact text, yield and delegated yield, authored runtime and authentic VS Code groupAdjacentBy [5018,5478] recovered; async/method/nested/unsafe remain opaque. Frozen declaration opaque 2 to 1, no graph/diagnostic drift.",
+    "verifiedBy": "Exact integrated e96502a independently approved; npm test 928/928 zero skips, real Chromium, installed package1/1 incl strict TS, frozen six strict baseline, authored closed 3+/3-, actual date-fns/type-fest CLIs exit0, fixed manifest10 actual49 single pass zero skip, matrix lint/report 47/298/138 declared/ready1, P0 companion11/11 lint/report0, 221/437 required axes declared and 216 missing, zero mandatory variants assessed/complete/attested. Full source preflight earlier nonclean run exit1 was superseded by this clean integrated full. No readiness or attestation claim.",
+    "changedFiles": [
+      ".plan/comments/01/01a2a7fa-35c8-74f7-b296-ffe71ce9b43b.json",
+      ".plan/comments/01/01a2a7fa-36bd-79c1-bb90-4c7c4eee3a77.json",
+      ".plan/tickets/01/01a2a7fa-2bd8-7931-8197-bd7697e0b4c7.json",
+      "docs/planning/typescript-feature-matrix.json"
+    ],
+    "commits": [
+      "e96502a067c60242e7f13e813e2f067ff2fe598d"
+    ]
+  },
+  "completedAt": "2026-12-24T12:31:35.501Z"
+}

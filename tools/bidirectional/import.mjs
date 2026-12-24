@@ -845,6 +845,26 @@ function analyze(source, moduleName, { externals = false } = {}) {
   // Native expression projections keep exact source. Ordinary expressions
   // have dynamic receivers; an async arrow keeps its lexical receiver. An
   // explicit function-expression name is a local self-binding, not an export.
+  function nativeGenerator(n) {
+    if(forClauseDepth||!n.asteriskToken||!n.body||n.modifiers?.some(m=>m.kind===K.AsyncKeyword)||
+       (n.typeParameters&&!simpleTypeParameters(n)))reject(n,"Unsupported native generator");
+    const expression=ts.isFunctionExpression(n),named=!!n.name;
+    if(!expression&&!named)reject(n);
+    if((named&&!uniqueBinding(n))||!n.parameters.filter(p=>p.name.getText()!=="this").map(uniqueBinding).every(Boolean)||
+       duplicateDiagnostics.some(d=>d.start>=n.getStart()&&d.end<=n.end)||recoveredAmbiguousReference(n))reject(n,"Ambiguous generator binder");
+    const modifiers=flags(n,expression?[]:["export"]);
+    const value=declare(n,{...(expression?{kind:"ts.generator_expression",receiver:"dynamic",text:n.getText()}:{op:"define",kind:"function",modifiers,nativeGeneratorText:n.getText()}),
+      ...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(n,n.type,true)});
+    nativeCallableNodes.add(n);
+    if(n.typeParameters)typeParameters(n,value);
+    value.body=n.body.statements.map(statement);
+    return value;
+  }
+  function nativeYield(n) {
+    const owner=ts.findAncestor(n,ts.isFunctionLike);
+    if(forClauseDepth||!owner?.asteriskToken||!nativeCallableNodes.has(owner))reject(n,"Yield outside modeled generator");
+    return mark(n,{kind:"ts.yield",delegate:!!n.asteriskToken,expr:n.expression?expr(n.expression):null,text:n.getText()});
+  }
   function nativeCallable(n) {
     if(forClauseDepth||n.asteriskToken||n.typeParameters||!n.body)reject(n);
     const arrow=ts.isArrowFunction(n),modifiers=flags(n,["async"]);
@@ -887,6 +907,8 @@ function analyze(source, moduleName, { externals = false } = {}) {
   }
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
+    if(ts.isFunctionExpression(n)&&n.asteriskToken)return nativeGenerator(n);
+    if(ts.isYieldExpression(n))return nativeYield(n);
     if(ts.isFunctionExpression(n)||(ts.isArrowFunction(n)&&n.modifiers?.some(m=>m.kind===K.AsyncKeyword)))return nativeCallable(n);
     if(ts.isCallExpression(n)||ts.isPropertyAccessExpression(n)||ts.isElementAccessExpression(n)){
       const immediate=nativeIife(n);if(immediate)return immediate;
@@ -1193,6 +1215,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     }
     if (ts.isExpressionStatement(n)) {
       const e = n.expression;
+      if(ts.isYieldExpression(e))return mark(n,{op:"ts.native_expression_statement",value:nativeYield(e),text:n.getText()});
       if(ts.isCallExpression(e)) {
         const immediate=nativeIife(e);
         if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});
@@ -1388,7 +1411,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
     if (containsOpaque(value)) reject(n, "A parameter-property constructor with unmodeled parts keeps its exact text");
     // New native projections are not evidence about constructor field/default
     // initialization; preserve the previously reviewed constructor boundary.
-    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement"].includes(v.op)||["ts.native_callable","ts.iife","ts.iife_chain","ts.await"].includes(v.kind)||Object.values(v).some(newDeclaration));
+    const newDeclaration=v=>!!v&&typeof v==="object"&&(["ts.variable_group","ts.nested_function","ts.native_expression_statement"].includes(v.op)||["ts.native_callable","ts.generator_expression","ts.yield","ts.iife","ts.iife_chain","ts.await"].includes(v.kind)||Object.hasOwn(v,"nativeGeneratorText")||Object.values(v).some(newDeclaration));
     if(newDeclaration(value))reject(n,"A parameter-property constructor with grouped or nested declarations keeps its exact text");
     // LIRA-132 does not widen the independently reviewed constructor-default
     // boundary. Native operators are useful structured expressions elsewhere,
@@ -1516,6 +1539,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       if(immediate)return mark(n,{op:"ts.native_expression_statement",value:immediate,text:n.getText()});
     }
     if (ts.isFunctionDeclaration(n) && !n.body) return signature(n);
+    if (ts.isFunctionDeclaration(n)&&n.asteriskToken) return nativeGenerator(n);
     if (ts.isFunctionDeclaration(n)) return callable(n, "function", ["export", "async"]);
     if (ts.isVariableStatement(n)) return variable(n);
     // LIRA-84: type User = { ... } names a record type.

@@ -31,6 +31,10 @@ function nativeDeclarationCandidate(value) {
     if(typeof value.nativeComputedText!=="string"||!value.nativeComputedText.trim())throw Error("Missing native class spelling");
     return {op:"opaque",language:"ts",syntax:"ClassDeclaration",text:value.nativeComputedText};
   }
+  if(value.op==="define"&&value.kind==="function"&&Object.hasOwn(value,"nativeGeneratorText")) {
+    if(typeof value.nativeGeneratorText!=="string"||!value.nativeGeneratorText.trim())throw Error("Missing native generator spelling");
+    return {op:"opaque",language:"ts",syntax:"FunctionDeclaration",text:value.nativeGeneratorText};
+  }
   if(value.op==="ts.native_expression_statement") {
     if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native statement spelling");
     return {op:"opaque",language:"ts",syntax:"ExpressionStatement",text:value.text};
@@ -41,7 +45,7 @@ function nativeDeclarationCandidate(value) {
   }
   if(isNativeExpressionProjection(value)){
     if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native expression spelling");
-    return {kind:"opaque",language:"ts",syntax:value.kind==="ts.template"?"TemplateExpression":value.kind==="ts.unary_plus"?"PrefixUnaryExpression":value.kind==="ts.native_callable"?(value.form==="arrow"?"ArrowFunction":"FunctionExpression"):value.kind==="ts.await"?"AwaitExpression":["ts.iife","ts.iife_chain"].includes(value.kind)?"CallExpression":"BinaryExpression",text:value.text};
+    return {kind:"opaque",language:"ts",syntax:value.kind==="ts.template"?"TemplateExpression":value.kind==="ts.unary_plus"?"PrefixUnaryExpression":value.kind==="ts.native_callable"?(value.form==="arrow"?"ArrowFunction":"FunctionExpression"):value.kind==="ts.await"?"AwaitExpression":value.kind==="ts.yield"?"YieldExpression":value.kind==="ts.generator_expression"?"FunctionExpression":["ts.iife","ts.iife_chain"].includes(value.kind)?"CallExpression":"BinaryExpression",text:value.text};
   }
   if(Array.isArray(value))return value.map(nativeDeclarationCandidate);
   return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v)]));
