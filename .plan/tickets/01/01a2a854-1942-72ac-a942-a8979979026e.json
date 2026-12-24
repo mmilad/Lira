@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a854-1942-72ac-a942-a8979979026e",
+  "number": 158,
+  "title": "Preserve genuine adjacent compiler-attached native TypeScript JSDoc",
+  "kind": "task",
+  "description": "Strict v3 opt-in leading JSDoc only at proven real adjacent represented top-level declaration owner and ordinal; exact token text and UTF16 source/generated spans, compiler tags/type/raw AST diagnostic and lexical controls, covered genuine doc no duplication. Explicit unsupported internal/unattached/unsafe refusal, no default legacy change. Three pinned first JSDoc boundaries pass, counts strict read3/6 and output1/6 remain unchanged.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic trivia acceptance needs actual compiler ownership rather than ordinary block-comment spelling",
+  "acceptance": [
+    {
+      "text": "Exact ordered compiler root owner and ordinal plus source/generated spans and checked JSON",
+      "met": false
+    },
+    {
+      "text": "Compiler tag type shadow overload and raw AST diagnostic evidence, existing covered doc no duplication",
+      "met": false
+    },
+    {
+      "text": "Unattached internal protected and forged attachment cases fail closed, historical reader safe",
+      "met": false
+    },
+    {
+      "text": "Actual pinned six strict boundary measurements and unchanged legacy baseline",
+      "met": false
+    },
+    {
+      "text": "Independent review and integrated gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T13:53:33.506Z",
+  "updatedAt": "2026-12-24T13:53:35.677Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T13:53:35.597Z",
+    "expiresAt": "2026-12-24T16:53:35.597Z"
+  }
+}
