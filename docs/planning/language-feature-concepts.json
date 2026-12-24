@@ -1,0 +1,721 @@
+{
+  "schemaVersion": 1,
+  "version": "concepts-1",
+  "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
+  "domains": {
+    "SOURCE": "Source representation",
+    "VALUE": "Values and literals",
+    "MODULE": "Module loading and linkage",
+    "BINDING": "Bindings, patterns and lifetime",
+    "CALLABLE": "Callable forms and execution",
+    "OBJECT": "Object and class semantics",
+    "TYPE": "Type expressions and declarations",
+    "EXPRESSION": "Expression semantics",
+    "CONTROL": "Control flow and resource lifetime",
+    "DECLARATION": "Named declaration containers",
+    "SYNTAX": "Language-specific syntax families",
+    "CONTRACT": "Analysis and exchange contracts"
+  },
+  "dimensions": {
+    "callable": {
+      "form": [
+        "declaration",
+        "function-expression",
+        "arrow",
+        "method",
+        "constructor",
+        "getter",
+        "setter",
+        "signature"
+      ],
+      "name": [
+        "explicit",
+        "anonymous",
+        "inferred",
+        "self-local",
+        "absent"
+      ],
+      "placement": [
+        "module",
+        "nested",
+        "export",
+        "default-export",
+        "class-instance",
+        "class-static",
+        "object"
+      ],
+      "receiver": [
+        "dynamic",
+        "lexical",
+        "class-instance",
+        "class-static",
+        "none"
+      ],
+      "body": [
+        "statement",
+        "expression",
+        "none"
+      ],
+      "execution": [
+        "sync",
+        "async",
+        "generator",
+        "async-generator",
+        "none"
+      ],
+      "parameters": [
+        "plain",
+        "optional",
+        "default",
+        "rest",
+        "destructured",
+        "typed-this",
+        "parameter-property"
+      ],
+      "generic": [
+        "none",
+        "plain",
+        "constraint",
+        "default",
+        "const",
+        "variance"
+      ],
+      "use": [
+        "definition",
+        "call",
+        "construct",
+        "iife",
+        "callback"
+      ]
+    },
+    "trivia": {
+      "form": [
+        "line",
+        "block",
+        "doc",
+        "shebang",
+        "triple-slash",
+        "string-directive"
+      ],
+      "placement": [
+        "file-leading",
+        "node-leading",
+        "node-trailing",
+        "inline",
+        "between-tokens",
+        "dangling",
+        "file-trailing"
+      ],
+      "role": [
+        "plain",
+        "documentation",
+        "compiler-directive",
+        "interpreter-marker",
+        "tool-directive",
+        "runtime-directive"
+      ],
+      "scope": [
+        "none",
+        "line",
+        "node",
+        "file"
+      ],
+      "retention": [
+        "exact-text",
+        "attachment-order",
+        "opaque-preservation",
+        "explicit-refusal"
+      ],
+      "negative": [
+        "literal-delimiter",
+        "template-delimiter",
+        "regex-delimiter",
+        "invalid-placement",
+        "line-break-sensitive"
+      ]
+    }
+  },
+  "axes": [
+    "parseValidation",
+    "structuredIr",
+    "sourceSpans",
+    "lexicalLinks",
+    "facts",
+    "nativeReprintIr",
+    "nativeAst",
+    "nativeDiagnostics",
+    "runtimeSemantics",
+    "nativeProjectResolution",
+    "portableConversion",
+    "triviaRetention",
+    "triviaAttachment"
+  ],
+  "concepts": [
+    {
+      "id": "SOURCE.tokens-and-ranges",
+      "domain": "SOURCE",
+      "description": "tokens and ranges",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/python.mjs",
+        "test/api/directives.test.mjs",
+        "test/api/sourcemap.test.mjs"
+      ]
+    },
+    {
+      "id": "VALUE.special-literals",
+      "domain": "VALUE",
+      "description": "special literals",
+      "currentOwners": [
+        "tools/bidirectional/value.mjs",
+        "tools/lira_parser.mjs",
+        "tools/emitters.mjs"
+      ]
+    },
+    {
+      "id": "SOURCE.trivia-and-directives",
+      "domain": "SOURCE",
+      "description": "trivia and directives",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/python.mjs",
+        "test/api/directives.test.mjs",
+        "test/api/sourcemap.test.mjs"
+      ]
+    },
+    {
+      "id": "MODULE.import-binding",
+      "domain": "MODULE",
+      "description": "import binding",
+      "currentOwners": [
+        "tools/project.mjs",
+        "tools/bidirectional/native-project.mjs",
+        "tools/bidirectional/module-spelling.mjs",
+        "test/api/native-module-cycles.test.mjs"
+      ]
+    },
+    {
+      "id": "MODULE.type-value-lanes",
+      "domain": "MODULE",
+      "description": "type value lanes",
+      "currentOwners": [
+        "tools/project.mjs",
+        "tools/bidirectional/native-project.mjs",
+        "tools/bidirectional/module-spelling.mjs",
+        "test/api/native-module-cycles.test.mjs"
+      ]
+    },
+    {
+      "id": "MODULE.export-resolution",
+      "domain": "MODULE",
+      "description": "export resolution",
+      "currentOwners": [
+        "tools/project.mjs",
+        "tools/bidirectional/native-project.mjs",
+        "tools/bidirectional/module-spelling.mjs",
+        "test/api/native-module-cycles.test.mjs"
+      ]
+    },
+    {
+      "id": "MODULE.module-boundaries",
+      "domain": "MODULE",
+      "description": "module boundaries",
+      "currentOwners": [
+        "tools/project.mjs",
+        "tools/bidirectional/native-project.mjs",
+        "tools/bidirectional/module-spelling.mjs",
+        "test/api/native-module-cycles.test.mjs"
+      ]
+    },
+    {
+      "id": "MODULE.dynamic-loading",
+      "domain": "MODULE",
+      "description": "dynamic loading",
+      "currentOwners": [
+        "tools/project.mjs",
+        "tools/bidirectional/native-project.mjs",
+        "tools/bidirectional/module-spelling.mjs",
+        "test/api/native-module-cycles.test.mjs"
+      ]
+    },
+    {
+      "id": "MODULE.package-resolution",
+      "domain": "MODULE",
+      "description": "package resolution",
+      "currentOwners": [
+        "tools/project.mjs",
+        "tools/bidirectional/native-project.mjs",
+        "tools/bidirectional/module-spelling.mjs",
+        "test/api/native-module-cycles.test.mjs"
+      ]
+    },
+    {
+      "id": "MODULE.project-configuration",
+      "domain": "MODULE",
+      "description": "project configuration",
+      "currentOwners": [
+        "tools/project.mjs",
+        "tools/bidirectional/native-project.mjs",
+        "tools/bidirectional/module-spelling.mjs",
+        "test/api/native-module-cycles.test.mjs"
+      ]
+    },
+    {
+      "id": "BINDING.declarations-and-scope",
+      "domain": "BINDING",
+      "description": "declarations and scope",
+      "currentOwners": [
+        "tools/bidirectional/binding-leaves.mjs",
+        "tools/lira_semantics.mjs",
+        "tools/bidirectional/import.mjs"
+      ]
+    },
+    {
+      "id": "BINDING.patterns",
+      "domain": "BINDING",
+      "description": "patterns",
+      "currentOwners": [
+        "tools/bidirectional/binding-leaves.mjs",
+        "tools/lira_semantics.mjs",
+        "tools/bidirectional/import.mjs"
+      ]
+    },
+    {
+      "id": "BINDING.assignment-and-lifetime",
+      "domain": "BINDING",
+      "description": "assignment and lifetime",
+      "currentOwners": [
+        "tools/bidirectional/binding-leaves.mjs",
+        "tools/lira_semantics.mjs",
+        "tools/bidirectional/import.mjs"
+      ]
+    },
+    {
+      "id": "CALLABLE.definition-and-signature",
+      "domain": "CALLABLE",
+      "description": "definition and signature",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "test/api/callable-signatures.test.mjs",
+        "test/api/lambdas.test.mjs",
+        "test/api/native-async-callables.test.mjs",
+        "test/api/native-generators.test.mjs",
+        "test/api/overload-signatures.test.mjs",
+        "test/api/generic-functions.test.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "CALLABLE.parameter-forms",
+      "domain": "CALLABLE",
+      "description": "parameter forms",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "test/api/callable-signatures.test.mjs",
+        "test/api/lambdas.test.mjs",
+        "test/api/native-async-callables.test.mjs",
+        "test/api/native-generators.test.mjs",
+        "test/api/overload-signatures.test.mjs",
+        "test/api/generic-functions.test.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "CALLABLE.expression-and-capture",
+      "domain": "CALLABLE",
+      "description": "expression and capture",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "test/api/callable-signatures.test.mjs",
+        "test/api/lambdas.test.mjs",
+        "test/api/native-async-callables.test.mjs",
+        "test/api/native-generators.test.mjs",
+        "test/api/overload-signatures.test.mjs",
+        "test/api/generic-functions.test.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "CALLABLE.generic-parameters",
+      "domain": "CALLABLE",
+      "description": "generic parameters",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "test/api/callable-signatures.test.mjs",
+        "test/api/lambdas.test.mjs",
+        "test/api/native-async-callables.test.mjs",
+        "test/api/native-generators.test.mjs",
+        "test/api/overload-signatures.test.mjs",
+        "test/api/generic-functions.test.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "CALLABLE.async-execution",
+      "domain": "CALLABLE",
+      "description": "async execution",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "test/api/callable-signatures.test.mjs",
+        "test/api/lambdas.test.mjs",
+        "test/api/native-async-callables.test.mjs",
+        "test/api/native-generators.test.mjs",
+        "test/api/overload-signatures.test.mjs",
+        "test/api/generic-functions.test.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "CALLABLE.generator-execution",
+      "domain": "CALLABLE",
+      "description": "generator execution",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "test/api/callable-signatures.test.mjs",
+        "test/api/lambdas.test.mjs",
+        "test/api/native-async-callables.test.mjs",
+        "test/api/native-generators.test.mjs",
+        "test/api/overload-signatures.test.mjs",
+        "test/api/generic-functions.test.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "OBJECT.class-members",
+      "domain": "OBJECT",
+      "description": "class members",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/lira_semantics.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "OBJECT.inheritance-and-generics",
+      "domain": "OBJECT",
+      "description": "inheritance and generics",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/lira_semantics.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "OBJECT.declaration-forms",
+      "domain": "OBJECT",
+      "description": "declaration forms",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/lira_semantics.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "OBJECT.decorators-and-initialization",
+      "domain": "OBJECT",
+      "description": "decorators and initialization",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/lira_semantics.mjs",
+        "test/api/accessors.test.mjs"
+      ]
+    },
+    {
+      "id": "TYPE.basic-and-composed",
+      "domain": "TYPE",
+      "description": "basic and composed",
+      "currentOwners": [
+        "tools/bidirectional/native-type-literals.mjs",
+        "tools/emitters.mjs",
+        "tools/lira_parser.mjs"
+      ]
+    },
+    {
+      "id": "TYPE.sequence-and-intersection",
+      "domain": "TYPE",
+      "description": "sequence and intersection",
+      "currentOwners": [
+        "tools/bidirectional/native-type-literals.mjs",
+        "tools/emitters.mjs",
+        "tools/lira_parser.mjs"
+      ]
+    },
+    {
+      "id": "TYPE.alias-and-recursion",
+      "domain": "TYPE",
+      "description": "alias and recursion",
+      "currentOwners": [
+        "tools/bidirectional/native-type-literals.mjs",
+        "tools/emitters.mjs",
+        "tools/lira_parser.mjs"
+      ]
+    },
+    {
+      "id": "TYPE.structured-members",
+      "domain": "TYPE",
+      "description": "structured members",
+      "currentOwners": [
+        "tools/bidirectional/native-type-literals.mjs",
+        "tools/emitters.mjs",
+        "tools/lira_parser.mjs"
+      ]
+    },
+    {
+      "id": "TYPE.callable-signature",
+      "domain": "TYPE",
+      "description": "callable signature",
+      "currentOwners": [
+        "tools/bidirectional/native-type-literals.mjs",
+        "tools/emitters.mjs",
+        "tools/lira_parser.mjs"
+      ]
+    },
+    {
+      "id": "TYPE.computation-and-projection",
+      "domain": "TYPE",
+      "description": "computation and projection",
+      "currentOwners": [
+        "tools/bidirectional/native-type-literals.mjs",
+        "tools/emitters.mjs",
+        "tools/lira_parser.mjs"
+      ]
+    },
+    {
+      "id": "TYPE.assertion-and-variance",
+      "domain": "TYPE",
+      "description": "assertion and variance",
+      "currentOwners": [
+        "tools/bidirectional/native-type-literals.mjs",
+        "tools/emitters.mjs",
+        "tools/lira_parser.mjs"
+      ]
+    },
+    {
+      "id": "EXPRESSION.basic-operations",
+      "domain": "EXPRESSION",
+      "description": "basic operations",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "tools/bidirectional/value.mjs"
+      ]
+    },
+    {
+      "id": "EXPRESSION.access-and-call",
+      "domain": "EXPRESSION",
+      "description": "access and call",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "tools/bidirectional/value.mjs"
+      ]
+    },
+    {
+      "id": "EXPRESSION.runtime-type-tests",
+      "domain": "EXPRESSION",
+      "description": "runtime type tests",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "tools/bidirectional/value.mjs"
+      ]
+    },
+    {
+      "id": "EXPRESSION.arguments-and-composition",
+      "domain": "EXPRESSION",
+      "description": "arguments and composition",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "tools/bidirectional/value.mjs"
+      ]
+    },
+    {
+      "id": "EXPRESSION.advanced-operations",
+      "domain": "EXPRESSION",
+      "description": "advanced operations",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "tools/bidirectional/value.mjs"
+      ]
+    },
+    {
+      "id": "EXPRESSION.special-context",
+      "domain": "EXPRESSION",
+      "description": "special context",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/emitters.mjs",
+        "tools/bidirectional/value.mjs"
+      ]
+    },
+    {
+      "id": "CONTROL.statement-and-return",
+      "domain": "CONTROL",
+      "description": "statement and return",
+      "currentOwners": [
+        "tools/semantics/flow.mjs",
+        "tools/semantics/init_order.mjs",
+        "tools/lira_semantics.mjs"
+      ]
+    },
+    {
+      "id": "CONTROL.conditional-and-loop",
+      "domain": "CONTROL",
+      "description": "conditional and loop",
+      "currentOwners": [
+        "tools/semantics/flow.mjs",
+        "tools/semantics/init_order.mjs",
+        "tools/lira_semantics.mjs"
+      ]
+    },
+    {
+      "id": "CONTROL.extended-branch-and-loop",
+      "domain": "CONTROL",
+      "description": "extended branch and loop",
+      "currentOwners": [
+        "tools/semantics/flow.mjs",
+        "tools/semantics/init_order.mjs",
+        "tools/lira_semantics.mjs"
+      ]
+    },
+    {
+      "id": "CONTROL.exceptions-and-empty",
+      "domain": "CONTROL",
+      "description": "exceptions and empty",
+      "currentOwners": [
+        "tools/semantics/flow.mjs",
+        "tools/semantics/init_order.mjs",
+        "tools/lira_semantics.mjs"
+      ]
+    },
+    {
+      "id": "CONTROL.resource-lifetime",
+      "domain": "CONTROL",
+      "description": "resource lifetime",
+      "currentOwners": [
+        "tools/semantics/flow.mjs",
+        "tools/semantics/init_order.mjs",
+        "tools/lira_semantics.mjs"
+      ]
+    },
+    {
+      "id": "DECLARATION.named-containers",
+      "domain": "DECLARATION",
+      "description": "named containers",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/project.mjs"
+      ]
+    },
+    {
+      "id": "SYNTAX.embedded-markup",
+      "domain": "SYNTAX",
+      "description": "embedded markup",
+      "currentOwners": [
+        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/compiler.mjs"
+      ]
+    },
+    {
+      "id": "CONTRACT.ir-versioning",
+      "domain": "CONTRACT",
+      "description": "ir versioning",
+      "currentOwners": [
+        "api/ir.d.mts",
+        "api/conversion.mjs",
+        "tools/bidirectional/equal.mjs",
+        "test/api/sourcemap.test.mjs"
+      ]
+    },
+    {
+      "id": "CONTRACT.source-and-symbol-evidence",
+      "domain": "CONTRACT",
+      "description": "source and symbol evidence",
+      "currentOwners": [
+        "api/ir.d.mts",
+        "api/conversion.mjs",
+        "tools/bidirectional/equal.mjs",
+        "test/api/sourcemap.test.mjs"
+      ]
+    },
+    {
+      "id": "CONTRACT.project-resolution",
+      "domain": "CONTRACT",
+      "description": "project resolution",
+      "currentOwners": [
+        "api/ir.d.mts",
+        "api/conversion.mjs",
+        "tools/bidirectional/equal.mjs",
+        "test/api/sourcemap.test.mjs"
+      ]
+    },
+    {
+      "id": "CONTRACT.reproducibility",
+      "domain": "CONTRACT",
+      "description": "reproducibility",
+      "currentOwners": [
+        "api/ir.d.mts",
+        "api/conversion.mjs",
+        "tools/bidirectional/equal.mjs",
+        "test/api/sourcemap.test.mjs"
+      ]
+    }
+  ],
+  "ownership": {
+    "sharedFixtures": "test/lira_scripts/shared",
+    "public": [
+      "api/index.mjs",
+      "api/typescript.mjs",
+      "api/python.mjs",
+      "api/ir.d.mts"
+    ],
+    "core": [
+      "tools/lira_parser.mjs",
+      "tools/lira_semantics.mjs",
+      "tools/semantics/flow.mjs",
+      "tools/semantics/init_order.mjs",
+      "tools/bidirectional/equal.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/binding-leaves.mjs",
+      "tools/bidirectional/value.mjs"
+    ],
+    "mixed": [
+      "tools/emitters.mjs",
+      "tools/project.mjs",
+      "tools/keywords.mjs",
+      "api/conversion.mjs"
+    ],
+    "typescript": [
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/compiler.mjs",
+      "tools/bidirectional/native-project.mjs",
+      "tools/bidirectional/native-type-literals.mjs",
+      "tools/bidirectional/module-spelling.mjs"
+    ],
+    "python": [
+      "tools/bidirectional/python.mjs"
+    ]
+  },
+  "policy": {
+    "support": [
+      "untested",
+      "unsupported",
+      "opaque",
+      "structured"
+    ],
+    "applicability": [
+      "legal",
+      "not_applicable"
+    ],
+    "evidence": "none",
+    "readiness": "never_inferred"
+  }
+}
