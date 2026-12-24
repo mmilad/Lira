@@ -5,7 +5,7 @@
   "title": "Correct general shared shorthand value binding provenance",
   "kind": "bug",
   "description": "Shared structured shorthand x and missing may receive property instead of value symbols, reporting genuine local as external and TS18004 unresolved shorthand as false external binding. Correct with compiler shorthand value symbol and retain honest declarations/captures, lexical/facts, native runtime and diagnostic evidence. Not part of LIRA-156 narrow arguments fix.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -29,7 +29,7 @@
     }
   ],
   "createdAt": "2026-12-24T13:34:17.094Z",
-  "updatedAt": "2026-12-24T13:34:26.042Z",
+  "updatedAt": "2026-12-24T13:45:02.176Z",
   "repro": {
     "steps": [
       "Import native TS function f(x:number){return {x}",
@@ -40,5 +40,10 @@
     ],
     "expected": "Actual parameter x is bound, missing is unresolved and TS18004 retained",
     "actual": "Shared shorthand may mark both x and missing incorrectly external by observing a property symbol"
+  },
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T13:45:02.125Z",
+    "expiresAt": "2026-12-24T15:45:02.125Z"
   }
 }
