@@ -2,7 +2,7 @@ import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
-import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling } from "../emitters.mjs";
+import { TS_HELPERS, emitTsType, emitNativeTypeMember, emitNativeHeritageEntry, nativeSpreadSpelling, needsModuleSpelling } from "../emitters.mjs";
 
 const K = ts.SyntaxKind;
 // ts.SyntaxKind maps some values to range markers such as FirstStatement.
@@ -527,6 +527,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
   typeOrigins = origins;
   const scopeNames = new Map();
   const references = [];
+  function moduleSpelling(n) {
+    if (!n || !needsModuleSpelling(n.text, n.getText())) return {};
+    return {sourceSpelling:mark(n,{kind:"ts.module_spelling",text:n.getText()})};
+  }
   function mark(n, value) {
     origins.set(value, n);
     return value;
@@ -1365,10 +1369,10 @@ function analyze(source, moduleName, { externals = false } = {}) {
         scopeNames.set(clause, item);
         declaredNodes.push(clause);
         mark(clause.name, item);
-        return mark(n, { op: "import", source, style: "default", typeOnly: true, items: [item] });
+        return mark(n, { op: "import", source, ...moduleSpelling(n.moduleSpecifier), style: "default", typeOnly: true, items: [item] });
       }
       if (ts.isNamespaceImport(bindings)) {
-        return declare(bindings, { op: "import", source, style: "namespace", ...whole, alias: identifier(bindings.name) });
+        return declare(bindings, { op: "import", source, ...moduleSpelling(n.moduleSpecifier), style: "namespace", ...whole, alias: identifier(bindings.name) });
       }
       const items = bindings.elements.map(e => {
         // `import type { type A }` is a TypeScript error (TS2206).
@@ -1378,7 +1382,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
         return declare(e, item);
       });
       if (!items.length) reject(n, "Empty import");
-      return mark(n, { op: "import", source, style: "named", ...whole, items });
+      return mark(n, { op: "import", source, ...moduleSpelling(n.moduleSpecifier), style: "named", ...whole, items });
     }
     if (ts.isExportDeclaration(n)) {
       // LIRA-103: `export type { A }` (whole list, erased) and `type` on one
@@ -1390,7 +1394,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       // LIRA-104: static `export * from "./m.js"` and whole `export type *
       // from` are star re-exports (style "star", no items).
       if (!n.exportClause && from && ts.isStringLiteral(from) && !n.attributes) {
-        return mark(n, { op: "export", source: from.text, style: "star", ...(n.isTypeOnly ? { typeOnly: true } : {}), items: [] });
+        return mark(n, { op: "export", source: from.text, ...moduleSpelling(from), style: "star", ...(n.isTypeOnly ? { typeOnly: true } : {}), items: [] });
       }
       // LIRA-105: `export * as ns from "./m.js"` and `export type * as ns
       // from` export one name, the namespace object of m (style "namespace",
@@ -1400,7 +1404,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
       if (n.exportClause && ts.isNamespaceExport(n.exportClause) && from && ts.isStringLiteral(from) && !n.attributes) {
         const name = identifier(n.exportClause.name);
         if (name === "default") reject(n, "Default re-exports are outside the subset");
-        return mark(n, { op: "export", source: from.text, style: "namespace", ...(n.isTypeOnly ? { typeOnly: true } : {}),
+        return mark(n, { op: "export", source: from.text, ...moduleSpelling(from), style: "namespace", ...(n.isTypeOnly ? { typeOnly: true } : {}),
           namespace: mark(n.exportClause, { name }), items: [] });
       }
       if (!n.exportClause || !ts.isNamedExports(n.exportClause) || n.attributes || (from && !ts.isStringLiteral(from)))
@@ -1414,7 +1418,7 @@ function analyze(source, moduleName, { externals = false } = {}) {
         if (from && (item.name === "default" || item.alias === "default")) reject(e, "Default re-exports are outside the subset");
         return mark(e, item);
       });
-      return mark(n, { op: "export", ...(from ? { source: from.text } : {}), ...(n.isTypeOnly ? { typeOnly: true } : {}), items });
+      return mark(n, { op: "export", ...(from ? { source: from.text, ...moduleSpelling(from) } : {}), ...(n.isTypeOnly ? { typeOnly: true } : {}), items });
     }
     reject(n);
   }

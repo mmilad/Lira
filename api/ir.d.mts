@@ -254,21 +254,21 @@ export type ModuleItem = Binding | (Callable & { kind: "function" })
   | (Declaration & { kind: "interface"; extends: string | null; implements: string[]; members: Member[] })
   | (Declaration & { kind: "type"; type: { kind: "record"; fields: { name: string; type: TypeRef }[] } })
   // LIRA-102: typeOnly marks a whole-clause `import type` (TypeScript only).
-  | { id?: string; op: "import"; source: string; style: "namespace"; typeOnly?: true; alias: string }
-  | { id?: string; op: "import"; source: string; style: "named"; typeOnly?: true; items: NamedImportItem[] }
+  | { id?: string; op: "import"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "namespace"; typeOnly?: true; alias: string }
+  | { id?: string; op: "import"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "named"; typeOnly?: true; items: NamedImportItem[] }
   // LIRA-106 (TypeScript only): `import type D from`, the module's default
   // export bound as D for type uses. The item's span is the local name.
-  | { id?: string; op: "import"; source: string; style: "default"; typeOnly: true; items: [{ name: "default"; alias: string }] }
+  | { id?: string; op: "import"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "default"; typeOnly: true; items: [{ name: "default"; alias: string }] }
   // LIRA-103 (TypeScript only): source makes a static named re-export
   // (`export { a as b } from "./m.js"`); typeOnly is `export type { }`, and
   // typeOnly on an item is `export { type A }`.
   | { id?: string; op: "export"; source?: string; style?: never; typeOnly?: true; items: NamedImportItem[] }
   // LIRA-104 (TypeScript only): `export * from` or, with typeOnly, `export type * from`.
-  | { id?: string; op: "export"; source: string; style: "star"; typeOnly?: true; items: [] }
+  | { id?: string; op: "export"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "star"; typeOnly?: true; items: [] }
   // LIRA-105 (TypeScript only): `export * as ns from` or, with typeOnly,
   // `export type * as ns from`. `namespace` is the `* as ns` clause; ns
   // names the other module's namespace object and binds nothing locally.
-  | { id?: string; op: "export"; source: string; style: "namespace"; typeOnly?: true; namespace: { name: string }; items: [] }
+  | { id?: string; op: "export"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "namespace"; typeOnly?: true; namespace: { name: string }; items: [] }
   // LIRA-113 (D111, TypeScript only): a top-level function signature without
   // a body (an overload or a `declare function`). It is not executable: it
   // declares no binding and is never merged with an implementation.
