@@ -19,7 +19,7 @@ function phases(sources,exercise,{resolution,entry='use.ts'}={}){
  const a=run(files),b=run(generated);assert.deepEqual(diagIdentity(a),diagIdentity(b));assert.deepEqual(evidenceIdentity(a),evidenceIdentity(b));assert.deepEqual(a.virtual.edges,b.virtual.edges);assert.deepEqual(a.virtual.links,b.virtual.links);assert.deepEqual(a.virtual.issues,b.virtual.issues);assert.deepEqual(a.virtual.reachable,b.virtual.reachable);assert.deepEqual(a.virtual.modules.map(m=>[m.file,m.ir,m.links]),b.virtual.modules.map(m=>[m.file,m.ir,m.links]));
 }
 
-test('native compiler terminal origins and conservative cycle outcomes match on original and checked reprint maps',()=>{
+test("native compiler terminal origins and conservative cycle outcomes match on original and checked reprint maps",()=>{
  // A two-node runtime star cycle with exactly one terminal per name, plus a
  // genuinely absent export. Both records retain exact declaration spans.
  phases({'a.ts':'export * from "./b.js"; export function a(){return 1;}','b.ts':'export * from "./a.js"; export function b(){return 2;}','use.ts':'import {a,b,none} from "./b.js";'},(r,map)=>{
