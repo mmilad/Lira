@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a5ee-8051-7e72-96b6-60429d2802f1",
+  "number": 139,
+  "title": "Model grouped declarations and scoped ordinary nested functions",
+  "kind": "task",
+  "description": "Represent authentic native TypeScript grouped declaration and ordinary nested function roots with proven binder identities, source ranges, hoisting and TDZ, captures, receiver and arguments semantics.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The frozen VS Code array corpus contains these native roots; systematic BIND and FUNC cases need truthful structured evidence.",
+  "acceptance": [
+    {
+      "text": "Exact native grouped declaration spans and lexical links",
+      "met": false
+    },
+    {
+      "text": "Compiler diagnostics and authored runtime order/TDZ",
+      "met": false
+    },
+    {
+      "text": "Scoped nested ordinary function hoisting/recursion/capture with safe fallback",
+      "met": false
+    },
+    {
+      "text": "JSON v2 and portable refusal boundaries",
+      "met": false
+    },
+    {
+      "text": "Independent review and full gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T02:43:20.785Z",
+  "updatedAt": "2026-12-24T02:43:22.654Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T02:43:22.607Z",
+    "expiresAt": "2026-12-24T03:43:22.607Z"
+  }
+}
