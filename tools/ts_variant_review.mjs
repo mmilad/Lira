@@ -101,11 +101,11 @@ function expected(root,commit,ids){
   if(realpathSync(root)!==realpathSync(ROOT))fail('Verifier must execute from the exact candidate checkout');
   if(!historicalSha(commit)||!Array.isArray(ids)||!ids.length||ids.length>MAX_FILES||new Set(ids).size!==ids.length)fail('Expected exact commit and unique bounded fixed proof IDs');
   const input=readVariantRegistry(root),errors=validateVariantRegistry(input,{root});if(errors.length)fail(errors.join('\n'));
-  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||MANIFEST_VERSION!==12||registry.schemaVersion!==3||variantDigest(manifest)!=='c4d1d6f28a58a81ff623e4039b347c14cd5c23a9749887477c24e6da1308d093'||variantDigest(manifest11)!==registry.previousSchema2.manifestDigest)fail('Unknown proof or unsupported review policy');
-  // Bind all selected exact inputs and both historic registry policies, including
-  // the superseded emitter, type leaf and runner, without envelope paths.
+  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||MANIFEST_VERSION!==12||registry.schemaVersion!==4||variantDigest(manifest)!=='c4d1d6f28a58a81ff623e4039b347c14cd5c23a9749887477c24e6da1308d093'||variantDigest(manifest11)!==registry.previousSchema2.manifestDigest)fail('Unknown proof or unsupported review policy');
+  // Bind all selected exact inputs and all three historic registry policies, including
+  // the superseded emitter, type leaf, runner and callable fixture, without envelope paths.
   const pins=pinsWithOrigins([...registry.sharedPins,...selected.flatMap(m=>[m.fixture,...m.helperPins])],registry.baselineCommit);
-  const history={schema1:registry.previousPolicy,schema2:registry.previousSchema2};
+  const history={schema1:registry.previousPolicy,schema2:registry.previousSchema2,schema3:registry.previousSchema3};
   const historic=[...pins,...variantHistoricalPins()];
   const paths=[...new Set([...FILES,...pins.map(p=>p.path)])],commits=[commit,...new Set(historic.map(p=>p.originCommit))];
   const facts=readHistoricalFacts(root,commits,[...paths.map(path=>({commit,path})),...historic.map(p=>({commit:p.originCommit,path:p.path}))],{expectedHead:commit});
