@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a59e-7ff6-7c5e-a887-bf1d7d20f0e7",
+  "number": 131,
+  "title": "Model native TypeScript iterable argument and array spread",
+  "kind": "task",
+  "description": "Represent ordered iterable spread arguments and array elements with native TypeScript semantics, exact real spans, compiler diagnostics and honest opacity for unsupported children. Keep portable outputs refused; verify runtime effects only on authored samples.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "acceptance": [
+    {
+      "text": "Exact real frozen roots and source spans",
+      "met": false
+    },
+    {
+      "text": "Native iteration/receiver/order semantics and compiler diagnostics",
+      "met": false
+    },
+    {
+      "text": "JSON v2 validation and previous-reader/portable refusal",
+      "met": false
+    },
+    {
+      "text": "Full actual Chrome, package, frozen and real closure",
+      "met": false
+    },
+    {
+      "text": "Matrix literal evidence and independent review",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T01:15:57.814Z",
+  "updatedAt": "2026-12-24T01:15:59.606Z",
+  "assignee": {
+    "agent": "Pixel",
+    "claimedAt": "2026-12-24T01:15:59.557Z",
+    "expiresAt": "2026-12-24T02:15:59.557Z"
+  }
+}
