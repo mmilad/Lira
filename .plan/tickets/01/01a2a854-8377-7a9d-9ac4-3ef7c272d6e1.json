@@ -5,7 +5,7 @@
   "title": "Batch immutable receipt Git facts without weakening execution or pins",
   "kind": "task",
   "description": "Reuse LIRA151 framed binary/ancestry facts per batch, no caching mutable raw fixture/helper/cache/compiler or pre/post clean/head/index. Preflight all pinned entries before any execution; 49 individual fixed tests and TAP/digests unchanged. No parallel shared worktree. Separate reviewed historical repin only if necessary.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -34,5 +34,10 @@
     }
   ],
   "createdAt": "2026-12-24T13:54:00.695Z",
-  "updatedAt": "2026-12-24T13:54:00.695Z"
+  "updatedAt": "2026-12-24T14:05:32.201Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T14:05:32.174Z",
+    "expiresAt": "2026-12-24T16:05:32.174Z"
+  }
 }
