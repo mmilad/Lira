@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a8dd-7476-70e4-a84f-3244285f913b",
+  "number": 170,
+  "title": "Model bounded native conditional and mapped TypeScript types",
+  "kind": "task",
+  "description": "Structure proven conditional and mapped type roots with exact source spans, compiler/native parity, honest opaque boundaries and native-only output. First measured date-fns FPFn and FormatDistanceLocale and type-fest mapped roots. No inferred type evaluation or portable lowering.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "createdAt": "2026-12-24T16:23:35.286Z",
+  "updatedAt": "2026-12-24T16:23:38.185Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T16:23:38.129Z",
+    "expiresAt": "2026-12-24T19:23:38.129Z"
+  }
+}
