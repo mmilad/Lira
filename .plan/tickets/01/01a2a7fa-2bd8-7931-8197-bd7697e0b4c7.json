@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2a7fa-2bd8-7931-8197-bd7697e0b4c7",
+  "number": 150,
+  "title": "Prove authored P0 module runtime cycles and host isolation",
+  "kind": "task",
+  "description": "Test-only bounded native ESM live and eager cycles, declaration-only type-star cycle, exact versus containing terminal spans, real host decoys and explicit supplied-map resolution. No implementation or readiness claim.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Systematic P0 mandatory variants require actual runtime and host isolation evidence",
+  "acceptance": [
+    {
+      "text": "Authored live and eager ESM cycles preserve runtime",
+      "met": false
+    },
+    {
+      "text": "Declaration-only type star cycle emits no runtime import",
+      "met": false
+    },
+    {
+      "text": "Exact and containing spans distinct",
+      "met": false
+    },
+    {
+      "text": "Both modes ignore physical host decoys and report actual diagnostics",
+      "met": false
+    },
+    {
+      "text": "Independent review and integrated gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-24T12:15:20.024Z",
+  "updatedAt": "2026-12-24T12:15:22.306Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T12:15:22.136Z",
+    "expiresAt": "2026-12-24T15:15:22.136Z"
+  }
+}
