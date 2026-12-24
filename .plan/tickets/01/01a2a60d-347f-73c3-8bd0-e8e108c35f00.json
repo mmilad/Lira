@@ -5,7 +5,7 @@
   "title": "Resolve explicitly supplied NodeNext package exports and ambient modules",
   "kind": "task",
   "description": "Prove bounded compiler-driven bare package exports and ambient string-module declaration targets in opt-in native NodeNext mode, with no host lookup, exact declaration spans and explicit uncertainty.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,30 +14,47 @@
   "acceptance": [
     {
       "text": "Compiler-selected conditional package targets and supplied physical decoy controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Authentic ambient declaration members and augmentation refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "No external host lookup or invented runtime reachability",
-      "met": false
+      "met": true
     },
     {
       "text": "Legacy and native relative behaviors unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review and actual full gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T03:16:52.991Z",
-  "updatedAt": "2026-12-24T03:16:54.888Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T03:16:54.839Z",
-    "expiresAt": "2026-12-24T04:16:54.839Z"
-  }
+  "updatedAt": "2026-12-24T03:43:35.037Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Implementation independently approved at exact 57ebe3b/b4316ae plus combined f3f5ac9: supplied-map package/ambient declaration-only NodeNext oracle, native spans and bounded refusal; conditional on coordinator publication and merge to develop, neither performed here.",
+    "verifiedBy": "Windows Node24.22.3 exact f3f5ac9 full actual Chrome and both real cache npm test 874/874, zero skipped/failed; fresh installed strict package 1/1; six frozen strict raw/graph equal; authored 3 positive/3 negative; date-fns 109 modeled roots/28 bindings/14 edges, type-fest opt-in 3/3 exact edges/bindings with legacy 3/3 explicit mismatch; both real CLIs successful; all47 execution digests and raw pins exact; matrix lint/report 118/298 P0 50/61, ready exits1; independent reviewer 81 package+56 ambient probes zero mismatch/reach leakage.",
+    "changedFiles": [
+      "api/index.d.mts",
+      "api/typescript.d.mts",
+      "api/typescript.mjs",
+      "docs/conversion-api.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/package-ambient-resolution.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/native-project.mjs",
+      "tools/project.mjs"
+    ],
+    "commits": [
+      "f3f5ac90e410f4ce02529bf1467f74299ba7a90b"
+    ]
+  },
+  "completedAt": "2026-12-24T03:43:35.037Z"
 }
