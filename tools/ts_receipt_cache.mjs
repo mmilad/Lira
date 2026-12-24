@@ -3,6 +3,7 @@
 // Git blobs. No fetch, compiler program, upstream execution or test runs here.
 import { readFileSync, lstatSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { checkManifest, loadSlice, gitBlobSha, sha256 } from './ts_project_gate.mjs';
 import { cacheFile, slice as realSlice, loadRealMap } from './ts_real_closed_gate.mjs';
 
@@ -71,7 +72,9 @@ export function cacheEvidence(mode) {
   const entries=mode==='frozen-six'?frozen(root):real(root);
   return {mode,envKey,entries,inputDigest:sha256(Buffer.from(JSON.stringify(entries))),digestAlgorithm:'sha256 of JSON pinned byte observations in manifest order'};
 }
-if(process.argv.length===3){
-  try{console.log(JSON.stringify(cacheEvidence(process.argv[2])));}
-  catch(e){console.error(e.message);process.exitCode=1;}
-}else{console.error('Expected exactly one fixed cache mode');process.exitCode=2;}
+if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
+  if(process.argv.length===3){
+    try{console.log(JSON.stringify(cacheEvidence(process.argv[2])));}
+    catch(e){console.error(e.message);process.exitCode=1;}
+  }else{console.error('Expected exactly one fixed cache mode');process.exitCode=2;}
+}
