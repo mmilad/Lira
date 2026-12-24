@@ -470,7 +470,7 @@ const HINTS = {
   "ts.type.predicate": "Lira functions return values and have no type predicates; a boolean result would drop the narrowing callers rely on (LIRA-114).",
   "ts.type.asserts": "Lira has no assertion functions; a void result would drop the narrowing after the call (LIRA-114).",
   "ts.binding_parameter": "A destructured parameter requires TypeScript binding semantics (LIRA-120).",
-  "ts.expression": "This expression statement requires native TypeScript semantics.",
+  "ts.expression": "This call statement requires TypeScript receiver semantics (LIRA-120).",
   "ts.binary_operator": "This native operator coerces or applies JavaScript bitwise semantics, not Lira strict equality (LIRA-132).",
   "ts.for_of": "This loop requires TypeScript iteration and destructuring semantics (LIRA-120).",
   "ts.for": "Lira has no C-style for loop yet; use for each over a list or a while loop (LIRA-111).",
