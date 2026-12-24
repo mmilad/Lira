@@ -5,7 +5,7 @@
   "title": "Model native TypeScript interfaces and structural type signatures",
   "kind": "task",
   "description": "Represent ordinary native generic interfaces and structural type literal/index/call/construct member signatures with authentic spans, declaration and type lanes, member ordering, compiler-safe native regeneration. Bounded by real frozen TypeScript roots and independent controls; unsupported shapes remain explicit opaque. No cross-language claims.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,30 +14,55 @@
   "acceptance": [
     {
       "text": "Exact real frozen roots and source spans",
-      "met": false
+      "met": true
     },
     {
       "text": "Member and generic type structure with compiler parity and truthful type/value lane",
-      "met": false
+      "met": true
     },
     {
       "text": "Malformed JSON and previous-reader refusal, portable refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Full actual Chrome, package, frozen and real closure",
-      "met": false
+      "met": true
     },
     {
       "text": "Matrix literal evidence and independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-24T00:54:32.647Z",
-  "updatedAt": "2026-12-24T00:54:34.457Z",
-  "assignee": {
-    "agent": "Pixel",
-    "claimedAt": "2026-12-24T00:54:34.410Z",
-    "expiresAt": "2026-12-24T01:54:34.410Z"
-  }
+  "updatedAt": "2026-12-24T01:14:13.775Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Completion contingent on coordinator publishing and merging the independently reviewed PR into develop; neither has happened yet. Native generic interfaces, parameterized plain-name heritage, structural type literals and ordered property/index/method/call/construct signatures with authentic member/binder spans and type-only declaration lane. Four exact VS Code roots recovered; all six strict; diagnostics and graph/native evidence unchanged. Imported/transitive and inferred-value/class constraints can be invisible to the isolated compiler; preserve affected uncertain exact text at narrow boundaries without normalizing diagnostics. Unsupported children and project-dependent compact spellings remain explicit opaque, no fabricated links/facts or portable claim. Real date-fns eight pinned sources now 109 modeled/0 opaque top-level roots and four partly opaque files; 14 verified native edges and 28 verified bindings, zero unresolved/mismatch/omissions/diagnostics in original and reprint. Matrix 62/298 declared only. No remote writes.",
+    "verifiedBy": "Exact final code a6f75d48533a2e1038ebde5b82164603271fb1e6 and docs evidence da740bd4983bf7c093f4203eb6bf1cb2689db13d independently APPROVED; 29/29 broader cross-file probes plus 35/35 independent focused actual-cache checks. Exact da740bd full npm test 801/801 zero skips/fails/cancel/todo incl actual Chrome and real cache; fresh strict installed package 1/1; frozen exact baseline 6/6 strict CLI0; authored closed CLI0; actual real eight-file closure CLI0; all twelve fixed receipts 1/1 digest-identical, fixture pins unchanged; matrix lint/report pass, ready exit1. Old exact 2446046 reader rejected three new v2 variants with invalid-json-ir; malformed JSON/portable refusal verified. Raw AST changed on five of eight real files separately from strict native IR/diagnostic/graph parity.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/ir-contract.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/generic-classes.test.mjs",
+      "test/api/native-interfaces.test.mjs",
+      "test/api/structural-annotations.test.mjs",
+      "test/api/typescript-real-closed.test.mjs",
+      "test/frozen/typescript-baseline.json",
+      "test/keywords.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/emitters.mjs",
+      "tools/keywords.mjs",
+      "tools/project.mjs",
+      "tools/symbols.mjs",
+      "tools/ts_project_gate.mjs"
+    ],
+    "commits": [
+      "da740bd4983bf7c093f4203eb6bf1cb2689db13d"
+    ]
+  },
+  "completedAt": "2026-12-24T01:14:13.775Z"
 }
