@@ -5,7 +5,7 @@
   "title": "Make native TypeScript type reading context explicit per unit",
   "kind": "task",
   "description": "Thread narrow explicit per-unit native type read context containing origins and actual compiler diagnostics/checker. Preserve uncertain external/transitive imported types and inferred values/class shapes, exact spelling comparison and smallest opaque boundaries. No new type syntax or fallback, expression/Python changes or project resolution unification. Extract in independently reviewable mechanical stages.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -34,5 +34,10 @@
     }
   ],
   "createdAt": "2026-12-24T15:40:42.661Z",
-  "updatedAt": "2026-12-24T15:40:42.661Z"
+  "updatedAt": "2026-12-24T15:58:50.989Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2026-12-24T15:58:50.932Z",
+    "expiresAt": "2026-12-24T18:58:50.932Z"
+  }
 }
