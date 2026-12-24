@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-const VERSION = 6;
+const VERSION = 7;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
   ['API-03.exact-native-declaration',['nativeProjectResolution','sourceSpans','nativeDiagnostics'],"explicit ./dep.js: the checker's target and exact declaration span verify the virtual link"],
@@ -78,12 +78,34 @@ const p0Module = [
   ["API-03.type-value-lanes",["nativeProjectResolution","sourceSpans"],"test/api/declaration-resolution.test.mjs","b831da823a7efff910b112a7b29c53fc7ca0fad1","declaration-only value and type bindings retain native spans but do not enter runtime reachability or cycles",{...COMPILER,resolution:'NodeNext-declarations'},"Measured declaration-only named read/Shape/ReadType bindings verify actual native targets, preserve separate syntactic lanes and meanings, with exact signature span for read and no runtime reachability added; wrong-lane value import of a type produces no link. Declaration-only scope, not same-name type/value conflict or actual package runtime proof.","single"],
   ["API-04.compiler-config-variants",["nativeProjectResolution"],"test/api/native-imports.test.mjs","548591d07557357a53b76d50ba1f37d6568ad827","entry and constrained options pass through without changing the virtual result",{...COMPILER,strict:false,verbatimModuleSyntax:true,lib:['lib.es2022.d.ts']},"Explicit strict:false and verbatimModuleSyntax:true are asserted in the NodeNext compiler report; native diagnostics in the CommonJS-format dependency are present and edge/binding targets remain verified while the virtual result and reachability are separately checked. Compiler option coverage is limited to this authored variant, not diagnostic identity across all modes.",null],
 ].map(([caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis,literalQuote])=>({caseId,axes,fixture,fixtureBlob,test,compiler,compilerBasis,evidenceCommit:P0_EVIDENCE_MODULE,...(literalQuote?{literalQuote}:{})}));
+// Version 7 adds two fixed cache-backed P0 controls. Existing v6 mappings
+// and historical/current pin history stay literal and unchanged.
+const CACHE_EVIDENCE = '2d4e053aa255b5f4f1aac359e351890ffc56b740';
+const CACHE_HELPER_EVIDENCE = 'e57817f9691f7b4cd9eda8b5e00ea549e684c539';
+const cacheCommonPins=[
+  {path:'tools/ts_receipt_cache.mjs',blob:'3661836bb171905bc38924a87c9eb7bd32af1ca3',evidenceCommit:CACHE_HELPER_EVIDENCE},
+  ...[
+    ['tools/ts_project_gate.mjs','5e731737c53a01ebc5ccac77959abb1ec9aa5954'],
+    ['tools/ts_directive_gate.mjs','8ab266afb01d3770d4643a883f27a2842f1922b4'],
+    ['tools/ts_real_closed_gate.mjs','6bbd4bb3dddb663abe6865ff0f3ecc9f50c4da29'],
+    ['test/frozen/typescript-closed-real.json','35cd46406cc059bf3c5644ed2dea18e288f251f2'],
+  ].map(([path,blob])=>({path,blob,evidenceCommit:CACHE_EVIDENCE})),
+];
+const cacheFrozenPins=[...cacheCommonPins,{path:'test/frozen/typescript-slices.json',blob:'b4d6807d329d5891db89a0ddf1079d38c9cd6b7d',evidenceCommit:CACHE_EVIDENCE}];
+const p0Cache=[
+  {caseId:'API-04.frozen-slices',axes:['parseValidation','sourceSpans','nativeReprintIr','nativeDiagnostics'],fixture:'test/api/native-expressions.test.mjs',fixtureBlob:'82f156c9056c5f3877c251729d8e4c0eb335cea9',test:'frozen: the pinned access and type-test roots are modeled with exact spans and every file round-trips strictly',compiler:{...SINGLE,project:{...COMPILER,lib:['lib.es2022.d.ts'],packageTypes:['module','commonjs'],verbatimModuleSyntax:false}},compilerBasis:'Actual six pinned TypeScript files across three upstream slices are read and hash verified, every file strict roundtrips and canonical project diagnostics and virtual graph are equal. Named recovered access/type-test and statement source spans are asserted. Native project comparison is measured, not every link proved; raw AST/diagnostic parity and all opaque descendants are not claimed. Source is never executed; frozen licenses verified separately before actual test by the fixed cache preflight, synthetic package type as authored in manifest.',evidenceCommit:CACHE_EVIDENCE,cacheMode:'frozen-six',ancillaryPins:cacheFrozenPins},
+  {caseId:'API-04.closed-real-maps',axes:['parseValidation','sourceSpans','nativeReprintIr','nativeDiagnostics','nativeProjectResolution'],fixture:'test/api/typescript-real-closed.test.mjs',fixtureBlob:'c02566d887ae20be9ed06cf2b88b79b0f1225485',test:'actual exact pinned date-fns closure, compiler spans and strict native/virtual roundtrip',compiler:{...SINGLE,project:{...COMPILER,lib:['lib.es2022.d.ts'],packageType:'module',verbatimModuleSyntax:false}},compilerBasis:'Actual pinned date-fns eight-source transitive relative closure with package metadata/license; strict original/reprint IR and diagnostic/virtual graph parity, native closure both phases with 14 edges and 28 verified bindings, zero diagnostics/omissions, exact matched toDate target evidence and no refused roots. Four files still have opaque descendants, raw AST differences separate. This receipt is date-fns only, not type-fest, entire package, or runtime behavior; third-party source is never executed.',evidenceCommit:CACHE_EVIDENCE,cacheMode:'date-fns-closed',ancillaryPins:cacheCommonPins},
+];
+const cacheModes=Object.freeze({
+  'frozen-six':Object.freeze({envKey:'LIRA_FROZEN_CACHE',sources:6,licenses:3,metadata:0}),
+  'date-fns-closed':Object.freeze({envKey:'LIRA_REAL_CLOSED_CACHE',sources:8,licenses:1,metadata:1}),
+});
 const deepFreeze = value => {if(value && typeof value==='object' && !Object.isFrozen(value)){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value);}return value;};
 // Version 5: only this fixture blob was reviewed/re-pinned. Its named
 // assertion and compiler mode are unchanged; another test in the same file
 // now asserts exact raw module diagnostics. The original mapping above is
 // retained as historical evidence, not accepted as a current fixture pin.
-export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:m));
+export const manifest = deepFreeze([...originalMappings,...extended,...p0,...p0Next,...p0Module,...p0Cache].map(m=>m.caseId==='API-04.graph-native-separate'?{...m,fixtureBlob:'ed366791f0d64d1995405fbd67ba5785ce183df0',evidenceCommit:'5dbd27499d7cb4ae83aa12435bc17261672f872a'}:m));
 const SHA=/^[a-f0-9]{40}$/;
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
@@ -135,7 +157,11 @@ export function assertFixture(root,commit,m) {
   // Only a fixed manifest object may request the second literal spelling.
   // Existing double-quote matching is unchanged; single quote names are
   // simple, exact, top-level declarations, with no escape interpretation.
-  if(m.literalQuote===undefined){
+  if(m.cacheMode==='date-fns-closed'){
+    // Exact guarded fixture declaration only for this fixed real-cache case.
+    if(m.literalQuote!==undefined||/['\\\r\n]/.test(m.test))throw Error('Unsupported fixed cache test declaration');
+    if(!historical.split(/\r?\n/).some(line=>line.startsWith("if(process.env.LIRA_REAL_CLOSED_CACHE)test('"+m.test+"',")))throw Error('Exact guarded cache test declaration absent');
+  } else if(m.literalQuote===undefined){
     if(!historical.includes('test('+JSON.stringify(m.test)+',')) throw Error('Exact test declaration absent');
   } else {
     if(m.literalQuote!=='single'||/['\\\r\n]/.test(m.test)) throw Error('Unsupported fixed test declaration quote');
@@ -172,26 +198,66 @@ export function parseRun(result,name) {
   const canonical=lines.filter(x=>!/^\s*(?:# )?duration_ms[: ]/.test(x)).join('\n');
   return {counts,outputDigest:digest(canonical),digestAlgorithm:'sha256 of normalized TAP excluding durations'};
 }
+// Every fixed cache gate, manifest and preflight helper is pinned at its
+// reviewed source ancestor and current execution commit before any test.
+// The helper itself has a separate ancestor so no self-hash is fabricated.
+export function assertCacheAncillary(root,commit,m) {
+  if(!manifest.includes(m)) throw Error('Mapping is not the fixed allowlisted object');
+  if(m.cacheMode===undefined) return null;
+  if(!Object.hasOwn(cacheModes,m.cacheMode)||!SHA.test(commit??'')) throw Error('Unsupported fixed cache mode or commit');
+  for(const p of m.ancillaryPins){
+    if(!/^tools\/[\w.-]+\.mjs$|^test\/frozen\/[\w.-]+\.json$/.test(p.path)||!SHA.test(p.blob)||!SHA.test(p.evidenceCommit)||!inside(root,resolve(root,p.path))) throw Error('Invalid fixed cache ancillary pin');
+    try{git(root,['merge-base','--is-ancestor',p.evidenceCommit,commit]);}catch{throw Error('Cache ancillary evidence commit is not an ancestor');}
+    if(git(root,['rev-parse',p.evidenceCommit+':'+p.path]).trim()!==p.blob||git(root,['rev-parse',commit+':'+p.path]).trim()!==p.blob) throw Error('Stale cache ancillary pin: '+p.path);
+    if(normalize(readFileSync(resolve(root,p.path),'utf8'))!==normalize(git(root,['show',commit+':'+p.path]))) throw Error('Cache ancillary content differs from committed blob: '+p.path);
+  }
+  return cacheModes[m.cacheMode];
+}
+function checkedCacheOutput(stdout,m,spec) {
+  let value;try{value=JSON.parse(stdout);}catch{throw Error('Malformed fixed cache preflight output');}
+  const keys=(o,expected)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join(',')===expected.sort().join(',');
+  if(!keys(value,['mode','envKey','entries','inputDigest','digestAlgorithm'])||value.mode!==m.cacheMode||value.envKey!==spec.envKey||!Array.isArray(value.entries)||value.digestAlgorithm!=='sha256 of JSON pinned byte observations in manifest order') throw Error('Malformed fixed cache preflight output');
+  const seen=new Set(),counts={source:0,license:0,metadata:0},hex64=/^[a-f0-9]{64}$/;
+  for(const entry of value.entries){
+    if(!keys(entry,['path','role','bytes','gitBlob','sha256'])||typeof entry.path!=='string'||!/^([\w.-]+\/)*[\w.-]+$/.test(entry.path)||entry.path.split('/').some(s=>s==='.'||s==='..')||seen.has(entry.path.toLowerCase())||!Object.hasOwn(counts,entry.role)||!Number.isSafeInteger(entry.bytes)||entry.bytes<=0||!SHA.test(entry.gitBlob)||!hex64.test(entry.sha256))throw Error('Malformed fixed cache byte observation');
+    seen.add(entry.path.toLowerCase());counts[entry.role]++;
+  }
+  if(counts.source!==spec.sources||counts.license!==spec.licenses||counts.metadata!==spec.metadata||value.inputDigest!==digest(JSON.stringify(value.entries)))throw Error('Fixed cache observation counts/digest differ');
+  return value;
+}
+function prepareCache(root,commit,m) {
+  const spec=assertCacheAncillary(root,commit,m);
+  if(!spec)return null;
+  const given=process.env[spec.envKey];
+  if(!given)throw Error('Required cache environment is absent: '+spec.envKey);
+  const env={[spec.envKey]:given};
+  const r=spawnSync(process.execPath,['tools/ts_receipt_cache.mjs',m.cacheMode],{cwd:root,env:{...platformEnv(),...env,NO_COLOR:'1'},encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:4*1024*1024});
+  // No machine-specific absolute path from a child error enters a receipt.
+  if(r.status!==0||r.error||r.signal||(r.stderr??'').trim())throw Error('Fixed cache preflight failed: '+m.cacheMode);
+  return {env,evidence:checkedCacheOutput(r.stdout,m,spec)};
+}
 export function receipt(expected,caseId,{root=ROOT}={}) {
   const m=selectMapping(caseId);
   assertClean(root,expected); assertFixture(root,expected,m);
   const installed=assertCompiler(root,m);
+  const cache=prepareCache(root,expected,m);
   const argv=['--test','--test-reporter=tap','--test-name-pattern','^'+escapeRegex(m.test)+'$',m.fixture];
   // Only platform essentials reach the named test. No inherited NODE_* loader,
   // test selector, coverage/cache path or caller-supplied --env option. PATH
   // and temp/home locations are from the trusted local operating environment;
   // this is not an untrusted-code sandbox or a signature.
-  const env={...platformEnv(),NO_COLOR:'1'};
+  const env={...platformEnv(),...(cache?.env??{}),NO_COLOR:'1'};
   const result=spawnSync(process.execPath,argv,{cwd:root,env,encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
   const measured=parseRun(result,m.test);
   assertClean(root,expected);assertFixture(root,expected,m);
-  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,...(m.evidenceCommit?{evidenceCommit:m.evidenceCommit}:{}),test:m.test,...(m.literalQuote?{literalQuote:m.literalQuote}:{}),compiler:m.compiler,compilerBasis:m.compilerBasis,installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
+  if(cache){assertCompiler(root,m);const after=prepareCache(root,expected,m);if(JSON.stringify(after)!==JSON.stringify(cache))throw Error('Fixed cache evidence changed during test');}
+  return {receiptVersion:1,manifestVersion:VERSION,kind:'local_test_execution',commit:expected,caseId:m.caseId,axes:m.axes,fixture:m.fixture,fixtureBlob:m.fixtureBlob,...(m.evidenceCommit?{evidenceCommit:m.evidenceCommit}:{}),test:m.test,...(m.literalQuote?{literalQuote:m.literalQuote}:{}),compiler:m.compiler,compilerBasis:m.compilerBasis,...(cache?{cacheMode:m.cacheMode,ancillaryPins:m.ancillaryPins,cacheEvidence:cache.evidence}:{}),installedTypescript:installed,node:process.version,argv,exit:0,...measured,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only; not a signature, semantic attestation, approved profile exclusion or release gate. Only this allowlisted authored test ran; trusted local Node and dependencies are prerequisites, not sandbox or cryptographic attestations.'};
 }
 export function receiptBatch(expected,caseIds,{root=ROOT}={}) {
   const selected=selectBatch(caseIds);
   assertClean(root,expected);
   // Validate every exact pin and compiler up front, before any named test.
-  for(const m of selected){assertFixture(root,expected,m);assertCompiler(root,m);}
+  for(const m of selected){assertFixture(root,expected,m);assertCompiler(root,m);prepareCache(root,expected,m);}
   const receipts=selected.map(m=>receipt(expected,m.caseId,{root}));
   assertClean(root,expected);
   return {batchVersion:1,manifestVersion:VERSION,kind:'local_test_execution_batch',commit:expected,caseIds:selected.map(m=>m.caseId),receipts,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Execution only. Each receipt is the same individual fixed-allowlist result; this is not semantic attestation, a signature or a release gate.'};

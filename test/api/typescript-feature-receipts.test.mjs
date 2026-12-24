@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync, realpathSync, symlinkSync, rmdirSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { manifest, selectMapping, selectBatch, assertFixture, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
+import { manifest, selectMapping, selectBatch, assertFixture, assertCacheAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -138,4 +138,72 @@ test('module P0 receipt batch appends exact ancestral cases and admits only two 
   const parent=spawnSync('git',['rev-parse',base+'^'],{cwd:root,encoding:'utf8'});assert.equal(parent.status,0,parent.stderr);
   assert.throws(()=>assertFixture(root,parent.stdout.trim(),next[0]),/not an ancestor/);
   assert.deepEqual(selectBatch([next[8].caseId,manifest[23].caseId,next[0].caseId]),[manifest[23],next[0],next[8]]);
+});
+
+test('two fixed cache receipt modes pin their exact ancillary ancestors without exposing new selectors',()=>{
+  const base='2d4e053aa255b5f4f1aac359e351890ffc56b740', next=manifest.filter(x=>x.evidenceCommit===base);
+  assert.deepEqual(manifest.filter(x=>x.cacheMode!==undefined).map(x=>[x.caseId,x.cacheMode]),[['API-04.frozen-slices','frozen-six'],['API-04.closed-real-maps','date-fns-closed']]);
+  assert.deepEqual(manifest.slice(45,47),next);assert.equal(next.length,2);
+  assert.deepEqual(manifest.filter(x=>x.literalQuote!==undefined).map(x=>x.caseId),['MOD-01.emitted-js-mjs','API-03.type-value-lanes']);
+  for(const entry of next){
+    assert.doesNotThrow(()=>assertFixture(root,current(),entry),entry.caseId);
+    assert.doesNotThrow(()=>assertCacheAncillary(root,current(),entry),entry.caseId);
+    assert.throws(()=>assertCacheAncillary(root,base,entry),/not an ancestor/);
+    assert.throws(()=>assertCacheAncillary(root,current(),{...entry,cacheMode:'other'}),/allowlisted object/);
+    assert.throws(()=>assertFixture(root,current(),{...entry,cacheMode:'other'}),/allowlisted object/);
+    assert.throws(()=>assertFixture(root,current(),{...entry,literalQuote:'single'}),/allowlisted object/);
+    assert.throws(()=>assertCacheAncillary(root,current(),{...entry,ancillaryPins:[...entry.ancillaryPins,{path:'../private',blob:'0'.repeat(40)}]}),/allowlisted object/);
+    assert.throws(()=>parseRun(result(tap(entry.test).replace('# skipped 0','# skipped 1')),entry.test),/counts/);
+  }
+  assert.equal(assertCacheAncillary(root,current(),manifest[0]),null);
+  assert.throws(()=>selectMapping('frozen-six'),/allowlist/);
+  assert.throws(()=>selectBatch([next[0].caseId,'--cache=anything']),/allowlist/);
+});
+
+test('missing designated cache key fails atomic batch preflight without falling back to other environment paths',()=>{
+  const keys=['LIRA_FROZEN_CACHE','LIRA_REAL_CLOSED_CACHE','LIRA_TYPE_FEST_CACHE','LIRA_CACHE','NODE_OPTIONS'];
+  const original=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  try{
+    delete process.env.LIRA_FROZEN_CACHE;delete process.env.LIRA_REAL_CLOSED_CACHE;
+    process.env.LIRA_TYPE_FEST_CACHE='not-the-designated-cache';process.env.LIRA_CACHE='not-the-designated-cache';
+    process.env.NODE_OPTIONS='--require=not-an-allowed-loader';
+    const head=current();
+    assert.throws(()=>receipt(head,'API-04.frozen-slices',{root}),/Required cache environment is absent: LIRA_FROZEN_CACHE/);
+    assert.throws(()=>receiptBatch(head,[manifest[0].caseId,'API-04.closed-real-maps'],{root}),/Required cache environment is absent: LIRA_REAL_CLOSED_CACHE/);
+    const out=[],errors=[];
+    const opts={root,out:x=>out.push(x),err:x=>errors.push(x)};
+    assert.equal(main(['run-batch',head,manifest[0].caseId,'API-04.closed-real-maps'],opts),1);
+    assert.equal(out.length,0);assert.match(errors.at(-1),/Required cache environment is absent/);
+    assert.equal(main(['run',head,'API-04.frozen-slices','--cache=anything'],opts),2);assert.equal(out.length,0);
+  }finally{for(const k of keys){if(original[k]===undefined)delete process.env[k];else process.env[k]=original[k];}}
+});
+
+test('cache preflight fails closed on malformed roots, same-size forged bytes and linked ancestors',()=>{
+  const temp=realpathSync(tmpdir()), dir=mkdtempSync(join(temp,'lira-cache-receipt-test-'));
+  const currentRoot=process.env.LIRA_REAL_CLOSED_CACHE;
+  const link=join(dir,'link'), target=join(dir,'outside');let linked=false;
+  try{
+    mkdirSync(target);mkdirSync(join(target,'sub'));
+    writeFileSync(join(target,'sub','LICENSE.md'),Buffer.alloc(1117,120));
+    const platform=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));
+    const helper=(args,cache)=>spawnSync(process.execPath,['tools/ts_receipt_cache.mjs',...args],{cwd:root,encoding:'utf8',env:{...platform,LIRA_REAL_CLOSED_CACHE:cache,LIRA_TYPE_FEST_CACHE:'forged-unused'},windowsHide:true});
+    const direct=helper(['date-fns-closed'],realpathSync(join(target,'sub')));
+    assert.equal(direct.status,1);assert.equal(direct.stdout,'');assert.match(direct.stderr,/Mismatched pinned cache bytes: LICENSE.md/);assert.ok(!direct.stderr.includes(dir));
+    const badMode=helper(['type-fest'],target);assert.equal(badMode.status,1);assert.equal(badMode.stdout,'');assert.match(badMode.stderr,/Unsupported fixed cache mode/);
+    for(const bad of ['relative/cache',join(dir,'missing'),realpathSync(join(target,'sub'))]){
+      process.env.LIRA_REAL_CLOSED_CACHE=bad;
+      assert.throws(()=>receipt(current(),'API-04.closed-real-maps',{root}),/Fixed cache preflight failed: date-fns-closed/);
+    }
+    try{symlinkSync(target,link,process.platform==='win32'?'junction':'dir');linked=true;}
+    catch(e){if(!['EPERM','EACCES','ENOTSUP'].includes(e.code))throw e;writeFileSync(link,'not a directory');}
+    // An existing directory below a reparse point is still unsafe; a
+    // blocked ancestor on restricted systems also fails the same gate.
+    process.env.LIRA_REAL_CLOSED_CACHE=join(link,'sub');
+    assert.throws(()=>receipt(current(),'API-04.closed-real-maps',{root}),/Fixed cache preflight failed: date-fns-closed/);
+  }finally{
+    if(currentRoot===undefined)delete process.env.LIRA_REAL_CLOSED_CACHE;else process.env.LIRA_REAL_CLOSED_CACHE=currentRoot;
+    if(linked){if(process.platform==='win32')rmdirSync(link);else unlinkSync(link);}
+    const rel=relative(temp,realpathSync(dir));assert.ok(rel.startsWith('lira-cache-receipt-test-')&&!rel.includes(sep)&&!isAbsolute(rel));
+    rmSync(dir,{recursive:true,force:true});
+  }
 });
