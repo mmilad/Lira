@@ -164,6 +164,8 @@ function blockersFor(keyword, target) {
     "ts.type.mapped.optional": () => parse({from:"ts",source:"type M<T> = {[K in keyof T]?: T[K]};"}).ir,
     "ts.type.mapped.remap": () => parse({from:"ts",source:"type M<T> = {[K in keyof T as K extends string ? K : never]: T[K]};"}).ir,
     "ts.type.property_signature": structural,
+    "ts.type.computed_property_signature": () => parse({from:"ts",source:"const key=Symbol(); interface I { [key]: number; }"}).ir,
+    "ts.type.computed_key": () => parse({from:"ts",source:"const key=Symbol(); interface I { [key]: number; }"}).ir,
     "ts.type.method_signature": structural,
     "ts.type.index_signature": structural,
     "ts.type.call_signature": structural,
