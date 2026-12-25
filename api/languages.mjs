@@ -4,6 +4,7 @@
 import { defineLanguage } from "./language-registry.mjs";
 import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
+import { checkedTypeScriptReaderOptions } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
@@ -139,8 +140,7 @@ export function typescriptLanguage(analysis) {
           if (output.errors.length) throw Object.assign(Error(output.errors[0].message), { path: output.errors[0].path });
           return output.code;
         },
-        reimport: (ir, code) => analysis.importTypeScript(code, ir.module.name,
-          { externals: !!ir.module.externals, ...(Object.hasOwn(ir.module, "tsTrivia") ? { sourceTrivia: "preserve" } : {}) }),
+        reimport: (ir, code) => analysis.importTypeScript(code, ir.module.name, checkedTypeScriptReaderOptions(ir)),
       }) } });
 }
 
