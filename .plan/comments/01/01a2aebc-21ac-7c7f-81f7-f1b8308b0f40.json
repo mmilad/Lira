@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aebc-21ac-7c7f-81f7-f1b8308b0f40",
+  "ticketId": "01a2ae34-274e-7165-8ad7-23107d383df1",
+  "body": "Team handoff | criterion4 incremental test implementation | Dot | independent reviewer | Audit exact current matrix semantic case IDs and map bounded authored registered-vs-legacy differential cases to them, with exact c1a4ac5 pre-change receipts. Explicit uncovered IDs, no readiness writes or receipt repins. Add genuine registered-generated explicit module map parity and missing/ambiguous/type-only compiler-oracle controls. Product behavior unchanged; report defects before any product change.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T19:44:54.700Z"
+}
