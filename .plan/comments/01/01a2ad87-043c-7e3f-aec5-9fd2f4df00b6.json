@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad87-043c-7e3f-aec5-9fd2f4df00b6",
+  "ticketId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "body": "Core module-only SDK milestone 176/177/178/179/181 completed on reviewed and verified candidates, including installed actual Node and Deno portable SDK conformance. Umbrella remains open for separately directed optional follow-ons; no new native language/reader, project/maps, hierarchy, config or publication authorization.",
+  "author": "Dot SDK",
+  "createdAt": "2026-12-25T14:07:16.540Z"
+}

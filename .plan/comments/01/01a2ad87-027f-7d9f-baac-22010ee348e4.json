@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad87-027f-7d9f-baac-22010ee348e4",
+  "ticketId": "01a2a976-de97-71fd-abeb-4877ace9a402",
+  "body": "Team handoff | independently verified installed runtime conformance | Dot SDK | coordinator | Exact code f8c9dc0ec5e08e73a2f2f27bbcf28a598f4d96a7 tree adf8ac83eb212d6a6cb285da5b70731cd45dc865, develop 0840054141abe2a7936e1e039e4030eac0881425. Actual fresh local tarball 50 files SHA256 3e196b43d5db837a847cf1c356c6733174e5f5635ff636f42597b56cb43e7626, integrity matches full gate and independent reader. Node24.22.3 strict tsc5.9.3 and actual official Deno2.9.10 check/run TS6.0.3, binary SHA256 428008ea031e5de664a50d321e1f628bde45d6d40d333e861868b1af412340b2, explicit offline empty PATH unique DENO_DIR and actual permission probe denied seven permissions, no optional parsers installed. Independent public mock typed consumer actual byte parity output SHA256 6e59ef2971274c766e1de26d6c578cec342b958a859da58ffb9cbc8b5b8cc9d6. Runtime report SHA256 17b69fe19ad727cdcacd32938e10955e86ce94e837b70befa37f0022e18c8ffa. Strict 15/15 1050/1050 no skips/fails actual browser, package1/1, frozen6/6 strict, closed3+/3-, date-fns8/type-fest4 native closure, actual49 unchanged digest 7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7, manifest13 unchanged, readiness false. Strict report SHA256 09acf3c838cfe98dc99b5ce068888607a16a9fb4c3c0c05cc236a224e27ddbe7. Independent reviewer actual same package/runtime parity approved exact f8c9dc0 no findings. Core module SDK verified; optional project/maps, native writer/reader/pilot, hierarchical imports and config adapter remain separately directed; no npm release or main promotion.",
+  "author": "Dot SDK",
+  "createdAt": "2026-12-25T14:07:16.095Z"
+}
