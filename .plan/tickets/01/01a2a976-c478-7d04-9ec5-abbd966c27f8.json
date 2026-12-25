@@ -5,7 +5,7 @@
   "title": "Expose the minimal public writer definition and converter factory",
   "kind": "task",
   "description": "Define additive public SDK types/subpath, defineWriter helper with conservative defaults, explicit compatibility and capability metadata, and scoped createLira factory preserving existing convert(input, {target}) syntax. Compose built-in optional readers without exposing or requiring private parser internals. No external reader SDK or GDScript implementation.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [
     "planned",
@@ -17,23 +17,23 @@
   "acceptance": [
     {
       "text": "Minimal public consumer and writer examples typecheck using only public imports",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing built-in API and optional parser boundaries stay unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Invalid duplicate or reserved IDs and incompatible plugin definitions refuse",
-      "met": false
+      "met": true
     },
     {
       "text": "No discovery or added unnecessary dependency",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot Planning",
@@ -41,10 +41,19 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:02.776Z",
-  "updatedAt": "2026-12-25T13:45:41.460Z",
-  "assignee": {
-    "agent": "Dot SDK",
-    "claimedAt": "2026-12-25T13:45:41.312Z",
-    "expiresAt": "2026-12-25T16:15:41.312Z"
-  }
+  "updatedAt": "2026-12-25T13:57:36.205Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Public writer registration and scoped converter factory validated and independently reviewed together with module host.",
+    "verifiedBy": "Code 510c516fbb6ba98f998948335a00e8eaf6379ed3, full 1050/1050 and fresh package 1/1 plus independent review.",
+    "changedFiles": [
+      "api/plugin-data.mjs",
+      "api/plugin-host.mjs",
+      "test/api/plugin-host.test.mjs"
+    ],
+    "commits": [
+      "510c516fbb6ba98f998948335a00e8eaf6379ed3"
+    ]
+  },
+  "completedAt": "2026-12-25T13:57:36.205Z"
 }

@@ -200,12 +200,11 @@ checked decoding field-for-field, or JSON output is refused with a blocking
 `unsupported-ir-version`). Other requested targets retain their independent
 outcomes. Native/equality v2 and strict trivia v3 are never silently lowered.
 
-### Initial external IR contract (LIRA-177, contract admission only)
+### Initial external IR contract (LIRA-177)
 
 `@mmilad/lira/plugin` now exports the immutable `portableV1` descriptor
 (profile portable, numeric version 1, revision `lira.portable.v1.r1`) and
-`preparePortableV1({from:"lira" | "json", source})`. This is not yet a writer
-registration or execution API. The contract is intentionally narrower than
+`preparePortableV1({from:"lira" | "json", source})`. The descriptor is used by the local module writer SDK below. The contract is intentionally narrower than
 the built-in portable converters: a module, ordered explicitly typed
 functions with optional export, primitive number/string/boolean parameters
 and result, value returns, corresponding finite literals, references and
@@ -229,3 +228,84 @@ are unaffected. The input is text, not an arbitrary purportedly validated
 object; input/options require plain data records. This is data immutability,
 not sandboxing, execution, or a proof that a future target writer preserves
 semantics. No external runtime support claim is made here.
+
+### Scoped local writer SDK (LIRA-178/179)
+
+A separate trusted module can define a writer using only public imports:
+
+```js
+import { defineWriter, portableV1 } from "@mmilad/lira/plugin";
+export const writer = defineWriter({
+  id: "my-text",
+  accepts: portableV1,
+  supports: [], // this example accepts only an empty module
+  emit({ ir }) {
+    return { files: [{ name: ir.module.name + ".txt", code: ir.module.name }] };
+  },
+});
+```
+
+This illustrative writer names an empty module, not an executable
+translation; a real target must implement the semantics it claims and refuse
+unsupported contexts. A caller imports the writer explicitly:
+
+```js
+import { createLira } from "@mmilad/lira/plugin";
+import { writer } from "./writer.mjs";
+const lira = createLira({ plugins: [writer] });
+const result = lira.convert({ from: "lira", source: "module demo" },
+  { target: ["my-text", "json"] });
+```
+
+The root and existing optional parser APIs remain unchanged. The SDK imports
+no optional parser. To compose the actual built-in readers, import
+`typescript` from `@mmilad/lira/typescript` or `python` from
+`@mmilad/lira/python` and include it in `plugins`. Existing built-in targets
+then work through the corresponding entry point. The initial external
+writer contract is still exclusively portable Lira-v1: native TypeScript
+and Python profiles, strict trivia, opaque and v2 equality are refused for
+external targets even if a built-in can convert them. No native external
+translation or external reader API is claimed.
+
+Writer registration validates exact contract data, known unique supported
+features, API version 1 (default), a concrete plugin SemVer or local-only
+default 0.0.0, and a short lower-case unique non-reserved ID. The definition
+and registry snapshot metadata rather than retaining caller-owned mutable
+arrays or descriptor fields. Scoped registries are independent; no global
+registry, installation, discovery or implicit dependency lookup. Imported
+plugins are trusted synchronous ESM code, not sandboxed. The host rejects
+asynchronous hooks/results; it never evaluates generated output.
+
+For admitted input, the host supplies frozen data: `document`, `ir`,
+`contract`, exact feature occurrences, reader-derived provenance and
+issues, symbols, and `at(path)` / `symbolAt(path)` lookup helpers. No guessed
+source ranges, links, types or symbols. Preflight reports every required
+feature the writer lacks, before calling either hook. Optional
+`check(context)` returns a list of issues (or undefined); a blocking issue
+prevents emit. `emit(context)` returns files and/or issues. A successful
+writer must return at least one file. Writer issues are data-only
+`{code,message,blocking?:boolean,path?:string}`, default blocking. The path
+must exist in the validated IR; only the host attaches target, plugin and
+known original source range. A writer must itself refuse unsupported
+semantic contexts, even after feature checks pass.
+
+Optional `pluginOptions: { [target]: jsonData }` passes only that writer's
+copied, frozen JSON data. `entry:true` and `sourceMap:true` are refused for
+external writers, not silently ignored. An explicit `contractRevision` or
+`documentVersion` must match the admitted external contract; JSON target
+version negotiation is separate. All external result records and arrays
+must be plain, dense, data-only, no extra fields, getters, custom prototypes
+or executable values. An exception or malformed output becomes a generic
+blocking diagnostic without exposing the thrown text or stack.
+
+Output files are virtual relative POSIX names and text. The mixed-target
+host validates names, rejects empty/traversal segments, drive/URI/absolute
+paths, backslashes, controls, reserved Windows aliases, trailing dot/space,
+duplicate names and file/directory conflicts. NFC normalization with a
+conservative upper/lower-case comparison detects virtual collisions. In
+request order the first accepted target owns its paths; a colliding later
+target is refused as a whole. A blocking external issue discards all that
+target's files, without reserving paths; unrelated targets continue and
+the aggregate `ok` is false if any issue blocks. The caller owns actual
+filesystem persistence, symlinks, permissions and cleanup. The host never
+writes, reads additional files, downloads, installs, or runs output.

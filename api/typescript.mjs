@@ -15,3 +15,6 @@ import { compareNativeImports as compareNative, suppliedBareOracle } from "../to
  */
 export const compareNativeImports = input => compareNative(resolveProject, input);
 export { symbolsOf } from "../tools/symbols.mjs";
+
+import { builtinAdapter } from "./builtin-adapter.mjs";
+export const typescript = builtinAdapter("typescript", { parse, convert });

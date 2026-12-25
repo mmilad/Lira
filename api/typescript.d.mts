@@ -147,3 +147,5 @@ export function roundTrip(source: string, moduleName?: string, options?: {source
   issues: Issue[];
   errors: unknown[];
 } & ({ ok: true; code: string } | { ok: false; code: null });
+
+export const typescript: import("./plugin.mjs").BuiltinReader<"typescript">;

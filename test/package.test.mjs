@@ -42,12 +42,22 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   assert.equal(existsSync(join(portable, "node_modules/@lezer/python")), false);
   const source = "module math\ndefine export function twice(x: number) -> number\n  return x * 2";
   const bad = "module math\ndefine function f() -> number\n  return missing";
+  // Separate public writer module, with no private imports and no optional compiler.
+  const writerClient = [
+    'import { defineWriter, portableV1 } from "@mmilad/lira/plugin";',
+    'export const writer = defineWriter({ id:"mock-text", accepts:portableV1, supports:portableV1.features,',
+    '  emit({ir}) { return {files:[{name:ir.module.name+".txt", code:ir.body.map(fn=>fn.name).join(",")}]} } });',
+  ].join("\n");
+  writeFileSync(join(portable, "writer.mjs"), writerClient);
   const client = [
     'import { convert } from "@mmilad/lira";',
-    'import { portableV1, preparePortableV1 } from "@mmilad/lira/plugin";',
+    'import { portableV1, preparePortableV1, createLira } from "@mmilad/lira/plugin";',
+    'import { writer } from "./writer.mjs";',
     'const input = {from:"lira", source:' + JSON.stringify(source) + '} as const;',
     'const contract = preparePortableV1(input, {documentVersion:1, contractRevision:portableV1.revision});',
     'if (!contract.ok || contract.snapshot.document.version !== 1 || !contract.snapshot.features.length || !Object.isFrozen(contract.snapshot.document.ir)) throw Error("Contract admission failed");',
+    'const external = createLira({plugins:[writer]}).convert(input,{target:["mock-text","json"]});',
+    'if (!external.ok || external.files[0]?.code !== "twice" || external.files[0]?.name !== "math.txt") throw Error("Scoped writer failed");',
     'const result = convert(input, {target:["ts","py"]});',
     'if (!result.ok) throw Error(JSON.stringify(result.issues));',
     'const invalid = convert({ from:"lira",source:' + JSON.stringify(bad) + ' }, {target:"py"});',
@@ -64,12 +74,16 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   assert.ok(existsSync(compiler), "Prime the npm cache with npm cache add typescript@5.9.3");
   const tsc = (...files) => node(full, compiler, "--strict", "--module", "NodeNext", "--target", "ES2022", ...files);
   assert.match(node(full, compiler, "--version"), /5\.9\.3/);
+  writeFileSync(join(full, "writer.mts"), writerClient);
+  writeFileSync(join(full, "writer.mjs"), writerClient);
   writeFileSync(join(full, "example.mts"), client + '\n' + [
-    'import { parse, roundTrip } from "@mmilad/lira/typescript";',
+    'import { parse, roundTrip, typescript } from "@mmilad/lira/typescript";',
     'import { convert as python } from "@mmilad/lira/python";',
     'if (!python({from:"py", source:"def ident(x: float) -> float: return x"}, {target:"ts"}).ok) throw Error("Python input failed");',
     'const ts = result.files[0].code;',
     'const checked = parse({from:"ts", source:ts});',
+    'const scoped = createLira({plugins:[typescript,writer]}).convert({from:"ts",source:ts},{target:["mock-text","ts"]});',
+    'if (scoped.ok || scoped.files.length !== 1 || scoped.files[0]?.target !== "ts") throw Error("Native profile was not refused only for external writer");',
     'if (!checked.ok || !checked.links.length || !roundTrip(ts).ok) throw Error("TS analysis failed");',
   ].join("\n"));
   tsc("example.mts");

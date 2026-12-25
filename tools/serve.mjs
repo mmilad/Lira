@@ -14,7 +14,7 @@ async function pythonModule(file) {
 
 const paths = new Set([
   ...lezer.keys(), "/api/python.mjs",
-  "/api/index.mjs", "/api/typescript.mjs", "/api/conversion.mjs",
+  "/api/index.mjs", "/api/typescript.mjs", "/api/conversion.mjs", "/api/builtin-adapter.mjs",
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css", "/playground/favicon.svg",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
   "/playground/worker.mjs", "/playground/typescript.mjs",
