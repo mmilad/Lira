@@ -83,7 +83,7 @@ function emitTsLambda(expr) {
   // LIRA-108 (D106): plain type parameters `<T>(...) =>` (TypeScript only).
   const signature = `${emitTsTypeParams(expr)}(${emitTsParams(expr.params)})${emitTsCallableReturn(expr)} => `;
   // LIRA-84: an object literal body needs parentheses, or it reads as a block.
-  const body = expr.expression ? (["record", "ts.object"].includes(expr.expression.kind) ? `(${emitTsExpr(expr.expression)})` : emitTsExpr(expr.expression)) : `{\n${emitTsBody(expr.body, 1)}}`;
+  const body = expr.expression ? (["map", "record", "ts.object"].includes(expr.expression.kind) ? `(${emitTsExpr(expr.expression)})` : emitTsExpr(expr.expression)) : `{\n${emitTsBody(expr.body, 1)}}`;
   return signature + body;
 }
 
