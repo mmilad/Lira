@@ -1,4 +1,4 @@
-import { convert } from "../api/index.mjs";
+import { createLira } from "../api/plugin.mjs";
 import { wordIssues } from "./editor.mjs";
 
 export function failure(message) {
@@ -10,7 +10,14 @@ function format(d) {
   return prefix ? { ...d, message: prefix + " · " + d.message } : d;
 }
 
-export const options = { target: ["lira", "ir", "ts", "py", "description"] };
+const options = { target: ["lira", "ir", "ts", "py", "description"] };
+
+/** Convert for the preview in a registry with the given language readers. */
+export function converter(...plugins) {
+  const lira = createLira({ plugins });
+  return input => lira.convert(input, options);
+}
+const convert = converter();
 
 // The JSON editor shows the unwrapped IR. Versioned JSON remains valid input.
 export function render(result) {
@@ -36,7 +43,7 @@ export function render(result) {
 }
 
 export function preview(source) {
-  const result = convert({ from: "lira", source }, options);
+  const result = convert({ from: "lira", source });
   if (result.ir) {
     const issues = wordIssues(source);
     if (issues.length) return { issues };
@@ -47,7 +54,7 @@ export function preview(source) {
 export function previewJSON(source, checked) {
   if (source.length > 1000000) return failure("JSON DSL exceeds 1,000,000 characters.");
   const input = { from: "json", source };
-  const result = convert(input, options);
+  const result = convert(input);
   if (checked && result.issues.some(d => d.code === "requires-python")) return checked({ ...input, reader: "py" });
   if (checked && result.issues.some(d => d.code === "requires-typescript")) return checked(input);
   return render(result);

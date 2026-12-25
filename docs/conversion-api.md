@@ -132,7 +132,7 @@ Code often uses names defined somewhere Lira cannot see. Pass `externals: true` 
 
 ## Read-only consumers
 
-Lira has no plugin API. Separate tools such as Pointer and Recognizer read results from the ESM entries `@mmilad/lira/typescript` and `@mmilad/lira/python` (with their optional dependencies installed), or `@mmilad/lira` for Lira and JSON. The installed package test checks this contract with strict TypeScript (LIRA-71).
+Reading results needs no plugin. The plugin API is only for writers (see [Scoped local writer SDK](#scoped-local-writer-sdk-lira-178179)). Separate tools such as Pointer and Recognizer read results from the ESM entries `@mmilad/lira/typescript` and `@mmilad/lira/python` (with their optional dependencies installed), or `@mmilad/lira` for Lira and JSON. The installed package test checks this contract with strict TypeScript (LIRA-71).
 
 - For TS or Python source input, `spans`, issue `start`/`end` and map `source` ranges are half-open UTF-16 offsets into `source` (JavaScript `slice`, not bytes or code points). They are keyed by IR path and valid for one revision only. Parse again after any edit.
 - JSON re-import is not source input. Do not assume its offsets refer to the original source text; original source spans need not be present, notably for Python-profile JSON. A refusal still carries its IR `path`, but the original position may be unavailable. Keep the source parse result if you need original ranges.

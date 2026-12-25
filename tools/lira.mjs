@@ -2,10 +2,11 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { parseArgs } from "node:util";
-import { convert } from "@mmilad/lira";
+import { createLira } from "@mmilad/lira/plugin";
 
+const targets = ["ts", "py", "lira", "json", "ir", "description", "facts", "keywords"];
 const usage = [
-  "lira convert <file|-> [--from lira|json|ts|py] --target ts|py|lira|json|ir|description|facts|keywords",
+  "lira convert <file|-> [--from lira|json|ts|py] --target " + targets.join("|"),
   "lira compile <file|-> --target ts|py",
   "lira <ts|py|dsl|json|ir|describe|facts|check> <file|-> [moduleName]",
   "Use --from for stdin, --module for TypeScript or Python input and --entry for an authored application.",
@@ -22,6 +23,20 @@ async function sourceAPI() {
   } catch (error) {
     throw Error("Source analysis requires TypeScript 5.9.3. " + error.message);
   }
+}
+
+const pythonAPI = () => import("@mmilad/lira/python");
+
+// Parsers load only for input that needs them. JSON names its reader by refusing.
+async function convert(input, options) {
+  const scoped = (...plugins) => createLira({ plugins }).convert(input, options);
+  if (input.from === "ts") return scoped((await sourceAPI()).typescript);
+  if (input.from === "py") return scoped((await pythonAPI()).python);
+  const result = scoped();
+  const requires = code => result.issues.some(d => d.code === code);
+  if (requires("requires-python")) return scoped((await pythonAPI()).python);
+  if (requires("requires-typescript")) return scoped((await sourceAPI()).typescript);
+  return result;
 }
 
 async function main() {
@@ -56,14 +71,15 @@ async function main() {
     console.log(json({ ok: result.ok, issues: result.issues, errors: result.errors, diagnostics: result.before.diagnostics }));
     return result.ok ? 0 : 1;
   }
-  const input = { from, source, moduleName };
-  const options = { target, entry: values.entry };
-  let result = convert(input, options);
-  if (from === "py" || result.issues.some(d => d.code === "requires-python")) {
-    result = (await import("@mmilad/lira/python")).convert(input, options);
-  }
-  if (result.issues.some(d => d.code === "requires-typescript")) {
-    result = (await sourceAPI()).convert(input, options);
+  // A scoped host takes an unknown target for a missing plugin. The command
+  // line has no plugins, so it still reads the input and reports a bad request.
+  const known = targets.includes(target);
+  const result = await convert({ from, source, ...(moduleName === undefined ? {} : { moduleName }) },
+    { target: known ? target : "ir", ...(values.entry ? { entry: true } : {}) });
+  if (!known && result.ir) {
+    result.ok = false;
+    result.issues.push({ origin: "api", code: "invalid-request", severity: "error", blocking: true,
+      message: "Specify distinct supported targets and boolean entry and sourceMap options." });
   }
   if (result.issues.length) console.error(json(result.issues));
   if (!result.ok) return result.issues.some(d => d.code === "invalid-request") ? 2 : 1;

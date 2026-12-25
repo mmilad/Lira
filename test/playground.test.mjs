@@ -221,3 +221,22 @@ test("playground summaries, generated files and target issues match CLI output",
     }
   }
 });
+
+test("the page itself never loads an optional parser", () => {
+  const seen = new Set();
+  (function visit(url) {
+    if (seen.has(url.pathname)) return;
+    seen.add(url.pathname);
+    // Static imports only: the worker loads its parser with import().
+    const { statements } = ts.createSourceFile(url.pathname, fs.readFileSync(url, "utf8"), ts.ScriptTarget.Latest);
+    for (const { moduleSpecifier } of statements) {
+      if (!moduleSpecifier) continue;
+      const ref = moduleSpecifier.text;
+      assert.match(ref, /^\.{1,2}\//, url.pathname + " imports " + ref);
+      visit(new URL(ref, url));
+    }
+  })(new URL("../playground/app.mjs", import.meta.url));
+  const loaded = name => [...seen].some(path => path.endsWith(name));
+  assert.ok(loaded("/api/plugin-host.mjs"));
+  for (const name of ["/api/typescript.mjs", "/api/python.mjs", "/bidirectional/import.mjs", "/bidirectional/python.mjs", "/bidirectional/platform.mjs"]) assert.equal(loaded(name), false, name);
+});
