@@ -5,47 +5,62 @@
   "title": "Preserve native callback function-type binders and explicit type grouping",
   "kind": "feature",
   "description": "TYPE-05.function-type and TYPE-01.type-grouping strict native TypeScript source syntax fidelity. Actual pinned VS Code arraysFind.ts MonotonousArray class [3708,4851) strict reader succeeds but strict writer refuses original AST: callback annotation [4247,4267), AST path /0/7/1/1, FunctionType (item: T) => boolean becomes ParenthesizedType ((p0: T) => boolean). Minimal doc-bearing export class C<T> with m(predicate:(item:T)=>boolean):void{} shows sole callback-type drift without expression normalization. Existing shared kind:function import.mjs near 325 and ts-type-spelling.mjs near 159 lose names and insert unconditional outer grouping. Design reviewed bounded strict-only direct ordinary named function or method parameter annotation whose root is FunctionType or an explicit ParenthesizedType chain ending in FunctionType. Prefer existing native ts.function with actual simple identifier binder names/explicit simple primitive or locally bound named parameter and return types, plus existing ts.paren for exact authored wrapper grouping. Reuse sameTypeSyntax(n,emitTsType(value)) and existing hasExternalTypeUse/diagnostic-preserving spelling guards; class-local generic T is an intended positive. No newly admitted default/rest/optional/this/predicate/generic callback/overload/destructuring/escaped identifier/comment-bearing/invalid or unproved external compiler forms; existing complex native type lane unchanged. Native callback binder spelling/spans are type syntax facts, not runtime symbol, link, inferred type or semantics. Maintain shared kind:function portable/D071 and default legacy TS unchanged. Marker-driven internal strict v3 profile, e.g. optional tsTrivia.typeSyntax:\"function-binders-v1\", only when new bounded direct annotation actually admitted. Old v3 absent marker decodes and reprints in legacy strict annotation mode, preserving old shared p0/grouping IR and maps; exact prior reader must refuse new table marker shape. New marked strict source import, checked base and final reimport (even when strictTriviaOutput strips table), JSON validation/emit and conversion sourceMap reimport select consistent internal marker mode. No public caller option, standalone sidecar or unrelated IR rewrite. Fail closed on forged or noncanonical marker, marker with no newly admitted annotation, forged binder/path/group/version/shape or unchanged-policy mismatch, without inventing new support for old documents. Prior v1/v2 and v3 complex native forms remain valid. No external/portable admission for strict profile. Pinned isolated original callback type drift must recover at actual span but other three raw expression grouping defects and all strict no-AST-change checks remain unresolved in LIRA-193; do not normalize AST or claim whole-file readiness. Current schema6 variant registry pins tools/bidirectional/index.mjs in callable-self and trivia-line-gap: modifying it requires a separately reviewed explicit successor schema preserving actual prior schema reconstruction and historical origin blobs, six actual partial reports/digests and old 49 receipt inventory. Current ts-type-spelling.mjs pinned for trivia remains unchanged if reusing existing native emit forms; scan all current mappings/shared pins for other changed paths. Preserve installed Node/Deno SDK dual outputs and LIRA-189 legacy native oracle. Do not silently repin or broaden expression/language/plugin/Recognizer scope.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "LIRA-190 made the actual class-member doc readable; callback function type binder spelling and gratuitous ParenthesizedType now independently block strict raw-AST fidelity in the isolated class. Existing tickets cover related type structure but no dedicated binder/grouping fidelity follow-up.",
   "acceptance": [
     {
       "text": "Exact pinned arraysFind absolute callback span and raw AST path reproduced, authored simple generic class callback with leading doc admits real binder spelling and preserves ungrouped plus explicit wrapper chains through existing ts.function/ts.paren with no arbitrary inferred metadata",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact compiler node and name-only binder/type spans with UTF16 original/generated source maps, compiler lexical/type binder ownership but no fabricated runtime symbol or fact, sameTypeSyntax and diagnostic/spelling guard plus honest isolation of remaining pinned expression drift",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored direct ordinary function/method explicit simple callback positive controls across different binder names and grouping including p0, type diagnostics and actual class-local T, existing native complex lane and portable/D071/default legacy behavior unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Negative controls for default/rest/optional/this/predicate/generic callback/overload/destructuring/escaped identifier/comment-bearing/invalid or unproved external compiler forms preserve old support or refuse without adding new lane, no public API or portable widening",
-      "met": false
+      "met": true
     },
     {
       "text": "Optional canonical v3 strict marker only when new lane actually used, consistent internal mode for original source/base/final checked reimport, JSON and sourceMap, reject no-op, forged marker/binder/path/group/version/shape and unchanged-policy mismatch, exact archived prior reader rejects new marker while accepting old v3 absence and old v1/v2/complex-native document controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact design and product review, actual hosted strict15 with real Chrome, fresh package and Node/Deno SDK dual output parity, original raw AST/IR/diagnostic/link gate never weakened and remaining whole-file strict refusal accurately measured",
-      "met": false
+      "met": true
     },
     {
       "text": "Explicit reviewed current index.mjs helper pin successor schema if changed, reconstruct old policy and origin blobs, preserve historical manifests and actual49 ordered caseId/outputDigests plus six actual partial proof per-ID outputs with no external attestation or readiness claim",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-25T20:31:29.706Z",
-  "updatedAt": "2026-12-25T20:47:32.462Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-25T20:47:32.352Z",
-    "expiresAt": "2026-12-25T22:47:32.352Z"
-  }
+  "updatedAt": "2026-12-25T21:08:12.034Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact independently reviewed bounded callback type binder/grouping and explicit historical schema7 successor verified, all seven scoped criteria met; parent TypeScript readiness still open.",
+    "verifiedBy": "PR103 exact608d766 tree0de4941, strict hosted15/15 full1087/1087 and actual Chrome, fresh package and Node/Deno dual digest, frozen6/closed3+/3-/date-fns8/type-fest4, actual49 and six partial digest parity, independent product and schema7 review; no readiness claim.",
+    "changedFiles": [
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "608d766b5e679154dd327babc32b7a4cf39d9ab7"
+    ]
+  },
+  "completedAt": "2026-12-25T21:08:11.807Z"
 }

@@ -1,7 +1,7 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
-import { nativeCandidateDescriptor } from "./native-projections.mjs";
+import { nativeCandidateDescriptor, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
@@ -42,11 +42,10 @@ function nativeDeclarationCandidate(value) {
 // compiler reimport. A source conversion also checks the actual original raw
 // AST/diagnostic identity; JSON has no original source provenance to claim.
 const strictTrivia = ir => Object.hasOwn(ir.module??{},"tsTrivia");
-const readerOptions = ir => ({externals:!!ir.module.externals,...(strictTrivia(ir)?{sourceTrivia:"preserve"}:{})});
 function strictTriviaOutput(ir,source) {
   const table=validateSourceTrivia(ir),base={...ir,module:{...ir.module}};delete base.module.tsTrivia;
   const normalized=emitTypeScript(hasNativeDeclarationProjection(base)?nativeDeclarationCandidate(base):base);
-  const baseline=importTypeScript(normalized,ir.module.name,readerOptions(base));
+  const baseline=importTypeScript(normalized,ir.module.name,readerOptions(ir,true));
   if(!equalData(base,baseline.ir))throw Error("Native trivia structural candidate would change the IR");
   const file=compileUnit(normalized).file,code=insertSourceTrivia(file,base,baseline.spans,table);
   const check=importTypeScript(code,ir.module.name,readerOptions(ir));
