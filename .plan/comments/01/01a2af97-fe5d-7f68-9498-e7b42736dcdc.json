@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af97-fe5d-7f68-9498-e7b42736dcdc",
+  "ticketId": "01a2af37-554b-7aa3-8bc1-ccbb0826b5b1",
+  "body": "DOT: Priority correction on verified latest develop e84f3da4e3f1118212c3d154479bcf86faddc5fe after Claude #106 integration (PR119). Prior actual authored probes on ccbacf50 confirmed silent portable TS undefined/void vs Python fresh dict and native unreplayable JSON. Re-run exact repro on new registry base before product. Narrow shared emitter only; LIRA198 remains unclaimed next, LIRA196 strict general arrow scope unchanged. Product/test review separate, expected one schema9 emitter helper pin needs separate reviewed succession. No registry/CLI/playground or other ticket scope.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T23:45:03.582Z"
+}

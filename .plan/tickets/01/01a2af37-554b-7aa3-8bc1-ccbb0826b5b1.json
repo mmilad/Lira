@@ -4,23 +4,31 @@
   "number": 199,
   "title": "Preserve empty object arrow expression instead of a block body (GitHub #114)",
   "kind": "bug",
-  "description": "FUNC-03.expression-arrow. Reproduced export const f=()=>({}) default IR expression map then writer =>{} reparses empty body, explicit refusal. Target only existing emitter lambda expression-body map empty object grouping, preserve existing record and ts.object behavior and true block arrow. Test default/shared/native old document and authored portable JS/lambda empty map versus actual undefined return, no general strict arrow grouping extension (LIRA196 separate). Exact pinned helper review if emitter changes, no broad shape reinterpretation.",
-  "status": "todo",
-  "priority": "high",
+  "description": "FUNC-03.expression-arrow. Correct confirmed silent allowed portable runtime corruption first, then LIRA198 explicit native target refusal. On actual ccbacf50 preflight, authored Lira module m / define constant f = (lambda() -> inferred: map()) and authored portable v1 JSON replay returned ok=true but TS emitted (() => {}) (undefined result) while Python emitted lambda: {} (fresh dict). Native export const f=()=>({}) correctly imports lambda.expression.kind=map with entries=[] yet checked TS refuses structural mismatch and public JSON-only emits an unreplayable document. Actual compiler5.9.3 declaration () => {} becomes () => void, annotated arrow gains TS2355, contextual type gains TS2322. One bounded correction to tools/emitters.mjs emitTsLambda expression body grouping: include existing map alongside record and ts.object, no raw keyword rewrite or global map emitter change. V1 map() supports empty literals only, do not admit nonempty map. Preserve existing IR, native/portable JSON versions, true block arrow, explicit return block, nonempty record and computed ts.object, async exact projection. Test direct native, registered scoped and bare SDK/root authored Lira/JSON, compile/validate, emitted native JSON replay and generated/original source maps without invented provenance, actual compiler declaration and second virtual consumer, runtime fresh identity/undefined distinctions and callback/nested arrows once. Typed/contextual/generic routes where currently supported, Python unchanged except corrected native path where formerly false-refused. Default normalization of nested parentheses permitted only under prior modeled IR, strict canonical source already in writer form may succeed actual raw AST/dx/links equality, bare or extra inner grouping and unsupported internal comment still explicit refusal through original gate. No new marker, public API, broad arrow grouping or generic opaque unwrap, LIRA196 separate. Preserve archived prior accepted native/shared documents, old portable v1 remains valid with corrected TS return semantics and same Python output, old native empty expression map formerly unreplayable now checked, previous reader still refuses that document. Do not repair genuine true block into expression, alter async projection, or infer record/map widening. No registry/CLI/playground changes or LIRA198 product. Re-scan actual current schema9 pins and all corpus/manifest outputs. At ccbacf50 only trivia-line-gap tools/emitters.mjs helper pin d9f3049b2faa221a69d24bfb00b82934524ad9fc requires explicit separately reviewed successor, preserve exact prior policy reconstruction. Actual 48 corpus files, 40 matrix authored sources, 20 project TS files contained zero direct empty expression arrow roots, so no frozen/manifest change expected, compare exact prior outputs and only reviewed genuine differences if proven. Independent product reviewer, actual strict hosted gate and installed Node/Deno. No readiness claim.",
+  "status": "in_progress",
+  "priority": "urgent",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "acceptance": [
     {
-      "text": "Exact default native empty-map arrow roundtrip or clear refusal and record/nonempty/control true block semantics",
+      "text": "Exact default native empty-map arrow roundTrip/source and registered conversion plus compile/validate and JSON source replay agree on existing expression shape and source/generated ranges, no original provenance on JSON, prior native reader refuses previously unreplayable document",
       "met": false
     },
     {
-      "text": "Authored runtime distinguishes fresh empty object from undefined and checked old native/shared documents, no broad strict arrow projection",
+      "text": "Authored portable root and bare SDK Lira/v1 JSON generation returns fresh empty object on actual JS and fresh dict on actual Python, Python output unchanged, true block arrow still undefined, callback or nested arrow runtime identity and no duplicate evaluation",
       "met": false
     },
     {
-      "text": "Independent exact review/strict gate and explicit historical pin successor only where required",
+      "text": "Actual compiler5.9.3 declarations plus second virtual consumer preserve inferred empty object, explicit annotated, contextual and generic behavior with no new diagnostics, true block remains void and valid old record/nonempty computed and async exact projection remain unchanged",
+      "met": false
+    },
+    {
+      "text": "Narrow shared emitter expression-map grouping only, old accepted native/shared v1/v2/v3 docs keep same representation, nonempty map refused as before, strict canonical source raw AST/diagnostic/links equality when possible and prior noncanonical grouping/internal-comment explicit refusals retained, no general strict arrow expansion",
+      "met": false
+    },
+    {
+      "text": "Independent exact product review and actual hosted strict15 real Chrome, installed Node/Deno parity, exact schema9 helper pin succession preserving prior registry and all actual49/six partial per-ID results, historical LIRA189 corpus/frozen receipts immutable, no readiness claim",
       "met": false
     }
   ],
@@ -28,14 +36,21 @@
     "https://github.com/mmilad/Lira/issues/114"
   ],
   "createdAt": "2026-12-25T21:59:28.843Z",
-  "updatedAt": "2026-12-25T22:06:26.831Z",
+  "updatedAt": "2026-12-25T23:45:04.237Z",
   "repro": {
     "steps": [
-      "RoundTrip export const f=()=>({})",
-      "Compare export const f=()=>({a:1})",
-      "Check generated arrow expression versus empty block"
+      "Convert authored Lira lambda() -> inferred: map() through root and bare SDK to TS and Python, execute both and compare fresh object identity",
+      "Replay prior authored portable v1 JSON",
+      "RoundTrip native export const f=()=>({}) and compare public native JSON-only replay",
+      "Compare actual compiler declaration and second consumer, annotated/contextual and true block control"
     ],
-    "expected": "An expression-bodied arrow returning a fresh object remains that shape, or explicit refusal.",
-    "actual": "Empty map written as unparenthesized braces, reparses as block, roundTrip refuses."
+    "expected": "Every supported expression-body map returns a fresh object/dict with correct declaration and native replay, while true block arrow still returns undefined, and unsupported strict grouping remains explicit refusal.",
+    "actual": "Portable public conversion and v1 JSON replay report success while TS emits empty block and returns undefined, Python returns fresh dict. Actual compiler declaration becomes void. Native direct roundTrip refuses and successful native JSON-only output cannot be replayed."
+  },
+  "why": "The previous native false refusal hides a verified supported portable silent miscompile: actual TS returns undefined and emits void declaration whereas actual Python returns new empty dict. Public native JSON-only also outputs unreplayable data. Both preflights confirmed correctness priority before #113, which still explicitly refuses native output rather than silently changing supported portable behavior.",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T23:45:04.124Z",
+    "expiresAt": "2026-12-26T01:45:04.124Z"
   }
 }
