@@ -5,7 +5,7 @@
   "title": "Implement the validated module writer host with per-target refusal",
   "kind": "task",
   "description": "Implement explicit instance registration and routing, exact compatibility negotiation, host-validated immutable revision snapshot with path/feature/link/symbol helpers, all-blocker preflight and optional contextual check, emit and validated result envelope. Default foreign opaque refusal. Explicit trusted synchronous local execution only. No implicit I/O, generated execution or isolation claim.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [
     "planned",
@@ -17,23 +17,23 @@
   "acceptance": [
     {
       "text": "Independent mock writer succeeds through createLira.convert on bounded authored cases",
-      "met": false
+      "met": true
     },
     {
       "text": "Preflight spy confirms no invocation on invalid schema/profile/version/feature and opaque controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Contextual refusal and independent mixed-target outcomes correct",
-      "met": false
+      "met": true
     },
     {
       "text": "Mutation/exceptions/partial files and invalid or colliding path controls fail safely",
-      "met": false
+      "met": true
     },
     {
       "text": "No generated execution or implicit filesystem/network and old API gate passes",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot Planning",
@@ -41,5 +41,19 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:04.993Z",
-  "updatedAt": "2026-12-24T19:11:04.993Z"
+  "updatedAt": "2026-12-25T13:57:37.665Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Validated module host preflight, immutable data, path/result validation, contextual refusal and independent target outcomes independently verified.",
+    "verifiedBy": "Exact code 510c516fbb6ba98f998948335a00e8eaf6379ed3; strict 15/15, 1050/1050, fresh package and independent correction tests.",
+    "changedFiles": [
+      "api/plugin-data.mjs",
+      "api/plugin-host.mjs",
+      "test/api/plugin-host.test.mjs"
+    ],
+    "commits": [
+      "510c516fbb6ba98f998948335a00e8eaf6379ed3"
+    ]
+  },
+  "completedAt": "2026-12-25T13:57:37.665Z"
 }
