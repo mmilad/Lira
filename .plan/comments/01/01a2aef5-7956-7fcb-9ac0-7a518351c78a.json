@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aef5-7956-7fcb-9ac0-7a518351c78a",
+  "ticketId": "01a2aee6-c7ab-7b96-bfd7-716a0192ece5",
+  "body": "Team handoff | implementation design reviewed | Dot | independent exact reviewer pending | exact published base 983b08ae056a4f9530d4c70fc50f8ab9f10322d0, branch dot/ts-strict-callback-binders. Refined existing ticket with a strict-only direct simple function/method callback type lane using existing native ts.function plus ts.paren, canonical optional marker with explicit absence compatibility and old-reader fail-closed, shared/D071/default legacy unchanged. Implementation must preserve mode across base/final reimport and conversion maps and reject forged/no-op metadata, with exact compiler binder spans not invented runtime links. Any changed current index.mjs proof helper pin requires separate versioned successor preserving old registry policies and exact origins, all actual49 and six proof outputs. Do not mix LIRA193 expression grouping. Publish plan-only first, reconcile exact develop, then implement within bounded lane with independent review and complete hosted gate.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T20:47:32.694Z"
+}
