@@ -5,7 +5,7 @@
   "title": "Verify public writer package compatibility and conformance",
   "kind": "task",
   "description": "Verify the initial module-only SDK before any optional project or source-map extension. Create independent package consumer/conformance fixtures and compatibility guide using only public SDK imports and minimal converter/writer calls. Actual Node and Deno package use, precise contract and numeric/context negatives, path/output validation and trust boundaries. Preserve strict TypeScript gate and historical receipts. No public npm release without separate authorization. LIRA-180 is a later optional milestone, not a prerequisite.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [
     "planned",
@@ -41,5 +41,10 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:09.463Z",
-  "updatedAt": "2026-12-24T19:13:22.994Z"
+  "updatedAt": "2026-12-25T13:59:03.857Z",
+  "assignee": {
+    "agent": "Dot SDK",
+    "claimedAt": "2026-12-25T13:59:03.705Z",
+    "expiresAt": "2026-12-25T16:29:03.705Z"
+  }
 }
