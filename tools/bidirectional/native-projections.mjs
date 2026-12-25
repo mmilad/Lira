@@ -24,13 +24,14 @@ export const isNativeExpressionProjection = n => objectNode(n) &&
 const computedProjection = n => n.op === "ts.computed_member" || Object.hasOwn(n, "nativeComputedText");
 const computedTypeProjection = n => n.kind === "ts.computed_property_signature";
 const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText");
-const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n);
+export const isStrictGroupedExpression = n => objectNode(n) && ["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group"].includes(n.kind);
+const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -89,7 +90,21 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
   const options={externals:!!ir.module.externals};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
+    options[strictExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictExpressionProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
 }
+
+// The checked writer may emit these exact expressions without adding its
+// usual opaque-expression parentheses. Only the private in-process candidate
+// is branded; JSON shape and caller-provided syntax strings cannot opt in.
+const strictExpressionCandidates=new WeakSet();
+export function strictExpressionCandidate(text) {
+  if(typeof text!=="string"||!text.trim())throw Error("Missing native grouped expression spelling");
+  const candidate={kind:"opaque",language:"ts",syntax:"StrictGroupedExpression",text};
+  strictExpressionCandidates.add(candidate);return candidate;
+}
+export const isStrictExpressionCandidate=n=>objectNode(n)&&strictExpressionCandidates.has(n);
+export const strictExpressionProfile="authored-groups-v1";
+export const strictExpressionReadMode=Symbol("checked native expression grouping reader");

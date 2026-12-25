@@ -179,6 +179,12 @@ export type NativeIifeChain = {kind:"ts.iife_chain";base:NativeIife;segments:Nat
 export type NativeGeneratorExpression = {kind:"ts.generator_expression";receiver:"dynamic";name?:string;params:Parameter[];returns:TypeRef|null;typeParams?:string[];typeBounds?:TypeBound[];body:Statement[];text:string};
 export type NativeYield = {kind:"ts.yield";delegate:boolean;expr:Expression|null;text:string};
 export type NativeAwait = {kind:"ts.await";expr:Expression;text:string};
+/** Checked native expression spelling, explicit grouping and structured operands. */
+export type NativeGroupedExpression =
+  | {kind:"ts.grouped_binary";operator:"+"|"-"|"*"|"/"|"<"|">"|"<="|">="|"==="|"!=="|"&&"|"||";left:Expression;right:Expression;text:string}
+  | {kind:"ts.grouped_unary";operator:"!"|"-";expr:Expression;text:string}
+  | {kind:"ts.grouped_conditional";condition:Expression;question:"?";then:Expression;colon:":";else:Expression;text:string}
+  | {kind:"ts.expression_group";open:"(";expr:Expression;close:")";text:string};
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -195,7 +201,7 @@ export type Expression =
   | Invoke
   | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string }
   | NativeCallable | NativeIife | NativeIifeChain | NativeAwait | NativeGeneratorExpression | NativeYield
-  | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
+  | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: ArrayElement[] }
@@ -312,6 +318,9 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
  * Absolute UTF-16 ranges live in the parsed unit's spans, not serialized IR. */
 export interface NativeSourceTrivia {
   kind: "ts.trivia";
+  /** Optional checked native syntax profiles; old v3 documents may omit either. */
+  typeSyntax?: "function-binders-v1";
+  exprSyntax?: "authored-groups-v1";
   gaps: {/** Present only for an exact nested statement-list owner. */ owner?: string; left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string}|{kind:"ts.comment";form:"doc";text:string;owner:string;ordinal:number})[]}[];
   /** Comments already contained in an exact emitted text owner; never emitted twice. */
   covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];

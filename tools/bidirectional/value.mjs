@@ -54,6 +54,7 @@ export function value(e) {
     case "ts.new": return "new " + value(e.target) + (e.typeArgs ? "<type arguments>" : "") + "(" + args(e.args) + ")";
     case "ts.typeof": return "typeof " + value(e.expr);
     case "ts.instanceof": case "ts.in": case "ts.nullish": return "(" + value(e.left) + " " + (e.kind === "ts.nullish" ? "??" : e.kind.slice(3)) + " " + value(e.right) + ")";
+    case "ts.grouped_binary": case "ts.grouped_unary": case "ts.grouped_conditional": case "ts.expression_group":
     case "ts.binary_operator": case "ts.assignment_expression": case "ts.update_expression": case "ts.delete": case "ts.bitwise_not": case "ts.unary_plus": case "ts.template": return e.text;
     case "ts.object": return "{" + e.properties.map(p => p.property === "spread" ? "..."+value(p.value) : p.property === "shorthand" ? value(p.value) : (p.property === "computed" ? "["+value(p.key)+"]" : p.key.form === "number" ? String(p.key.value) : p.key.form === "name" ? p.key.text : JSON.stringify(p.key.text)) + ": "+value(p.value)).join(", ") + "}";
     default: return unhandled(e);

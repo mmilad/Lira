@@ -4,9 +4,9 @@ import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
 import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
-import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
+import { directivePlan, moduleMarker, compilerComments } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
-import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode } from "./native-projections.mjs";
+import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictExpressionProfile, strictExpressionReadMode } from "./native-projections.mjs";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
@@ -415,7 +415,7 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve" } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve" } = {}) {
   if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
@@ -436,7 +436,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
   const typeContext = createTypeReadContext({file, checker, diagnostics}, origins);
-  const strictBinders=new WeakSet(),typeSyntaxLeaves=new WeakMap();
+  const strictBinders=new WeakSet(),strictExpressions=new WeakSet(),typeSyntaxLeaves=new WeakMap(),expressionSyntaxLeaves=new WeakMap();
   const scopeNames = new Map();
   const references = [];
   const ambiguousNativeSymbols = new Set();
@@ -854,8 +854,86 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(forClauseDepth)reject(n,"Await in unsupported loop header");
     return mark(n,{kind:"ts.await",expr:expr(n.expression),text:n.getText()});
   }
+  // Strict native expression islands: only the regular operands of proven
+  // ordinary expression sites participate. A receiver, assignment target,
+  // default parameter, unsupported operator or nested callable is not a site.
+  const strictBinaryTokens=new Set(["+","-","*","/","<",">","<=",">=","===","!==","&&","||"]);
+  const strictIdentifier=n=>ts.isIdentifier(n)&&n.getText(file)===n.text;
+  const strictOperator=n=>ts.isBinaryExpression(n)&&strictBinaryTokens.has(n.operatorToken.getText(file));
+  const strictPrefix=n=>ts.isPrefixUnaryExpression(n)&&[K.ExclamationToken,K.MinusToken].includes(n.operator);
+  const strictRootKind=n=>strictOperator(n)||strictPrefix(n)||ts.isConditionalExpression(n)||ts.isParenthesizedExpression(n);
+  function strictSimpleReceiver(n){
+    return strictIdentifier(n)||n.kind===K.ThisKeyword||ts.isPropertyAccessExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&strictIdentifier(n.name)&&strictSimpleReceiver(n.expression);
+  }
+  function strictSyntax(n) {
+    if(strictOperator(n))return strictSyntax(n.left)&&strictSyntax(n.right);
+    if(strictPrefix(n))return strictSyntax(n.operand);
+    if(ts.isConditionalExpression(n))return strictSyntax(n.condition)&&strictSyntax(n.whenTrue)&&strictSyntax(n.whenFalse);
+    if(ts.isParenthesizedExpression(n))return strictSyntax(n.expression);
+    if(strictSimpleReceiver(n))return true;
+    if(ts.isCallExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&!n.typeArguments&&strictSimpleReceiver(n.expression))return n.arguments.every(strictSyntax);
+    if(ts.isElementAccessExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&strictSimpleReceiver(n.expression))return strictSyntax(n.argumentExpression);
+    return ts.isStringLiteral(n)||ts.isNumericLiteral(n)&&Number.isFinite(Number(n.text))||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind);
+  }
+  const strictExpressionSites=new WeakMap();
+  let actualExpressionComments;
+  function strictExpressionSite(n) {
+    let root=n,p=n.parent;
+    for(;p;root=p,p=p.parent){
+      if(strictOperator(p)&&(root===p.left||root===p.right)||strictPrefix(p)&&root===p.operand||ts.isConditionalExpression(p)&&[p.condition,p.whenTrue,p.whenFalse].includes(root)||ts.isParenthesizedExpression(p)&&root===p.expression)continue;
+      if(ts.isCallExpression(p)&&p.arguments.includes(root)&&strictSimpleReceiver(p.expression)&&!p.typeArguments&&!ts.isOptionalChain(p)||ts.isElementAccessExpression(p)&&root===p.argumentExpression&&strictSimpleReceiver(p.expression)&&!ts.isOptionalChain(p))continue;
+      break;
+    }
+    if(!p)return false;
+    if(strictExpressionSites.has(root))return strictExpressionSites.get(root);
+    const safe=()=>{
+      if(!(ts.isReturnStatement(p)&&p.expression===root||ts.isIfStatement(p)&&p.expression===root||ts.isVariableDeclaration(p)&&p.initializer===root&&ts.isVariableDeclarationList(p.parent)&&ts.isVariableStatement(p.parent.parent)||ts.isBinaryExpression(p)&&p.operatorToken.kind===K.EqualsToken&&root===p.right&&ts.isExpressionStatement(p.parent)&&strictSimpleReceiver(p.left)))return false;
+      const statement=ts.isVariableDeclaration(p)?p.parent.parent:ts.isBinaryExpression(p)?p.parent:p;
+      if(!ts.isBlock(statement.parent))return false;
+      let owner=p;
+      while(owner&&!ts.isFunctionLike(owner))owner=owner.parent;
+      if(!owner||!owner.body||!ts.isBlock(owner.body)||!owner.name||!strictIdentifier(owner.name)||owner.asteriskToken||owner.modifiers?.some(m=>[K.AsyncKeyword,K.Decorator].includes(m.kind)))return false;
+      if(!(ts.isFunctionDeclaration(owner)&&owner.parent===file||ts.isMethodDeclaration(owner)&&ts.isClassDeclaration(owner.parent)&&owner.parent.parent===file))return false;
+      const symbol=checker.getSymbolAtLocation(owner.name);
+      if(!symbol||symbol.declarations?.length!==1||symbol.declarations[0]!==owner)return false;
+      if(duplicateDiagnostics.some(d=>d.start<owner.end&&owner.getStart(file)<d.end))return false;
+      actualExpressionComments??=compilerComments(file);
+      if(actualExpressionComments.some(c=>c.pos<root.end&&root.getStart(file)<c.end))return false;
+      return strictSyntax(root);
+    };
+    const accepted=safe();strictExpressionSites.set(root,accepted);return accepted;
+  }
+  const strictExpressionKinds=new Set(["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group","ref","member","literal","call","index"]);
+  function strictExpression(n) {
+    if(!expressionMode||!strictRootKind(n)||!strictExpressionSite(n))return null;
+    const before=checkpoint();
+    const child=node=>{
+      const v=expr(node);
+      if(!strictExpressionKinds.has(v.kind)||containsOpaque(v))reject(node,"Unproved native grouped operand");
+      return v;
+    };
+    try{
+      let v, leaves;
+      if(strictOperator(n)){
+        v={kind:"ts.grouped_binary",operator:n.operatorToken.getText(file),left:child(n.left),right:child(n.right),text:n.getText(file)};
+        leaves={operator:n.operatorToken};
+      }else if(strictPrefix(n)){
+        const token=n.getFirstToken(file);
+        v={kind:"ts.grouped_unary",operator:token.getText(file),expr:child(n.operand),text:n.getText(file)};
+        leaves={operator:token};
+      }else if(ts.isConditionalExpression(n)){
+        v={kind:"ts.grouped_conditional",condition:child(n.condition),question:"?",then:child(n.whenTrue),colon:":",else:child(n.whenFalse),text:n.getText(file)};
+        leaves={question:n.questionToken,colon:n.colonToken};
+      }else{
+        v={kind:"ts.expression_group",open:"(",expr:child(n.expression),close:")",text:n.getText(file)};
+        leaves={open:n.getFirstToken(file),close:n.getLastToken(file)};
+      }
+      strictExpressions.add(v);expressionSyntaxLeaves.set(v,leaves);return mark(n,v);
+    }catch(error){if(!(error instanceof Unsupported))throw error;rollback(before);return null;}
+  }
   const expr = guard(modelExpr, "kind");
   function modelExpr(n) {
+    const grouped=strictExpression(n);if(grouped)return grouped;
     if(ts.isFunctionExpression(n)&&n.asteriskToken)return nativeGenerator(n);
     if(ts.isYieldExpression(n))return nativeYield(n);
     if(ts.isFunctionExpression(n)||(ts.isArrowFunction(n)&&n.modifiers?.some(m=>m.kind===K.AsyncKeyword)))return nativeCallable(n);
@@ -1700,12 +1778,14 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     }
     const paths = new WeakMap();
     const spans = {};
-    let usedStrictBinders=false;
+    let usedStrictBinders=false,usedStrictExpressions=false;
     function index(value, path) {
       if (!value || typeof value !== "object") return;
       paths.set(value, path);
       if (origins.has(value)) spans[path] = range(origins.get(value));
       if(strictBinders.has(value))usedStrictBinders=true;
+      if(strictExpressions.has(value))usedStrictExpressions=true;
+      if(expressionSyntaxLeaves.has(value))for(const [k,n] of Object.entries(expressionSyntaxLeaves.get(value)))spans[path+"/"+k]=range(n);
       if(typeSyntaxLeaves.has(value))for(const [k,n] of Object.entries(typeSyntaxLeaves.get(value)))spans[path+"/"+k]=range(n);
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
@@ -1713,6 +1793,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(sourceTrivia==="preserve"){
       const trivia=collectSourceTrivia(file,ir,spans);ir.module.tsTrivia=trivia.table;
       if(usedStrictBinders)ir.module.tsTrivia.typeSyntax=strictBinderProfile;
+      if(usedStrictExpressions)ir.module.tsTrivia.exprSyntax=strictExpressionProfile;
       Object.assign(spans,trivia.ranges);
     }
     const links = finalizeLexicalLinks({

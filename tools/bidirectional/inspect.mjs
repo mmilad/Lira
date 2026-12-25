@@ -208,15 +208,15 @@ export function operations(ir) {
         // No guessed property existence, deletion success or getter read.
         break;
       }
-      case "unary": child("expr"); break;
-      case "binary": {
+      case "unary": case "ts.grouped_unary": case "ts.expression_group": child("expr"); break;
+      case "binary": case "ts.grouped_binary": {
         child("left"); const from=events.length; child("right");
         // Syntactic RHS events may be skipped. A deferred nested callable
         // owns its own scope rather than inheriting the surrounding branch.
-        if(["and","or"].includes(n.op))for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        if(["and","or"].includes(n.op)||["&&","||"].includes(n.operator))for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
         break;
       }
-      case "conditional": {
+      case "conditional": case "ts.grouped_conditional": {
         child("condition"); const from=events.length; child("then"); child("else");
         for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
         break;
