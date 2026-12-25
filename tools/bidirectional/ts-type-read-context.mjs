@@ -82,6 +82,20 @@ export function createTypeReadContext({file, checker, diagnostics}, origins) {
     const symbol=checker.getSymbolAtLocation(p.name);
     return !!symbol && !!(symbol.flags&ts.SymbolFlags.TypeParameter) && symbol.declarations?.includes(p)===true;
   };
+  // LIRA-187: only a real named import alias or a local checker-confirmed
+  // literal/unique-symbol identifier is admitted as exact computed type
+  // syntax. The isolated alias may be unresolved across files; this is not
+  // evidence of its value type or actual target identity.
+  const ownsComputedTypeKey = n => {
+    if(n.getSourceFile()!==file || !checker || !ts.isIdentifier(n) || n.getText()!==n.text) return false;
+    const symbol=checker.getSymbolAtLocation(n);
+    if(!symbol) return false;
+    const local=(symbol.declarations??[]).filter(d=>d.getSourceFile()===file);
+    if(symbol.flags&ts.SymbolFlags.Alias) return local.some(ts.isImportSpecifier);
+    if(!local.length) return false;
+    const flags=checker.getTypeAtLocation(n).flags;
+    return !!(flags&(ts.TypeFlags.UniqueESSymbol|ts.TypeFlags.StringLiteral|ts.TypeFlags.NumberLiteral));
+  };
   // Compare actual raw compiler AST, not normalized parentheses or inferred types.
   function sameTypeSyntax(n, spelling) {
     const candidate=ts.createSourceFile("type.ts","type __Lira = "+spelling+";",ts.ScriptTarget.ES2022,true);
@@ -89,5 +103,5 @@ export function createTypeReadContext({file, checker, diagnostics}, origins) {
     function shape(node){const a=[node.kind];if(typeof node.text==="string")a.push(node.text);if(ts.isTemplateLiteralToken(node))a.push(node.rawText);ts.forEachChild(node,c=>{a.push(shape(c));});return a;}
     return JSON.stringify(shape(n))===JSON.stringify(shape(candidate.statements[0].type));
   }
-  return { origins, hasInternalTypeTrivia, ownsTypeBinder, sameTypeSyntax, hasExternalTypeUse, inExternalTypeApplication, hasStructuralDiagnostic, hasFunctionFormDiagnostic, hasGenericFormDiagnostic, tupleHasFormDiagnostic };
+  return { origins, hasInternalTypeTrivia, ownsTypeBinder, ownsComputedTypeKey, sameTypeSyntax, hasExternalTypeUse, inExternalTypeApplication, hasStructuralDiagnostic, hasFunctionFormDiagnostic, hasGenericFormDiagnostic, tupleHasFormDiagnostic };
 }

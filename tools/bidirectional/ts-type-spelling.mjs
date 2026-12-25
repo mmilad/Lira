@@ -51,6 +51,17 @@ export function emitNativeTypeMember(m) {
     if(!keys("name","type","readonly","optional") || !name || !m.type || !bool("readonly") || !bool("optional")) throw Error("Invalid native property signature");
     return `${m.readonly?"readonly ":""}${m.name}${m.optional?"?":""}: ${emitTsType(m.type)};`;
   }
+  // Only for the reader's exact spelling checks. The public raw unit
+  // emitter guards this projection; the fixed checked candidate substitutes
+  // the retained text and reimports the complete original IR.
+  if(m.kind==="ts.computed_property_signature") {
+    const key=m.key, id=key?.identifier;
+    if(!keys("key","type","readonly","optional","text") || !m.type || !bool("readonly") || !bool("optional") ||
+       key?.kind!=="ts.computed_type_key" || Object.keys(key).some(k=>!["kind","identifier"].includes(k)) ||
+       !id || Object.keys(id).some(k=>k!=="name") || typeof id.name!=="string" || !CHAIN_NAME.test(id.name) ||
+       typeof m.text!=="string" || !m.text.trim())throw Error("Invalid native computed type member");
+    return m.text;
+  }
   if (m.kind==="ts.index_signature") {
     if(!keys("parameter","type","readonly") || !m.type || !bool("readonly") || !m.parameter || m.parameter.name==="this" || m.parameter.optional || m.parameter.rest) throw Error("Invalid native index signature");
     return `${m.readonly?"readonly ":""}[${emitNativeFunctionParameter(m.parameter)}]: ${emitTsType(m.type)};`;

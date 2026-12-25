@@ -135,7 +135,19 @@ function nativeTypeMember(context, n) {
     if (context.hasStructuralDiagnostic(n)) reject(n,"Compiler-diagnosed signature stays exact text");
     if (ts.isPropertySignature(n) && n.type && !n.initializer) {
       const modifiers=flags(n,["readonly"]);
-      value={kind:"ts.property_signature",name:identifier(n.name),type:type(context, n.type,true),...(modifiers.readonly?{readonly:true}:{}),...(n.questionToken?{optional:true}:{})};
+      if(ts.isComputedPropertyName(n.name)) {
+        const name=n.name.expression;
+        if(!context.ownsComputedTypeKey(name))reject(n,"Unsupported computed type key stays exact text");
+        const identifierValue={name:identifier(name)};
+        const key={kind:"ts.computed_type_key",identifier:identifierValue};
+        const computedType=type(context,n.type,true);
+        if(!computedType || computedType.kind==="opaque")reject(n,"Unsupported computed member type stays exact text");
+        // Type-only syntax: do not record a reference in the runtime lexical
+        // graph or claim a property symbol/value. Both original compiler spans
+        // are real; the full member spelling preserves uncertain diagnostics.
+        context.origins.set(identifierValue,name);context.origins.set(key,n.name);
+        value={kind:"ts.computed_property_signature",key,type:computedType,...(modifiers.readonly?{readonly:true}:{}),...(n.questionToken?{optional:true}:{}),text:n.getText()};
+      } else value={kind:"ts.property_signature",name:identifier(n.name),type:type(context, n.type,true),...(modifiers.readonly?{readonly:true}:{}),...(n.questionToken?{optional:true}:{})};
     } else if (ts.isIndexSignatureDeclaration(n) && n.parameters.length===1 && !n.typeParameters) {
       const modifiers=flags(n,["readonly"]);
       const parameter=nativeSignatureParameters(context, n)[0];

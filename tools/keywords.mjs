@@ -27,6 +27,7 @@ function nativeTypeMemberKeywords(members,path,out) {
     const at=`${path}/members/${i}`;
     if(m.kind==="opaque") {out.push({keyword:opaqueKeyword(m),path:at});return;}
     out.push({keyword:"ts.type."+m.kind.slice(3),path:at});
+    if(m.kind==="ts.computed_property_signature")out.push({keyword:"ts.type.computed_key",path:at+"/key"});
     if(m.readonly) out.push({keyword:"ts.type.member.readonly",path:at});
     if(m.optional) out.push({keyword:"ts.type.member.optional",path:at});
     nativeTypeParameterKeywords(m.typeParameters,at,out);
@@ -405,6 +406,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.mapped.remap", description: "Mapped key remapping type" },
   { id: "ts.type.type_literal", description: "Native TypeScript structural type literal" },
   { id: "ts.type.property_signature", description: "TypeScript type-only property signature" },
+  { id: "ts.type.computed_property_signature", description: "Exact TypeScript computed identifier property signature" },
+  { id: "ts.type.computed_key", description: "Type-only computed property name syntax, not a runtime read or value identity" },
   { id: "ts.type.method_signature", description: "TypeScript type-only method signature" },
   { id: "ts.type.index_signature", description: "TypeScript type-only index signature" },
   { id: "ts.type.call_signature", description: "TypeScript type-only callable signature" },
@@ -508,6 +511,8 @@ const HINTS = {
   "ts.type.interface.heritage": "Native interface heritage cannot be converted to a shared type (LIRA-130).",
   "ts.type.type_literal": "Native structural type literals have no equivalent portable type (LIRA-130).",
   "ts.type.property_signature": "Native structural property signatures are TypeScript-only (LIRA-130).",
+  "ts.type.computed_property_signature": "Native computed type property signatures retain their exact TypeScript spelling (LIRA-187).",
+  "ts.type.computed_key": "A computed type name has no portable property identity (LIRA-187).",
   "ts.type.method_signature": "Native type-only method signatures are TypeScript-only (LIRA-130).",
   "ts.type.index_signature": "An index signature describes a TypeScript structural type; no portable equivalent is proven (LIRA-130).",
   "ts.type.call_signature": "TypeScript type-only call signatures are not portable callables (LIRA-130).",
