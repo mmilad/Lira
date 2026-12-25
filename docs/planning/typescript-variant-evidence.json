@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -8,7 +8,8 @@
   "sharedPins": [
     {
       "path": "package.json",
-      "blob": "9652061e89f42d9572a71887beb12b70bda01e17"
+      "blob": "dac4e76047a574049fef7aa2b2f83e47c43d1105",
+      "originCommit": "a74721712b8992076bceb8a5fdb866d701a3e336"
     },
     {
       "path": "package-lock.json",
@@ -16,8 +17,8 @@
     },
     {
       "path": "tools/ts_feature_receipts.mjs",
-      "blob": "29b32532db253401bf475b52a09a070935c241e6",
-      "originCommit": "03da9254f7cb2231ccfb886dc58f5144bb60264e"
+      "blob": "e55c0eb9f861f4464e7b78d79b29643c64bcf83f",
+      "originCommit": "df444c79829428ddac0792f85b552a57feda2512"
     },
     {
       "path": "tools/ts_matrix_git_facts.mjs",
@@ -60,7 +61,8 @@
       "helperPins": [
         {
           "path": "api/typescript.mjs",
-          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+          "blob": "2b3df64deae4f72d33175813f12da6a6e5271214",
+          "originCommit": "021922afdbb1160d83b5628895bf1cc48a672cba"
         }
       ],
       "outputDigest": "1e656d64ce155e52526d219db2832c87ec3596f66d4194e92b98569452894e40",
@@ -101,7 +103,8 @@
       "helperPins": [
         {
           "path": "api/typescript.mjs",
-          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+          "blob": "2b3df64deae4f72d33175813f12da6a6e5271214",
+          "originCommit": "021922afdbb1160d83b5628895bf1cc48a672cba"
         }
       ],
       "outputDigest": "7b822d65fd5cd09b6a44f9b5bc8fbc1e4af573cc191829e3858e36ace2b54afb",
@@ -137,7 +140,8 @@
       "helperPins": [
         {
           "path": "api/typescript.mjs",
-          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+          "blob": "2b3df64deae4f72d33175813f12da6a6e5271214",
+          "originCommit": "021922afdbb1160d83b5628895bf1cc48a672cba"
         }
       ],
       "outputDigest": "c444cc48158db041ca9377bcaef37bf84aafa3d0bcbb6a06b020fcacd9fbe99f",
@@ -172,7 +176,8 @@
       "helperPins": [
         {
           "path": "api/typescript.mjs",
-          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+          "blob": "2b3df64deae4f72d33175813f12da6a6e5271214",
+          "originCommit": "021922afdbb1160d83b5628895bf1cc48a672cba"
         }
       ],
       "outputDigest": "909804bb1fe7bfdff41168ed79ec7689fec849cab58e31dac4b5c57f4fe4ac77",
@@ -216,7 +221,8 @@
       "helperPins": [
         {
           "path": "api/typescript.mjs",
-          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+          "blob": "2b3df64deae4f72d33175813f12da6a6e5271214",
+          "originCommit": "021922afdbb1160d83b5628895bf1cc48a672cba"
         },
         {
           "path": "tools/bidirectional/index.mjs",
@@ -255,7 +261,8 @@
       "helperPins": [
         {
           "path": "api/typescript.mjs",
-          "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+          "blob": "2b3df64deae4f72d33175813f12da6a6e5271214",
+          "originCommit": "021922afdbb1160d83b5628895bf1cc48a672cba"
         },
         {
           "path": "api/index.mjs",
@@ -272,8 +279,8 @@
         },
         {
           "path": "tools/bidirectional/ts-type-spelling.mjs",
-          "blob": "a4f97ba2be3bcaa7e735472d6c4995e6359a74dc",
-          "originCommit": "abbf9c6a81c8e77b5c56ba722e28ac902aeb81da"
+          "blob": "50cc872b8958b19c9b933fee4174d622b6dff2fe",
+          "originCommit": "b25370efc9f3d58d5832a40f3bea292625c558d6"
         },
         {
           "path": "tools/bidirectional/dsl.mjs",
@@ -358,6 +365,63 @@
         "path": "tools/emitters.mjs",
         "blob": "d18b576845b659618f16a69d2ef8a72f0dbc453a",
         "originCommit": "63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"
+      }
+    ]
+  },
+  "previousSchema5": {
+    "schemaVersion": 5,
+    "registryCommit": "ea4a9a666dab562cf4a4e2bfbf4ce641ce56baa1",
+    "registryBlob": "1ebf1f104b329d90288d735b30f5675a67e947b6",
+    "policyDigest": "0dfd9ffc4992016114147955eb953ee19e1a950b8a3abeb0039df8b8bbea5592",
+    "manifestVersion": 13,
+    "manifestDigest": "75dccd52fd71ac4deb6c3c9254fa9f56dfb380ba733b50d9abd47f9ff390d49b",
+    "supersededPins": [
+      {
+        "scope": "shared",
+        "path": "package.json",
+        "blob": "9652061e89f42d9572a71887beb12b70bda01e17"
+      },
+      {
+        "scope": "shared",
+        "path": "tools/ts_feature_receipts.mjs",
+        "blob": "29b32532db253401bf475b52a09a070935c241e6",
+        "originCommit": "03da9254f7cb2231ccfb886dc58f5144bb60264e"
+      },
+      {
+        "proofId": "cycle-live",
+        "path": "api/typescript.mjs",
+        "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+      },
+      {
+        "proofId": "cycle-eager-tdz",
+        "path": "api/typescript.mjs",
+        "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+      },
+      {
+        "proofId": "cycle-project",
+        "path": "api/typescript.mjs",
+        "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+      },
+      {
+        "proofId": "host-decoy",
+        "path": "api/typescript.mjs",
+        "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+      },
+      {
+        "proofId": "callable-self",
+        "path": "api/typescript.mjs",
+        "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "api/typescript.mjs",
+        "blob": "6671773bf9b84c22e59a3610f43d3ba4aa7c2b0a"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/bidirectional/ts-type-spelling.mjs",
+        "blob": "a4f97ba2be3bcaa7e735472d6c4995e6359a74dc",
+        "originCommit": "abbf9c6a81c8e77b5c56ba722e28ac902aeb81da"
       }
     ]
   }
