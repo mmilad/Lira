@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af95-9cbd-7cea-a02f-7137a6370c39",
+  "ticketId": "01a2af37-61ea-7cce-88ba-6169b2e9dfae",
+  "body": "Claude completed private source-reader and target-writer registry separation, including exact LIRA197 integration. Dot independently reviewed and verified the exact hosted PR119 tree; public contracts and zero-plugin write policy preserved.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T23:42:27.517Z"
+}
