@@ -79,3 +79,17 @@ export const hasNativeConstructorProjection = n => contains(n, v =>
   constructorStatements.includes(v.op) || callableExpressions.includes(v.kind) || generatorProjection(v));
 export const hasNativeConstructorOperatorDefault = n => contains(n, v =>
   nativeOperatorDefaults.includes(v.kind) || v.op === "ts.operator_statement");
+
+// LIRA-192: internal, compiler-free profile selection for strict checked
+// reimports. The public source input still has only sourceTrivia: preserve.
+// A v3 document without this marker must continue to use its original reader.
+export const strictBinderProfile = "function-binders-v1";
+export const strictBinderReadMode = Symbol("checked native function binder reader");
+export function checkedTypeScriptReaderOptions(ir,base=false) {
+  const options={externals:!!ir.module.externals};
+  if(Object.hasOwn(ir.module,"tsTrivia")){
+    options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
+    if(!base)options.sourceTrivia="preserve";
+  }
+  return options;
+}

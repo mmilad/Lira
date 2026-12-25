@@ -6,7 +6,7 @@ import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
-import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault } from "./native-projections.mjs";
+import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode } from "./native-projections.mjs";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
@@ -415,7 +415,7 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve" } = {}) {
   if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
@@ -436,6 +436,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
   const typeContext = createTypeReadContext({file, checker, diagnostics}, origins);
+  const strictBinders=new WeakSet(),typeSyntaxLeaves=new WeakMap();
   const scopeNames = new Map();
   const references = [];
   const ambiguousNativeSymbols = new Set();
@@ -551,12 +552,45 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     return mark(n, value);
   }
 
+  // LIRA-192: strict-only direct ordinary callable parameter annotation.
+  // Read only the bounded formerly shared D071 shape, using the existing
+  // exact native function/paren forms. Never declare its binders as runtime
+  // symbols. The marker is determined only from surviving modeled IR.
+  function strictCallbackType(p) {
+    if(!binderMode||!p.type||p.modifiers?.length||p.initializer||p.questionToken||p.dotDotDotToken||!ts.isIdentifier(p.name)||p.name.getText()!==p.name.text)return null;
+    const owner=p.parent,method=ts.isMethodDeclaration(owner),fn=ts.isFunctionDeclaration(owner);
+    if(!method&&!fn||!owner.name||!ts.isIdentifier(owner.name)||owner.name.getText()!==owner.name.text||!owner.body||owner.asteriskToken||owner.questionToken||owner.modifiers?.some(m=>m.kind===K.Decorator||m.kind===K.AsyncKeyword))return null;
+    if(fn&&owner.parent!==file||method&&(!ts.isClassDeclaration(owner.parent)||owner.parent.parent!==file||owner.parent.members.some(m=>m.name&&ts.isComputedPropertyName(m.name))))return null;
+    const symbol=checker.getSymbolAtLocation(owner.name);
+    if(symbol?.declarations?.length!==1||symbol.declarations[0]!==owner)return null;
+    const root=p.type;let inner=root;
+    while(ts.isParenthesizedTypeNode(inner))inner=inner.type;
+    if(!ts.isFunctionTypeNode(inner)||inner.typeParameters||!inner.type||typeContext.hasInternalTypeTrivia(root)||typeContext.hasFunctionFormDiagnostic(inner)||typeContext.hasStructuralDiagnostic(root)||typeContext.hasExternalTypeUse(root)||typeContext.inExternalTypeApplication(root))return null;
+    function simpleType(n){
+      if(primitive.has(n.kind))return true;
+      if(!ts.isTypeReferenceNode(n)||n.typeArguments||!ts.isIdentifier(n.typeName)||n.typeName.getText()!==n.typeName.text)return false;
+      const s=checker.getSymbolAtLocation(n.typeName),ds=s?.declarations??[];
+      return ds.length===1&&ds[0].getSourceFile()===file&&!(s.flags&ts.SymbolFlags.Alias)&&(ts.isTypeParameterDeclaration(ds[0])||ts.isTypeAliasDeclaration(ds[0])||ts.isInterfaceDeclaration(ds[0])||ts.isClassDeclaration(ds[0]));
+    }
+    if(!simpleType(inner.type)||inner.parameters.some(a=>{
+      if(a.parent!==inner||!ts.isIdentifier(a.name)||a.name.getText()!==a.name.text||a.name.text==="this"||a.dotDotDotToken||a.questionToken||a.initializer||a.modifiers?.length||!a.type||!simpleType(a.type))return true;
+      const s=checker.getSymbolAtLocation(a.name);return s?.declarations?.length!==1||s.declarations[0]!==a;
+    }))return null;
+    const value=type(typeContext,root,true);let leaf=value;
+    while(leaf?.kind==="ts.paren")leaf=leaf.type;
+    if(leaf?.kind!=="ts.function"||containsOpaque(value)||!typeContext.sameTypeSyntax(root,emitTsType(value)))return null;
+    // Native type objects already own their exact ranges. Record primitive
+    // name/type leaves only for this lane, without changing old type spans.
+    leaf.params.forEach((v,i)=>typeSyntaxLeaves.set(v,{name:inner.parameters[i].name,type:inner.parameters[i].type}));
+    typeSyntaxLeaves.set(leaf,{returns:inner.type});
+    strictBinders.add(value);return value;
+  }
   // LIRA-108: ordinary identifier parameters may be optional, defaulted or rest.
   function modelParameter(n, exact = false) {
     if (n.modifiers || !ts.isIdentifier(n.name) || n.name.getText() === "this" ||
         (n.questionToken && n.initializer) || (n.dotDotDotToken && (n.questionToken || n.initializer)))
       reject(n, "Expected a plain parameter");
-    const value = declare(n, { name: identifier(n.name), type: type(typeContext, n.type, exact) });
+    const value = declare(n, { name: identifier(n.name), type: (!exact&&strictCallbackType(n))||type(typeContext, n.type, exact) });
     if (n.dotDotDotToken) value.rest = true;
     if (n.questionToken) value.optional = true;
     if (n.initializer) {
@@ -1666,15 +1700,20 @@ function analyze(source, moduleName, { externals = false, sourceTrivia } = {}) {
     }
     const paths = new WeakMap();
     const spans = {};
+    let usedStrictBinders=false;
     function index(value, path) {
       if (!value || typeof value !== "object") return;
       paths.set(value, path);
       if (origins.has(value)) spans[path] = range(origins.get(value));
+      if(strictBinders.has(value))usedStrictBinders=true;
+      if(typeSyntaxLeaves.has(value))for(const [k,n] of Object.entries(typeSyntaxLeaves.get(value)))spans[path+"/"+k]=range(n);
       for (const [k, child] of Object.entries(value)) index(child, path + "/" + k);
     }
     index(ir, "");
     if(sourceTrivia==="preserve"){
-      const trivia=collectSourceTrivia(file,ir,spans);ir.module.tsTrivia=trivia.table;Object.assign(spans,trivia.ranges);
+      const trivia=collectSourceTrivia(file,ir,spans);ir.module.tsTrivia=trivia.table;
+      if(usedStrictBinders)ir.module.tsTrivia.typeSyntax=strictBinderProfile;
+      Object.assign(spans,trivia.ranges);
     }
     const links = finalizeLexicalLinks({
       references, paths, scopeNames, opaqueNodes, signatureNodes,

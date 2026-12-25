@@ -1,6 +1,7 @@
 import { registerLifecycle } from "./builtin-adapter.mjs";
 import { emitDSL, importDSL, printDSL, readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
+import { checkedTypeScriptReaderOptions } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { blockerIssues, keywordReport } from "../tools/keywords.mjs";
@@ -158,7 +159,7 @@ export function createAPI(analysis, python) {
     // marker characters into the TypeScript compiler or invent child offsets.
     if(target==="ts"&&hasNativeDeclarationProjection(ir)) {
       if(!analysis)return null;
-      const generated=analysis.importTypeScript(code,ir.module.name,{externals:!!ir.module.externals,...(Object.hasOwn(ir.module,"tsTrivia")?{sourceTrivia:"preserve"}:{})});
+      const generated=analysis.importTypeScript(code,ir.module.name,checkedTypeScriptReaderOptions(ir));
       if(!equalData(ir,generated.ir))return null;
       return Object.entries(generated.spans).map(([path,range])=>({path,...range,...(spans[path]&&(!Object.hasOwn(ir.module,"tsTrivia")||unit.jsonSource===undefined)?{source:{path,...spans[path]}}:{})}))
         .sort((a,b)=>a.start-b.start||b.end-a.end);
