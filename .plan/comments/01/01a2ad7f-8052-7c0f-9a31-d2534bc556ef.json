@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad7f-8052-7c0f-9a31-d2534bc556ef",
+  "ticketId": "01a2a976-de97-71fd-abeb-4877ace9a402",
+  "body": "Team handoff | installed runtime conformance | Dot SDK | independent reviewer | Review only. Exact develop ee593641eb821fa7b82c32c9088553a4b401c3ce, branch dot/sdk-package-conformance. Test fresh independent installed module writer package with actual Node24 and Deno2; no optional project/maps/reader/native external support claim or npm publishing.",
+  "author": "Dot SDK",
+  "createdAt": "2026-12-25T13:59:04.018Z"
+}
