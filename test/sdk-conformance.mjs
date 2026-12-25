@@ -87,11 +87,47 @@ try {
   assert.equal(checkedTree(),tree,"Repository tree changed during conformance.");
   const result=JSON.parse(nodeOut);
   assert.equal(result.contract,"lira.portable.v1.r1");assert.deepEqual(result.hooks,{checks:3,emits:2});
+  // LIRA-189 supplemental native consumer, separate install and permission
+  // boundary. The original portable install, seven denials, output bytes
+  // and digest above are unchanged. TS uses its real compiler lib files.
+  const native=join(work,"native"), nativeCache=join(work,"native-deno-cache");
+  mkdirSync(native);mkdirSync(nativeCache);
+  writeFileSync(join(native,"package.json"),JSON.stringify({name:"independent-native-sdk-consumer",private:true,type:"module"}));
+  npmRun(native,"install","--offline","--ignore-scripts","--no-audit","--no-fund","--omit=optional","--save-exact",tarball,"typescript@"+exactCompiler);
+  assert.ok(existsSync(join(native,"node_modules","typescript","lib","typescript.js")));
+  assert(!existsSync(join(native,"node_modules","@lezer/python")),"Native TS consumer loaded Python parser");
+  assert.equal(readJson(join(native,"package-lock.json")).packages["node_modules/@mmilad/lira"].integrity,integrity);
+  for(const name of ["native-consumer.mts","native-permissions.mts"]) copyFileSync(join(fixtures,name),join(native,name));
+  writeFileSync(join(native,"deno.json"),JSON.stringify({nodeModulesDir:"manual",compilerOptions:{strict:true}}));
+  run(process.execPath,[tsc,"--strict","--noEmit","--module","NodeNext","--target","ES2022","native-consumer.mts"],native,npmEnv);
+  const nativeNodeOut=run(process.execPath,["native-consumer.mts"],native,npmEnv);
+  const nativeEnv={...denoEnv,DENO_DIR:nativeCache};
+  const nativeDeno=(...args)=>run(deno,args,native,nativeEnv);
+  nativeDeno("check",...imports,"native-consumer.mts","native-permissions.mts");
+  const lib=join(native,"node_modules","typescript","lib");
+  // TypeScript 5.9.3 reads these watch/debug environment names on import.
+  // They are all absent in the sanitized nativeEnv; grant only these names,
+  // not ambient environment access. Portable permissions remain all denied.
+  const compilerEnv=["TSC_WATCHFILE","TSC_NONPOLLING_WATCHER","TSC_WATCHDIRECTORY","NODE_INSPECTOR_IPC","VSCODE_INSPECTOR_OPTIONS","NODE_ENV",
+    ...["POLLINGINTERVAL","POLLINGCHUNKSIZE","UNCHANGEDPOLLTHRESHOLDS"].flatMap(key=>["LOW","MEDIUM","HIGH"].map(level=>`TSC_WATCH_${key}_${level}`))];
+  assert.ok(compilerEnv.every(key=>!Object.hasOwn(nativeEnv,key)));
+  const nativeRestrictions=["--no-prompt","--deny-run","--deny-net","--deny-write","--allow-read="+lib,"--allow-env="+compilerEnv.join(","),"--deny-ffi","--deny-sys"];
+  const nativePermissions=JSON.parse(nativeDeno("run",...imports,...nativeRestrictions,"native-permissions.mts",lib,...compilerEnv));
+  assert.equal(nativePermissions.compilerRead,"granted");
+  assert.deepEqual(nativePermissions.denied,{run:"denied",net:"denied",write:"denied",ffi:"denied",sys:"denied"});
+  assert.deepEqual(nativePermissions.compilerEnv,compilerEnv.map(variable=>({variable,state:"granted",unset:true})));
+  assert.equal(nativePermissions.outsideRead,false);assert.equal(nativePermissions.outsideEnv,false);
+  const nativeDenoOut=nativeDeno("run",...imports,...nativeRestrictions,"native-consumer.mts");
+  assert.equal(nativeDenoOut,nativeNodeOut,"Actual Node and Deno native SDK results differ");
+  assert.equal(JSON.parse(nativeNodeOut).hooks,0);
+  assert.equal(checkedTree(),tree);
   console.log(JSON.stringify({kind:"local-installed-sdk-conformance",status:"passed",commit:expectedCommit,tree,node:process.version,tsc:exactCompiler,deno:version,
     denoBinarySHA256, package:{name:metadata.name,version:metadata.version,files:pkg.entryCount,integrity,tarballSHA256:sha(bytes),optionalParsersInstalled:false},
     fixtures:Object.fromEntries(["writer.mts","consumer.mts","permissions.mts"].map(n=>[n,sha(readFileSync(join(fixtures,n)))])),
     denoPermissions:permissions.permissions, denoNodePathAbsent:true, outputSHA256:sha(nodeOut), output:result,
-    scope:"portable module-only SDK; no native language equivalence, optional adapter Deno support, generated execution or release claim"},null,2));
+    nativeSupplement:{status:"passed",compiler:exactCompiler,optionalPythonInstalled:false,fixtureSHA256:sha(readFileSync(join(fixtures,"native-consumer.mts"))),
+      outputSHA256:sha(nativeNodeOut),readScope:"installed TypeScript compiler lib directory only",permissionsFixtureSHA256:sha(readFileSync(join(fixtures,"native-permissions.mts"))),permissions:nativePermissions,nodeDenoResultsEqual:true},
+    scope:"portable module-only SDK with separate bounded native TS adapter consumer; no native external writer, broader language equivalence, generated execution or release claim"},null,2));
 } finally {
   // Only remove the fresh verified temporary directory created by this run.
   const actual=realpathSync(work);

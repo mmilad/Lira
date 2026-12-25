@@ -1,3 +1,4 @@
+import { registerLifecycle } from "./builtin-adapter.mjs";
 import { emitDSL, importDSL, printDSL, readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
@@ -208,6 +209,31 @@ export function createAPI(analysis, python) {
     }
     return { ...unit, ok: !issues.some(d => d.blocking), files, issues };
   }
+
+  // Private checked-unit lifecycle shared by scoped built-in reader/writer
+  // dispatch. A token can only originate in this API's own reader; another
+  // adapter (or data resembling a token) cannot substitute a unit.
+  const language = analysis ? "ts" : python ? "py" : "lira";
+  const admissions = new WeakMap();
+  const targets = Object.freeze(Object.keys(extensions));
+  function read(input) {
+    const unit = parse(input);
+    const kind = unit.ir?.module.sourceKind;
+    const profile = !unit.ir ? "refused" : kind === undefined ? "portable" :
+      kind === "python" ? "python" : "typescript";
+    const documentVersion = unit.ir ? exchangeVersion(unit.ir) : null;
+    const token = Object.freeze({ profile, documentVersion,
+      revision: `internal.${language}.${profile}.v${documentVersion}.r1` });
+    admissions.set(token, unit);
+    return token;
+  }
+  function admittedUnit(token) {
+    const unit = admissions.get(token);
+    if (!unit) throw TypeError("Invalid built-in admission");
+    return unit;
+  }
+  registerLifecycle(parse, { language, targets, read, unit: admittedUnit,
+    write: (token, options) => generate(admittedUnit(token), options) });
 
   return {
     parse, validate,
