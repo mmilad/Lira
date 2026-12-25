@@ -888,7 +888,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
         if(n.text==="arguments"){ok=false;return;}
         const symbol=checker.getSymbolAtLocation(n),ds=symbol?.declarations??[];
         if(n.text==="undefined"&&symbol?.name==="undefined"&&!symbol.valueDeclaration&&!ds.length)return;
-        if(!symbol||ds.length!==1||ds[0].getSourceFile()!==file||symbol.flags&ts.SymbolFlags.Alias){ok=false;return;}
+        if(!symbol||!(symbol.flags&ts.SymbolFlags.Value)||ds.length!==1||ds[0].getSourceFile()!==file||symbol.flags&ts.SymbolFlags.Alias){ok=false;return;}
         if(ts.findAncestor(ds[0],x=>x===owner.body)){ok=false;return;}
         if(ts.isParameter(ds[0])&&ds[0].parent!==owner){ok=false;return;}
       }
