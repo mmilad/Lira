@@ -1,7 +1,7 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
-import { nativeCandidateDescriptor, isStrictGroupedExpression, strictExpressionCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
+import { nativeCandidateDescriptor, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
@@ -27,17 +27,23 @@ function blocked(target, reason) {
 // writer using its existing opaque-text path. Never expose the candidate
 // until the fixed pinned compiler re-imports it in full lexical context and
 // all original IR fields agree. No caller-supplied verifier or bypass.
-function nativeDeclarationCandidate(value) {
+function nativeDeclarationCandidate(value,strict=false) {
   if(!value||typeof value!=="object")return value;
   if(isStrictGroupedExpression(value))return strictExpressionCandidate(value.text);
+  if(isNativeSignedLiteral(value)){
+    if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native signed literal spelling");
+    // Whole-group parentheses preserve literal type; parentheses around the
+    // operand do not. In strict mode only the exact written syntax is allowed.
+    return strict?strictExpressionCandidate(value.text):{kind:"opaque",language:"ts",syntax:"PrefixUnaryExpression",text:value.text};
+  }
   const candidate=nativeCandidateDescriptor(value);
   if(candidate){
     const text=value[candidate.field];
     if(typeof text!=="string"||!text.trim())throw Error(candidate.error);
     return {[candidate.form]:"opaque",language:"ts",syntax:candidate.syntax,text};
   }
-  if(Array.isArray(value))return value.map(nativeDeclarationCandidate);
-  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v)]));
+  if(Array.isArray(value))return value.map(v=>nativeDeclarationCandidate(v,strict));
+  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)]));
 }
 // Source trivia uses a private, unmarked structural candidate and a fixed
 // compiler reimport. A source conversion also checks the actual original raw
@@ -45,7 +51,7 @@ function nativeDeclarationCandidate(value) {
 const strictTrivia = ir => Object.hasOwn(ir.module??{},"tsTrivia");
 function strictTriviaOutput(ir,source) {
   const table=validateSourceTrivia(ir),base={...ir,module:{...ir.module}};delete base.module.tsTrivia;
-  const normalized=emitTypeScript(hasNativeDeclarationProjection(base)?nativeDeclarationCandidate(base):base);
+  const normalized=emitTypeScript(hasNativeDeclarationProjection(base)?nativeDeclarationCandidate(base,true):base);
   const baseline=importTypeScript(normalized,ir.module.name,readerOptions(ir,true));
   if(!equalData(base,baseline.ir))throw Error("Native trivia structural candidate would change the IR");
   const file=compileUnit(normalized).file,code=insertSourceTrivia(file,base,baseline.spans,table);
@@ -68,8 +74,8 @@ export function emit(ir, target = "ts", { entry = false, source } = {}) {
     if (entry && (imported || target === "dsl")) return blocked(target, "Entry calls require Lira input and a code target");
     const keywordIssues = blockerIssues(ir, target === "dsl" ? "lira" : target, outputIssue, target);
     if (keywordIssues.length) return { code: null, errors: keywordIssues, issues: keywordIssues };
-    if (target === "dsl") return { code: printDSL(ir), errors: [], issues: [] };
-    if (target !== "ts" && target !== "py") return blocked(target, "Unsupported output");
+    if (target === "dsl"&&!hasNativeSignedLiteral(ir)) return { code: printDSL(ir), errors: [], issues: [] };
+    if (target !== "ts" && target !== "py" && target!=="dsl") return blocked(target, "Unsupported output");
     if (!imported) {
       const code = emitDSL(ir, target, { entry });
       return { code, errors: [], issues: [], strength: "compatible" };
@@ -79,15 +85,17 @@ export function emit(ir, target = "ts", { entry = false, source } = {}) {
       return strictTriviaOutput(ir,source);
     }
     const code = emitTypeScript(hasNativeDeclarationProjection(ir)?nativeDeclarationCandidate(ir):ir);
-    const check = importTypeScript(code, ir.module.name, { externals: !!ir.module.externals });
+    const check = importTypeScript(code, ir.module.name, readerOptions(ir));
     if (!equalData(ir, check.ir)) return blocked(target, "Output would change the IR");
-    if (target === "py") {
+    if (target === "py" || target==="dsl") {
       // LIRA-51: a TS unit reaches Python only through the authored-Lira
       // checks. Only diagnostics about unavailable modules or the console
       // global may remain, because those are outside a single isolated file.
       const blocking = check.diagnostics.find(d => !([2307, 2792].includes(d.code) || ([2304, 2584].includes(d.code) && d.text === "console")));
-      if (blocking) return blocked(target, `Python requires a type-correct unit. TS${blocking.code}: ${blocking.message}`);
-      const portable = importDSL(printDSL(ir)); // throws with the offending IR path
+      if (blocking) return blocked(target, `${target==="py"?"Python":"Lira"} requires a type-correct unit. TS${blocking.code}: ${blocking.message}`);
+      const text=printDSL(hasNativeSignedLiteral(ir)?lowerNativeSignedNumbers(ir):ir); // checked DSL reparse
+      if(target==="dsl")return {code:text,errors:[],issues:[],strength:"compatible"};
+      const portable = importDSL(text); // throws with the offending IR path
       if (!portable.ir) return blocked(target, portable.errors[0].error);
       return { code: emitDSL(portable.ir, "py"), errors: [], issues: [], strength: "compatible" };
     }

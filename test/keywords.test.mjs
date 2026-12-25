@@ -243,6 +243,8 @@ function blockersFor(keyword, target) {
       body: [{ op: "return", value: { kind: "ts.typeof", expr: { kind: "ref", name: "x" } } }] }] }),
     "ts.in": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.in",left:{kind:"ref",name:"x"},right:{kind:"ref",name:"y"}}}]}]}),
     "ts.nullish": () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{...fn([],null),body:[{op:"return",value:{kind:"ts.nullish",left:{kind:"ref",name:"x"},right:{kind:"ref",name:"y"}}}]}]}),
+    "ts.signed_number_literal": () => parse({from:"ts",source:"const x=-0;"}).ir,
+    "ts.signed_bigint_literal": () => parse({from:"ts",source:"const x=-1n;"}).ir,
     "ts.grouped_binary": () => parse({from:"ts",source:"function f(a:number,b:number){return a+b}",sourceTrivia:"preserve"}).ir,
     "ts.grouped_unary": () => parse({from:"ts",source:"function f(a:number){return -a}",sourceTrivia:"preserve"}).ir,
     "ts.grouped_conditional": () => parse({from:"ts",source:"function f(a:boolean){return a?1:2}",sourceTrivia:"preserve"}).ir,

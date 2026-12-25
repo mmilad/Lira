@@ -74,3 +74,5 @@ All remaining unsampled inventory case IDs are listed by semantic family below. 
 | API-02 | 6/6 | — |
 | API-03 | 8/8 | — |
 | API-04 | 5/5 | — |
+
+**LIRA-197 bounded measurement successor:** the original 48-row corpus and five-group pinned receipts remain byte-identical at historical develop `2a97ee76a980f8b6e6be62a3a84d401741bef923` (blobs `109b23af7210bc364c8f08c8d2c46b251a5346ad` and `76d654506a9e2b8e4b644daf9f02a9f6bcf516f8`). Current tests compare `lira-189-corpus-lira197.json` and `lira-189-matrix-pinned-lira197.json` against actual registered output. Only two VS Code arrays.ts/arraysFind.ts Result digest arrays and the corresponding group graph/Result digests change; source SHA256, group inputs, 46 other rows and four other groups are exact. The pinned fixture's baseline field still identifies the original LIRA-189 inventory; it does not claim the new output digest existed before LIRA-197. All semantic and diagnostic/graph checks remain in force. The new test pins all six raw predecessor/successor files and rejects unrelated scope change. No coverage or attestation expansion.

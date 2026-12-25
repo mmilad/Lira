@@ -273,7 +273,7 @@ test("registered-generated project never resolves actual authored outside-map de
 
 const caches={frozen:process.env.LIRA_FROZEN_CACHE,"date-fns":process.env.LIRA_REAL_CLOSED_CACHE,"type-fest":process.env.LIRA_TYPE_FEST_CACHE};
 if(Object.values(caches).some(Boolean))test("actual pinned corpus generated-map receipts remain exact through registered TS writers",async()=>{
-  const expected=json("../fixtures/lira-189-matrix-pinned-baseline.json");
+  const expected=json("../fixtures/lira-189-matrix-pinned-lira197.json");
   assert.equal(expected.baseline,baseline.baseline);
   const groups=await collectPinned(root,caches);
   const expectedGroups=expected.groups.filter(g=>g.id==="date-fns"?caches["date-fns"]:g.id==="type-fest"?caches["type-fest"]:caches.frozen);

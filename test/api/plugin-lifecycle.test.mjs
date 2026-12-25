@@ -85,7 +85,7 @@ test("authored and opted-in exact upstream corpus match pre-change scoped output
   const root=fileURLToPath(new URL("../../",import.meta.url));
   const caches={frozen:process.env.LIRA_FROZEN_CACHE,
     "date-fns":process.env.LIRA_REAL_CLOSED_CACHE,"type-fest":process.env.LIRA_TYPE_FEST_CACHE};
-  const expected=JSON.parse(readFileSync(new URL("../fixtures/lira-189-corpus-baseline.json",import.meta.url),"utf8"));
+  const expected=JSON.parse(readFileSync(new URL("../fixtures/lira-189-corpus-lira197.json",import.meta.url),"utf8"));
   assert.equal(expected.filter(x=>x.group==="authored").length,30);
   assert.equal(expected.filter(x=>x.group==="frozen").length,6);
   assert.equal(expected.filter(x=>x.group==="date-fns").length,8);

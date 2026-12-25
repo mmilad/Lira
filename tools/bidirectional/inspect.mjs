@@ -216,6 +216,7 @@ export function operations(ir) {
         // No guessed property existence, deletion success or getter read.
         break;
       }
+      case "ts.signed_number_literal": case "ts.signed_bigint_literal": break;
       case "unary": case "ts.grouped_unary": case "ts.expression_group": child("expr"); break;
       case "binary": case "ts.grouped_binary": {
         child("left"); const from=events.length; child("right");

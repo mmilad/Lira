@@ -24,14 +24,48 @@ export const isNativeExpressionProjection = n => objectNode(n) &&
 const computedProjection = n => n.op === "ts.computed_member" || Object.hasOwn(n, "nativeComputedText");
 const computedTypeProjection = n => n.kind === "ts.computed_property_signature";
 const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText");
+// A direct compiler minus applied to a numeric token differs from the
+// shared unary operation on a parenthesized operand. Keep the token spelling
+// as data; do not encode a negative JS number (negative zero is not JSON).
+export const isNativeSignedLiteral=n=>objectNode(n)&&["ts.signed_number_literal","ts.signed_bigint_literal"].includes(n.kind);
+export const hasNativeSignedLiteral=n=>contains(n,isNativeSignedLiteral);
+export const signedLiteralReadMode=Symbol("checked native signed literal reader");
+// Only existing portable negative number literals with a finite, nonzero
+// binary64 value and a proved simple numeric token can cross this bridge.
+// No source evaluation, negative-zero normalization, legacy-octal guessing
+// or bigint conversion. The full native checked reimport precedes lowering.
+const signedDigits="[0-9](?:_?[0-9])*";
+const signedDecimal=new RegExp("^(?:(?:0|[1-9](?:_?[0-9])*)(?:\\.(?:"+signedDigits+")?)?|\\."+signedDigits+")(?:[eE][+-]?"+signedDigits+")?$");
+const signedRadix=/^(?:0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*)$/;
+const exactFields=(n,fields)=>objectNode(n)&&!Array.isArray(n)&&Object.keys(n).length===fields.length&&fields.every(k=>Object.hasOwn(n,k));
+export function portableSignedNumber(n){
+  if(n?.kind!=="ts.signed_number_literal"||!exactFields(n,["kind","operator","operand","text"])||n.operator!=="-"||!exactFields(n.operand,["text"]))return undefined;
+  const token=n.operand.text;
+  if(typeof token!=="string"||(!signedDecimal.test(token)&&!signedRadix.test(token))||typeof n.text!=="string"||!n.text.startsWith("-")||n.text.slice(1).trimStart()!==token)return undefined;
+  const positive=Number(token.replaceAll("_",""));
+  if(!Number.isFinite(positive)||positive<=0||Number.isInteger(positive)&&!Number.isSafeInteger(positive))return undefined;
+  return -positive;
+}
+export function lowerNativeSignedNumbers(ir){
+  if(!["script","module"].includes(ir?.module?.sourceKind)||Object.hasOwn(ir.module,"tsTrivia"))return ir;
+  function lower(n){
+    if(!objectNode(n))return n;
+    const value=portableSignedNumber(n);
+    if(value!==undefined)return {kind:"literal",type:"number",value};
+    if(Array.isArray(n))return n.map(lower);
+    return Object.fromEntries(Object.entries(n).map(([k,v])=>[k,lower(v)]));
+  }
+  return lower(ir);
+}
+
 export const isStrictGroupedExpression = n => objectNode(n) && ["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group"].includes(n.kind);
-const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n);
+const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -87,7 +121,7 @@ export const hasNativeConstructorOperatorDefault = n => contains(n, v =>
 export const strictBinderProfile = "function-binders-v1";
 export const strictBinderReadMode = Symbol("checked native function binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals};
+  const options={externals:!!ir.module.externals,[signedLiteralReadMode]:hasNativeSignedLiteral(ir)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictExpressionReadMode]=[strictExpressionProfile,strictDefaultExpressionProfile].includes(ir.module.tsTrivia?.exprSyntax);
