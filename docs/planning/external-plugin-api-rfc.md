@@ -1,6 +1,6 @@
 # RFC — External language writer SDK
 
-**Status: PROPOSED — planning only.** No implementation or new language support is approved here. TypeScript remains the first language to make fully reliable. Research baseline: published develop ce984694a82eba9ff3ef78917f9229e4e653f911 (PR #74); rechecked against published develop ea4a9a666dab562cf4a4e2bfbf4ce641ce56baa1 (PR #76) before recording the plan. Deno, Godot and external compatibility are verification goals, not established results.
+**Status: bounded initial module writer implementation approved on 2026-12-25.** LIRA-176 records independent PR77/78 design reviews and explicit owner approval for LIRA-177, 178, 179 and 181 only. Optional project/maps, hierarchical imports, config adapters, reader SDK, external native pilot and isolated execution remain deferred; no new language support claim. TypeScript remains the first language to make fully reliable. Research baseline: published develop ce984694a82eba9ff3ef78917f9229e4e653f911 (PR #74); rechecked against published develop ea4a9a666dab562cf4a4e2bfbf4ce641ce56baa1 (PR #76) before recording the plan. Deno, Godot and external compatibility are verification goals, not established results.
 
 ## 1. Motivation and scope
 
@@ -12,7 +12,7 @@ Lira exports parse, validate, convert, compile, resolveProject and symbolsOf; Ta
 
 **Goals:** minimal public converter and writer-author API, explicit compatible exchange contracts, reuse validation/keywords/symbols/spans/project facts and refusal conventions, deterministic external writer without private imports, independent conformance and straightforward migration.
 
-**Non-goals:** GDScript implementation or arbitrary TS translation, new numeric semantics, engine/physics/network adapters, marketplace or automatic installs, HTTP service, implicit filesystem lookup, arbitrary IR extension, untrusted executable loading, replacement of built-ins, new GUI/CLI configuration. Reader and untrusted execution contracts are later milestones. No implementation until owner directs it.
+**Non-goals:** GDScript implementation or arbitrary TS translation, new numeric semantics, engine/physics/network adapters, marketplace or automatic installs, HTTP service, implicit filesystem lookup, arbitrary IR extension, untrusted executable loading, replacement of built-ins, new GUI/CLI configuration. Reader and untrusted execution contracts are later milestones. Implementation authorization is limited to the initial module-only writer SDK.
 
 ## 2. Minimal public API (proposed)
 
@@ -134,7 +134,7 @@ Pilot representative self-authored equivalent small fixtures for classes/methods
 
 ## 10. Plantool work packages (planned)
 
-LIRA-175 is the initiative under LIRA-52, related to LIRA-4/14/17/23. Historical decisions and evidence remain unchanged. The owner-approval gate LIRA-176 stays open; all implementation tasks explicitly depend on it. LIRA-177–181 are TODO, not assigned or started. LIRA-182–186 are deferred in planning and require separate scope approval; the owner approved the planning scope of LIRA-185 and LIRA-186 on 2026-12-24, not implementation. No acceptance criterion is claimed complete.
+LIRA-175 is the initiative under LIRA-52, related to LIRA-4/14/17/23. Historical decisions and evidence remain unchanged. The initial owner-approval gate LIRA-176 is closed for the bounded module-only work (see recorded approval); LIRA-177 is the first implementation tranche, followed by 178, 179 and 181. Optional 180 remains deferred and requires separate owner direction. LIRA-182–186 are deferred in planning and require separate scope approval; the owner approved the planning scope of LIRA-185 and LIRA-186 on 2026-12-24, not implementation. See Plantool for per-ticket checked acceptance and exact evidence; the independent SDK gate remains outstanding.
 
 | Ticket | Work and acceptance boundary |
 |---|---|

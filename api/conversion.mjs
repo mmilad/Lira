@@ -93,7 +93,7 @@ export function createAPI(analysis, python) {
     return { ...problem, start: span.start, end: span.end, line: prefix.length, column: prefix.at(-1).length + 1 };
   }
 
-  function render(unit, target, entry) {
+  function render(unit, target, entry, documentVersion) {
     const { ir, spans, links } = unit;
     if (entry && target !== "ts" && target !== "py") throw Error("Entry calls require a code target");
     // D056: a target is disabled when it cannot write a keyword the program uses.
@@ -113,7 +113,21 @@ export function createAPI(analysis, python) {
     switch (target) {
       case "keywords": return json(keywordReport(ir));
       case "ir": return json(ir);
-      case "json": return json({ version: exchangeVersion(ir), ir });
+      case "json": {
+        const version = exchangeVersion(ir);
+        if (documentVersion === undefined) return json({ version, ir });
+        // Only a v1 payload may be explicitly represented in v2. Never lower
+        // representation or synthesize the strict native trivia of v3.
+        if (documentVersion !== version && !(version === 1 && documentVersion === 2)) {
+          throw Object.assign(Error("Requested IR document version cannot represent the validated IR."), { issues: [issue("emitter", "ir-version-not-representable", "Requested IR document version cannot represent the validated IR.", { target })] });
+        }
+        const code = json({ version: documentVersion, ir });
+        const decoded = parse({ from: "json", source: code });
+        if (!decoded.ok || decoded.issues.some(i => i.blocking) || !equalData(decoded.ir, ir)) {
+          throw Object.assign(Error("Requested IR document version did not roundtrip exactly."), { issues: [issue("emitter", "ir-version-not-representable", "Requested IR document version did not roundtrip exactly.", { target })] });
+        }
+        return code;
+      }
       case "description": return describe(ir, links);
       // LIRA-87: facts version 2 adds expression types and forward events.
       case "facts": return json({ version: 2, operations: operations(ir), types: expressionTypes(ir), links, spans });
@@ -169,13 +183,17 @@ export function createAPI(analysis, python) {
     const targets = Array.isArray(target) ? Array.from(target) : [target];
     const entry = options?.entry === undefined ? false : options.entry;
     const mapped = options?.sourceMap === undefined ? false : options.sourceMap;
+    const documentVersion = options?.documentVersion;
     if (!targets.length || new Set(targets).size !== targets.length || typeof entry !== "boolean" || typeof mapped !== "boolean" ||
-        targets.some(t => typeof t !== "string" || !Object.hasOwn(extensions, t))) {
+        targets.some(t => typeof t !== "string" || !Object.hasOwn(extensions, t)) || documentVersion !== undefined && !targets.includes("json")) {
       issues.push(invalid("Specify distinct supported targets and boolean entry and sourceMap options."));
     } else {
       for (const t of targets) {
         try {
-          const code = render(unit, t, entry);
+          if (t === "json" && documentVersion !== undefined && ![1,2,3].includes(documentVersion)) {
+            issues.push(issue("emitter", "unsupported-ir-version", "Expected exact document version 1, 2 or 3.", { target: t })); continue;
+          }
+          const code = render(unit, t, entry, documentVersion);
           const file = { name: unit.ir.module.name + "." + extensions[t], target: t, code };
           if (mapped && (t === "ts" || t === "py")) {
             const map = sourceMap(unit, t, entry, code);

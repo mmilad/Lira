@@ -44,7 +44,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   const bad = "module math\ndefine function f() -> number\n  return missing";
   const client = [
     'import { convert } from "@mmilad/lira";',
+    'import { portableV1, preparePortableV1 } from "@mmilad/lira/plugin";',
     'const input = {from:"lira", source:' + JSON.stringify(source) + '} as const;',
+    'const contract = preparePortableV1(input, {documentVersion:1, contractRevision:portableV1.revision});',
+    'if (!contract.ok || contract.snapshot.document.version !== 1 || !contract.snapshot.features.length || !Object.isFrozen(contract.snapshot.document.ir)) throw Error("Contract admission failed");',
     'const result = convert(input, {target:["ts","py"]});',
     'if (!result.ok) throw Error(JSON.stringify(result.issues));',
     'const invalid = convert({ from:"lira",source:' + JSON.stringify(bad) + ' }, {target:"py"});',

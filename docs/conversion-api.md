@@ -188,3 +188,44 @@ const native = roundTrip(source, undefined, { sourceTrivia: "preserve" });
 Strict `sourceTrivia: "preserve"` also admits ordinary statement gaps in directly represented block-bodied arrow initializers/identifier assignments (LIRA-173). Ownership is proven from exact compiler arrow/child spans and original/generated whitespace gaps. Existing raw AST checking still refuses outputs with changed arrow parentheses; call-argument arrows, property assignments, expression-body comments, unknown owners, and unattached nested docs are not admitted by this extension. See the [IR contract](ir-contract.md) for precise scope and frozen measurements.
 
 Native `ts.new` also represents the bounded `new (reference.member as Type)(arguments)` form (LIRA-174), including the exact typed assertion and lexical operand, with explicit parentheses. This remains native TypeScript only; other unproved targets retain opaque source. The assertion annotation has exact original and reparsed compiler spans; the existing generated expression map covers the parenthesized assertion, not an independently emitted annotation map.
+
+### Exact JSON document version (LIRA-177)
+
+The optional `documentVersion: 1 | 2 | 3` applies only when `target`
+includes `"json"`. Without it the existing automatic numeric version is
+unchanged. Explicit version 2 may wrap an exactly round-trippable v1 payload.
+Other requests must match the validated IR's required version and survive
+checked decoding field-for-field, or JSON output is refused with a blocking
+`ir-version-not-representable` issue (unsupported numeric versions receive
+`unsupported-ir-version`). Other requested targets retain their independent
+outcomes. Native/equality v2 and strict trivia v3 are never silently lowered.
+
+### Initial external IR contract (LIRA-177, contract admission only)
+
+`@mmilad/lira/plugin` now exports the immutable `portableV1` descriptor
+(profile portable, numeric version 1, revision `lira.portable.v1.r1`) and
+`preparePortableV1({from:"lira" | "json", source})`. This is not yet a writer
+registration or execution API. The contract is intentionally narrower than
+the built-in portable converters: a module, ordered explicitly typed
+functions with optional export, primitive number/string/boolean parameters
+and result, value returns, corresponding finite literals, references and
+the listed recursive non-equality binary operators. No native profiles,
+opaque data, generic/import/inferred syntax or other fields. The descriptor
+contains the closed field/context/variant catalog and fixed feature names;
+its canonical `JSON.stringify` SHA-256 is
+`33912070bf423c8390f5453123e878cde23ae937b4481a5c64fa1f65cea28f9a`.
+Changing catalog or semantics requires a successor revision rather than
+reinterpreting r1.
+
+The admission helper checks the original JSON shape before current checked
+DSL decoding, then derives a canonical frozen v1 snapshot with exact feature
+paths, original text and only reader-provided spans/links. A bare JSON IR
+can omit derived IDs; canonical IDs are rebuilt by the existing reader.
+Versioned JSON accepts only numeric v1 for this descriptor; v2 and v3 are
+not accepted even when built-in decoders can read their payload. Neither
+version alone nor a caller-supplied descriptor is sufficient. Unsupported
+structures are refused; the existing built-in JSON reader/writer defaults
+are unaffected. The input is text, not an arbitrary purportedly validated
+object; input/options require plain data records. This is data immutability,
+not sandboxing, execution, or a proof that a future target writer preserves
+semantics. No external runtime support claim is made here.

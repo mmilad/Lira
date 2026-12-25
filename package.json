@@ -36,6 +36,10 @@
       "types": "./api/index.d.mts",
       "import": "./api/index.mjs"
     },
+    "./plugin": {
+      "types": "./api/plugin.d.mts",
+      "import": "./api/plugin.mjs"
+    },
     "./python": {
       "types": "./api/python.d.mts",
       "import": "./api/python.mjs"
