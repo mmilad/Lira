@@ -267,6 +267,17 @@ and Python profiles, strict trivia, opaque and v2 equality are refused for
 external targets even if a built-in can convert them. No native external
 translation or external reader API is claimed.
 
+The built-in scoped path reads once through its registered internal
+adapter and passes an adapter-owned checked admission to built-in writers.
+The admission records the actual profile, lossless exchange version and
+internal revision, not a public acceptance descriptor. Native emission
+still runs its existing keyword checks, checked compiler reimports and
+source-map verification. Mixed requests retain their original per-target
+and blocking-parse policy, while built-in-only requests retain legacy
+diagnostics and filenames. External portable admission still verifies
+the original text under the separate frozen contract; no native input
+is passed to external hooks.
+
 Writer registration validates exact contract data, known unique supported
 features, API version 1 (default), a concrete plugin SemVer or local-only
 default 0.0.0, and a short lower-case unique non-reserved ID. The definition

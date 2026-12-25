@@ -1,0 +1,251 @@
+{
+  "inputs": [
+    {
+      "from": "ts",
+      "source": "export function f(x:number){return x+1;}"
+    },
+    {
+      "from": "ts",
+      "source": "function f(){ do {} while(false); }"
+    },
+    {
+      "from": "ts",
+      "source": "let x=missing;"
+    },
+    {
+      "from": "ts",
+      "source": "export function f(){\n /** docs */\n function nested(){return 1}\n return nested()\n}",
+      "sourceTrivia": "preserve"
+    },
+    {
+      "from": "ts",
+      "source": "const broken = "
+    },
+    {
+      "from": "ts",
+      "source": "type X = { readonly [key]: string };"
+    },
+    {
+      "from": "ts",
+      "source": "const a=1; const b=2; const c=a===b;"
+    },
+    {
+      "from": "ts",
+      "source": "import { x } from \"./dep.js\"; export const y=x;"
+    },
+    {
+      "from": "lira",
+      "source": "module math\ndefine export function twice(x: number) -> number\n  return x * 2"
+    },
+    {
+      "from": "py",
+      "source": "def f(x: float) -> float: return x"
+    },
+    {
+      "from": "json",
+      "source": "{not-json"
+    },
+    {
+      "from": "json",
+      "source": "{\n  \"version\": 1,\n  \"ir\": {\n    \"module\": {\n      \"op\": \"module\",\n      \"name\": \"input\",\n      \"sourceKind\": \"module\"\n    },\n    \"body\": [\n      {\n        \"op\": \"define\",\n        \"kind\": \"function\",\n        \"name\": \"f\",\n        \"modifiers\": {\n          \"export\": true\n        },\n        \"params\": [\n          {\n            \"name\": \"x\",\n            \"type\": \"number\"\n          }\n        ],\n        \"returns\": null,\n        \"body\": [\n          {\n            \"op\": \"return\",\n            \"value\": {\n              \"kind\": \"binary\",\n              \"op\": \"+\",\n              \"left\": {\n                \"kind\": \"ref\",\n                \"name\": \"x\"\n              },\n              \"right\": {\n                \"kind\": \"literal\",\n                \"type\": \"number\",\n                \"value\": 1\n              }\n            }\n          }\n        ]\n      }\n    ]\n  }\n}"
+    },
+    {
+      "from": "json",
+      "source": "{\n  \"version\": 2,\n  \"ir\": {\n    \"module\": {\n      \"op\": \"module\",\n      \"name\": \"input\",\n      \"sourceKind\": \"script\"\n    },\n    \"body\": [\n      {\n        \"op\": \"define\",\n        \"kind\": \"function\",\n        \"name\": \"f\",\n        \"modifiers\": {},\n        \"params\": [],\n        \"returns\": null,\n        \"body\": [\n          {\n            \"op\": \"opaque\",\n            \"language\": \"ts\",\n            \"syntax\": \"DoStatement\",\n            \"text\": \"do {} while(false);\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+    },
+    {
+      "from": "json",
+      "source": "{\n  \"version\": 1,\n  \"ir\": {\n    \"module\": {\n      \"op\": \"module\",\n      \"name\": \"input\",\n      \"sourceKind\": \"script\"\n    },\n    \"body\": [\n      {\n        \"op\": \"define\",\n        \"kind\": \"variable\",\n        \"name\": \"x\",\n        \"modifiers\": {},\n        \"init\": {\n          \"kind\": \"ref\",\n          \"name\": \"missing\"\n        }\n      }\n    ]\n  }\n}"
+    },
+    {
+      "from": "json",
+      "source": "{\n  \"version\": 3,\n  \"ir\": {\n    \"module\": {\n      \"op\": \"module\",\n      \"name\": \"input\",\n      \"sourceKind\": \"module\",\n      \"tsTrivia\": {\n        \"kind\": \"ts.trivia\",\n        \"gaps\": [\n          {\n            \"owner\": \"/body/0/body\",\n            \"left\": null,\n            \"right\": \"/body/0/body/0\",\n            \"parts\": [\n              {\n                \"kind\": \"ts.whitespace\",\n                \"text\": \"\\n \"\n              },\n              {\n                \"kind\": \"ts.comment\",\n                \"form\": \"doc\",\n                \"text\": \"/** docs */\",\n                \"owner\": \"/body/0/body/0\",\n                \"ordinal\": 0\n              },\n              {\n                \"kind\": \"ts.whitespace\",\n                \"text\": \"\\n \"\n              }\n            ]\n          }\n        ],\n        \"covered\": []\n      }\n    },\n    \"body\": [\n      {\n        \"op\": \"define\",\n        \"kind\": \"function\",\n        \"name\": \"f\",\n        \"modifiers\": {\n          \"export\": true\n        },\n        \"params\": [],\n        \"returns\": null,\n        \"body\": [\n          {\n            \"op\": \"ts.nested_function\",\n            \"name\": \"nested\",\n            \"params\": [],\n            \"returns\": null,\n            \"body\": [\n              {\n                \"op\": \"return\",\n                \"value\": {\n                  \"kind\": \"literal\",\n                  \"type\": \"number\",\n                  \"value\": 1\n                }\n              }\n            ],\n            \"text\": \"function nested(){return 1}\"\n          },\n          {\n            \"op\": \"return\",\n            \"value\": {\n              \"kind\": \"call\",\n              \"callee\": {\n                \"kind\": \"ref\",\n                \"name\": \"nested\"\n              },\n              \"args\": []\n            }\n          }\n        ]\n      }\n    ]\n  }\n}"
+    },
+    {
+      "from": "json",
+      "source": "{\n  \"version\": 2,\n  \"ir\": {\n    \"module\": {\n      \"op\": \"module\",\n      \"name\": \"input\",\n      \"sourceKind\": \"script\"\n    },\n    \"body\": [\n      {\n        \"op\": \"ts.type_alias\",\n        \"name\": \"X\",\n        \"modifiers\": {},\n        \"type\": {\n          \"kind\": \"opaque\",\n          \"language\": \"ts\",\n          \"syntax\": \"TypeLiteral\",\n          \"text\": \"{ readonly [key]: string }\"\n        }\n      }\n    ]\n  }\n}"
+    },
+    {
+      "from": "json",
+      "source": "{\n  \"version\": 2,\n  \"ir\": {\n    \"module\": {\n      \"op\": \"module\",\n      \"name\": \"input\",\n      \"sourceKind\": \"script\"\n    },\n    \"body\": [\n      {\n        \"op\": \"define\",\n        \"kind\": \"constant\",\n        \"name\": \"a\",\n        \"modifiers\": {},\n        \"init\": {\n          \"kind\": \"literal\",\n          \"type\": \"number\",\n          \"value\": 1\n        }\n      },\n      {\n        \"op\": \"define\",\n        \"kind\": \"constant\",\n        \"name\": \"b\",\n        \"modifiers\": {},\n        \"init\": {\n          \"kind\": \"literal\",\n          \"type\": \"number\",\n          \"value\": 2\n        }\n      },\n      {\n        \"op\": \"define\",\n        \"kind\": \"constant\",\n        \"name\": \"c\",\n        \"modifiers\": {},\n        \"init\": {\n          \"kind\": \"binary\",\n          \"op\": \"==\",\n          \"left\": {\n            \"kind\": \"ref\",\n            \"name\": \"a\"\n          },\n          \"right\": {\n            \"kind\": \"ref\",\n            \"name\": \"b\"\n          }\n        }\n      }\n    ]\n  }\n}"
+    },
+    {
+      "from": "json",
+      "source": "{\n  \"version\": 1,\n  \"ir\": {\n    \"module\": {\n      \"op\": \"module\",\n      \"name\": \"input\",\n      \"sourceKind\": \"module\"\n    },\n    \"body\": [\n      {\n        \"op\": \"import\",\n        \"source\": \"./dep.js\",\n        \"style\": \"named\",\n        \"items\": [\n          {\n            \"name\": \"x\",\n            \"alias\": null\n          }\n        ]\n      },\n      {\n        \"op\": \"define\",\n        \"kind\": \"constant\",\n        \"name\": \"y\",\n        \"modifiers\": {\n          \"export\": true\n        },\n        \"init\": {\n          \"kind\": \"ref\",\n          \"name\": \"x\"\n        }\n      }\n    ]\n  }\n}"
+    }
+  ],
+  "options": [
+    {
+      "target": [
+        "ts",
+        "json",
+        "facts",
+        "keywords"
+      ],
+      "sourceMap": true
+    },
+    {
+      "target": [
+        "probe",
+        "ts",
+        "json"
+      ]
+    },
+    {
+      "target": [
+        "ts",
+        "probe",
+        "json"
+      ],
+      "sourceMap": true
+    },
+    {
+      "target": [
+        "py",
+        "lira",
+        "ts"
+      ],
+      "entry": true
+    },
+    {
+      "target": "json",
+      "documentVersion": 1
+    },
+    {
+      "target": "json",
+      "documentVersion": 2
+    },
+    {
+      "target": "json",
+      "documentVersion": 3
+    }
+  ],
+  "digests": [
+    "e9d476a5aee1ddf6febe2d59f69228537fc1b6d20cd1ff956db80d99627346e4",
+    "1ec062eb359e9407ad572ef7c5177800b902517e498413aad63885c46911cf00",
+    "c58e862c26083d891d23a3059b2602e1bc01b8e0fce9492e1f2684ae9121b5e4",
+    "889e661a5f2a3826e7f9a12dc23d70e90e765d04d206f97d9e11e0d38f8602f6",
+    "cf613b207f23edca2569e0af9baa5758c00db0f59155bcbb21a3ea6aada73638",
+    "2df03392d044f47e815f76e4239ca787afc1d91f5bf35edb8daa0e2f82207400",
+    "33f25b44f7eca30a8b4c878d434d0a0685e2a136333139c48294052933077404",
+    "36b052602d2bdbf7239ebb5b54b39bb5df720a79ceeb510e227a6f78573ef1c3",
+    "eade420f2a5662546be237486ec65872ae6ffb158f71cfbe78f6e5cebe9a9940",
+    "268a59e55f18fcd24ab4e09317c404c0686f8484a34e69c0e1c865bd83065df0",
+    "ec73a4a39b9fa591a885a5b155bb58d5a9bc8e2b258b6e166ed0c7d58ffb0d6c",
+    "37e4ba3a01c9ee87046b3c0ee470a18ba3f040e6a40415ddc5d63aabd7798fcb",
+    "731ddbe8f6b91449930e0ed21222cdeadbf96bc9007a0a600899c948df1ac096",
+    "37e4ba3a01c9ee87046b3c0ee470a18ba3f040e6a40415ddc5d63aabd7798fcb",
+    "471ecef338cab1c0803c706244d9f63d177431636f9d36540dc7a43aeb585b86",
+    "99655ce4aec82c6859a3f46935a322ce06e0822273b751fcceed6f667610d474",
+    "7b24fa3bdd386d553b26fcfac75f8062dba09f13756c09bcf8838ea30c0fb808",
+    "bc60c6a041e4787de4cfa68922105c039a9a64e24dd39f541ef51471620e7b21",
+    "29b389ccad9a1ae602bb6420b0e8fb66d88ced11990074b8123b406c17993172",
+    "70d73cf67473c41fdab7f338c03283628376ef6126350cbc1aa2224fcdfd426d",
+    "ed7fe2549e05e35a0338ca2937270f22d6d548c0d1fd47006949006108a0185f",
+    "8b51b04cd99668abc180a24c86495fafacf91d6b58c6d9cb62a062b457a0abb6",
+    "8be410aec1740c46fd6ab2b26d66bb1211a567e4292fb4df04bcb4c057e754ec",
+    "e1448642ebdb6ecb8d5c434587afcb5beae438f381ba5454890f0a0ebd6cb7ed",
+    "f8be411908ae2eefce53f85b83dd340abfaef3b87910c966ecce0f3640dd8f53",
+    "40a0aad9edbfa380f93abd534db99f2397455f9b864b833a112cfdacb8f33c95",
+    "40a0aad9edbfa380f93abd534db99f2397455f9b864b833a112cfdacb8f33c95",
+    "c154a84afe01afb5a4344050566ea44f93513831ff7bd3d0c0c1c914d2fd5f42",
+    "352131bac488008c7f595e78395f9e6d698cc44e793caa41ff2bfc19f36bb342",
+    "352131bac488008c7f595e78395f9e6d698cc44e793caa41ff2bfc19f36bb342",
+    "352131bac488008c7f595e78395f9e6d698cc44e793caa41ff2bfc19f36bb342",
+    "352131bac488008c7f595e78395f9e6d698cc44e793caa41ff2bfc19f36bb342",
+    "352131bac488008c7f595e78395f9e6d698cc44e793caa41ff2bfc19f36bb342",
+    "352131bac488008c7f595e78395f9e6d698cc44e793caa41ff2bfc19f36bb342",
+    "352131bac488008c7f595e78395f9e6d698cc44e793caa41ff2bfc19f36bb342",
+    "e1472fd8f8936952e52a9930544d3aa59fc8583c4f5b769785a9b6838ed45e70",
+    "75da0029054abf572f7dc49fda16b0f689a28553e5bed87b7377515f5384f760",
+    "c1c9d69d72d7559b9b9fa7b9465446c9b05c526cc42061f341dbca3bf9bdfbf3",
+    "dd4789769b4c850a1ea3bc4e2fa801c7fbc72c3360e2b1ffc9200ec6ddc9cfa5",
+    "2b419d9108d6e00b1bc5bbb29314cc8a24a0fa94cf564d65893ab0e60e6a78ee",
+    "3c476445d096913b7417877b27588486ac78b0c065c2477c970534794f6be9ea",
+    "2b419d9108d6e00b1bc5bbb29314cc8a24a0fa94cf564d65893ab0e60e6a78ee",
+    "8c0b47f0e5479fa6ec0132421800fa68bea4bedb42eb77b8e93cbb8f3ef0a288",
+    "24c1b22b729e14afcf9323902d2c70df69841b82c2e375174762bde843621e93",
+    "ca16d19ca367087e0114eeec79a70f1d7dac4a91d065293da1c610aa7bd5a9c4",
+    "263e7c1b7f0166ae626bfd5b997bf632b5108a490ff43e735adf641cd85dd8e0",
+    "33e49cb6aa9a81caf61944bfc3043538930d42a8243a0ea706e5e3f04960dbb2",
+    "29132c72b0ec9be0ab23cbe135f469478556eab4a40093ecac358958fb087a27",
+    "33e49cb6aa9a81caf61944bfc3043538930d42a8243a0ea706e5e3f04960dbb2",
+    "3f4ea8c74bd784247447851112c1887aa4efcbefccce722eb69e3ecf63c98504",
+    "00c254dfe7c42320552c7f5840bad0fb6c72b35617ce47b10b0c0bfd4c62f0ee",
+    "0376270073a82e8f5f9ff2f02d0f10b4ead9edc022108a3025dc1a057188e23f",
+    "c4291d09c4b54f010271dd8d825fbfd8c7e0c938fc17af343c10bc8d6b2031a2",
+    "8e518578122c695a2bc96c9aac4ac63458c6245f6d720d9f40100b1287a647cb",
+    "98bb91f78a67d28e368cfc207766af66e02cc5903dfc52db3c82be1c4b6693bf",
+    "29fd9386412cc3a4e9e186a7c09af8a3880d7c22972b4606a5e2e5af045373c3",
+    "814a4281e7794ee03ebc017a46fec0ba3d36deaf6999990e46c51e07cba78f49",
+    "dc54b1f78d63d3411ba7b90b909cf669887e9bd4b24023fea6f37371cfc85546",
+    "38a186f0a8e362d59554c0a2b10f4cff06e9bfd45327cd82db065775e3a50c69",
+    "8677fb774284a3346d91a73e134526afbeb7a195cfebaa4f820870cbca12a2d2",
+    "fb880d1bd6c7f97c70b818c7c17198ad5e8402a9daa4989a36849b0eb29a5883",
+    "a488e7c176cb97a47de79f53ab4929c303bb1a6290e313f2fe91990d1918d6de",
+    "5ff0a3e662dde403169aac888a5180e93919689962df1d1039b149d988075a3e",
+    "51898885217a9d699e06f02c76a0a67578691eb13470026a33365c6ea3da878e",
+    "31884c0604d8537bdb15f7f34d16e23616017ca46eb8c34abfd94dbb1706b9f4",
+    "58dc70ea7b236dbac528b19691bf97906c1dda8dbd18c21189b8db14a0f055b8",
+    "76436bf37ed31c6e4ed078d8f346f83c82548526ade71b5fbd7effae463d3744",
+    "40d5d57012e8f6d4132419466e478da888edbde442ceeb1cef8b4f6ecb5c5b4f",
+    "69b41c2d1e5efd1dc3dfe8cc8f56c9fd28fe077829457d4b2431143f5f66ba6e",
+    "40d5d57012e8f6d4132419466e478da888edbde442ceeb1cef8b4f6ecb5c5b4f",
+    "c8c8a0e541a0a63941c8ea2cfb9df34b22a2a911afbce8c577fdc90e80588d3a",
+    "c8c8a0e541a0a63941c8ea2cfb9df34b22a2a911afbce8c577fdc90e80588d3a",
+    "c8c8a0e541a0a63941c8ea2cfb9df34b22a2a911afbce8c577fdc90e80588d3a",
+    "c8c8a0e541a0a63941c8ea2cfb9df34b22a2a911afbce8c577fdc90e80588d3a",
+    "c8c8a0e541a0a63941c8ea2cfb9df34b22a2a911afbce8c577fdc90e80588d3a",
+    "c8c8a0e541a0a63941c8ea2cfb9df34b22a2a911afbce8c577fdc90e80588d3a",
+    "c8c8a0e541a0a63941c8ea2cfb9df34b22a2a911afbce8c577fdc90e80588d3a",
+    "68f63169b4df148b82c3aadd846f80029c85d56e74f1664a952bcce4485cda2d",
+    "6657f2ab989f46aa0275591badf9ab2b708edf5d1b4e16b70682a399855c17f6",
+    "b2c371b734f4534e93c04a81b75719dff9983bbb5effc665aaeecc608b50a477",
+    "b88c762cf15188b9d08218238b5e5590a62df21fd196f0e67410ed62355bfd4a",
+    "b1470f20598eb66cccb6a0b6ea22ffe6c3ceb2c879da73c308dc3b2bb0cd836e",
+    "2928e4272cceb82253e384064baac8c491004a91fafd614ebb4083f6e132c2bd",
+    "4ec2cb1eb72ec9cfd5eaec4ac231a591881c5207303d4d26458c94666b3acf6c",
+    "d59e21e9c50c9111442e5a1554302f2fabaec1023d30d969eeae52aee8200c81",
+    "04b6db4cbe1387995f6fe07444921ecda58f65eb8791f64653f33d84a321d8da",
+    "7a4461f3d88cadc01b82f51690a532e09bc8347cb0c55eb27479046879bcddc1",
+    "cd8b7dda0663be2486a18aee36dc182aa7d73ebdc775bf6bbe405c532e7a799a",
+    "3ed3e11e3a6ec1be7de3e438a127e4129e6da3321efab94a8a0e19e90fee3e9c",
+    "3fdb1dedb016588f656d3c450235854acc335007a74c9d9a8fb4baa57ad70d63",
+    "3ed3e11e3a6ec1be7de3e438a127e4129e6da3321efab94a8a0e19e90fee3e9c",
+    "023361d7e7f5af6fe56c8921f824185688617ad6cbd4ecc1412635a85ab3211e",
+    "3c030203c450749863ea79745d5f2065da51dff8d13290a47e29b920c393bacb",
+    "5f7db1272ff320cbed1cba0a8eed2a13e645c48231395cfbcc00033c1ca3ed70",
+    "111dfa195855564067ce7882f163b3411863ca88f070e1c663b33d8da0b46021",
+    "ff0b9cdeaff248b41784ef90f1217c1cd42dfd0af1896931605b6a678c8bbb5d",
+    "a51f199ee047cfddf393b8ded344d9af1d4f23b24507489f8c29caafbc68e203",
+    "ed725d2c4aacb7171bfe50dce6c828724c4a49077234785e36cb97c6d78e71da",
+    "db6458d3eb1f9deeab83d5ccf4da2d92f40803591b3bbc37b4dece72a28c6e92",
+    "0004dce58d91a458ebf1087b97c88344606e4ee1373872adf1130044ee653268",
+    "15d238429738c960734daab679007a8e873d894416dbb6f083feeedf03720fa7",
+    "f74c084102c116e367ed61359f32e0280329706b8143581a7d260db0e9d9b20f",
+    "e36f1ced1a14e6e33802def7e4899fdfb8aba9e6abe85fe512c9afee9b3a024b",
+    "e36f1ced1a14e6e33802def7e4899fdfb8aba9e6abe85fe512c9afee9b3a024b",
+    "45ce05dd4f51ca4e9c8677a0a2f36e5b73b45dd7a1752b240a291b46e94e32f5",
+    "3d37055c6da7ed9651f85850dc4d02348c90cc4391931c2d4b7c28f4fe30b72c",
+    "ec609817b3e744c0e287e30795754a427349bda54ac0a76a2a13b942529ef6f5",
+    "09ef40f9d21e2a8053bafcd395b4de9e0599922c7d3b6ab835828616cf64c9ca",
+    "f9a834617e45475db5cc3557b847f2ce4879be4b841e8a91509f1057e8954889",
+    "8d00d87ede9fc25504aa04708b94cabd7fab8167473a5f7e82d9a462757a7f6f",
+    "734e8a23e4df73e31c192e33c5859a7596691e94ae8ffcb7ae74b83fbab678c3",
+    "8d00d87ede9fc25504aa04708b94cabd7fab8167473a5f7e82d9a462757a7f6f",
+    "ef30a71509e588124f25e7a1737b4c44f01c112ed961d27e3476b7d378070cea",
+    "156215e5b86df3a1e74d82fcc51d48d797c8a42514c601b46daba3ecfe6098f5",
+    "3a2af09d108d88171975ec69d4c57ef8af86ebe6545298dc5f3f4d819cddfbc5",
+    "cc941adeea112eca987d21f946c530a00128d0db301e9049eccd05e3ef7a72b9",
+    "8ef9fc622f0d025658999d2adef9846a37251e9bfc45eb6f80ba10cbe74fe787",
+    "7ff98b2a2b0e23230a2cd56e1993adac279a00e3bbb94136c2d6fa1b5450f504",
+    "8ef9fc622f0d025658999d2adef9846a37251e9bfc45eb6f80ba10cbe74fe787",
+    "fc580c7978932870a444686cd268a58036ae62ae317a8e3a9956ec3116e1f485",
+    "3709cc4c79e49b1747367444e6a0ac8795d6b15b25a9126496dd85e9e8687597",
+    "84def45a23102a34e694d1c569a5461d5d1ccd6af21e0fe9ca172b9f74127712",
+    "a5cff7017f5a031e97a3b416d38e370bb666fa50cfedf89c2afa484173e5ea36",
+    "4756cdc4c9d242ff0dff37c6d62d5c2a71cc4a3e6c1b2e43376658f6243a3750",
+    "e4560ce8671a97a69eb9c1a3bb2d02785cc41d37529bc025c7f1db8af8fb10b7",
+    "9a447758331e76efee0440bd7873c724db94418255dd8a4e80da5fe8a0d4db3f"
+  ]
+}
