@@ -1,5 +1,6 @@
 // Exact native source trivia: top-level and compiler-owned nested statement
-// gaps, bounded leading class-member docs, or exact-source text are proven.
+// gaps, bounded leading class-member docs and direct ordinary method-body
+// gaps, or exact-source text are proven.
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
@@ -49,8 +50,8 @@ function arrowField(n){
   const a=field&&own(n,field)?n[field]:null;
   return a?.kind==='lambda'&&a.receiver==='lexical'&&own(a,'body')&&Array.isArray(a.body)?field:null;
 }
-// LIRA-190: one terminal top-level class member-list owner. Do not recurse
-// into class expressions or members, interfaces, retained or other roots.
+// LIRA-190: one terminal top-level class member-list owner; LIRA-191
+// additionally admits a terminal ordinary direct named method body only.
 const memberDocKinds=new Map([[ts.SyntaxKind.Constructor,'constructor'],[ts.SyntaxKind.MethodDeclaration,'method'],[ts.SyntaxKind.GetAccessor,'getter'],[ts.SyntaxKind.SetAccessor,'setter']]);
 function docMemberModel(n){return n?.op==='define'&&['constructor','method','getter','setter'].includes(n.kind)&&retainedNativeText(n)===undefined;}
 function classMemberOwner(ir,path){
@@ -59,8 +60,17 @@ function classMemberOwner(ir,path){
   if(!Number.isSafeInteger(i)||n?.op!=='define'||n.kind!=='class'||retainedNativeText(n)!==undefined||!own(n,'members')||!Array.isArray(n.members))return null;
   return {items:n.members,order:[2*i+1,0],classMembers:true};
 }
+// Only the terminal /members/j/body path of a proven top-level modeled
+// class and its direct modeled named method, never arbitrary descendants.
+function methodBodyOwner(ir,path){
+  const match=typeof path==='string'&&/^(\/body\/(?:0|[1-9]\d*)\/members)\/(0|[1-9]\d*)\/body$/u.exec(path);if(!match)return null;
+  const members=classMemberOwner(ir,match[1]),j=Number(match[2]),n=members?.items[j];
+  if(!members||!Number.isSafeInteger(j)||!docMemberModel(n)||n.kind!=='method'||typeof n.name!=='string'||!own(n,'body')||!Array.isArray(n.body))return null;
+  return {items:n.body,order:[...members.order,2*j+1,0],methodBody:true};
+}
 function ownerList(ir,path) {
   const members=classMemberOwner(ir,path);if(members)return members;
+  const method=methodBodyOwner(ir,path);if(method)return method;
   if(typeof path!=='string'||!/^\/body\/(?:0|[1-9]\d*)(?:\/(?:body|then|else|init|value|0|[1-9]\d*))+$/u.test(path))return null;
   const keys=path.slice(1).split('/'),root=Number(keys[1]);let node=ir.body[root],order=[2*root+1];
   if(!Number.isSafeInteger(root)||root>=ir.body.length)return null;
@@ -119,6 +129,13 @@ function nestedLists(file,ir,spans,top) {
     const anchors=n.members.map((node,i)=>({...span(node),node,path:path+'/'+i,model:owned.items[i]}));
     if(anchors.some((a,i)=>a.start<open.end||a.start>=a.end||a.end>end||i&&anchors[i-1].end>a.start))return;
     out.push({owner:path,anchors,start:open.end,end,classMembers:true});
+    // Do not call visit() recursively on class members. Only the exact
+    // immediate modeled named method and its direct Block are eligible.
+    for(const a of anchors){
+      const q=a.node,m=a.model,bodyPath=a.path+'/body';
+      if(!methodBodyOwner(ir,bodyPath)||!ts.isMethodDeclaration(q)||!q.name||!ts.isIdentifier(q.name)||q.name.text!==m.name||q.asteriskToken||q.modifiers?.some(t=>t.kind===ts.SyntaxKind.Decorator)||!q.body||!ts.isBlock(q.body)||q.body.parent!==q)continue;
+      branch(q.body,bodyPath);
+    }
   }
   function branch(n,path){
     const owned=ownerList(ir,path);if(!owned)return;
@@ -126,12 +143,18 @@ function nestedLists(file,ir,spans,top) {
     if(nodes.length!==owned.items.length||!nodes.every((child,i)=>match(child,path+'/'+i)))return;
     if(ts.isBlock(n)){
       const open=n.getFirstToken(file),close=n.getLastToken(file);
+      if(owned.methodBody){
+        // Unlike a guessed descendant block, verify actual direct braces
+        // and the compiler statement NodeArray of the method body exactly.
+        const tokens=n.getChildren(file),opens=tokens.filter(t=>t.kind===ts.SyntaxKind.OpenBraceToken),closes=tokens.filter(t=>t.kind===ts.SyntaxKind.CloseBraceToken);
+        if(opens.length!==1||closes.length!==1||open!==opens[0]||close!==closes[0]||open.getText(file)!=='{'||close.getText(file)!=='}'||open.end!==n.statements.pos||n.statements.end!==(nodes.at(-1)?.end??open.end)||n.statements.end>close.getStart(file)||close.end!==n.end||nodes.some(c=>c.parent!==n||c.getStart(file)>=c.end))return;
+      }
       if(open?.kind!==ts.SyntaxKind.OpenBraceToken||close?.kind!==ts.SyntaxKind.CloseBraceToken||open.end>close.getStart(file))return;
       const anchors=nodes.map((node,i)=>({...span(node),node,path:path+'/'+i}));
       if(anchors.some((a,i)=>a.start<open.end||a.end>close.getStart(file)||i&&anchors[i-1].end>a.start))return;
-      out.push({owner:path,anchors,start:open.end,end:close.getStart(file)});
+      out.push({owner:path,anchors,start:open.end,end:close.getStart(file),...(owned.methodBody?{methodBody:true}:{})});
     }
-    nodes.forEach((child,i)=>visit(child,path+'/'+i));
+    if(!owned.methodBody)nodes.forEach((child,i)=>visit(child,path+'/'+i));
   }
   for(const a of top)if(a.path)visit(a.node,a.path);
   return out;
@@ -155,6 +178,13 @@ function unsafeNestedASI(pair,file){
     const last=n.getLastToken(file)?.kind;
     return last!==ts.SyntaxKind.SemicolonToken&&!(memberDocKinds.has(n.kind)&&n.body&&last===ts.SyntaxKind.CloseBraceToken);
   }
+  if(pair.list?.methodBody&&n){
+    // This first method lane is conservative: a left statement must end in
+    // an explicit semicolon or a proven final explicit statement Block.
+    if(n.getLastToken(file)?.kind===ts.SyntaxKind.SemicolonToken)return false;
+    const block=ts.isBlock(n)?n:ts.isIfStatement(n)?n.elseStatement??n.thenStatement:ts.isWhileStatement(n)||ts.isForStatement(n)||ts.isForOfStatement(n)||ts.isForInStatement(n)?n.statement:ts.isFunctionDeclaration(n)?n.body:null;
+    return !block||!ts.isBlock(block)||block.end!==n.end||block.getLastToken(file)?.kind!==ts.SyntaxKind.CloseBraceToken||block.getLastToken(file)?.getText(file)!=='}';
+  }
   return !!n&&(ts.isReturnStatement(n)&&!n.expression||ts.isBreakStatement(n)||ts.isContinueStatement(n))&&n.getLastToken(file)?.kind!==ts.SyntaxKind.SemicolonToken;
 }
 function gapAnchorIndex(path,owner){
@@ -169,6 +199,7 @@ const docRootKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.Clas
 const nestedDocKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.VariableStatement]);
 function docAttachment(docs,c){return docs.find(d=>d.start===c.pos&&d.end===c.end);}
 function gapDocOwner(d,neighbor){
+  if(neighbor.list?.methodBody)return null;
   if(neighbor.list?.classMembers){
     const a=neighbor.right,n=a?.node,m=a?.model;
     if(!d||!a?.path||d.node!==n||!docMemberModel(m)||memberDocKinds.get(n.kind)!==m.kind||n.modifiers?.some(t=>t.kind===ts.SyntaxKind.Decorator)||m.kind!=='constructor'&&(!n.name||!ts.isIdentifier(n.name)||n.name.text!==m.name))return null;
@@ -266,6 +297,7 @@ export function validateSourceTrivia(ir){
       if(p.form==='line'&&(nested||g.right!==null||i+1<g.parts.length)&&!(g.parts[i+1]?.kind==='ts.whitespace'&&/[\r\n\u2028\u2029]/.test(g.parts[i+1].text)))throw Error('Native line comment requires its terminating line break');
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
+    if(list.methodBody&&docOrdinal)throw Error('Method body trivia admits ordinary comments only');
     if(list.classMembers&&(!docOrdinal||g.right===null||!docMemberModel(list.items[gapAnchorIndex(g.right,g.owner)])))throw Error('Class member trivia requires documentation on a supported right member');
   }
   const ends=new Map();
