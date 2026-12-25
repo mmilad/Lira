@@ -22,6 +22,7 @@
     "test:review": "node --test test/review/*.test.mjs",
     "test:browser": "node --test test/browser/*.test.mjs",
     "test:package": "node --test test/package.test.mjs",
+    "test:sdk-conformance": "node test/sdk-conformance.mjs",
     "test:soundness": "node --test test/soundness.test.mjs",
     "test:keywords": "node --test test/keywords.test.mjs",
     "report:keywords": "node tools/keyword_report.mjs --write",
