@@ -159,4 +159,3 @@ export function preparePortableV1(input, options = {}) {
     return refusal(error.message, error.path);
   }
 }
-

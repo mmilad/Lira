@@ -168,7 +168,7 @@ Deferred discovery: **LIRA-186**, optional data-format adapters for configuratio
 
 Retain standalone raw IR consumers, but they repeat validation/version/diagnostic plumbing. Reject exposing mutable internal tables or expanding global compile semantics to arbitrary strings immediately. Additive scoped factory with registered targets preserves existing typed built-ins. No HTTP/marketplace before demand. External GDScript pilot after SDK, not a core dependency. Freeze exact published contract revisions, not all active v2 shapes forever.
 
-Recommend trusted local module writer first, one familiar convert method, composed built-in readers and tiny defineWriter helper. Advanced version/maps/project options only as needed. Owner asked for planning first; ask further decisions only for external fixture permission/contact, publication, untrusted execution or change in language implementation scope. No development/release/external communications authorized.
+Recommend trusted local module writer first, one familiar convert method, composed built-in readers and tiny defineWriter helper. Advanced version/maps/project options only as needed. Owner asked for planning first; ask further decisions only for external fixture permission/contact, publication, untrusted execution or change in language implementation scope. Only the bounded initial module writer implementation has been authorized; release and optional scope are not approved.
 
 ## References
 
