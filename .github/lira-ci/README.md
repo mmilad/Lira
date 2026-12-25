@@ -21,13 +21,18 @@ No upstream corpus is executed. Npm scripts are disabled while installing
 dependencies; the product's checked-in tests are then executed as requested.
 
 The runner uses pinned Node 24.22.3, TypeScript 5.9.3 via the lockfile,
-Playwright 1.66.1, Python 3.12 and the actual hosted Chromium binary.
+Playwright 1.66.1, Python 3.12 and the actual size-bounded hosted
+Chrome/Chromium binary.
 The strict 15-step gate verifies its own exact tool identities, tracked
 contents, pin inventory, fresh package, actual browser, and 49 historical
 receipts. SDK conformance separately uses the verified official Linux
 Deno 2.9.10 distribution. Both must succeed; the report artifact contains
 their results and is retained for seven days. The hosted runner image/Chromium
-patch version can evolve and are recorded by the gate. There is no claim of
+patch version can evolve and are recorded by the gate. If neither actual
+hosted browser satisfies the unchanged 512 MiB tool identity limit, the
+bootstrap verifies and uses official Chrome for Testing 161.0.8219.4 (both
+archive and executable SHA-256 pinned). Tool paths and byte counts are logged
+in the artifact before strict integration. There is no claim of
 an independently signed evidence receipt or TypeScript release readiness.
 
 Only dispatch commits whose implementation has already been reviewed; the
