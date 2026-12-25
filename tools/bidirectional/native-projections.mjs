@@ -90,7 +90,8 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
   const options={externals:!!ir.module.externals};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
-    options[strictExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictExpressionProfile;
+    options[strictExpressionReadMode]=[strictExpressionProfile,strictDefaultExpressionProfile].includes(ir.module.tsTrivia?.exprSyntax);
+    options[strictDefaultExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -108,3 +109,7 @@ export function strictExpressionCandidate(text) {
 export const isStrictExpressionCandidate=n=>objectNode(n)&&strictExpressionCandidates.has(n);
 export const strictExpressionProfile="authored-groups-v1";
 export const strictExpressionReadMode=Symbol("checked native expression grouping reader");
+
+// LIRA-194: prior v1 expression documents must not newly admit defaults.
+export const strictDefaultExpressionProfile="authored-groups-defaults-v2";
+export const strictDefaultExpressionReadMode=Symbol("checked native parameter default grouping reader");

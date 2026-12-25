@@ -1,7 +1,7 @@
 import { bindingLeaves } from "./binding-leaves.mjs";
 import { params, value, segment } from "./value.mjs";
 import { checkBindings, displayType } from "../lira_semantics.mjs";
-import { hasNativeInferenceProjection } from "./native-projections.mjs";
+import { hasNativeInferenceProjection, isStrictGroupedExpression, strictDefaultExpressionProfile } from "./native-projections.mjs";
 
 // Facts describe syntax and lexical ownership, never a guess about a role.
 // Each nested callable gets its own scope, even when passed as an argument.
@@ -82,10 +82,18 @@ export function operations(ir) {
     const args = key => n[key]?.forEach((item, i) => { visit(item, at + "/" + key + "/" + i, scope); currentScope = scope; forwards(item, at + "/" + key + "/" + i); });
     const saved = inputs;
     const bindings = () => {
-      if (!n.params.some(p => p.pattern)) return;
-      n.params.forEach((p, i) => {
-        if (p.pattern) visit(p, at + "/params/" + i, scope);
-        else if (p.default) visit(p.default, at + "/params/" + i + "/default", scope);
+      const patterns=n.params.some(p=>p.pattern);
+      const defaultProfile=ir.module?.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
+      n.params.forEach((p,i)=>{
+        if(p.pattern)visit(p,at+"/params/"+i,scope);
+        else if(p.default){
+          const nativeDefault=defaultProfile&&isStrictGroupedExpression(p.default);
+          if(!patterns&&!nativeDefault)return;
+          const from=events.length;visit(p.default,at+"/params/"+i+"/default",scope);
+          // Defaults run only for omitted or undefined arguments. Preserve
+          // prior fact behavior for old profiles and unrelated defaults.
+          if(nativeDefault)for(const e of events.slice(from))if(e.scope===scope)e.conditional=true;
+        }
       });
     };
     switch (n.op === "define" ? "define" : n.kind ?? n.op) {
