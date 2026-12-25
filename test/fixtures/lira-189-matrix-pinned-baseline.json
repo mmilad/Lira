@@ -1,0 +1,145 @@
+{
+  "baseline": "c1a4ac517a4e686d26d982b3ea5bf128a18d2037",
+  "groups": [
+    {
+      "id": "ky-merge",
+      "inputs": "0411fe3c6c215c9be08a21792d3a8702936a55867a4f5621532fdc0a92b3e3ae",
+      "original": "e4d5a55b8a18c82c65cd973197e4a42e9fd4102334b6db7ff85d920e2860a612",
+      "native": "4f65073fee8a0fced070a61ed91b908c6419e394d223e5c7c5886d50d7d48874",
+      "legacy": "4f65073fee8a0fced070a61ed91b908c6419e394d223e5c7c5886d50d7d48874",
+      "virtual": "1c7c65d61b9cd7d5bc4bb22c551a4b2e134a4d802a99331367e24601a25cae16",
+      "sourceResults": [
+        {
+          "name": "source/utils/merge.ts",
+          "native": "84077803f90bebcfe08a4dacd7b961cb24ab558f3639a1dee0dc7037fac85eb6",
+          "legacy": "84077803f90bebcfe08a4dacd7b961cb24ab558f3639a1dee0dc7037fac85eb6"
+        },
+        {
+          "name": "source/utils/is.ts",
+          "native": "fbafef1b447c05ea31a7881c1af63a2f74a33fc4a8be67847e9a50d5b40fb9cb",
+          "legacy": "fbafef1b447c05ea31a7881c1af63a2f74a33fc4a8be67847e9a50d5b40fb9cb"
+        }
+      ]
+    },
+    {
+      "id": "immer-common",
+      "inputs": "a9a18725bc28e3535df265a7d22447709871c6fe919037fe49a7f6b6794e5504",
+      "original": "283e7ec00923481c89de62fd30d70928f2a41fccd3c76e4fb9c3388ae8312045",
+      "native": "958d213150c29314828dd9ac18159d1756a00d01597ae950c8fcc28c07bf536c",
+      "legacy": "958d213150c29314828dd9ac18159d1756a00d01597ae950c8fcc28c07bf536c",
+      "virtual": "a3272fab277d3060031fe1db99c14b7973c3a80300cee8c0ee1f3ac706fda768",
+      "sourceResults": [
+        {
+          "name": "src/utils/common.ts",
+          "native": "9d852f901569c2553c60697e13ed0310bd45e173dcbd3fa853bc6d38797e04b1",
+          "legacy": "9d852f901569c2553c60697e13ed0310bd45e173dcbd3fa853bc6d38797e04b1"
+        },
+        {
+          "name": "src/internal.ts",
+          "native": "f74f9ad770f887373cae6b23e47e87517207eeff7e832ca8f350a6cf4d60b43f",
+          "legacy": "f74f9ad770f887373cae6b23e47e87517207eeff7e832ca8f350a6cf4d60b43f"
+        }
+      ]
+    },
+    {
+      "id": "vscode-arrays",
+      "inputs": "1b3e95780349754513b1e8acb1972a264aba98f23ee83b5d204c23e973ec95da",
+      "original": "78f58092a7223dd11db1a97a5d36ad8cb38c13f49e1fd9b888916e309cc414e1",
+      "native": "8e1fdecf192a20de11fc7ea2e496e8f413a5ea570c168933cf73f00ae173dcdb",
+      "legacy": "8e1fdecf192a20de11fc7ea2e496e8f413a5ea570c168933cf73f00ae173dcdb",
+      "virtual": "b17ce2000366b2812a03af31c713340e311d947f87fc81cc744fe08a51e74ecd",
+      "sourceResults": [
+        {
+          "name": "src/vs/base/common/arrays.ts",
+          "native": "0187269808135312c112b35d0e9b95d203aa2629541d3bf302121b99fddeae15",
+          "legacy": "0187269808135312c112b35d0e9b95d203aa2629541d3bf302121b99fddeae15"
+        },
+        {
+          "name": "src/vs/base/common/arraysFind.ts",
+          "native": "0f5478eeb8b5b6e7b94fa62e0540a7ad91e771df638847f55263b12511a2cf51",
+          "legacy": "0f5478eeb8b5b6e7b94fa62e0540a7ad91e771df638847f55263b12511a2cf51"
+        }
+      ]
+    },
+    {
+      "id": "date-fns",
+      "inputs": "4f73d5e7d42026e01018ee4bc522623852aea53436ce506f46056cd12ed7455c",
+      "original": "bcb8af7e79ec0442dee8b84a9291e2fa84bda1dadd1c15931e631221ea54b6f0",
+      "native": "118c68827911f169bee3f1383eb3b4b0b06f00a62470883c3daa6bea35190e83",
+      "legacy": "118c68827911f169bee3f1383eb3b4b0b06f00a62470883c3daa6bea35190e83",
+      "virtual": "276ad8e22256e0499d9c3be23f15261cb19ef8bae40be6c4e35339e823e37b5a",
+      "sourceResults": [
+        {
+          "name": "src/_lib/getRoundingMethod/index.ts",
+          "native": "b5099fb4ef01b9afea7971fe852dc55a46ce0c7cf71b0d7c4a61b2a59716640a",
+          "legacy": "b5099fb4ef01b9afea7971fe852dc55a46ce0c7cf71b0d7c4a61b2a59716640a"
+        },
+        {
+          "name": "src/constants/index.ts",
+          "native": "c54915698cd760c2a02fbb7a229525fa88682edfee3d476371cc0d9f69d5ab0f",
+          "legacy": "c54915698cd760c2a02fbb7a229525fa88682edfee3d476371cc0d9f69d5ab0f"
+        },
+        {
+          "name": "src/constructFrom/index.ts",
+          "native": "9d26fd11af35f5fd04ea84c38664aa59d50a2737c62cd7a096f272467da9de58",
+          "legacy": "9d26fd11af35f5fd04ea84c38664aa59d50a2737c62cd7a096f272467da9de58"
+        },
+        {
+          "name": "src/fp/types.ts",
+          "native": "23c5c59980a342b5f1cde9ad0fd461d1dfe4925a51625f384cb9c314f3cb4edd",
+          "legacy": "23c5c59980a342b5f1cde9ad0fd461d1dfe4925a51625f384cb9c314f3cb4edd"
+        },
+        {
+          "name": "src/locale/types.ts",
+          "native": "e9a1e906dbb6d0d3bf6b3cdcd1577ab1a39e66c844fffcd6ebcfdcc47b8a272f",
+          "legacy": "e9a1e906dbb6d0d3bf6b3cdcd1577ab1a39e66c844fffcd6ebcfdcc47b8a272f"
+        },
+        {
+          "name": "src/roundToNearestMinutes/index.ts",
+          "native": "0d72a4c1512c1d8f7e2af74ea526a46bc87632a2870b8590661807b0997dccc0",
+          "legacy": "0d72a4c1512c1d8f7e2af74ea526a46bc87632a2870b8590661807b0997dccc0"
+        },
+        {
+          "name": "src/toDate/index.ts",
+          "native": "fa1db9c8e66cb8ddf5f07fbe75cbf1df493e93a5adaaf70a8f1fbb75611986ce",
+          "legacy": "fa1db9c8e66cb8ddf5f07fbe75cbf1df493e93a5adaaf70a8f1fbb75611986ce"
+        },
+        {
+          "name": "src/types.ts",
+          "native": "ffaa773cc266c46134efa53ddfa690aba7ba86a88ff4a5df83cc23d84fd13d3b",
+          "legacy": "ffaa773cc266c46134efa53ddfa690aba7ba86a88ff4a5df83cc23d84fd13d3b"
+        }
+      ]
+    },
+    {
+      "id": "type-fest",
+      "inputs": "ebafd241e84ee38efc6adc08e8416a67c90a92da6cb28395b542d5f9b9695662",
+      "original": "d9f810ed0019e419339d71b4455e8a97c4a16d9bf512db183578d1284dcce06d",
+      "native": "6f08918282cfa3aa7977e9bc35038249824bc8790315facb1baf1bfd57c3f574",
+      "legacy": "6f08918282cfa3aa7977e9bc35038249824bc8790315facb1baf1bfd57c3f574",
+      "virtual": "d0b5517bce044cab3d010c6685ca6f549538e779bebfecfbb369b4431a0f4c28",
+      "sourceResults": [
+        {
+          "name": "source/merge.d.ts",
+          "native": "2bafb7a273b74b9b3b06f7d084844e75b0fd649e37e81ff9fd7a30ff6a134a3c",
+          "legacy": "2bafb7a273b74b9b3b06f7d084844e75b0fd649e37e81ff9fd7a30ff6a134a3c"
+        },
+        {
+          "name": "source/omit-index-signature.d.ts",
+          "native": "3810e327b6ed7720f15a1dacdc4225dadb3e305b4ea35c770bfbe38707b1d201",
+          "legacy": "3810e327b6ed7720f15a1dacdc4225dadb3e305b4ea35c770bfbe38707b1d201"
+        },
+        {
+          "name": "source/pick-index-signature.d.ts",
+          "native": "46da4a978da6ccfc5bd707dcd206eb72982305c4f10a61a461c50aa4729fb047",
+          "legacy": "46da4a978da6ccfc5bd707dcd206eb72982305c4f10a61a461c50aa4729fb047"
+        },
+        {
+          "name": "source/simplify.d.ts",
+          "native": "b6eac5f2836841eae0c87aa9e50e3914ffaac66a0a5b6e3317cdbf36d869890a",
+          "legacy": "b6eac5f2836841eae0c87aa9e50e3914ffaac66a0a5b6e3317cdbf36d869890a"
+        }
+      ]
+    }
+  ]
+}
