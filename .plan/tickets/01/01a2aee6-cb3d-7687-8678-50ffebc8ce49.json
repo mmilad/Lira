@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aee6-cb3d-7687-8678-50ffebc8ce49",
+  "number": 193,
+  "title": "Preserve authored TypeScript expression grouping boundaries in native strict output",
+  "kind": "feature",
+  "description": "EXPR-01.logical/unary/arithmetic/conditional/strict-equality and EXPR-02.group-boundary native TypeScript source syntax fidelity. Three independent observed raw AST differences in original arraysFind.ts MonotonousArray [3708,4851) class after LIRA-190: /0/7/3/0/1/0/1/0/2/0/0 [4413,4466) — BinaryExpression this._prevFindLastPredicate(item) && !predicate(item) becomes ParenthesizedExpression around condition plus unnecessary parentheses on unary operand. /0/7/3/2/0/2 [4786,4793) — idx + 1 becomes (idx + 1). /0/7/3/3/0 [4804,4845) — idx === -1 ? undefined : this._array[idx] becomes ((idx === -(1)) ? undefined : this._array[idx]), adding condition, negative operand and outer parentheses. Minimal authored strict doc-bearing method controls return a&&!b, return idx+1 and return idx===-1?undefined:idx reproduce isolated raw AST refusal while legacy structural candidate remains semantically valid. The whole arraysFind source contains further repeated grouping mismatches. Design a bounded native syntax/group identity mechanism and explicit precedence/association rules before implementing; old shared portable/default legacy semantics and historical v1/v2/v3 documents must remain compatible, existing checked reimport/original raw AST/diagnostic graph gates unchanged. Keep actual evaluation order, short-circuit, receiver and grouping meaningful; never remove needed parentheses or normalize away differences. Separate from callback type binder/grouping. No incidental broad syntax or language/plugin scope.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "These three independent operator/grouping changes remain visible even after leading member JSDoc is handled, so lexical acceptance alone cannot deliver strict source-equivalent output. Existing expression tickets cover semantics but not exact authored grouping.",
+  "acceptance": [
+    {
+      "text": "Reproduce all three exact pinned AST path/range divergences and isolated authored controls, distinguish necessary explicit grouping from generated semantic-equivalent wrappers",
+      "met": false
+    },
+    {
+      "text": "Design and independently review native representation and compatibility with shared portable/legacy old documents before changing product",
+      "met": false
+    },
+    {
+      "text": "Prove raw AST, exact original and generated spans, IR, compiler diagnostics and authored runtime for grouped/ungrouped logical/unary/arithmetic/conditional forms and precedence/capture/short-circuit controls, no raw-AST gate relaxation",
+      "met": false
+    },
+    {
+      "text": "Reconcile historical receipt pins and old documents with exact review, report remaining raw AST differences honestly, no whole-file completion claim",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T20:31:30.621Z",
+  "updatedAt": "2026-12-25T20:31:30.621Z"
+}

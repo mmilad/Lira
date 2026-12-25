@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aee6-c7ab-7b96-bfd7-716a0192ece5",
+  "number": 192,
+  "title": "Preserve native callback function-type binders and explicit type grouping",
+  "kind": "feature",
+  "description": "TYPE-05.function-type and TYPE-01.type-grouping native TypeScript source syntax fidelity. Actual pinned VS Code arraysFind.ts MonotonousArray class [3708,4851) strict reader succeeds but strict writer refuses original AST: callback annotation [4247,4267), AST path /0/7/1/1, FunctionType (item: T) => boolean becomes ParenthesizedType ((p0: T) => boolean). Current simple direct native parameter annotation follows shared kind:function import.mjs near 325 and ts-type-spelling.mjs near 159 emits synthetic p0 and outer grouping. Author minimal self-contained reproducer export class C<T>{ /** doc */ ... m(predicate:(item:T)=>boolean):void{} } with newline before actual doc. Existing native ts.function preserves binders in complex contexts, but design reviewed approach first: preserve simple native names and authored grouping without breaking shared portable function type, default legacy output, existing v1/v2/v3 documents or historical receipts. Strict-only metadata must survive base import/reimport and original checking consistently (strictTriviaOutput strips table before structural import); no incidental behavior change. Do not equate semantically valid compiler output with exact native AST. No language/plugin/Recognizer expansion. Separate from EXPR grouping ticket.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "LIRA-190 made the actual class-member doc readable; callback function type binder spelling and gratuitous ParenthesizedType now independently block strict raw-AST fidelity in the isolated class. Existing tickets cover related type structure but no dedicated binder/grouping fidelity follow-up.",
+  "acceptance": [
+    {
+      "text": "Record exact original/compiler emitted AST path and source span in pinned source plus authored minimal tests, including names with dependent type predicates, grouped/un-grouped nested function types and diagnostic parity",
+      "met": false
+    },
+    {
+      "text": "Design and independently review native-vs-shared representation and compatibility boundaries before product changes, old docs and portable output must be preserved or explicitly fail closed",
+      "met": false
+    },
+    {
+      "text": "Prove exact original native type AST, source and regenerated spans, IR and compiler diagnostics with actual binder names and grouping, no raw AST comparison weakening",
+      "met": false
+    },
+    {
+      "text": "Report exact old/new receipts and historical pins with independently reviewed succession only when necessary, no promise of whole-file strict readiness",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T20:31:29.706Z",
+  "updatedAt": "2026-12-25T20:31:29.706Z"
+}
