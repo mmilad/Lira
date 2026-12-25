@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aee6-c38c-7387-aa87-1452165e75c0",
+  "number": 191,
+  "title": "Preserve strictly proven ordinary comments in direct class method bodies",
+  "kind": "feature",
+  "description": "LEX-03.comments strict native TypeScript sourceTrivia preserve profile only. Add one terminal /body/i/members/j/body owner rooted at a proven top-level modeled ClassDeclaration and direct named modeled MethodDeclaration with explicit compiler Block; re-use LIRA-190 direct class members proof and LIRA-171 exact statement-list braces/cardinality/order/adjacency checks. Every immediate method member and body statement must match authentic compiler spans and order. Preserve only actual ordinary comments in safe direct statement-list gaps, exact ordered original and generated UTF16 ranges; no nested arbitrary recursion, callable type/member fields/accessor/constructor bodies, attached docs, class expression, interface, computed/opaque/unrepresented owner or unsafe ASI. Protected/exact retained source remains handled as before. Pinned VS Code arrays.ts ArrayQueue.takeWhile MethodDeclaration [21286,21769), ClassDeclaration [20788,23062), Block [21342,21769), member /body/61/members/4, two actual leading line comments [21346,21402), [21405,21497), immediate statement spans [21501,21530), [21533,21625), [21628,21721), [21724,21749), [21752,21766). Verify the next unsupported boundary rather than promising full-file read. Existing raw original AST/IR/diagnostic/graph refusal remains, including old non-comment normalization. No readiness/API/portable expansion. After this bounded lane prioritize separate type-binder/grouping and expression grouping tickets, not further trivia churn.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "LIRA-190 resolved the prior class-member leading documentation boundary. The next actual pinned refusal is ordinary internal takeWhile statement trivia in a proven direct named method body.",
+  "acceptance": [
+    {
+      "text": "Exact compiler top-level class/member/block proof and all child spans/order/adjacency, native-only ordered UTF16/CRLF original and generated maps and actual comment ownership",
+      "met": false
+    },
+    {
+      "text": "Authored direct ordinary method-body gaps preserve raw AST/IR/diagnostics/lexical graph and runtime including receiver, empty block, leading/intermediate/trailing ordinary tokens and measured project controls",
+      "met": false
+    },
+    {
+      "text": "Reject unsafe ASI and malformed/noncanonical owner/path/index/token/order, docs, unsupported/opaque/computed or unrepresented members, fields/initializer, constructor/accessor/class expression/interface and arbitrary recursively nested contexts, preserve protected and retained-source behavior",
+      "met": false
+    },
+    {
+      "text": "Exact previous v3 reader refuses the new terminal owner and accepts old root/nested/member-doc profiles, no portable or API widening",
+      "met": false
+    },
+    {
+      "text": "Actual pinned takeWhile compiler member/block/statement ranges and both leading line comments verified at original offsets with exact model owner, whole-file next unsupported boundary measured and prior non-comment AST refusal not weakened",
+      "met": false
+    },
+    {
+      "text": "Independent exact review plus full strict integration actual Chrome, fresh Node/Deno SDK and all historic receipt/evidence pins preserved or reviewed successor",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T20:31:28.652Z",
+  "updatedAt": "2026-12-25T20:31:29.221Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T20:31:29.108Z",
+    "expiresAt": "2026-12-25T22:31:29.108Z"
+  }
+}
