@@ -3,6 +3,8 @@
 // soundness corpus (test/soundness/accept/standard-*.lira).
 import test from "node:test";
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import ts from "typescript";
 import { convert } from "@mmilad/lira/typescript";
 import { convert as fromLira } from "@mmilad/lira";
 
@@ -27,7 +29,7 @@ test("Recognizer snippets with standard members reach Lira and Python and round-
   assert.deepEqual(blocking(r), []);
   const py = code(r, "py");
   for (const call of ["_lira_len(items)", "_lira_str_includes(email, \"@\")", "_lira_trim(s)", "_lira_split(s, \"\\n\")",
-    "_lira_str_slice(s, (-4.0))", "_lira_upper(s)", "_lira_join(names, \", \")", "_lira_min(max, _lira_max(min, x))",
+    "_lira_str_slice(s, -4.0)", "_lira_upper(s)", "_lira_join(names, \", \")", "_lira_min(max, _lira_max(min, x))",
     "_lira_ceil(_lira_div(total, size))", "_lira_is_integer(p)", "_lira_to_fixed(n, 2.0)"]) {
     assert.ok(py.includes(call), `Python output should contain ${call}`);
   }
@@ -36,6 +38,18 @@ test("Recognizer snippets with standard members reach Lira and Python and round-
   const again = fromLira({ from: "lira", source: code(r, "lira") }, { target: "ts" });
   assert.deepEqual(blocking(again), []);
   assert.deepEqual(convert({ from: "ts", source: code(again, "ts") }, { target: "ir" }).ir.body, r.ir.body);
+  // The checked signed-literal bridge keeps an ordinary negative literal,
+  // not a parenthesized operand. Verify the actual suffix behavior as well
+  // as the precise emitted helper and native IR roundtrip.
+  assert.deepEqual(r.ir.body.find(n=>n.name==="suffix").init.expression.args[0],
+    {kind:"ts.signed_number_literal",operator:"-",operand:{text:"4"},text:"-4"});
+  const inputs=["abcdef","a",""];
+  const js=ts.transpileModule(code(again,"ts"),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+  const observed=new Function(js+"\nreturn "+JSON.stringify(inputs)+".map(suffix);")();
+  const actualPy=spawnSync("python3",["-I","-B","-c",py+"\nimport json\nprint(json.dumps([suffix(s) for s in "+JSON.stringify(inputs)+"]))"],{encoding:"utf8",timeout:10000});
+  assert.equal(actualPy.status,0,actualPy.stderr);
+  assert.deepEqual(observed,["cdef","a",""]);
+  assert.deepEqual(JSON.parse(actualPy.stdout),observed);
 });
 
 test("standard members check their receiver, arguments and element types", () => {
