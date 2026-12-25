@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af22-2a1f-7925-9cdc-9173cce4bfac",
+  "number": 194,
+  "title": "Preserve strict native expression grouping in direct function parameter defaults",
+  "kind": "feature",
+  "description": "FUNC-02.default-parameter and EXPR-02.group-boundary strict native syntax. After LIRA193 complete, actual pinned VS Code arraysFind.ts default parameter initializer raw AST path /2/5/1 [701,717) array.length - 1 becomes ParenthesizedExpression (array.length - 1). Existing modelParameter constructs value.default through expr(n.initializer) but strictExpressionSite excludes this context. Reuse existing LIRA193 structured exact native group/operator nodes and private candidate only for direct parameter initializer with root supported binary/unary/conditional/explicit parentheses (not general embedded argument/property syntax) in real direct top-level ordinary named FunctionDeclaration with implementation and unique compiler-owned symbol and parameter. Prove actual owner list membership, exact ordinary identifier parameter (no modifier/rest/optional/destructure/receiver or overload/ambiguous recovery), supported bounded ordinary ref/literal/member/index/call leaves, no new unsupported operator/trivia/invalid syntax or compiler diagnostic recovery. Preserve prior constructor/parameter-property, accessor, method, nested callable, arrow/function expression, async/generator, generic-parameter defaults, this/arguments and unproved external forms as earlier legacy/refused. Actual target ordinary generic function with simple local parameter type T remains eligible if proof holds; do not broaden type system. Parameter default evaluation only for omitted/undefined arguments, left-to-right, earlier binder references versus self/later TDZ, shadow and outer scope; use real pinned compiler binding and diagnostics, no guessed link or unconditional default-execution fact. Admit/execute only authored compiler-proven controls and preserve TS2372/2373 diagnostics/real bindings or fail closed where unproved; compare ES2015/ES2022 runtime values/order and thrown identity, no generated upstream execution. Preserve exact original/generated UTF16 parameter/default/operator/group/child spans, reimport complete IR/diagnostics/links and original raw AST unchanged. Private profile successor e.g. exprSyntax authored-groups-defaults-v2 only if new bounded parameter-default group survived; existing authored-groups-v1 stays for body-only, absent legacy stays absent, typeSyntax function-binders-v1 may coexist. Internal source/base/final/JSON/sourceMap reader mode deterministic, canonical profile only when actually used. Prior exact v3 reader rejects new successor and old v1/v2/v3 absent/type-only/body-expression/both docs still reconstruct old shapes/maps. No public caller option, raw writer or opaque bypass, comment coverage, portable/default legacy changes, SDK registry/routing refactor or unrelated while/arrow scope. Current schema8 helper pins index.mjs and emitters.mjs should remain unchanged if reuse existing candidate; assess exact changed paths and separately reviewed explicit schema successor only if unavoidable, preserve history, actual49 and six partial outputs. No whole-file/readiness claim.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The residual default parameter group is one independently measured blocker to raw AST fidelity after LIRA193. LIRA108 covered earlier default semantics, not this strict authored shape. Separate temporal parameter evaluation requires a narrowly scoped extension.",
+  "acceptance": [
+    {
+      "text": "Exact pinned absolute default initializer and parameter source/spans plus raw AST path and authored direct positive controls reproduce and repair original grouping without changing body-only semantics",
+      "met": false
+    },
+    {
+      "text": "Actual compiler declaration ownership/source and generated UTF16 spans for parameter/default/operator/group/children, true lexical links and exact diagnostic/IR/raw AST parity with default-scope negatives",
+      "met": false
+    },
+    {
+      "text": "Authored runtime evaluation ordering, omitted/undefined vs explicit values, earlier/default dependencies and self/later TDZ/shadow diagnostics or explicit refusal across ES2015/ES2022 with receiver/constructor/parameter-property/unsupported controls unchanged",
+      "met": false
+    },
+    {
+      "text": "New-only canonical checked private profile successor and old v1/v2/v3 compatibility, exact prior reader refusal, original/generated sourceMap, JSON and forged/no-op/shape/profile rejection, default/portable/SDK registry unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact product review and actual hosted strict15 real Chrome, installed package and Node/Deno dual digest, original AST/IR/diagnostic/graph gate unchanged, pinned whole-file residuals separately measured",
+      "met": false
+    },
+    {
+      "text": "Exact current helper/fixture pin assessment, explicit separately reviewed successor only if changed, historical reconstruction and manifest14 actual49/six partial per-ID output parity, no attestation or readiness claim",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T21:36:21.535Z",
+  "updatedAt": "2026-12-25T21:36:37.073Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T21:36:36.972Z",
+    "expiresAt": "2026-12-25T23:36:36.972Z"
+  }
+}
