@@ -170,6 +170,99 @@ Retain standalone raw IR consumers, but they repeat validation/version/diagnosti
 
 Recommend trusted local module writer first, one familiar convert method, composed built-in readers and tiny defineWriter helper. Advanced version/maps/project options only as needed. Owner asked for planning first; ask further decisions only for external fixture permission/contact, publication, untrusted execution or change in language implementation scope. Only the bounded initial module writer implementation has been authorized; release and optional scope are not approved.
 
+## 12. Follow-up proposal: dogfood the native TypeScript adapter (LIRA-189)
+
+Planning only, prompted by the owner's 2026-12-25 suggestion to register our
+own TypeScript parser through the SDK so real use exposes missing abstractions.
+The initial module-only writer SDK passed actual installed Node/Deno
+conformance (LIRA-181, PR #84); that is not native third-party conformance.
+The existing public syntax already works:
+
+```ts
+import { createLira } from '@mmilad/lira/plugin';
+import { typescript } from '@mmilad/lira/typescript';
+const lira = createLira({ plugins: [typescript] });
+const result = lira.convert({ from: 'ts', source: code }, { target: 'ts' });
+```
+
+At the inspected exact baseline `ed7f2f5940579c549f02eaed97e600179b5953f1`,
+`builtinAdapter` carries a private descriptor identity and legacy `parse` and
+`convert`. The host selects an API by input, delegates built-in-only calls
+wholesale to that API and calls `convert` again per built-in target in mixed
+requests. The existing external writer admission is intentionally narrower.
+A wrapper alone therefore does not exercise a common reader/writer lifecycle.
+
+**Proposed internal boundary.** Introduce explicit reader registrations from
+input language/profile to checked unit, and writer registrations from
+validated unit/profile and target to target result. Use one registry and
+dispatcher, deriving capabilities from existing D056 keyword/blocker logic
+and native validation rather than duplicating parser or emitter logic.
+Adapt the existing trusted TypeScript descriptor to register both roles, and
+extract only the needed validated-unit generation seam from the current API.
+A conversion reads the original source once; writers consume that unit.
+Checked JSON decoding, compiler reimport of generated output, and traced
+source-map verification remain necessary independent checks, not redundant
+source dispatch. Legacy root and optional-entry APIs retain their signatures
+and results. Keep portable TS output usable without an optional TS compiler,
+and do not add a compiler dependency to the root or plugin entry.
+
+Native admission is scoped to the built-in adapter: identify actual
+sourceKind/profile, lossless exchange version (including native v1 as well
+as v2/v3), exact checked schema/feature capabilities and a scoped internal
+contract revision. Validate through existing codecs, compiler and checked
+native emission; reject forged or unknown fields and mismatched versions,
+carry authentic source spans/links and distinguish reconstructed JSON
+provenance. Do not equate numeric version with acceptance, invent native
+facts, accept foreign opaque nodes, or use shape keywords as semantic proof.
+Same-language opaque reprint retains its existing checked-reimport rule.
+Preserve private descriptor identity and reserved IDs. External writer
+hooks still get immutable validated portable data, never native compiler
+objects or a caller-asserted validated unit. Internal compiler state need
+not be exposed or frozen. The public `portableV1` contract stays exactly
+unchanged.
+
+**Compatibility traps and tests.** Preserve legacy filenames, issue codes,
+ordering and source ranges, links, maps and independent target outcomes.
+In particular, built-in-only `generate` may emit when a parsed unit is
+non-null even if diagnostics block; the current mixed path aborts on a
+blocking parse. Record that distinction, not a silent policy change.
+Built-in source maps/entry options retain their current semantics, while
+external module writers still refuse them; mixed requests retain path
+collision rules and first accepted target ownership. TS-to-Python and
+Python-to-TS bridges depend on input provenance and semantic checking,
+not simply target identity. Do not route a native unit through a generic
+portable declaration or alter JSON version negotiation.
+
+Before changing behavior, capture differential expectations from the exact
+published baseline selected for implementation (also pin the inspected
+PR #86 baseline for unchanged cases). Compare complete registered and
+legacy Results, including code, file order/names, issues, spans, links,
+maps, IR and facts/keywords, against that baseline and independently
+authored assertions, not merely two entry points sharing new code.
+Instrument reader/writer dispatch and preflight to prove the new lifecycle
+is actually used. Exercise current relevant TS feature-matrix cases,
+native and portable source/JSON v1/v2/v3, malformed/unknown variants,
+optional parser absence and input-specific cross-target bridges, mixed
+success/refusal/unsafe outputs, and native exclusion from external hooks.
+Retain existing six frozen TS files, eight date-fns files, four type-fest
+declaration files and authored project graph/diagnostic checks, including
+rechecking generated files through the existing project resolver; no new
+project SDK required. Test fresh installed typed consumers with TS on
+Node 24 and actual Deno 2, plus portable-only consumers without optional
+parsers, and run the full strict integration gate. Preserve historical
+receipt digests and evidence policies; if affected exact pins need a
+successor, retain reconstructible old artifacts and compare actual per-case
+outputs, without weakening checks. Parity is not proof of broader
+TypeScript feature readiness.
+
+LIRA-189 is a planned internal native lifecycle and differential
+conformance task, dependent on completed LIRA-181 and related to LIRA-52.
+It may land incrementally but does not displace in-flight TS features
+or imply new external native acceptance. LIRA-183 remains the separate
+public reader design, and the optional external native pilot, project/maps,
+hierarchical imports, configs, new languages, public release and untrusted
+execution remain out of scope. Implementation is scheduled separately.
+
 ## References
 
 Own exact reviewed PR74 base (recheck latest before committing):

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae34-274e-7165-8ad7-23107d383df1",
+  "number": 189,
+  "title": "Dogfood TypeScript through the language-plugin lifecycle",
+  "kind": "task",
+  "description": "Planning follow-up to the owner's 2026-12-25 suggestion. Implement only after coordination. Introduce a shared internal reader/writer registration and dispatch lifecycle for the existing TypeScript adapter, reusing native validation and emission rather than the privileged legacy convert shortcut. Preserve current public interfaces and portable contract. Compare with the exact pre-change implementation and independently authored expectations. See the RFC addendum for compatibility and test boundaries. No new public reader API, external native contract, optional SDK scope, other language functionality or release.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [
+    "planned",
+    "writer-sdk",
+    "typescript",
+    "architecture"
+  ],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "Use the built-in TypeScript reader and writer as real consumers of the SDK lifecycle so native feature work reveals abstraction gaps without adding another parser or weakening its contract.",
+  "acceptance": [
+    {
+      "text": "Common internal registration and validated-unit dispatch route both registered TS read and writer behavior through shared lifecycle without redundant source parsing by target or new parser",
+      "met": false
+    },
+    {
+      "text": "Exact profile plus version and scoped native contract revision identify admitted units, preserving native v1/v2/v3 and refusing malformed or unknown representations without widening portableV1 or permitting third-party native or reader registration",
+      "met": false
+    },
+    {
+      "text": "Legacy built-in and scoped results preserve filenames, code, issue order, ranges, spans, links, maps and partial-target semantics including optional parser absence and input-specific bridges",
+      "met": false
+    },
+    {
+      "text": "Differential tests against exact frozen pre-change behavior plus independently authored expectations cover existing TS feature/matrix cases, corpus and project evidence, dispatch spies and hostile registration/admission controls",
+      "met": false
+    },
+    {
+      "text": "Fresh installed Node and actual Deno TS consumer and portable-only consumer, full strict integration and historical receipt checks pass, and any necessary successor preserves historical per-case digests",
+      "met": false
+    },
+    {
+      "text": "Document minimal existing consumer syntax, native limitations and internal lifecycle without new support or readiness claims",
+      "met": false
+    }
+  ],
+  "refs": [
+    "docs/planning/external-plugin-api-rfc.md",
+    "docs/conversion-api.md",
+    "docs/ir-contract.md"
+  ],
+  "createdAt": "2026-12-25T17:16:23.245Z",
+  "updatedAt": "2026-12-25T17:16:23.245Z"
+}

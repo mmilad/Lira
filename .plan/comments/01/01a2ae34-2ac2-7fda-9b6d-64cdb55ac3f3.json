@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae34-2ac2-7fda-9b6d-64cdb55ac3f3",
+  "ticketId": "01a2ae34-274e-7165-8ad7-23107d383df1",
+  "body": "Owner asked whether the existing TypeScript parser should use the SDK to reveal early API gaps. Plan-only follow-up on develop 16c2180, after the initial module SDK conformance. LIRA-188 remains separate and can proceed. Internal design and differential gate are proposed, no product change or claim of external reader/native support.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T17:16:24.130Z"
+}
