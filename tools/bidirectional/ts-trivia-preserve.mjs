@@ -131,11 +131,15 @@ function gapAnchorIndex(path,owner){
   const tail=path.slice(owner.length+1);return /^(0|[1-9]\d*)$/.test(tail)?Number(tail):-2;
 }
 function compareOrder(a,b){for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])return a[i]-b[i];return a.length-b.length;}
-// Safe native declaration roots only. A matching IR span alone cannot prove
-// that an arbitrary executable statement, EOF or nested node owns documentation.
+// Native declaration statements only. Nested documentation is admitted only
+// inside an already-proven compiler statement list, never an arbitrary node.
 const docRootKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.ClassDeclaration,ts.SyntaxKind.VariableStatement,ts.SyntaxKind.TypeAliasDeclaration,ts.SyntaxKind.InterfaceDeclaration,ts.SyntaxKind.EnumDeclaration,ts.SyntaxKind.ModuleDeclaration]);
+const nestedDocKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.VariableStatement]);
 function docAttachment(docs,c){return docs.find(d=>d.start===c.pos&&d.end===c.end);}
-function gapDocOwner(d,neighbor){return d&&neighbor.right?.path&&d.node===neighbor.right.node&&docRootKinds.has(d.node.kind)?{owner:neighbor.right.path,ordinal:d.ordinal}:null;}
+function gapDocOwner(d,neighbor){
+  const kinds=neighbor.list?nestedDocKinds:docRootKinds;
+  return d&&neighbor.right?.path&&d.node===neighbor.right.node&&kinds.has(d.node.kind)?{owner:neighbor.right.path,ordinal:d.ordinal}:null;
+}
 export class TriviaRefusal extends Error {
   constructor(comment,message){super(message);this.diagnostic={code:'unsupported',kind:comment.kind===ts.SyntaxKind.SingleLineCommentTrivia?'SingleLineCommentTrivia':comment.kind===ts.SyntaxKind.MultiLineCommentTrivia?'MultiLineCommentTrivia':'SourceTrivia',message,start:comment.pos,end:comment.end};}
 }
@@ -181,8 +185,8 @@ export function collectSourceTrivia(file,ir,spans){
     const attached=docAttachment(docs,c);
     if(owner){const i=table.covered.length;table.covered.push({owner:owner.path,offset:c.pos-owner.start,length:c.end-c.pos,form:attached?'doc':coverKind(c)});ranges['/module/tsTrivia/covered/'+i]={start:c.pos,end:c.end};continue;}
     let pair=neighbors(anchors,c);
-    if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
     if(!pair)pair=nestedPair(nested??=nestedStatementLists(file,ir,spans,anchors),c);
+    if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
     if(!pair||pair.list&&unsafeNestedASI(pair,file))refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside a proven statement gap');
     if(pair.left&&!pair.left.path||pair.right&&!pair.right.path)refuse(c,'Strict TypeScript trivia cannot anchor a gap beside an unrepresented statement');
     const left=pair.left?.path??null,right=pair.right?.path??null;
@@ -194,7 +198,7 @@ export function collectSourceTrivia(file,ir,spans){
     const i=table.gaps.length,parts=[],p='/module/tsTrivia/gaps/'+i;
     let at=r.start;
     function add(kind,start,end,form,attachment){if(start===end)return;const value=text.slice(start,end);if(kind==='ts.whitespace'&&!whitespace(value))refuse(c,'Strict TypeScript trivia gap contains nontrivia bytes');const k=parts.length;parts.push({kind,...(form?{form}:{}),text:value,...(attachment??{})});ranges[p+'/parts/'+k]={start,end};}
-    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);const d=docAttachment(docs,x),attachment=pair.list?null:gapDocOwner(d,pair);if((d||text.slice(x.pos,x.end).startsWith('/**'))&&!attachment)refuse(x,'Strict TypeScript trivia cannot yet prove documentation attachment');add('ts.comment',x.pos,x.end,attachment?'doc':coverKind(x),attachment);at=x.end;}
+    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);const d=docAttachment(docs,x),attachment=gapDocOwner(d,pair);if((d||text.slice(x.pos,x.end).startsWith('/**'))&&!attachment)refuse(x,'Strict TypeScript trivia cannot yet prove documentation attachment');add('ts.comment',x.pos,x.end,attachment?'doc':coverKind(x),attachment);at=x.end;}
     add('ts.whitespace',at,r.end);table.gaps.push({...(listOwner?{owner:listOwner}:{}),left,right,parts});ranges[p]=r;
   }
   validateSourceTrivia({...ir,module:{...ir.module,tsTrivia:table}});
@@ -220,7 +224,7 @@ export function validateSourceTrivia(ir){
     for(const [i,p]of g.parts.entries()){
       if(exactKeys(p,['kind','text'])&&p.kind==='ts.whitespace'&&p.text&&whitespace(p.text)){if(g.parts[i-1]?.kind==='ts.whitespace')throw Error('Adjacent whitespace pieces are noncanonical');continue;}
       if(!validComment(p))throw Error('Invalid native trivia token');comment=true;
-      if(p.form==='doc'&&(nested||g.right===null||p.owner!==g.right||p.ordinal!==docOrdinal++))throw Error('Invalid native documentation owner or ordinal');
+      if(p.form==='doc'&&(g.right===null||p.owner!==g.right||p.ordinal!==docOrdinal++))throw Error('Invalid native documentation owner or ordinal');
       if(p.form==='line'&&(nested||g.right!==null||i+1<g.parts.length)&&!(g.parts[i+1]?.kind==='ts.whitespace'&&/[\r\n\u2028\u2029]/.test(g.parts[i+1].text)))throw Error('Native line comment requires its terminating line break');
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
@@ -269,9 +273,11 @@ export function triviaAstShape(file,omit=new Map()){
 // proven inserted docs omitted (not all docs or all parentheses globally).
 // The complete original/generated AST comparison still includes every doc.
 export function triviaAstWithoutInsertedDocs(file,ir,spans,table){
-  const anchors=roots(file,ir,spans),omit=new Map();
+  const anchors=roots(file,ir,spans),omit=new Map();let nested;
   for(const g of table.gaps)for(const p of g.parts)if(p.form==='doc'){
-    const n=anchors.find(a=>a.path===p.owner)?.node,d=n?.jsDoc?.[p.ordinal];
+    const list=own(g,'owner')?(nested??=nestedStatementLists(file,ir,spans,anchors)).find(x=>x.owner===g.owner):undefined;
+    if(own(g,'owner')&&!list)throw Error('Native documentation owner is not a proven generated compiler Block');
+    const n=(list?.anchors??anchors).find(a=>a.path===p.owner)?.node,d=n?.jsDoc?.[p.ordinal];
     if(!d||d.getText(file)!==p.text)throw Error('Native documentation attachment was not reproduced');
     if(!omit.has(n))omit.set(n,new Set());omit.get(n).add(p.ordinal);
   }

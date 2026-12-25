@@ -5,10 +5,10 @@
   "title": "Preserve compiler-attached JSDoc on proven nested declaration statements",
   "kind": "feature",
   "description": "LEX-03.comments: strict native TypeScript sourceTrivia preserve profile only. Admit actual compiler JSDoc on adjacent right function and variable declaration statements in existing proven explicit statement-list and direct arrow body owners. Preserve exact ordered text, owner and ordinal, checked source/generated spans and actual compiler attachment. No new owner grammar, class/method/member docs, unattached docs, executable statement docs, internal expression docs or ASI-dependent gaps; no portable support or broad readiness claim. Pinned VS Code residual constructor documentation remains separate.",
-  "status": "in_progress",
+  "status": "todo",
   "priority": "high",
   "labels": [
-    "in-progress"
+    "needs-verification"
   ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
@@ -40,10 +40,6 @@
     }
   ],
   "createdAt": "2026-12-25T17:13:51.660Z",
-  "updatedAt": "2026-12-25T17:14:18.747Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-25T17:14:18.556Z",
-    "expiresAt": "2026-12-25T19:14:18.556Z"
-  }
+  "updatedAt": "2026-12-25T17:19:41.995Z",
+  "assignee": null
 }
