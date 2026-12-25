@@ -385,3 +385,5 @@ establish only the bounded local portable SDK contract on tested runtimes;
 a trusted in-process writer has ambient capabilities in ordinary callers
 and the SDK itself is not a security sandbox. Callers remain responsible
 for real filesystem writes and target-specific correctness.
+
+LIRA-193 retains authored expression grouping for bounded strict ordinary function/method expression sites, using structured binary, prefix, conditional and explicit group nodes plus exact checked spelling. The independent v3 `exprSyntax: "authored-groups-v1"` marker can coexist with the callback type marker. No new caller option is needed. Older v3 documents keep their previous expression reader and older strict readers refuse the new marker. The original raw compiler AST gate still applies, and unsupported expression contexts and internal comment attachment remain outside this lane.

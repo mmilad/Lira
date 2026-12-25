@@ -1,7 +1,7 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
-import { nativeCandidateDescriptor, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
+import { nativeCandidateDescriptor, isStrictGroupedExpression, strictExpressionCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
@@ -29,6 +29,7 @@ function blocked(target, reason) {
 // all original IR fields agree. No caller-supplied verifier or bypass.
 function nativeDeclarationCandidate(value) {
   if(!value||typeof value!=="object")return value;
+  if(isStrictGroupedExpression(value))return strictExpressionCandidate(value.text);
   const candidate=nativeCandidateDescriptor(value);
   if(candidate){
     const text=value[candidate.field];

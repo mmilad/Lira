@@ -144,9 +144,11 @@ if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross pr
   const exact=Object.entries(single.spans).filter(([path,range])=>range.start+a===w.comment[0]&&range.end+a===w.comment[1]);assert.equal(exact.length,1);
   const [p0]=exact[0],gapIndex=Number(p0.split('/')[4]);const gap=table(single).gaps[gapIndex];
   assert.equal(gap.owner,w.owner);assert.equal(at(single.ir,p0).text,s.slice(...w.comment));
-  // These isolated genuine declarations still refuse pre-existing raw AST
-  // normalization. No whole-file or strict-output success is inferred.
-  assert.equal(roundTrip(source,undefined,strict).ok,false);
+  // The bounded Immer function now strictly reprints; the VS Code arrow
+  // grouping outside this lane still refuses. Whole-file gates remain.
+  const isolated=roundTrip(source,undefined,strict);
+  if(f.path==="src/utils/common.ts"){assert.ok(isolated.ok,JSON.stringify(isolated.errors));assert.deepEqual(triviaAstShape(compileUnit(source).file),triviaAstShape(compileUnit(isolated.code).file));assert.deepEqual(isolated.before.links,isolated.after.links);assert.deepEqual(fingerprint(isolated.before.diagnostics),fingerprint(isolated.after.diagnostics));}
+  else{assert.equal(isolated.ok,false);assert.match(isolated.errors[0].message,/Native trivia structural candidate would change the IR/);}
  }
  assert.deepEqual([total,parsed,passed],[6,4,1]);
 });
