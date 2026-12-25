@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad73-41ee-79cf-81d5-803b167e78f5",
+  "ticketId": "01a2a976-c478-7d04-9ec5-abbd966c27f8",
+  "body": "Team handoff | implementation | Dot SDK | independent reviewer | Review cohesive 178/179 module-only SDK. Exact develop 22760962db263fcfaa75ce902c62c58d25732df5, branch dot/sdk-module-host. No public external reader, native profile conversion or optional extension; user approved core roadmap.",
+  "author": "Dot SDK",
+  "createdAt": "2026-12-25T13:45:41.614Z"
+}

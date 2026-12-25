@@ -5,7 +5,7 @@
   "title": "Expose the minimal public writer definition and converter factory",
   "kind": "task",
   "description": "Define additive public SDK types/subpath, defineWriter helper with conservative defaults, explicit compatibility and capability metadata, and scoped createLira factory preserving existing convert(input, {target}) syntax. Compose built-in optional readers without exposing or requiring private parser internals. No external reader SDK or GDScript implementation.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [
     "planned",
@@ -41,5 +41,10 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:02.776Z",
-  "updatedAt": "2026-12-24T19:11:02.776Z"
+  "updatedAt": "2026-12-25T13:45:41.460Z",
+  "assignee": {
+    "agent": "Dot SDK",
+    "claimedAt": "2026-12-25T13:45:41.312Z",
+    "expiresAt": "2026-12-25T16:15:41.312Z"
+  }
 }
