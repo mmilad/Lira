@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af3e-97f4-7f45-9a68-c1a379a8d2d1",
+  "number": 212,
+  "title": "Preserve strict native template literal escape syntax fidelity (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-01.template. Reported export const t=`x\\\\ny` rewritten to physical line break. Separate actual compiler template token raw/cooked distinction and escape/line terminator semantics, precise original/generated spans and raw AST equality. No tagged template or arbitrary raw-text bypass, preserve prior portable template behavior and diagnostic/refusal boundaries. Authored literal/interpolation escape, cooked value runtime, CRLF and backtick/escaped dollar controls, old docs and historical pins. The general literal-token spelling owner decision is separate.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Reported untagged template escape spelling changes raw compiler AST independently from ordinary string literal token fidelity and tagged templates.",
+  "acceptance": [
+    {
+      "text": "Exact template raw AST and actual cooked value/escape fidelity with source ranges and missing/unsupported controls",
+      "met": false
+    },
+    {
+      "text": "Independent old-reader/strict gate and historical evidence parity",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-25T22:07:24.660Z",
+  "updatedAt": "2026-12-25T22:07:24.660Z"
+}

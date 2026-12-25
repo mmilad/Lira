@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af3e-95fe-76bd-9e42-d89161381b0c",
+  "number": 211,
+  "title": "Preserve strict top-level operator expression grouping beyond signed literals (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-01.unary/arithmetic/logical/conditional and EXPR-02.group-boundary. Reassess after #112; do not duplicate signed-literal ticket. Only residual ordinary top-level variable declaration initializer with proven compiler root, exact eligible operands and native syntax. Preserve initialization order, temporal bindings, assignment/side effects, const inference, exported type and actual declaration emit; no broad contextual grouping or property/default/member expansion. Distinguish exact original raw AST from structural emit, choose bounded private marker successor only when needed, old docs and portable/default semantics unchanged. No readiness claim.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Strict body/default expression contexts are now bounded and top-level declaration initializers remain a separate syntax/evaluation context. Signed literal correctness first.",
+  "acceptance": [
+    {
+      "text": "Post-#112 exact remaining roots and scoped actual compiler/writer design before product",
+      "met": false
+    },
+    {
+      "text": "Authored initialization/evaluation/type and raw AST/span/diagnostic evidence plus old profile and history controls",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-25T22:07:24.158Z",
+  "updatedAt": "2026-12-25T22:07:24.158Z"
+}
