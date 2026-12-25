@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad9b-2c2f-7f87-b9d3-8b2f3110c4be",
+  "ticketId": "01a2ad8a-40ae-7d1e-99f1-ad814b1b882b",
+  "body": "Team handoff | independently reviewed native TypeScript computed identifier property signatures | Dot TS / evidence migration | coordinator | exact combined 6eff62cac0e23af19d52300ed8b4bd7eb16a6a18 tree 2b5cf9f378fbe381ea66dbe84be27324603a059f from develop 5e4f94ab119ac1ddef1975642f17326b3099d132. Product b25370efc9f3d58d5832a40f3bea292625c558d6; reviewed test-only corrections 0984806de09ffd590731a08b976f6af8e776dff1 and 29265f8ad1e6b239384cc470ca108f27ca07c79d. Bounded exact unescaped computed identifier syntax retains signature text, key/name/type/member spans and checked native reimport, no inferred key value/type/runtime binding; unsupported invalid/arbitrary forms stay opaque; forged text/child or v1/prior reader refused. Actual date-fns eight pinned files now zero opaque occurrences, 178 expressions and 771 types; src/types.ts raw AST parity and native/project graph+diagnostics unchanged, 14 edges/28 exact bindings. Member/name/key/type source [598,700)/[598,619)/[599,618)/[621,699), reprint [336,438)/[336,357)/[337,356)/[359,437). No general portability claim or SDK contract widening.",
+  "author": "Dot TS",
+  "createdAt": "2026-12-25T14:29:17.487Z"
+}

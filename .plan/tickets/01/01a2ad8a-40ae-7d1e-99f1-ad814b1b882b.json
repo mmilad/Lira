@@ -5,7 +5,7 @@
   "title": "Model bounded native computed identifier property signatures",
   "kind": "task",
   "description": "Structure native computed PropertySignature with explicit unescaped identifier key, actual key/name spans and modeled type child while retaining entire exact signature text. Local checker-confirmed literal/unique-symbol or actual named import alias admitted only without structural diagnostics; uncertain alias is syntax, not proven value type or runtime binding. Arbitrary computed expressions and invalid forms remain opaque. Raw native output refuses projected shape; checked re-import requires exact fields and text. Preserve compiler/project diagnostics and facts, no portability or SDK contract widening. Current pinned date-fns remaining signature measured independently; immutable historical evidence changes require versioned reviewed successor.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -14,34 +14,38 @@
   "acceptance": [
     {
       "text": "Authentic bounded computed identifier, type and member spans and exact native AST/diagnostic parity",
-      "met": false
+      "met": true
     },
     {
       "text": "Unsupported expressions and invalid signatures remain opaque",
-      "met": false
+      "met": true
     },
     {
       "text": "forged text/field or v1/prior reader refuse",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual date-fns remaining PropertySignature becomes structured with unchanged native/project bindings and compiler diagnostics",
-      "met": false
+      "met": true
     },
     {
       "text": "Reviewed explicit evidence succession with immutable historical actual49 and six partial proof parity",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review plus strict and installed SDK gates",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-25T14:10:48.622Z",
-  "updatedAt": "2026-12-25T14:11:00.595Z",
-  "assignee": {
-    "agent": "Dot TS",
-    "claimedAt": "2026-12-25T14:11:00.536Z",
-    "expiresAt": "2026-12-25T16:41:00.536Z"
-  }
+  "updatedAt": "2026-12-25T14:29:18.852Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact bounded native computed identifier property signature, pinned date-fns zero opaque occurrences, reviewed manifest14/schema6 and preserved historical evidence.",
+    "verifiedBy": "Exact 6eff62cac0e23af19d52300ed8b4bd7eb16a6a18; 1057/1057 full, strict15/15, actual49 and six old proof outputs identical, actual Node/Deno SDK and synthetic detached verification, independent review approved.",
+    "commits": [
+      "6eff62cac0e23af19d52300ed8b4bd7eb16a6a18"
+    ]
+  },
+  "completedAt": "2026-12-25T14:29:18.852Z"
 }
