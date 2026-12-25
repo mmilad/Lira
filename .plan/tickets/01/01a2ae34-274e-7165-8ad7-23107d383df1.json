@@ -5,14 +5,14 @@
   "title": "Dogfood TypeScript through the language-plugin lifecycle",
   "kind": "task",
   "description": "Planning follow-up to the owner's 2026-12-25 suggestion. Implement only after coordination. Introduce a shared internal reader/writer registration and dispatch lifecycle for the existing TypeScript adapter, reusing native validation and emission rather than the privileged legacy convert shortcut. Preserve current public interfaces and portable contract. Compare with the exact pre-change implementation and independently authored expectations. See the RFC addendum for compatibility and test boundaries. No new public reader API, external native contract, optional SDK scope, other language functionality or release.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [
     "planned",
     "writer-sdk",
     "typescript",
     "architecture",
-    "partial-verified"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
@@ -32,7 +32,7 @@
     },
     {
       "text": "Differential tests against exact frozen pre-change behavior plus independently authored expectations cover existing TS feature/matrix cases, corpus and project evidence, dispatch spies and hostile registration/admission controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Fresh installed Node and actual Deno TS consumer and portable-only consumer, full strict integration and historical receipt checks pass, and any necessary successor preserves historical per-case digests",
@@ -49,10 +49,23 @@
     "docs/ir-contract.md"
   ],
   "createdAt": "2026-12-25T17:16:23.245Z",
-  "updatedAt": "2026-12-25T19:44:54.531Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-25T19:44:54.432Z",
-    "expiresAt": "2026-12-25T21:44:54.432Z"
-  }
+  "updatedAt": "2026-12-25T20:10:44.699Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped internal built-in lifecycle and bounded differential route conformance complete (six criteria). TypeScript language readiness and 112 inventory seeds remain separate, no broadened external SDK.",
+    "verifiedBy": "Independent exact review; hosted strict15/15 full1071/1071, actual Node/Deno package; unchanged actual49 and six partial proof digests, all six criterion4 tests actually executed.",
+    "changedFiles": [
+      "docs/planning/typescript-sdk-differential.md",
+      "test/api/plugin-lifecycle-matrix.test.mjs",
+      "test/fixtures/lira-189-matrix-baseline.json",
+      "test/fixtures/lira-189-matrix-cases.mjs",
+      "test/fixtures/lira-189-matrix-pinned-baseline.json",
+      "test/helpers/lira-189-matrix-pinned.mjs",
+      "test/helpers/lira-189-matrix.mjs"
+    ],
+    "commits": [
+      "20b3316aff8d25f897860c56f04cdb30ec4f52c3"
+    ]
+  },
+  "completedAt": "2026-12-25T20:10:44.699Z"
 }
