@@ -50,6 +50,8 @@ export interface NativeFunctionParameter { name: string; type: TypeRef; optional
 export interface NativeFunctionType { kind:"ts.function"; typeParameters?: NativeTypeParameter[]; params: NativeFunctionParameter[]; returns: TypeRef }
 export type NativeTypeMember = OpaqueType
   | { kind: "ts.property_signature"; name: string; type: TypeRef; readonly?: true; optional?: true }
+  /** Exact native spelling; identifier is type syntax, not a runtime binding or static property identity. */
+  | { kind: "ts.computed_property_signature"; key: { kind: "ts.computed_type_key"; identifier: { name: string } }; type: TypeRef; readonly?: true; optional?: true; text: string }
   | { kind: "ts.index_signature"; parameter: NativeFunctionParameter; type: TypeRef; readonly?: true }
   | ({ kind: "ts.method_signature"; name: string; optional?: true } & NativeCallableSignature)
   | ({ kind: "ts.call_signature" | "ts.construct_signature" } & NativeCallableSignature);

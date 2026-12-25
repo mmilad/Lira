@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,mkdtempSync,mkdirSync,symlinkSync,readdirSync,unlinkSync,rmdirSync,writeFileSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {importTypeScript} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,roundTrip} from '../../tools/bidirectional/index.mjs';
 import {slice,loadRealMap,measureRealClosed,validateRealManifest,cacheFile,fetchRealClosed} from '../../tools/ts_real_closed_gate.mjs';
 
 test('closed real manifest pins eight unique source paths, metadata and license at the upstream commit',()=>{
@@ -67,13 +67,14 @@ if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual exact pinned date-fns closure
     assert.ok(n.bindings.some(b=>b.name==='toDate'&&b.from===slice.entry&&b.relation==='exact'&&b.matched.file==='src/toDate/index.ts'));
   }
   // LIRA-170 recovered authentic conditional/mapped types; LIRA-174
-  // models the final opaque construction expression. One type member remains.
+  // models the final opaque construction expression. LIRA-187 recovers the
+  // last opaque computed type member in these pinned eight files.
   // Never equate root coverage with completeness.
   assert.equal(r.coverage.roots.reduce((sum,f)=>sum+f.opaque,0),0);
-  assert.deepEqual(r.coverage.files.opaque,["src/types.ts"]);
+  assert.deepEqual(r.coverage.files.opaque,[]);
   assert.deepEqual(r.coverage.categories.expression,{modeled:178,opaque:0});
-  assert.deepEqual(r.coverage.categories.type,{modeled:757,opaque:1});
-  assert.deepEqual(r.coverage.topOpaque.map(x=>[x.family,x.count]),[["type ts.syntax.PropertySignature",1]]);
+  assert.deepEqual(r.coverage.categories.type,{modeled:771,opaque:0});
+  assert.deepEqual(r.coverage.topOpaque,[]);
   for(const [phase,start,end] of [["original",1605,2152],["reprint",177,743]]){
     const bindings=r.nativeEvidence[phase].bindings.filter(b=>b.name==='constructFrom');
     assert.deepEqual(bindings.map(b=>b.from),['src/roundToNearestMinutes/index.ts','src/toDate/index.ts']);
@@ -91,7 +92,23 @@ if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual exact pinned date-fns closure
     const roots=Object.entries(unit.spans).filter(([p])=>p.startsWith(root)&&["ts.conditional","ts.mapped"].includes(at(p)?.kind)).map(([p,v])=>[v.start,v.end,at(p).kind]);
     assert.deepEqual(roots,expected,file);assert.ok(r.files.find(f=>f.file===file)?.nativeAst==="equal");
   }
-  assert.ok(r.coverage.topOpaque.some(x=>x.family.includes("PropertySignature")));
+  const types=roundTrip(files['src/types.ts']),memberPath='/body/5/members/0';
+  assert.ok(types.ok);assert.equal(r.files.find(f=>f.file==='src/types.ts').nativeAst,'equal');
+  const get=(ir,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],ir);
+  const member=get(types.before.ir,memberPath);
+  assert.equal(member.kind,'ts.computed_property_signature');
+  assert.deepEqual(member.key,{kind:'ts.computed_type_key',identifier:{name:'constructFromSymbol'}});
+  assert.equal(member.type.kind,'ts.function');
+  assert.equal(member.type.params[0].type.kind,'ts.intersection');
+  for(const [suffix,a,b,c,d] of [['',598,700,336,438],['/key',598,619,336,357],['/key/identifier',599,618,337,356],['/type',621,699,359,437]]){
+   const p=memberPath+suffix;
+   assert.deepEqual(types.before.spans[p],{start:a,end:b});
+   assert.deepEqual(types.after.spans[p],{start:c,end:d});
+   assert.equal(files['src/types.ts'].slice(a,b),types.code.slice(c,d));
+  }
+  assert.deepEqual(types.before.ir,types.after.ir);assert.deepEqual(types.before.links,types.after.links);
+  assert.ok(!types.before.links.some(l=>l.at.startsWith(memberPath)));
+  assert.equal(r.diagnostics.raw.status,'equal');assert.equal(r.graphRoundTrip.status,'equal');
   assert.equal(r.coverage.roots.filter(f=>f.refused).length,0);
   for(const n of [r.nativeEvidence.original,r.nativeEvidence.reprint]) assert.deepEqual(n.counts.bindings,{verified:28,mismatch:0,missing:0,unverified:0});
   for(const file of [...slice.files,slice.metadata])assert.throws(()=>loadRealMap(p=>p===file.path?Buffer.concat([read(p),Buffer.from(' ')]):read(p)),/mismatched pinned bytes/);

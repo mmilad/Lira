@@ -22,14 +22,15 @@ function contains(n, predicate) {
 export const isNativeExpressionProjection = n => objectNode(n) &&
   (exactExpressions.includes(n.kind) || (n.kind === "ts.binary_operator" && ["%", "**"].includes(n.operator)));
 const computedProjection = n => n.op === "ts.computed_member" || Object.hasOwn(n, "nativeComputedText");
+const computedTypeProjection = n => n.kind === "ts.computed_property_signature";
 const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText");
-const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || isNativeExpressionProjection(n);
+const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, asyncProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -44,6 +45,7 @@ export function nativeCandidateDescriptor(n) {
   if (n.op === "ts.native_expression_statement") return { form: "op", field: "text", syntax: "ExpressionStatement", error: "Missing native statement spelling" };
   if (groupedDeclarations.includes(n.op))
     return { form: "op", field: "text", syntax: n.op === "ts.variable_group" ? "VariableStatement" : "FunctionDeclaration", error: "Missing native declaration spelling" };
+  if (computedTypeProjection(n)) return {form:"kind",field:"text",syntax:"PropertySignature",error:"Missing native computed type member spelling"};
   if (isNativeExpressionProjection(n)) {
     const syntax = n.kind === "ts.template" ? "TemplateExpression" : n.kind === "ts.unary_plus" ? "PrefixUnaryExpression"
       : n.kind === "ts.native_callable" ? (n.form === "arrow" ? "ArrowFunction" : "FunctionExpression")
@@ -62,7 +64,7 @@ export function retainedNativeText(n) {
   if ((n.op === "opaque" || n.kind === "opaque") && n.language === "ts") return n.text;
   if (n.op === "define" && n.kind === "class") return n.nativeComputedText;
   if (n.op === "define" && n.kind === "function") return n.nativeGeneratorText;
-  if (exactStatements.includes(n.op) || isNativeExpressionProjection(n)) return n.text;
+  if (exactStatements.includes(n.op) || computedTypeProjection(n) || isNativeExpressionProjection(n)) return n.text;
   return undefined;
 }
 
