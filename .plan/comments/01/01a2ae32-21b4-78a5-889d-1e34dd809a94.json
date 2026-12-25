@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae32-21b4-78a5-889d-1e34dd809a94",
+  "ticketId": "01a2ae31-d72c-7709-a0f6-e4a13225edb9",
+  "body": "Team handoff | implementation | Dot | independent reviewer pending | exact base ed7f2f5940579c549f02eaed97e600179b5953f1, branch dot/ts-nested-doc-trivia. Scope bounded existing proven block owners and compiler-attached variable/function declarations only; class constructor/member documentation is separate from this lane. Full strict and historic evidence gates required before merge.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T17:14:10.741Z"
+}
