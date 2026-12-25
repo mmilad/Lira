@@ -1,5 +1,5 @@
-// LIRA-155/171: exact native source trivia. Real top-level and narrowly
-// compiler-owned nested statement gaps, or exact-source text, are proven.
+// Exact native source trivia: top-level and compiler-owned nested statement
+// gaps, bounded leading class-member docs, or exact-source text are proven.
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
@@ -49,7 +49,18 @@ function arrowField(n){
   const a=field&&own(n,field)?n[field]:null;
   return a?.kind==='lambda'&&a.receiver==='lexical'&&own(a,'body')&&Array.isArray(a.body)?field:null;
 }
+// LIRA-190: one terminal top-level class member-list owner. Do not recurse
+// into class expressions or members, interfaces, retained or other roots.
+const memberDocKinds=new Map([[ts.SyntaxKind.Constructor,'constructor'],[ts.SyntaxKind.MethodDeclaration,'method'],[ts.SyntaxKind.GetAccessor,'getter'],[ts.SyntaxKind.SetAccessor,'setter']]);
+function docMemberModel(n){return n?.op==='define'&&['constructor','method','getter','setter'].includes(n.kind)&&retainedNativeText(n)===undefined;}
+function classMemberOwner(ir,path){
+  const match=typeof path==='string'&&/^\/body\/(0|[1-9]\d*)\/members$/u.exec(path);if(!match)return null;
+  const i=Number(match[1]),n=ir.body[i];
+  if(!Number.isSafeInteger(i)||n?.op!=='define'||n.kind!=='class'||retainedNativeText(n)!==undefined||!own(n,'members')||!Array.isArray(n.members))return null;
+  return {items:n.members,order:[2*i+1,0],classMembers:true};
+}
 function ownerList(ir,path) {
+  const members=classMemberOwner(ir,path);if(members)return members;
   if(typeof path!=='string'||!/^\/body\/(?:0|[1-9]\d*)(?:\/(?:body|then|else|init|value|0|[1-9]\d*))+$/u.test(path))return null;
   const keys=path.slice(1).split('/'),root=Number(keys[1]);let node=ir.body[root],order=[2*root+1];
   if(!Number.isSafeInteger(root)||root>=ir.body.length)return null;
@@ -69,12 +80,13 @@ function ownerList(ir,path) {
   }
   return null;
 }
-function nestedStatementLists(file,ir,spans,top) {
+function nestedLists(file,ir,spans,top) {
   const out=[];
   const match=(n,path)=>{const r=spans[path];return !!r&&r.start===n.getStart(file)&&r.end===n.end;};
   function visit(n,path){
     const model=pathNode(ir,path),fields=listFields(model);
     if(!match(n,path))return;
+    if(ts.isClassDeclaration(n)&&classMemberOwner(ir,path+'/members')){classMembers(n,path+'/members');return;}
     const field=arrowField(model);
     if(field){
       let a;
@@ -94,6 +106,19 @@ function nestedStatementLists(file,ir,spans,top) {
       branch(n.thenStatement,path+'/then');
       if(n.elseStatement)branch(n.elseStatement,path+'/else');
     }else if(ts.isWhileStatement(n)&&model.op==='while'||ts.isForStatement(n)&&model.op==='ts.for'||ts.isForOfStatement(n)&&['for','ts.for_of'].includes(model.op))branch(n.statement,path+'/body');
+  }
+  function classMembers(n,path){
+    const owned=classMemberOwner(ir,path);if(!owned||!n.name||!ts.isIdentifier(n.name))return;
+    // Only the direct ClassDeclaration braces around this actual members
+    // NodeArray are eligible, never braces in a type or method descendant.
+    const tokens=n.getChildren(file),opens=tokens.filter(t=>t.kind===ts.SyntaxKind.OpenBraceToken),closes=tokens.filter(t=>t.kind===ts.SyntaxKind.CloseBraceToken);
+    if(opens.length!==1||closes.length!==1)return;
+    const [open]=opens,[close]=closes,end=close.getStart(file);
+    if(open.getText(file)!=='{'||close.getText(file)!=='}'||open.end!==n.members.pos||n.members.end!==(n.members.at(-1)?.end??open.end)||n.members.end>end||close.end!==n.end||open.end>end)return;
+    if(n.members.length!==owned.items.length||!n.members.every((child,i)=>child.parent===n&&match(child,path+'/'+i)))return;
+    const anchors=n.members.map((node,i)=>({...span(node),node,path:path+'/'+i,model:owned.items[i]}));
+    if(anchors.some((a,i)=>a.start<open.end||a.start>=a.end||a.end>end||i&&anchors[i-1].end>a.start))return;
+    out.push({owner:path,anchors,start:open.end,end,classMembers:true});
   }
   function branch(n,path){
     const owned=ownerList(ir,path);if(!owned)return;
@@ -123,6 +148,13 @@ function nestedPair(lists,c) {
 // that boundary rather than relying on a generated semicolon to prove it.
 function unsafeNestedASI(pair,file){
   const n=pair.left?.node;
+  if(pair.list?.classMembers&&n){
+    // A previous member whose body ends in a real brace, or whose explicit
+    // semicolon ends the member, is proven. Field ASI and other uncertain
+    // preceding member boundaries are not normalised by adding punctuation.
+    const last=n.getLastToken(file)?.kind;
+    return last!==ts.SyntaxKind.SemicolonToken&&!(memberDocKinds.has(n.kind)&&n.body&&last===ts.SyntaxKind.CloseBraceToken);
+  }
   return !!n&&(ts.isReturnStatement(n)&&!n.expression||ts.isBreakStatement(n)||ts.isContinueStatement(n))&&n.getLastToken(file)?.kind!==ts.SyntaxKind.SemicolonToken;
 }
 function gapAnchorIndex(path,owner){
@@ -137,6 +169,11 @@ const docRootKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.Clas
 const nestedDocKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.VariableStatement]);
 function docAttachment(docs,c){return docs.find(d=>d.start===c.pos&&d.end===c.end);}
 function gapDocOwner(d,neighbor){
+  if(neighbor.list?.classMembers){
+    const a=neighbor.right,n=a?.node,m=a?.model;
+    if(!d||!a?.path||d.node!==n||!docMemberModel(m)||memberDocKinds.get(n.kind)!==m.kind||n.modifiers?.some(t=>t.kind===ts.SyntaxKind.Decorator)||m.kind!=='constructor'&&(!n.name||!ts.isIdentifier(n.name)||n.name.text!==m.name))return null;
+    return {owner:a.path,ordinal:d.ordinal};
+  }
   const kinds=neighbor.list?nestedDocKinds:docRootKinds;
   return d&&neighbor.right?.path&&d.node===neighbor.right.node&&kinds.has(d.node.kind)?{owner:neighbor.right.path,ordinal:d.ordinal}:null;
 }
@@ -185,7 +222,7 @@ export function collectSourceTrivia(file,ir,spans){
     const attached=docAttachment(docs,c);
     if(owner){const i=table.covered.length;table.covered.push({owner:owner.path,offset:c.pos-owner.start,length:c.end-c.pos,form:attached?'doc':coverKind(c)});ranges['/module/tsTrivia/covered/'+i]={start:c.pos,end:c.end};continue;}
     let pair=neighbors(anchors,c);
-    if(!pair)pair=nestedPair(nested??=nestedStatementLists(file,ir,spans,anchors),c);
+    if(!pair)pair=nestedPair(nested??=nestedLists(file,ir,spans,anchors),c);
     if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
     if(!pair||pair.list&&unsafeNestedASI(pair,file))refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside a proven statement gap');
     if(pair.left&&!pair.left.path||pair.right&&!pair.right.path)refuse(c,'Strict TypeScript trivia cannot anchor a gap beside an unrepresented statement');
@@ -195,6 +232,7 @@ export function collectSourceTrivia(file,ir,spans){
     const key=(listOwner??'')+'|'+left+'|'+right;if(seen.has(key))continue;seen.add(key);
     const r=gapRange(text,pair),group=comments.filter(x=>contains(r,x)&&!marker(x));
     if(!group.length||group.some(protectedComment))refuse(c,'Strict TypeScript trivia cannot move protected comments');
+    if(pair.list?.classMembers&&!group.some(x=>gapDocOwner(docAttachment(docs,x),pair)))refuse(c,'Strict TypeScript trivia cannot attach an ordinary-only class member comment');
     const i=table.gaps.length,parts=[],p='/module/tsTrivia/gaps/'+i;
     let at=r.start;
     function add(kind,start,end,form,attachment){if(start===end)return;const value=text.slice(start,end);if(kind==='ts.whitespace'&&!whitespace(value))refuse(c,'Strict TypeScript trivia gap contains nontrivia bytes');const k=parts.length;parts.push({kind,...(form?{form}:{}),text:value,...(attachment??{})});ranges[p+'/parts/'+k]={start,end};}
@@ -228,6 +266,7 @@ export function validateSourceTrivia(ir){
       if(p.form==='line'&&(nested||g.right!==null||i+1<g.parts.length)&&!(g.parts[i+1]?.kind==='ts.whitespace'&&/[\r\n\u2028\u2029]/.test(g.parts[i+1].text)))throw Error('Native line comment requires its terminating line break');
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
+    if(list.classMembers&&(!docOrdinal||g.right===null||!docMemberModel(list.items[gapAnchorIndex(g.right,g.owner)])))throw Error('Class member trivia requires documentation on a supported right member');
   }
   const ends=new Map();
   for(const c of t.covered){
@@ -244,8 +283,8 @@ export function validateSourceTrivia(ir){
 export function insertSourceTrivia(file,baseIR,spans,table){
   const text=file.text,top=roots(file,baseIR,spans),replacements=[];let nested;
   for(const g of table.gaps){
-    const list=own(g,'owner')?(nested??=nestedStatementLists(file,baseIR,spans,top)).find(x=>x.owner===g.owner):undefined;
-    if(own(g,'owner')&&!list)throw Error('Native trivia owner is not a proven generated compiler Block');
+    const list=own(g,'owner')?(nested??=nestedLists(file,baseIR,spans,top)).find(x=>x.owner===g.owner):undefined;
+    if(own(g,'owner')&&!list)throw Error('Native trivia owner is not a proven generated compiler list');
     const anchors=list?.anchors??top;
     const l=g.left===null?null:anchors.find(a=>a.path===g.left),r=g.right===null?null:anchors.find(a=>a.path===g.right);
     if((g.left!==null&&!l)||(g.right!==null&&!r)||(r?anchors.indexOf(r):anchors.length)!==(l?anchors.indexOf(l)+1:0))throw Error('Native trivia anchors are not adjacent in generated compiler statements');
@@ -275,8 +314,8 @@ export function triviaAstShape(file,omit=new Map()){
 export function triviaAstWithoutInsertedDocs(file,ir,spans,table){
   const anchors=roots(file,ir,spans),omit=new Map();let nested;
   for(const g of table.gaps)for(const p of g.parts)if(p.form==='doc'){
-    const list=own(g,'owner')?(nested??=nestedStatementLists(file,ir,spans,anchors)).find(x=>x.owner===g.owner):undefined;
-    if(own(g,'owner')&&!list)throw Error('Native documentation owner is not a proven generated compiler Block');
+    const list=own(g,'owner')?(nested??=nestedLists(file,ir,spans,anchors)).find(x=>x.owner===g.owner):undefined;
+    if(own(g,'owner')&&!list)throw Error('Native documentation owner is not a proven generated compiler list');
     const n=(list?.anchors??anchors).find(a=>a.path===p.owner)?.node,d=n?.jsDoc?.[p.ordinal];
     if(!d||d.getText(file)!==p.text)throw Error('Native documentation attachment was not reproduced');
     if(!omit.has(n))omit.set(n,new Set());omit.get(n).add(p.ordinal);

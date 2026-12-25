@@ -131,12 +131,13 @@ test('nested comments preserve supplied-map compiler diagnostics and captured bi
 
 if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross previous refusal boundaries without broadening unsupported syntax',()=>{
  const m=JSON.parse(fs.readFileSync(new URL('../frozen/typescript-slices.json',import.meta.url)));
- const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',next:[4502,4547]},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',next:[20884,20966]},'src/vs/base/common/arraysFind.ts':{next:[3954,4215]}};
+ const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',next:[4502,4547]},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',next:[21346,21402]},'src/vs/base/common/arraysFind.ts':{structuredDoc:true}};
  let parsed=0,passed=0,total=0;
  for(const slice of m.slices)for(const f of slice.files){
   const b=fs.readFileSync(path.join(process.env.LIRA_FROZEN_CACHE,slice.id,slice.commit,f.path));assert.equal(b.length,f.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256);
   const s=b.toString('utf8'),p=parse({from:'ts',source:s,...strict}),r=roundTrip(s,undefined,strict);total++;parsed+=p.ok;passed+=r.ok;
   const w=wanted[f.path];if(!w)continue;
+  if(w.structuredDoc){assert.equal(p.ok,true);assert.equal(r.ok,false);assert.match(r.errors[0].message,/original native AST/);continue;}
   assert.equal(p.ok,false);assert.deepEqual([p.issues[0].start,p.issues[0].end],w.next);
   if(!w.root)continue;
   const [a,z]=w.root,source=s.slice(a,z),single=importTypeScript(source,undefined,strict);assert.ok(single.ir,JSON.stringify(single.errors));
@@ -147,5 +148,5 @@ if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross pr
   // normalization. No whole-file or strict-output success is inferred.
   assert.equal(roundTrip(source,undefined,strict).ok,false);
  }
- assert.deepEqual([total,parsed,passed],[6,3,1]);
+ assert.deepEqual([total,parsed,passed],[6,4,1]);
 });
