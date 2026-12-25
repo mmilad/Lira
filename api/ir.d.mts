@@ -320,7 +320,7 @@ export interface NativeSourceTrivia {
   kind: "ts.trivia";
   /** Optional checked native syntax profiles; old v3 documents may omit either. */
   typeSyntax?: "function-binders-v1";
-  exprSyntax?: "authored-groups-v1";
+  exprSyntax?: "authored-groups-v1" | "authored-groups-defaults-v2";
   gaps: {/** Present only for an exact nested statement-list owner. */ owner?: string; left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string}|{kind:"ts.comment";form:"doc";text:string;owner:string;ordinal:number})[]}[];
   /** Comments already contained in an exact emitted text owner; never emitted twice. */
   covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];
