@@ -1,3 +1,4 @@
+import { portableSignedNumber } from "./bidirectional/native-projections.mjs";
 // Keyword sets for language plugins (D056, docs/planning/language-plugins.md).
 // Every IR node and modifier maps to exactly one keyword. Shared keywords have
 // no prefix; language keywords carry the plugin id (ts.*, py.*).
@@ -452,6 +453,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.typeof", description: "A TypeScript typeof expression (typeof x)" },
   { id: "ts.in", description: "Native TypeScript property-presence test (in)" },
   { id: "ts.nullish", description: "Native TypeScript nullish coalescing (??)" },
+  { id: "ts.signed_number_literal", description: "Direct native signed numeric literal with compiler token spelling" },
+  { id: "ts.signed_bigint_literal", description: "Direct native signed bigint literal with compiler token spelling" },
   { id: "ts.grouped_binary", description: "Strict TypeScript binary syntax and authored grouping" },
   { id: "ts.grouped_unary", description: "Strict TypeScript prefix syntax and authored grouping" },
   { id: "ts.grouped_conditional", description: "Strict TypeScript conditional syntax and authored grouping" },
@@ -556,6 +559,8 @@ const HINTS = {
   "ts.type.asserts": "Lira has no assertion functions; a void result would drop the narrowing after the call (LIRA-114).",
   "ts.binding_parameter": "A destructured parameter requires TypeScript binding semantics (LIRA-120).",
   "ts.expression": "This call statement requires TypeScript receiver semantics (LIRA-120).",
+  "ts.signed_number_literal": "This signed number cannot be represented by an exact checked portable negative literal (negative zero, nonfinite/unsafe integer or unsupported token spelling; LIRA-197).",
+  "ts.signed_bigint_literal": "Direct native TypeScript bigint literal has no proven portable representation (LIRA-197).",
   "ts.grouped_binary": "Strict native expression grouping is TypeScript-only.",
   "ts.grouped_unary": "Strict native expression grouping is TypeScript-only.",
   "ts.grouped_conditional": "Strict native expression grouping is TypeScript-only.",
@@ -608,7 +613,11 @@ export function blockers(ir, target) {
   if (!writer) return [];
   const seen = new Map();
   for (const { keyword, path } of keywordsOf(ir)) {
-    const supported = writer.supports.has(keyword) || (isOpaqueKeyword(keyword) && keyword.startsWith(writer.opaque + "."));
+    // A validated native numeric token may bridge to an EXISTING portable
+    // number literal. The target never writes the native keyword itself.
+    const node=keyword==="ts.signed_number_literal"&&["lira","py"].includes(target)&&["script","module"].includes(ir.module?.sourceKind)&&!Object.hasOwn(ir.module,"tsTrivia")
+      ?path.split("/").slice(1).reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,ir):undefined;
+    const supported = writer.supports.has(keyword) || (isOpaqueKeyword(keyword) && keyword.startsWith(writer.opaque + ".")) || portableSignedNumber(node)!==undefined;
     if (!supported && !seen.has(keyword + " " + path)) seen.set(keyword + " " + path, { keyword, path });
   }
   return [...seen.values()].map(b => ({ ...b, message: `${target} cannot express ${b.keyword}. ${hint(b.keyword)}`.trim() }));

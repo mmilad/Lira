@@ -1,7 +1,7 @@
 import { registerLifecycle } from "./builtin-adapter.mjs";
 import { emitDSL, importDSL, printDSL, readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { checkedTypeScriptReaderOptions } from "../tools/bidirectional/native-projections.mjs";
+import { checkedTypeScriptReaderOptions, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { blockerIssues, keywordReport } from "../tools/keywords.mjs";
@@ -133,7 +133,12 @@ export function createAPI(analysis, python) {
       case "description": return describe(ir, links);
       // LIRA-87: facts version 2 adds expression types and forward events.
       case "facts": return json({ version: 2, operations: operations(ir), types: expressionTypes(ir), links, spans });
-      case "lira": return printDSL(ir);
+      case "lira": {
+        if(!hasNativeSignedLiteral(ir))return printDSL(ir);
+        const output=analysis.emit(ir,"dsl",{entry});
+        if(output.errors.length)throw Object.assign(Error(output.errors[0].message),{path:output.errors[0].path});
+        return output.code;
+      }
       case "ts": case "py": {
         if (!ir.module.sourceKind) return emitDSL(ir, target, { entry });
         const output = analysis.emit(ir, target, { entry, ...(Object.hasOwn(ir.module,"tsTrivia")&&unit.jsonSource===undefined&&typeof unit.source==="string"?{source:unit.source}:{}) });
@@ -148,6 +153,7 @@ export function createAPI(analysis, python) {
   // ancestor. The traced text must equal the returned code exactly.
   function sourceMap(unit, target, entry, code) {
     const { ir, spans = {} } = unit;
+    const signed=hasNativeSignedLiteral(ir);
     if (ir.module.sourceKind === "python" && target === "py") {
       return Object.entries(python.emitPython(ir).spans).map(([path, range]) =>
         ({ path, ...range, ...(spans[path] ? { source: { path, ...spans[path] } } : {}) }))
@@ -161,19 +167,19 @@ export function createAPI(analysis, python) {
       if(!analysis)return null;
       const generated=analysis.importTypeScript(code,ir.module.name,checkedTypeScriptReaderOptions(ir));
       if(!equalData(ir,generated.ir))return null;
-      return Object.entries(generated.spans).map(([path,range])=>({path,...range,...(spans[path]&&(!Object.hasOwn(ir.module,"tsTrivia")||unit.jsonSource===undefined)?{source:{path,...spans[path]}}:{})}))
+      return Object.entries(generated.spans).map(([path,range])=>({path,...range,...(spans[path]&&(!(Object.hasOwn(ir.module,"tsTrivia")||signed)||unit.jsonSource===undefined)?{source:{path,...spans[path]}}:{})}))
         .sort((a,b)=>a.start-b.start||b.end-a.end);
     }
     const portable = ir.module.sourceKind === "python"
       ? { module: { op: "module", name: ir.module.name }, body: ir.body } : ir;
     const traced = !portable.module.sourceKind ? traceEmission(ir, () => emitDSL(portable, target, { entry }))
       : target === "ts" ? traceEmission(ir, () => emitTypeScript(ir))
-      : traceEmission(ir, () => emitDSL(importDSL(printDSL(ir)).ir, "py"));
+      : traceEmission(ir, () => emitDSL(importDSL(printDSL(signed?lowerNativeSignedNumbers(ir):ir)).ir, "py"));
     if (!traced || traced.code !== code) return null;
     return traced.map.map(({ start, end, path }) => {
       let owner = path;
       while (owner && !spans[owner]) owner = owner.slice(0, owner.lastIndexOf("/"));
-      return owner ? { start, end, path, source: { ...spans[owner], path: owner } } : { start, end, path };
+      return owner && !(signed&&unit.jsonSource!==undefined) ? { start, end, path, source: { ...spans[owner], path: owner } } : { start, end, path };
     });
   }
 
