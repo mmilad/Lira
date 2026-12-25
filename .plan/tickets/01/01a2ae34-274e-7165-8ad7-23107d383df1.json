@@ -5,7 +5,7 @@
   "title": "Dogfood TypeScript through the language-plugin lifecycle",
   "kind": "task",
   "description": "Planning follow-up to the owner's 2026-12-25 suggestion. Implement only after coordination. Introduce a shared internal reader/writer registration and dispatch lifecycle for the existing TypeScript adapter, reusing native validation and emission rather than the privileged legacy convert shortcut. Preserve current public interfaces and portable contract. Compare with the exact pre-change implementation and independently authored expectations. See the RFC addendum for compatibility and test boundaries. No new public reader API, external native contract, optional SDK scope, other language functionality or release.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [
     "planned",
@@ -49,6 +49,10 @@
     "docs/ir-contract.md"
   ],
   "createdAt": "2026-12-25T17:16:23.245Z",
-  "updatedAt": "2026-12-25T19:43:05.202Z",
-  "assignee": null
+  "updatedAt": "2026-12-25T19:44:54.531Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T19:44:54.432Z",
+    "expiresAt": "2026-12-25T21:44:54.432Z"
+  }
 }
