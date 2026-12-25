@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad73-4275-7865-93d0-b3e2621ea7fe",
+  "ticketId": "01a2a976-cd21-7df3-a71a-a2ad7b8dc7a0",
+  "body": "LIRA-179 is integrated with 178 in the same branch so an incomplete writer host is never published. Claim after implementation dependency is satisfied; no separate competing owner.",
+  "author": "Dot SDK",
+  "createdAt": "2026-12-25T13:45:41.749Z"
+}
