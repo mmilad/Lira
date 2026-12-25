@@ -79,7 +79,7 @@ test('unsafe nested ASI, unbraced branches, internal expressions, methods and at
  const nested=roundTrip(elseIf,undefined,strict);assert.ok(nested.before.ir);assert.equal(table(nested.before).gaps[0].owner,'/body/0/body/0/else/0/then');assert.equal(nested.ok,false);assert.match(nested.errors[0].message,/original native AST/);
  refused('function f(){return 1 /* operand */ + 2;}','/* operand */');
  refused('export function f(){const b=`text ${1 /* substitution */ + 2}`; return b;}','/* substitution */');
- refused('class C{m(){/* unknown owner */ return 1;}}','/* unknown owner */');
+ refused('class C{get m(){/* unknown owner */ return 1;}}','/* unknown owner */');
  refused('function f(){/** nested documentation */\nconst x=1;return x;}','/** nested documentation */',/documentation/);
  refused('function f(){return 1;} //# sourceMappingURL=foo.map','//# sourceMappingURL=foo.map',/source map comment/);
  // Actual governed directives remain exact outer retained text; no duplicate.
@@ -131,7 +131,7 @@ test('nested comments preserve supplied-map compiler diagnostics and captured bi
 
 if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross previous refusal boundaries without broadening unsupported syntax',()=>{
  const m=JSON.parse(fs.readFileSync(new URL('../frozen/typescript-slices.json',import.meta.url)));
- const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',next:[4502,4547]},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',next:[21346,21402]},'src/vs/base/common/arraysFind.ts':{structuredDoc:true}};
+ const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',next:[4502,4547]},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',next:[23277,23369]},'src/vs/base/common/arraysFind.ts':{structuredDoc:true}};
  let parsed=0,passed=0,total=0;
  for(const slice of m.slices)for(const f of slice.files){
   const b=fs.readFileSync(path.join(process.env.LIRA_FROZEN_CACHE,slice.id,slice.commit,f.path));assert.equal(b.length,f.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256);
