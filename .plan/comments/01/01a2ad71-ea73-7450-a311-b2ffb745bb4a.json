@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad71-ea73-7450-a311-b2ffb745bb4a",
+  "ticketId": "01a2a976-bc22-7fdb-9be6-04616d8ef847",
+  "body": "Team handoff | independently reviewed | Dot SDK | coordinator | Publish reviewed candidate only. Exact code b3e1bf780917942d00074289a0cc96a035f51e16 tree b08b200f01b0b1a9c5a7e9af2563329ce6ea29c2, develop f0858d67aa03488398c09fd24de86b7755667dc0. LIRA-177 portable first contract r1 narrowed to typed primitive function/return module, exact contextual fields and variant constraints, no native reader claims, JSON documentVersion optional with checked roundtrip and refusal. Focused 5/5, strict Windows integration 15/15 full 1042 pass zero skip/fail/todo, actual Chromium, fresh package 1/1 46 files and strict TS consumer, frozen 6/6, closed 3+/3-, date-fns8 and type-fest4, actual49 historical unchanged digest, manifest13 unchanged, readiness false. Independent reviewer approved exact b3e1bf7 with 11 focused tests + 25 additional controls + fresh package. Report SHA256 3f722e578170b6f3a7dda9502167a58e5585d723355481e166254e4378a7fc26. No external writer lifecycle, Deno or optional project work; LIRA-178 next only after integration.",
+  "author": "Dot SDK",
+  "createdAt": "2026-12-25T13:44:13.683Z"
+}

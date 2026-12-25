@@ -4,7 +4,7 @@ export type * from "./ir.mjs";
 export interface Input { from: "lira" | "json"; source: string; moduleName?: never }
 export type Target = "ts" | "py" | "lira" | "ir" | "json" | "description" | "facts" | "keywords";
 /** sourceMap adds File.map for ts and py targets (LIRA-36). */
-export interface Options { target: Target | readonly [Target, ...Target[]]; entry?: boolean; sourceMap?: boolean }
+export interface Options { target: Target | readonly [Target, ...Target[]]; entry?: boolean; sourceMap?: boolean; /** Exact JSON exchange envelope version; refusal if not lossless. */ documentVersion?: 1 | 2 | 3 }
 export interface Span { start: number; end: number }
 export interface Issue extends Partial<Span> {
   code: string;

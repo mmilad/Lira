@@ -5,7 +5,7 @@
   "title": "Freeze the first supported IR exchange contract descriptor",
   "kind": "task",
   "description": "After owner approval, publish a version/profile/feature-revision compatibility descriptor and schema/semantic validation contract for the first portable writer subset. Distinguish package SemVer, plugin API version, numeric document version, contract revision and immutable evidence registry. Add exact requested representation handling without changing default serialization or silently degrading semantics.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [
     "planned",
@@ -17,23 +17,23 @@
   "acceptance": [
     {
       "text": "Legacy v1 v2 and strict v3 decoding/defaults unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact supported requested versions roundtrip and nonrepresentable/unknown versions refuse",
-      "met": false
+      "met": true
     },
     {
       "text": "Contract revisions identify actual feature/field/variant invariants",
-      "met": false
+      "met": true
     },
     {
       "text": "Prior historical evidence remains immutable",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent schema review and tests",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot Planning",
@@ -41,10 +41,18 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:11:00.642Z",
-  "updatedAt": "2026-12-25T13:36:26.833Z",
-  "assignee": {
-    "agent": "Dot SDK",
-    "claimedAt": "2026-12-25T13:36:26.773Z",
-    "expiresAt": "2026-12-25T16:06:26.773Z"
-  }
+  "updatedAt": "2026-12-25T13:44:13.900Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact portable-v1.r1 contract and version opt-in verified with 15-step strict integration and independent exact-commit review.",
+    "verifiedBy": "Code b3e1bf780917942d00074289a0cc96a035f51e16; 1042/1042, package 1/1, actual49 immutable, independent review approved.",
+    "changedFiles": [
+      "api/plugin.mjs",
+      "docs/planning/external-plugin-api-rfc.md"
+    ],
+    "commits": [
+      "b3e1bf780917942d00074289a0cc96a035f51e16"
+    ]
+  },
+  "completedAt": "2026-12-25T13:44:13.900Z"
 }
