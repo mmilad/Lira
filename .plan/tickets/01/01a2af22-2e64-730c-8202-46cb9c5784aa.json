@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af22-2e64-730c-8202-46cb9c5784aa",
+  "number": 196,
+  "title": "Preserve strict native ordinary expression-arrow grouping fidelity",
+  "kind": "feature",
+  "description": "FUNC-03.expression-arrow and EXPR-02.group-boundary only. Actual pinned arraysFind.ts /11/6/0/0/2 [5844,5871) arrow (a, b) => -comparator(a, b) becomes ((a, b) => -(comparator(a, b))) with outer and unary operand grouping. Plan-only backlog: exact compiler arrow owner and contextual type, lexical this/arguments/capture, ordinary parameter and proven direct initializer context, distinguish authored parentheses from writer-generated wrappers. Preserve precedence and receivers, deferred invocation and evaluation, original raw AST/diagnostic/links/spans. Design old-marker compatibility and private checked projection before product; async/ordinary function expressions/complex receiver/call argument and arbitrary nested arrows remain separate. Existing default/portable, SDK registry and exact evidence pins unchanged; no whole-file claim.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Arrow expression root needs separate callable scope and contextual-typing proof, not unbounded expression-site widening.",
+  "acceptance": [
+    {
+      "text": "Exact real root and authored control compiler/raw AST/IR/spans/diagnostics and lexical receiver/capture/contextual typing and runtime evaluation",
+      "met": false
+    },
+    {
+      "text": "Exact older marker docs and private checked projection proof, unsupported parent contexts remain legacy/refused",
+      "met": false
+    },
+    {
+      "text": "Actual strict gate and independently reviewed historical evidence parity, report remaining whole-file scope honestly",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T21:36:22.628Z",
+  "updatedAt": "2026-12-25T21:36:36.815Z"
+}

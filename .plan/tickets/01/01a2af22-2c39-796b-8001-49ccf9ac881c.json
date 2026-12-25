@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af22-2c39-796b-8001-49ccf9ac881c",
+  "number": 195,
+  "title": "Preserve strict native expression grouping in proven while conditions",
+  "kind": "feature",
+  "description": "STMT-02.while and EXPR-02.group-boundary only. Actual pinned arraysFind.ts raw compiler AST /4/8/2/0 [1874,1879) and /6/8/2/0 [3050,3055) i < j become ParenthesizedExpression (i < j). Plan-only backlog: establish exact compiler WhileStatement owner and explicit modeled body, safe ordinary condition context and grouping without changing reevaluation, short-circuit, break/continue, mutation, capture or body execution. Design old-marker compatibility and canonical versioned private checked profile before product, no general loop/header or expression context expansion. Keep strict original AST, diagnostic, lexical and sourceMap proof, legacy/portable and evidence pins intact. No whole-file claim.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The remaining two real while condition roots are the same bounded context family but distinct from parameter defaults.",
+  "acceptance": [
+    {
+      "text": "Prove exact actual roots and authored explicit grouping/repeated condition evaluation with break/continue and short-circuit, exact native AST/IR/diagnostics/links and spans",
+      "met": false
+    },
+    {
+      "text": "Independently reviewed compatibility and fail-closed profile, old documents and existing legacy/portable unchanged",
+      "met": false
+    },
+    {
+      "text": "Actual strict gate and historical evidence parity, no readiness claim",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T21:36:22.073Z",
+  "updatedAt": "2026-12-25T21:36:36.607Z"
+}
