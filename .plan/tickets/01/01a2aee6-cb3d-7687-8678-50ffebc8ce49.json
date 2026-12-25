@@ -4,8 +4,8 @@
   "number": 193,
   "title": "Preserve authored TypeScript expression grouping boundaries in native strict output",
   "kind": "feature",
-  "description": "EXPR-01.logical/unary/arithmetic/conditional/strict-equality and EXPR-02.group-boundary native TypeScript source syntax fidelity. Three independent observed raw AST differences in original arraysFind.ts MonotonousArray [3708,4851) class after LIRA-190: /0/7/3/0/1/0/1/0/2/0/0 [4413,4466) — BinaryExpression this._prevFindLastPredicate(item) && !predicate(item) becomes ParenthesizedExpression around condition plus unnecessary parentheses on unary operand. /0/7/3/2/0/2 [4786,4793) — idx + 1 becomes (idx + 1). /0/7/3/3/0 [4804,4845) — idx === -1 ? undefined : this._array[idx] becomes ((idx === -(1)) ? undefined : this._array[idx]), adding condition, negative operand and outer parentheses. Minimal authored strict doc-bearing method controls return a&&!b, return idx+1 and return idx===-1?undefined:idx reproduce isolated raw AST refusal while legacy structural candidate remains semantically valid. The whole arraysFind source contains further repeated grouping mismatches. Design a bounded native syntax/group identity mechanism and explicit precedence/association rules before implementing; old shared portable/default legacy semantics and historical v1/v2/v3 documents must remain compatible, existing checked reimport/original raw AST/diagnostic graph gates unchanged. Keep actual evaluation order, short-circuit, receiver and grouping meaningful; never remove needed parentheses or normalize away differences. Separate from callback type binder/grouping. No incidental broad syntax or language/plugin scope.",
-  "status": "todo",
+  "description": "EXPR-01.logical/unary/arithmetic/conditional/strict-equality and EXPR-02.group-boundary strict native TypeScript source syntax fidelity. After LIRA192 callback binder recovery, actual pinned arraysFind.ts MonotonousArray [3708,4851) retains three independent raw AST divergences: /0/7/3/0/1/0/1/0/2/0/0 [4413,4466) this._prevFindLastPredicate(item) && !predicate(item) gains outer and unary operand parentheses; /0/7/3/2/0/2 [4786,4793) idx + 1 gains outer parentheses; /0/7/3/3/0 [4804,4845) idx === -1 ? undefined : this._array[idx] gains outer, condition and negative-operand parentheses. Minimal doc-bearing methods return a&&!b, return idx+1 and return idx===-1?undefined:idx establish isolated controls. One coherent bounded native expression family: distinct binary/unary/conditional/explicit grouped syntax with semantically typed structured children and truthful compiler spans; allow +,-,*,/, <,<=,>,>=,===,!==,&&,||; prefix ! and -; conditional ?: and actual explicit parentheses. Restrict to proven modeled ordinary expression positions in direct ordinary named top-level functions and top-level class methods, including if conditions, local initializer/RHS, return, and currently modeled nested direct executable blocks. Permit existing proven ref/literal/member/index/call leaves needed by real arraysFind, with ordinary receiver and argument reading intact; no optional/new/await/arrow/chains as receiver, assignment targets, nullish/exponentiation/loose operators, comma/casts/spread, unproved grammar/unsupported children, invalid syntax, actual internal comments or ambiguous diagnostic/recovery forms. Existing unsupported paths remain legacy/refused. Use a private checked-only exact native projection with structured child data rechecked by entire pinned compiler reimport, not a generic opaque unwrapping or forged public syntax flag. Current nativeCandidateDescriptor substitutes opaque, emitTsExprRaw wraps ordinary opaque; use narrowly branded private candidate or strict renderer capable of retaining authored explicit grouping only. Keep raw writer native guard; no blanket unwrap, no precedence heuristic or AST normalization; token separation - -x must not become --x. Exact projector must not broaden retainedNativeText coverage; reject comments rather than claim them covered. Explicit marker tsTrivia.exprSyntax:authored-groups-v1, independently optional alongside typeSyntax:function-binders-v1; four exact canonical shapes neither/type/expr/both. No-op marker absent; malformed/unknown, missing marker with new structures, forged text/child/operator/group/shape or mismatch rejected. Private marker-consistent source/base/final/json/generated sourceMap readers, without widening public caller options or old v3 absent/type-only modes; exact previous reader refusal and old v1/v2/default/portable compatibility. Public native-only type unions and keyword capabilities consistent; no portable widening. Preserve exact original/generated UTF16 operator/group/child spans, actual runtime evaluation order and same lexical scope conditional facts for &&/|| and ?:, no synthetic grouping operation/link, preserve receiver semantics, no blanket inference suppression. Test precedence and associativity, token separation, explicit nested/wrapped groups, short-circuit/deferred execution, runtime authored controls, diagnostic excerpt parity and provenance; exact raw AST, IR, diagnostics and links gates remain unchanged. If conditional or parent context requires unsupported broad changes, split explicit remaining task with parent approval before marking scoped criterion done; no whole-file claim. Schema7 current helper pins tools/bidirectional/index.mjs 448f1b506eac3e3a90dd475333a11b0ec19de022 in callable-self/trivia-line-gap and tools/emitters.mjs 8e0fadef594fcf74ecad9470db11e52ffa80834b in trivia-line-gap: possible 3 observations/2 paths. Scan exact changed paths; separately review explicit successor schema and reconstruct all historical policies and origins, preserve manifest14 actual49 and six output digests. LIRA189 default and old JSON frozen receipts preserved; only affected strict fixtures may receive reviewed versioned successor with old bytes retained. No blanket repin, new API/plugin/language/Recognizer scope or readiness claim.",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -27,8 +27,37 @@
     {
       "text": "Reconcile historical receipt pins and old documents with exact review, report remaining raw AST differences honestly, no whole-file completion claim",
       "met": false
+    },
+    {
+      "text": "Prove exact private expression projection boundary vs raw writer/opaque context, positive authored structured operator/group/child spans and no comment coverage widening, reject unsupported syntax/grammar/parent contexts and forged text/precedence/association/shape while preserving genuine earlier refusal",
+      "met": false
+    },
+    {
+      "text": "Four canonical strict v3 marker combinations select consistent private source/base/final/JSON/sourceMap modes, no-op/forged/unknown/absent marker controls, exact previous reader refuses new marker while old v1/v2/v3 absent and binder-only compatible",
+      "met": false
+    },
+    {
+      "text": "default/shared/portable unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact product review covers receiver and evaluation order, token separation, short-circuit and conditional facts in same lexical scope, actual hosted strict15 with real Chrome, fresh package and Node/Deno dual SDK parity, exact pinned remaining raw AST evidence",
+      "met": false
+    },
+    {
+      "text": "Separately reviewed explicit evidence successor if any current pin changes, historical policy and old fixture origin reconstruction, manifest14 actual49 ordered caseId/outputDigests and actual6 partial per-ID unchanged or bounded explicit fixture successor preserving history",
+      "met": false
+    },
+    {
+      "text": "no formal attestation/readiness claim",
+      "met": false
     }
   ],
   "createdAt": "2026-12-25T20:31:30.621Z",
-  "updatedAt": "2026-12-25T20:31:30.621Z"
+  "updatedAt": "2026-12-25T21:11:22.685Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T21:11:22.565Z",
+    "expiresAt": "2026-12-25T23:11:22.565Z"
+  }
 }

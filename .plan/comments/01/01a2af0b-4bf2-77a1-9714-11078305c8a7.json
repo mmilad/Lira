@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af0b-4bf2-77a1-9714-11078305c8a7",
+  "ticketId": "01a2aee6-cb3d-7687-8678-50ffebc8ce49",
+  "body": "Team handoff | plan-only claim | Dot implementer | independent design reviewed before this refinement; independent product reviewer separate | coordinator publish exact plan-only branch before product begins. Published develop8b0b80d575ce063322faca999e0e5a89b3f243d3 treee83b9663add842d3f2c6d453a2721bb540d71804. Three actual raw AST divergences now post-LIRA192 callback fix, one bounded strict native expression-grouping tranche with private projection/marker, no broader architecture or language support. Keep real compiler admission and old behavior, exact no-AST drift gates, test all three actual paths and report remaining whole file strict refusal. Current schema7 index+emitter helper pins assessed; separate successor after independent product approval. No product edits or remote writes during plan-only phase.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T21:11:22.866Z"
+}
