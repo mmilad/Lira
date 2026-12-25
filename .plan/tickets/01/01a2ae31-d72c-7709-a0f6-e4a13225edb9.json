@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ae31-d72c-7709-a0f6-e4a13225edb9",
+  "number": 188,
+  "title": "Preserve compiler-attached JSDoc on proven nested declaration statements",
+  "kind": "feature",
+  "description": "LEX-03.comments: strict native TypeScript sourceTrivia preserve profile only. Admit actual compiler JSDoc on adjacent right function and variable declaration statements in existing proven explicit statement-list and direct arrow body owners. Preserve exact ordered text, owner and ordinal, checked source/generated spans and actual compiler attachment. No new owner grammar, class/method/member docs, unattached docs, executable statement docs, internal expression docs or ASI-dependent gaps; no portable support or broad readiness claim. Pinned VS Code residual constructor documentation remains separate.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [
+    "in-progress"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Completes a bounded previously refused lexical feature variant before class-member attachment work.",
+  "acceptance": [
+    {
+      "text": "Exact native compiler-attached nested declaration doc owner and ordinal with ordered UTF16 spans and generated maps",
+      "met": false
+    },
+    {
+      "text": "Raw AST, compiler diagnostics, actual documentation tags and lexical/project graph parity on authored controls",
+      "met": false
+    },
+    {
+      "text": "Malformed owner or ordinal, unattached, executable and internal docs and unsafe ASI remain refusals",
+      "met": false
+    },
+    {
+      "text": "Previous v3 reader refuses the new nested documentation form without regressing prior accepted documents",
+      "met": false
+    },
+    {
+      "text": "Pinned corpus strict boundaries unchanged and no portable/readiness claim",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and complete integration gate",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T17:13:51.660Z",
+  "updatedAt": "2026-12-25T17:14:18.747Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T17:14:18.556Z",
+    "expiresAt": "2026-12-25T19:14:18.556Z"
+  }
+}
