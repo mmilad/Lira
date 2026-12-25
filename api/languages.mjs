@@ -4,7 +4,7 @@
 import { defineLanguage } from "./language-registry.mjs";
 import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { checkedTypeScriptReaderOptions } from "../tools/bidirectional/native-projections.mjs";
+import { checkedTypeScriptReaderOptions, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
@@ -45,7 +45,8 @@ function portableFromPython({ ir, locate }, target) {
 // LIRA-36: map each output range to the IR node that produced it and, where
 // the input recorded one, the source range of that node or its nearest
 // ancestor. The traced text must equal the returned code exactly.
-function tracedMap({ ir, spans }, code, print) {
+function tracedMap(context, code, print) {
+  const { ir } = context, spans = signedFromJSON(context) ? {} : context.spans;
   const traced = traceEmission(ir, print);
   if (!traced || traced.code !== code) return null;
   return traced.map.map(({ start, end, path }) => {
@@ -54,6 +55,8 @@ function tracedMap({ ir, spans }, code, print) {
     return owner ? { start, end, path, source: { ...spans[owner], path: owner } } : { start, end, path };
   });
 }
+// LIRA-197: JSON with signed literals has reconstructed spans, never original ones.
+const signedFromJSON = ({ ir, unit }) => unit.jsonSource !== undefined && hasNativeSignedLiteral(ir);
 // Exact spans of the generated code, joined with recorded source spans.
 const generatedMap = (generated, spans) => Object.entries(generated).map(([path, range]) =>
   ({ path, ...range, ...(spans[path] ? { source: { path, ...spans[path] } } : {}) }))
@@ -75,7 +78,8 @@ const typescriptWriter = { target: "ts", extension: "ts", code: true,
     if (hasNativeDeclarationProjection(ir)) {
       const generated = native?.reimport(ir, code);
       if (!generated || !equalData(ir, generated.ir)) return null;
-      return generatedMap(generated.spans, Object.hasOwn(ir.module, "tsTrivia") && unit.jsonSource !== undefined ? {} : spans);
+      const reconstructed = Object.hasOwn(ir.module, "tsTrivia") && unit.jsonSource !== undefined || signedFromJSON(context);
+      return generatedMap(generated.spans, reconstructed ? {} : spans);
     }
     return tracedMap(context, code, () => profile === "typescript" ? emitTypeScript(ir)
       : emitDSL(profile === "python" ? withoutPythonProfile(ir) : ir, "ts", { entry }));
@@ -92,11 +96,16 @@ const pythonWriter = { target: "py", extension: "py", code: true,
     const { ir, spans, entry, profile, native } = context;
     if (profile === "python") return generatedMap(native.generatedSpans(ir), spans);
     return tracedMap(context, code, () => profile === "typescript"
-      ? emitDSL(importDSL(printDSL(ir)).ir, "py") : emitDSL(ir, "py", { entry }));
+      ? emitDSL(importDSL(printDSL(lowerNativeSignedNumbers(ir))).ir, "py") : emitDSL(ir, "py", { entry }));
   } };
 
 const liraWriter = { target: "lira", extension: "lira",
-  write: context => printDSL(context.profile === "python" ? portableFromPython(context, "lira") : context.ir) };
+  write(context) {
+    const { ir, profile, native } = context;
+    if (profile === "python") return printDSL(portableFromPython(context, "lira"));
+    // Signed literals become portable numbers only after the compiler checks (LIRA-197).
+    return hasNativeSignedLiteral(ir) ? native.emit(context, "dsl") : printDSL(ir);
+  } };
 
 function writeDocument({ ir, documentVersion, decode }) {
   const version = exchangeVersion(ir);

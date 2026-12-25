@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-641e-74cc-9256-bfaf004c1322",
+  "number": 206,
+  "title": "Route CLI and playground through separate built-in registry roles (GitHub #107)",
+  "kind": "task",
+  "description": "Phase B only after independently approved #106 separate source/target registry. External Claude candidate pending handoff, no Dot claim. CLI tools/lira.mjs and playground preview/typescript/worker use fixed legacy optional entry today. Route through createLira/private roles with exact existing CLI validation, output, error/exit and absent parser behavior; omit absent undefined options rather than pass through scoped request JSON. Native check roundTrip path preserved. Lazy browser workers and explicit serve allowlist needed modules, optional parsers only on demand; real Chrome test. Correct outdated docs sentence saying no plugin API. Exact root portable path tested, no public registry/contract or external reader widening, separate checked PR.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [
+    "external-claude-candidate"
+  ],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "acceptance": [
+    {
+      "text": "CLI and playground convert through validated registry with existing result/error/output/exit and optional parser lazy loading unchanged",
+      "met": false
+    },
+    {
+      "text": "Real browser actual Chrome and serve allowlist tests, outdated docs corrected",
+      "met": false
+    },
+    {
+      "text": "Independent product review/fresh installed Node/Deno/strict gate and historical pin verification",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/107"
+  ],
+  "createdAt": "2026-12-25T21:59:32.638Z",
+  "updatedAt": "2026-12-25T22:06:28.223Z",
+  "why": "CLI and playground should consume the same validated registry as API users once separate reader/writer registration is independently proven."
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-5d98-793f-bfa2-019b3fcee5c4",
+  "number": 203,
+  "title": "Design handling of default-mode bundler annotations and exact strict placement (GitHub #116)",
+  "kind": "task",
+  "description": "LEX-03 comments; issue reports @__PURE__ and @__NO_SIDE_EFFECTS__ dropped in default mode (documented normal comments) and strict refusal before call. Design-only first: distinguish actual compiler/scanner comment tokens, source directives and bundler tool-specific semantics, placement and scope. Evaluate precise nonblocking dropped-annotation warning or explicit refusal vs exact preservation with real bundler verification, no automatic product behavior change, no broad comment policy. Ask Milad only if default semantics/diagnostic contract changes are needed. Separate from header/import/property trivia lanes.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Authored controls distinguish actual annotations from strings/comments and real bundler effect before any proposed default behavior change",
+      "met": false
+    },
+    {
+      "text": "Document compatibility choices and precise scope, obtain owner decision for contract change before implementation",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-25T21:59:30.968Z",
+  "updatedAt": "2026-12-25T22:06:27.665Z",
+  "why": "Bundler annotations affect optimizer behavior even when compiler semantics are unchanged, so their default-mode treatment requires a separate compatibility decision."
+}

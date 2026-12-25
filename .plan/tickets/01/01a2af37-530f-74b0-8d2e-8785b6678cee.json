@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-530f-74b0-8d2e-8785b6678cee",
+  "number": 198,
+  "title": "Preserve opaque native plain assignment targets without false refusal (GitHub #113)",
+  "kind": "bug",
+  "description": "CLASS-03.private-field, EXPR-06.private-name, STMT-01.set. Reproduced class A { #x=0; set(v:number){this.#x=v;} } default Output would change IR, strict structural refusal, while += and ++ pass. Also export function f(k:string){let u:any;(u ??= {})[k]=1;}. Bounded plain equals property/index statement with opaque/unproved target only: checkpoint target modeling and roll back discarded inferred refs, choose existing actual nativeOperator/ts.operator_statement whole exact text or whole compiler-known opaque statement, not generic unparenthesizing. Preserve actual private brand checks, receiver/key/RHS order once, scopes/diagnostics/spans and strict original AST gate, ordinary shared set, constructor/for-header and compound/update negatives unchanged. Independent review, exact historical pins and corpus proof. No public SDK/other expression rewrite.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Independent 699-file sweep reported this single cause in 14 of 16 IR refusals. Explicit refusal, not silent corruption. Safety fix #112 first.",
+  "acceptance": [
+    {
+      "text": "Exact private and opaque computed assignment targets repaired or accurately opaque and native raw AST/IR/diagnostic/links parity",
+      "met": false
+    },
+    {
+      "text": "Authored runtime private brand, receiver/key/RHS once and evaluation order, existing shared assignment and compound/update/default/constructor/header refusal controls",
+      "met": false
+    },
+    {
+      "text": "Actual hosted strict gate and historical receipts, no generalized opaque unwrap or readiness claim",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/113"
+  ],
+  "createdAt": "2026-12-25T21:59:28.271Z",
+  "updatedAt": "2026-12-25T22:06:26.668Z",
+  "repro": {
+    "steps": [
+      "RoundTrip class A { #x=0",
+      "set(v:number){this.#x=v",
+      "} }",
+      "Compare strict mode and +=/++ controls",
+      "Probe opaque computed assignment target"
+    ],
+    "expected": "Exact native assignment or whole proven opaque statement without changed IR/AST.",
+    "actual": "Default Output would change IR, strict structural candidate would change IR because opaque target was parenthesized."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-5bdd-7c08-a4dc-1c1bb7e42735",
+  "number": 202,
+  "title": "Preserve proven interface and type-property native documentation gaps (GitHub #116)",
+  "kind": "feature",
+  "description": "LEX-03.jsdoc/comments. About64 reported first-refusal files for type/interface property docs. Separate exact proven compiler owner list, adjacent PropertySignature order and required semicolon/ASI/attachment proof from header/import and class method lanes. Ordinary line/block vs actual compiler doc, no broad arbitrary type descendant traversal, no invented member links. Refuse unproved type members/effect-bearing expressions. Old v3 table compatibility/reader refusal, actual original/output spans, raw AST/diagnostic/graph parity and strict gate.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Bounded authentic property/attached doc ownership and adjacent ranges strictly reprint",
+      "met": false
+    },
+    {
+      "text": "Ambiguous trivia/attachment/ASI/property contexts remain refused, old strict documents unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and strict historical gates",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-25T21:59:30.525Z",
+  "updatedAt": "2026-12-25T22:06:27.446Z",
+  "why": "About 64 first refusals at type/interface properties are a distinct compiler owner family after header/import."
+}

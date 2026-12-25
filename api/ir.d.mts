@@ -185,6 +185,11 @@ export type NativeGroupedExpression =
   | {kind:"ts.grouped_unary";operator:"!"|"-";expr:Expression;text:string}
   | {kind:"ts.grouped_conditional";condition:Expression;question:"?";then:Expression;colon:":";else:Expression;text:string}
   | {kind:"ts.expression_group";open:"(";expr:Expression;close:")";text:string};
+/** Direct compiler minus with its original numeric/bigint operand token.
+ * The text is checked against the structured spelling, never a JS number. */
+export type NativeSignedLiteral =
+  | {kind:"ts.signed_number_literal";operator:"-";operand:{text:string};text:string}
+  | {kind:"ts.signed_bigint_literal";operator:"-";operand:{text:string};text:string};
 export type Expression =
   | { kind: "literal"; type: "string"; value: string }
   | { kind: "literal"; type: "number"; value: number }
@@ -201,7 +206,7 @@ export type Expression =
   | Invoke
   | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string }
   | NativeCallable | NativeIife | NativeIifeChain | NativeAwait | NativeGeneratorExpression | NativeYield
-  | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
+  | NativeSignedLiteral | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: ArrayElement[] }

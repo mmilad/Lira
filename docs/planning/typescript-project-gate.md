@@ -18,7 +18,7 @@ Everything else a slice imports is left out on purpose. The report lists each un
 
 ```sh
 node tools/ts_project_gate.mjs fetch test/frozen/typescript-slices.json --cache .cache/ts-slices
-node tools/ts_project_gate.mjs measure test/frozen/typescript-slices.json --cache .cache/ts-slices --baseline test/frozen/typescript-baseline.json
+node tools/ts_project_gate.mjs measure test/frozen/typescript-slices.json --cache .cache/ts-slices --baseline test/frozen/typescript-baseline-lira197.json
 ```
 
 The baseline comparison covers `baselineSummary` exactly as before. A slice's `nativeEvidence` entry is compared only once it is recorded. Until then `measure` prints the measured native summary on stderr and does not fail on it (LIRA-117).
@@ -95,3 +95,5 @@ All six frozen files retain strict native round trips, compiler diagnostic parit
 The exact frozen VS Code arrays slice now models all 16 previously opaque C-style loop roots: 12 in `arrays.ts` (including `equals` with two declarators) and four in `arraysFind.ts`. Opaque statement keywords fall from 20 to 4, while structured statement keywords rise from 165 to 223. Immer's `shallowCopy` exposes its C-style loop, reducing opaque statements from 4 to 3. Ky has no C-style loops in this slice; its destructured for-of controls are unchanged. These are keyword counts, not a percent-complete claim.
 
 All six files still pass the strict native round trip and preserve compiler diagnostics, cross-file bindings and omission outcomes. No frozen code was executed. Separate trusted authored runtime controls compare effect ordering, nested loop control, closure values from distinct iterations and a labeled opaque fallback.
+
+**LIRA-197 measurement revision:** current strict integration uses `test/frozen/typescript-baseline-lira197.json`. The original `typescript-baseline.json` remains byte-identical (Git blob `e045eb56a806f148d283833be1bbb6f6ba45c2ad`, historical develop `2a97ee76a980f8b6e6be62a3a84d401741bef923`); historical matrix references remain valid. Format version 1 is unchanged. The only measured snapshot delta is VS Code arrays slice expression modeled count 1384 → 1374, ten former literal-type payload expressions now represented as native signed literal values. Both files keep strict reprint and native compiler/virtual graph parity; other slice measurements are unchanged. No readiness credit.

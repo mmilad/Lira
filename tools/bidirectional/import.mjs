@@ -6,7 +6,7 @@ import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker, compilerComments } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
-import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode } from "./native-projections.mjs";
+import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, signedLiteralReadMode } from "./native-projections.mjs";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
@@ -415,7 +415,7 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve" } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [signedLiteralReadMode]: signedMode=true } = {}) {
   if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
@@ -1066,6 +1066,14 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if ([K.TrueKeyword, K.FalseKeyword, K.NullKeyword].includes(n.kind)) {
       const value = n.kind === K.NullKeyword ? null : n.kind === K.TrueKeyword;
       return mark(n, { kind: "literal", type: value === null ? "null" : "boolean", value });
+    }
+    if(signedMode&&ts.isPrefixUnaryExpression(n)&&n.operator===K.MinusToken&&(ts.isNumericLiteral(n.operand)||ts.isBigIntLiteral(n.operand))){
+      // The compiler's direct operand token is authoritative. Never fold to
+      // a JSON number: -0, bigint, precision and radix/spelling are native.
+      // Parenthesized operands intentionally remain the old shared unary.
+      const operand=mark(n.operand,{text:n.operand.getText(file)});
+      const value=mark(n,{kind:ts.isNumericLiteral(n.operand)?"ts.signed_number_literal":"ts.signed_bigint_literal",operator:"-",operand,text:n.getText(file)});
+      expressionSyntaxLeaves.set(value,{operator:n.getFirstToken(file)});return value;
     }
     if (ts.isPrefixUnaryExpression(n) && [K.ExclamationToken, K.MinusToken].includes(n.operator))
       return mark(n, { kind: "unary", op: n.operator === K.MinusToken ? "-" : "not", expr: expr(n.operand) });

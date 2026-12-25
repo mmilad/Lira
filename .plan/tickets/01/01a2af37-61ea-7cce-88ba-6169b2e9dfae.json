@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-61ea-7cce-88ba-6169b2e9dfae",
+  "number": 205,
+  "title": "Separate built-in source readers from target writers in registry (GitHub #106)",
+  "kind": "task",
+  "description": "Design-ready, external Claude candidate pending explicit handoff, no Dot implementation claim. Independently verified current conversion.mjs fixed parse/render switches, createLira input adapter currently owns all built-in writers and zero-plugin portable code targets work. Phase A complete existing private internal lifecycle seam: separate reader map (Lira, TS, Python and actual JSON sourceKind codec) and writer map by requested target. One private validated unit admission per original input, profile/version/revision/bridge authority, no new public descriptors/options/reader API or external native contract. Preserve portable TS/Py output without optional parser in root/zero-plugin; document zero-plugin semantics before changing any behavior, owner decision if ambiguous. Legacy root/optional wrappers keep exactly existing result/error/validation, avoid stricter scoped public request validator. Preserve TS→Py compiler checks & Py→TS order checks, provenance/maps, built-in-only partial emit vs mixed abort, collisions/order/version/legacy JSON. Exact LIRA189 result+graph oracle unchanged except separately reviewed already-published correctness successors, adversarial token/adapter fakes, parser absence, one source read. Work separate fresh feature branch from published develop, no conflicting #112 edits or integration until exact independent review. Avoid touching pinned API entries/package unless needed, explicit successor if actual pin diff.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [
+    "external-claude-active"
+  ],
+  "properties": {},
+  "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
+  "acceptance": [
+    {
+      "text": "Reviewed private separate target and source roles with one actual source read and no language switches in dispatcher, exact compatibility/error behavior",
+      "met": false
+    },
+    {
+      "text": "Explicit documented zero-plugin/root optional parser policy and existing entry signatures, no public readers/native external/portable contract widening",
+      "met": false
+    },
+    {
+      "text": "Exact LIRA189 differential/graph/provenance and adversarial controls, real installed Node/Deno and strict hosted gate, current pins checked",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/106"
+  ],
+  "createdAt": "2026-12-25T21:59:32.074Z",
+  "updatedAt": "2026-12-25T22:06:28.031Z",
+  "why": "The private lifecycle is working but the adapter still owns source and all writers. Separate roles implement the intended internal seam without broad external SDK expansion."
+}

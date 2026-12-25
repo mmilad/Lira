@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-50bd-730e-9fe7-e9c61a59fa32",
+  "number": 197,
+  "title": "Fix silent signed literal type widening in native TypeScript conversion (GitHub #112)",
+  "kind": "bug",
+  "description": "EXPR-01.unary, LEX-01.numeric-literal, TYPE-02.literal-type, TYPE-07.const-assertion. Bounded new additive checked native signed-number and signed-bigint expression shapes for actual compiler PrefixUnaryExpression MinusToken directly applied to NumericLiteral or BigIntLiteral, distinct from deliberately parenthesized operand -(1) or -((1n)). Exact operator, structured operand/token and authoritative spelling, not negative JS numeric value alone (negative zero, radix, separators, precision, bigint JSON). Preserve shared unary and portable DSL authored semantics. Existing compiler-confirmed outer group (-1)/(-1n) preserves literal type; never unconditionally emit bare minus for shared unary or guess old document intent. Existing exact opaque owner may retain original text; unsupported ambiguous forms must be kept exact or explicitly refused before lossy source admission/JSON/IR or any native output. Use private checked exact projection, no generic opaque unwrapping, raw TS writer guard, reimport exact text/shape/child/diagnostics/links, exact UTF16 root/operator/operand spans, no synthetic actions/links, no broad inference suppression. Strict grouped LIRA193/194 shapes at proven sites retain precedence; other strict sites preserve native form with exact raw AST gate or refuse before ambiguity. Additive native exchange v2 or strict v3 only, no v4/public caller option. From-source native reader enables new direct signed representation; checked non-strict output, JSON and compile/validate, strict base/final/original and generated sourceMap select private mode from canonical surviving shape (or narrowly validated independent marker only if necessary). Old v1/v2/v3 without new native shape must retain archived old semantics including direct signed token inside exact native parent projection. Exact older reader refuses new shape, old source-backed mode cannot be guessed from old unary, preserve historical outputs honestly. v1 envelope must refuse new native shape, malformed/injected sign/text/operand/kind/no-op fields and unsupported contexts fail closed, explicit valid edited JSON has no original source provenance. Numeric portable lowering only via narrow exact validated bridge to existing shared unary if semantically proven in supported contexts, else precise refusal and separate reviewed bridge follow-up; bigint remains native-only. Frozen portableV1 and external SDK native admission unchanged. Default and registered route parse original once, genuine generated checked reimport allowed. Actual compiler declaration emit and supplied second consumer test signed integer, -0, -0.5, hex/separators, bigint, readonly tuple/object, annotated assignment, conditional return and overload/generic contextual inference plus readonly class field and negative literal TYPE distinguished. Authored runtime only for Object.is(x,-0), bigint, precedence around power and computed access, conditional branch; no upstream execution. Independent outward public /typescript convert and registered createLira, source→JSON→TS replay and compile/validate, strict explicit refusal or raw AST/dx/link equality. Existing legacy/portable and optional-parser-free installed Node/Deno contracts preserved. No registry refactor/other issue work in this tranche. Schema8 current index.mjs two helper pin observations, emitters.mjs one, dsl.mjs one if changed; scan exact diff and separate explicit reviewed successor only if needed preserving all historical 27 observations, six actual partial and manifest14 actual49. LIRA189 authored40 source/11 project/7 JSON fixture scan no direct signed literal AST, but ten actual modeled pinned VS Code arrays.ts roots [14197,14199),[15555,15557),[15783,15785),[19615,19617) and arraysFind.ts [552,554),[855,857),[1330,1332),[3440,3442),[4812,4814),[6001,6003) intentionally may change code/IR/JSON/maps/keyword/facts/project graph. Preserve frozen pre-change exact receipt set and tightly reviewed versioned successor for only proven changed rows including graph identities, compare all unaffected exact digests, no blanket repin or raw AST/diagnostic gate relaxation. No readiness claim.",
+  "status": "done",
+  "priority": "urgent",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Verified high severity on exact current develop56099acf: default roundTrip, direct and registered public conversion accept SORT=-1 as -(1) and JSON version1 conflates deliberate operand grouping. Independent compiler5.9.3 declaration emit and second virtual consumer prove -1→number and new TS2322. Correctness first, ahead of explicit refusals and feature breadth.",
+  "acceptance": [
+    {
+      "text": "Exact current roundTrip/direct/registered silent negative numeric and bigint type widening, annotated public failure and source JSON replay reproduced and corrected or explicitly refused before lossy admission",
+      "met": true
+    },
+    {
+      "text": "Distinct checked native signed expression shape with genuine compiler minus token and ordinary operand, exact text/root/operator/operand spans and true lexical/runtime facts, intentional -(1) remains old widening meaning and negative TYPE nodes unchanged",
+      "met": true
+    },
+    {
+      "text": "Compiler5.9.3 actual declaration emit plus second supplied virtual consumer demonstrate literal -1/-0/-0.5/radix/separator/-1n, readonly tuple/object, conditional return, annotation, readonly field and overload/generic context parity or clear refusal, authored runtime Object.is negative zero and precedence/power/access/conditional controls",
+      "met": true
+    },
+    {
+      "text": "Private source vs IR-derived legacy checked reader mode for all native/strict source, emit/compile/validate/JSON/sourceMap routes. Exact archived previous reader rejects new shape, v1/v2/v3 old direct tokens within exact parent projection accepted with old semantics, malformed/forged/sign/text/operand/kind/version and no provenance claims",
+      "met": true
+    },
+    {
+      "text": "No broad shared writer changes, existing authored portable and frozen portableV1 unchanged, numeric bridge only if exact otherwise explicit refusal, bigint native-only. Independent product review and actual hosted strict15 real Chrome, installed Node/Deno SDK dual digest and optional parser absence",
+      "met": true
+    },
+    {
+      "text": "Exact diff pin assessment and explicit separately reviewed successor if changed, preserve all historical manifests and actual49/six partial per-ID results where unchanged. LIRA189 old frozen evidence immutable, only exact reviewed changed VS Code rows and graph successors added with unaffected exact digests verified, no readiness claim",
+      "met": true
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/112"
+  ],
+  "createdAt": "2026-12-25T21:59:27.677Z",
+  "updatedAt": "2026-12-25T22:34:51.801Z",
+  "repro": {
+    "steps": [
+      "RoundTrip export const SORT = -1",
+      "Convert via /typescript and registered TypeScript adapter to ts and json",
+      "Probe actual emitted declarations and a second virtual consumer assigning SORT to -1|1"
+    ],
+    "expected": "Exact signed literal type or blocking refusal before lossy source admission and JSON/native output.",
+    "actual": "All default public routes return ok=true and -(1), JSON v1 conflates signed literal with deliberately grouped operand, emitted declaration widens to number and second consumer gains TS2322."
+  },
+  "assignee": null,
+  "outcome": {
+    "summary": "Closed bounded GitHub #112 silent type widening after exact independently approved product, stronger runtime regression and reviewed schema9/frozen evidence successor; direct signed compiler expressions only, intentional legacy widening preserved.",
+    "verifiedBy": "Exact hosted PR120 5a27b13856d2214b5565c7bcf7cd05c84e456000/tree edaa3faf63218722432a2a10a9afb37d5d26d0fb, strict15 full1109/1109 actual Chrome, Node/Deno SDK, manifest14 actual49 and schema9 actual6 unchanged per-ID, historical receipts preserved; independent gate and product/evidence approval, readiness not claimed.",
+    "changedFiles": [
+      "api/conversion.mjs",
+      "api/ir.d.mts",
+      "docs/conversion-api.md",
+      "docs/ir-contract.md",
+      "docs/planning/typescript-project-gate.md",
+      "docs/planning/typescript-sdk-differential.md",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/lira197-evidence-successor.test.mjs",
+      "test/api/native-signed-literal.test.mjs",
+      "test/api/plugin-lifecycle-matrix.test.mjs",
+      "test/api/plugin-lifecycle.test.mjs",
+      "test/api/standard-members.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/api/verification-gate.test.mjs",
+      "test/fixtures/lira-189-corpus-lira197.json",
+      "test/fixtures/lira-189-matrix-pinned-lira197.json",
+      "test/frozen/typescript-baseline-lira197.json",
+      "test/keywords.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/value.mjs",
+      "tools/keywords.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs",
+      "tools/verification-gate-policy.mjs"
+    ],
+    "commits": [
+      "a4fc2345da9cd8c2fec17cb17792d0c7057476b5",
+      "fb5a7fd77bf170a60c8fb827ab3b5aa921cdabd3",
+      "5a27b13856d2214b5565c7bcf7cd05c84e456000"
+    ]
+  },
+  "completedAt": "2026-12-25T22:33:44.942Z"
+}

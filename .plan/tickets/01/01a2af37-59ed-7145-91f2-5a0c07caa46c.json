@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-59ed-7145-91f2-5a0c07caa46c",
+  "number": 201,
+  "title": "Preserve genuine leading JSDoc file headers before imports (GitHub #116)",
+  "kind": "feature",
+  "description": "LEX-03.jsdoc/comments. Sweep first strict refusal top frequency 107 files with /** header */ before import; separate real compiler-attached import documentation versus unattached file header and directives, exact adjacent first root and raw original/generated token/span/attachment. No guess that all leading comments are doc owners, preserve prior unsupported forms or refuse. Test multiple headers, BOM/CRLF/UTF16, no line-break/ASI drift, directives and malformed import/refusal. Preserve existing legacy default comment behavior, strict raw AST and old v3 table compatibility. Separate interface/property and bundler annotation lanes.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Actual compiler and exact header/leading import ownership proven with original/generated spans and old strict reader compatibility",
+      "met": false
+    },
+    {
+      "text": "Unattached/ambiguous, protected directives and internal/trailing/unsafe controls fail closed with precise range, no broad trivia coverage",
+      "met": false
+    },
+    {
+      "text": "Independent strict gate and pinned evidence plus measured first-refusal comparison",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-25T21:59:30.029Z",
+  "updatedAt": "2026-12-25T22:06:27.214Z",
+  "why": "The reported 107 first strict refusals at file header/import are the highest-frequency single comment context, and independent narrow proof is preferable to broad trivia state."
+}

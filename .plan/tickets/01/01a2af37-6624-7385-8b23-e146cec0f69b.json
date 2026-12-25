@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-6624-7385-8b23-e146cec0f69b",
+  "number": 207,
+  "title": "Design safe native-to-portable external writer admission (GitHub #108)",
+  "kind": "task",
+  "description": "Owner-gated design only, no implementation authorization. Confirmed current portableV1 external writer only admits portable Lira source or checked portable JSON, default native TS/Py sourceKind refusal intentional. Design contextual validated native unit→frozen portable contract conversion only when exact representability proven with original range/path and construct-specific refusal, no dropping sourceKind/fields or guessed facts, no native external writer bypass or arbitrary readers. Preserve existing portableV1 and exact registry semantics. Evaluate separate Node/Deno TS/Py authored equivalent positives and unsupported diagnostics/numeric/runtime/graph boundaries. External writer receives validated frozen portable data only. This is general bridge design distinct from optional external interoperability pilot LIRA182, which remains owner-gated. Milad alone decides whether to approve implementation after RFC and independent design review.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "acceptance": [
+    {
+      "text": "Decision-ready design compares safe checked mapping/refusal and source provenance, exact examples and negative controls for TS and Python",
+      "met": false
+    },
+    {
+      "text": "Frozen portableV1/legacy native SDK behavior preserved and explicit owner approval recorded before any product work",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/108"
+  ],
+  "createdAt": "2026-12-25T21:59:33.155Z",
+  "updatedAt": "2026-12-25T22:06:28.395Z",
+  "why": "A native unit can be portable only when proven representable; the existing intentional exclusion must not be bypassed without explicit owner-approved contract design."
+}
