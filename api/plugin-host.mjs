@@ -47,13 +47,30 @@ function irIssue(target, code, message, snapshot, path, details = {}) {
   return problem(target, code, message, { plugin: target, ...(found ? {path} : {}),
     ...(span ? {...span, line:prefix.length,column:prefix.at(-1).length+1} : {}), ...details });
 }
-// Do not await plugin promises. Suppress unhandled rejection for actual
-// promises returned by a sync hook; arbitrary thenables are never inspected.
+// Do not await hooks. The intrinsic Promise method checks the actual
+// internal slot, including ordinary promises from another realm, without
+// calling an arbitrary thenable's `then` getter. Also inspect data-only
+// nested properties so malformed result fields containing a rejected
+// ordinary promise do not become an unhandled rejection. A malicious
+// Promise species, Proxy, or ambient async work is outside this trusted
+// in-process protocol, not a sandbox.
 function rejectPromise(value) {
-  if (value instanceof Promise) {
-    try { Promise.prototype.then.call(value,undefined,()=>{}); } catch { /* trusted code */ }
-    throw TypeError("Asynchronous hook result");
+  const pending = [value], seen = new Set();
+  let asynchronous = false;
+  while (pending.length) {
+    const next = pending.pop();
+    if (!next || !["object","function"].includes(typeof next) || seen.has(next)) continue;
+    seen.add(next);
+    let promise = false;
+    try { Promise.prototype.then.call(next,()=>{},()=>{}); promise = true; }
+    catch { /* not an ordinary promise */ }
+    if (promise) { asynchronous = true; continue; }
+    for (const key of Reflect.ownKeys(next)) {
+      const d = Object.getOwnPropertyDescriptor(next,key);
+      if (d && Object.hasOwn(d,"value")) pending.push(d.value);
+    }
   }
+  if (asynchronous) throw TypeError("Asynchronous hook result");
   return value;
 }
 function pluginIssues(raw, target, snapshot) {

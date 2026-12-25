@@ -53,10 +53,10 @@ export const text = value => typeof value === "string";
 // collision policy also avoids common Windows aliases; caller still owns
 // physical symlink/path safety and target-specific layout.
 export function pathKey(name) {
-  if (!text(name) || !name || name.length > 1024 || /[\\:\x00-\x1f\x7f<>|"*?]/.test(name)) throw TypeError("Unsafe output path");
+  if (!text(name) || !name || name.length > 1024 || !name.isWellFormed() || /[\\:\x00-\x1f\x7f-\x9f<>|"*?]/.test(name)) throw TypeError("Unsafe output path");
   const segments = name.split("/");
   for (const s of segments) {
-    if (!s || s === "." || s === ".." || /[ .]$/.test(s) || /^(con|prn|aux|nul|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])$/i.test(s.split(".")[0].trimEnd())) throw TypeError("Unsafe output path segment");
+    if (!s || s === "." || s === ".." || /[ .]$/.test(s) || /^(con|conin\$|conout\$|clock\$|prn|aux|nul|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])$/i.test(s.split(".")[0].trimEnd())) throw TypeError("Unsafe output path segment");
   }
   return name.normalize("NFC").toUpperCase().toLowerCase().normalize("NFC");
 }

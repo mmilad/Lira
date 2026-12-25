@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { defineWriter, createLira, portableV1, PLUGIN_API_VERSION } from "../../api/plugin.mjs";
 import { convert as root } from "../../api/index.mjs";
 import { convert as ts, typescript } from "../../api/typescript.mjs";
@@ -131,11 +132,14 @@ test("malformed hook results are refused atomically without executing getters or
   const r=host({emit:()=>{throw Error("SECRET C:\\Users\\hidden");}}).convert(input,{target:["mock","json"]});
   refused(r,"mock","plugin-exception");assert.doesNotMatch(JSON.stringify(r.issues),/SECRET|hidden/);
   refused(host({emit:()=>Promise.reject(Error("async secret"))}).convert(input,{target:"mock"}));
+  refused(host({emit:()=>vm.runInNewContext('Promise.reject(Error("cross-realm emit secret"))')}).convert(input,{target:"mock"}));
+  refused(host({check:()=>vm.runInNewContext('Promise.reject(Error("cross-realm check secret"))')}).convert(input,{target:"mock"}));
+  refused(host({emit:()=>({files:[{name:"x",code:Promise.reject(Error("nested secret"))}]})}).convert(input,{target:"mock"}));
   await new Promise(resolve=>setImmediate(resolve));
 });
 
 test("output path safety, duplicate and cross-target collision policy",()=>{
-  for(const path of ["../out","a/../b","./a","a//b","a/","/a","C:x","a\\b","https://x","a\0b","a.","a ","CON.txt","nul","COM1.py","LPT9","CON .txt","a:b"]){
+  for(const path of ["../out","a/../b","./a","a//b","a/","/a","C:x","a\\b","https://x","a\0b","a.","a ","CON.txt","nul","COM1.py","LPT9","CON .txt","CONIN$","CONOUT$.txt","CLOCK$","a:b","a\u0080b","a\ud800b"]){
     refused(host({emit:()=>({files:[{name:"good.txt",code:"good"},{name:path,code:"bad"}]})}).convert(input,{target:["mock","json"]}));
   }
   for(const names of [["a","A"],["a","a/b"],["a/b","A"],["caf\u00e9","cafe\u0301"],["x","x"]]){
