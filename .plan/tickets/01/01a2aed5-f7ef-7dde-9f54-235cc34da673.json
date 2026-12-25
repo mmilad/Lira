@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aed5-f7ef-7dde-9f54-235cc34da673",
+  "number": 190,
+  "title": "Preserve compiler-attached JSDoc on proven class-member declarations",
+  "kind": "feature",
+  "description": "LEX-03.jsdoc/comments strict native TypeScript sourceTrivia preserve profile only. Add one terminal owner shape /body/i/members rooted at actual represented top-level ClassDeclaration with direct compiler braces, exact full immediate member count/order/spans and adjacent anchors. Admit actual compiler-attached leading JSDoc only on modeled named constructor, method, getter or setter declaration matching compiler kind at the right member path and ordinal; allow mixed ordinary comments only within the same real doc-bearing gap. Explicit previous class-field semicolon required before gap; no ordinary-only class gaps, property docs, opaque/computed/unsupported target, class expression, interface, method-body or new recursive owner grammar. Exact retained-source owners remain covered without duplication. Generated compiler must independently re-prove class member attachment, existing raw original AST/IR/diagnostic/graph gate unchanged, no public API or portable widening. Actual VS Code arrays.ts ArrayQueue root [20788,23062), constructor doc [20884,20966), constructor [20968,21021), /body/61/members/2 ordinal0; arraysFind.ts class [3708,4851), method doc [3954,4215), member [4217,4849). Both legacy isolated roots already have non-comment raw AST differences: strict output must continue to refuse when unchanged normalization remains. Whole-file or whole-variant success not implied.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The previous LIRA-188 nested declaration lane intentionally excluded class members; two authentic pinned VS Code leading JSDoc boundaries now block strict reading and motivate this separately bounded lexical feature.",
+  "acceptance": [
+    {
+      "text": "Prove direct top-level compiler ClassDeclaration/member-list braces and all immediate exact spans/order/adjacency, supported right member kind, doc owner and ordinal, ordered UTF16/CRLF original and generated source maps and no duplicate retained text",
+      "met": false
+    },
+    {
+      "text": "Authored constructor including parameter-property runtime/field ordering plus named method/getter/setter compiler symbol documentation/tags, raw AST, IR, diagnostics and lexical graph parity through checked native TS and JSON",
+      "met": false
+    },
+    {
+      "text": "Reject absent or noncanonical owner/ordinal/order/adjacency, unterminated preceding field/ASI, unattached/inline/EOF directives and arbitrary internal docs, computed/opaque/unsupported right owner, class expression/interface and ordinary-only member gaps, preserve existing exact retained-source coverage and previous unrelated refusals",
+      "met": false
+    },
+    {
+      "text": "Exact previous v3 reader refuses the new /members owner while accepting previous valid root/nested documents, portable/API scope unchanged",
+      "met": false
+    },
+    {
+      "text": "Actual pinned compiler doc spans and owning members verified, arrays.ts first refusal advances only to next unsupported internal trivia and arraysFind.ts isolated class reads if proven",
+      "met": false
+    },
+    {
+      "text": "strict isolated reprint still refuses existing non-comment AST differences and no whole-file readiness claim",
+      "met": false
+    },
+    {
+      "text": "Independent exact review plus full strict integration with actual Chromium and fresh Node/Deno SDK, historical evidence pins preserved or explicitly reviewed successor and actual receipt digests reconciled",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T20:13:07.951Z",
+  "updatedAt": "2026-12-25T20:13:08.460Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-25T20:13:08.366Z",
+    "expiresAt": "2026-12-25T22:13:08.366Z"
+  }
+}
