@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad8a-40ae-7d1e-99f1-ad814b1b882b",
+  "number": 187,
+  "title": "Model bounded native computed identifier property signatures",
+  "kind": "task",
+  "description": "Structure native computed PropertySignature with explicit unescaped identifier key, actual key/name spans and modeled type child while retaining entire exact signature text. Local checker-confirmed literal/unique-symbol or actual named import alias admitted only without structural diagnostics; uncertain alias is syntax, not proven value type or runtime binding. Arbitrary computed expressions and invalid forms remain opaque. Raw native output refuses projected shape; checked re-import requires exact fields and text. Preserve compiler/project diagnostics and facts, no portability or SDK contract widening. Current pinned date-fns remaining signature measured independently; immutable historical evidence changes require versioned reviewed successor.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine date-fns ConstructableDate imported type-only computed identifier signature is the remaining opaque child in the eight-file closure. Preserve exact type syntax and native behavior.",
+  "acceptance": [
+    {
+      "text": "Authentic bounded computed identifier, type and member spans and exact native AST/diagnostic parity",
+      "met": false
+    },
+    {
+      "text": "Unsupported expressions and invalid signatures remain opaque",
+      "met": false
+    },
+    {
+      "text": "forged text/field or v1/prior reader refuse",
+      "met": false
+    },
+    {
+      "text": "Actual date-fns remaining PropertySignature becomes structured with unchanged native/project bindings and compiler diagnostics",
+      "met": false
+    },
+    {
+      "text": "Reviewed explicit evidence succession with immutable historical actual49 and six partial proof parity",
+      "met": false
+    },
+    {
+      "text": "Independent exact review plus strict and installed SDK gates",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-25T14:10:48.622Z",
+  "updatedAt": "2026-12-25T14:11:00.595Z",
+  "assignee": {
+    "agent": "Dot TS",
+    "claimedAt": "2026-12-25T14:11:00.536Z",
+    "expiresAt": "2026-12-25T16:41:00.536Z"
+  }
+}
