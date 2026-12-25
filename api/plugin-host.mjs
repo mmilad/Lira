@@ -2,14 +2,18 @@
 // runtime discovery, implicit I/O, generated execution or isolation claim.
 import * as rootAPI from "./index.mjs";
 import { portableV1, preparePortableV1 } from "./plugin-contract.mjs";
-import { builtinAPI, builtinLifecycle } from "./builtin-adapter.mjs";
+import { builtinLanguage } from "./builtin-adapter.mjs";
+import { createDispatcher } from "./conversion.mjs";
+import { liraLanguage, typescriptLanguage, pythonLanguage } from "./languages.mjs";
 import { record, dense, jsonData, freeze, text, pathKey, atPath } from "./plugin-data.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { issue } from "../tools/bidirectional/issues.mjs";
 
 export const PLUGIN_API_VERSION = 1;
-const builtinTargets = new Set(builtinLifecycle(rootAPI.parse).targets);
-const reserved = new Set([...builtinTargets, "typescript", "python", "constructor", "prototype"]);
+// Every scope has the built-in writers. Readers without their optional parser
+// stay registered as unavailable and refuse with the entry to import.
+const builtins = [liraLanguage, typescriptLanguage(), pythonLanguage()];
+const reserved = new Set([...createDispatcher(builtins).targets, "typescript", "python", "constructor", "prototype"]);
 const writerFields = ["id", "accepts", "supports", "emit", "check", "apiVersion", "version", "role"];
 const validId = id => text(id) && id.length <= 48 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id);
 const validVersion = v => text(v) && v.length <= 128 && /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(v);
@@ -145,17 +149,6 @@ function writerResult(writer, admission, options, occupied) {
   }
 }
 
-function readerFor(input, readers) {
-  let from = input.from;
-  if (from === "json") {
-    try {
-      const raw=JSON.parse(input.source), ir=raw && Object.hasOwn(raw,"version")?raw.ir:raw;
-      if (ir?.module?.sourceKind === "python") from="py";
-      else if (ir && Object.hasOwn(ir.module??{},"sourceKind")) from="ts";
-    } catch { /* original reader diagnoses malformed JSON */ }
-  }
-  return readers.get(from) ?? builtinLifecycle(rootAPI.parse);
-}
 function request(input,options) {
   // Snapshot plain data before a writer can observe or mutate caller input.
   input = jsonData(record(input,["from","source","moduleName","externals","sourceTrivia"],["from","source"]));
@@ -174,15 +167,16 @@ function request(input,options) {
 export function createLira(config = {}) {
   const c = record(config,["plugins"]);
   const plugins = Object.hasOwn(c,"plugins") ? dense(c.plugins) : [];
-  const seen = new Set(), writers = new Map(), readers = new Map();
+  const seen = new Set(), writers = new Map(), loaded = new Map();
   for (const p of plugins) {
-    const adapter = builtinAPI(p);
-    const plugin = adapter ? p : definition(p,true);
+    const language = builtinLanguage(p);
+    const plugin = language ? p : definition(p,true);
     if (seen.has(plugin.id)) throw TypeError("Duplicate plugin ID");
     seen.add(plugin.id);
-    if (adapter) readers.set(adapter.language,adapter);
+    if (language) loaded.set(language.id,language);
     else writers.set(plugin.id,plugin);
   }
+  const dispatcher = createDispatcher(builtins.map(language => loaded.get(language.id) ?? language));
   function convert(input,options) {
     let req;
     try { req=request(input,options); }
@@ -190,21 +184,20 @@ export function createLira(config = {}) {
     const { targets }=req;
     input=req.input; options=req.options;
     if (options.pluginOptions && Object.keys(options.pluginOptions).some(t=>!writers.has(t))) return invalidRequest();
-    const adapter=readerFor(input,readers);
-    const external = targets.some(t=>!adapter.targets.includes(t));
+    const external = targets.some(t=>!dispatcher.targets.includes(t));
     if (!external && (Object.hasOwn(options,"contractRevision") || Object.hasOwn(options,"pluginOptions"))) return invalidRequest();
     if (Object.hasOwn(options,"documentVersion") && !external && !targets.includes("json")) return invalidRequest();
-    const admissionToken=adapter.read(input);
+    const admissionToken=dispatcher.read(input);
     // Built-in-only calls retain historical filenames and diagnostic policy.
     // The writer consumes a validated admission, not original source.
-    if (!external) return adapter.write(admissionToken,options);
-    const unit=adapter.unit(admissionToken);
+    if (!external) return dispatcher.write(admissionToken,options);
+    const unit=dispatcher.unit(admissionToken);
     if (!unit.ok || unit.issues.some(i=>i.blocking)) return {...unit,ok:false,files:[]};
     const files=[], issues=[...unit.issues], occupied=new Set();
     let admission;
     for (const target of targets) {
-      if (adapter.targets.includes(target)) {
-        const r=adapter.write(admissionToken,{target,
+      if (dispatcher.targets.includes(target)) {
+        const r=dispatcher.write(admissionToken,{target,
           ...(Object.hasOwn(options,"entry")?{entry:options.entry}:{}),
           ...(Object.hasOwn(options,"sourceMap")?{sourceMap:options.sourceMap}:{}),
           ...(target==="json"&&Object.hasOwn(options,"documentVersion")?{documentVersion:options.documentVersion}:{})});
