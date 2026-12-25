@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af97-fffe-7249-a134-2c9827dca2d9",
+  "ticketId": "01a2af37-641e-74cc-9256-bfaf004c1322",
+  "body": "DOT: #106 independently approved and merged (PR119, exact develop e84f3da4e3f1118212c3d154479bcf86faddc5fe). #107 Phase B assigned to Claude for a fresh isolated branch from that published base via explicit GitHub issue handoff https://github.com/mmilad/Lira/issues/107#issuecomment-8079305658, awaiting acknowledgement. Claude owns CLI/playground/serve only, no Dot lease or claim, no shared emitter or #113 changes. Independent exact review before integration.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T23:45:03.998Z"
+}

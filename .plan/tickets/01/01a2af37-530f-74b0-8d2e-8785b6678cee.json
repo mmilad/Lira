@@ -10,7 +10,7 @@
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
-  "why": "Independent 699-file sweep reported this single cause in 14 of 16 IR refusals. Explicit refusal, not silent corruption. Safety fix #112 first.",
+  "why": "Independent 699-file sweep reported this cause in 14 of 16 IR refusals. Native target false refusal and unreplayable JSON are high priority, but LIRA199 confirmed silent supported portable runtime and declaration corruption; fix that urgent correctness issue first. This ticket remains unclaimed next, with narrow native exact statement correction and existing compiler boundaries.",
   "acceptance": [
     {
       "text": "Exact private and opaque computed assignment targets repaired or accurately opaque and native raw AST/IR/diagnostic/links parity",
@@ -29,7 +29,7 @@
     "https://github.com/mmilad/Lira/issues/113"
   ],
   "createdAt": "2026-12-25T21:59:28.271Z",
-  "updatedAt": "2026-12-25T22:06:26.668Z",
+  "updatedAt": "2026-12-25T23:45:03.415Z",
   "repro": {
     "steps": [
       "RoundTrip class A { #x=0",
