@@ -5,10 +5,10 @@
   "title": "Preserve compiler-attached JSDoc on proven nested declaration statements",
   "kind": "feature",
   "description": "LEX-03.comments: strict native TypeScript sourceTrivia preserve profile only. Admit actual compiler JSDoc on adjacent right function and variable declaration statements in existing proven explicit statement-list and direct arrow body owners. Preserve exact ordered text, owner and ordinal, checked source/generated spans and actual compiler attachment. No new owner grammar, class/method/member docs, unattached docs, executable statement docs, internal expression docs or ASI-dependent gaps; no portable support or broad readiness claim. Pinned VS Code residual constructor documentation remains separate.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [
-    "in-progress"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
@@ -16,34 +16,38 @@
   "acceptance": [
     {
       "text": "Exact native compiler-attached nested declaration doc owner and ordinal with ordered UTF16 spans and generated maps",
-      "met": false
+      "met": true
     },
     {
       "text": "Raw AST, compiler diagnostics, actual documentation tags and lexical/project graph parity on authored controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Malformed owner or ordinal, unattached, executable and internal docs and unsafe ASI remain refusals",
-      "met": false
+      "met": true
     },
     {
       "text": "Previous v3 reader refuses the new nested documentation form without regressing prior accepted documents",
-      "met": false
+      "met": true
     },
     {
       "text": "Pinned corpus strict boundaries unchanged and no portable/readiness claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact review and complete integration gate",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-25T17:13:51.660Z",
-  "updatedAt": "2026-12-25T17:14:18.747Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-25T17:14:18.556Z",
-    "expiresAt": "2026-12-25T19:14:18.556Z"
-  }
+  "updatedAt": "2026-12-25T19:23:16.825Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact independently reviewed nested declaration JSDoc and actual hosted strict integration 15/15 complete, all 6 bounded criteria met; parent TypeScript readiness still open.",
+    "verifiedBy": "PR89 e9d82e741b596737e132550f5e0be92a7473ab54 full1061/1061 actual Chrome, Node/Deno SDK, package, frozen/closed corpora and actual49 unchanged",
+    "commits": [
+      "e9d82e741b596737e132550f5e0be92a7473ab54"
+    ]
+  },
+  "completedAt": "2026-12-25T19:23:16.569Z"
 }
