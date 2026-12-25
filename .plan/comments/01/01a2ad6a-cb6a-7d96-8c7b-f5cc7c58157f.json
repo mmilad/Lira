@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ad6a-cb6a-7d96-8c7b-f5cc7c58157f",
+  "ticketId": "01a2a976-bc22-7fdb-9be6-04616d8ef847",
+  "body": "Team handoff | implementation | Dot SDK | independent reviewer | Review only. Branch dot/sdk-contract-v1 from develop 4514a927f41b84ef89267fdd3c575700981e7b46. Owner approved bounded SDK; first portable contract only, no optional extensions.",
+  "author": "Dot SDK",
+  "createdAt": "2026-12-25T13:36:26.986Z"
+}

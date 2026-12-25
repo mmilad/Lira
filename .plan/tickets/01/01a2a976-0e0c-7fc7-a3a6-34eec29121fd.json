@@ -5,11 +5,10 @@
   "title": "Public external language writer SDK",
   "kind": "feature",
   "description": "Proposed additive local SDK for explicit trusted external writers: one familiar convert call and tiny defineWriter API, stable IR contracts and fail-closed output. Start module-only; public readers, GDScript implementation, untrusted isolation and publishing are separate deferred decisions. This initiative is planning-only until Milad explicitly approves implementation.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [
-    "planning-only",
-    "awaiting-owner-review"
+    "writer-sdk"
   ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
@@ -17,7 +16,7 @@
   "acceptance": [
     {
       "text": "Owner approves bounded writer-only RFC before implementation",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent public writer conformance and compatibility gates pass",
@@ -36,5 +35,5 @@
     "docs/planning/external-plugin-api-rfc.md"
   ],
   "createdAt": "2026-12-24T19:10:16.076Z",
-  "updatedAt": "2026-12-24T19:10:16.076Z"
+  "updatedAt": "2026-12-25T13:36:25.626Z"
 }
