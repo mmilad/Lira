@@ -257,6 +257,14 @@ const result = lira.convert({ from: "lira", source: "module demo" },
   { target: ["my-text", "json"] });
 ```
 
+Internally, Lira, TypeScript and Python are separate entries in one language
+registry, each with its own source reader and target writer. The input selects
+the reader and the target selects the writer. The writers need no optional
+parser, so every scope can write `ts`, `py` and `lira`, including
+`createLira()` without plugins. Adding `typescript` or `python` loads the
+matching reader; without it, that input is refused with `requires-typescript`
+or `requires-python`. This registry is not a public extension point.
+
 The root and existing optional parser APIs remain unchanged. The SDK imports
 no optional parser. To compose the actual built-in readers, import
 `typescript` from `@mmilad/lira/typescript` or `python` from

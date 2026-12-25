@@ -1155,3 +1155,12 @@ Use exact native expression/statement projections for async arrows, ordinary fun
 The frozen vision separates semantic intent from target syntax and makes modules the compilation/identity boundary. The owner approved planning both qualified logical module imports and existing relative file-path imports after [Issue 75's concrete example](https://github.com/mmilad/Lira/issues/75#issuecomment-8043852539). Canonical identities must not depend on physical paths; an explicit source map and a resolved module/export-symbol graph should support backend-owned safe layouts. See the [external writer RFC](external-plugin-api-rfc.md) and LIRA-185 for proposed boundaries and examples. No grammar, IR version or implementation approved.
 
 Backlog only: the owner also wants optional configuration/custom-settings generation eventually. LIRA-186 defers data-format adapter discovery until module SDK conformance and a concrete consumer; keyword mapping alone cannot preserve every data format's structure, types or quoting semantics. No rule DSL, executable configuration evaluation or new core requirement. This must not block core SDK work, optional project capabilities or TypeScript readiness. LIRA-176 remains open; implementation and syntax decisions remain separately gated. No existing decision, matrix, DSL, corpus or experiment changes.
+
+### 2026-12-25 - Separate language readers and writers (issue 106)
+
+milad decided to register all languages through the registry instead of keeping built-in parsers. Lira, TypeScript and Python are now separate definitions in `api/languages.mjs`, and `api/conversion.mjs` is one dispatcher that looks up the reader by input and the writer by target. A scoped host holds one registry, not one API per input language.
+
+- Writers have no optional dependency and are always registered. `createLira()` without plugins therefore keeps writing `ts` and `py`. A known language without its parser stays registered as unavailable and refuses with the entry to import.
+- A writer receives the validated unit and the checked services of the language it came from. TypeScript input still reaches Python only through the compiler checks of LIRA-51, and Python ordering is still checked before `ts` and `lira` output (LIRA-79).
+- JSON goes to the reader of its source profile. The `/typescript` entry keeps reading every document through its compiler-backed reader, because its results are public behavior.
+- Definitions are branded and internal. External readers stay deferred (LIRA-183), and the external writer contract is unchanged.

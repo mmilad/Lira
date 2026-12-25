@@ -1,0 +1,158 @@
+// The built-in languages. Writers need no optional parser and are always
+// registered. A reader needs its parser, which only the optional entries load
+// and pass in, so this module has no import edge to a compiler or parser.
+import { defineLanguage } from "./language-registry.mjs";
+import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
+import { equalData } from "../tools/bidirectional/equal.mjs";
+import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
+import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
+import { keywordReport } from "../tools/keywords.mjs";
+import { emitTypeScript, traceEmission, hasNativeDeclarationProjection } from "../tools/emitters.mjs";
+import { checkBindings } from "../tools/lira_semantics.mjs";
+
+const json = value => JSON.stringify(value, null, 2);
+
+/** The source profile of validated IR. */
+export const profileOf = ir => ir.module.sourceKind === undefined ? "portable" :
+  ir.module.sourceKind === "python" ? "python" : "typescript";
+
+// LIRA-79: Python orders strings by code point, TypeScript and Lira by UTF-16
+// code unit. Python ordering is portable only between two known numbers.
+function pythonOrderIssues(portable, target) {
+  const orderTypes = new WeakMap();
+  checkBindings(portable.body, () => {}, { orderTypes, externals: portable.module?.externals });
+  const found = [];
+  (function walk(node, path) {
+    if (!node || typeof node !== "object") return;
+    if (node.kind === "binary" && ["<", ">", "<=", ">="].includes(node.op) && orderTypes.get(node) !== "number") {
+      found.push(outputIssue(target, Object.assign(Error(
+        `${target} cannot express py.str.order. Python orders strings by code point, ${target === "ts" ? "TypeScript" : "Lira"} by UTF-16 code unit.`),
+        { path }), { keyword: "py.str.order" }));
+    }
+    for (const [key, value] of Object.entries(node)) walk(value, path + "/" + key);
+  })(portable.body, "/body");
+  return found;
+}
+const withoutPythonProfile = ir => ({ module: { op: "module", name: ir.module.name }, body: ir.body });
+function portableFromPython({ ir, locate }, target) {
+  const portable = withoutPythonProfile(ir);
+  const order = pythonOrderIssues(portable, target).map(locate);
+  if (order.length) throw Object.assign(Error(order[0].message), { issues: order });
+  return portable;
+}
+
+// LIRA-36: map each output range to the IR node that produced it and, where
+// the input recorded one, the source range of that node or its nearest
+// ancestor. The traced text must equal the returned code exactly.
+function tracedMap({ ir, spans }, code, print) {
+  const traced = traceEmission(ir, print);
+  if (!traced || traced.code !== code) return null;
+  return traced.map.map(({ start, end, path }) => {
+    let owner = path;
+    while (owner && !spans[owner]) owner = owner.slice(0, owner.lastIndexOf("/"));
+    return owner ? { start, end, path, source: { ...spans[owner], path: owner } } : { start, end, path };
+  });
+}
+// Exact spans of the generated code, joined with recorded source spans.
+const generatedMap = (generated, spans) => Object.entries(generated).map(([path, range]) =>
+  ({ path, ...range, ...(spans[path] ? { source: { path, ...spans[path] } } : {}) }))
+  .sort((a, b) => a.start - b.start || b.end - a.end);
+
+const typescriptWriter = { target: "ts", extension: "ts", code: true,
+  write(context) {
+    const { ir, entry, profile, native } = context;
+    if (profile === "typescript") return native.emit(context, "ts");
+    if (profile === "python") return emitDSL(portableFromPython(context, "ts"), "ts");
+    return emitDSL(ir, "ts", { entry });
+  },
+  map(context, code) {
+    const { ir, unit, spans, entry, profile, native } = context;
+    // A native declaration projection was already checked in write(). Its
+    // exact generated compiler spans are available from the unmarked output,
+    // including individual declarators and nested children. Never feed trace
+    // marker characters into the TypeScript compiler or invent child offsets.
+    if (hasNativeDeclarationProjection(ir)) {
+      const generated = native?.reimport(ir, code);
+      if (!generated || !equalData(ir, generated.ir)) return null;
+      return generatedMap(generated.spans, Object.hasOwn(ir.module, "tsTrivia") && unit.jsonSource !== undefined ? {} : spans);
+    }
+    return tracedMap(context, code, () => profile === "typescript" ? emitTypeScript(ir)
+      : emitDSL(profile === "python" ? withoutPythonProfile(ir) : ir, "ts", { entry }));
+  } };
+
+const pythonWriter = { target: "py", extension: "py", code: true,
+  write(context) {
+    const { ir, entry, profile, native } = context;
+    // TypeScript input reaches Python only through its compiler checks (LIRA-51).
+    if (profile !== "portable") return native.emit(context, "py");
+    return emitDSL(ir, "py", { entry });
+  },
+  map(context, code) {
+    const { ir, spans, entry, profile, native } = context;
+    if (profile === "python") return generatedMap(native.generatedSpans(ir), spans);
+    return tracedMap(context, code, () => profile === "typescript"
+      ? emitDSL(importDSL(printDSL(ir)).ir, "py") : emitDSL(ir, "py", { entry }));
+  } };
+
+const liraWriter = { target: "lira", extension: "lira",
+  write: context => printDSL(context.profile === "python" ? portableFromPython(context, "lira") : context.ir) };
+
+function writeDocument({ ir, documentVersion, decode }) {
+  const version = exchangeVersion(ir);
+  if (documentVersion === undefined) return json({ version, ir });
+  const refuse = message => { throw Object.assign(Error(message), { issues: [issue("emitter", "ir-version-not-representable", message, { target: "json" })] }); };
+  // Only a v1 payload may be explicitly represented in v2. Never lower
+  // representation or synthesize the strict native trivia of v3.
+  if (documentVersion !== version && !(version === 1 && documentVersion === 2)) refuse("Requested IR document version cannot represent the validated IR.");
+  const code = json({ version: documentVersion, ir });
+  const decoded = decode(code);
+  if (!decoded.ok || decoded.issues.some(i => i.blocking) || !equalData(decoded.ir, ir)) refuse("Requested IR document version did not roundtrip exactly.");
+  return code;
+}
+
+/** Lira text, exchange documents and reports. No optional parts. */
+export const liraLanguage = defineLanguage({ id: "lira",
+  reader: { from: "lira", read: ({ source }) => importDSL(source) },
+  writers: [
+    liraWriter,
+    { target: "ir", extension: "ir.json", write: ({ ir }) => json(ir) },
+    { target: "json", extension: "json", write: writeDocument },
+    { target: "description", extension: "txt", write: ({ ir, links }) => describe(ir, links) },
+    // LIRA-87: facts version 2 adds expression types and forward events.
+    { target: "facts", extension: "facts.json", write: ({ ir, links, spans }) =>
+      json({ version: 2, operations: operations(ir), types: expressionTypes(ir), links, spans }) },
+    { target: "keywords", extension: "keywords.json", write: ({ ir }) => json(keywordReport(ir)) },
+  ] });
+
+/** TypeScript writer, plus the reader when the compiler-backed analysis is given. */
+export function typescriptLanguage(analysis) {
+  const reader = { from: "ts", options: ["moduleName", "externals", "sourceTrivia"] };
+  return defineLanguage({ id: "typescript", writers: [typescriptWriter], reader: !analysis
+    ? { ...reader, unavailable: () => issue("api", "requires-typescript", "Use @mmilad/lira/typescript for TypeScript source or its JSON.") }
+    : { ...reader,
+      read: ({ source, moduleName, externals, sourceTrivia }) => analysis.importTypeScript(source, moduleName, { externals, sourceTrivia }),
+      readJSON: source => analysis.importJSON(source),
+      native: Object.freeze({
+        emit({ ir, unit, entry }, target) {
+          const original = Object.hasOwn(ir.module, "tsTrivia") && unit.jsonSource === undefined && typeof unit.source === "string";
+          const output = analysis.emit(ir, target, { entry, ...(original ? { source: unit.source } : {}) });
+          if (output.errors.length) throw Object.assign(Error(output.errors[0].message), { path: output.errors[0].path });
+          return output.code;
+        },
+        reimport: (ir, code) => analysis.importTypeScript(code, ir.module.name,
+          { externals: !!ir.module.externals, ...(Object.hasOwn(ir.module, "tsTrivia") ? { sourceTrivia: "preserve" } : {}) }),
+      }) } });
+}
+
+/** Python writer, plus the reader when the Lezer-backed parser is given. */
+export function pythonLanguage(python) {
+  return defineLanguage({ id: "python", writers: [pythonWriter], reader: !python
+    ? { from: "py", unavailable: () => issue("api", "requires-python", "Use @mmilad/lira/python for Python input or its JSON.") }
+    : { from: "py", options: ["moduleName"],
+      read: ({ source, moduleName }) => python.importPython(source, moduleName),
+      checkIR: ir => { python.emitPython(ir); },
+      native: Object.freeze({
+        emit: ({ ir }) => python.emitPython(ir).code,
+        generatedSpans: ir => python.emitPython(ir).spans,
+      }) } });
+}
