@@ -10,7 +10,7 @@ import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-export const MANIFEST_VERSION = 13;
+export const MANIFEST_VERSION = 14;
 const VERSION = MANIFEST_VERSION;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
@@ -139,10 +139,17 @@ export const manifest12=deepFreeze(manifest11.map(m=>m.caseId==='API-04.closed-r
 // Version 13 changes only the measured native construction coverage in the
 // date-fns fixture/current origin/basis. The complete historical manifest12
 // and older evidence rows remain immutable; no receipt is transferred.
-export const manifest=deepFreeze(manifest12.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
+export const manifest13=deepFreeze(manifest12.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
   fixtureBlob:'170e5c6e6ae1deeb6a936094a5dc431302108e1c',
   evidenceCommit:'00b2312f6eff64606d01e77940918b6a483979f0',
   compilerBasis:m.compilerBasis.replace('Two exact files still have one opaque expression and one opaque type member;','Only src/types.ts still has one opaque PropertySignature; zero opaque expressions; modeled expressions 178 and types 757. Both constructFrom imports retain exact original [1605,2152) and reprint [177,743) native/virtual declaration spans;')
+}:m));
+// Version 14 strengthens only the exact date-fns native type-property control.
+// Manifest13 and earlier records remain immutable.
+export const manifest=deepFreeze(manifest13.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
+  fixtureBlob:'44ecd307f4d73c77b759b2f9b657a4c79d5a572d',
+  evidenceCommit:'b25370efc9f3d58d5832a40f3bea292625c558d6',
+  compilerBasis:m.compilerBasis.replace('Only src/types.ts still has one opaque PropertySignature; zero opaque expressions; modeled expressions 178 and types 757.','Zero opaque occurrences in the eight pinned date-fns files; modeled expressions 178 and types 771. The computed identifier PropertySignature in src/types.ts has exact native AST parity, original member [598,700), name [598,619), key [599,618), type [621,699), and reprint member [336,438), name [336,357), key [337,356), type [359,437). No inferred key type, runtime binding or general portability is asserted.')
 }:m));
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
