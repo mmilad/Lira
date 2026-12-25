@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af3e-99df-70ed-a8da-8a99331906a3",
+  "number": 213,
+  "title": "Preserve strict private-field read expression without generic opaque unwrap (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-06.private-name, CLASS-03.private-field. Reported class A { #x=0; get(){return this.#x;} } strict output wraps this.#x. Plan bounded compiler-only exact private access expression proof or opaque owner refusal, no generic opaque rewriter and no fake private symbol or runtime brand inference. Prove actual lexical private declaration/receiver if available, retain unknowns, no change to default/portable or prior opaque syntax. Test private brand and receiver once, invalid private use/escaped/optional contexts, strict AST/diagnostic and source spans. #113 assignment semantics separate.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "A read of private member this.#x is a distinct expression/brand boundary from plain assignment #113; exact native syntax may be kept but must not fabricate property or receiver identity.",
+  "acceptance": [
+    {
+      "text": "Exact compiler-owned private read in proven context and truthful links/facts/spans/brand observation, unproved contexts remain opaque/refused",
+      "met": false
+    },
+    {
+      "text": "Independent strict gate and old documents/evidence pins",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-25T22:07:25.151Z",
+  "updatedAt": "2026-12-25T22:07:25.151Z"
+}

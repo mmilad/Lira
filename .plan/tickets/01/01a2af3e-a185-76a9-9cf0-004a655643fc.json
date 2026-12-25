@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af3e-a185-76a9-9cf0-004a655643fc",
+  "number": 216,
+  "title": "Decide whether strict profile requires literal source-token spelling (GitHub #117)",
+  "kind": "task",
+  "description": "LEX-01.string-literal/numeric-literal/numeric-separators. Owner decision only: strict currently accepts same runtime value and compiler AST for single vs double quotes, hex vs decimal, digit separators. Compare documenting strict AST (not token-identical) versus opt-in versioned literal token fidelity and its compatibility/JSON/source map cost. Explicitly separate #112 type correctness and template raw AST issue. No new gate, product edit or assumption about desired meaning of strict before Milad decides. Any approved change must preserve old v3 docs and default portable modes.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The strict contract currently checks compiler AST equivalence rather than source-byte identity. Same-value quote/radix/numeric-separator spelling changes are documented audit observations, not the high-severity signed literal type bug.",
+  "acceptance": [
+    {
+      "text": "Independent design and actual examples compare AST versus literal token identity and user impact",
+      "met": false
+    },
+    {
+      "text": "Milad decides semantics before any implementation",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-25T22:07:27.109Z",
+  "updatedAt": "2026-12-25T22:07:27.109Z"
+}

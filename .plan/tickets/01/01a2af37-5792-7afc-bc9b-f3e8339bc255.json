@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-5792-7afc-bc9b-f3e8339bc255",
+  "number": 200,
+  "title": "Prove multiline compiler diagnostic excerpt equivalence without weakening gates (GitHub #115)",
+  "kind": "bug",
+  "description": "API-04.diagnostic-equivalence. Exact reported multiline object argument TS2554 and TS2352 excerpt layout false refusal; distinguish real diagnostic code/message, multiplicity, compiler-covered source node and exact syntax from whitespace layout. Design bounded matching compiler node/coverage proof similar to D097 module specifier canonicalization, preserve raw diagnostics and spans, no generic whitespace trim, AST parentheses normalization, substring matching or ignoring diagnostic arrival/order. Negative adjacent same-code or changed-node/shape/phase, inserted parens, missing/added diagnostic, imported/supplied context and strict raw diagnostic gate. Only after #112-114. No readiness claim.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "acceptance": [
+    {
+      "text": "Exact authored positive multiline same compiler node with unchanged diagnostic identity and raw range retained",
+      "met": false
+    },
+    {
+      "text": "Negative changed code/message/AST/multiplicity/phase/span or ambiguous nodes refuse, strict raw diagnostic gate unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact review and actual strict integration/historical evidence parity",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/115"
+  ],
+  "createdAt": "2026-12-25T21:59:29.426Z",
+  "updatedAt": "2026-12-25T22:06:27.000Z",
+  "repro": {
+    "steps": [
+      "Declare g():void and an arrow calling g with a multiline object literal",
+      "Compare original and emitted TS2554 diagnostics and exact excerpts",
+      "Probe changed syntax/excerpt controls"
+    ],
+    "expected": "Precisely proven equivalent diagnostic accepted while raw diagnostic facts and actual strict gates remain.",
+    "actual": "Explicit default refusal even for same code/message and original compiler object syntax due to multiline layout."
+  }
+}

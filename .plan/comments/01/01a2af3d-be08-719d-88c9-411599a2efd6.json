@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af3d-be08-719d-88c9-411599a2efd6",
+  "ticketId": "01a2a976-e713-76e4-97bd-c9e1af0292e8",
+  "body": "GitHub #108 design mapping https://github.com/mmilad/Lira/issues/108: general native-to-portable admission design LIRA207 is separate owner-gated RFC, this optional external interoperability pilot remains unapproved and may depend on that later if actually needed. No product implementation or external contact authorized.",
+  "author": "Dot",
+  "createdAt": "2026-12-25T22:06:28.872Z"
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2af37-68cd-77ec-ae12-dda255c18077",
+  "number": 208,
+  "title": "Design versioned expansion of external writer contract (GitHub #109)",
+  "kind": "task",
+  "description": "Owner-gated design only. Current lira.portable.v1.r1 frozen return-only bounded module contract deliberately refuses if, declarations/assignments/calls/loops/class. Do not edit frozen descriptor or silently widen. Compare additive next version explicit contract identity, feature support negotiation and incompatibility diagnostics naming unsupported construct/path/range not implementation field, backward v1 writer behavior/refusal. Prioritize small independently reviewed portable if, variable/assignment, call revisions with authored runtime and type/validation checks, loops/classes later only justified. Native-to-portable bridge #108 separate; no native external writer or public readers. Milad approves each later implementation scope following independent RFC review, no new language support claim.",
+  "status": "in_planning",
+  "priority": "low",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "acceptance": [
+    {
+      "text": "Decision-ready versioned contract RFC and staged feature choices preserving v1 exact bytes, older writer compatibility and precise refusals",
+      "met": false
+    },
+    {
+      "text": "Owner approval and independent design review before any product work, no scope expansion today",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/109"
+  ],
+  "createdAt": "2026-12-25T21:59:33.837Z",
+  "updatedAt": "2026-12-25T22:06:28.553Z",
+  "why": "Stable frozen portableV1 users need predictable compatibility even as the catalog grows. Treat feature expansion as negotiated revision rather than a silent contract change."
+}
