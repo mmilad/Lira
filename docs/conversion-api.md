@@ -309,3 +309,68 @@ target's files, without reserving paths; unrelated targets continue and
 the aggregate `ok` is false if any issue blocks. The caller owns actual
 filesystem persistence, symlinks, permissions and cleanup. The host never
 writes, reads additional files, downloads, installs, or runs output.
+
+### Installed module SDK conformance (LIRA-181)
+
+The portable module-writer SDK uses ESM and remains dependency-free when the
+optional language parsers are omitted. An external consumer can use an
+**installed local tarball**; the package is still private alpha and this
+does not publish it to npm. From a checked Lira commit:
+
+```sh
+npm pack --ignore-scripts
+# In an independent consumer folder with package.json:
+npm install --ignore-scripts --omit=optional /absolute/path/mmilad-lira-0.1.0-alpha.0.tgz
+```
+
+Use ordinary package imports from `@mmilad/lira/plugin` (see the writer sample
+above), not files inside a vendored Lira checkout. A Deno consumer can use
+the same prepared local npm package using `"nodeModulesDir": "manual"` in
+its own deno.json. This installation preparation uses npm; actual Deno
+conversion does not invoke or require a separate Node process. Portable
+writers only are covered; native TypeScript/Python adapter execution under
+Deno, Deno-specific input import resolution, arbitrary language translation,
+project maps and generated-code execution are **not** claimed.
+
+The explicit offline conformance task uses Node **24.22.3**, TypeScript
+**5.9.3** (strict NodeNext consumer typecheck), and the actual official
+Deno **2.9.10** executable (bundled TypeScript 6.0.3). The verified Windows
+x64 Deno executable has SHA-256
+`428008ea031e5de664a50d321e1f628bde45d6d40d333e861868b1af412340b2`.
+Provide the existing official binary explicitly; it is not downloaded by
+Lira. Other platform release binaries are version-checked and individually
+recorded; the Windows result alone does not establish support there.
+The npm cache must already contain the pinned TypeScript package (e.g. an
+intentional prior `npm cache add typescript@5.9.3`).
+
+Run from a clean Git checkout, supplying the exact HEAD:
+
+```sh
+npm run test:sdk-conformance -- /absolute/path/to/deno <exact-40-character-commit>
+```
+
+This separate task is **not** part of the default npm test and performs no
+implicit downloads. It packs the checkout, verifies tarball and installed
+lockfile integrity, installs it offline into a fresh consumer with no
+optional compiler/parser, and installs the pinned TypeScript typechecker
+in a separate temporary directory. Node and Deno independently check and
+run the same typed public consumer and separately authored mock writer.
+The mock produces a textual AST recording, not an actual new target
+language. Tests cover exact contract/version negotiation, numeric-domain
+and missing-feature preflight, malformed/unknown/native inputs, output
+path and collision refusal, sanitized exceptions, and partial mixed-target
+success with aggregate failure. Hook counts prove blocked writers were
+not invoked when preflight refused; generated content is never executed.
+
+Deno uses a fresh DENO_DIR and empty PATH (no Node executable on PATH), the
+explicit local package and `--cached-only --no-remote --node-modules-dir=manual`.
+Its runtime execution adds `--no-prompt` and explicit deny flags for run,
+net, read, write, env, ffi and sys; a native Deno permission probe verifies
+all seven are denied. The output must match Node byte-for-byte, and the
+machine-readable report includes the exact commit/tree, actual runtime
+versions, binary/tarball/fixture/output digests and denied permissions.
+No missing or substituted runtime is treated as success. These checks
+establish only the bounded local portable SDK contract on tested runtimes;
+a trusted in-process writer has ambient capabilities in ordinary callers
+and the SDK itself is not a security sandbox. Callers remain responsible
+for real filesystem writes and target-specific correctness.
