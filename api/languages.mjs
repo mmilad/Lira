@@ -115,9 +115,9 @@ function writeDocument({ ir, documentVersion, decode }) {
     // The new overload condition profile must never introduce a successful
     // JSON result that cannot replay. All marker-absent bytes and explicit
     // document-version handling retain their previous path.
-    if (ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1" || ir.module.tsTrivia?.elseIfSyntax === "direct-else-if-v1" || ir.module.tsTrivia?.predicateInstanceofSyntax === "direct-predicate-instanceof-v1" || ir.module.tsTrivia?.overloadGuardSyntax === "direct-overload-guard-v1") {
+    if (ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1" || ir.module.tsTrivia?.elseIfSyntax === "direct-else-if-v1" || ir.module.tsTrivia?.predicateInstanceofSyntax === "direct-predicate-instanceof-v1" || ir.module.tsTrivia?.overloadGuardSyntax === "direct-overload-guard-v1" || ir.module.tsTrivia?.eachArrowSyntax === "direct-each-arrow-v1") {
       const decoded = decode(code);
-      if (!decoded.ir || !equalData(decoded.ir, ir)) refuse(ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1" ? "Checked overload condition IR did not roundtrip exactly." : ir.module.tsTrivia?.elseIfSyntax === "direct-else-if-v1" ? "Checked direct else-if IR did not roundtrip exactly." : ir.module.tsTrivia?.predicateInstanceofSyntax === "direct-predicate-instanceof-v1" ? "Checked predicate instanceof IR did not roundtrip exactly." : "Checked overload guard IR did not roundtrip exactly.");
+      if (!decoded.ir || !equalData(decoded.ir, ir)) refuse(ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1" ? "Checked overload condition IR did not roundtrip exactly." : ir.module.tsTrivia?.elseIfSyntax === "direct-else-if-v1" ? "Checked direct else-if IR did not roundtrip exactly." : ir.module.tsTrivia?.predicateInstanceofSyntax === "direct-predicate-instanceof-v1" ? "Checked predicate instanceof IR did not roundtrip exactly." : ir.module.tsTrivia?.overloadGuardSyntax === "direct-overload-guard-v1" ? "Checked overload guard IR did not roundtrip exactly." : "Checked each arrow IR did not roundtrip exactly.");
     }
     return code;
   }

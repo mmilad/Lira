@@ -212,8 +212,8 @@ export type Expression =
   | { kind: "list"; elements: ArrayElement[] }
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
-  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] }
-      & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never; bareArrowArgument?: true; text?: string }));
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
+      & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never; bareArrowArgument?: true }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
 interface Declaration {
@@ -341,6 +341,7 @@ export interface NativeSourceTrivia {
   directElseIfArmsSyntax?: "direct-else-if-bare-arms-v1";
   predicateInstanceofSyntax?: "direct-predicate-instanceof-v1";
   overloadGuardSyntax?: "direct-overload-guard-v1";
+  eachArrowSyntax?: "direct-each-arrow-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];

@@ -1,7 +1,7 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
-import { nativeCandidateDescriptor, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, isBareReturnedArrowMetadata, hasBareReturnedArrowMetadata, strictBareReturnedArrowCandidate, isUnbracedThenMetadata, hasUnbracedThenMetadata, strictUnbracedThenCandidate, isBareAssignmentRhsMetadata, hasBareAssignmentRhsMetadata, strictBareAssignmentRhsCandidate, isBareArrowArgumentMetadata, hasBareArrowArgumentMetadata, strictBareArrowArgumentCandidate, isDirectElseIfMetadata, hasDirectElseIfMetadata, hasDirectElseIfArmsMetadata, strictDirectElseIfCandidate, isBarePredicateInstanceofMetadata, hasBarePredicateInstanceofMetadata, strictPredicateInstanceofCandidate, isBareOverloadGuardConditionMetadata, isBareOverloadGuardThenMetadata, hasOverloadGuardMetadata, strictOverloadGuardConditionCandidate, strictOverloadGuardThenCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
+import { nativeCandidateDescriptor, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, isBareReturnedArrowMetadata, hasBareReturnedArrowMetadata, strictBareReturnedArrowCandidate, isUnbracedThenMetadata, hasUnbracedThenMetadata, strictUnbracedThenCandidate, isBareAssignmentRhsMetadata, hasBareAssignmentRhsMetadata, strictBareAssignmentRhsCandidate, isBareArrowArgumentMetadata, hasBareArrowArgumentMetadata, strictBareArrowArgumentCandidate, isDirectElseIfMetadata, hasDirectElseIfMetadata, hasDirectElseIfArmsMetadata, strictDirectElseIfCandidate, isBarePredicateInstanceofMetadata, hasBarePredicateInstanceofMetadata, strictPredicateInstanceofCandidate, isBareOverloadGuardConditionMetadata, isBareOverloadGuardThenMetadata, hasOverloadGuardMetadata, strictOverloadGuardConditionCandidate, strictOverloadGuardThenCandidate, isEachArrowMetadata, hasEachArrowMetadata, strictEachArrowCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit, equivalentRoundTripDiagnosticLayout } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
@@ -47,6 +47,10 @@ function nativeDeclarationCandidate(value,strict=false) {
   if(isBareAssignmentRhsMetadata(value)){
     if(!strict)throw Error("Bare assignment RHS requires strict TypeScript trivia");
     return strictBareAssignmentRhsCandidate(value);
+  }
+  if(isEachArrowMetadata(value)){
+    if(!strict)throw Error("Each arrow requires strict TypeScript trivia");
+    return strictEachArrowCandidate(value);
   }
   if(isBareArrowArgumentMetadata(value)){
     if(!strict)throw Error("Bare arrow argument requires strict TypeScript trivia");
@@ -107,6 +111,7 @@ export function emit(ir, target = "ts", { entry = false, source } = {}) {
     const imported = "sourceKind" in ir.module;
     if(strictTrivia(ir))validateSourceTrivia(ir);
     else if(hasBareReturnedArrowMetadata(ir))return blocked(target,"Bare returned arrow requires strict TypeScript trivia");
+    else if(hasEachArrowMetadata(ir))return blocked(target,"Each arrow requires strict TypeScript trivia");
     else if(hasOverloadGuardMetadata(ir))return blocked(target,"Bare overload guard requires strict TypeScript trivia");
     else if(hasBarePredicateInstanceofMetadata(ir))return blocked(target,"Bare predicate instanceof requires strict TypeScript trivia");
     else if(hasDirectElseIfMetadata(ir)||hasDirectElseIfArmsMetadata(ir))return blocked(target,"Direct else-if requires strict TypeScript trivia");
