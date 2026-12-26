@@ -198,7 +198,7 @@ export type Expression =
   | Reference | Index | OpaqueExpression
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
-  | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!"; text?: string }
+  | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!" | "-"; text?: string }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
   /** LIRA-31: suspends on one direct call inside an async callable. */
@@ -212,7 +212,7 @@ export type Expression =
   | { kind: "list"; elements: ArrayElement[] }
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
-  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareComparatorArrowArgument?: true; bareComparatorUnaryOperand?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
       & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never; bareArrowArgument?: true }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
@@ -345,6 +345,7 @@ export interface NativeSourceTrivia {
   booleanGuardSyntax?: "direct-boolean-guard-v1";
   compoundBooleanReturnSyntax?: "direct-compound-boolean-return-v1";
   whileConditionSyntax?: "direct-while-condition-v1";
+  comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];
