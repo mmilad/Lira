@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b156-4584-739c-938b-30e04d500658",
+  "ticketId": "01a2b156-41be-733a-96fc-0a85bcc4738e",
+  "body": "Exact postmerge93783a567372b6be2c87f10720854c032003091d treef7fd58c55fcd01bc702ebde8f9b864dd59c8e68d read-only actual recheck confirmed full four generated parentheses[3379,3401,3485,3507] removal→23 IR roots/183 ordered links/1dx exact, raw AST four unrelated differences [4,6,8,10]. Actual full import header+combined unchanged[3194,3382) incl existing interfunction PURE comment pairs[221,243,327,349] only, raw AST/IR/4 links/1dx exact. Actual individual genuine function shells each [221,243] remove→raw AST/IR/2 links/1dx exact; authored matching Map/Set aliases+combined actual functions [147,169,253,275]→raw AST/IR/4links/0dx exact. Prior docs serialize all. Actual predicate lhs/parameter checker same unique formal, unresolved named import binder actual, actual compiler pinned Map/Set valueDeclaration/all merged library declarations and construct signatures verified, source global augmentation adds input.ts declaration even no diagnostic and must refuse. No source/evidence work until plan published.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T07:52:30.852Z"
+}
