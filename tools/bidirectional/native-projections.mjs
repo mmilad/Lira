@@ -30,6 +30,12 @@ const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText");
 export const isNativeSignedLiteral=n=>objectNode(n)&&["ts.signed_number_literal","ts.signed_bigint_literal"].includes(n.kind);
 export const hasNativeSignedLiteral=n=>contains(n,isNativeSignedLiteral);
 export const signedLiteralReadMode=Symbol("checked native signed literal reader");
+// A default native reprint writes a signed literal as (-2) in every position.
+// Reading that group back at the root of a for clause is enabled for new
+// source and for documents that hold such a clause. Earlier documents keep an
+// authored grouped clause as opaque loop text (GitHub #112).
+export const signedClauseReadMode=Symbol("checked native signed for clause reader");
+const signedForClause=n=>n.op==="ts.for"&&[n.condition,...[n.init,n.update].flatMap(c=>Array.isArray(c)?c.flatMap(x=>[x?.init,x?.value]):[])].some(isNativeSignedLiteral);
 // Only existing portable negative number literals with a finite, nonzero
 // binary64 value and a proved simple numeric token can cross this bridge.
 // No source evaluation, negative-zero normalization, legacy-octal guessing
@@ -175,7 +181,7 @@ export const strictBinderReadMode = Symbol("checked native function binder reade
 export const strictConstructorBinderProfile = "parameter-property-nested-binders-v1";
 export const strictConstructorBinderReadMode = Symbol("checked native constructor parameter-property binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[signedLiteralReadMode]:hasNativeSignedLiteral(ir)};
+  const options={externals:!!ir.module.externals,[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;

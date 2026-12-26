@@ -127,3 +127,68 @@ test('measured prior supported portable negatives retain runtime and improve lit
   const replay=portableConvert({from:'lira',source:now.get('lira')},{target:'ts'});assert.ok(replay.ok);assert.deepEqual(declarations(replay.files[0].code),declarations(s));
  }
 });
+
+// Exact document written by the reader at 24929832 (before the GitHub #112 loop follow-up).
+const priorGroupedLoop={"version":2,"ir":{"module":{"op":"module","name":"input","sourceKind":"module"},"body":[{"op":"define","kind":"constant","name":"A","modifiers":{"export":true},"init":{"kind":"ts.signed_number_literal","operator":"-","operand":{"text":"1"},"text":"-1"}},{"op":"define","kind":"function","name":"f","modifiers":{"export":true},"params":[{"name":"n","type":"number"}],"returns":"number","body":[{"op":"define","kind":"variable","name":"r","modifiers":{},"init":{"kind":"literal","type":"number","value":0}},{"op":"opaque","language":"ts","syntax":"ForStatement","text":"for(let i=(-2);i<n;i++){r+=i;}"},{"op":"return","value":{"kind":"ref","name":"r"}}]}]}};
+test('signed literals at the root of a for clause reprint in default and strict mode, through JSON and with exact maps',()=>{
+ const wrap=b=>'export function f(n:number,o:{p:number}):number{let r=0;'+b+'return r;}';
+ const cases=[
+  ['for(let i=-2;i<n;i++){r+=i;}',1,3],['for(let i=-2,j=0;i<n;i++,j++){r+=j;}',1,3],['for(let i:number=-0x2;i<n;i++){r+=i;}',1,3],
+  ['for(let i=-2;i<=2;i++){for(let j=-2;j<=2;j++){r+=i*j+n;}}',2,3],['for(let i=n;i>0;i+=-1){r+=i;}',1,3],['for(let i=n;i>0;i=-1){r+=i;}',1,3],
+  ['for(o.p=-1;o.p<n;o.p++){r+=o.p;}',1,3],['for(let i=0;-1;i++){if(i>n){break;}r+=i;}',1,3]
+ ];
+ for(const [body,count,n]of cases){
+  const s=wrap(body),r=same(s),loop=r.before.ir.body[0].body[1];assert.equal(loop.op,'ts.for',body);assert.equal(paths(loop).length,count,body);
+  const call='exports.f('+n+',{p:0})';assert.equal(runtime(r.code,call),runtime(s,call),body);assert.deepEqual(declarations(r.code),declarations(s),body);
+  const doc=serializeIR(r.before.ir).code,json=importJSON(doc);assert.deepEqual(json.ir,r.before.ir);const replay=emit(json.ir,'ts');assert.equal(replay.code,r.code,body);
+  const st=roundTrip(s,undefined,strict);if(count===1){assert.ok(st.ok,body+JSON.stringify(st.errors));assert.deepEqual(triviaAstShape(compileUnit(st.code).file),triviaAstShape(compileUnit(s).file));}
+ }
+ const big=same('export function f(n:bigint):bigint{let r=0n;for(let i=-2n;i<n;i++){r+=i;}return r;}');assert.equal(big.before.ir.body[0].body[1].init[0].init.kind,bigintKind);assert.equal(runtime(big.code,'exports.f(3n)'),0n);
+ const s=wrap(cases[0][0]),out=convert({from:'ts',source:s},{target:'ts',sourceMap:true});assert.ok(out.ok,JSON.stringify(out.issues));
+ const m=out.files[0].map.find(x=>x.path==='/body/0/body/1/init/0/init');assert.equal(out.files[0].code.slice(m.start,m.end),'-2');assert.equal(s.slice(m.source.start,m.source.end),'-2');
+});
+
+test('only the writer grouping of a signed for clause is read back, and strict or earlier documents keep authored groups',()=>{
+ const wrap=v=>'export function f(n:number):number{let r=0;for(let i='+v+';i<n;i++){r+=i;}return r;}',loop=ir=>ir.body.at(-1).body[1];
+ const plain=same(wrap('-2')),grouped=same(wrap('(-2)'));assert.deepEqual(grouped.before.ir,plain.before.ir);assert.equal(grouped.code,plain.code);
+ for(const v of ['((-2))','(/* why */-2)','(\n-2)','(-(2))','(+2)','(n)','(0)']){const r=same(wrap(v));assert.equal(loop(r.before.ir).op,'opaque',v);assert.ok(r.code.includes('let i='+v),v);}
+ assert.equal(loop(same(wrap('-(2)')).before.ir).init[0].init.kind,'unary');
+ const st=roundTrip(wrap('(-2)'),undefined,strict);assert.ok(st.ok,JSON.stringify(st.errors));assert.equal(loop(st.before.ir).op,'opaque');assert.ok(st.code.includes('let i=(-2)'));
+ const old=importJSON(JSON.stringify(priorGroupedLoop));assert.ok(old.ir,JSON.stringify(old.errors));assert.deepEqual(old.ir,priorGroupedLoop.ir);assert.equal(loop(old.ir).op,'opaque');
+ const replay=convert({from:'json',source:JSON.stringify(priorGroupedLoop)},{target:'ts'});assert.ok(replay.ok,JSON.stringify(replay.issues));assert.deepEqual(replay.ir,priorGroupedLoop.ir);
+});
+
+test('exact signed for-clause wrapper preserves sign-to-operand trivia without admitting wrapper trivia or changing old documents',()=>{
+ const wrap=v=>'// 🚀 header\r\nexport function f(n:number){let r=0;for(let i='+v+';i<n;i++){r+=i;}return r;}',loop=ir=>ir.body[0].body[1],key='/body/0/body/1/init/0/init';
+ function checkMaps(source,out,text){
+  const root=source.indexOf(text),code=out.files[0].code,target=code.indexOf(text);assert.ok(root>=0&&target>=0);
+  for(const [path,start,end] of [[key,0,text.length],[key+'/operator',0,1],[key+'/operand',text.length-1,text.length]]){
+   const m=out.files[0].map.find(x=>x.path===path);assert.deepEqual(m.source,{path,start:root+start,end:root+end});assert.deepEqual([m.start,m.end],[target+start,target+end]);assert.equal(code.slice(m.start,m.end),source.slice(m.source.start,m.source.end));
+  }
+ }
+ function check(source,mode,text,version,expected){
+  const req={from:'ts',source,...mode},opts={target:['ts','json'],sourceMap:true},r=convert(req,opts);assert.ok(r.ok,JSON.stringify(r.issues));assert.deepEqual(native.convert(req,opts),r);
+  const node=loop(r.ir).init[0].init;assert.deepEqual(node,{kind:numberKind,operator:'-',operand:{text:'2'},text});assert.ok(r.files[0].code.includes(expected));checkMaps(source,r,text);
+  const doc=JSON.parse(r.files[1].code);assert.equal(doc.version,version);assert.deepEqual(doc.ir,r.ir);assert.deepEqual(importJSON(r.files[1].code).ir,r.ir);assert.deepEqual(JSON.parse(serializeIR(r.ir).code),doc);
+  for(const adapter of [{convert},native]){const replay=adapter.convert({from:'json',source:r.files[1].code},{target:'ts',sourceMap:true});assert.ok(replay.ok,JSON.stringify(replay.issues));assert.deepEqual(replay.ir,r.ir);assert.equal(replay.files[0].code,r.files[0].code);assert.ok(replay.files[0].map.every(m=>!m.source));}
+  const rt=roundTrip(source,undefined,mode);assert.ok(rt.ok,JSON.stringify(rt.errors));assert.deepEqual(rt.before.ir,rt.after.ir);assert.deepEqual(rt.before.links,rt.after.links);assert.deepEqual(fingerprint(rt.before.diagnostics),fingerprint(rt.after.diagnostics));if(version===3)assert.deepEqual(triviaAstShape(compileUnit(source).file),triviaAstShape(compileUnit(rt.code).file));return r;
+ }
+ for(const text of ['-/*why*/2','-\n2','- 2']){
+  const grouped='('+text+')',bare=check(wrap(text),{},text,2,grouped),wrapped=check(wrap(grouped),{},text,2,grouped);assert.deepEqual(bare.ir,wrapped.ir);assert.equal(bare.files[0].code,wrapped.files[0].code);
+  if(text.includes('/*')){const source=wrap(text),failed=roundTrip(source,undefined,strict),start=source.indexOf('/*why*/');assert.equal(failed.ok,false);assert.equal(failed.code,null);assert.match(failed.errors[0].message,/internal comment/);assert.deepEqual([failed.errors[0].start,failed.errors[0].end],[start,start+7]);}
+  else check(wrap(text),strict,text,3,' = '+text+';');
+  const st=roundTrip(wrap(grouped),undefined,strict);assert.ok(st.ok,JSON.stringify(st.errors));assert.equal(loop(st.before.ir).op,'opaque');assert.equal(loop(st.before.ir).text,'for(let i='+grouped+';i<n;i++){r+=i;}');assert.deepEqual(triviaAstShape(compileUnit(wrap(grouped)).file),triviaAstShape(compileUnit(st.code).file));
+ }
+ for(const value of ['(/*why*/-2)','(-2/*why*/)','(\n-2)','((-2))'])for(const mode of [{},strict]){
+  const s=wrap(value),r=roundTrip(s,undefined,mode);assert.ok(r.ok,JSON.stringify(r.errors));assert.equal(loop(r.before.ir).op,'opaque');assert.equal(loop(r.before.ir).text,'for(let i='+value+';i<n;i++){r+=i;}');assert.ok(r.code.includes('let i='+value));assert.equal(paths(r.before.ir).length,0);
+  const doc=serializeIR(r.before.ir).code;assert.deepEqual(importJSON(doc).ir,r.before.ir);assert.equal(emit(r.before.ir,'ts').code,r.code);
+ }
+ // Exact v2/v3 documents captured from a2adc0e2 for the three grouped
+ // spellings. In particular the v3 opaque block owns the actual comment.
+ const oldResults=['78d66364f59933bd4517caaf1477022427c7bda9f3904c34912d291724c50dcd','18a7f6c67489de30574f649decd2de70759abb60ed6538889b06b6131096c0e2','5e2252ba8f3643f4d5ecfca9d250a93694f082b51891a7569b4ac3063e376377','2a3e955440e888db2e6ef4f3f0f33d6d5d8973d531054e047eee2fa90ec1c985','71ec7f96d2ce478ea6b51d195b6496f335cc7746e6e55c1c5a830c525d5ddf22','ef876e8590b9c55516ee6fb5e703c1c2cea4b7370b1ea87f99050ec4d11f9d1e'];let oldIndex=0;
+ for(const text of ['-/*why*/2','-\n2','- 2'])for(const version of [2,3]){
+  const ir={module:{op:'module',name:'input',sourceKind:'module'},body:[{op:'define',kind:'function',name:'f',modifiers:{export:true},params:[{name:'n',type:'number'}],returns:null,body:[{op:'define',kind:'variable',name:'r',modifiers:{},init:{kind:'literal',type:'number',value:0}},{op:'opaque',language:'ts',syntax:'ForStatement',text:'for(let i=('+text+');i<n;i++){r+=i;}'},{op:'return',value:{kind:'ref',name:'r'}}]}]};
+  if(version===3)ir.module.tsTrivia={kind:'ts.trivia',gaps:[],covered:text.includes('/*')?[{owner:'/body/0/body/1',offset:12,length:7,form:'block'}]:[]};
+  const doc={version,ir},source=JSON.stringify(doc),read=importJSON(source);assert.deepEqual(read.ir,ir);assert.deepEqual(JSON.parse(serializeIR(read.ir).code),doc);const replay=convert({from:'json',source},{target:'ts',sourceMap:true});assert.ok(replay.ok,JSON.stringify(replay.issues));assert.deepEqual(replay.ir,ir);assert.ok(replay.files[0].code.includes(loop(ir).text));assert.equal(crypto.createHash('sha256').update(JSON.stringify(replay)).digest('hex'),oldResults[oldIndex++]);if(version===3)assert.ok(replay.files[0].map.every(m=>!m.source));
+ }
+});
