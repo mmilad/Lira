@@ -199,7 +199,7 @@ export type Expression =
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!" | "-"; text?: string }
-  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
+  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; bareTypedDefaultBlockConditionGroup?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression; questionToken?: "?"; colonToken?: ":" }
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
@@ -351,6 +351,7 @@ export interface NativeSourceTrivia {
   typedDefaultBlockArrowSyntax?: "direct-typed-default-block-arrow-v1";
   constructorAssertionArgumentSyntax?: "direct-constructor-assertion-argument-v1";
   blockInstanceofInitializerSyntax?: "direct-block-instanceof-initializer-v1";
+  blockCompoundConditionSyntax?: "direct-block-compound-condition-v1";
   restValidatorArrowSyntax?: "direct-rest-validator-arrow-v1";
   genericConditionalReturnSyntax?: "direct-generic-conditional-return-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
