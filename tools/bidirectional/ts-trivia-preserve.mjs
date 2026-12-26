@@ -106,7 +106,21 @@ function returnedArrowBodyOwner(ir,path){
   if(!Number.isSafeInteger(i)||fn?.op!=='define'||fn.kind!=='function'||typeof fn.name!=='string'||retainedNativeText(fn)!==undefined||!Array.isArray(fn.body)||fn.body.length!==1||ret?.op!=='return'||ret.bareReturnedArrow!==true||retainedNativeText(ret)!==undefined||a?.kind!=='lambda'||a.receiver!=='lexical'||retainedNativeText(a)!==undefined||!own(a,'body')||!Array.isArray(a.body))return null;
   return {items:a.body,order:[2*i+1,0,1,0],returnedArrowBody:true};
 }
+// LIRA-219: terminal direct modeled constructor parameter-property docs.
+// This mirrors the existing native parameter-property modifier boundary;
+// it does not change constructor interpretation or synthesize ownership.
+const parameterPropertyOrders=new Set(['public','protected','private','readonly','public readonly','protected readonly','private readonly']);
+function constructorParamModel(m){
+  return parameterDocModel(m)&&!m.optional&&!own(m,'default')&&(typeof m.type==='string'||typeof m.type?.kind==='string'&&m.type.kind.startsWith('ts.'))&&(m.kind==='ts.parameter_property'?Array.isArray(m.modifiers)&&parameterPropertyOrders.has(m.modifiers.join(' ')):!own(m,'kind')&&!own(m,'modifiers'));
+}
+function constructorParamOwner(ir,path){
+  const match=typeof path==='string'&&/^(\/body\/(?:0|[1-9]\d*)\/members)\/(0|[1-9]\d*)\/params$/u.exec(path);if(!match)return null;
+  const members=classMemberOwner(ir,match[1]),j=Number(match[2]),n=members?.items[j];
+  if(!members||!Number.isSafeInteger(j)||!docMemberModel(n)||n.kind!=='constructor'||n.name!=='constructor'||!Array.isArray(n.body)||!Array.isArray(n.params)||!n.params.length||!n.params.every(constructorParamModel)||!n.params.some(m=>m.kind==='ts.parameter_property'))return null;
+  return {items:n.params,order:[...members.order,2*j+1,0],constructorParams:true};
+}
 function ownerList(ir,path) {
+  const constructor=constructorParamOwner(ir,path);if(constructor)return constructor;
   const returned=returnedArrowBodyOwner(ir,path);if(returned)return returned;
   const params=functionTypeParamOwner(ir,path);if(params)return params;
   const properties=propertyMemberOwner(ir,path);if(properties)return properties;
@@ -199,6 +213,28 @@ function nestedLists(file,ir,spans,top) {
     if(trailing?(tail.kind!==ts.SyntaxKind.CommaToken||tail.getText(file)!==','||tail.getStart(file)<last.end||tail.end!==n.parameters.end):last.end!==n.parameters.end)return;
     out.push({owner:path,anchors,start:open.end,end,functionTypeParams:true});
   }
+  function constructorParams(root,n,path){
+    const owned=constructorParamOwner(ir,path),model=pathNode(ir,path.replace(/\/params$/u,''));
+    if(!owned||!ts.isConstructorDeclaration(n)||n.parent!==root||!n.body||!ts.isBlock(n.body)||n.body.parent!==n||n.parameters.length!==owned.items.length||n.modifiers?.some(t=>![ts.SyntaxKind.PublicKeyword,ts.SyntaxKind.ProtectedKeyword,ts.SyntaxKind.PrivateKeyword].includes(t.kind))||Object.keys(model.modifiers??{}).some(k=>!n.modifiers?.some(t=>t.getText(file)===k))||n.modifiers?.some(t=>!model.modifiers?.[t.getText(file)]))return;
+    const tokens=n.getChildren(file),keywords=tokens.filter(t=>t.kind===ts.SyntaxKind.ConstructorKeyword),opens=tokens.filter(t=>t.kind===ts.SyntaxKind.OpenParenToken),closes=tokens.filter(t=>t.kind===ts.SyntaxKind.CloseParenToken),lists=tokens.filter(t=>t.kind===ts.SyntaxKind.SyntaxList&&t.pos===n.parameters.pos&&t.end===n.parameters.end);
+    if(keywords.length!==1||opens.length!==1||closes.length!==1||lists.length!==1)return;
+    const [keyword]=keywords,[open]=opens,[close]=closes,[list]=lists,end=close.getStart(file);
+    if(keyword.getText(file)!=='constructor'||open.getText(file)!=='('||close.getText(file)!==')'||keyword.end>open.getStart(file)||open.end!==n.parameters.pos||n.parameters.end>end||close.end>n.body.getStart(file))return;
+    const children=list.getChildren(file),trailing=!!n.parameters.hasTrailingComma;
+    if(children.length!==2*n.parameters.length-1+(trailing?1:0))return;
+    const anchors=[];
+    for(const [i,p]of n.parameters.entries()){
+      const model=owned.items[i],paramPath=path+'/'+i,separator=i?children[2*i-1]:open,start=p.getStart(file),mods=p.modifiers??[];
+      if(children[2*i]!==p||p.parent!==n||!match(p,paramPath)||!ts.isIdentifier(p.name)||p.name.text!==model.name||p.name.getText(file)!==model.name||p.initializer||p.questionToken||p.dotDotDotToken||p.type?.parent!==p||!exactSignatureType(p.type,model.type,paramPath+'/type'))return;
+      if(model.kind==='ts.parameter_property'?(mods.length!==model.modifiers.length||mods.some((t,k)=>t.parent!==p||![ts.SyntaxKind.PublicKeyword,ts.SyntaxKind.ProtectedKeyword,ts.SyntaxKind.PrivateKeyword,ts.SyntaxKind.ReadonlyKeyword].includes(t.kind)||t.getText(file)!==model.modifiers[k])):mods.length)return;
+      if(i&&(separator.kind!==ts.SyntaxKind.CommaToken||separator.getText(file)!==','||separator.getStart(file)<n.parameters[i-1].end))return;
+      if(separator.end>start||start>=p.end||p.end>end)return;
+      anchors.push({...span(p),node:p,path:paramPath,model,gapStart:separator.end});
+    }
+    const last=n.parameters.at(-1),tail=children.at(-1);
+    if(trailing?(tail.kind!==ts.SyntaxKind.CommaToken||tail.getText(file)!==','||tail.getStart(file)<last.end||tail.end!==n.parameters.end):last.end!==n.parameters.end)return;
+    out.push({owner:path,anchors,start:open.end,end,constructorParams:true});
+  }
   function propertyMembers(root,n,path){
     const owned=propertyMemberOwner(ir,path),model=pathNode(ir,path.replace(/(?:\/type)?\/members$/u,''));
     if(!owned||!root.name||!ts.isIdentifier(root.name)||root.name.text!==model?.name)return;
@@ -232,7 +268,8 @@ function nestedLists(file,ir,spans,top) {
     // Do not call visit() recursively on class members. Only the exact
     // immediate modeled named method and its direct Block are eligible.
     for(const a of anchors){
-      const q=a.node,m=a.model,bodyPath=a.path+'/body';
+      const q=a.node,m=a.model,bodyPath=a.path+'/body',paramPath=a.path+'/params';
+      if(constructorParamOwner(ir,paramPath)&&n.parent===file&&n.name.getText(file)===pathNode(ir,path.replace(/\/members$/u,'')).name&&file.statements.filter(s=>ts.isClassDeclaration(s)&&s.name?.text===n.name.text).length===1&&n.members.filter(ts.isConstructorDeclaration).length===1)constructorParams(n,q,paramPath);
       if(!methodBodyOwner(ir,bodyPath)||!ts.isMethodDeclaration(q)||!q.name||!ts.isIdentifier(q.name)||q.name.text!==m.name||q.asteriskToken||q.modifiers?.some(t=>t.kind===ts.SyntaxKind.Decorator)||!q.body||!ts.isBlock(q.body)||q.body.parent!==q)continue;
       branch(q.body,bodyPath);
     }
@@ -359,7 +396,19 @@ function directFunctionTypeParamDoc(d,neighbor,file){
   if(!doc||doc.parent!==n||doc.getStart(file)!==d.start||doc.end!==d.end||doc.getText(file)!==text||specialModuleHeaderComment(text))return null;
   return {owner:a.path,ordinal:d.ordinal};
 }
+function directConstructorParamDoc(d,neighbor,file){
+  const a=neighbor.right,n=a?.node;
+  if(!neighbor.list?.constructorParams||!a?.path||!d||d.node!==n||!ts.isParameter(n)||a.model?.kind!=='ts.parameter_property'||!constructorParamModel(a.model)||d.start<a.gapStart||d.end>a.start)return null;
+  // Deliberately only documentation on its own line after the actual
+  // separator and before the actual parameter; inline docs stay deferred.
+  const start=file.getLineAndCharacterOfPosition(d.start),end=file.getLineAndCharacterOfPosition(d.end);
+  if(start.line<=file.getLineAndCharacterOfPosition(a.gapStart).line||end.line>=file.getLineAndCharacterOfPosition(a.start).line||!whitespace(file.text.slice(file.getLineStarts()[start.line],d.start)))return null;
+  const doc=n.jsDoc?.[d.ordinal],text=file.text.slice(d.start,d.end);
+  if(!doc||doc.parent!==n||doc.getStart(file)!==d.start||doc.end!==d.end||doc.getText(file)!==text||specialModuleHeaderComment(text))return null;
+  return {owner:a.path,ordinal:d.ordinal};
+}
 function gapDocOwner(d,neighbor,file){
+  if(neighbor.list?.constructorParams)return directConstructorParamDoc(d,neighbor,file);
   if(neighbor.list?.functionTypeParams)return directFunctionTypeParamDoc(d,neighbor,file);
   if(neighbor.list?.methodBody||neighbor.list?.returnedArrowBody)return null;
   if(neighbor.list?.propertyMembers)return directPropertyDoc(d,neighbor,file)??directSignatureDoc(d,neighbor,file);
@@ -426,8 +475,9 @@ export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArro
     if(!pair)pair=nestedPair(nested??=nestedLists(file,ir,spans,anchors),c);
     // A pre-comma or trailing comment can fall between parameter anchors,
     // but not inside the proven post-separator gap. Refuse BEFORE 'seen'.
-    const paramRange=pair?.list?.functionTypeParams?functionTypeParamGap(pair):null;
-    if(pair?.list?.functionTypeParams&&(!paramRange||!contains(paramRange,c)))refuse(c,'Strict TypeScript trivia cannot yet attach a comment outside a proven post-separator parameter gap');
+    const paramList=pair?.list?.functionTypeParams||pair?.list?.constructorParams;
+    const paramRange=paramList?functionTypeParamGap(pair):null;
+    if(paramList&&(!paramRange||!contains(paramRange,c)))refuse(c,'Strict TypeScript trivia cannot yet attach a comment outside a proven post-separator parameter gap');
     if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair,file))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
     if(!pair||pair.list&&unsafeNestedASI(pair,file))refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside a proven statement gap');
     if(pair.left&&!pair.left.path||pair.right&&!pair.right.path)refuse(c,'Strict TypeScript trivia cannot anchor a gap beside an unrepresented statement');
@@ -450,11 +500,11 @@ export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArro
       const actual=group.map(x=>docAttachment(docs,x)).filter(d=>d?.node===moduleRoot);
       if(actual.length!==moduleRoot.jsDoc.length||!actual.every((d,i)=>d.ordinal===i&&firstNamedModuleDoc(d,pair,file)))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');
     }
-    if(pair.list?.propertyMembers||pair.list?.functionTypeParams){
+    if(pair.list?.propertyMembers||pair.list?.functionTypeParams||pair.list?.constructorParams){
       const right=pair.right?.node,actual=group.map(x=>docAttachment(docs,x)).filter(d=>d?.node===right);
       const special=group.find(x=>specialModuleHeaderComment(text.slice(x.pos,x.end)));
       if(special)refuse(special,'Strict TypeScript trivia cannot yet prove documentation attachment with a special annotation');
-      if(!right?.jsDoc?.length||actual.length!==right.jsDoc.length||!actual.every((d,i)=>d.ordinal===i&&gapDocOwner(d,pair,file)))refuse(c,pair.list.functionTypeParams?'Strict TypeScript trivia cannot yet prove parameter documentation attachment':'Strict TypeScript trivia cannot yet prove property documentation attachment');
+      if(!right?.jsDoc?.length||actual.length!==right.jsDoc.length||!actual.every((d,i)=>d.ordinal===i&&gapDocOwner(d,pair,file)))refuse(c,pair.list.functionTypeParams||pair.list.constructorParams?'Strict TypeScript trivia cannot yet prove parameter documentation attachment':'Strict TypeScript trivia cannot yet prove property documentation attachment');
     }
     if(pair.list?.classMembers&&!group.some(x=>gapDocOwner(docAttachment(docs,x),pair,file)))refuse(c,'Strict TypeScript trivia cannot attach an ordinary-only class member comment');
     const i=table.gaps.length,parts=[],p='/module/tsTrivia/gaps/'+i;
@@ -492,6 +542,7 @@ export function validateSourceTrivia(ir){
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
     if(list.methodBody&&docOrdinal)throw Error('Method body trivia admits ordinary comments only');
     if(list.returnedArrowBody&&(docOrdinal||g.left===null||g.right===null||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Returned-arrow body trivia requires internal ordinary statement gaps');
+    if(list.constructorParams&&(!docOrdinal||g.right===null||list.items[gapAnchorIndex(g.right,g.owner)]?.kind!=='ts.parameter_property'||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Constructor parameter trivia requires proven documentation on a supported parameter property');
     if(list.functionTypeParams&&(!docOrdinal||g.right===null||!parameterDocModel(list.items[gapAnchorIndex(g.right,g.owner)])||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('FunctionType parameter trivia requires proven documentation on a supported right parameter');
     if(list.propertyMembers&&(!docOrdinal||g.right===null||!(propertyDocModel(list.items[gapAnchorIndex(g.right,g.owner)])||list.signatureMembers&&signatureDocModel(list.items[gapAnchorIndex(g.right,g.owner)]))||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Property member trivia requires proven documentation on a supported right property');
     if(list.classMembers&&(!docOrdinal||g.right===null||!docMemberModel(list.items[gapAnchorIndex(g.right,g.owner)])))throw Error('Class member trivia requires documentation on a supported right member');
@@ -517,7 +568,7 @@ export function insertSourceTrivia(file,baseIR,spans,table){
     const l=g.left===null?null:anchors.find(a=>a.path===g.left),r=g.right===null?null:anchors.find(a=>a.path===g.right);
     if((g.left!==null&&!l)||(g.right!==null&&!r)||(r?anchors.indexOf(r):anchors.length)!==(l?anchors.indexOf(l)+1:0))throw Error('Native trivia anchors are not adjacent in generated compiler statements');
     const pair={left:l,right:r,list};if(list&&unsafeNestedASI(pair,file))throw Error('Unsafe generated native trivia statement gap');
-    const range=list?.functionTypeParams?functionTypeParamGap(pair):gapRange(text,pair);if(!range)throw Error('Native trivia requires a proven generated post-separator parameter gap');if(!whitespace(text.slice(range.start,range.end)))throw Error('Native trivia insertion gap is not empty compiler whitespace');
+    const range=list?.functionTypeParams||list?.constructorParams?functionTypeParamGap(pair):gapRange(text,pair);if(!range)throw Error('Native trivia requires a proven generated post-separator parameter gap');if(!whitespace(text.slice(range.start,range.end)))throw Error('Native trivia insertion gap is not empty compiler whitespace');
     let value=g.parts.map(p=>p.text).join('');
     // The existing empty-module writer omits a final newline after the marker.
     if(!list&&g.left===null&&g.right===null&&moduleMarker(text)&&!/[\r\n]$/.test(text))value='\n'+value;

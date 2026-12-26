@@ -131,14 +131,14 @@ test('nested comments preserve supplied-map compiler diagnostics and captured bi
 
 if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross previous refusal boundaries without broadening unsupported syntax',()=>{
  const m=JSON.parse(fs.readFileSync(new URL('../frozen/typescript-slices.json',import.meta.url)));
- const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',next:[4502,4547]},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',next:[23277,23369]},'src/vs/base/common/arraysFind.ts':{structuredDoc:true}};
+ const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',next:[4502,4547]},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',fullDoc:true},'src/vs/base/common/arraysFind.ts':{structuredDoc:true}};
  let parsed=0,passed=0,total=0;
  for(const slice of m.slices)for(const f of slice.files){
   const b=fs.readFileSync(path.join(process.env.LIRA_FROZEN_CACHE,slice.id,slice.commit,f.path));assert.equal(b.length,f.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256);
   const s=b.toString('utf8'),p=parse({from:'ts',source:s,...strict}),r=roundTrip(s,undefined,strict);total++;parsed+=p.ok;passed+=r.ok;
   const w=wanted[f.path];if(!w)continue;
   if(w.structuredDoc){assert.equal(p.ok,true);assert.equal(r.ok,false);assert.match(r.errors[0].message,/original native AST/);continue;}
-  assert.equal(p.ok,false);assert.deepEqual([p.issues[0].start,p.issues[0].end],w.next);
+  if(w.fullDoc){assert.ok(p.ok,JSON.stringify(p.issues));const gi=p.ir.module.tsTrivia.gaps.findIndex(g=>g.owner==='/body/62/members/1/params');assert.ok(gi>=0);assert.deepEqual(p.spans[`/module/tsTrivia/gaps/${gi}/parts/1`],{start:23277,end:23369});assert.equal(p.ir.module.tsTrivia.gaps[gi].parts[1].owner,'/body/62/members/1/params/0');assert.equal(r.ok,false);assert.match(r.errors[0].message,/structural candidate/);}else{assert.equal(p.ok,false);assert.deepEqual([p.issues[0].start,p.issues[0].end],w.next);}
   if(!w.root)continue;
   const [a,z]=w.root,source=s.slice(a,z),single=importTypeScript(source,undefined,strict);assert.ok(single.ir,JSON.stringify(single.errors));
   const exact=Object.entries(single.spans).filter(([path,range])=>range.start+a===w.comment[0]&&range.end+a===w.comment[1]);assert.equal(exact.length,1);
@@ -150,5 +150,5 @@ if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross pr
   if(f.path==="src/utils/common.ts"){assert.ok(isolated.ok,JSON.stringify(isolated.errors));assert.deepEqual(triviaAstShape(compileUnit(source).file),triviaAstShape(compileUnit(isolated.code).file));assert.deepEqual(isolated.before.links,isolated.after.links);assert.deepEqual(fingerprint(isolated.before.diagnostics),fingerprint(isolated.after.diagnostics));}
   else{assert.equal(isolated.ok,false);assert.match(isolated.errors[0].message,/Native trivia structural candidate would change the IR/);}
  }
- assert.deepEqual([total,parsed,passed],[6,4,1]);
+ assert.deepEqual([total,parsed,passed],[6,5,1]);
 });
