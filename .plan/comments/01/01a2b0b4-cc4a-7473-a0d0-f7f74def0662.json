@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b0b4-cc4a-7473-a0d0-f7f74def0662",
+  "ticketId": "01a2b0b4-c8a7-794d-bb7b-c1b8655a18df",
+  "body": "Both independent exact postmerge ddaf969ddd3b954e5f213bcc4a815191e2fc4d45/tree657b0f0b5277449ebde73592f1edbc6ce875e546 confirmations. Actual pinned common.ts SHA d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88/Blob692157b7e7022f16b56b1896bdb3e07243e20397. Actual same compiler overload signature[5146,5198) and sole implementation[5199,5735), first If[5264,5330) grouped condition[5268,5318), actual direct Return[5320,5330) formal identifier obj[5327,5330) checker uniquely actual impl formal[5225,5233) /body/20/params/0 not signature symbol. Actual next direct IfKeyword[5332,5334) exact no-semicolon gap[5330,5332)=newline-tab. In exact original signature+impl header with genuine first statement and second actual condition authored braced-body shell, old generated only extra first braces [193,194),[213,214); manual remove only those full raw AST/dx4/links11 exact. Four old direct/registered JSON-only and dual complete Results equal and valid checked old replay, dual TS refuses bare then; full mask-all read first unmarked and two LIRA215 roots still exact, independent assignment RHS parentheses, later bare call Block+arrow argument wrapper and source trivia remain. Authored lazy receiver/formal return manually exact runtime. Product not started.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T04:56:08.522Z"
+}
