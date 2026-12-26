@@ -63,5 +63,5 @@ if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual unmodified pinned src/types.t
  }
  assert.equal(total,17);assert.equal(params,28);
  const p=resolveProject({files:actualFiles}),q=resolveProject({files:generatedFiles});assert.deepEqual(p.links,q.links);assert.deepEqual(p.edges,q.edges);const a=measureProject(actualFiles,{compiler:slice.compiler}),b=measureProject(generatedFiles,{compiler:slice.compiler}),raw=r=>r.diagnostics.original.diagnostics.map(d=>[d.file,d.code,d.message,d.text]);assert.deepEqual(raw(a),raw(b));assert.equal(b.graphRoundTrip.status,'equal');
- const locale=fs.readFileSync(path.join(process.env.LIRA_REAL_CLOSED_CACHE,'src/locale/types.ts'),'utf8'),remaining=importTypeScript(locale,undefined,strict);assert.equal(remaining.ir,null);assert.deepEqual([remaining.errors[0].start,remaining.errors[0].end],[1977,2016]);assert.match(remaining.errors[0].message,/documentation attachment/);
+ const locale=fs.readFileSync(path.join(process.env.LIRA_REAL_CLOSED_CACHE,'src/locale/types.ts'),'utf8'),latest=keep(locale),parameterDocs=gaps(latest.before).filter(g=>g.owner==='/body/5/type/params');assert.equal(parameterDocs.length,2);assert.deepEqual(parameterDocs.flatMap(g=>g.parts.filter(p=>p.form==='doc').map(p=>p.owner)),['/body/5/type/params/0','/body/5/type/params/1']);
 });

@@ -66,11 +66,11 @@ test('forged direct property owner, ordinal, shape and special annotation refuse
  const changed=structuredClone(doc.ir);changed.module.tsTrivia.gaps[0].parts[1].text='/** edited */';assert.ok(emit(changed,'ts').code);assert.equal(emit(changed,'ts',{source}).code,null);
  const legacy=roundTrip(source);assert.ok(legacy.ok);assert.equal(legacy.before.ir.module.tsTrivia,undefined);assert.ok(!legacy.code.includes('/** A */'));
 });
-if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual pinned property docs retain full context, exact spans and reprint after masking only unrelated docs; remaining locale refusal stays visible',()=>{
- const manifestPaths=['src/locale/types.ts','src/types.ts','src/fp/types.ts'],firsts=[[1977,2016],null,null],removed=[[[1977,2016],[2036,2066]],[[1072,1190],[1214,1447],[1496,1939]],null],counts=[35,27,0];
+if(process.env.LIRA_REAL_CLOSED_CACHE)test('actual pinned property docs retain full context, exact spans and reprint after masking only unrelated docs; all three current unmodified files now strictly read and reprint',()=>{
+ const manifestPaths=['src/locale/types.ts','src/types.ts','src/fp/types.ts'],removed=[[[1977,2016],[2036,2066]],[[1072,1190],[1214,1447],[1496,1939]],null],counts=[35,27,0];
  for(const [k,name]of manifestPaths.entries()){
   const entry=slice.files.find(f=>f.path===name),bytes=fs.readFileSync(path.join(process.env.LIRA_REAL_CLOSED_CACHE,name));assert.equal(bytes.length,entry.bytes);assert.equal(sha256(bytes),entry.sha256);assert.equal(gitBlobSha(bytes),entry.gitBlob);const source=bytes.toString('utf8'),file=compileUnit(source).file;
-  const original=importTypeScript(source,undefined,strict);if(k===0){assert.equal(original.ir,null);assert.deepEqual([original.errors[0].start,original.errors[0].end],firsts[k]);assert.match(original.errors[0].message,/documentation attachment/);}else{assert.ok(original.ir,JSON.stringify(original.errors));assert.ok(keep(source).ok);}
+  const original=importTypeScript(source,undefined,strict);assert.ok(original.ir,JSON.stringify(original.errors));assert.ok(keep(source).ok);
   const docs=compilerDocAttachments(file),actual=docs.filter(d=>ts.isPropertySignature(d.node));assert.equal(actual.length,counts[k]);if(!removed[k])continue;
   const excluded=docs.filter(d=>!ts.isPropertySignature(d.node)&&!file.statements.includes(d.node));assert.deepEqual(excluded.map(d=>[d.start,d.end]),removed[k]);
   let masked=source;for(const d of [...excluded].reverse())masked=masked.slice(0,d.start)+masked.slice(d.start,d.end).replace(/[^\r\n]/g,' ')+masked.slice(d.end);
