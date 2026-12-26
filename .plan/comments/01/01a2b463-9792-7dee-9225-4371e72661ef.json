@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b463-9792-7dee-9225-4371e72661ef",
+  "ticketId": "01a2b463-94a6-77f3-9ac9-22ca6d07677c",
+  "body": "Plan-only exact current merged develop f9edd963bbdfa7d056197897c178170f8ef62e10/treee3f71d658b849c611f0b0216e568fa913baab9f5. Two independent exact source/compiler read-only preflights at 22:52/54 Berlin confirmed only direct const instanceof initializer grouping. Preserve all earlier constructor mask states. No product edits before independently reviewed plan merge, remaining root4 condition groups/root7 and broader LIRA196/214 open.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:05:55.474Z"
+}
