@@ -199,7 +199,7 @@ export type Expression =
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!"; text?: string }
-  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; operator?: "||" | "!=="; text?: string }
+  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
@@ -259,7 +259,7 @@ export type Statement = { id?: string } & (
   | NativeVariableGroup | NativeNestedFunction
   | Binding | ({ op: "call" } & Call)
   /** Strict-only bare directly returned block arrow, checked compiler context. */
-  | { op: "return"; value: Expression | null; bareReturnedArrow?: true }
+  | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; text?: string; groupOpen?: "("; groupClose?: ")" }
   | { op: "throw"; value: Expression }
   | { op: "super"; args: Argument[] }
   | { op: "await"; value: ({ kind: "call" } & Call) | Invoke }
@@ -343,6 +343,7 @@ export interface NativeSourceTrivia {
   overloadGuardSyntax?: "direct-overload-guard-v1";
   eachArrowSyntax?: "direct-each-arrow-v1";
   booleanGuardSyntax?: "direct-boolean-guard-v1";
+  compoundBooleanReturnSyntax?: "direct-compound-boolean-return-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];
