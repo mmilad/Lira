@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b141-7bde-76c3-92fe-4c069d8e6ed3",
+  "ticketId": "01a2b126-3490-7664-a48c-7dd31b926f7d",
+  "body": "Scoped strict direct else-if ownership and checked inner native strict equality verified exact PR165 combined. Two actual bounded set shells with outer/final arms deliberately braced pass raw AST/dx/links/IR/maps/JSON/compile. Full original source strict READ and checked source-free output/JSON now exact 23 roots/183 links/1 diagnostic; source-to-TS still refuses original native AST seven unrelated roots including two bare set arms. LIRA214 remains open; no broad readiness claim.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T07:29:48.510Z"
+}
