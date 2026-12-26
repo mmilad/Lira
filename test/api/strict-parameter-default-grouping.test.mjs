@@ -90,5 +90,5 @@ if(process.env.LIRA_FROZEN_CACHE)test('actual pinned arraysFind default paramete
  const whole=roundTrip(source,undefined,strict);assert.ok(whole.before.ir);assert.equal(whole.ok,false);assert.match(whole.errors[0].message,/original native AST/);assert.equal(whole.before.ir.module.tsTrivia.exprSyntax,profile);
  const candidate=emit(whole.before.ir,'ts');assert.ok(candidate.code);const gen=compileUnit(candidate.code).file;const children=n=>{const out=[];ts.forEachChild(n,x=>{out.push(x);});return out;},mismatches=[];
  (function walk(a,b,p){if(!a||!b||a.kind!==b.kind||(!ts.isSourceFile(a)&&typeof a.text==='string'&&a.text!==b.text)){mismatches.push([p,a.getStart(file),a.end]);return;}const xs=children(a),ys=children(b);assert.equal(xs.length,ys.length,p);xs.forEach((v,i)=>walk(v,ys[i],p+'/'+i));})(file,gen,'');
- assert.deepEqual(mismatches,[['/4/8/2/0',1874,1879],['/6/8/2/0',3050,3055],['/11/6/0/0/2',5844,5871]]);
+ assert.equal(whole.before.ir.module.tsTrivia.whileConditionSyntax,"direct-while-condition-v1");assert.deepEqual(mismatches,[['/11/6/0/0/2',5844,5871]]);
 });
