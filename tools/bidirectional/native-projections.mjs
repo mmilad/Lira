@@ -63,13 +63,15 @@ export const isBareReturnedArrowMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bare
 export const hasBareReturnedArrowMetadata=n=>contains(n,isBareReturnedArrowMetadata);
 export const isUnbracedThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"unbracedThen");
 export const hasUnbracedThenMetadata=n=>contains(n,isUnbracedThenMetadata);
-const checkedProjection = n => isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isBareAssignmentRhsMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareAssignmentRhs");
+export const hasBareAssignmentRhsMetadata=n=>contains(n,isBareAssignmentRhsMetadata);
+const checkedProjection = n => isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -138,6 +140,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictUnbracedThenReadMode]=ir.module.tsTrivia?.ifBodySyntax===strictUnbracedThenProfile;
     options[strictOverloadConditionReadMode]=ir.module.tsTrivia?.overloadConditionSyntax===strictOverloadConditionProfile;
     options[strictOverloadReturnReadMode]=ir.module.tsTrivia?.overloadReturnSyntax===strictOverloadReturnProfile;
+    options[strictOverloadAssignmentReadMode]=ir.module.tsTrivia?.overloadAssignmentSyntax===strictOverloadAssignmentProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -190,6 +193,15 @@ export const strictOverloadConditionReadMode=Symbol("checked direct overload imp
 // request this new statement context.
 export const strictOverloadReturnProfile="direct-overload-unbraced-return-v1";
 export const strictOverloadReturnReadMode=Symbol("checked direct overload bare formal return");
+// LIRA-227: only the marked outer RHS of a checked direct member set in
+// the proven overload condition owner may bypass the ordinary wrapper.
+export const strictOverloadAssignmentProfile="direct-overload-member-chain-v1";
+export const strictOverloadAssignmentReadMode=Symbol("checked direct overload member-chain RHS");
+export function strictBareAssignmentRhsCandidate(value){
+  if(!exactFields(value,["kind","operator","target","right","text","bareAssignmentRhs"])||value.kind!=="ts.assignment_expression"||value.operator!=="="||value.bareAssignmentRhs!==true||value.target?.kind!=="member")throw Error("Invalid strict bare assignment RHS");
+  return strictExpressionCandidate(value.text);
+}
+
 
 // LIRA-225: an exact no-else IfStatement with one supported direct then.
 // This private brand preserves the statement shape, not arbitrary braces.

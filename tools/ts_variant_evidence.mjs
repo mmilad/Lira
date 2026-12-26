@@ -15,7 +15,8 @@ const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const REGISTRY='docs/planning/typescript-variant-evidence.json';
 const P0='docs/planning/typescript-p0-obligations.json';
 const BASE='5c8aecc272fba257a66cbf3d785cd5052b5b211d';
-const POLICY='a895709ed9227f15c5601815ef4f8539e8b35a5b5c851ecdc44f00ed0f493eae';
+const POLICY='9118f480acc69e99238fea219c056de20e70782736e0feb2ac22e5c8f79574e0';
+const SCHEMA13_POLICY='a895709ed9227f15c5601815ef4f8539e8b35a5b5c851ecdc44f00ed0f493eae';
 const SCHEMA12_POLICY='fef9f17e271c612854f3a1749939fa88425746a8e76a24028894fa4916344fef';
 const SCHEMA11_POLICY='23ec3b6a0f1273de5adf91d3c8b7b6a16679fcc032cd850813a6e93ae7f6766f';
 const SCHEMA10_POLICY='8a5f4ccb478cbf4f666289275fdf9072f92f8fc88775fb6284a4dd2623fd04cd';
@@ -66,7 +67,9 @@ const SCHEMA11_HISTORY=Object.freeze({"schemaVersion":11,"registryCommit":"ac1b8
 const SCHEMA12_PINS=Object.freeze([{"path":"tools/bidirectional/index.mjs","blob":"8fc1e283b12386772b33e6e82d36531ecc36d2e1","originCommit":"3cc021ccbb80c9b9324b4ae72fe81998c9b1c3a0"},{"path":"tools/emitters.mjs","blob":"18dc917a87ab5b5ff9f10fb5ddae3a65a130cb7e","originCommit":"3cc021ccbb80c9b9324b4ae72fe81998c9b1c3a0"}].map(Object.freeze));
 const SCHEMA12_HISTORY=Object.freeze({"schemaVersion":12,"registryCommit":"ff43dace4988921648c86a34735c7aeb6ded3fd0","registryBlob":"92efbbc4654bfab6c8139f1edf3a3139ebc134d0","policyDigest":"fef9f17e271c612854f3a1749939fa88425746a8e76a24028894fa4916344fef","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"8fc1e283b12386772b33e6e82d36531ecc36d2e1","originCommit":"3cc021ccbb80c9b9324b4ae72fe81998c9b1c3a0"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"8fc1e283b12386772b33e6e82d36531ecc36d2e1","originCommit":"3cc021ccbb80c9b9324b4ae72fe81998c9b1c3a0"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"18dc917a87ab5b5ff9f10fb5ddae3a65a130cb7e","originCommit":"3cc021ccbb80c9b9324b4ae72fe81998c9b1c3a0"}]});
 const SCHEMA13_PINS=Object.freeze([{"path":"tools/bidirectional/index.mjs","blob":"950169b24389eb5f06d132020704e4e8da7c5153","originCommit":"fcc40a12a843596e22e6977ee6982584bea23a95"},{"path":"tools/emitters.mjs","blob":"a714b47d9fc0ae73dd19b2e40372f54a93b01d56","originCommit":"fcc40a12a843596e22e6977ee6982584bea23a95"}].map(Object.freeze));
-const CURRENT_ORIGINS=Object.freeze([CONSTRUCTION_EMITTER,CURRENT_CALLABLE,...SCHEMA6_PINS,...SCHEMA7_PINS,...SCHEMA8_PINS,...SCHEMA9_PINS,...SCHEMA10_PINS,...SCHEMA11_PINS,...SCHEMA12_PINS,...SCHEMA13_PINS]);
+const SCHEMA13_HISTORY=Object.freeze({"schemaVersion":13,"registryCommit":"e0a46c5fefbcc1165f85061cd8057166ad7b7e27","registryBlob":"fdbe1a8d3d037af39d0a7a3302b2681f774b878f","policyDigest":"a895709ed9227f15c5601815ef4f8539e8b35a5b5c851ecdc44f00ed0f493eae","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"950169b24389eb5f06d132020704e4e8da7c5153","originCommit":"fcc40a12a843596e22e6977ee6982584bea23a95"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"950169b24389eb5f06d132020704e4e8da7c5153","originCommit":"fcc40a12a843596e22e6977ee6982584bea23a95"}]});
+const SCHEMA14_PINS=Object.freeze([{"path":"tools/bidirectional/index.mjs","blob":"93bd14749aab30217d5761fb1f2ec6ce2688a0f2","originCommit":"a640462d27e1999ca053558bafafdee885849a3c"}].map(Object.freeze));
+const CURRENT_ORIGINS=Object.freeze([CONSTRUCTION_EMITTER,CURRENT_CALLABLE,...SCHEMA6_PINS,...SCHEMA7_PINS,...SCHEMA8_PINS,...SCHEMA9_PINS,...SCHEMA10_PINS,...SCHEMA11_PINS,...SCHEMA12_PINS,...SCHEMA13_PINS,...SCHEMA14_PINS]);
 const SCHEMA2_HISTORY=Object.freeze({"schemaVersion":2,"registryCommit":"5f1cada57b7b0f75a64ede00e1d23b7de8944e01","registryBlob":"80e8321b9f5e9b5e9819b6e1e78ef1c8ffc83b0a","policyDigest":"9bca51ee9fa53a71fc9d2ec9a687de0d6e9f3b21000a178727322cf4b9d24d7e","manifestVersion":11,"manifestDigest":"1a3dcc133fd76907f80336a3132c433fe1d95e20113ecfa48bc6669c639751df","supersededPins":[{"scope":"shared","path":"tools/ts_feature_receipts.mjs","blob":"daa29eea13e4c3425cea83788f653dbdd34149e8","originCommit":"5c8aecc272fba257a66cbf3d785cd5052b5b211d"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/ts-type-spelling.mjs","blob":"e0842d3211c9895e768bda8d13526588ef3c31d0","originCommit":"63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549"}]});
 const HISTORY_PINS=Object.freeze([
   {path:REGISTRY,blob:PREVIOUS_REGISTRY_BLOB,originCommit:PREVIOUS_REGISTRY_COMMIT},
@@ -92,7 +95,9 @@ const HISTORY_PINS=Object.freeze([
   {path:REGISTRY,blob:SCHEMA11_HISTORY.registryBlob,originCommit:SCHEMA11_HISTORY.registryCommit},
   ...SCHEMA11_HISTORY.supersededPins.map(({proofId,...p})=>({...p,originCommit:p.originCommit??BASE})),
   {path:REGISTRY,blob:SCHEMA12_HISTORY.registryBlob,originCommit:SCHEMA12_HISTORY.registryCommit},
-  ...SCHEMA12_HISTORY.supersededPins.map(({proofId,...p})=>({...p,originCommit:p.originCommit??BASE}))
+  ...SCHEMA12_HISTORY.supersededPins.map(({proofId,...p})=>({...p,originCommit:p.originCommit??BASE})),
+  {path:REGISTRY,blob:SCHEMA13_HISTORY.registryBlob,originCommit:SCHEMA13_HISTORY.registryCommit},
+  ...SCHEMA13_HISTORY.supersededPins.map(({proofId,...p})=>({...p,originCommit:p.originCommit??BASE}))
 ].map(Object.freeze));
 export const variantHistoricalPins=()=>HISTORY_PINS;
 const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
@@ -105,7 +110,23 @@ function pinOrigin(pin){
   if(!CURRENT_ORIGINS.some(p=>variantDigest(p)===variantDigest(pin)))throw Error('Unreviewed current helper origin');
   return pin.originCommit;
 }
-function reconstructedSchema12(registry){
+function reconstructedSchema13(registry){
+  if(registry.schemaVersion!==14||variantDigest(registry.previousSchema13)!==variantDigest(SCHEMA13_HISTORY))throw Error('Invalid schema-13 history identity');
+  const old=structuredClone(registry);old.schemaVersion=13;delete old.previousSchema13;
+  for(const {proofId,...p} of SCHEMA13_HISTORY.supersededPins){
+    const pins=old.mappings.find(m=>m.id===proofId)?.helperPins;
+    const i=pins?.findIndex(x=>x.path===p.path),next=SCHEMA14_PINS.find(x=>x.path===p.path);
+    if(i===undefined||i<0||variantDigest(pins[i])!==variantDigest(next))throw Error('Unreviewed schema-14 successor');
+    pins[i]=p;
+  }
+  if(variantDigest(old)!==SCHEMA13_POLICY)throw Error('Schema-13 variant policy cannot be reconstructed');
+  return old;
+}
+export function assertVariantSchema13History(previous,registry){
+  if(variantDigest(previous)!==SCHEMA13_POLICY||variantDigest(reconstructedSchema13(registry))!==variantDigest(previous))throw Error('Historical schema-13 variant policy differs');
+}
+function reconstructedSchema12(current){
+  const registry=reconstructedSchema13(current);
   if(registry.schemaVersion!==13||variantDigest(registry.previousSchema12)!==variantDigest(SCHEMA12_HISTORY))throw Error('Invalid schema-12 history identity');
   const old=structuredClone(registry);old.schemaVersion=12;delete old.previousSchema12;
   for(const {proofId,...p} of SCHEMA12_HISTORY.supersededPins){
@@ -301,6 +322,7 @@ export function assertVariantHistoryFacts(facts,registry) {
   assertVariantSchema10History(JSON.parse(facts.file(SCHEMA10_HISTORY.registryCommit,REGISTRY).content),registry);
   assertVariantSchema11History(JSON.parse(facts.file(SCHEMA11_HISTORY.registryCommit,REGISTRY).content),registry);
   assertVariantSchema12History(JSON.parse(facts.file(SCHEMA12_HISTORY.registryCommit,REGISTRY).content),registry);
+  assertVariantSchema13History(JSON.parse(facts.file(SCHEMA13_HISTORY.registryCommit,REGISTRY).content),registry);
 }
 export function readVariantRegistry(root=ROOT){return {registry:read(root,REGISTRY),p0:read(root,P0),...readInventory(root)};}
 export function validateVariantRegistry(input,{root=ROOT}={}){
@@ -308,7 +330,7 @@ export function validateVariantRegistry(input,{root=ROOT}={}){
     const {registry,p0,matrix,concepts,profile}=input;
     if(variantDigest(registry)!==POLICY||registry.baselineCommit!==BASE)throw Error('Variant registry differs from fixed reviewed mapping policy');
     reconstructedPrevious(registry);
-    if(MANIFEST_VERSION!==14||variantDigest(manifest13)!==SCHEMA5_HISTORY.manifestDigest||variantDigest(manifest11)!==SCHEMA2_HISTORY.manifestDigest||variantDigest(manifest12)!==SCHEMA4_HISTORY.manifestDigest||variantDigest(manifest)!==SCHEMA12_HISTORY.manifestDigest)throw Error('Fixed manifest-14 successor identity differs');
+    if(MANIFEST_VERSION!==14||variantDigest(manifest13)!==SCHEMA5_HISTORY.manifestDigest||variantDigest(manifest11)!==SCHEMA2_HISTORY.manifestDigest||variantDigest(manifest12)!==SCHEMA4_HISTORY.manifestDigest||variantDigest(manifest)!==SCHEMA13_HISTORY.manifestDigest)throw Error('Fixed manifest-14 successor identity differs');
     const errors=[...validateObligations(p0,matrix),...validateInventory({matrix,concepts,profile},{root})];
     if(errors.length)return errors;
     const p0Variants=p0.cases.flatMap(c=>c.variants);
@@ -326,7 +348,7 @@ export function reportVariantRegistry(input,{root=ROOT}={}){
   const errors=validateVariantRegistry(input,{root});if(errors.length)throw Error(errors.join('\n'));
   const {registry,p0,profile}=input;
   const entries=(catalog,variants)=>variants.map(v=>({id:v.id,assessment:'unassessed',declaredProofIds:registry.mappings.filter(m=>m.catalog===catalog&&m.variantId===v.id).map(m=>m.id)}));
-  return {kind:'variant_registry_declarations',registrySchemaVersion:registry.schemaVersion,previousPolicy:registry.previousPolicy,previousSchema2:registry.previousSchema2,previousSchema3:registry.previousSchema3,previousSchema4:registry.previousSchema4,previousSchema5:registry.previousSchema5,previousSchema6:registry.previousSchema6,previousSchema7:registry.previousSchema7,previousSchema8:registry.previousSchema8,previousSchema9:registry.previousSchema9,previousSchema10:registry.previousSchema10,previousSchema11:registry.previousSchema11,previousSchema12:registry.previousSchema12,policyDigest:POLICY,profile:registry.profile,threshold:'partial-only',p0:entries('p0',p0.cases.flatMap(c=>c.variants)),concepts:entries('concept',profile.variants),mappedAssertions:registry.mappings.length,independentReview:null,caseEvidenceReady:false,releaseReady:null};
+  return {kind:'variant_registry_declarations',registrySchemaVersion:registry.schemaVersion,previousPolicy:registry.previousPolicy,previousSchema2:registry.previousSchema2,previousSchema3:registry.previousSchema3,previousSchema4:registry.previousSchema4,previousSchema5:registry.previousSchema5,previousSchema6:registry.previousSchema6,previousSchema7:registry.previousSchema7,previousSchema8:registry.previousSchema8,previousSchema9:registry.previousSchema9,previousSchema10:registry.previousSchema10,previousSchema11:registry.previousSchema11,previousSchema12:registry.previousSchema12,previousSchema13:registry.previousSchema13,policyDigest:POLICY,profile:registry.profile,threshold:'partial-only',p0:entries('p0',p0.cases.flatMap(c=>c.variants)),concepts:entries('concept',profile.variants),mappedAssertions:registry.mappings.length,independentReview:null,caseEvidenceReady:false,releaseReady:null};
 }
 function platformEnv(){return Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));}
 function git(root,args){const r=spawnSync('git',args,{cwd:root,env:{...platformEnv(),GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0',GIT_NO_LAZY_FETCH:'1'},encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:4*1024*1024});if(r.status!==0||r.signal||r.error||r.stderr.trim())throw Error('Git read failed: '+args[0]);return r.stdout;}
@@ -347,7 +369,7 @@ export function runVariantProofs(commit,ids,{root=ROOT}={}){
   if(!historicalSha(commit))throw Error('Expected exact candidate SHA');
   const {registry}=checked(root),selected=select(registry,ids),pins=[...registry.sharedPins,...selected.flatMap(m=>[m.fixture,...m.helperPins])];
   const paths=[...pins.flatMap(p=>[{commit:pinOrigin(p),path:p.path},{commit,path:p.path}]),...HISTORY_PINS.map(p=>({commit:p.originCommit,path:p.path}))];
-  const commits=[...new Set([BASE,PREVIOUS_REGISTRY_COMMIT,HELPER_ORIGIN,SCHEMA2_REGISTRY_COMMIT,CURRENT_RUNNER.originCommit,CURRENT_TYPE_LEAF.originCommit,CURRENT_CALLABLE.originCommit,SCHEMA3_HISTORY.registryCommit,SCHEMA4_HISTORY.registryCommit,CONSTRUCTION_EMITTER.originCommit,CONSTRUCTION_RUNNER.originCommit,SCHEMA5_HISTORY.registryCommit,...SCHEMA6_PINS.map(p=>p.originCommit),SCHEMA6_HISTORY.registryCommit,...SCHEMA7_PINS.map(p=>p.originCommit),SCHEMA7_HISTORY.registryCommit,...SCHEMA8_PINS.map(p=>p.originCommit),SCHEMA8_HISTORY.registryCommit,...SCHEMA9_PINS.map(p=>p.originCommit),SCHEMA9_HISTORY.registryCommit,...SCHEMA10_PINS.map(p=>p.originCommit),SCHEMA10_HISTORY.registryCommit,...SCHEMA11_PINS.map(p=>p.originCommit),SCHEMA11_HISTORY.registryCommit,...SCHEMA12_PINS.map(p=>p.originCommit),SCHEMA12_HISTORY.registryCommit,...SCHEMA13_PINS.map(p=>p.originCommit),commit])];
+  const commits=[...new Set([BASE,PREVIOUS_REGISTRY_COMMIT,HELPER_ORIGIN,SCHEMA2_REGISTRY_COMMIT,CURRENT_RUNNER.originCommit,CURRENT_TYPE_LEAF.originCommit,CURRENT_CALLABLE.originCommit,SCHEMA3_HISTORY.registryCommit,SCHEMA4_HISTORY.registryCommit,CONSTRUCTION_EMITTER.originCommit,CONSTRUCTION_RUNNER.originCommit,SCHEMA5_HISTORY.registryCommit,...SCHEMA6_PINS.map(p=>p.originCommit),SCHEMA6_HISTORY.registryCommit,...SCHEMA7_PINS.map(p=>p.originCommit),SCHEMA7_HISTORY.registryCommit,...SCHEMA8_PINS.map(p=>p.originCommit),SCHEMA8_HISTORY.registryCommit,...SCHEMA9_PINS.map(p=>p.originCommit),SCHEMA9_HISTORY.registryCommit,...SCHEMA10_PINS.map(p=>p.originCommit),SCHEMA10_HISTORY.registryCommit,...SCHEMA11_PINS.map(p=>p.originCommit),SCHEMA11_HISTORY.registryCommit,...SCHEMA12_PINS.map(p=>p.originCommit),SCHEMA12_HISTORY.registryCommit,...SCHEMA13_PINS.map(p=>p.originCommit),SCHEMA13_HISTORY.registryCommit,...SCHEMA14_PINS.map(p=>p.originCommit),commit])];
   const facts=readHistoricalFacts(root,commits,paths,{expectedHead:commit});
   if(commits.some(c=>!facts.exists(c)))throw Error('Historical baseline or reviewed successor not ancestral');
   assertVariantHistoryFacts(facts,registry);
@@ -363,7 +385,7 @@ export function runVariantProofs(commit,ids,{root=ROOT}={}){
     executions.push({proofId:m.id,variantId:m.variantId,oracleDigest:m.oracleDigest,axis:m.axis,control:m.control,argv,fixture:m.fixture,helperPins:m.helperPins,mode:m.mode,cache:m.cache,...execution});
     if(execution.assessment==='failed')break;
   }
-  return {kind:'local_variant_execution',registrySchemaVersion:registry.schemaVersion,previousPolicy:registry.previousPolicy,previousSchema2:registry.previousSchema2,previousSchema3:registry.previousSchema3,previousSchema4:registry.previousSchema4,previousSchema5:registry.previousSchema5,previousSchema6:registry.previousSchema6,previousSchema7:registry.previousSchema7,previousSchema8:registry.previousSchema8,previousSchema9:registry.previousSchema9,previousSchema10:registry.previousSchema10,previousSchema11:registry.previousSchema11,previousSchema12:registry.previousSchema12,commit,baselineCommit:BASE,policyDigest:POLICY,profile:registry.profile,sharedPins:registry.sharedPins,node:process.version,requestedProofIds:selected.map(m=>m.id),executions,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Partial local execution only. No external attestation, complete variant, coverage threshold or release readiness. Trusted local Node and dependencies; compiler package version, not compiler-byte integrity.'};
+  return {kind:'local_variant_execution',registrySchemaVersion:registry.schemaVersion,previousPolicy:registry.previousPolicy,previousSchema2:registry.previousSchema2,previousSchema3:registry.previousSchema3,previousSchema4:registry.previousSchema4,previousSchema5:registry.previousSchema5,previousSchema6:registry.previousSchema6,previousSchema7:registry.previousSchema7,previousSchema8:registry.previousSchema8,previousSchema9:registry.previousSchema9,previousSchema10:registry.previousSchema10,previousSchema11:registry.previousSchema11,previousSchema12:registry.previousSchema12,previousSchema13:registry.previousSchema13,commit,baselineCommit:BASE,policyDigest:POLICY,profile:registry.profile,sharedPins:registry.sharedPins,node:process.version,requestedProofIds:selected.map(m=>m.id),executions,independentReview:null,caseEvidenceReady:false,releaseReady:null,limitations:'Partial local execution only. No external attestation, complete variant, coverage threshold or release readiness. Trusted local Node and dependencies; compiler package version, not compiler-byte integrity.'};
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}){
   try{if(args.length===1&&['lint','report'].includes(args[0])){const input=checked(root);out(JSON.stringify(args[0]==='lint'?{valid:true,mappings:input.registry.mappings.length,caseEvidenceReady:false,releaseReady:null}:reportVariantRegistry(input,{root}),null,2));return 0;}

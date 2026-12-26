@@ -5,42 +5,67 @@
   "title": "Preserve strictly proven bare member assignment chain RHS (GitHub #117)",
   "kind": "feature",
   "description": "EXPR-02.group-boundary and STMT-01.set distinct bounded direct chained assignment RHS sibling under LIRA99 alongside LIRA211 (its planning-only top-level initializer scope remains separately open and must not block this lane). Existing complete native ts.assignment_expression structure and outer shared set remain unchanged semantically. Orthogonal optional strict v3 overloadAssignmentSyntax:\"direct-overload-member-chain-v1\" private reader mode requiring existing exact overloadConditionSyntax, true-only bareAssignmentRhs on actual outer set value root ts.assignment_expression, separately tracked surviving owner proof. Existing prior markers alone never enable this lane. Only already proved LIRA215 actual direct ordinary grouped condition of immediate top-level coherent overload implementation Block IfStatement no else whose actual direct explicit braced then Block contains sole actual immediately represented ExpressionStatement plain outer EqualsToken shared set with direct plain identifier property-access member target and actual right-associative BARE native assignment RHS chain with one or more nested actual direct EqualsToken BinaryExpressions, no ParenthesizedExpression at chain root or inner chain. All actual targets direct plain identifier property accesses on same unique actual implementation formal plain identifier receiver (actual checker exact symbol/param owner), distinct exact noncomputed property names/order and name/receiver/target compiler spans, no optional/private/super/index/computed/destructuring/compound/update/other receiver/other owner/general assignment context. Actual terminal direct AsExpression plain exact identifier as any, existing modeled ts.as ref and ts.any annotation, same actual source-file unique compiler value binder: exact implementation formal or exact plain ordinary top-level named FunctionDeclaration with actual sole body and same checker symbol (authentic actual helper). No unresolved terminal tail/ambiguous/recovered binders, arbitrary assertion type, arbitrary call/literal/operand or groups. Exact source/compiler spans, actual EqualsToken parent/operand/child order and source root/each nested native text matched exactly, whole existing assignment semantics and primitive text preserved, original/sourceMap modeled targets/children/leaf spans no guessed refs. Actual sole direct then statement exact real braced Block and statement terminal token or closing brace ASI whitespace, no uncertain/comment-bearing chain/head/operand/trivia widening. Mandatory final surviving complete modeled signature group and actual implementation Block/direct If/condition/then Block/sole set/chain/terminal/formal/binder path+origin proof (including corrected LIRA215 header recovery guard); no orphan speculative marker if owner or child fails. Narrow checked private branded exact RHS projection in index using existing strict exact text candidate only for this marked root, no global unwrap, generic native assignment pipeline or emitter changes. Validate strict profile/metadata dependencies and no-op/forged owner/shape/child/text/marker failures, exact new-profile baseline reimport/source raw AST/dx/link/IR/maps/checked JSON and compiler checks. Existing LIRA215 marker-only default JSON checked replay protects new invalid document success, no public API option and prior v1/v2/v3/marker-absent/default/portable paths unchanged, actual previous reader rejects new marker. Prior direct/registered JSON-only and dual complete Results/replay/refusal exact for unproved scopes incl explicit authored grouped RHS (prior strict success) and all unsupported chain contexts. Actual pinned Immer common.ts group signature[5146,5198) impl[5199,5735), first actual LIRA226 bare formal return and second If[5332,5461) grouped cond[5336,5356), actual then Block[5375,5461), sole assignment root[5379,5458): outer obj.set[5379,5386), token[5387,5388), RHS[5389,5458); obj.add[5389,5396) token[5397,5398), inner RHS[5399,5458); obj.clear[5399,5408) token[5409,5410), inner[5411,5458); obj.delete[5411,5421) token[5422,5423), terminal AsExpression[5424,5458) exact dontMutateFrozenCollections ref[5424,5451), any[5455,5458), actual unique helper[5737,5787). Strong authentic bounded shell exact signature/impl header + first actual bare return + second actual If/set mask only condition comment[5357,5373) + actual final return + real helper definition. Both independent exact postmerge de4396c4 preflights: sole generated RHS wrapper tokens [253,254),[323,324) manually removed gives full raw AST/dx5/links16/IR parity and prior JSON valid, not full authentic freeze/file output. Target strongest bounded shell full strict AST/dx/link/IR/maps/JSON/compile and actual full pinned mask-all read [5357,5373),[5495,5575),[5578,5652) exact prior roots/new chain proof; separate later bare call Block+arrow arg and original comment/trivia/full-file structural refusal remain explicit. Authored receiver/key/RHS order, right-to-left setter writes and original thrown identity/no subsequent outer setter, explicit grouping and unsupported negatives, exact compiler diagnostic and lexical controls, no upstream runtime execution. Current schema13 index two pin observations expected change only after exact independent product approval: separate reviewed versioned successor with old historical schemas/43 pins/manifest14/actual49/6/SDK retained, no automatic repin. Independent exact product and hosted strict15 before closure.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The genuine Immer freeze second direct If already has complete structured native right-associative assignment model. After LIRA215 and226, only an outer writer-added RHS parenthesis pair differs in the strongest exact original-header/set/helper bounded shell, independently proven. This is distinct from top-level initializer grouping and as-assertion grouping, and does not widen generic assignment semantics.",
   "acceptance": [
     {
       "text": "Exact existing coherent LIRA215 actual signature group/sole implementation/direct grouped If no else and actual explicit then Block sole direct plain = set compiler/IR owner, all direct native right-associative bare = chain targets unique property identifiers on same actual unique implementation formal, actual terminal plain identifier as any unique formal or top-level ordinary function value binder, exact compiler parent/order/token/target/root/leaf/source spans and actual supported boundary, no authored groups/other contexts",
-      "met": false
+      "met": true
     },
     {
       "text": "Orthogonal strict-only overloadAssignmentSyntax direct-overload-member-chain-v1 and true-only bareAssignmentRhs metadata on actual existing native assignment root, private reader and surviving complete actual modeled group/condition/then/set/chain/targets/formal/terminal origin postcheck, exact existing branded RHS projection only in checked index and no broad emitter/unwrap/API/older modes widening, no invalid marked JSON success",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual strongest pinned original signature/header first bare return and second masked If/set plus actual final return and exact helper shell full strict AST/dx/links/IR/maps/checked JSON and compile parity including genuine chain and LIRA215/226 sites, actual full pinned mask-all read exact roots/chain/binder and independent later bare call/arrow/trivia/structural refusal, no whole-group/file claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored right-to-left setter order/receiver and original thrown identity/no subsequent outer setter, exact compiler diagnostics/lexical/precedence and incompatible targets/binders/groups/forged metadata controls, actual previous reader new profile refusal and old v1/v2/v3/default/portable unchanged, exact prior direct and registered JSON-only/dual complete Results and replay/refusal for unproved and explicitly grouped contexts",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product/evidence successor review and hosted strict15 all mandatory gates, fresh package/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema13 current observations/historical43 preserved except separately reviewed versioned index pin successor if genuinely necessary, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T05:13:00.916Z",
-  "updatedAt": "2026-12-26T05:13:38.317Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T05:13:38.168Z",
-    "expiresAt": "2026-12-26T06:13:38.168Z"
-  }
+  "updatedAt": "2026-12-26T05:37:06.676Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped LIRA227 complete on exact independently reviewed product and schema14 successor, PR155. Only actual direct proven overload grouped If with braced sole shared member set and exact bare native right-associative chain on same unique implementation formal; terminal direct identifier as any unique actual formal or ordinary exact helper. Header-only structural diagnostics guard excludes recovered malformed selected helpers, without rejecting unrelated body/unresolved type diagnostics. Independent strict overloadAssignmentSyntax and true-only bareAssignmentRhs, private exact RHS projection in checked index, full surviving site/compiler span/binder proof. No global unwrap, emitter/API/default/portable expansion. Strongest authentic pinned mask-only bounded original header+first genuine bare return+second actual chain+actual final return+actual helper exact raw AST, 5 diagnostics,16 links, IR/source+generated maps/JSON/compile. Full actual mask-all READ exact roots and chain; later bare call/arrow and genuine comments incl [5357,5373) remain independent strict output refusal. No full authentic freeze/file/readiness claim.",
+    "verifiedBy": "Independent exact review incl malformed helper correction. Local 132/132 strict with actual18, package52 1/1, 30 old unproved IR/serialization and120 old direct+registered JSON/dual complete Results exact, archive20 actual prior documents exact and 2 new reader refusals, default18 complete Results exact. Setter/getter order, right-to-left write, thrown object and receiver identity, lexical and actual source spans/metadata forgery controls pass. Hosted run29 https://github.com/mmilad/Lira/actions/runs/51903199277 job160471271300 exact tested 2a994e4dc4cb32474886745c5e482af8024ef8fd/tree63a19a250650b02ff8d4be6f89bc8fc1e2812154 artifact17894791100 ZIP SHA6b0e78b7b23e410885dd2a5267ecebbeb877915a262510c92ac353d1b2da4c7e report SHAa9eee030891ef4e58e2da86a0605d3d9f4f9260c0c4fba0bf60241321a6da40b all30 log hashes exact, strict15 full1210/1210 actual Chrome zero fail/skip/todo/cancel, fresh package52, frozen6/closed3+/3-/date-fns8/type-fest4 and all actual49+6 per-ID exact run28, manifest14 unchanged. Actual SDK installed Node/Deno parity with denied permissions unchanged. Independently reviewed versioned schema14 canonical9118f480..., current24 historical46; preserves exact schema13 a895709e... from e0a46c5 and historical two changed index pin observations at origin fcc40a12 blob950169b2, no automatic repin. Actual49 aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7; actual6 aggregate9f5c1cfbeb6947f931c42053ce3e81503fa23ea9cc3d6808623b9fa7abdc27d3; readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-bare-member-chain.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "eec2d36b5460e39b76250f7f32b7c5b33f30ce02",
+      "c5a765d074092e9e75c63788358e5665ffe11529",
+      "a640462d27e1999ca053558bafafdee885849a3c",
+      "2a994e4dc4cb32474886745c5e482af8024ef8fd"
+    ]
+  },
+  "completedAt": "2026-12-26T05:37:06.676Z"
 }
