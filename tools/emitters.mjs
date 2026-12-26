@@ -2,7 +2,7 @@ import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/mod
 import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
 export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
-import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
+import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -139,7 +139,7 @@ function emitTsExprRaw(expr) {
     case "member":
       return expr.parts.join(".");
     case "unary":
-      if (expr.op === "not") return `!(${emitTsExpr(expr.expr)})`;
+      if (expr.op === "not") return isStrictGenericRestBlockUnaryOperandCandidate(expr)?`!${emitTsExpr(expr.expr)}`:`!(${emitTsExpr(expr.expr)})`;
       return `${expr.op}(${emitTsExpr(expr.expr)})`;
     case "binary":
       return isStrictBlockCompoundConditionCandidate(expr)?`${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)}`:`(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
