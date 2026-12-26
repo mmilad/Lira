@@ -5,42 +5,83 @@
   "title": "Preserve strictly proven final grouped compound boolean return families (GitHub #117)",
   "kind": "feature",
   "description": "EXPR-01/return native grouping: independent optional checked strict v3 compoundBooleanReturnSyntax and true-only marker on direct ReturnStatement with exact whole authored group expression text at owner, private branded exact expression projection only marked return; existing shared binary children and reference paths unchanged, current inner root spans stay exact, group open/close actual token spans at owner and actual operator leaf spans for marked nested shared nodes if necessary (as LIRA237). No global emitter or general wrapping/unwrapping, no generic lowering or mutating lexical recovery. Existing profiles alone never enable scope, old nested canonical/grouped and bare expressions retain prior lane; one actual authored outer group only. Actual ordinary unique top-level named synchronous nongenerator nongeneric explicit boolean-return function one required plain typed any formal, exact direct final ReturnStatement and actual proven existing guard owner (including independently mixed deliberate braces or old explicit-semi prior shapes where proven), real same-line ReturnKeyword/open/close tokens and terminal explicit semicolon or true function close whitespace/linebreak. No comments, recovery, extra nested/owner/group variants. Deferred final admission after exact prior modeled helpers/predicates/imports/constants survive, actual compiler declaration/name/selected signatures and reference identities and source/generated maps, no mutating recovery probe. Two exact families only. First actual isDraftable[442,680), formal[470,480), final Return[520,678), outer group[527,678) open[527,528), close[677,678), inner root[531,675), old IR /body/3/body/1/value spans inner only; six direct left-assoc OR terms five || tokens[552,554),[578,580),[602,604),[640,642),[658,660). isPlainObject(value) call[531,551), actual forward callee[531,544) unique FunctionDeclaration[761,1165), actual selected signature and same own formal arg[545,550); Array.isArray(value)[557,577), receiver[557,562), method[563,570) actual lib.es5 selected MethodSignature[70794,70826), arg[571,576), exact Array global Value/Type/ctor declarations/signatures of LIRA236 and visible type/value identities, no source augmentation/shadow incl nondiagnostic ctor type; double unary !!value[DRAFTABLE][583,601), ![583,584)/[584,585), index[585,601), own formal[585,590), DRAFTABLE[591,600) actual earlier prior modeled named non-type ImportSpecifier[24,33), actual unresolved module diagnostic explicit only, never infer export identity; double unary !!value.constructor?.[DRAFTABLE][607,639), ![607,608)/[608,609), optional index[609,639), prop value.constructor[609,626), own formal[609,614), constructor[615,626) actual any no symbol, ?.[626,628), [[628,629), DRAFTABLE[629,638), ][638,639). isMap(value)[645,657) callee[645,650) actual forward FunctionDeclaration[3194,3280), arg[651,656), isSet(value)[663,675) callee[663,668) actual forward[3296,3382), arg[669,674), actual selected prior modeled predicate owners LIRA234 and actual same formal/unique same-source signatures, 12 ordered existing links. Second isPlainObject[761,1165), formal[791,801), direct final Return[1069,1163), outer group[1076,1163) open[1076,1077), close[1162,1163), inner root[1080,1160), old IR /body/5/body/5/value only inner; left typeof Ctor == \"function\"[1080,1105), typeof[1080,1086), ref[1087,1091) exact unique prior direct local const[953,1031), loose ==[1092,1094) preserve distinction, string[1095,1105), &&[1106,1108), right strict ===[1140,1143), Function.toString.call(Ctor)[1111,1139), receiver[1111,1119), toString[1120,1128), call[1129,1133), arg[1134,1138) same actual Ctor binder, right objectCtorString[1144,1160) unique prior modeled top-level const[688,746). Exact authentic actual Function runtime symbol declarations lib.es5 Interface[9925,11315)/VariableDeclaration[11580,11609), lib.es2015.core[4351,4510), symbol.wellknown[4781,5141), exact FunctionConstructor lib.es5 Interface[11317,11566), construct signature[11461,11495), actual visible Function Type/Value and FunctionConstructor Type identity, selected actual toString MethodSignature[11170,11189), call MethodSignature[12985,13074); prior actual initializer Object.prototype.constructor.toString() actual selected same toString, prototype PropertySignature[5180,5207), constructor[4172,4194), exact already modeled prior initializer, actual Object Value/Type/ctor declarations/signature as LIRA237 and no source augmentation/shadow/recovery. Four ordered existing links. Exact postmerge 389b0b18 recheck full original prior raw mismatches ONLY [4,6], 23roots/183links/1dx/ops, checked old serialize true; replace only generated expression ranges [542,694)/[1111,1195) with exact authentic authored groups gives raw AST/IR/links/dx/ops parity, individual repairs residual [6]/[4]. Strongest authentic import/getPrototypeOf header + original isDraftable JSDoc/PURE/objectCtorString/isPlainObject[363,1165)+isMap/isSet PURE[3178,3382), intact guard spelling, generated expr[381,533)/[950,1034) replacements raw AST exact7 roots/33 links/1dx/ops, independently mixed residual [5]/[3]. Product target full actual original strict roundTrip/convert/map/compile/checked JSON exact, independently mixed canonical old return in each separate control, retain all prior tests/opaque paths. Authored runtime only mock DRAFTABLE module/getter/proxy/short-circuit/member receiver/throw order, no upstream execution. Exact prior old reader fail closed and checked replay before success; old direct+registered full Results/replay/refusals, default/portable/v1/v2/v3 and literal capability unchanged. Schema21 current24/history69, manifest14 actual49+6/SDK retained except separately independently reviewed necessary successor for genuine changed helper (likely index); no auto repin. Independent exact review and hosted strict15 actual. Readiness false/null; broader LIRA214 OPEN.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The genuine Immer isDraftable/isPlainObject roots have two final grouped short-circuit return expressions whose structured old writer adds extra parentheses; separate completed guard facets now exact. Both independent preflights and exact postmerge recheck prove only these two expression replacements restore full original raw AST, checked IR, links and diagnostics. Do not generalize to arbitrary compound expressions.",
   "acceptance": [
     {
       "text": "Exact ordinary compiler owner/final direct actual group/inner span/actual token provenance including left-assoc OR, double unary, optional indexed any chain, typeof loose ==, && and strict ===, exact actual own formal/local const/prior named import and prior modeled forward predicate/helper/initializer owners with actual selected compiler identities and authentic pinned Array/Function/Object value/type/ctor declarations/signatures, no shadow/augmentation/recovery/comments/other scope",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent optional strict compoundBooleanReturnSyntax and true-only marker on exact return with whole authored group text, existing shared child paths unchanged with exact actual operators and group/inner source/generated spans, private checked projection only exact marked owner and deferred surviving proof, old profiles alone never enable, bare/other authored groups prior route",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual strongest unmodified import/JSDoc/PURE/dependencies with intact guard shell strict raw AST/IR7roots/33links/1dx/ops/maps/compile/checked JSON and independently mixed canonical old return controls, full unmodified pinned source strict actual AST/IR23roots/183links/1dx/ops/maps/compile/checked JSON exact (measure, no broader claim)",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime exact short-circuit, receiver/getter/proxy/throw identity and order, compiler/token/owner/forged metadata/recovery/shadow/source augmentation/group/comment negatives, actual previous reader fail closed, old complete direct+registered Results/replay/refusal and grouped/default/portable/v1/v2/v3/literal capability preserved, no invalid marked JSON success",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15 actual Chrome/fresh package52/SDK parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema21 current/history and manifest14 except separately reviewed necessary successor, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T09:58:54.789Z",
-  "updatedAt": "2026-12-26T09:58:55.381Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T09:58:55.255Z",
-    "expiresAt": "2026-12-26T10:58:55.255Z"
-  }
+  "updatedAt": "2026-12-26T10:29:11.614Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact direct final grouped compound boolean return families independently corrected, reviewed and hosted verified. Authentic strongest unmodified import/JSDoc/PURE/dependencies with intact guards and independently mixed canonical old returns strict raw AST/IR/maps/ordered links/dx/ops/compile/checked JSON exact7roots/33links/1dx. Full unmodified pinned Immer common.ts now strict raw AST/IR23roots/183links/1dx/ops/698maps/JSON/source-free compiler exact, no upstream execution. Pinned nested strict read6/6 output2/6; four other files still explicit refusals, broader LIRA214 OPEN. No general TypeScript readiness claim.",
+    "verifiedBy": "GHA run51933793433 exact fc653c39f77d45dabe5ac707b2a1ecc60c2101d0/tree4a850c2714207ad26ed31b95c5c3233d0d447322, strict15/15 1266/1266 zero fail/skip/todo/cancel, all30 hashes, actual Chrome and fresh installed52, frozen6/closed3+/3− date-fns8/type-fest4/manifest14 prior raw logs identical, exact49 and schema22 six ordered per-ID digests exact prior, current24/history72, Node/Deno parity all7 permissions denied. No readiness certification.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-bare-arrow-argument.test.mjs",
+      "test/api/strict-bare-callback-head.test.mjs",
+      "test/api/strict-bare-member-chain.test.mjs",
+      "test/api/strict-boolean-guard.test.mjs",
+      "test/api/strict-compound-boolean-return.test.mjs",
+      "test/api/strict-direct-else-if-arms.test.mjs",
+      "test/api/strict-direct-else-if.test.mjs",
+      "test/api/strict-each-arrow.test.mjs",
+      "test/api/strict-nested-trivia.test.mjs",
+      "test/api/strict-overload-condition-suffix.test.mjs",
+      "test/api/strict-overload-condition.test.mjs",
+      "test/api/strict-overload-formal-return.test.mjs",
+      "test/api/strict-overload-guard.test.mjs",
+      "test/api/strict-predicate-instanceof.test.mjs",
+      "test/api/strict-record-field-trivia.test.mjs",
+      "test/api/strict-unbraced-callback.test.mjs",
+      "test/api/strict-unbraced-then.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "2e0ca41a554f4b7fb3130d583cd49726277abbac",
+      "143998166473bc07ad3c493f3cd9642a9cff4793",
+      "fc653c39f77d45dabe5ac707b2a1ecc60c2101d0"
+    ]
+  },
+  "completedAt": "2026-12-26T10:29:11.614Z"
 }
