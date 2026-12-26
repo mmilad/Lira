@@ -136,6 +136,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictBareReturnedArrowReadMode]=ir.module.tsTrivia?.returnArrowSyntax===strictBareReturnedArrowProfile;
     options[strictReturnedArrowConditionalReadMode]=ir.module.tsTrivia?.returnedArrowConditionalSyntax===strictReturnedArrowConditionalProfile;
     options[strictUnbracedThenReadMode]=ir.module.tsTrivia?.ifBodySyntax===strictUnbracedThenProfile;
+    options[strictOverloadConditionReadMode]=ir.module.tsTrivia?.overloadConditionSyntax===strictOverloadConditionProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -177,6 +178,11 @@ export const isStrictBareReturnedArrowCandidate=n=>objectNode(n)&&bareReturnedAr
 // Earlier expression and returned-arrow markers do not enable these sites.
 export const strictReturnedArrowConditionalProfile="direct-conditional-sites-v1";
 export const strictReturnedArrowConditionalReadMode=Symbol("checked direct returned arrow conditional sites");
+
+// LIRA-215: overload implementation conditions are independent of old
+// singleton expression profiles, including explicit grouped v3 documents.
+export const strictOverloadConditionProfile="direct-overload-if-conditions-v1";
+export const strictOverloadConditionReadMode=Symbol("checked direct overload implementation if conditions");
 
 // LIRA-225: an exact no-else IfStatement with one supported direct then.
 // This private brand preserves the statement shape, not arbitrary braces.

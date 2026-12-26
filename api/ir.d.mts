@@ -331,6 +331,7 @@ export interface NativeSourceTrivia {
   returnArrowSyntax?: "bare-returned-block-arrow-v1";
   returnedArrowConditionalSyntax?: "direct-conditional-sites-v1";
   ifBodySyntax?: "unbraced-then-v1";
+  overloadConditionSyntax?: "direct-overload-if-conditions-v1";
   gaps: {/** Present only for an exact nested statement-list owner. */ owner?: string; left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string}|{kind:"ts.comment";form:"doc";text:string;owner:string;ordinal:number})[]}[];
   /** Comments already contained in an exact emitted text owner; never emitted twice. */
   covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];

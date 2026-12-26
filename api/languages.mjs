@@ -109,8 +109,18 @@ const liraWriter = { target: "lira", extension: "lira",
 
 function writeDocument({ ir, documentVersion, decode }) {
   const version = exchangeVersion(ir);
-  if (documentVersion === undefined) return json({ version, ir });
   const refuse = message => { throw Object.assign(Error(message), { issues: [issue("emitter", "ir-version-not-representable", message, { target: "json" })] }); };
+  if (documentVersion === undefined) {
+    const code = json({ version, ir });
+    // The new overload condition profile must never introduce a successful
+    // JSON result that cannot replay. All marker-absent bytes and explicit
+    // document-version handling retain their previous path.
+    if (ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1") {
+      const decoded = decode(code);
+      if (!decoded.ir || !equalData(decoded.ir, ir)) refuse("Checked overload condition IR did not roundtrip exactly.");
+    }
+    return code;
+  }
   // Only a v1 payload may be explicitly represented in v2. Never lower
   // representation or synthesize the strict native trivia of v3.
   if (documentVersion !== version && !(version === 1 && documentVersion === 2)) refuse("Requested IR document version cannot represent the validated IR.");
