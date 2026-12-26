@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b071-ec9c-702d-9cbb-091e50d68949",
+  "number": 225,
+  "title": "Preserve strictly proven unbraced then return and indexed record set",
+  "kind": "feature",
+  "description": "STMT-02.if-else first bounded child of LIRA214. Orthogonal optional strict v3 ifBodySyntax:\"unbraced-then-v1\" and true-only existing if metadata unbracedThen:true, independently tracked actual surviving nodes with mandatory canonical modeled owner postcheck, private strict reader mode selected only actual strict source or exact checked marker and private branded writer only this exact direct branch. Existing exprSyntax or any previous profile alone MUST NOT enable new context. Only actual IfStatement no else, sole immediate actual nonblock ReturnStatement WITH expression same-line return keyword/operand or direct plain EqualsToken indexed set with already modeled direct record RHS, actual immediate parent Block and lockstep exact supported ordinary unique named top-level FunctionDeclaration and actual braced if/for Block ancestry (no unbraced ancestor traversal, no arbitrary arrow/class/namespace/try/nested bare If). Exact actual compiler node/condition/then child owner/parent/spans and surviving model path/fact ownership, no opaque/diagnosed ambiguous/malformed/recovered source, no comments in condition/keyword/branch boundaries or ASI uncertainty. Explicit real semicolon at then end OR bounded actual compiler ASI: If.end===then.end, actual next immediate VariableStatement or enclosing Block close only, whitespace-only linebreak gap and same compiler direct sibling parse; no guessed continuation, no bare return newline/declarations/break/other branch kinds, no else/dangling else/else-if. Preserve previously braced forms and all old strict marker-absent v3/v1/v2/default/portable paths. No public caller option, no broad writer unwrap or condition grouping normalization, existing statement printer direct output privately projected and full original/generated raw AST/dx/link checked. Actual pinned Immer shallowCopy function [3498,4947) mask ONLY ordinary object comment [4502,4547) target full exact raw AST/dx/link/JSON/maps, two genuine unbraced no-else nodes If[3652,3716) return[3677,3716) and If[4405,4609) assignment[4435,4609), actual no-semicolon boundaries next VariableStatement/close brace. Actual unmodified object comment remains LIRA221, later full-file comments and any else-if or condition grouping separate, do not claim full file. Authored exact branch/runtime/receiver/key/RHS order/dangling-else/ASI/diagnostic/provenance and forged metadata/owner/no-op controls, actual prior archive exact marker-absent and previous reader refusal; no semantic/runtime refs synthesized. Current schema12 index and emitter helper pin changes expected: after exact product independently approved, separate explicit reviewed versioned successor with old historical schemas/39 pins/manifest14/actual49+6/SDK retained, no auto-repin, independent hosted strict15. Broader LIRA214 criteria including else/else-if remain open.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2af3e-9c4f-7868-8fff-c2d7256edf97",
+  "why": "The actual shallowCopy mask-only function currently fails raw AST because the writer inserts two unbraced then Blocks. Removing only four actual writer-added braces proves full original masked function raw AST/dx/links equality, enabling LIRA221 actual function milestone without broad control-flow normalization.",
+  "acceptance": [
+    {
+      "text": "Exact compiler proven no-else IfStatement sole immediate nonblock ReturnStatement with same-line expression or direct plain indexed set record under immediate actual Block lockstep ordinary top-level fn and supported actual braced if/for ancestors, exact condition/then/owner spans and explicit semi or bounded real next VariableStatement/close-brace ASI proof, no malformed/recovered/unbraced ancestor or other contexts",
+      "met": false
+    },
+    {
+      "text": "Canonical orthogonal strict-only ifBodySyntax unbraced-then-v1 and true-only unbracedThen metadata with private reader mode and independently tracked surviving complete modeled owner postcheck, private branded direct writer only eligible branch, prior expr/profile alone never enables new context, no global unwrap or condition normalization",
+      "met": false
+    },
+    {
+      "text": "Actual complete pinned mask-only shallowCopy function exact original/generated raw AST/dx/links and JSON/compile, exact both genuine If and then child/condition source+generated maps, actual old ordinary comment still LIRA221, no full file or else-if claim",
+      "met": false
+    },
+    {
+      "text": "Authored runtime side-effect/receiver and branch association/ASI/diagnostic controls, dangling else/declarations/bare return newline/unsafe or forged owner/profile/no-op fail closed or old behavior, prior archive old v1/v2/v3 exact and new previous reader refusal, legacy/default/portable/API unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head product review and hosted strict15, installed SDK parity, historical frozen/closed/date-fns/type-fest actual49/6 preserved, explicit separately reviewed successor for index/emitter helper pins with all previous schema/history exact if changed, no broader readiness claim",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117",
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-26T03:43:05.884Z",
+  "updatedAt": "2026-12-26T03:43:27.563Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T03:43:27.456Z",
+    "expiresAt": "2026-12-26T04:43:27.456Z"
+  }
+}
