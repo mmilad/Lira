@@ -198,7 +198,7 @@ export type Expression =
   | Reference | Index | OpaqueExpression
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
-  | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!" | "-"; text?: string }
+  | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; bareGenericRestBlockUnaryOperand?: true; operator?: "!" | "-"; text?: string }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; bareTypedDefaultBlockConditionGroup?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression; questionToken?: "?"; colonToken?: ":" }
   /** LIRA-31: suspends on one direct call inside an async callable. */
@@ -348,6 +348,7 @@ export interface NativeSourceTrivia {
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
+  genericRestBlockUnaryOperandSyntax?: "direct-generic-rest-block-unary-operand-v1";
   genericRestBlockArrowSyntax?: "direct-generic-rest-block-arrow-v1";
   typedDefaultBlockArrowSyntax?: "direct-typed-default-block-arrow-v1";
   constructorAssertionArgumentSyntax?: "direct-constructor-assertion-argument-v1";
