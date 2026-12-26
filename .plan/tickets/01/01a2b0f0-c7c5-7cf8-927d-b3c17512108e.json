@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b0f0-c7c5-7cf8-927d-b3c17512108e",
+  "number": 229,
+  "title": "Preserve strictly proven ordinary block comment in overload condition suffix (GitHub #116)",
+  "kind": "feature",
+  "description": "LEX-03.comments: separate bounded ordinary scalar condition-suffix trivia lane, not statement list gap or general expression trivia. Exact completed LIRA215 grouped direct overload condition and LIRA227 strict bare member chain scope only, in existing coherent ordinary top-level overload implementation and actual direct no-else IfStatement with actual explicit braced then sole direct proven marked plain member assignment chain. Actual complete same modeled group/body/If/condition/marked assignment root/chain/binder proof and exact compiler source origins, real IfKeyword/open paren/actual condition node/actual close paren/direct then Block tokens in order. Only actual compiler-owned lexical ordinary single-line block comment in exact suffix gap from actual grouped condition expression.end to actual CloseParenToken.getStart(file), at most one comment, exact UTF16 original full gap and whitespace before/after, no newline in gap (incl CR/LF/Unicode line terminator), no line comment/docs or comment-looking literal, no special annotation/directive/protected comment anywhere actual new gap, no multiple comments, prefix, internal operand, close-to-then, other branch/statement/owner widening. Prior LIRA227 rejects any actual If comment: admit only exact proved suffix in separately enabled strict private mode and preserve all other explicit refusals/protected routes. Prefer dedicated optional strict v3 overloadConditionSuffixSyntax:\"direct-overload-condition-suffix-v1\" plus scalar conditionSuffixes table entries with actual If owner path, actual condition path, exact canonical whitespace/block parts (no fabricated /condition/0 or synthetic public source-map anchor; no generalized list/gapRange rewrite). Sorted/unique actual owners, canonical complete non-overlapping exact comment ranges, validate table+mode dependencies requiring existing overloadConditionSyntax and overloadAssignmentSyntax, actual complete importer owner proof and generated exact condition+real close token gap reproof in checked insertion (empty or whitespace only before replacement). Baseline retains existing marked assignment and condition with no comments; final private checked reimport/source raw AST/dx/link/IR/maps and exact comment ranges. No global AST normalization, no comment relocation, no new writer options or public API other than necessary additive checked v3 shape, no generic unbraced call or later head comment scope. Old marker absent private reader/default/portable/v1/v2/v3 and old complete direct/registered JSON-only/dual Results/replay/refusal unchanged where unproved; actual previously published reader refuses new table/profile; forged/no-op marker, owner/path/parts, overlapping/multiple/annotation/newline/other site negatives fail closed. Existing strict condition text and baseline canonical source root unchanged. Actual pinned Immer common.ts group signature[5146,5198) impl[5199,5735), second If[5332,5461), actual condition[5336,5356), actual real CloseParenToken[5373,5374), exact gap[5356,5373) \" /* Map or Set */\", compiler MultiLineCommentTrivia[5357,5373), no native JSDoc/protected directive. Actual full strongest bounded shell original signature/header + first genuine bare return + second actual original If/set + actual Object.freeze statement + authored explicit braces around actual later call with both line comments omitted + actual final return/helper. Exact independent preflights and postmerge 8b00e752 recheck: only suffix mask yields existing LIRA228 strict full parity; generated condition.end=real closeParen.start235, empty baseline gap, replacing exactly with actual original gap restores full original raw AST, legacy/default IR,5dx,23links; original and restored strict currently refuse suffix. Target this strongest unmasked-suffix shell full native strict original/gen AST/dx/link/IR/maps/JSON/compile, exact masked IR apart from suffix table/parts, actual untouched full original source first refusal advancement only to later two line comments, no whole original freeze/file output claim. Existing later actual bare call and head comments independent. Authored single-line block ordinary whitespace variants CRLF elsewhere and astral content with exact UTF16 ranges, compiler diagnostics/lexical and assignment runtime getter/setter/order/throw preserved; no upstream execution. Exact schema15 current24/history49 and manifest14/all49+6/SDK retained unless separately reviewed versioned successor required for genuine changed pinned helper, no automatic repin. Hosted strict15 and exact independent product review before closure.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine earlier inline suffix comment is the first actual strict refusal in pinned Immer common.ts. It is not inside the condition AST or a statement-list gap. Existing independently proven condition and chain, plus LIRA228 braced callback shell, isolate exact scalar suffix placement without broader grouping or comment relocation.",
+  "acceptance": [
+    {
+      "text": "Actual complete coherent direct overload grouped If marked member chain owner, exact compiler condition/end/real CloseParenToken/actual explicit then and complete owner/model/binder path proof, only single genuine ordinary same-line block token within exact post-condition suffix whitespace gap, no docs/protected/annotation/multiple/newline/line/prefix/operand/other site",
+      "met": false
+    },
+    {
+      "text": "Independent private strict scalar suffix mode and additive table exact real If/condition paths canonical parts, actual importer allowance only proved suffix under marked chain, exact generated baseline scalar gap reproof/insertion and final checked compiler raw AST/dx/links/IR/maps/JSON, no fake array index/global gap normalization or broader writer/public option",
+      "met": false
+    },
+    {
+      "text": "Actual strongest unmasked-suffix authentic shell full original/gen strict AST/dx/links/IR/maps/checked JSON and compile parity incl real suffix exact source/generated ranges and masked old IR apart from suffix table, actual full original first refusal advancement only and later bare call/two comments structural output remains explicit",
+      "met": false
+    },
+    {
+      "text": "Authored whitespace/astral/CRLF elsewhere compiler diagnostics/lexical/runtime assignment and throw order, forged/no-op/wrong path/annotation/directive/newline/line/docs/multiple/other site controls, actual previous reader rejects new shape, old v1/v2/v3/default/portable and old direct+registered JSON-only/dual complete Results and replay/refusal unchanged where unproved",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head product review and hosted strict15 all mandatory gates actual Chrome/package/SDK parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema15 current/history and manifest14 retained except separate reviewed necessary versioned pin successor, readiness false/null",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-26T06:01:39.525Z",
+  "updatedAt": "2026-12-26T06:01:40.377Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T06:01:40.256Z",
+    "expiresAt": "2026-12-26T07:01:40.256Z"
+  }
+}
