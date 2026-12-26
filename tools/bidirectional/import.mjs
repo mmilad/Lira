@@ -984,6 +984,10 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(!directElseIfMode||!expressionMode||!ts.isIfStatement(inner)||inner.expression!==root)return null;
     const outer=inner.parent,block=outer?.parent,owner=block?.parent;
     if(!ts.isIfStatement(outer)||outer.elseStatement!==inner||!ts.isBlock(block)||!ts.isFunctionDeclaration(owner)||owner.body!==block||owner.parent!==file||!owner.name||!strictIdentifier(owner.name)||owner.asteriskToken||owner.typeParameters||owner.modifiers?.some(t=>t.kind!==K.ExportKeyword)||owner.parameters.length!==3||owner.parameters.hasTrailingComma||!owner.parameters.every(p=>strictIdentifier(p.name)&&p.type&&!p.modifiers&&!p.questionToken&&!p.dotDotDotToken&&!p.initializer)||!unique(owner.name,owner)||owner.parameters.some(p=>!unique(p.name,p))||structurallyDiagnosedHeader(owner)||duplicateDiagnostics.some(d=>d.start<owner.end&&owner.getStart(file)<d.end))return null;
+    // The owner header has already been modeled, even during private
+    // re-import with the unrelated overload-condition mode disabled.
+    const modeledHeader=overloadHeaderModels.get(owner);
+    if(modeledHeader?.op!=="define"||modeledHeader.kind!=="function"||origins.get(modeledHeader)!==owner||modeledHeader.params.length!==owner.parameters.length||!modeledHeader.params.every((p,k)=>origins.get(p)===owner.parameters[k]&&p.name===owner.parameters[k].name.text)||containsOpaque({params:modeledHeader.params,returns:modeledHeader.returns}))return null;
     function unique(id,d){const sym=checker.getSymbolAtLocation(id);return sym?.declarations?.length===1&&sym.declarations[0]===d&&d?.name&&strictIdentifier(d.name)&&!diagnosedName(d.name);}
     function clean(a,b){return /^\s*$/u.test(source.slice(a,b));}
     function real(t,k,text){return t?.kind===k&&t.getText(file)===text;}
@@ -1005,13 +1009,13 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     function importBinding(d){
       if(!ts.isImportSpecifier(d)||d.isTypeOnly||d.propertyName||!strictIdentifier(d.name))return false;
       const clause=d.parent?.parent,im=clause?.parent;
-      return ts.isImportClause(clause)&&!clause.isTypeOnly&&ts.isImportDeclaration(im)&&im.parent===file&&ts.isStringLiteral(im.moduleSpecifier)&&!im.attributes&&!im.assertClause&&!diagnostics.some(x=>x.start<im.end&&im.getStart(file)<x.end&&!( [2307,2792].includes(x.code)&&x.start===im.moduleSpecifier.getStart(file)&&x.end===im.moduleSpecifier.end));
+      return ts.isImportClause(clause)&&!clause.name&&!clause.isTypeOnly&&ts.isImportDeclaration(im)&&im.parent===file&&ts.isStringLiteral(im.moduleSpecifier)&&!im.attributes&&!im.assertClause&&!diagnostics.some(x=>x.start<im.end&&im.getStart(file)<x.end&&!( [2307,2792].includes(x.code)&&x.start===im.moduleSpecifier.getStart(file)&&x.end===im.moduleSpecifier.end));
     }
     if(ts.isEnumDeclaration(receiver)){
       if(receiver.parent!==file||!unique(receiver.name,receiver)||diagnostics.some(d=>d.start<receiver.end&&receiver.getStart(file)<d.end)||![left,right].every(m=>{const members=receiver.members.filter(e=>strictIdentifier(e.name)&&e.name.text===m.name.text);return members.length===1&&unique(m.name,members[0]);}))return null;
     }else if(!importBinding(receiver))return null;
     if(ts.isFunctionDeclaration(helper)){
-      if(helper.parent!==file||!helper.body||helper.asteriskToken||helper.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!unique(helper.name,helper)||structurallyDiagnosedHeader(helper)||duplicateDiagnostics.some(d=>inDeclarationHeader(d,helper))||checker.getResolvedSignature(init)?.declaration!==helper)return null;
+      if(helper.parent!==file||!helper.body||!Array.isArray(overloadHeaderModels.get(helper)?.body)||origins.get(overloadHeaderModels.get(helper))!==helper||helper.asteriskToken||helper.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!unique(helper.name,helper)||structurallyDiagnosedHeader(helper)||duplicateDiagnostics.some(d=>inDeclarationHeader(d,helper))||checker.getResolvedSignature(init)?.declaration!==helper)return null;
     }else if(!importBinding(helper))return null;
     // Exact bare/braced equivalents of the existing ordinary printer. Each
     // real direct statement owns a compiler-proven terminal boundary.
@@ -1034,7 +1038,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(!a||!b||!c)return null;
     function call(e,params){return exactCall(e)&&member(e.expression)&&unique(e.expression.expression,formals[0])&&e.arguments.length===params.length&&e.arguments.every((x,k)=>strictIdentifier(x)&&unique(x,formals[params[k]]));}
     const e=c.expression;
-    if(!call(a.expression,[1,2])||!call(b.expression,[2])||!ts.isBinaryExpression(e)||!real(e.operatorToken,K.EqualsToken,"=")||!ts.isElementAccessExpression(e.left)||e.left.questionDotToken||ts.isOptionalChain(e.left)||!strictIdentifier(e.left.expression)||!strictIdentifier(e.left.argumentExpression)||!strictIdentifier(e.right)||!unique(e.left.expression,formals[0])||!unique(e.left.argumentExpression,formals[1])||!unique(e.right,formals[2]))return null;
+    if(!call(a.expression,[1,2])||!call(b.expression,[2])||b.expression.expression.name.text==="push"&&checker.isArrayType(checker.getTypeAtLocation(b.expression.expression.expression))||!ts.isBinaryExpression(e)||!real(e.operatorToken,K.EqualsToken,"=")||!ts.isElementAccessExpression(e.left)||e.left.questionDotToken||ts.isOptionalChain(e.left)||!strictIdentifier(e.left.expression)||!strictIdentifier(e.left.argumentExpression)||!strictIdentifier(e.right)||!unique(e.left.expression,formals[0])||!unique(e.left.argumentExpression,formals[1])||!unique(e.right,formals[2]))return null;
     // Reject actual diagnostics within the proved declaration and site, not
     // unrelated body/use-site diagnostics or genuine unresolved import dx.
     if(diagnostics.some(d=>d.start<outer.end&&declaration.getStart(file)<d.end)||recoveredAmbiguousReference(outer)||recoveredAmbiguousReference(init))return null;
@@ -1857,7 +1861,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       value.returns = result === n.type && (kind === "function" || kind === "method") ? returnType(typeContext, n, result) : type(typeContext, result);
     }
     if (generic) typeParameters(n, value);
-    if (overloadConditionMode&&kind==="function"&&n.parent===file)overloadHeaderModels.set(n,value);
+    if ((overloadConditionMode||directElseIfMode)&&kind==="function"&&n.parent===file)overloadHeaderModels.set(n,value);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
   }
