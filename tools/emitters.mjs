@@ -2,7 +2,7 @@ import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/mod
 import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
 export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
-import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictTypedDefaultBlockArrowCandidate } from "./bidirectional/native-projections.mjs";
+import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictConstructorAssertionArgumentCandidate } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -199,7 +199,7 @@ function emitTsExprRaw(expr) {
     case "ts.as": case "ts.satisfies": case "ts.angle": {
       if (!expr.annotation?.type) throw Error("Missing assertion type");
       const operand = emitTsExpr(expr.expr), annotation = emitTsType(expr.annotation.type);
-      return expr.kind === "ts.angle" ? `(<${annotation}>${operand})` : `(${operand} ${expr.kind === "ts.as" ? "as" : "satisfies"} ${annotation})`;
+      return expr.kind === "ts.angle" ? `(<${annotation}>${operand})` : isStrictConstructorAssertionArgumentCandidate(expr) ? `${operand} as ${annotation}` : `(${operand} ${expr.kind === "ts.as" ? "as" : "satisfies"} ${annotation})`;
     }
     case "ts.non_null": return `${emitTsExpr(expr.expr)}!`;
     case "ts.new": {
