@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afdd-1e7f-795d-b2b3-763182e5990f",
+  "ticketId": "01a2af37-641e-74cc-9256-bfaf004c1322",
+  "body": "Claude completed private registry routing for CLI and playground; Dot independently reviewed exact combined PR123 and hosted integration. Existing CLI exits, optional parser behavior, and browser preview contract preserved.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T01:00:33.791Z"
+}
