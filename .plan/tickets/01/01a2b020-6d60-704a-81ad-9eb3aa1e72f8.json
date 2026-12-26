@@ -5,42 +5,57 @@
   "title": "Preserve strict native constructor parameter-property nested callable binders",
   "kind": "feature",
   "description": "TYPE-05.function-type and TYPE-01.type-grouping. Strict-only orthogonal optional v3 constructorBinderSyntax:\"parameter-property-nested-binders-v1\" and private reader mode selected only actual strict source or exact checked marker. Existing typeSyntax function-binders-v1 alone must NOT enable new context; separate surviving node tracking and mandatory final modeled owner postcheck, no surviving orphan marker or cache leakage, fail closed. Only actual unique ordinary named noncomputed top-level class with sole direct constructor implementation already eligible for existing native parameter-property modeling; exact actual constructor/formal ownership, plain identifier typed parameter-property in existing PROPERTY_ORDERS, no own initializer/optional/rest/decorator or other unsupported modifiers. No alteration to existing constructor projection/default/opaque safety/runtime lowering boundaries. Only formerly shared function shape with at least one nested callable (depth two: direct outer and direct inner FunctionType, multiple exact sibling nested callback formals permitted), explicit authored ParenthesizedTypeNode wrappers, plain simple typed named binders no local generics/optional/rest/this/predicate/default/modifier, all leaves primitive or compiler-proven unique same-file local type references, exact root and child actual binder symbols and parent/order/type forms, no diagnosed/opaque/uncertain/external/internal-trivia admission. Reuse existing ts.function/ts.paren and type(context,n,true), sameTypeSyntax(root,emitTsType(value)), recursive type/formal/name/leaf/returns original/generated spans and actual lexical scope evidence, not runtime binding facts. Existing naturally-native forms and previous marker/profile modes unchanged. Current strict old v1/v2/v3 replay, previous reader new profile refusal, no public API options or portable/default change. Actual pinned VS Code arrays.ts CallbackIterable<T> constructor property /body/62/members/1/params/0 [23372,23437), type [23397,23437) (callback: (item:T)=>boolean)=>void; exact T resolves class TypeParameter [23176,23177), exact callback/item symbols/formals and leaf spans. Target full strict read/reprint raw AST/dx/links/checked JSON/maps of minimal extracted same-generic class constructor shell preserving exact real constructor bytes except only doc [23277,23369) mask; full doc-masked file and class read may model type exactly but their unrelated existing structural/raw AST output refusals remain explicit. Unmodified first doc refusal remains LIRA219, no whole class/file claim. Authored ES2015/22 × define/assign actual runtime field order/super/receiver/initializer/diagnostic/lexical controls and explicit negatives; no synthetic fields/writes/ref inference. No writer/index change if existing type projection suffices. Schema12 current24/history39 pins and historical frozen/actual49/6/SDK tests exact; no successor unless separately independently proven needed. Independent product review and hosted strict15 before closure.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Actual CallbackIterable parameter-property annotation is currently shared kind:function with no mapped type span and rewritten binder spelling, so constructor doc-only admission is not defensible.",
   "acceptance": [
     {
       "text": "Exact formerly shared depth-two nested callable root beneath unique actual ordinary top-level class sole modeled native parameter-property constructor, plain eligible modifiers/formal, exact named binder symbols parent/type/local refs and explicit authored parentheses, no unsupported form or broader owner admission",
-      "met": false
+      "met": true
     },
     {
       "text": "Orthogonal strict v3 constructorBinderSyntax parameter-property-nested-binders-v1 and private reimport mode, independently tracked surviving type nodes and mandatory complete modeled constructor/parameter owner postcheck, old typeSyntax alone does not enable new context, exact ts.function/ts.paren projection and no runtime lowering or writer normalization",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual pinned exact minimal same-generic constructor shell masking only existing doc fully strict read/reprint raw AST/dx/links checked JSON/compile and exact source/generated recursive root/formal/name/leaf/type/group maps, full masked original class/file other refusals and unmodified LIRA219 doc refusal remain explicitly independent",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored ES2015/22 define/assign exact runtime property order and receiver/init/super safety, compiler type/scope/diagnostic and explicit grouping controls, old archive v1/v2/v3 exact and new previous reader refusal, forged/no-op/unsupported/uncertain type and metadata fail closed or prior route unchanged, public/default/portable unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15, installed SDK parity, current/history pins historical frozen/closed/date-fns/type-fest actual49/6 unchanged or separate reviewed successor only if necessary, no broad readiness claim",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T02:14:04.896Z",
-  "updatedAt": "2026-12-26T03:01:50.232Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T03:01:50.016Z",
-    "expiresAt": "2026-12-26T04:01:50.016Z"
-  }
+  "updatedAt": "2026-12-26T03:21:57.989Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped strict constructor parameter-property nested callable binder fidelity complete; exact authentic masked constructor shell parity, duplicate-vs-unique shadow proof, wider original class/file and LIRA219 doc independent refusals remain.",
+    "verifiedBy": "Independent exact remote review + hosted strict15/15 run23 full1176/1176 actual Chrome, fresh package52, current/history schema12 pins, actual49/6 per-ID and Node/Deno parity unchanged; no broader readiness claim.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "test/api/strict-constructor-binders.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "eb3d57a842dad6f65b8903677847eabb7bab248f",
+      "14bc1ce4d0f04ecd9c96e48fda3c0d9b51cc202e"
+    ]
+  },
+  "completedAt": "2026-12-26T03:21:57.736Z"
 }
