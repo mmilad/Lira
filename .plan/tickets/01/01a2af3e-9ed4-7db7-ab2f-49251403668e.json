@@ -5,42 +5,58 @@
   "title": "Preserve strict direct if-condition grouping in proven overload implementations (GitHub #117)",
   "kind": "feature",
   "description": "FUNC-01.overload / EXPR-02.group-boundary scoped direct IfStatement condition only. Orthogonal optional strict v3 overloadConditionSyntax:\"direct-overload-if-conditions-v1\" and private reader mode selected only actual strict input or checked exact marker (existing exprSyntax, other profile markers alone MUST NOT enable new context). Do not relax singleton declaration guard globally. Only exact direct immediate IfStatement of actual sole ordinary named top-level FunctionDeclaration implementation Block under one contiguous coherent compiler overload signature group. Checker symbol actual exact declarations in source order, at least one adjacent ordinary same-name bodyless standalone signature then exactly one body-bearing implementation, all same source direct root FunctionDeclaration and exact compiler names/modifiers, checker call signatures correspond to bodyless declaration sequence and getSignatureFromDeclaration implementation exists. Do NOT equate symbol.valueDeclaration with implementation (actual valueDeclaration is first signature). No ambient/async/generator/default export/merged namespace/multiple impl/intervening declaration/unsupported binder or diagnosed structural overload recovery, reject actual group/name collisions/ambiguous references and overload structural diagnostic codes (2383/2384/2389/2391/2393/2394/2434 and other real group recovery errors). Unrelated body/use-site diagnostics retained byte-semantic exact by existing strict compiler gate. Existing LIRA113 ts.signature roots and actual implementation define body/params/source spans remain separate, no guessed refs or overload public callable identity. Strictly existing supported binary/unary/explicit group syntax rooted at direct ordinary binary condition (optional authored explicit parens and only proved ordinary operands; no conditional chain, assignment, wider call/receiver/optional/generic/other contexts). Reuse existing checked native grouped binary/unary/expression_group and private exact text projection, no global unwrap, no public caller options or portable/default behavior change. Track new grouped nodes separately against actual root and complete group descriptor, mandatory final modeled owner postcheck: every new grouped node under exact surviving root condition with actual n/origin, exact direct If child and full actual implementation Block modeled sibling list, exact previous adjacent modeled ts.signature(s) and sole define function origin/group/name/parameter binding correspondence; no orphan speculative marker if root or owner fails (cache-safe rollback or explicit refusal). No widening of unbraced body/return/default/while/arrow/member/nested owner, separate LIRA214 and assignment/arrow/trivia. Authenticated pinned full Immer common.ts group actual signature [5146,5198) and impl [5199,5735), first If[5264,5330) binary condition [5268,5318), second If[5332,5461) condition [5336,5356). Mask only three actual unrelated comment ranges [5357,5373),[5495,5575),[5578,5652) for full read root proof. Actual full mask-all structural output still refused due independent branch/assignment/arrow (do not claim authentic entire group/file). Extracted actual overload signature + implementation header and both actual conditions in authored braced-body shell, exact two original root spellings and full raw AST/dx/link/IR/maps/JSON/compile target. Independent confirmation on postmerge base3da93b64: old strict output differs solely on generated condition root ranges [141,197),[227,249), replacing only with authentic two condition strings gives full AST/dx4/links11 equal. Actual full orig comment remains separate future terminal inline If condition trivia. Authored short-circuit/receiver evaluation, precedence/group, overload declaration inference/call consumer and diagnostics, no actual upstream runtime execution. Prior explicit grouped old docs and unrelated unique-function exprSyntax remain exact. Actual previous reader refuses new marker, old unmarked v1/v2/v3 and legacy/default/portable exact. Unsupported and ambiguous cases preserve exact old direct+registered JSON-only and dual-target complete Results and replay/refusal, including six measured invalid overload groups. No new invalid JSON-only success: validate canonical full checked reimport for admitted source, existing raw original AST gate blocks independent body differences. Schema13 all24 current observations/43 historical pins, manifest14/actual49/6/SDK retained unless separate reviewed successor genuinely needed. Independent product and hosted strict15 before closure.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The genuine Immer freeze overload implementation exposes two direct ordinary if-condition expression roots that earlier unique-declaration strict lane intentionally excludes. Existing LIRA215 directly covers this prerequisite before the next inline condition trivia family. Both independent postmerge preflights prove exact compiler signature correspondence and manually only the two condition roots in a bounded shell, but wider branch/assignment/arrow and file trivia remain independent.",
   "acceptance": [
     {
       "text": "Exact ordinary coherent contiguous actual top-level bodyless signature group and sole implementation checker proof including exact same symbol/source/order/modifiers, matching actual checker callable declaration signatures and implementation signature, explicit diagnosed ambiguous/recovered/mixed/unsupported groups refusal, no symbol.valueDeclaration implementation assumption or singleton guard relaxation",
-      "met": false
+      "met": true
     },
     {
       "text": "Orthogonal strict-only overloadConditionSyntax direct-overload-if-conditions-v1 private reader and existing checked grouped binary/unary/authored-group projection only direct If condition with restricted actual compiler operands, exact source spans and complete surviving modeled signature group/implementation Block/If/condition/child origin postcheck, no orphan marker or arbitrary context/branch/writer/API/default changes",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual two pinned original conditions and real signature/implementation header proven in bounded authored braced-body shell with exact original/generated AST/dx/links/IR/maps/checked JSON and compile parity, actual full masked file read root mapping and independent remaining unbraced/assignment/arrow/trivia or structural output refusals explicit, no whole-group/file guarantee",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime short-circuit/evaluation order/receiver/precedence/explicit grouping, overload declaration and downstream typed consumer and compiler diagnostics, wrong owner/ambiguous group/orphan/forged metadata controls, actual prior reader new marker refusal and old v1/v2/v3 marker-absent/doc/legacy/portable unchanged, old direct and registered JSON-only/dual complete Results and replay/refusal on all unproved contexts exact, no new invalid JSON success",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product review and hosted strict15 all mandatory gates, fresh package/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged and schema13 current24/history43 or separately reviewed successor if genuinely needed, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-25T22:07:26.420Z",
-  "updatedAt": "2026-12-26T04:31:20.465Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T04:31:20.366Z",
-    "expiresAt": "2026-12-26T05:31:20.366Z"
-  }
+  "updatedAt": "2026-12-26T04:53:48.142Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped direct ordinary top-level overload implementation If conditions only: coherent contiguous bodyless actual signatures and sole implementation exact checker symbol/call-signature declaration group, actual source/name/modifiers/header/parameter binding and modeled signature roots, independent actual surviving implementation Block/If/condition/child origin proof. No valueDeclaration implementation assumption. Orthogonal strict v3 overloadConditionSyntax=direct-overload-if-conditions-v1 and private checked reader independent of exprSyntax; reuse exact existing grouped native binary/unary/explicit group text projection, no global unwrap, branch, nested owner or API/default/portable widening. New marker-only default JSON checked replay prevents new invalid JSON success (old marker-absent bytes and explicit document-version path unchanged). Independent review found actual malformed declaration TS1016 and analogous header structural diagnostics; corrected 1e44f53a explicit actual declaration-header only guard preserves older unmarked behavior, unrelated nested-body TS1016 and unresolved type/name TS2304 diagnostics retained. Authentic Immer signature [5146,5198) impl [5199,5735), first actual condition [5268,5318), second [5336,5356), exact genuine full mask-all READ when three actual unrelated comment ranges masked and lexical obj binds actual implementation formal. Exact signature/header and both actual conditions in bounded authored braced-body shell full original/generated strict AST/dx/links/IR/maps/checked JSON and compile parity. Actual unmodified full file still first refuses [5357,5373), masked full structural output independently refused and new-profile JSON blocked, actual extracted full mask-all overload remaining first bare return Block, assignment RHS added grouping, later bare call Block+arrow argument wrapper and inline/ordinary trivia. LIRA214/other prerequisites remain open, no whole-group/file or broader readiness claim.",
+    "verifiedBy": "Independent exact product + header correction review approved published 1e44f53a3d466e417253cbe9eafe406517982083/tree 6d41d3af5836a35e2cbc170285356a94a21fa298. Corrected local121/121 broader strict actual all18 with no fail/skip/todo/cancel, six new targeted tests incl actual genuine condition roots, exact checker correspondence, authored receiver/lazy order/precedence/short-circuit and actual tsc declaration emit/downstream typed consumer, wrong owners/forged metadata, nine actual malformed header controls. Actual prior d072aafe old/current compare 33 unproved invalid group/site/root/header cases IR/errors/serialize Result exact33/33 and complete direct+registered JSON-only/dual conversion Results diagnostics/files/maps exact132/132, all replay valid old paths. Actual archived prior reader16 old v1/v2/v3 profiles decode+reserialize exact, two new marker docs refused by actual old reader and current exact replay. Initial exact explicit-version controls old nine complete Results exact, new marker version3 admitted v1/2 refused. Fresh corrected package52 1/1 and four actual corpus logs byte-identical run26. Corrected same-tree local actual49 SHA db404db30b97fb0b2d2a2d35036cb713c90b09d2e91efa0dae3be8098d4c6b92 all49 ordered caseId/outputDigest aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7 exact run26; exact remote actual6 SHA81d4a7ee23e0caa223157eba7dda235bc4a904ac9d272e5535e45bffd23ea879 all6 ordered proofId/outputDigest exact aggregate9f5c1cfbeb6947f931c42053ce3e81503fa23ea9cc3d6808623b9fa7abdc27d3. Schema13 canonical a895709ed9227f15c5601815ef4f8539e8b35a5b5c851ecdc44f00ed0f493eae, all24 current and43 historical pins exact, manifest14 unchanged. Actual required hosted strict15 all1199/1199 zero fail/skip/todo/cancel, actual Chrome, fresh package52, six frozen/closed3+/3-/date-fns8/type-fest4, all49+6 per-ID exact run26, Node/Deno installed SDK parity+permissions. Run27 https://github.com/mmilad/Lira/actions/runs/51898676046 job160456752085 artifact17892408162 ZIP e4420de34688849170db141a404b122956f398f52adf7e0ad807ad434a9c40bd report00e76dd1bb977ea271db66150ef6e813269472712ac8b37238033a84e6a5b0bd all30 hashes, actual49 log f5e791ab344bb0534c40f3ad60e1e0be166a8f4b5be733c0d428484f2c4f0d6b SDK50f292d9c526aef1abb9eb6c41e0fbda9aa429be766639e94c311f3534986ec9. Readiness false/null; no general attestation.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "test/api/strict-overload-condition.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "59f2f6991196da245282764026175a8aeaef5f32",
+      "1e44f53a3d466e417253cbe9eafe406517982083"
+    ]
+  },
+  "completedAt": "2026-12-26T04:53:48.142Z"
 }
