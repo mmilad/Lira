@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1af-1e67-72d1-b6ab-4f3a07973215",
+  "number": 237,
+  "title": "Preserve strictly proven ordinary bare boolean guard returns and compound OR guard condition (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-01/STMT boolean guard grouping: independent optional checked strict v3 booleanGuardSyntax and new true-only bareBooleanGuardThen on exact If shape, private checked no-semicolon braceless projection only actual directly proven guard (existing private unbraced candidate may be reused with exact privately constructed known boolean return text without semicolon; no global emitter or general ASI change). Existing ifBodySyntax/unbracedThen/exprSyntax alone never enable new scope, prior actual explicit semicolon old marked behavior untouched. Actual unique ordinary top-level named synchronous nongenerator nongeneric function with explicit boolean return, one required plain typed formal (authentic any), exact actual modeled owner/formal/body and direct real If in actual ordinary Block, no else/dangling/nested/other owner; true-only independent bare guard when immediate sole bare ReturnStatement with real ReturnKeyword and same-line plain true/false literal, actual NO semicolon, exact next sibling actual ReturnKeyword or actual single const VariableStatement ConstKeyword whitespace-only linebreak, no comments/recovery/other token boundary or arbitrary next kinds. Three actual exact condition lanes only: !own formal actual grouped native ts.grouped_unary; direct binary OR of !own formal and typeof same own formal !== exact direct string literal (authentic object), existing shared binary/typeof children retained with true-only independent bareBooleanGuardCondition plus exact native text and actual ||/! / typeof / !== token spans and parent/source/generated mapping, no generalized compound grouping; actual direct Ctor===Object grouped native ts.grouped_binary where left actual unique prior direct local const initializer already modeled exact declaration and left reference same own local binder, right genuine actual pinned Object runtime global lib.es5 valueDeclaration/interface and exact actual library constructor type declarations/signatures, exclude source augmentation/shadows/recovered/duplicate/no fabricated library identity. Exact actual raw tokens/operands/types/source spans, no grouping other than proved direct native scope, no new generic operator/parenthesis projection or other guards. Independently admit compound condition facet with deliberate actual braced sole boolean return unchanged; mixed guard controls deliberate brace one of three independently; explicit semi prior simple guard remains old marked route and old modes/full Results/replay/refusal exact. For bare compound explicit semi not independently proven keep exact prior lane. No mutating lexical recovery probe. Actual direct real owner/source and final surviving compiler/model/const/formal/library proofs; prior reader fails closed new marker, checked JSON before success, old grouped/default/portable/archive/v1/v2/v3 and literal capability unchanged. Authentic isDraftable fn[442,680), formal[470,480), Block[491,680), first direct If[494,518) condition !value[498,504), ![498,499), own ref[499,504), real If close[504,505), Return[506,518), ReturnKeyword[506,512), false[513,518), next actual direct Return[520,678) gap newline-tab. Authentic isPlainObject fn[761,1165), formal[791,801), Block[812,1165), first direct If[815,868) compound[819,854), own !value[819,825), ![819,820), ref[820,825), ||[826,828), typeof value[829,841), typeof[829,835), ref[836,841), !==[842,845), literal[846,854), If close[854,855), Return[856,868), ReturnKeyword[856,862), false[863,868), next actual const[870,905), gap newline-tab; unchanged actual braced proto===null guard; actual prior local Ctor const declaration[953,1031) modeled exact, later If in body index4[1034,1066), Ctor===Object[1038,1053), Ctor ref[1038,1042) exact const binder, ===[1043,1046), Object ref[1047,1053) compiler actual pinned lib.es5 interface[4043,5012)/valueDeclaration[9862,9887), real close[1053,1054), Return[1055,1066) ReturnKeyword[1055,1061), true[1062,1066), next actual Return[1069,1163), gap newline-newline-tab. Whole exact full generated guard offsets[508,514)/[516,539),[846,887)/[889,912),[1089,1104)/[1106,1128) restore exact guard subtrees, original bare NO semicolon; adding semicolon to first/third actually activates OLD unbracedThen and changes old IR, preserve actual ASI in new private projection. Strongest full import + actual getPrototypeOf header + isDraftable/JSDoc/PURE/objectCtorString/isPlainObject[363,1165)+isMap/isSet PURE[3178,3382), 7roots/33links/1dx/ops, generated guard offsets[347,353)/[355,378),[685,726)/[728,751),[928,943)/[945,967). Guard-only shell deliberately canonical existing final return spellings and three independent mixed variants (one deliberately braced guard each), exact full raw AST/IR/33links/1dx/ops. Exact postmerge fc3c8cd5 recheck guard-only/mixed all exact and old serialization true, full23/183/1dx raw remaining same indices[4,6] due separate final compound short-circuit return grouping; combined independent preflight of both families complete raw AST but scope deliberately stops at guard subtrees. Separate later LIRA238 compound actual final returns only; no whole-source output claim. Authored runtime only conditional evaluation/short-circuit/type-of/boolean return/receiver effects and throw identity; no upstream execution. Exact original/generated maps and checked JSON old reader fail closed. Schema20 current24/history66/manifest14 all49+6/SDK retained except separately reviewed necessary successor for genuine changed helper (likely index); no auto repin. Independent exact review and hosted strict15 actual. Readiness false/null; broader LIRA214 OPEN.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine Immer isDraftable/isPlainObject roots have three independent direct ASI bare boolean returns and one shared compound guard whose writer adds braces/parentheses. Both independent preflights and exact postmerge recheck prove just these guard edits restore bounded guard-only shells; final compound returns are separate. Existing explicit-semicolon old unbracedThen must not change.",
+  "acceptance": [
+    {
+      "text": "Exact ordinary unique actual top-level bool-return function and direct no-else guard owner/real compiler tokens/source spans, actual own formal or actual unique prior local const binder and genuine pinned Object global/runtime ctor identity, only exact direct !formal, OR of !formal and typeof same formal !== string, Ctor===Object shapes, no shadow/augmentation/recovery/comments/other scope",
+      "met": false
+    },
+    {
+      "text": "Independent optional strict booleanGuardSyntax and true-only exact bareBooleanGuardThen no-semicolon projection only actual bool return true ASI boundary next actual ReturnKeyword or ConstKeyword whitespace linebreak, existing explicit semicolon old marked shape unchanged, separate independent compound condition facet text/operator leaves and braced control, prior profiles alone never enable",
+      "met": false
+    },
+    {
+      "text": "Strongest authentic guard-only shell import/JSDoc/PURE/getPrototypeOf/actual owners/dependencies with deliberately canonical final returns plus three independently mixed brace variants exact strict raw AST/IR7roots/33links/1dx/ops/maps/compile/checked JSON, full23/183/1dx exact guard subtree while two final return roots still explicit unrelated source refusal",
+      "met": false
+    },
+    {
+      "text": "Authored runtime exact short-circuit/typeof/return/throw and token/owner/forged metadata/recovery/shadow/source augmentation/ASI negatives, actual previous reader fail closed, old complete direct+registered Results/replay/refusal and grouped/default/portable/v1/v2/v3/literal capability preserved, no invalid marked JSON success",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15 actual Chrome/fresh package52/SDK parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema20 current/history and manifest14 except separately reviewed necessary successor, readiness false/null",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T09:29:33.543Z",
+  "updatedAt": "2026-12-26T09:29:34.720Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T09:29:34.571Z",
+    "expiresAt": "2026-12-26T10:29:34.571Z"
+  }
+}
