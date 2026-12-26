@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b072-4216-7b7e-9da0-c8c812ca274b",
+  "ticketId": "01a2b071-ec9c-702d-9cbb-091e50d68949",
+  "body": "Independent exact postmerge develop25993d171bbc525e9ce748fec7e3b9d67873b862/tree7defdddd36b359e5ca951a142653ea51461430a9 recheck: pinned Immer source bytes/SHA d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88/blob692157b7e7022f16b56b1896bdb3e07243e20397 and MIT license blob exact. Mask only existing [4502,4547) ordinary comment in actual shallowCopy [3498,4947): strict read succeeds and original raw AST gate refuses two actual unbraced then nodes. Original If[3652,3716) then Return[3677,3716), actual next VariableStatement separated only whitespace newline; original If[4405,4609) then indexed record Set[4435,4609), actual final child before For Block closing brace newline. Existing checked candidate four actual synthetic brace tokens [206,207),[255,256),[1005,1006),[1127,1128); manual removal only these four proves entire masked original function raw AST/dx/default lexical links and strict reimport full IR/links exact. Authored direct return/set side effects exact; dangling else blind removal runtime differs [2,3] to [3,2], bare return newline/declaration/ASI continuation controls excluded. Existing LIRA214 broader else-if/else remains todo with original criteria intact; LIRA225 only first bounded child and prerequisite to LIRA221 actual function milestone, no new claim beyond this child. Expected index twice/emitter once current24 pin changes require separate reviewed successor only after product approval. No implementation until plan published.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:43:27.766Z"
+}
