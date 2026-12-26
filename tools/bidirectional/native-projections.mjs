@@ -79,13 +79,17 @@ export const hasDirectElseIfArmsMetadata=n=>contains(n,isDirectElseIfArmsMetadat
 export const isBarePredicateInstanceofMetadata=n=>objectNode(n)&&Object.hasOwn(n,"barePredicateInstanceof");
 export const hasBarePredicateInstanceofMetadata=n=>contains(n,isBarePredicateInstanceofMetadata);
 const isBarePredicateInstanceofProjection=n=>isBarePredicateInstanceofMetadata(n)&&n.kind==="ts.instanceof"&&n.barePredicateInstanceof===true;
-const checkedProjection = n => isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isBareOverloadGuardConditionMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareOverloadGuardCondition");
+export const isBareOverloadGuardThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareOverloadGuardThen");
+export const hasOverloadGuardMetadata=n=>contains(n,v=>isBareOverloadGuardThenMetadata(v)||isBareOverloadGuardConditionMetadata(v));
+const isOverloadGuardProjection=n=>isBareOverloadGuardConditionMetadata(n)&&n.kind==="unary"&&n.bareOverloadGuardCondition===true||isBareOverloadGuardThenMetadata(n)&&n.op==="if"&&n.bareOverloadGuardThen===true;
+const checkedProjection = n => isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -162,6 +166,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictDirectElseIfReadMode]=ir.module.tsTrivia?.elseIfSyntax===strictDirectElseIfProfile;
     options[strictDirectElseIfArmsReadMode]=ir.module.tsTrivia?.directElseIfArmsSyntax===strictDirectElseIfArmsProfile;
     options[strictPredicateInstanceofReadMode]=ir.module.tsTrivia?.predicateInstanceofSyntax===strictPredicateInstanceofProfile;
+    options[strictOverloadGuardReadMode]=ir.module.tsTrivia?.overloadGuardSyntax===strictOverloadGuardProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -297,4 +302,19 @@ export const strictPredicateInstanceofReadMode=Symbol("checked predicate return 
 export function strictPredicateInstanceofCandidate(value){
   if(!exactFields(value,["kind","left","right","operator","text","barePredicateInstanceof"])||value.kind!=="ts.instanceof"||value.barePredicateInstanceof!==true||value.operator!=="instanceof"||typeof value.text!=="string"||!value.text.trim()||!exactFields(value.left,["kind","name"])||value.left.kind!=="ref"||typeof value.left.name!=="string"||!exactFields(value.right,["kind","name"])||value.right.kind!=="ref"||!["Map","Set"].includes(value.right.name))throw Error("Invalid strict predicate instanceof");
   return strictExpressionCandidate(value.text);
+}
+
+// LIRA-235: privately marked exact overload guard facets.
+export const strictOverloadGuardProfile="direct-overload-guard-v1";
+export const strictOverloadGuardReadMode=Symbol("checked direct overload guard");
+const bareOverloadGuardConditions=new WeakSet();
+export function strictOverloadGuardConditionCandidate(value){
+  const c=value?.expr;
+  if(!exactFields(value,["kind","op","expr","bareOverloadGuardCondition","operator","text"])||value.kind!=="unary"||value.op!=="not"||value.bareOverloadGuardCondition!==true||value.operator!=="!"||typeof value.text!=="string"||!value.text.trim()||!exactFields(c,["kind","callee","args"])||c.kind!=="call"||c.callee?.kind!=="ref"||c.args?.length!==1||c.args[0]?.kind!=="ref")throw Error("Invalid strict overload guard condition");
+  const candidate=strictExpressionCandidate(value.text);bareOverloadGuardConditions.add(candidate);return candidate;
+}
+export function strictOverloadGuardThenCandidate(value){
+  const c=value?.condition,child=value?.then?.[0];
+  if(!exactFields(value,["op","condition","then","else","bareOverloadGuardThen"])||value.op!=="if"||value.bareOverloadGuardThen!==true||value.else!==null||value.then?.length!==1||!(bareOverloadGuardConditions.has(c)||c?.kind==="unary"&&c.op==="not"&&c.expr?.kind==="call")||!exactFields(child,["op","callee","args"])||child.op!=="call"||child.callee?.kind!=="ref"||child.args?.length!==2||child.args[0]?.kind!=="literal"||child.args[0].type!=="number"||child.args[1]?.kind!=="ref")throw Error("Invalid strict overload guard then");
+  const candidate={op:"if",condition:c,then:value.then,else:null};unbracedThenCandidates.add(candidate);return candidate;
 }

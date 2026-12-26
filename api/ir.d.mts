@@ -198,7 +198,7 @@ export type Expression =
   | Reference | Index | OpaqueExpression
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
-  | { kind: "unary"; op: "-" | "not"; expr: Expression }
+  | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!"; text?: string }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
   /** LIRA-31: suspends on one direct call inside an async callable. */
@@ -267,7 +267,7 @@ export type Statement = { id?: string } & (
   /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */
   | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
-  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true }
+  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true; bareOverloadGuardThen?: true }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
   | NativeExpressionStatement
@@ -340,6 +340,7 @@ export interface NativeSourceTrivia {
   elseIfSyntax?: "direct-else-if-v1";
   directElseIfArmsSyntax?: "direct-else-if-bare-arms-v1";
   predicateInstanceofSyntax?: "direct-predicate-instanceof-v1";
+  overloadGuardSyntax?: "direct-overload-guard-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];
