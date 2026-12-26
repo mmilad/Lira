@@ -30,7 +30,7 @@ function exactOwners(ir,spans,text){
 function roots(file,ir,spans){
   const byRange=new Map();
   for(let i=0;i<ir.body.length;i++){const r=spans[rootPath(i)];if(!r)continue;const key=r.start+":"+r.end;byRange.set(key,byRange.has(key)?undefined:rootPath(i));}
-  return file.statements.map(n=>{const r=span(n);return {...r,node:n,path:byRange.get(r.start+":"+r.end)};});
+  return file.statements.map(n=>{const r=span(n);const path=byRange.get(r.start+":"+r.end);return {...r,node:n,path,model:pathNode(ir,path)};});
 }
 // LIRA-171: the owner is the actual IR statement list path. Walk the two
 // trees in lockstep; only explicit compiler Blocks with every immediate
@@ -198,13 +198,46 @@ function compareOrder(a,b){for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]
 const docRootKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.ClassDeclaration,ts.SyntaxKind.VariableStatement,ts.SyntaxKind.TypeAliasDeclaration,ts.SyntaxKind.InterfaceDeclaration,ts.SyntaxKind.EnumDeclaration,ts.SyntaxKind.ModuleDeclaration]);
 const nestedDocKinds=new Set([ts.SyntaxKind.FunctionDeclaration,ts.SyntaxKind.VariableStatement]);
 function docAttachment(docs,c){return docs.find(d=>d.start===c.pos&&d.end===c.end);}
-function gapDocOwner(d,neighbor){
+// LIRA-201: only actual compiler-attached documentation on the first
+// complete named import or named external re-export. This is not a new
+// declaration kind for arbitrary top/nested gaps.
+function firstNamedModuleRoot(neighbor,file){
+  const a=neighbor.right,n=a?.node,m=a?.model;
+  if(neighbor.list||neighbor.left||a?.path!=='/body/0'||n!==file.statements[0]||n.parent!==file||!m||retainedNativeText(m)!==undefined||n.attributes||n.assertClause||!n.moduleSpecifier||!ts.isStringLiteral(n.moduleSpecifier)||m.source!==n.moduleSpecifier.text)return null;
+  let elements,whole;
+  if(ts.isImportDeclaration(n)&&m.op==='import'&&m.style==='named'){
+    const c=n.importClause;
+    if(!c||c.name||c.phaseModifier&&c.phaseModifier!==ts.SyntaxKind.TypeKeyword||!c.namedBindings||!ts.isNamedImports(c.namedBindings))return null;
+    elements=c.namedBindings.elements;whole=c.isTypeOnly;
+  }else if(ts.isExportDeclaration(n)&&m.op==='export'&&!own(m,'style')&&n.exportClause&&ts.isNamedExports(n.exportClause)){
+    elements=n.exportClause.elements;whole=n.isTypeOnly;
+  }else return null;
+  if(!!m.typeOnly!==!!whole||!Array.isArray(m.items)||!elements.length||m.items.length!==elements.length)return null;
+  if(!elements.every((e,i)=>{
+    const item=m.items[i],name=e.propertyName??e.name;
+    return item&&ts.isIdentifier(name)&&ts.isIdentifier(e.name)&&item.name===name.text&&item.alias===(e.propertyName?e.name.text:null)&&!!item.typeOnly===!!e.isTypeOnly;
+  }))return null;
+  return n;
+}
+const specialModuleHeaderComment=text=>/[@#](?:__PURE__|__NO_SIDE_EFFECTS__|ts-(?:check|nocheck|ignore|expect-error))\b/iu.test(text);
+function firstNamedModuleDoc(d,neighbor,file){
+  const n=firstNamedModuleRoot(neighbor,file);
+  if(!n||!d||d.node!==n)return null;
+  const doc=n.jsDoc?.[d.ordinal],text=file.text.slice(d.start,d.end);
+  if(!doc||doc.parent!==n||doc.getStart(file)!==d.start||doc.end!==d.end||doc.getText(file)!==text)return null;
+  // Compiler pragmas are checked separately; do not extend this lane to
+  // annotation/directive spellings treated specially by other tooling.
+  if(specialModuleHeaderComment(text))return null;
+  return {owner:neighbor.right.path,ordinal:d.ordinal};
+}
+function gapDocOwner(d,neighbor,file){
   if(neighbor.list?.methodBody)return null;
   if(neighbor.list?.classMembers){
     const a=neighbor.right,n=a?.node,m=a?.model;
     if(!d||!a?.path||d.node!==n||!docMemberModel(m)||memberDocKinds.get(n.kind)!==m.kind||n.modifiers?.some(t=>t.kind===ts.SyntaxKind.Decorator)||m.kind!=='constructor'&&(!n.name||!ts.isIdentifier(n.name)||n.name.text!==m.name))return null;
     return {owner:a.path,ordinal:d.ordinal};
   }
+  const moduleDoc=firstNamedModuleDoc(d,neighbor,file);if(moduleDoc)return moduleDoc;
   const kinds=neighbor.list?nestedDocKinds:docRootKinds;
   return d&&neighbor.right?.path&&d.node===neighbor.right.node&&kinds.has(d.node.kind)?{owner:neighbor.right.path,ordinal:d.ordinal}:null;
 }
@@ -254,7 +287,7 @@ export function collectSourceTrivia(file,ir,spans){
     if(owner){const i=table.covered.length;table.covered.push({owner:owner.path,offset:c.pos-owner.start,length:c.end-c.pos,form:attached?'doc':coverKind(c)});ranges['/module/tsTrivia/covered/'+i]={start:c.pos,end:c.end};continue;}
     let pair=neighbors(anchors,c);
     if(!pair)pair=nestedPair(nested??=nestedLists(file,ir,spans,anchors),c);
-    if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
+    if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair,file))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
     if(!pair||pair.list&&unsafeNestedASI(pair,file))refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside a proven statement gap');
     if(pair.left&&!pair.left.path||pair.right&&!pair.right.path)refuse(c,'Strict TypeScript trivia cannot anchor a gap beside an unrepresented statement');
     const left=pair.left?.path??null,right=pair.right?.path??null;
@@ -263,11 +296,20 @@ export function collectSourceTrivia(file,ir,spans){
     const key=(listOwner??'')+'|'+left+'|'+right;if(seen.has(key))continue;seen.add(key);
     const r=gapRange(text,pair),group=comments.filter(x=>contains(r,x)&&!marker(x));
     if(!group.length||group.some(protectedComment))refuse(c,'Strict TypeScript trivia cannot move protected comments');
-    if(pair.list?.classMembers&&!group.some(x=>gapDocOwner(docAttachment(docs,x),pair)))refuse(c,'Strict TypeScript trivia cannot attach an ordinary-only class member comment');
+    const moduleRoot=firstNamedModuleRoot(pair,file);
+    if(moduleRoot&&moduleRoot.jsDoc?.length){
+      // Do not admit ordinary bundler/directive comments alongside the new
+      // documentation lane. Ordinary-only gaps keep their prior behavior.
+      const special=group.find(x=>specialModuleHeaderComment(text.slice(x.pos,x.end)));
+      if(special)refuse(special,'Strict TypeScript trivia cannot yet prove documentation attachment with a special annotation');
+      const actual=group.map(x=>docAttachment(docs,x)).filter(d=>d?.node===moduleRoot);
+      if(actual.length!==moduleRoot.jsDoc.length||!actual.every((d,i)=>d.ordinal===i&&firstNamedModuleDoc(d,pair,file)))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');
+    }
+    if(pair.list?.classMembers&&!group.some(x=>gapDocOwner(docAttachment(docs,x),pair,file)))refuse(c,'Strict TypeScript trivia cannot attach an ordinary-only class member comment');
     const i=table.gaps.length,parts=[],p='/module/tsTrivia/gaps/'+i;
     let at=r.start;
     function add(kind,start,end,form,attachment){if(start===end)return;const value=text.slice(start,end);if(kind==='ts.whitespace'&&!whitespace(value))refuse(c,'Strict TypeScript trivia gap contains nontrivia bytes');const k=parts.length;parts.push({kind,...(form?{form}:{}),text:value,...(attachment??{})});ranges[p+'/parts/'+k]={start,end};}
-    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);const d=docAttachment(docs,x),attachment=gapDocOwner(d,pair);if((d||text.slice(x.pos,x.end).startsWith('/**'))&&!attachment)refuse(x,'Strict TypeScript trivia cannot yet prove documentation attachment');add('ts.comment',x.pos,x.end,attachment?'doc':coverKind(x),attachment);at=x.end;}
+    for(const x of group){if(x.pos<at)refuse(x,'Overlapping compiler trivia ranges');add('ts.whitespace',at,x.pos);const d=docAttachment(docs,x),attachment=gapDocOwner(d,pair,file);if((d||text.slice(x.pos,x.end).startsWith('/**'))&&!attachment)refuse(x,'Strict TypeScript trivia cannot yet prove documentation attachment');add('ts.comment',x.pos,x.end,attachment?'doc':coverKind(x),attachment);at=x.end;}
     add('ts.whitespace',at,r.end);table.gaps.push({...(listOwner?{owner:listOwner}:{}),left,right,parts});ranges[p]=r;
   }
   validateSourceTrivia({...ir,module:{...ir.module,tsTrivia:table}});
