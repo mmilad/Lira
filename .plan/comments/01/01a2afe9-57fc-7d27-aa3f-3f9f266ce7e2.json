@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afe9-57fc-7d27-aa3f-3f9f266ce7e2",
+  "ticketId": "01a2af37-5792-7afc-bc9b-f3e8339bc255",
+  "body": "Closed #115 bounded compiler diagnostic layout false refusal in default roundTrip, with exact ordered compiler token and IR-owner proof, preserving raw/canonical/strict/project diagnostics and separately reviewed schema11 helper pin succession.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T01:13:54.940Z"
+}
