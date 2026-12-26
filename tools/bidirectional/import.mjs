@@ -922,6 +922,13 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // overload declaration group. A function symbol's valueDeclaration may
   // be its first signature; the sole compiler body proves implementation.
   const overloadGroups=new WeakMap(),overloadHeaderModels=new WeakMap();
+  // Structural header diagnostics are shared by the overload group and
+  // a selected ordinary same-source function value binder. Do not treat
+  // unrelated body/use-site diagnostics or missing type names as recovery.
+  const strictStructuralHeaderCodes=new Set([1014,1015,1016,1047,1048,1090,1098,1138,1139,1225,1229,1273,1274,1277,1346,1390,2313,2368,2369,2370,2371,2372,2373,2396,2463,2523,2524,2677,2680,2706,2744]);
+  const inDeclarationHeader=(diag,d)=>diag.start<(d.body?.getStart(file)??d.end)&&d.getStart(file)<diag.end;
+  const structurallyDiagnosedHeader=d=>diagnostics.some(diag=>strictStructuralHeaderCodes.has(diag.code)&&inDeclarationHeader(diag,d));
+
   function overloadGroup(owner){
     if(overloadGroups.has(owner))return overloadGroups.get(owner);
     const check=()=>{
@@ -954,8 +961,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       // declarations in the previous reader lane. This is deliberately
       // limited to actual declaration headers, not unrelated use-site or
       // nested body diagnostics (including unresolved types/names).
-      const badHeader=new Set([1014,1015,1016,1047,1048,1090,1098,1138,1139,1225,1229,1273,1274,1277,1346,1390,2313,2368,2369,2370,2371,2372,2373,2396,2463,2523,2524,2677,2680,2706,2744]);
-      if(diagnostics.some(diag=>badHeader.has(diag.code)&&decls.some(d=>diag.start<(d.body?.getStart(file)??d.end)&&d.getStart(file)<diag.end)))return null;
+      if(decls.some(structurallyDiagnosedHeader))return null;
       return decls;
     };
     const accepted=check();overloadGroups.set(owner,accepted);return accepted;
@@ -1438,7 +1444,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(leaf.length!==3||leaf[0]!==e.expression||leaf[1].kind!==K.AsKeyword||leaf[1].getText(file)!=="as"||leaf[2]!==e.type)return null;
     const bindingSymbol=checker.getSymbolAtLocation(e.expression),binding=bindingSymbol?.declarations?.[0],paramIndex=owner.parameters.indexOf(formal),leafParam=owner.parameters.indexOf(binding);
     if(!bindingSymbol||!(bindingSymbol.flags&ts.SymbolFlags.Value)||bindingSymbol.declarations?.length!==1||!binding||binding.getSourceFile()!==file||!binding.name||!strictIdentifier(binding.name)||binding.name.text!==e.expression.text||checker.getSymbolAtLocation(binding.name)!==bindingSymbol||paramIndex<0||recoveredAmbiguousReference(root))return null;
-    if(leafParam<0&&(!ts.isFunctionDeclaration(binding)||binding.parent!==file||!binding.body||!ts.isBlock(binding.body)||binding.body.parent!==binding||binding.asteriskToken||binding.modifiers?.some(t=>t.kind!==K.ExportKeyword)||bindingSymbol.valueDeclaration!==binding||!checker.getSignatureFromDeclaration(binding)))return null;
+    if(leafParam<0&&(!ts.isFunctionDeclaration(binding)||binding.parent!==file||!binding.body||!ts.isBlock(binding.body)||binding.body.parent!==binding||binding.asteriskToken||binding.modifiers?.some(t=>t.kind!==K.ExportKeyword)||bindingSymbol.valueDeclaration!==binding||!checker.getSignatureFromDeclaration(binding)||binding.typeParameters&&!simpleTypeParameters(binding)||structurallyDiagnosedHeader(binding)||duplicateDiagnostics.some(d=>inDeclarationHeader(d,binding))))return null;
     return {n,condition,owner,declarations,block,statement,set,root,chain,terminal:e,terminalModel:model,formal,paramIndex,binding,leafParam};
   }
   const statement = guard(modelStatement, "op");

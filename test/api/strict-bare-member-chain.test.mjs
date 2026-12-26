@@ -55,6 +55,25 @@ test('unproved chain targets, binders, operand groups and statement owners retai
  for(const s of sources){const p=importTypeScript(s,undefined,strict);assert.ok(p.ir,s);assert.equal(p.ir.module.tsTrivia.overloadAssignmentSyntax,undefined,s);const saved=serializeIR(p.ir);if(!saved.code){assert.equal(convert({from:'ts',source:s,...strict},{target:'json'}).ok,false,s);continue;}assert.deepEqual(importJSON(saved.code).ir,p.ir,s);for(const target of ['json',['ts','json']]){const a=convert({from:'ts',source:s,...strict},{target,sourceMap:true}),b=registered.convert({from:'ts',source:s,...strict},{target,sourceMap:true});assert.deepEqual(a,b);assert.ok(a.files.some(f=>f.target==='json'));assert.deepEqual(importJSON(a.files.find(f=>f.target==='json').code).ir,p.ir,s);}}
  const grouped=keep(sources[0]);assert.equal(grouped.before.ir.module.tsTrivia.overloadAssignmentSyntax,undefined);
 });
+test('malformed actual selected helper declaration headers retain prior replay while unrelated helper diagnostics stay exact',()=>{
+ const bad=[
+ ['function token(a?:number,b:number){}',1016],
+ ['function token(...a:string[],b:number){}',1014],
+ ['function token<T extends T>(){}',2313],
+ ['function token<T=string,U>(){}',2706],
+ ['function token(...a:number){}',2370],
+ ['function token<T=U,U=number>(){}',2744],
+ ['function token(a:number,a:string){}',2300],
+ ['function token<T,T>(){}',2300],
+ ['function token(a?:number=1){}',1015],
+ ['function token(a:any,...r?:any[]){}',1047],
+ ['function token(a:any=b,b:any=1){}',2373],
+ ['function token(a:number): a is string{return true;}',2677]];
+ const make=h=>h+' function f(x:any):any;function f(x:any){if(x.a===0){x.a=x.b=token as any;}return x;}';
+ for(const [helper,diag]of bad){const source=make(helper),p=importTypeScript(source,undefined,strict);assert.ok(p.ir,source);assert.ok(p.diagnostics.some(d=>d.code===diag),source);assert.equal(p.ir.module.tsTrivia.overloadAssignmentSyntax,undefined,source);const saved=serializeIR(p.ir);assert.ok(saved.code,source);assert.deepEqual(importJSON(saved.code).ir,p.ir,source);for(const target of ['json',['ts','json']]){const a=convert({from:'ts',source,...strict},{target,sourceMap:true}),b=registered.convert({from:'ts',source,...strict},{target,sourceMap:true});assert.deepEqual(a,b);assert.ok(a.files.some(f=>f.target==='json'));assert.deepEqual(importJSON(a.files.find(f=>f.target==='json').code).ir,p.ir,source);}}
+ const unresolved=keep(make('function token(a:Unknown){return missing;}'));assert.equal(unresolved.before.ir.module.tsTrivia.overloadAssignmentSyntax,profile);assert.equal(unresolved.before.diagnostics.filter(d=>d.code===2304).length,2);
+ const nested=keep(make('function token(){function local(a?:number,b:number){return b;}return 0;}'));assert.equal(nested.before.ir.module.tsTrivia.overloadAssignmentSyntax,profile);assert.ok(nested.before.diagnostics.some(d=>d.code===1016));
+});
 test('bare assignment RHS marker independently requires overload condition and exact represented owner, forged data fails closed',()=>{
  const r=keep(source),doc=JSON.parse(serializeIR(r.before.ir).code),bad=ir=>{assert.equal(emit(ir,'ts').code,null);assert.equal(importJSON(JSON.stringify({version:3,ir})).ir,null);assert.equal(serializeIR(ir).code,null);},iff=ir=>ir.body[3].body[0],rhs=ir=>iff(ir).then[0].value;
  for(const mutate of [ir=>delete ir.module.tsTrivia.overloadAssignmentSyntax,ir=>delete ir.module.tsTrivia.overloadConditionSyntax,ir=>ir.module.tsTrivia.overloadAssignmentSyntax='unknown-profile',ir=>delete rhs(ir).bareAssignmentRhs,ir=>rhs(ir).bareAssignmentRhs=false,ir=>rhs(ir).text='x.b=missing as any',ir=>rhs(ir).right.target.parts=['x','a'],ir=>rhs(ir).target.parts=['y','b'],ir=>rhs(ir).right.bareAssignmentRhs=true,ir=>rhs(ir).right.right.expr.name='missing',ir=>iff(ir).else=[],ir=>ir.body.splice(2,1),ir=>{const set=iff(ir).then[0];ir.body[3].body[0]=set;}]){const ir=structuredClone(doc.ir);mutate(ir);bad(ir);}
