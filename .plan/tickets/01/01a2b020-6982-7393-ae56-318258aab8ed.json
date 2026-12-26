@@ -5,32 +5,34 @@
   "title": "Preserve bare directly returned block-arrow native strict grouping",
   "kind": "feature",
   "description": "FUNC-03.arrow-block and EXPR-02.group-boundary. Only actual immediate bare ArrowFunction Block returned by sole direct ReturnStatement in top-level ordinary unique named inferred-return synchronous FunctionDeclaration, exact compiler root/ReturnStatement/arrow/block and explicit typed plain arrow formal spans, local symbol/capture/contextual checks, no ASI or arbitrary nested paths. No async/generic/default/rest/optional/destructure/opaque or unsupported receiver contexts. Preserve existing structured lexical lambda/return value and all fact/link paths. Canonical narrow return-node metadata for bare returned arrow plus independent optional strict v3 profile/private read symbol only when actual site admitted, preserve old v3 marker absence, v1/v2/default/portable and authored grouped forms prior behavior (do not claim multi-wrapper fidelity). Private branded checked writer only direct return branch emitting existing lambda body without writer-added outer wrapper, no global lambda emitter changes/no general unwrap/no full text projection, exact structural/original compiler AST/dx/link/source maps/replay gate unchanged. Any NativeIR field/profile type declaration and keyword/validation guard documented, no public caller option or frozen external portable contract widening. Author actual typed closure/capture runtime and compiler control, forged marker/owner/group/no-op/unsupported contexts fail closed. Actual pinned date-fns getRoundingMethod source comment masked read preflight; correcting outer wrapper alone leaves two explicit unrelated ternaries [176,210),[286,311) raw AST refusal, no full-file or trivia claim. Separate LIRA220 and conditional prerequisite. Current schema11 index two and emitter one helper observations require explicit separately reviewed successor if changed, preserve all historic origins/fixtures/actual49/6 and SDK/default frozen parity.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The actual returned-arrow trivia file cannot strictly reprint until its independent writer-added outer wrapping is corrected. Preserve structured lexical lambda facts and strict raw AST, not a global unwrap.",
   "acceptance": [
     {
       "text": "Exact ordinary inferred-return named sync top-level sole ReturnStatement immediate bare compiler ArrowFunction Block and explicit typed plain formal spans, unique compiler owner and lexical/contextual receiver/capture/diagnostics/runtime proven, no unrelated expression/body widening",
-      "met": false
+      "met": true
     },
     {
       "text": "Canonical strict-only return-node metadata and private profile selected consistently on original, base, generated, JSON, compile and source-map reimport, private branded direct writer branch preserves structured lambda facts and removes only writer-added outer wrapper, actual raw AST/dx/link and source spans exact",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored grouped and double-grouped prior behavior/unsupported contexts, ASI, invalid/opaque/local generic/async/default/rest/optional/destructure or forged marker/owner/metadata/no-op explicitly preserve legacy/refuse, no global unwrap, unchanged old v3 absent and v1/v2/default/portable, actual previous reader rejects new marker",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual authored compiler/context/runtime controls, authentic getRoundingMethod bare wrapper exact targeted proof while inner two ternaries and comment remain explicit independent refusal, no whole-file claim or unrelated grouping changes",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15, actual installed package and SDK parity, existing frozen/closed/date-fns/type-fest, ordered actual49/current actual6 and historical pins preserved via explicit reviewed schema successor only after approved product if needed, no readiness claim.",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
@@ -38,10 +40,32 @@
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T02:14:03.906Z",
-  "updatedAt": "2026-12-26T02:14:05.581Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T02:14:05.487Z",
-    "expiresAt": "2026-12-26T04:14:05.487Z"
-  }
+  "updatedAt": "2026-12-26T02:31:34.388Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped strict bare returned block-arrow grouping independently approved and exact hosted integration passed. Actual masked target outer wrapper corrected; inner conditional roots and original comment remain explicit unrelated refusal. Exact schema12 successor preserves previous evidence, no public caller option or external portable contract widening.",
+    "verifiedBy": "Independent exact product/evidence review and hosted strict15, full1160/1160 real Chrome, five new scoped tests, actual masked wrapper proof, archived prior reader and three reviewed helper successors, actual49/6 unchanged package52 Node/Deno parity.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-bare-returned-arrow.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/emitters.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "3cc021ccbb80c9b9324b4ae72fe81998c9b1c3a0",
+      "72007e69938a0de5906a6d39b4cc8b80ea0c3a52"
+    ]
+  },
+  "completedAt": "2026-12-26T02:31:34.143Z"
 }
