@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b1fb-858a-7812-b241-0ff8a657ece2",
+  "number": 239,
+  "title": "Preserve strictly proven direct comparator callback arrow argument and independent unary call operand grouping (GitHub #117)",
+  "kind": "feature",
+  "description": "FUNC-03.expression-arrow and EXPR-02.group-boundary only. Independent optional checked strict v3 comparatorArrowSyntax/private reader mode, two independent true-only flags on existing modeled lexical lambda bareComparatorArrowArgument and bareComparatorUnaryOperand (only actual missing extra writer group), exact arrow text, actual => token leaf and unary - leaf if operand facet, preserve existing structured lambda/call/ref child paths, no generic emitter or broad unary/arrow unwrap. Private checked projection only exact marked lambda, retain one actual authored outer group when argument flag absent and retain authored unary operand group in exact arrow text when operand flag absent. Both explicitly grouped old route unchanged, LIRA228/236 distinct, old modes alone never enable. Deferred after canonical surviving ordinary top-level named synchronous nongenerator generic function one ordinary plain T parameter and exact modeled two required typed plain formals (readonly T[] and Comparator<T>), explicit matching T|undefined return and sole direct actual ReturnStatement direct plain self-source helper call with exactly two arguments, exact actual earlier same-source unique generic helper with own distinct T parameter, exact matching prior modeled header and actual selected instantiated signature, own array formal first argument exact checker binder. Exact actual second argument bare ArrowFunction or one authored group, lexical sync nongeneric untyped plain two distinct required parameters, no optional/rest/destructuring/default/receiver, exact actual parens/comma/=> tokens and actual immediate expression PrefixUnary - whose operand is bare direct plain call to own comparator formal or one actual authored group around same call, exact call token/arity/order and two same unique callback formal bindings, no optional/spread/trailing/group-multiple/comments/recovery/other contexts; no mutating lexical recovery probe. Actual selected function generic and both own T/type refs and prior surviving model origins, real type binding independent of spelling. Imported unresolved lane only exact prior already modeled named non-type ImportSpecifier Comparator, genuine actual selected compiler import alias (never infer external export identity) and unresolved actual module diagnostic TS2792 plus exact two actual TS7006 binder ranges (actual isolated compiler any/error contextual Comparator<T> and no declared inner signature, no guessed selected signature or contextual T). No unrelated diagnostic at actual selected site, no recovery masquerading as selected signature. Resolved local authored control actual earlier unique modeled generic type alias with exact native FunctionType two same own generic T parameters -> number, actual contextual call signature and own implementation T symbol (not string type guess), selected direct inner FunctionType declaration exact and number return; no new project-aware inference or parser/contract changes. Actual supplied two-file compiler project oracle separately proves resolved actual Comparator declaration in arrays.ts[19826,19884), FunctionType[19854,19883), actual contextual callback a,b own implementation T symbol/return number and selected outer real same-source max, original/reprinted arraysFind file diagnostics0, overall7 raw project file/code/message/text equal without editing arrays.ts; isolated reader continues reporting actual unresolved observations, no fake project evidence. Actual pinned arraysFind git blob176d5e69b1b889b52808f422afd0c001fd20867f SHA26be6962f8931dd2b3e5dd3260e9893e4174cade7dfea6013a63c30bd1df046f, actual arrays.ts blob9035ffd9f18229dd019830545de1b919dedbf89d SHA3d020bc93c949375fcc25df594482f1ca31937325d3df0219b2a5ae21674053c. Actual min fn[5719,5875), sole Return[5817,5873), direct outer call[5824,5872), callee[5824,5836) actual earlier unique findFirstMax fn[4937,5244), own T[5748,5749), array formal[5751,5770) actual arg[5837,5842), comparator formal[5772,5797) actual unique callee[5855,5865), direct arrow[5844,5871) two plain untyped distinct formal declarations[5845,5846)/[5848,5849), actual => [5851,5853), unary-[5854,5871) token[5854,5855), operand direct call[5855,5871), own arrow refs[5866,5867)/[5869,5870). Prior shared lambda lexical + unary op - child call all mapped exact. ImportSpecifier[362,372), real import[353,394), module[380,393). Exact single-file genuine TS2792 module range and TS7006 each exact callback binder; actual selector declaration absent for inner, actual own impl formal/arrow refs exact. Full source-free generated remove outer pair[6006,6007)/[6036,6037), unary operand pair[6018,6019)/[6035,6036) = full exact raw AST/IR14roots/144 ordered links/3dx/ops, either alone raw[12] remains, old serialize true. Strongest actual original file header/license/import[0,394)+JSDoc+max[4853,5244)+JSDoc+min[5638,5875), generated four token removes[1026,1027),[1056,1057) outer;[1038,1039),[1055,1056) operand, exact3roots/19links/3dx, mixed authored outer-only or operand-only individually exact and both grouped no edit; without license same 673/703 outer &685/702 operand. Resolved authored local alias type Comparator<T>=(a:T,b:T)=>number; same docs/functions shell exact3/19/0dx, actual contextual a,b=T exact own generic symbol, selected inner actual FunctionType[19,36), generated pair676/706 and688/705; mixed all exact. Exact postmerge381d7c7e recheck strongest/full/local/mixed all equal including actual two-file compiler project source+corrected raw diagnostics. Product target strict actual unmodified full arraysFind output raw AST/IR14/144/3dx/ops/maps/compile/checked JSON exact, strongest header/resolved/mixed exact, nested actual frozen strict read6/6 output3/6 target measured only (prior output2/6; other three separately refuse). Authored runtime comparator sign incl -0 and numeric order, invocation/receiver/evaluation/capture and exact throw identity, no upstream execution. Exact original/generated token/type/formal/ref/arrow/unary operand source maps, checked replay before success, old actual reader fails closed new marker, old unproved full direct/registered Results/replay/refusal and marker-absent strict/default/portable/v1/v2/v3/literal capability unchanged. No general lambda/callback/operand or project API widening. Schema22 current24/history72/manifest14 all49+6/SDK retained except separately independently reviewed necessary genuine changed helper (likely index), no auto repin. Independent exact product review and hosted strict15 actual Chrome, fresh52 package and Node/Deno dual SDK parity. Readiness false/null; broader LIRA196 direct initializer and LIRA214 OPEN.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The only remaining authentic arraysFind raw compiler AST root is findFirstMin direct call-argument callback, two independent added wrapper pairs within the same lexical lambda. Existing LIRA196 explicitly excludes call-argument contexts, so keep its broader direct initializer scope open and use this separate bounded child. Both independent preflights and exact postmerge recheck prove only these edits restore actual full raw AST without altering old structured IR/ordered links/diagnostics/operations.",
+  "acceptance": [
+    {
+      "text": "Exact ordinary survived top-level generic owner/real direct return call/actual earlier selected same-source generic helper with prior modeled exact formals/type/return and unique own T, actual own array/comparator formals and both unique plain lexical callback binders, direct unary minus actual call tokens/arity/capture",
+      "met": false
+    },
+    {
+      "text": "actual prior modeled import unresolved TS2792 and exact TS7006 ranges with no declared inner signature or inferred contextual T, resolved local alias actual contextual signature/own T/number result, no other context/recovery/shadow/trivia",
+      "met": false
+    },
+    {
+      "text": "Independent optional strict comparatorArrowSyntax and two independently true-only exact lambda facets, actual arrow/operator/operand/group/formal/ref spans, existing structured child paths, private checked projection retaining authored group(s), old profiles alone never activate, both grouped old, mandatory actual surviving owner/model/reimport and previous reader fail closed",
+      "met": false
+    },
+    {
+      "text": "Actual strongest unmodified header/license/import/JSDoc max/min shell strict raw AST/IR3roots/19links/3dx/ops/maps/compile/checked JSON and resolved local alias3/19/0 and independent mixed controls, actual full unmodified arraysFind strict raw AST/IR14roots/144links/3dx/ops/maps/compile/checked JSON exact, actual two-file compiler resolved T and selected signature and 7 raw project diagnostics equal, measured frozen strict read6/6 output3/6 target (other three refusals unchanged)",
+      "met": false
+    },
+    {
+      "text": "Authored runtime exact comparator sign/order/receiver/capture/throw",
+      "met": false
+    },
+    {
+      "text": "compiler/token/owner/forged metadata/recovery/shadow/unsupported grouping/arity/trivia negatives, old complete direct+registered Results/replay/refusal and grouped/default/portable/v1/v2/v3/literal capability preserved, no invalid marked JSON success or upstream execution",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15 actual Chrome/fresh package52/SDK parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema22 current/history and manifest14 except separately independently reviewed necessary successor, readiness false/null",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T10:53:00.682Z",
+  "updatedAt": "2026-12-26T10:53:01.631Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T10:53:01.452Z",
+    "expiresAt": "2026-12-26T11:53:01.452Z"
+  }
+}
