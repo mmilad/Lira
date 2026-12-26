@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b031-e163-7a07-baca-8801a65e106f",
+  "ticketId": "01a2b020-6b7e-7204-84e3-42e69bcbb5bb",
+  "body": "Team handoff | plan-only sole assignment | Dot | separate independent reviewer after product | implement only from published plan merge. Exact develop bf741ce028b73fc67ac78388628963ab0febdaec. Two independent read-only preflights matched TS5.9.3 after actual LIRA222: getRoundingMethod mask ONLY ordinary comment [250,274), current compiler actual direct const ConditionalExpression [176,210) generated outer[190,226), inner[191,225); direct inner return ConditionalExpression [286,311), condition Binary[286,298), generated outer[269,298), inner[270,297), condition parentheses[270,284). Manual replace only the two actual compiler generated intervals with exact original expression text achieves full masked-original raw AST/dx/links equality, authored lazy callback true/false trace and explicit groups exact. Candidate must independently prove actual strict masked full parity, unmodified ordinary comment stays refused LIRA220. Reuse existing grouped expression shapes/private projection, independent returnedArrowConditionalSyntax profile and newly admitted-node tracking, require final modeled bare return proof. No ordinary old expression scope enabled by new marker, no general nested/operator normalization. No product edits or other claim.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T02:33:08.707Z"
+}
