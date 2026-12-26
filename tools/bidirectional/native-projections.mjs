@@ -147,6 +147,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadArrowArgumentReadMode]=ir.module.tsTrivia?.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile;
     options[strictOverloadConditionSuffixReadMode]=ir.module.tsTrivia?.overloadConditionSuffixSyntax===strictOverloadConditionSuffixProfile;
     options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
+    options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -245,3 +246,8 @@ export const strictOverloadConditionSuffixReadMode=Symbol("checked direct overlo
 // Previous braced argument and unbraced return/set modes cannot admit it.
 export const strictOverloadBareCallProfile="direct-overload-unbraced-arrow-call-v1";
 export const strictOverloadBareCallReadMode=Symbol("checked direct overload bare callback call");
+
+// LIRA-231: independent checked standalone ordinary line-comment head gap
+// of the exact LIRA-230 bare callback call.
+export const strictOverloadBareCallHeadProfile="direct-overload-bare-call-head-v1";
+export const strictOverloadBareCallHeadReadMode=Symbol("checked direct overload bare call head trivia");

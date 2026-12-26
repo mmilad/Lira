@@ -5,42 +5,66 @@
   "title": "Preserve strictly proven standalone line comments in bare callback head gap (GitHub #116)",
   "kind": "feature",
   "description": "LEX-03.comments: separate bounded ordinary standalone line-comment scalar head gap of exact already proved LIRA230 unbraced callback call, not statement list gap or general expression trivia. LIRA230 and LIRA229 complete, related LIRA221/204 inventory. Existing actual coherent ordinary top-level overload group with previous actual grouped condition and exact immediate direct no-else If under its implementation Block, actual unique bool guard formal and exact actual bare direct sole ExpressionStatement/CallExpression with existing LIRA228 library Object.entries(unique formal)/forEach selected signature/contextual tuple/exact recursive same overload call, same existing unbracedThen+bareArrowArgument true-only marked model and exact final surviving compiler owner/span/token/formal/child proof. Actual real IfKeyword/open paren/guard/CloseParenToken and immediate actual direct then statement parent/order; scalar head gap ONLY actual CloseParenToken.end to immediate actual bare statement.getStart(file), not guard-to-close, inside expression, before If, after call or ASI suffix. One or two genuine standalone ordinary compiler SingleLineCommentTrivia tokens in complete gap, actual single real linebreak with optional horizontal spaces before and nonempty ordinary indentation after (LF/CRLF/CR/U+2028/U+2029) before, between and after, no blank lines/multiple linebreak segments, no same-line inline comments, block/docs/protected/source/compiler/tool directives/known annotation spellings/unknown marker-like @/#; genuine numeric issue reference #590 in ordinary prose preserved, not blanket # refusal. No more than two tokens, no other actual If comments or change to next ReturnKeyword/explicit semicolon ASI condition. Prior protected opaque routes and all other explicit refusals unchanged. Narrow independent optional checked strict v3 overloadBareCallHeadSyntax:\"direct-overload-bare-call-head-v1\" private reader mode requiring existing exact overloadBareCallSyntax/overloadArrowArgumentSyntax/overloadConditionSyntax/ifBodySyntax, plus scalar bareCallHeads table entries with actual If owner path and real direct /then/0 statement anchor path, canonical ordered exact whitespace and ordinary line parts; no fake delimiter/array index/path, no generic gapRange/owner list/global AST/writer/API option rewrite. Existing prior modes alone do not allow this gap. Only exact previously marked LIRA230 site admits comments through shared exact lexical/compiler header boundary proof; all other source/owner contexts fail closed. Sorted/unique actual owners, no overlapping pieces, independent actual mapped owner/sibling/group/guard/statement/call/arrow/formal child origin and generated baseline actual close.end→then.getStart whitespace gap reproof, exact checked insertion and final source raw AST/dx/link/IR/maps/JSON/compile check, old marker-absent private reader/default/portable/v1/v2/v3 and direct/registered full Results/replay/refusal unchanged where unproved, actual previous reader rejects new checked shape. Forged/no-op mode, wrong owner/then path, missing spans, altered parts/ordering, special annotation/directive, inline/blank-line/other-context negatives. Legitimate edited ordinary text must not claim original source provenance. Actual pinned Immer common.ts group signature[5146,5198) impl[5199,5735), later If[5483,5721), real CloseParenToken[5491,5492), actual direct bare ExpressionStatement[5655,5721), scalar head gap[5492,5655) exactly newline-tab-tab + SingleLineCommentTrivia[5495,5575) \"// See #590, don’t recurse into non-enumerable / Symbol properties when freezing\" (actual straight apostrophe spelling retained) + newline-tab-tab + SingleLineCommentTrivia[5578,5652) \"// So use Object.entries (only string-like, enumerables) instead of each()\" + newline-tab-tab, no compiler doc/protected directive. Real actual next ReturnKeyword[5723,5729) ASI gap newline-tab unchanged. Both independent preflights and exact postmerge develop df0f91b6: complete authentic extracted freeze+helper [5146,5787), mask ONLY these two actual comments current LIRA230 strict passes with original earlier suffix retained; actual generated exact close.end→bare statement start[378,383) newline+four spaces, replace only with exact original gap produces unmodified extracted raw AST, legacy/default IR,5dx/23links; restored generated genuine comments [381,461),[464,538), re-mask exact strict IR incl prior original conditionSuffixes table and links/dx, current strict original/restored refuse first actual line. Target full UNMODIFIED authentic extracted freeze+helper strict native original/gen AST/dx/links/IR/maps/checked JSON and compile parity with exact all prior markers and genuine two head comment spans; actual full original pinned READ if proven, but existing full-file structural candidate refusal remains separate (already fails with comments masked), no broader whole-file output or TypeScript readiness claim. Authored one/two ordinary line tokens, numeric issue reference, astral UTF16 and CRLF/line terminator spacing exact, lazy false guard/receiver/contextual recursive setter/call runtime and diagnostics/lexical facts unchanged; only authored samples execute. Exact schema15 current24/history49/manifest14/all49+6/SDK retained unless separate independently reviewed necessary pin successor, no automatic repin. Hosted strict15 and exact independent product review before closure.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The genuine two line comments before Immer freeze callback are the first remaining actual strict refusal after LIRA230. Exact current masked generated head gap replacement restores whole extracted original raw AST/diagnostics/links, independently proven; this is a scalar delimiter-to-statement gap, not arbitrary statement trivia.",
   "acceptance": [
     {
       "text": "Actual exact coherent grouped overload and LIRA230 marked direct bare callback owner/compiler token and unique binder proof, real CloseParenToken.end→actual direct bare then statement.getStart scalar gap, one or two genuine standalone ordinary line tokens with real one linebreak+indent spacing before/between/after, no inline/block/docs/protected/tool directives/unknown marker-like annotations/blank lines/other If or ASI gap",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent private strict scalar head profile and additive table exact real If/then anchors and canonical ordered parts only, prior modes alone do not admit, actual full importer owner and generated empty whitespace gap reproof with final checked compiler raw AST/dx/link/IR/maps/JSON, no fake array/delimiter path/global gap rewrite or broader writer/public option",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual full unmodified extracted authentic freeze+helper exact original/gen raw AST/dx/links/IR/maps/checked JSON/compile with both genuine comment ranges and earlier suffix/chain/bare call markers, masked prior IR equal after new head table omitted, actual full pinned original READ only if proven, broader full-file structural refusal explicit",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored one/two ordinary lines/astral/CRLF/other real terminators/numeric issue reference and runtime false guard/receiver/recursive binding/throw and diagnostic parity, forged/no-op/wrong path/missing spans/spacing/protected annotation/inline/block/docs/blank/more-than-two/other owner/ASI negatives, actual previous reader refusal and old v1/v2/v3/default/portable/direct+registered complete Results/replay/refusal unchanged where unproved",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15 all mandatory Chrome/fresh package/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema15 current/history and manifest14 retained except separate independently reviewed necessary pin successor, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T06:35:07.166Z",
-  "updatedAt": "2026-12-26T06:35:08.079Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T06:35:07.964Z",
-    "expiresAt": "2026-12-26T07:35:07.964Z"
-  }
+  "updatedAt": "2026-12-26T06:57:46.085Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped strict bare callback head preservation verified on exact PR163 final. Actual unmodified extracted freeze+helper passes strict source/JSON/IR/compile/maps, full source strict READ now succeeds but full-file structural candidate still refuses. No readiness or wider syntax claim.",
+    "verifiedBy": "Independent exact remote review and hosted strict15 run33 51911618217: 1231/1231 actual tests, zero fail/skip/todo/cancel; actual Chrome, fresh installed52, strict frozen6/closed3+/3-/date-fns8/type-fest4, actual49 and six partial per-ID unchanged, actual Node/Deno SDK parity. Exact local reconstructed final 153/153, prior full Results 292/292 and old unproved 73/73; schema15 24 current/49 historical unchanged; readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "test/api/strict-bare-arrow-argument.test.mjs",
+      "test/api/strict-bare-callback-head.test.mjs",
+      "test/api/strict-bare-member-chain.test.mjs",
+      "test/api/strict-nested-trivia.test.mjs",
+      "test/api/strict-overload-condition-suffix.test.mjs",
+      "test/api/strict-overload-condition.test.mjs",
+      "test/api/strict-overload-formal-return.test.mjs",
+      "test/api/strict-record-field-trivia.test.mjs",
+      "test/api/strict-unbraced-callback.test.mjs",
+      "test/api/strict-unbraced-then.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "1d4e371891018c30dc38cbd7a7ee0db9b46493f2",
+      "16e07a23e9a9f5c6aa463663f23d5a39c6857c14"
+    ]
+  },
+  "completedAt": "2026-12-26T06:57:46.085Z"
 }

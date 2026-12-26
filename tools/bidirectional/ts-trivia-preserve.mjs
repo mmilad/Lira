@@ -4,7 +4,7 @@
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
-import { retainedNativeText, strictBinderProfile, strictConstructorBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile, strictBareReturnedArrowProfile, strictReturnedArrowConditionalProfile, strictUnbracedThenProfile, strictOverloadConditionProfile, strictOverloadReturnProfile, strictOverloadAssignmentProfile, strictOverloadArrowArgumentProfile, strictOverloadConditionSuffixProfile, strictOverloadBareCallProfile, hasBareOverloadCallMetadata, hasBareArrowArgumentMetadata, hasBareAssignmentRhsMetadata, hasUnbracedThenMetadata, hasBareReturnedArrowMetadata } from './native-projections.mjs';
+import { retainedNativeText, strictBinderProfile, strictConstructorBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile, strictBareReturnedArrowProfile, strictReturnedArrowConditionalProfile, strictUnbracedThenProfile, strictOverloadConditionProfile, strictOverloadReturnProfile, strictOverloadAssignmentProfile, strictOverloadArrowArgumentProfile, strictOverloadConditionSuffixProfile, strictOverloadBareCallProfile, strictOverloadBareCallHeadProfile, hasBareOverloadCallMetadata, hasBareArrowArgumentMetadata, hasBareAssignmentRhsMetadata, hasUnbracedThenMetadata, hasBareReturnedArrowMetadata } from './native-projections.mjs';
 
 const own=(o,k)=>!!o&&Object.hasOwn(o,k);
 const whitespace=text=>typeof text==='string'&&/^\s*$/u.test(text);
@@ -195,6 +195,77 @@ function conditionSuffixOwners(file,ir,spans,top,comments){
       if(!valid||!depth||!ts.isAsExpression(e)||!ts.isIdentifier(e.expression)||e.type.kind!==ts.SyntaxKind.AnyKeyword||m?.kind!=='ts.as'||m.expr?.kind!=='ref'||m.expr.name!==e.expression.getText(file)||m.annotation?.type?.kind!=='ts.any'||!match(e,p)||!match(e.expression,p+'/expr')||!match(e.type,p+'/annotation')||!match(e.type,p+'/annotation/type'))continue;
       const range=overloadConditionSuffixGap(file,node,comments);
       if(range&&!comments.some(c=>c.pos<node.end&&node.getStart(file)<c.end&&c!==range.comment))out.push({owner,condition,...range});
+    }
+  }
+  return out;
+}
+// LIRA-231: terminal scalar head gap of the exact independently marked
+// direct unbraced callback call. The actual statement is its real right
+// anchor; no delimiter is ever represented by an invented IR child.
+function bareCallHeadModel(ir,path){
+  const found=typeof path==='string'&&/^\/body\/(0|[1-9]\d*)\/body\/(0|[1-9]\d*)$/u.exec(path);
+  if(!found)return null;
+  const i=Number(found[1]),j=Number(found[2]),fn=ir.body[i],node=fn?.body?.[j],stmt=node?.then?.[0],call=stmt?.value,receiver=call?.receiver,lambda=call?.args?.[0],param=lambda?.params?.[0],pattern=param?.pattern,body=lambda?.expression;
+  if(!Number.isSafeInteger(i)||!Number.isSafeInteger(j)||fn?.op!=='define'||fn.kind!=='function'||typeof fn.name!=='string'||retainedNativeText(fn)!==undefined||!Array.isArray(fn.body)||!Array.isArray(fn.params)||ir.body[i-1]?.op!=='ts.signature'||ir.body[i-1]?.name!==fn.name||node?.op!=='if'||node.unbracedThen!==true||node.else!==null||node.condition?.kind!=='ref'||!Array.isArray(node.then)||node.then.length!==1||stmt?.op!=='ts.expression'||call?.kind!=='invoke'||call.name!=='forEach'||receiver?.kind!=='call'||receiver.callee?.kind!=='member'||receiver.callee.parts?.length!==2||receiver.callee.parts[0]!=='Object'||receiver.callee.parts[1]!=='entries'||receiver.args?.length!==1||receiver.args[0]?.kind!=='ref'||call.args?.length!==1||lambda?.kind!=='lambda'||lambda.receiver!=='lexical'||lambda.bareArrowArgument!==true||typeof lambda.text!=='string'||lambda.returns!==null||lambda.params?.length!==1||param?.kind!=='ts.binding_parameter'||param.type!==null||pattern?.kind!=='ts.array_pattern'||pattern.elements?.length!==2||!pattern.elements.every(e=>e?.kind==='ts.binding_element'&&e.target?.kind==='ts.binding_name'&&typeof e.target.name==='string')||pattern.elements[0].target.name===pattern.elements[1].target.name||body?.kind!=='call'||body.callee?.kind!=='ref'||body.callee.name!==fn.name||body.args?.length!==2||body.args[0]?.kind!=='ref'||body.args[0].name!==pattern.elements[1].target.name||body.args[1]?.kind!=='literal'||body.args[1].type!=='boolean'||typeof body.args[1].value!=='boolean')return null;
+  return {i,j,fn,node,stmt,call,receiver,lambda,param,pattern,body};
+}
+const bareHeadWhitespace=text=>typeof text==='string'&&/^[ \t]*(?:\r\n|[\r\n\u2028\u2029])[ \t]+$/u.test(text);
+function ordinaryBareHeadLine(text){
+  if(typeof text!=='string'||!text.startsWith('//')||/[\r\n\u2028\u2029@]/u.test(text))return false;
+  const body=text.slice(2);
+  if(!body.trim()||text.startsWith('///')||/^[ \t]*(?:[#!]|\/+[ \t]*<|<)/u.test(body)||/(?:__PURE__|__NO_SIDE_EFFECTS__|sourceMappingURL|sourceURL|eslint|istanbul|webpack|vite-ignore|rollup|(?:c8|v8|nyc|coverage)\s+ignore|biome-ignore|prettier-ignore|deno-lint-ignore|(?:oxlint|tslint|stylelint)[-:])/iu.test(body))return false;
+  // A numeric issue reference in ordinary prose is not a directive.
+  // Unknown marker-like spellings, including a leading #, remain refused.
+  for(const m of body.matchAll(/#/gu))if(!/\S[ \t]+$/u.test(body.slice(0,m.index))||!/^#\d+(?=$|[ \t,.;:!?)}\]])/u.test(body.slice(m.index)))return false;
+  return true;
+}
+export function overloadBareCallHeadGap(file,node,comments=compilerComments(file)){
+  if(!ts.isIfStatement(node)||node.elseStatement||node.expression.parent!==node||!ts.isExpressionStatement(node.thenStatement)||node.thenStatement.parent!==node||node.thenStatement.end!==node.end)return null;
+  const t=node.getChildren(file),close=t[3],text=file.text;
+  if(t.length!==5||t[0].kind!==ts.SyntaxKind.IfKeyword||t[0].getText(file)!=='if'||t[1].kind!==ts.SyntaxKind.OpenParenToken||t[1].getText(file)!=='('||t[2]!==node.expression||close.kind!==ts.SyntaxKind.CloseParenToken||close.getText(file)!==')'||t[4]!==node.thenStatement)return null;
+  const start=close.end,end=node.thenStatement.getStart(file),range={start,end};
+  if(start>end)return null;
+  const group=comments.filter(c=>c.pos<end&&start<c.end);
+  if(!group.length)return bareHeadWhitespace(text.slice(start,end))?{...range,comments:[]}:null;
+  if(group.length>2)return null;
+  let at=start;
+  for(const c of group){
+    if(c.pos<at||!contains(range,c)||c.kind!==ts.SyntaxKind.SingleLineCommentTrivia||!ordinaryBareHeadLine(text.slice(c.pos,c.end))||!bareHeadWhitespace(text.slice(at,c.pos))||compilerDocAttachments(file).some(d=>d.start===c.pos&&d.end===c.end)||sourceDirectives(file).some(d=>d.start<c.end&&c.pos<d.end))return null;
+    at=c.end;
+  }
+  return bareHeadWhitespace(text.slice(at,end))?{...range,comments:group}:null;
+}
+function bareCallHeadOwners(file,ir,spans,top,comments){
+  const out=[],match=(n,path)=>!!n&&spans[path]?.start===n.getStart(file)&&spans[path]?.end===n.end;
+  const plain=(n,text)=>!!n&&ts.isIdentifier(n)&&n.text===text&&n.getText(file)===text;
+  const directMember=(n,name)=>!!n&&ts.isPropertyAccessExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&plain(n.name,name)&&n.expression.parent===n&&n.name.parent===n;
+  const directCall=(n,count)=>!!n&&ts.isCallExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&!n.typeArguments&&n.arguments.length===count&&!n.arguments.hasTrailingComma&&n.arguments.every(a=>a.parent===n);
+  for(const a of top){
+    const fn=a.node,model=a.model,path=a.path;
+    if(!path||!model||model.op!=='define'||model.kind!=='function'||!ts.isFunctionDeclaration(fn)||fn.parent!==file||!plain(fn.name,model.name)||!fn.body||!ts.isBlock(fn.body)||fn.body.parent!==fn||!Array.isArray(model.body)||fn.body.statements.length!==model.body.length||!fn.body.statements.every((n,i)=>n.parent===fn.body&&match(n,path+'/body/'+i))||fn.parameters.length!==model.params?.length||!fn.parameters.every((p,i)=>p.parent===fn&&plain(p.name,model.params[i].name)&&match(p,path+'/params/'+i)))continue;
+    const root=Number(path.slice(6)),actualIndex=file.statements.indexOf(fn);
+    let count=0;
+    for(let i=root-1,k=actualIndex-1;i>=0&&k>=0&&ir.body[i]?.op==='ts.signature'&&ir.body[i].name===model.name;i--,k--){
+      const d=file.statements[k],p=rootPath(i),m=ir.body[i];
+      if(!ts.isFunctionDeclaration(d)||d.parent!==file||d.body||!plain(d.name,model.name)||!match(d,p)||d.parameters.length!==m.params?.length||!d.parameters.every((v,l)=>v.parent===d&&plain(v.name,m.params[l].name)&&match(v,p+'/params/'+l))){count=0;break;}count++;
+    }
+    if(!count)continue;
+    for(const [j,node]of fn.body.statements.entries()){
+      const owner=path+'/body/'+j,statement=owner+'/then/0',p=statement+'/value',site=bareCallHeadModel(ir,owner);
+      if(!site||!ts.isIfStatement(node)||node.elseStatement||!match(node,owner)||!plain(node.expression,site.node.condition.name)||!match(node.expression,owner+'/condition')||!model.params.some(m=>m.name===site.node.condition.name)||!ts.isExpressionStatement(node.thenStatement)||node.thenStatement.parent!==node||!match(node.thenStatement,statement))continue;
+      const call=node.thenStatement.expression,r=call?.expression?.expression,arrow=call?.arguments?.[0],l=p+'/args/0',param=l+'/params/0',pattern=param+'/pattern',body=l+'/expression';
+      if(!directCall(call,1)||call.parent!==node.thenStatement||!match(call,p)||!directMember(call.expression,'forEach')||!directCall(r,1)||!match(r,p+'/receiver')||!directMember(r.expression,'entries')||!plain(r.expression.expression,'Object')||!match(r.expression,p+'/receiver/callee')||!plain(r.arguments[0],site.receiver.args[0].name)||!match(r.arguments[0],p+'/receiver/args/0')||!model.params.some(m=>m.name===site.receiver.args[0].name)||!arrow||!ts.isArrowFunction(arrow)||arrow.parent!==call||arrow.modifiers?.length||arrow.typeParameters||arrow.type||arrow.parameters.length!==1||!match(arrow,l)||arrow.getText(file)!==site.lambda.text)continue;
+      const n=arrow.parameters[0],pat=n.name;
+      if(n.parent!==arrow||n.type||n.initializer||n.questionToken||n.dotDotDotToken||n.modifiers?.length||!match(n,param)||!ts.isArrayBindingPattern(pat)||pat.parent!==n||pat.elements.length!==2||!match(pat,pattern)||!pat.elements.every((e,k)=>ts.isBindingElement(e)&&e.parent===pat&&!e.propertyName&&!e.dotDotDotToken&&!e.initializer&&plain(e.name,site.pattern.elements[k].target.name)&&match(e,pattern+'/elements/'+k)&&match(e.name,pattern+'/elements/'+k+'/target')))continue;
+      const v=arrow.body;
+      if(!directCall(v,2)||v.parent!==arrow||!match(v,body)||!plain(v.expression,model.name)||!match(v.expression,body+'/callee')||!plain(v.arguments[0],site.body.args[0].name)||!match(v.arguments[0],body+'/args/0')||v.arguments[1].kind!==(site.body.args[1].value?ts.SyntaxKind.TrueKeyword:ts.SyntaxKind.FalseKeyword)||!match(v.arguments[1],body+'/args/1'))continue;
+      const last=node.thenStatement.getLastToken(file);
+      if(last?.kind!==ts.SyntaxKind.SemicolonToken||last.getText(file)!==';'||last.end!==node.end){
+        const next=fn.body.statements[j+1],keyword=next?.getFirstToken(file),tail=next&&file.text.slice(node.end,keyword.getStart(file));
+        if(last?.kind!==ts.SyntaxKind.CloseParenToken||last.getText(file)!==')'||last.end!==call.end||call.end!==node.end||!next||!ts.isReturnStatement(next)||next.parent!==fn.body||keyword?.kind!==ts.SyntaxKind.ReturnKeyword||keyword.getStart(file)!==next.getStart(file)||!whitespace(tail)||!/[\r\n\u2028\u2029]/u.test(tail))continue;
+      }
+      const range=overloadBareCallHeadGap(file,node,comments);
+      if(range&&!comments.some(c=>c.pos<node.end&&node.getStart(file)<c.end&&!range.comments.includes(c)))out.push({owner,statement,...range});
     }
   }
   return out;
@@ -573,16 +644,28 @@ function consecutive(left,right,count,owner){
 }
 // Analyze original or checked generated source using the same actual compiler
 // comment ranges. No source reconstruction and no nearest-ancestor guesses.
-export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArrowConditionalSyntax,ifBodySyntax,overloadAssignmentSyntax,overloadArrowArgumentSyntax,overloadConditionSuffixMode,overloadBareCallSyntax){
+export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArrowConditionalSyntax,ifBodySyntax,overloadAssignmentSyntax,overloadArrowArgumentSyntax,overloadConditionSuffixMode,overloadBareCallSyntax,overloadBareCallHeadMode){
   const text=file.text,comments=compilerComments(file),directives=sourceDirectives(file),docs=compilerDocAttachments(file),anchors=roots(file,ir,spans),owners=exactOwners(ir,spans,text);
   verifyTokenCoverage(file,comments);
   const table={kind:'ts.trivia',gaps:[],covered:[],...(returnArrowSyntax?{returnArrowSyntax}:{}),...(returnedArrowConditionalSyntax?{returnedArrowConditionalSyntax}:{}),...(ifBodySyntax?{ifBodySyntax}:{}),...(overloadAssignmentSyntax?{overloadConditionSyntax:strictOverloadConditionProfile,overloadAssignmentSyntax}:{}),...(overloadArrowArgumentSyntax?{overloadConditionSyntax:strictOverloadConditionProfile,overloadArrowArgumentSyntax}:{}),...(overloadBareCallSyntax?{overloadBareCallSyntax}:{})},ranges={},seen=new Set();
   let nested;
   const suffixes=overloadConditionSuffixMode&&overloadAssignmentSyntax?conditionSuffixOwners(file,ir,spans,anchors,comments):[];
+  const heads=overloadBareCallHeadMode&&overloadBareCallSyntax?bareCallHeadOwners(file,ir,spans,anchors,comments):[],headSeen=new Set();
   const protectedComment=c=>directives.some(d=>d.start<c.end&&c.pos<d.end);
   const marker=c=>c.pos===0&&firstBoundary(text)>0&&c.end<=firstBoundary(text);
   for(const c of comments){
     if(protectedComment(c)||marker(c))continue;
+    const head=heads.find(x=>x.comments.includes(c));
+    if(head){
+      if(headSeen.has(head.owner))continue;headSeen.add(head.owner);
+      if(!table.bareCallHeads){table.overloadBareCallHeadSyntax=strictOverloadBareCallHeadProfile;table.bareCallHeads=[];}
+      const parts=[],p='/module/tsTrivia/bareCallHeads/'+table.bareCallHeads.length;
+      const add=(start,end,form)=>{const k=parts.length;parts.push({kind:form?'ts.comment':'ts.whitespace',...(form?{form}:{}),text:text.slice(start,end)});ranges[p+'/parts/'+k]={start,end};};
+      let at=head.start;
+      for(const comment of head.comments){add(at,comment.pos);add(comment.pos,comment.end,'line');at=comment.end;}
+      add(at,head.end);
+      table.bareCallHeads.push({owner:head.owner,statement:head.statement,parts});ranges[p]={start:head.start,end:head.end};continue;
+    }
     const suffix=suffixes.find(x=>x.comment===c);
     if(suffix){
       if(!table.conditionSuffixes){table.overloadConditionSuffixSyntax=strictOverloadConditionSuffixProfile;table.conditionSuffixes=[];}
@@ -655,7 +738,20 @@ function validComment(p){
 }
 export function validateSourceTrivia(ir){
   const t=ir?.module?.tsTrivia;
-  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'constructorBinderSyntax')?['constructorBinderSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[]),...(own(t,'returnArrowSyntax')?['returnArrowSyntax']:[]),...(own(t,'returnedArrowConditionalSyntax')?['returnedArrowConditionalSyntax']:[]),...(own(t,'ifBodySyntax')?['ifBodySyntax']:[]),...(own(t,'overloadConditionSyntax')?['overloadConditionSyntax']:[]),...(own(t,'overloadReturnSyntax')?['overloadReturnSyntax']:[]),...(own(t,'overloadAssignmentSyntax')?['overloadAssignmentSyntax']:[]),...(own(t,'overloadArrowArgumentSyntax')?['overloadArrowArgumentSyntax']:[]),...(own(t,'overloadConditionSuffixSyntax')?['overloadConditionSuffixSyntax']:[]),...(own(t,'conditionSuffixes')?['conditionSuffixes']:[]),...(own(t,'overloadBareCallSyntax')?['overloadBareCallSyntax']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||own(t,'constructorBinderSyntax')&&t.constructorBinderSyntax!==strictConstructorBinderProfile||own(t,'returnArrowSyntax')&&t.returnArrowSyntax!==strictBareReturnedArrowProfile||own(t,'returnedArrowConditionalSyntax')&&(t.returnedArrowConditionalSyntax!==strictReturnedArrowConditionalProfile||t.returnArrowSyntax!==strictBareReturnedArrowProfile)||own(t,'ifBodySyntax')&&t.ifBodySyntax!==strictUnbracedThenProfile||own(t,'overloadConditionSyntax')&&t.overloadConditionSyntax!==strictOverloadConditionProfile||own(t,'overloadReturnSyntax')&&(t.overloadReturnSyntax!==strictOverloadReturnProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.ifBodySyntax!==strictUnbracedThenProfile)||own(t,'overloadAssignmentSyntax')&&(t.overloadAssignmentSyntax!==strictOverloadAssignmentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||own(t,'overloadArrowArgumentSyntax')&&(t.overloadArrowArgumentSyntax!==strictOverloadArrowArgumentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||own(t,'overloadBareCallSyntax')&&(t.overloadBareCallSyntax!==strictOverloadBareCallProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.overloadArrowArgumentSyntax!==strictOverloadArrowArgumentProfile||t.ifBodySyntax!==strictUnbracedThenProfile)||hasBareOverloadCallMetadata(ir)!==(t.overloadBareCallSyntax===strictOverloadBareCallProfile)||hasBareArrowArgumentMetadata(ir)!==(t.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile)||hasBareAssignmentRhsMetadata(ir)!==(t.overloadAssignmentSyntax===strictOverloadAssignmentProfile)||hasUnbracedThenMetadata(ir)!==(t.ifBodySyntax===strictUnbracedThenProfile)||hasBareReturnedArrowMetadata(ir)!==(t.returnArrowSyntax===strictBareReturnedArrowProfile)||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
+  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'constructorBinderSyntax')?['constructorBinderSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[]),...(own(t,'returnArrowSyntax')?['returnArrowSyntax']:[]),...(own(t,'returnedArrowConditionalSyntax')?['returnedArrowConditionalSyntax']:[]),...(own(t,'ifBodySyntax')?['ifBodySyntax']:[]),...(own(t,'overloadConditionSyntax')?['overloadConditionSyntax']:[]),...(own(t,'overloadReturnSyntax')?['overloadReturnSyntax']:[]),...(own(t,'overloadAssignmentSyntax')?['overloadAssignmentSyntax']:[]),...(own(t,'overloadArrowArgumentSyntax')?['overloadArrowArgumentSyntax']:[]),...(own(t,'overloadConditionSuffixSyntax')?['overloadConditionSuffixSyntax']:[]),...(own(t,'conditionSuffixes')?['conditionSuffixes']:[]),...(own(t,'overloadBareCallSyntax')?['overloadBareCallSyntax']:[]),...(own(t,'overloadBareCallHeadSyntax')?['overloadBareCallHeadSyntax']:[]),...(own(t,'bareCallHeads')?['bareCallHeads']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||own(t,'constructorBinderSyntax')&&t.constructorBinderSyntax!==strictConstructorBinderProfile||own(t,'returnArrowSyntax')&&t.returnArrowSyntax!==strictBareReturnedArrowProfile||own(t,'returnedArrowConditionalSyntax')&&(t.returnedArrowConditionalSyntax!==strictReturnedArrowConditionalProfile||t.returnArrowSyntax!==strictBareReturnedArrowProfile)||own(t,'ifBodySyntax')&&t.ifBodySyntax!==strictUnbracedThenProfile||own(t,'overloadConditionSyntax')&&t.overloadConditionSyntax!==strictOverloadConditionProfile||own(t,'overloadReturnSyntax')&&(t.overloadReturnSyntax!==strictOverloadReturnProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.ifBodySyntax!==strictUnbracedThenProfile)||own(t,'overloadAssignmentSyntax')&&(t.overloadAssignmentSyntax!==strictOverloadAssignmentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||own(t,'overloadArrowArgumentSyntax')&&(t.overloadArrowArgumentSyntax!==strictOverloadArrowArgumentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||own(t,'overloadBareCallSyntax')&&(t.overloadBareCallSyntax!==strictOverloadBareCallProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.overloadArrowArgumentSyntax!==strictOverloadArrowArgumentProfile||t.ifBodySyntax!==strictUnbracedThenProfile)||hasBareOverloadCallMetadata(ir)!==(t.overloadBareCallSyntax===strictOverloadBareCallProfile)||hasBareArrowArgumentMetadata(ir)!==(t.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile)||hasBareAssignmentRhsMetadata(ir)!==(t.overloadAssignmentSyntax===strictOverloadAssignmentProfile)||hasUnbracedThenMetadata(ir)!==(t.ifBodySyntax===strictUnbracedThenProfile)||hasBareReturnedArrowMetadata(ir)!==(t.returnArrowSyntax===strictBareReturnedArrowProfile)||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
+  if(own(t,'overloadBareCallHeadSyntax')||own(t,'bareCallHeads')){
+    if(t.overloadBareCallHeadSyntax!==strictOverloadBareCallHeadProfile||t.overloadBareCallSyntax!==strictOverloadBareCallProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.overloadArrowArgumentSyntax!==strictOverloadArrowArgumentProfile||t.ifBodySyntax!==strictUnbracedThenProfile||!Array.isArray(t.bareCallHeads)||!t.bareCallHeads.length)throw Error('Invalid strict bare callback head profile');
+    let prior;
+    for(const head of t.bareCallHeads){
+      const site=bareCallHeadModel(ir,head?.owner);
+      if(!site||!exactKeys(head,['owner','statement','parts'])||head.statement!==head.owner+'/then/0'||!Array.isArray(head.parts)||![3,5].includes(head.parts.length)||prior&&compareOrder([site.i,site.j],prior)<=0)throw Error('Invalid strict bare callback head owner');
+      prior=[site.i,site.j];
+      for(const [i,p]of head.parts.entries()){
+        if(i%2){if(!validComment(p)||p.form!=='line'||!ordinaryBareHeadLine(p.text))throw Error('Invalid ordinary bare callback head line token');}
+        else if(!exactKeys(p,['kind','text'])||p.kind!=='ts.whitespace'||!bareHeadWhitespace(p.text))throw Error('Bare callback head requires standalone linebreak and indentation');
+      }
+    }
+  }
   if(own(t,'overloadConditionSuffixSyntax')||own(t,'conditionSuffixes')){
     if(t.overloadConditionSuffixSyntax!==strictOverloadConditionSuffixProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.overloadAssignmentSyntax!==strictOverloadAssignmentProfile||!Array.isArray(t.conditionSuffixes)||!t.conditionSuffixes.length)throw Error('Invalid strict overload condition suffix profile');
     let prior;
@@ -724,6 +820,14 @@ export function insertSourceTrivia(file,baseIR,spans,table){
       const r=suffixes.find(x=>x.owner===suffix.owner&&x.condition===suffix.condition);
       if(!r||r.comment||!suffixWhitespace(text.slice(r.start,r.end)))throw Error('Native condition suffix is not a proven empty compiler delimiter gap');
       replacements.push({start:r.start,end:r.end,value:suffix.parts.map(p=>p.text).join('')});
+    }
+  }
+  if(table.bareCallHeads){
+    const heads=bareCallHeadOwners(file,baseIR,spans,top,compilerComments(file));
+    for(const head of table.bareCallHeads){
+      const r=heads.find(x=>x.owner===head.owner&&x.statement===head.statement);
+      if(!r||r.comments.length||!bareHeadWhitespace(text.slice(r.start,r.end)))throw Error('Native bare callback head is not a proven empty compiler delimiter gap');
+      replacements.push({start:r.start,end:r.end,value:head.parts.map(p=>p.text).join('')});
     }
   }
   replacements.sort((a,b)=>a.start-b.start||a.end-b.end);

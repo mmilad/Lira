@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b124-26c3-7c60-ac15-8305bd90a903",
+  "ticketId": "01a2b10f-6a1e-7d76-aa61-43b48bed5b38",
+  "body": "Scoped strict bare callback head preservation verified on exact PR163 final. Actual unmodified extracted freeze+helper passes strict source/JSON/IR/compile/maps, full source strict READ now succeeds but full-file structural candidate still refuses. No readiness or wider syntax claim.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T06:57:46.179Z"
+}
