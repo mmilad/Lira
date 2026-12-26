@@ -2,17 +2,33 @@
   "schemaVersion": 1,
   "id": "01a2b007-89dd-7dca-a669-6b2feaf351af",
   "number": 221,
-  "title": "Design bounded ordinary object-property comma-gap trivia (GitHub #116)",
+  "title": "Preserve ordinary post-comma trivia in proven indexed record assignment (GitHub #116)",
   "kind": "feature",
-  "description": "Actual Immer common.ts ordinary line comment [4502,4547) after comma in ObjectLiteralExpression [4454,4609), before PropertyAssignment enumerable [4553,4580) inside assignment/if/for. Separate expression property list with explicit comma separators and actual modeled property path, exact evaluation/order/receiver semantics and no arbitrary recursive trivia. Design-only first; no bundler annotations or generic gap punctuation changes; preserve strict original/generated AST/dx/link/maps and previous reader.",
-  "status": "in_planning",
+  "description": "LEX-03.comments bounded direct shared record property-list lane after completed LIRA225. No new public IR field spans or profile, no arbitrary expression descent. Dedicated terminal /value/fields under actual surviving LIRA225 marked unbracedThen:true no-else sole direct nonblock ExpressionStatement whose immediate compiler expression is plain exact EqualsToken indexed set and already modeled shared record RHS. Existing strict ifBodySyntax proof anchors exact ordinary top-level fn and actual braced if/for Block ancestors via existing marker, direct actual owner and mapped condition/set/target/record spans. Complete exact compiler ObjectLiteralExpression brace tokens, NodeArray/SyntaxList children alternating actual plain identifier PropertyAssignments and real commas (exact optional trailing comma inventory, no trailing gap), all modeled unique plain field names/order exact, no computed/spread/shorthand/getter/method/decorator or arbitrary native object traversal, each direct property has independently exact mapped initializer span and actual identifier/colon/initializer child order. Derive only private ephemeral compiler field/name spans for this terminal owner in source and generated reproof, no importer/public general field map. Ordinary line/block only actual postcomma whitespace gap between two real adjacent property anchors, exact comma.end after previous property and before next property start; no punctuation stripping or global gapRange rewrite. Both anchors mandatory, reject leading/precomma/trailing/doc-looking, actual attached docs, any special annotation/directive spelling anywhere entire newly admitted ordinary gap; opaque native text, protected directives and earlier routes unchanged. Generated unmarked baseline must prove same terminal owner, actual fields and separators again before replacing only proved whitespace. Strict raw AST/diagnostic/lexical links/reimport/sourceMap/operation gates retained, no new refs or evaluation rewriting. Pinned Immer common.ts e2d222b actual [3498,4947) complete unmodified shallowCopy target, ordinary comment [4502,4547) in object [4454,4609), actual preceding comma [4500,4501), right property enumerable [4553,4580) with initializer [4565,4580). Exact postmerge preflight ad365f04: mask only actual comment produces complete strict AST/dx/link/IR parity and both LIRA225 nodes. Original extracted gap [1003,1055) versus generated [1063,1064) in strict masked output, manual sole exact gap restoration yields original full extracted raw AST, diagnostic fingerprint7, lexical links54, ordinary comments and attached docs equal. Full unmodified file may advance first refusal from [4502,4547) to separate [5357,5373) but no full-file output claim. Authored CRLF/astral line/block, exact receiver/key/RHS order, false branch unchanged, no widening unsafe property or anchor contexts, forged table/owner/field and old-reader actual archive refusal for new owner, all earlier/default/portable modes unchanged. Leaf+focused tests preferred. Current schema13 24 observations and 43 historical pins, manifest14/actual49/6/SDK unchanged unless separately reviewed explicit successor required. Independent product and hosted strict15 before closure.",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
   "acceptance": [
     {
-      "text": "Plan exact direct object-property owner and separator adjacency proof, actual first refusal and conservative negative controls before product work.",
+      "text": "Exact existing strict marked unbraced no-else If sole actual direct indexed = shared record set terminal /value/fields, actual unique ordinary fn and braced ancestor lockstep through LIRA225 proof, exact modeled set/target/record and direct PropertyAssignments, unique identifier names/order, initializer spans/colon and complete brace/NodeArray/SyntaxList/separator proof with private ephemeral anchors only",
+      "met": false
+    },
+    {
+      "text": "Exact ordinary line/block postcomma whitespace gap only with real both adjacent anchors, strict complete group and special/doc/leading/precomma/trailing/wrong owner/unsupported properties refusal, exact generated baseline compiler reproof and validation before only whitespace replacement, no broad importer or API/profile/field span or previous routes widening",
+      "met": false
+    },
+    {
+      "text": "Actual unmodified extracted pinned shallowCopy original/compiler AST, raw diagnostic fingerprint, lexical links and exact strict IR/reprint/source maps/checked JSON and compile parity including genuine enumerable gap and both LIRA225 sites, full unmodified file first refusal advancement measured without whole-file claim",
+      "met": false
+    },
+    {
+      "text": "Authored line/block CRLF and astral, false branch/key/receiver/RHS order, prior route and wrong property/owner/group/forged metadata negatives, actual archived previous reader refusal for newly represented owner and prior v1/v2/v3/default/portable unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head product review and hosted strict15 all required steps, fresh SDK/package, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema13 24 current and 43 historical pins or separate reviewed successor only if genuinely required, readiness false/null",
       "met": false
     }
   ],
@@ -20,6 +36,11 @@
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T01:46:53.789Z",
-  "updatedAt": "2026-12-26T01:47:05.036Z",
-  "why": "The actual Immer ordinary comment after an object property comma needs its own compiler property-list and separator proof."
+  "updatedAt": "2026-12-26T04:13:07.618Z",
+  "why": "The genuine Immer object-property ordinary comment is now the sole refusal in the extracted shallowCopy function after LIRA225 proved the actual two unbraced then nodes. The bounded property owner and exact postcomma gap are independently proven without broad object trivia or semantic rewriting.",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T04:13:07.495Z",
+    "expiresAt": "2026-12-26T05:13:07.495Z"
+  }
 }
