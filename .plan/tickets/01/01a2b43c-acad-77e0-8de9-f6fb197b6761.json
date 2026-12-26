@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b43c-acad-77e0-8de9-f6fb197b6761",
+  "number": 247,
+  "title": "Preserve strictly proven paired direct constructor assertion arguments (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-02 grouping / TYPE-assertion direct argument boundary only. Strict native checked optional independent profile/private reader mode, two independently proven true-only facets at the exact direct AsExpression sole args of new globalThis.Headers(A as RequestInit['headers']) in actual LIRA246 surviving direct typed-default block-arrow owner body statement 0/2. Reuse full existing strictTypedDefaultBlockArrowSite actual compiler and modeled owner proof, extend only exact two argument position/identity/token facts after proven bare outer survives and independent mode enabled. Historical outer-only profile cannot select new facet, fully grouped args omit new profile, authored grouped outer remains prior route. Private checked candidate identity branding only on exact as argument nodes, ordinary ts.as emission stays grouped, no generic assert/construct/call/other expression context or broad emitter grammar. Final surviving original/generated compiler proof and exact checked full IR reimport; never trust raw metadata. Each authored single outer argument group retained independently; double-group/operand-group/comment/trailing comma/spread/wrong param/key/type/ctor/call/owner/optional/alias/global shadow/recovered imports/duplicate and forged profile/marker reject new facet. No inferred external/DOM or invented compiler declaration. Source-free maps never fabricate original ranges, any optional actual operator leaf only real as token exact range/source-generated.\nAuthentic pinned Ky merge.ts 2584 bytes commit3ba40cc6333cf1847c02c51744e22ab7c04407f5 blob525d49b5628428da986ffd32845a9d98cb542ee9 SHA256 21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755. Both independent preflights on exact0252d847/tree86dde342 at22:12/14 Berlin: root4[477,998), generated root[501,1050), direct outer arrow[529,1049). First source NewExpression[585,642), As[608,641), operand[608,615), type[619,641), actual as token[616,618), generated ctor[610,669), wrapper[633,668), inner[634,667). Second source new[726,783), As[749,782), operand[749,756), type[760,782), as[757,759), generated ctor[757,816), wrapper[780,815), inner[781,814). Both-bare generated As[633,666)/[778,811), exact compiler spans operand/type/index. Paths /body/4/init/body/{0,2}/init/args/0, /expr, /annotation/type. Actual each ctor compiler recovery signature declaration null, 0 params and any, no guessed selected declaration, actual unresolved RequestInit/Headers; operands bind exact first/second existing own parameter. Actual type key spelling ['headers'] and actual object type/identifiers, exact tokens and parent/sole args; existing outer owner body/binders/conditions/runtime proof maintained. All four masks manual source wrapper-only removal: strongest exact whole canonical mixed strict raw AST/IR8 roots/93 ordered links/10 raw fingerprint dx/ops/maps304 unchanged, exact raw NewExpression at each independently selected actual site, root4 maps53/source-free whole304 actual spans no invented provenance. Four other artificial wrappers (instanceof initializer, condition and two equality comparisons) and authored && retained, root7 unchanged. Full unmodified original raw refusal [4,7] remains explicit, strict read6/6 out4/6, VS Code separate and no full-root or whole-file claim.\nResolved authored alternative exact LIRA246 ambient shape: type Input=Record<string,string|undefined>|Headers, actual prior source global RequestInit optional headers property, Headers interface exact entries/delete/set and genuine var Headers one construct signature new(init?:Input):Headers. Each actual selected same unique constructor declaration, actual TypeAtLocation assertion equals selected ctor parameter and RequestInit property type Input|undefined, own formal binding identity and return Headers, zero diagnostics. All four authored masks exact compiler raw/IR3 roots/17links/0dx/ops/maps58, runtime only authored sources with independently checked event order and identity. Prove getter-based globalThis.Headers property access and constructor ordering, independent default freshness/input identity, entries/delete/set sequence/receiver, Headers-instance string undefined vs ordinary deletion, actual undefined, abrupt completion/Proxy thrown identity. Independently authored preflight event logs 57 and20 exact. No upstream execution.\nPrior exact outer-only approved LIRA246 actual pinned v3 serialized SHA47d3b68752e76de9ff5216cdb745710b4ae5291c77af19f40ec2429ffe4da0b9; complete JSON replay Result SHA34d8f41e9e3b2ae9c40270e88f6dbed90f458b956280157e0626ab056e9e307e target[ts,json],sourceMap:true; mixed source checked full Result SHA6f91114d04bcc61df83ac88d001d59cf85779d21ecda60516c64558296871e72; source-free TS code SHA b7d8ee24efe1467a43c2de95a89726ef7e1151a18b95850c673628968cc60bcc maps304, default whole source Result SHA84077803f90bebcfe08a4dacd7b961cb24ab558f3639a1dee0dc7037fac85eb6 at approved0252d847, reproduce legacy with new mode disabled and prior archives. New actual previous reader fail closed and old documents accepted exactly; preserve previous direct/registered full Results, all profiles, literal capabilities/default/portable/v1/v2/v3 and negative controls. \nIndependent exact final review and strict15 actual hosted Chrome/full tests/fresh52 package/four raw corpora/manifest14/actual49+6/Node+Deno portable/native old and r2 branch digest exact; schema28 current24/history91 retained except separately reviewed exact genuine helper-pin successor after product approval, no automatic repin. Readiness false/null, LIRA196/214 stay OPEN.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine Ky mergeHeaders root4 still has six synthetic grouping pairs after LIRA246. Two independent exact preflights prove that removing only the two direct constructor argument assertion wrappers safely preserves all current structured children and diagnostics. Other four wrappers and root7 remain independent.",
+  "acceptance": [
+    {
+      "text": "Exact existing survived LIRA246 bare owner, only actual body0/2 direct new sole as arg, exact own formal/key/type/ctor/tokens and unresolved recovery declaration null/0/any explicitly verified, independent resolved actual same selected constructor/authentic property/parameter type evidence, no guessed declarations",
+      "met": false
+    },
+    {
+      "text": "Independent checked strict optional private mode with two true-only per-argument facets, exact source/generated parent/identity and full reimport proof, private branded exact candidate only, ordinary ts.as output unchanged, all4 masks preserve authored groups and old outer-only profile cannot select, actual prior reader fail closed",
+      "met": false
+    },
+    {
+      "text": "Actual strongest canonical mixed strict raw AST/IR8/93links/10dx/ops/maps304 exact and selected real NewExpression raw exact, source-free maps no fabricated original provenance, checked JSON compile exact, other4 artificial wrappers and authored && retained, roots4/7 explicitly raw refused and nested read6/6 output4/6 unchanged",
+      "met": false
+    },
+    {
+      "text": "Resolved authored all4 masks exact3/17/0/ops/maps58 compiler and selected type/signature proof plus default/input identity, getter/constructor/entry/delete/set order/receiver and undefined branch/throw identity/abrupt completion runtime, no upstream execution",
+      "met": false
+    },
+    {
+      "text": "Malformed/recovered/aliased/default/header/body/owner/global/double-group/comment/trailing/spread/forgery negatives remain exact old refusal or unmarked old Results, exact old archived v3 and public JSON/direct/registered/default/portable/v1/v2/v3 profiles and literal capabilities unchanged, no invalid marked output",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head review and actual strict15 hosted full suite/Chrome/package52/four raw corpora/manifest14/49+6/Node/Deno original and r2 digests unchanged, current24/history91 exact except separate reviewed genuine-pin successor, readiness false/null",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T21:23:24.973Z",
+  "updatedAt": "2026-12-26T21:23:38.706Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T21:23:25.490Z",
+    "expiresAt": "2026-12-26T22:23:25.490Z"
+  }
+}
