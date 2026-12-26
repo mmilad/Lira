@@ -119,7 +119,20 @@ function constructorParamOwner(ir,path){
   if(!members||!Number.isSafeInteger(j)||!docMemberModel(n)||n.kind!=='constructor'||n.name!=='constructor'||!Array.isArray(n.body)||!Array.isArray(n.params)||!n.params.length||!n.params.every(constructorParamModel)||!n.params.some(m=>m.kind==='ts.parameter_property'))return null;
   return {items:n.params,order:[...members.order,2*j+1,0],constructorParams:true};
 }
+// LIRA-221: only the terminal field list of an already checked, marked
+// unbraced then indexed record set. Fields have no public source spans;
+// exact compiler property anchors are derived privately in nestedLists.
+function recordFieldOwner(ir,path){
+  const found=typeof path==='string'&&/^(\/body\/(?:0|[1-9]\d*)(?:\/(?:body|then|else)\/(?:0|[1-9]\d*))+)\/then\/0\/value\/fields$/u.exec(path);
+  if(!found)return null;
+  const ifPath=found[1],node=pathNode(ir,ifPath),set=node?.then?.[0],record=set?.value;
+  if(node?.op!=='if'||node.unbracedThen!==true||node.else!==null||!Array.isArray(node.then)||node.then.length!==1||set?.op!=='set'||set.target?.kind!=='index'||record?.kind!=='record'||!Array.isArray(record.fields)||record.fields.length<2||!record.fields.every(m=>m&&typeof m.name==='string'&&own(m,'value')&&m.value&&retainedNativeText(m.value)===undefined)||new Set(record.fields.map(m=>m.name)).size!==record.fields.length)return null;
+  const parent=ownerList(ir,ifPath+'/then');
+  if(!parent||parent.items!==node.then)return null;
+  return {items:record.fields,order:[...parent.order,1,0],recordFields:true};
+}
 function ownerList(ir,path) {
+  const record=recordFieldOwner(ir,path);if(record)return record;
   const constructor=constructorParamOwner(ir,path);if(constructor)return constructor;
   const returned=returnedArrowBodyOwner(ir,path);if(returned)return returned;
   const params=functionTypeParamOwner(ir,path);if(params)return params;
@@ -178,9 +191,36 @@ function nestedLists(file,ir,spans,top) {
       branch(n.body,path+'/body');
     }
     else if(ts.isIfStatement(n)&&model.op==='if'){
+      if(recordFieldOwner(ir,path+'/then/0/value/fields'))recordFields(n,path);
       branch(n.thenStatement,path+'/then');
       if(n.elseStatement)branch(n.elseStatement,path+'/else');
     }else if(ts.isWhileStatement(n)&&model.op==='while'||ts.isForStatement(n)&&model.op==='ts.for'||ts.isForOfStatement(n)&&['for','ts.for_of'].includes(model.op))branch(n.statement,path+'/body');
+  }
+  function recordFields(owner,ifPath){
+    const base=ifPath+'/then/0',valuePath=base+'/value',path=valuePath+'/fields',owned=recordFieldOwner(ir,path);
+    const then=owner.thenStatement,e=then?.expression,n=e?.right;
+    // The marker is independently proved by the strict importer. Recheck
+    // this exact direct compiler site, not a nearest descendant object.
+    if(!owned||owner.elseStatement||!ts.isBlock(owner.parent)||!owner.parent.statements.includes(owner)||!ts.isExpressionStatement(then)||then.parent!==owner||!match(then,base)||!e||!ts.isBinaryExpression(e)||e.parent!==then||e.operatorToken.kind!==ts.SyntaxKind.EqualsToken||e.operatorToken.getText(file)!=='='||!ts.isElementAccessExpression(e.left)||e.left.parent!==e||!match(e.left,base+'/target')||!n||!ts.isObjectLiteralExpression(n)||n.parent!==e||!match(n,valuePath)||n.properties.length!==owned.items.length)return;
+    const tokens=n.getChildren(file),opens=tokens.filter(t=>t.kind===ts.SyntaxKind.OpenBraceToken),closes=tokens.filter(t=>t.kind===ts.SyntaxKind.CloseBraceToken),lists=tokens.filter(t=>t.kind===ts.SyntaxKind.SyntaxList&&t.pos===n.properties.pos&&t.end===n.properties.end);
+    if(opens.length!==1||closes.length!==1||lists.length!==1)return;
+    const [open]=opens,[close]=closes,[list]=lists,end=close.getStart(file);
+    if(open.getText(file)!=='{'||close.getText(file)!=='}'||open.end!==n.properties.pos||n.properties.end>end||close.end!==n.end||open.end>end)return;
+    const children=list.getChildren(file),trailing=!!n.properties.hasTrailingComma;
+    if(children.length!==2*n.properties.length-1+(trailing?1:0))return;
+    const anchors=[];
+    for(const [i,p]of n.properties.entries()){
+      const model=owned.items[i],fieldPath=path+'/'+i,separator=i?children[2*i-1]:null,start=p.getStart(file);
+      if(children[2*i]!==p||!ts.isPropertyAssignment(p)||p.parent!==n||p.jsDoc?.length||!ts.isIdentifier(p.name)||p.name.parent!==p||p.name.text!==model.name||p.name.getText(file)!==model.name||p.name.getStart(file)!==start||!p.initializer||p.initializer.parent!==p||!match(p.initializer,fieldPath+'/value')||p.initializer.end!==p.end)return;
+      const parts=p.getChildren(file),colon=parts[1];
+      if(parts.length!==3||parts[0]!==p.name||parts[2]!==p.initializer||colon?.kind!==ts.SyntaxKind.ColonToken||colon.getText(file)!==':'||p.name.end>colon.getStart(file)||colon.end>p.initializer.getStart(file))return;
+      if(separator&&(separator.kind!==ts.SyntaxKind.CommaToken||separator.getText(file)!==','||separator.getStart(file)<n.properties[i-1].end||separator.end>start))return;
+      if(start<open.end||start>=p.end||p.end>end)return;
+      anchors.push({...span(p),node:p,path:fieldPath,model,...(separator?{gapStart:separator.end}:{})});
+    }
+    const last=n.properties.at(-1),tail=children.at(-1);
+    if(trailing?(tail.kind!==ts.SyntaxKind.CommaToken||tail.getText(file)!==','||tail.getStart(file)<last.end||tail.end!==n.properties.end):last.end!==n.properties.end)return;
+    out.push({owner:path,anchors,start:open.end,end,recordFields:true});
   }
   function exactSignatureType(type,model,path){
     return !!type&&model!==undefined&&model!==null&&model?.kind!=='opaque'&&(typeof model==='string'?type.getText(file)===model:match(type,path));
@@ -453,6 +493,12 @@ function functionTypeParamGap(neighbor){
   const a=neighbor.right;
   return a&&Number.isSafeInteger(a.gapStart)&&a.gapStart<=a.start?{start:a.gapStart,end:a.start}:null;
 }
+// A property lane requires both actual neighboring fields. No leading,
+// pre-comma or trailing trivia, and no global punctuation normalization.
+function recordFieldGap(neighbor){
+  const a=neighbor.right;
+  return neighbor.left&&a&&Number.isSafeInteger(a.gapStart)&&neighbor.left.end<=a.gapStart&&a.gapStart<=a.start?{start:a.gapStart,end:a.start}:null;
+}
 function consecutive(left,right,count,owner){
   const a=left===null?-1:gapAnchorIndex(left,owner),b=right===null?count:gapAnchorIndex(right,owner);
   return Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a>=-1&&a<count&&b>=0&&b<=count&&b===a+1;
@@ -477,6 +523,8 @@ export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArro
     // but not inside the proven post-separator gap. Refuse BEFORE 'seen'.
     const paramList=pair?.list?.functionTypeParams||pair?.list?.constructorParams;
     const paramRange=paramList?functionTypeParamGap(pair):null;
+    const recordRange=pair?.list?.recordFields?recordFieldGap(pair):null;
+    if(pair?.list?.recordFields&&(!recordRange||!contains(recordRange,c)))refuse(c,'Strict TypeScript trivia cannot yet attach a comment outside a proven post-comma record field gap');
     if(paramList&&(!paramRange||!contains(paramRange,c)))refuse(c,'Strict TypeScript trivia cannot yet attach a comment outside a proven post-separator parameter gap');
     if(attached||text.slice(c.pos,c.end).startsWith('/**')){if(!pair||!gapDocOwner(attached,pair,file))refuse(c,'Strict TypeScript trivia cannot yet prove documentation attachment');}
     if(!pair||pair.list&&unsafeNestedASI(pair,file))refuse(c,'Strict TypeScript trivia cannot yet attach an internal comment outside a proven statement gap');
@@ -485,8 +533,12 @@ export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArro
     const listOwner=pair.list?.owner;
     if(!consecutive(left,right,pair.list?.anchors.length??ir.body.length,listOwner))refuse(c,'Strict TypeScript trivia requires adjacent real IR statements');
     const key=(listOwner??'')+'|'+left+'|'+right;if(seen.has(key))continue;seen.add(key);
-    const r=paramRange??gapRange(text,pair),group=comments.filter(x=>contains(r,x)&&!marker(x));
+    const r=recordRange??paramRange??gapRange(text,pair),group=comments.filter(x=>contains(r,x)&&!marker(x));
     if(!group.length||group.some(protectedComment))refuse(c,'Strict TypeScript trivia cannot move protected comments');
+    if(pair.list?.recordFields){
+      const special=group.find(x=>specialModuleHeaderComment(text.slice(x.pos,x.end))||docAttachment(docs,x)||text.slice(x.pos,x.end).startsWith('/**'));
+      if(special)refuse(special,'Strict record field trivia cannot yet prove documentation or special annotations');
+    }
     if(pair.list?.returnedArrowBody){
       const special=group.find(x=>specialModuleHeaderComment(text.slice(x.pos,x.end)));
       if(special)refuse(special,'Strict returned-arrow trivia cannot yet prove a special annotation');
@@ -540,6 +592,7 @@ export function validateSourceTrivia(ir){
       if(p.form==='line'&&(nested||g.right!==null||i+1<g.parts.length)&&!(g.parts[i+1]?.kind==='ts.whitespace'&&/[\r\n\u2028\u2029]/.test(g.parts[i+1].text)))throw Error('Native line comment requires its terminating line break');
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
+    if(list.recordFields&&(docOrdinal||g.left===null||g.right===null||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Record field trivia requires internal ordinary post-comma gaps');
     if(list.methodBody&&docOrdinal)throw Error('Method body trivia admits ordinary comments only');
     if(list.returnedArrowBody&&(docOrdinal||g.left===null||g.right===null||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Returned-arrow body trivia requires internal ordinary statement gaps');
     if(list.constructorParams&&(!docOrdinal||g.right===null||list.items[gapAnchorIndex(g.right,g.owner)]?.kind!=='ts.parameter_property'||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Constructor parameter trivia requires proven documentation on a supported parameter property');
@@ -568,7 +621,7 @@ export function insertSourceTrivia(file,baseIR,spans,table){
     const l=g.left===null?null:anchors.find(a=>a.path===g.left),r=g.right===null?null:anchors.find(a=>a.path===g.right);
     if((g.left!==null&&!l)||(g.right!==null&&!r)||(r?anchors.indexOf(r):anchors.length)!==(l?anchors.indexOf(l)+1:0))throw Error('Native trivia anchors are not adjacent in generated compiler statements');
     const pair={left:l,right:r,list};if(list&&unsafeNestedASI(pair,file))throw Error('Unsafe generated native trivia statement gap');
-    const range=list?.functionTypeParams||list?.constructorParams?functionTypeParamGap(pair):gapRange(text,pair);if(!range)throw Error('Native trivia requires a proven generated post-separator parameter gap');if(!whitespace(text.slice(range.start,range.end)))throw Error('Native trivia insertion gap is not empty compiler whitespace');
+    const range=list?.recordFields?recordFieldGap(pair):list?.functionTypeParams||list?.constructorParams?functionTypeParamGap(pair):gapRange(text,pair);if(!range)throw Error('Native trivia requires a proven generated post-separator parameter gap');if(!whitespace(text.slice(range.start,range.end)))throw Error('Native trivia insertion gap is not empty compiler whitespace');
     let value=g.parts.map(p=>p.text).join('');
     // The existing empty-module writer omits a final newline after the marker.
     if(!list&&g.left===null&&g.right===null&&moduleMarker(text)&&!/[\r\n]$/.test(text))value='\n'+value;
