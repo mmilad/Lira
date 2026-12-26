@@ -1,4 +1,5 @@
 import { ts, readLib } from "./platform.mjs";
+import { equalData } from "./equal.mjs";
 
 if (ts.version !== "5.9.3") throw Error("Lira source analysis requires TypeScript 5.9.3");
 
@@ -97,4 +98,78 @@ export function diagnosticIdentity(d, file) {
 export function canonicalFingerprint(diagnostics, source) {
   const file = ts.createSourceFile(input, source, options.target, true);
   return diagnostics.map(d => diagnosticIdentity(d, file)).sort();
+}
+
+// LIRA-200: a pairwise layout proof only for the default round-trip gate.
+// This does not redefine either raw or canonical diagnostic identity.
+function exactSpanPaths(result,d) {
+  return Object.entries(result.spans??{}).filter(([,r])=>r.start===d.start&&r.end===d.end).map(([p])=>p);
+}
+function pathValue(ir,path) {
+  let value=ir;
+  for(const key of path.split('/').slice(1)) {
+    if(!value||typeof value!=="object"||!Object.hasOwn(value,key))return undefined;
+    value=value[key];
+  }
+  return value;
+}
+const opaqueDiagnosticPart=n=>!!n&&typeof n==="object"&&(n.kind==="opaque"||n.op==="opaque"||Object.values(n).some(opaqueDiagnosticPart));
+function exactDiagnosticTokens(file,node,d) {
+  let cursor=d.start,valid=true;
+  function visit(n) {
+    const children=n.getChildren(file);
+    if(children.length)return [n.kind,children.map(visit)];
+    const start=n.getStart(file),end=n.end;
+    if(start===end&&n.kind===ts.SyntaxKind.SyntaxList)return [n.kind,[]];
+    if(n.kind>ts.SyntaxKind.LastToken||start<cursor||end<=start||end>d.end||!/^\s*$/u.test(file.text.slice(cursor,start)))valid=false;
+    cursor=end;
+    return [n.kind,file.text.slice(start,end)];
+  }
+  const tokens=visit(node);
+  return valid&&/^\s*$/u.test(file.text.slice(cursor,d.end))?tokens:null;
+}
+function diagnosticLayoutProof(result,file,d) {
+  if(![2554,2352].includes(d.code)||!Number.isSafeInteger(d.start)||!Number.isSafeInteger(d.end)||d.start<0||d.end<=d.start||d.end>file.text.length||file.text.slice(d.start,d.end)!==d.text)return null;
+  const nodes=[];
+  (function walk(n) {
+    if(n.getStart(file)>d.start||n.end<d.end)return;
+    if(n.getStart(file)===d.start&&n.end===d.end)nodes.push(n);
+    ts.forEachChild(n,walk);
+  })(file);
+  // More than one eligible covering node is ambiguous; other kinds (e.g.
+  // source file or declaration list) can share the same end but not this role.
+  const candidates=nodes.filter(n=>d.code===2554?ts.isObjectLiteralExpression(n):ts.isAsExpression(n));
+  const paths=exactSpanPaths(result,d);
+  if(candidates.length!==1||paths.length!==1)return null;
+  const node=candidates[0],path=paths[0],model=pathValue(result.ir,path);
+  if(!model||opaqueDiagnosticPart(model))return null;
+  if(d.code===2554){
+    const parent=node.parent,m=/^(.*)\/args\/(0|[1-9]\d*)$/.exec(path);
+    if(!m||!ts.isCallExpression(parent)||ts.isOptionalChain(parent)||parent.arguments.some(ts.isSpreadElement)||parent.arguments.indexOf(node)!==Number(m[2]))return null;
+    const caller=pathValue(result.ir,m[1]);
+    if(!(caller?.op==="call"||caller?.kind==="call")||!['record','map'].includes(model.kind))return null;
+  }else if(model.kind!=="ts.as"||!ts.isObjectLiteralExpression(node.expression))return null;
+  const tokens=exactDiagnosticTokens(file,node,d);
+  return tokens?{path,tokens}:null;
+}
+export function equivalentRoundTripDiagnosticLayout(before,after) {
+  if(!before?.ir||!after?.ir||Object.hasOwn(before.ir.module??{},'tsTrivia')||Object.hasOwn(after.ir.module??{},'tsTrivia')||!equalData(before.ir,after.ir)||!equalData(before.links,after.links)||typeof before.source!=="string"||typeof after.source!=="string"||!Array.isArray(before.diagnostics)||!Array.isArray(after.diagnostics)||before.diagnostics.length!==after.diagnostics.length)return false;
+  // Obtain the actual semantic diagnostic lists in order from the pinned
+  // compiler. Never treat fabricated/partial ranges or syntax errors as proof.
+  const a=compileUnit(before.source),b=compileUnit(after.source);
+  if(a.syntax.length||b.syntax.length||!equalData(a.diagnostics,before.diagnostics)||!equalData(b.diagnostics,after.diagnostics))return false;
+  const used=new Set();let changed=false;
+  for(const [i,d]of a.diagnostics.entries()){
+    const e=b.diagnostics[i];
+    if(d.code!==e.code||d.message!==e.message)return false;
+    if(d.text===e.text){
+      const p=exactSpanPaths(before,d),q=exactSpanPaths(after,e);
+      if((p.length===1||q.length===1)&&!equalData(p,q))return false;
+      continue;
+    }
+    const p=diagnosticLayoutProof(before,a.file,d),q=diagnosticLayoutProof(after,b.file,e);
+    if(!p||!q||!equalData(p,q)||used.has(p.path))return false;
+    used.add(p.path);changed=true;
+  }
+  return changed;
 }

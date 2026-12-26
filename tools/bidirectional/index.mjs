@@ -3,7 +3,7 @@ import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
 import { nativeCandidateDescriptor, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
-import { canonicalFingerprint, fingerprint, compileUnit } from "./compiler.mjs";
+import { canonicalFingerprint, fingerprint, compileUnit, equivalentRoundTripDiagnosticLayout } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
 import { blockerIssues } from "../keywords.mjs";
 
@@ -145,7 +145,8 @@ export function roundTrip(source, moduleName, options = {}) {
   const same = equalData(semanticView(before), semanticView(after));
   // LIRA-98 canonical identity remains for independent differently quoted
   // sources. LIRA-137 native emission retains modeled module token spelling.
-  const stable = equalData(canonicalFingerprint(before.diagnostics, before.source), canonicalFingerprint(after.diagnostics, output.code));
+  const stable = equalData(canonicalFingerprint(before.diagnostics, before.source), canonicalFingerprint(after.diagnostics, output.code)) ||
+    (same&&!strictTrivia(before.ir)&&equivalentRoundTripDiagnosticLayout(before,after));
   if (!same || !stable) {
     const errors = [issue("emitter", same ? "diagnostics-changed" : "structure-changed",
       "TypeScript round trip changed " + (same ? "diagnostics" : "structure"), { target: "ts" })];
