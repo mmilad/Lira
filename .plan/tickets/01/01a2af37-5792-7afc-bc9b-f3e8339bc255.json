@@ -4,23 +4,31 @@
   "number": 200,
   "title": "Prove multiline compiler diagnostic excerpt equivalence without weakening gates (GitHub #115)",
   "kind": "bug",
-  "description": "API-04.diagnostic-equivalence. Exact reported multiline object argument TS2554 and TS2352 excerpt layout false refusal; distinguish real diagnostic code/message, multiplicity, compiler-covered source node and exact syntax from whitespace layout. Design bounded matching compiler node/coverage proof similar to D097 module specifier canonicalization, preserve raw diagnostics and spans, no generic whitespace trim, AST parentheses normalization, substring matching or ignoring diagnostic arrival/order. Negative adjacent same-code or changed-node/shape/phase, inserted parens, missing/added diagnostic, imported/supplied context and strict raw diagnostic gate. Only after #112-114. No readiness claim.",
-  "status": "todo",
+  "description": "API-04.diagnostic-equivalence. Exact issue #115 TS2554 false refusal from default roundTrip on valid parsed source whose normalized layout changes compiler diagnostic excerpt, no silent public convert corruption (public convert already returns TS+JSON). Authored reported original diagnostic ObjectLiteralExpression [61,77) raw multiline vs generated [75,83) compact, both exact unique IR /body/1/init/body/0/args/0 on ordinary direct call, semanticView IR+links equal and exact code/message. TS2352 authored object assertion {a:1} as string with only formatting inside entire exact AsExpression diagnostic range, same unique IR ts.as path, primitive or structural object type target. Outer printer parens outside diagnostic span do not affect this proof, added/removed parens or punctuation INSIDE diagnosed node remain explicit refusal (real Hono parentheses case may remain unsupported). Only default roundTrip pair-level fallback after existing semanticView equality and legacy canonicalFingerprint mismatch, never strict sourceTrivia or project/raw/D098 canonical normalization. Same diagnostic count and original compiler order, same complete code/message for every pair, unchanged raw excerpts remain exact (no global sorting or reordering), changed pairs only TS2554 exact compiler ObjectLiteralExpression direct ordinary modeled call argument with actual parent arguments ordinal, unique same IR /args/N path and modeled record/map object, no optional/spread/chain/new/opaque/guessed role, or TS2352 exact compiler AsExpression over object literal and corresponding unique modeled ts.as path. Reject unsupported descendants/ambiguous nodes/invalid partial or multicomponent range. Verify actual nonempty integer compiler start/end and diagnostic.text exact source.slice, actual getStart/end, unique same IR path and argument ordinal across before/generated, no reused diagnostic path or unrelated moved diagnostic. Exact contextual compiler getChildren token-tree kinds and raw leaf text including quote, punctuation, numeric/literal spelling, complete ordered nonoverlapping coverage and whitespace-only gaps; zero-width syntax lists not tokens, hidden comments/directives or token changes refuse. No global regex whitespace trim, cooked literal normalization, substring or AST paren normalization. Compiler syntax or recovery refusal stays unchanged. Unrelated raw diagnostic code/message/text unchanged in same order, if ownership known require unchanged path; no mixed canonical layout widening. Do not ignore changed code/message/diagnostic count, order or same-code adjacent moved path; two genuine same-code sibling diagnostic roots may pass only distinct same ordered paths. Preserve exact public diagnostic objects/ranges and existing canonicalFingerprint/fingerprint/project comparator/strict raw AST diagnostic checks. Default report may distinguish successful proven roundTrip from unchanged raw/canonical reporting of differing excerpts, no new public Result field. New bounded helper in existing compiler.mjs or separate internal leaf plus minimal index.mjs wiring, no public API or registry/CLI/playground changes. Current schema10 index.mjs has two pinned helper observations callable-self/trivia-line-gap, compiler.mjs no direct pin. Compare exact current/history, all actual49 and six partial digests, frozen6/closed/date-fns/type-fest and LIRA189 matrix; 18 current pinned TS files had zero isolated TS2554/2352. Expected no frozen/manifest changes, any verified pin succession separately reviewed after product approval. No full diagnostic/readiness claim.",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "acceptance": [
     {
-      "text": "Exact authored positive multiline same compiler node with unchanged diagnostic identity and raw range retained",
+      "text": "Actual reported TS2554 multiline exact compiler ObjectLiteralExpression argument and authored TS2352 object AsExpression layout cases roundTrip default succeeds only with exact source and generated diagnostic range/excerpt/code/full message, same unique IR role and same semantic IR+links, preserved raw diagnostic objects",
       "met": false
     },
     {
-      "text": "Negative changed code/message/AST/multiplicity/phase/span or ambiguous nodes refuse, strict raw diagnostic gate unchanged",
+      "text": "Ordered pairwise fallback proves same exact compiler contextual token tree/raw leaf lexemes and whitespace-only gaps, valid exact compiler node/range and unique same IR path/ordinal, genuine adjacent same-code distinct paths pass and forged/reordered/moved/changed diagnostic counts/messages/ranges/roles or ambiguous nodes refuse",
       "met": false
     },
     {
-      "text": "Independent exact review and actual strict integration/historical evidence parity",
+      "text": "Actual negative controls quote changes, comma/comment/inner parenthesis changes, unsupported partial/multi-node/optional/spread/call/other codes, syntax/recovery boundaries, unrelated changed raw excerpts and mixed reordered TS2554/2352 refuse, unchanged unrelated raw controls and existing D098 canonical behavior preserved",
+      "met": false
+    },
+    {
+      "text": "Strict canonical raw-equal source succeeds as before, strict multiline raw/AST refusal unchanged, public convert behavior and global raw/canonical/project reporting unchanged, no broader diagnostic or grouping normalization",
+      "met": false
+    },
+    {
+      "text": "Independent exact product review and actual strict15 real Chrome, installed Node/Deno, compare all manifest14 actual49 and schema10 actual6 outputs, preserve historical corpus/frozen receipts and explicit separately reviewed successor only for actual changed helper pins, no readiness claim",
       "met": false
     }
   ],
@@ -28,7 +36,7 @@
     "https://github.com/mmilad/Lira/issues/115"
   ],
   "createdAt": "2026-12-25T21:59:29.426Z",
-  "updatedAt": "2026-12-25T22:06:27.000Z",
+  "updatedAt": "2026-12-26T01:02:50.906Z",
   "repro": {
     "steps": [
       "Declare g():void and an arrow calling g with a multiline object literal",
@@ -37,5 +45,11 @@
     ],
     "expected": "Precisely proven equivalent diagnostic accepted while raw diagnostic facts and actual strict gates remain.",
     "actual": "Explicit default refusal even for same code/message and original compiler object syntax due to multiline layout."
+  },
+  "why": "Two independent exact d713a999 compiler preflights confirmed actual #115 same diagnostic identity but changed layout while semantic IR and links stay exact. Repro TS2554 exact object argument and TS2352 exact object AsExpression, with actual negative controls. Priority follows verified #112-114 and Claude #107 integration.",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T01:02:50.789Z",
+    "expiresAt": "2026-12-26T03:02:50.789Z"
   }
 }

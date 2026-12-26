@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afdf-3517-71b9-85ad-cb22a80bada7",
+  "ticketId": "01a2af37-5792-7afc-bc9b-f3e8339bc255",
+  "body": "DOT: Sole next claim after Claude #107 independently verified PR123 merged to develop 7e77b696f922676739e4ae4e7be071004b7c2a8a. Both independent read-only d713a999 preflights confirmed issue #115 exact compiler-owned example and narrow token-level equivalence, plus ordered negative cases. Re-run exact repro on new published base; change only default roundTrip pair-level gate for exact TS2554 ordinary modeled object argument and TS2352 object AsExpression layout differences, no global raw/canonical/project/strict change or inner grouping normalization. Existing public conversion succeeds already. Separate review for exact product and index pin succession; no other active Dot lease.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T01:02:50.647Z"
+}
