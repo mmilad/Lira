@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b0dc-7075-749c-8597-afbe9362f170",
+  "number": 228,
+  "title": "Preserve strictly proven bare array-binding arrow call argument (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-02.group-boundary and callable expression syntax distinct bounded direct member-call argument arrow lane related to LIRA196 (ordinary direct initializer scope explicitly excludes arguments). LIRA215, LIRA226 and LIRA227 complete prerequisites. Only actual immediate top-level coherent ordinary overload implementation signature group and actual direct no-else IfStatement with bare plain identifier guard uniquely checker-bound to implementation formal of exact boolean type, actual explicitly braced then Block containing one direct ExpressionStatement ordinary CallExpression whose complete modeled value is ts.expression/invoke. Narrow checked actual receiver root direct nonoptional ordinary Object.entries(single unique implementation formal ref) with actual standard compiler library Object symbol, resolved entries signature yielding array, direct plain identifier property-access forEach compiler library signature; no other receiver, generic type arguments, optional/index/computed/private/super or arbitrary member name. Actual sole direct bare ArrowFunction argument (not grouped/compiler-recovered), lexical sync expression body, exactly one plain untyped nonoptional/nonrest/noninitializer ArrayBindingPattern formal with exactly two distinct plain identifier BindingElements, no holes/rest/default/nested pattern/property aliases/decorators/unknown modifiers, exact source and modeled child spans/parent/real parens/brackets/comma/=> tokens and order. Exact compiler contextual callback signature from actual resolved forEach (actual tuple [string,unknown], index:number, array:[string,unknown][], returns void), exact checker binding/contextual type and actual ordinary direct call expression body to same genuine coherent overload group (actual recursive symbol and resolved signature from original actual signature declaration), first arg unique actual second binding element ref, second actual direct boolean primitive; no explicit type args, nested/grouped/arbitrary expression/other arrow scope, no guessed reference or unrelated source binder. Both exact original and generated direct roots, context and surviving complete signature group/implementation/direct guard/braced then/sole call/receiver/formal/arg arrow/pattern/elements/body and lexical checker origin proof required; no speculative orphan marker. Independent optional strict v3 overloadArrowArgumentSyntax:\"direct-overload-array-arrow-argument-v1\" private reader mode requiring existing exact overloadConditionSyntax (prior marker alone does not admit new lane), true-only bareArrowArgument metadata and exact actual compiler ArrowFunction text on existing structured lambda, narrow private branded exact expression projection only at proved argument; no global lambda emitter/group unwrapping, generic callback pipeline or public caller option, retain complete semantic structured lambda and fact paths. Guard forged/no-op metadata, owner, text, binder/child order shape and existing prior checked decode/source/raw AST/link/dx/IR/maps gates. Only changed new profile checked default JSON writer if needed, old direct/registered full Results JSON-only/dual and explicitly grouped args replay/refusal and prior v1/v2/v3/default/portable unchanged, actual previous reader refuses new profile. No unsupported context newly invalid JSON success. Actual pinned Immer common.ts group signature[5146,5198) impl[5199,5735), later If[5483,5721), guard deep[5487,5491) uniquely binds formal[5235,5256), actual direct bare ExpressionStatement/Call[5655,5721), callee[5655,5682), direct receiver Object.entries(obj)[5655,5674), actual obj ref[5670,5673) resolves formal[5225,5233), direct sole ArrowFunction[5683,5720), parameter ArrayBindingPattern[5684,5696), key[5685,5688), value[5690,5695), =>[5698,5700), body freeze(value,true)[5701,5720), recursive callee[5701,5707) checker same actual overload group/resolved original signature, callback value ref[5708,5713) uniquely binds [5690,5695). Actual library entries resolved lib.es2017.object.d.ts [1731,1796), forEach lib.es5.d.ts [65620,65708). Both independent exact postmerge f94e010 preflights: strongest bounded shell original signature/header + first genuine bare return + second genuine masked If/set + actual Object.freeze statement + authored explicit braces around actual later call with both line comments omitted + actual final return/helper. Sole generated arrow wrapper [396,397),[434,435) removal full raw AST/IR/5dx/23links exact, old direct/registered JSON-only true and dual false TS but checked valid JSON. Target this strongest shell full strict AST/dx/link/IR/maps/JSON/compile, actual full pinned mask-all read [5357,5373),[5495,5575),[5578,5652) only if direct site admitted (actual bare call remains separately unsupported, do not claim new marker there); original bare later call Block and header comments are independent next scopes. Actual strict no whole authentic freeze/file output claim. Authored contextual type and pair binding/false guard/getter/receiver/argument order/throw identity controls using authored samples only; no upstream runtime execution. Current schema14 index helper pins expected change if existing checked exact candidate needed, reviewed versioned successor with historical46/manifest14/all49+6/SDK retained only after exact independent approval, no automatic repin. Hosted strict15 before closure.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine Immer later callback is already fully structured. In the strongest bounded actual overload shell, only the writer-added argument wrapper differs, independently proven. This is a separate argument context from LIRA196, not a generic arrow rewrite or unbraced-call fix.",
+  "acceptance": [
+    {
+      "text": "Exact compiler coherent overload implementation/group and actual direct no-else braced If/unique boolean formal guard/sole direct ts.expression invoke/actual standard Object.entries unique formal argument and resolved library forEach callback, actual bare lexical sync ArrowFunction sole argument/2 distinct named untyped array bindings/direct recursive call and second binding+boolean args with exact types/binders/parent/token/source spans and modeled child proof, no unresolved/recovered or wider contexts",
+      "met": false
+    },
+    {
+      "text": "Orthogonal independent strict optional overloadArrowArgumentSyntax and true-only bareArrowArgument metadata+exact text at existing structured lambda under actual surviving complete owner proof, private branded exact argument projection only, no generic emitter or API/old profile expansion, no invalid marked JSON success",
+      "met": false
+    },
+    {
+      "text": "Actual strongest original-header first bare return/second masked chain/Object.freeze/later authored braced actual call/final return/helper shell full strict raw AST/dx/links/IR/maps/JSON/compile including actual expression+pattern+binding spans and existing prerequisites, actual full pinned mask-all read only and independent bare call/arrow-site refusal/trivia remain explicit, no whole-file claim",
+      "met": false
+    },
+    {
+      "text": "Authored contextual signature/type and pair lexical binding/false guard/receiver/getter/call/argument order and thrown identity, malformed/explicitly grouped/other owner/forgery negatives, actual previous reader rejection and old v1/v2/v3/default/portable unchanged, prior direct+registered JSON-only/dual complete Results and replay/refusal exact",
+      "met": false
+    },
+    {
+      "text": "Independent exact product and if necessary versioned evidence successor review plus hosted strict15, actual Chrome/pkg/SDK, frozen/closed/date-fns/type-fest actual49+6 unchanged, exact schema14 current24/history46 preserved except separately reviewed necessary pin successor, readiness false/null",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T05:39:26.453Z",
+  "updatedAt": "2026-12-26T05:39:34.759Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T05:39:34.639Z",
+    "expiresAt": "2026-12-26T06:39:34.639Z"
+  }
+}
