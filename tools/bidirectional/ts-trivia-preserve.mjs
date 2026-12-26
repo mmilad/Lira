@@ -213,10 +213,10 @@ const bareHeadWhitespace=text=>typeof text==='string'&&/^[ \t]*(?:\r\n|[\r\n\u20
 function ordinaryBareHeadLine(text){
   if(typeof text!=='string'||!text.startsWith('//')||/[\r\n\u2028\u2029@]/u.test(text))return false;
   const body=text.slice(2);
-  if(!body.trim()||/^[ \t]*[# !]/u.test(body.trimStart())||/(?:__PURE__|__NO_SIDE_EFFECTS__|sourceMappingURL|sourceURL|eslint|istanbul|webpack|vite-ignore|rollup|(?:c8|v8|nyc|coverage)\s+ignore|biome-ignore|prettier-ignore|deno-lint-ignore|(?:oxlint|tslint|stylelint)[-:])/iu.test(body))return false;
+  if(!body.trim()||text.startsWith('///')||/^[ \t]*(?:[#!]|\/+[ \t]*<|<)/u.test(body)||/(?:__PURE__|__NO_SIDE_EFFECTS__|sourceMappingURL|sourceURL|eslint|istanbul|webpack|vite-ignore|rollup|(?:c8|v8|nyc|coverage)\s+ignore|biome-ignore|prettier-ignore|deno-lint-ignore|(?:oxlint|tslint|stylelint)[-:])/iu.test(body))return false;
   // A numeric issue reference in ordinary prose is not a directive.
   // Unknown marker-like spellings, including a leading #, remain refused.
-  for(const m of body.matchAll(/#/gu))if(!/\S[ \t]+$/u.test(body.slice(0,m.index))||!/^#\d+\b/u.test(body.slice(m.index)))return false;
+  for(const m of body.matchAll(/#/gu))if(!/\S[ \t]+$/u.test(body.slice(0,m.index))||!/^#\d+(?=$|[ \t,.;:!?)}\]])/u.test(body.slice(m.index)))return false;
   return true;
 }
 export function overloadBareCallHeadGap(file,node,comments=compilerComments(file)){
