@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b0f0-cba6-7539-8ed1-981bcd30769d",
+  "ticketId": "01a2b0f0-c7c5-7cf8-927d-b3c17512108e",
+  "body": "Exact postmerge 8b00e75284a132bd67ea7118c7c4e03483071e17 recheck: actual compiler gap [5356,5373) contains only exact block[5357,5373), no doc/directive; only suffix mask in strongest braced later-call shell strict succeeds. Manual restoration at generated empty [235,235) preserves raw AST, default IR,5dx,23links; original strict still refuses exact suffix. Independent agreement. Later bare call and two head comments remain separate. No product edits before published plan.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T06:01:40.518Z"
+}
