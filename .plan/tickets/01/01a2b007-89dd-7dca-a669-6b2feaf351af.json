@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b007-89dd-7dca-a669-6b2feaf351af",
+  "number": 221,
+  "title": "Design bounded ordinary object-property comma-gap trivia (GitHub #116)",
+  "kind": "feature",
+  "description": "Actual Immer common.ts ordinary line comment [4502,4547) after comma in ObjectLiteralExpression [4454,4609), before PropertyAssignment enumerable [4553,4580) inside assignment/if/for. Separate expression property list with explicit comma separators and actual modeled property path, exact evaluation/order/receiver semantics and no arbitrary recursive trivia. Design-only first; no bundler annotations or generic gap punctuation changes; preserve strict original/generated AST/dx/link/maps and previous reader.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
+  "acceptance": [
+    {
+      "text": "Plan exact direct object-property owner and separator adjacency proof, actual first refusal and conservative negative controls before product work.",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-26T01:46:53.789Z",
+  "updatedAt": "2026-12-26T01:47:05.036Z",
+  "why": "The actual Immer ordinary comment after an object property comma needs its own compiler property-list and separator proof."
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b007-883a-7038-823f-67955c20879e",
+  "number": 220,
+  "title": "Design ordinary trivia in directly returned block-arrow body (GitHub #116)",
+  "kind": "feature",
+  "description": "Actual date-fns getRoundingMethod ordinary line comment [250,274) before ReturnStatement [279,312) in returned ArrowFunction [136,316), Block [156,316). Existing LIRA173 block-arrow initializer/assignment only. Plan specific direct returned modeled block arrow owner, exact compiler root/ReturnStatement/arrow/block spans and immediate statements/ASI/lexical receiver semantics, no arbitrary expression descent or broad arrow grouping changes. Not docs; no claim until measured design and independent test.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
+  "acceptance": [
+    {
+      "text": "Plan exact direct return-arrow owner proof and actual first-refusal/strict AST/dx/link/runtime controls without unrelated expression grouping changes.",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-26T01:46:53.370Z",
+  "updatedAt": "2026-12-26T01:47:04.880Z",
+  "why": "Actual returned-arrow comment is outside the already proven initializer/assignment arrow lanes; preserve lexical and evaluation semantics."
+}
