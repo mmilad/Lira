@@ -67,6 +67,7 @@ export const isBareAssignmentRhsMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bare
 export const hasBareAssignmentRhsMetadata=n=>contains(n,isBareAssignmentRhsMetadata);
 export const isBareArrowArgumentMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareArrowArgument");
 export const hasBareArrowArgumentMetadata=n=>contains(n,isBareArrowArgumentMetadata);
+export const hasBareOverloadCallMetadata=n=>contains(n,v=>isUnbracedThenMetadata(v)&&v.then?.[0]?.op==="ts.expression"&&isBareArrowArgumentMetadata(v.then[0].value?.args?.[0]));
 const checkedProjection = n => isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
@@ -145,6 +146,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadAssignmentReadMode]=ir.module.tsTrivia?.overloadAssignmentSyntax===strictOverloadAssignmentProfile;
     options[strictOverloadArrowArgumentReadMode]=ir.module.tsTrivia?.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile;
     options[strictOverloadConditionSuffixReadMode]=ir.module.tsTrivia?.overloadConditionSuffixSyntax===strictOverloadConditionSuffixProfile;
+    options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -214,7 +216,11 @@ export const strictUnbracedThenReadMode=Symbol("checked native unbraced then sta
 const unbracedThenCandidates=new WeakSet();
 export function strictUnbracedThenCandidate(value){
   const child=value?.then?.[0];
-  if(!exactFields(value,["op","condition","then","else","unbracedThen"])||value.op!=="if"||value.unbracedThen!==true||!value.condition||value.else!==null||!Array.isArray(value.then)||value.then.length!==1||!(child?.op==="return"&&child.value!=null||child?.op==="set"&&child.target?.kind==="index"&&child.value?.kind==="record"))throw Error("Invalid strict unbraced then statement");
+  // LIRA-230: only the already privately branded arrow argument of the
+  // exact library invoke may use the existing bare then writer. A generic
+  // strict expression candidate or arbitrary invoke is not sufficient.
+  const call=child?.value,receiver=call?.receiver,bareCall=child?.op==="ts.expression"&&exactFields(child,["op","value"])&&value.condition?.kind==="ref"&&call?.kind==="invoke"&&exactFields(call,["kind","receiver","name","args"])&&call.name==="forEach"&&call.args?.length===1&&bareArrowArgumentCandidates.has(call.args[0])&&receiver?.kind==="call"&&exactFields(receiver,["kind","callee","args"])&&receiver.callee?.kind==="member"&&receiver.callee.parts?.length===2&&receiver.callee.parts[0]==="Object"&&receiver.callee.parts[1]==="entries"&&receiver.args?.length===1&&receiver.args[0]?.kind==="ref";
+  if(!exactFields(value,["op","condition","then","else","unbracedThen"])||value.op!=="if"||value.unbracedThen!==true||!value.condition||value.else!==null||!Array.isArray(value.then)||value.then.length!==1||!(child?.op==="return"&&child.value!=null||child?.op==="set"&&child.target?.kind==="index"&&child.value?.kind==="record"||bareCall))throw Error("Invalid strict unbraced then statement");
   const candidate={op:"if",condition:value.condition,then:value.then,else:null};
   unbracedThenCandidates.add(candidate);return candidate;
 }
@@ -224,12 +230,18 @@ export const isStrictUnbracedThenCandidate=n=>objectNode(n)&&unbracedThenCandida
 // Only checked reimport may request this narrowly branded arrow spelling.
 export const strictOverloadArrowArgumentProfile="direct-overload-array-arrow-argument-v1";
 export const strictOverloadArrowArgumentReadMode=Symbol("checked direct overload array arrow argument");
+const bareArrowArgumentCandidates=new WeakSet();
 export function strictBareArrowArgumentCandidate(value){
   if(!exactFields(value,["kind","receiver","params","returns","expression","bareArrowArgument","text"])||value.kind!=="lambda"||value.receiver!=="lexical"||value.bareArrowArgument!==true||value.returns!==null||value.params?.length!==1||value.params[0]?.kind!=="ts.binding_parameter"||value.expression?.kind!=="call")throw Error("Invalid strict bare arrow argument");
-  return strictExpressionCandidate(value.text);
+  const candidate=strictExpressionCandidate(value.text);bareArrowArgumentCandidates.add(candidate);return candidate;
 }
 
 // LIRA-229: independent checked ordinary scalar condition suffix trivia.
 // Earlier overload condition/assignment documents do not activate it.
 export const strictOverloadConditionSuffixProfile="direct-overload-condition-suffix-v1";
 export const strictOverloadConditionSuffixReadMode=Symbol("checked direct overload condition suffix trivia");
+
+// LIRA-230: independent mode for the exact direct bare callback call then.
+// Previous braced argument and unbraced return/set modes cannot admit it.
+export const strictOverloadBareCallProfile="direct-overload-unbraced-arrow-call-v1";
+export const strictOverloadBareCallReadMode=Symbol("checked direct overload bare callback call");
