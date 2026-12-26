@@ -1512,6 +1512,11 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(signatures?.length!==1||checker.typeToString(contextual)!=="(value: [string, unknown], index: number, array: [string, unknown][]) => void"||checker.typeToString(checker.getTypeAtLocation(param))!=="[string, unknown]")return null;
     const body=arrow.body,bodyModel=lambda.expression,ownerSymbol=checker.getSymbolAtLocation(owner.name);
     if(!directCall(body,2)||!strictIdentifier(body.expression)||checker.getSymbolAtLocation(body.expression)!==ownerSymbol||!declarations.slice(0,-1).includes(checker.getResolvedSignature(body)?.declaration)||bodyModel?.kind!=="call"||origins.get(bodyModel)!==body||bodyModel.callee?.kind!=="ref"||bodyModel.callee.name!==owner.name.text||origins.get(bodyModel.callee)!==body.expression||bodyModel.args.length!==2||!strictIdentifier(body.arguments[0])||checker.getSymbolAtLocation(body.arguments[0])!==symbols[1]||bodyModel.args[0]?.kind!=="ref"||bodyModel.args[0].name!==pat.elements[1].name.text||origins.get(bodyModel.args[0])!==body.arguments[0]||![K.TrueKeyword,K.FalseKeyword].includes(body.arguments[1].kind)||bodyModel.args[1]?.kind!=="literal"||bodyModel.args[1].type!=="boolean"||bodyModel.args[1].value!==(body.arguments[1].kind===K.TrueKeyword)||origins.get(bodyModel.args[1])!==body.arguments[1])return null;
+    // A selected overload can be a compiler recovery signature even when
+    // declaration identity is exact. Reject actual call-resolution
+    // diagnostics in this call tree only, not unrelated source/body errors.
+    const callRecovery=new Set([2345,2349,2554,2555,2556,2575,2635,2684,2769]);
+    if(diagnostics.some(d=>callRecovery.has(d.code)&&d.start<root.end&&root.getStart(file)<d.end))return null;
     actualExpressionComments??=compilerComments(file);
     if(actualExpressionComments.some(c=>c.pos<n.end&&n.getStart(file)<c.end)||recoveredAmbiguousReference(n))return null;
     return {n,value,owner,declarations,earlier,guard,formal,block,statement,stmt,root,invoke,receiver,receiverModel,arrow,lambda,param,pat,mp,body,bodyModel};
