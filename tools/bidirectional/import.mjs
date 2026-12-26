@@ -983,27 +983,32 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   function directElseIfSite(root,inner){
     if(!directElseIfMode||!expressionMode||!ts.isIfStatement(inner)||inner.expression!==root)return null;
     const outer=inner.parent,block=outer?.parent,owner=block?.parent;
-    if(!ts.isIfStatement(outer)||outer.elseStatement!==inner||!ts.isBlock(block)||!ts.isFunctionDeclaration(owner)||owner.body!==block||owner.parent!==file||!owner.name||!strictIdentifier(owner.name)||owner.asteriskToken||owner.typeParameters||owner.modifiers?.some(t=>t.kind!==K.ExportKeyword)||owner.parameters.length!==3||!owner.parameters.every(p=>strictIdentifier(p.name)&&p.type&&!p.modifiers&&!p.questionToken&&!p.dotDotDotToken&&!p.initializer)||!unique(owner.name,owner)||owner.parameters.some(p=>!unique(p.name,p))||structurallyDiagnosedHeader(owner)||duplicateDiagnostics.some(d=>d.start<owner.end&&owner.getStart(file)<d.end))return null;
+    if(!ts.isIfStatement(outer)||outer.elseStatement!==inner||!ts.isBlock(block)||!ts.isFunctionDeclaration(owner)||owner.body!==block||owner.parent!==file||!owner.name||!strictIdentifier(owner.name)||owner.asteriskToken||owner.typeParameters||owner.modifiers?.some(t=>t.kind!==K.ExportKeyword)||owner.parameters.length!==3||owner.parameters.hasTrailingComma||!owner.parameters.every(p=>strictIdentifier(p.name)&&p.type&&!p.modifiers&&!p.questionToken&&!p.dotDotDotToken&&!p.initializer)||!unique(owner.name,owner)||owner.parameters.some(p=>!unique(p.name,p))||structurallyDiagnosedHeader(owner)||duplicateDiagnostics.some(d=>d.start<owner.end&&owner.getStart(file)<d.end))return null;
     function unique(id,d){const sym=checker.getSymbolAtLocation(id);return sym?.declarations?.length===1&&sym.declarations[0]===d&&d?.name&&strictIdentifier(d.name)&&!diagnosedName(d.name);}
     function clean(a,b){return /^\s*$/u.test(source.slice(a,b));}
     function real(t,k,text){return t?.kind===k&&t.getText(file)===text;}
+    function exactCall(n){
+      if(!ts.isCallExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||n.typeArguments||n.arguments.hasTrailingComma)return false;
+      const c=n.getChildren(file),list=c[2],parts=list?.getChildren(file);
+      return c.length===4&&c[0]===n.expression&&real(c[1],K.OpenParenToken,"(")&&list.kind===K.SyntaxList&&real(c[3],K.CloseParenToken,")")&&list.pos===n.arguments.pos&&list.end===n.arguments.end&&parts.length===Math.max(0,2*n.arguments.length-1)&&parts.every((x,k)=>k%2?real(x,K.CommaToken,","):x===n.arguments[k/2]);
+    }
     function member(n){return ts.isPropertyAccessExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&strictIdentifier(n.expression)&&strictIdentifier(n.name)&&n.getChildren(file).length===3&&real(n.getChildren(file)[1],K.DotToken,".");}
     function condition(n){const e=n.expression,c=n.getChildren(file);return c.length===7&&real(c[0],K.IfKeyword,"if")&&real(c[1],K.OpenParenToken,"(")&&c[2]===e&&real(c[3],K.CloseParenToken,")")&&c[4]===n.thenStatement&&real(c[5],K.ElseKeyword,"else")&&c[6]===n.elseStatement&&n.elseStatement.parent===n&&n.thenStatement.parent===n&&e.parent===n&&clean(c[3].end,c[4].getStart(file))&&clean(c[4].end,c[5].getStart(file))&&clean(c[5].end,c[6].getStart(file))&&ts.isBinaryExpression(e)&&real(e.operatorToken,K.EqualsEqualsEqualsToken,"===")&&e.getChildren(file).length===3&&strictIdentifier(e.left)&&member(e.right)&&e.left.parent===e&&e.right.parent===e;}
     if(!inner.elseStatement||!condition(outer)||!condition(inner)||outer.end!==inner.end||inner.end!==inner.elseStatement.end||!ts.isBlock(inner.thenStatement))return null;
     const j=block.statements.indexOf(outer),declaration=block.statements[j-1];
-    if(j<1||!ts.isVariableStatement(declaration)||declaration.parent!==block||declaration.modifiers||!(declaration.declarationList.flags&ts.NodeFlags.Const)||declaration.declarationList.declarations.length!==1)return null;
+    if(j<1||!ts.isVariableStatement(declaration)||declaration.parent!==block||declaration.modifiers||!(declaration.declarationList.flags&ts.NodeFlags.Const)||declaration.declarationList.declarations.length!==1||!clean(declaration.end,outer.getStart(file))||(!real(declaration.getLastToken(file),K.SemicolonToken,";")&&!/[\r\n\u2028\u2029]/u.test(source.slice(declaration.end,outer.getStart(file)))))return null;
     const local=declaration.declarationList.declarations[0],init=local.initializer,formals=owner.parameters;
-    if(!strictIdentifier(local.name)||local.type||local.exclamationToken||!unique(local.name,local)||!init||!ts.isCallExpression(init)||!strictIdentifier(init.expression)||init.questionDotToken||ts.isOptionalChain(init)||init.typeArguments||init.arguments.length!==1||!strictIdentifier(init.arguments[0])||!unique(init.arguments[0],formals[0])||!unique(outer.expression.left,local)||!unique(root.left,local))return null;
+    if(!strictIdentifier(local.name)||local.type||local.exclamationToken||!unique(local.name,local)||!init||!exactCall(init)||!strictIdentifier(init.expression)||init.arguments.length!==1||!strictIdentifier(init.arguments[0])||!unique(init.arguments[0],formals[0])||!unique(outer.expression.left,local)||!unique(root.left,local))return null;
     const left=outer.expression.right,right=root.right;
     const sameReceiver=checker.getSymbolAtLocation(left.expression),receiver=sameReceiver?.declarations?.[0],helperSymbol=checker.getSymbolAtLocation(init.expression),helper=helperSymbol?.declarations?.[0];
     if(!receiver||!helper||!unique(left.expression,receiver)||!unique(right.expression,receiver)||!unique(init.expression,helper)||left.name.text===right.name.text||receiver.getSourceFile()!==file||helper.getSourceFile()!==file)return null;
     function importBinding(d){
       if(!ts.isImportSpecifier(d)||d.isTypeOnly||d.propertyName||!strictIdentifier(d.name))return false;
       const clause=d.parent?.parent,im=clause?.parent;
-      return ts.isImportClause(clause)&&!clause.isTypeOnly&&ts.isImportDeclaration(im)&&im.parent===file&&ts.isStringLiteral(im.moduleSpecifier)&&!duplicateDiagnostics.some(x=>x.start<d.end&&d.getStart(file)<x.end);
+      return ts.isImportClause(clause)&&!clause.isTypeOnly&&ts.isImportDeclaration(im)&&im.parent===file&&ts.isStringLiteral(im.moduleSpecifier)&&!im.attributes&&!im.assertClause&&!diagnostics.some(x=>x.start<im.end&&im.getStart(file)<x.end&&!( [2307,2792].includes(x.code)&&x.start===im.moduleSpecifier.getStart(file)&&x.end===im.moduleSpecifier.end));
     }
     if(ts.isEnumDeclaration(receiver)){
-      if(receiver.parent!==file||!unique(receiver.name,receiver)||duplicateDiagnostics.some(d=>d.start<receiver.end&&receiver.getStart(file)<d.end)||![left,right].every(m=>receiver.members.filter(e=>strictIdentifier(e.name)&&e.name.text===m.name.text).length===1))return null;
+      if(receiver.parent!==file||!unique(receiver.name,receiver)||diagnostics.some(d=>d.start<receiver.end&&receiver.getStart(file)<d.end)||![left,right].every(m=>{const members=receiver.members.filter(e=>strictIdentifier(e.name)&&e.name.text===m.name.text);return members.length===1&&unique(m.name,members[0]);}))return null;
     }else if(!importBinding(receiver))return null;
     if(ts.isFunctionDeclaration(helper)){
       if(helper.parent!==file||!helper.body||helper.asteriskToken||helper.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!unique(helper.name,helper)||structurallyDiagnosedHeader(helper)||duplicateDiagnostics.some(d=>inDeclarationHeader(d,helper))||checker.getResolvedSignature(init)?.declaration!==helper)return null;
@@ -1027,7 +1032,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     const next=block.statements[j+1]??block.getLastToken(file);
     const a=sole(outer.thenStatement,outer,outer.getChildren(file)[5]),b=sole(inner.thenStatement,inner,inner.getChildren(file)[5]),c=sole(inner.elseStatement,inner,next);
     if(!a||!b||!c)return null;
-    function call(e,params){return ts.isCallExpression(e)&&!e.questionDotToken&&!ts.isOptionalChain(e)&&!e.typeArguments&&member(e.expression)&&unique(e.expression.expression,formals[0])&&e.arguments.length===params.length&&e.arguments.every((x,k)=>strictIdentifier(x)&&unique(x,formals[params[k]]));}
+    function call(e,params){return exactCall(e)&&member(e.expression)&&unique(e.expression.expression,formals[0])&&e.arguments.length===params.length&&e.arguments.every((x,k)=>strictIdentifier(x)&&unique(x,formals[params[k]]));}
     const e=c.expression;
     if(!call(a.expression,[1,2])||!call(b.expression,[2])||!ts.isBinaryExpression(e)||!real(e.operatorToken,K.EqualsToken,"=")||!ts.isElementAccessExpression(e.left)||e.left.questionDotToken||ts.isOptionalChain(e.left)||!strictIdentifier(e.left.expression)||!strictIdentifier(e.left.argumentExpression)||!strictIdentifier(e.right)||!unique(e.left.expression,formals[0])||!unique(e.left.argumentExpression,formals[1])||!unique(e.right,formals[2]))return null;
     // Reject actual diagnostics within the proved declaration and site, not
