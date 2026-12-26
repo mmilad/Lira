@@ -180,6 +180,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictEachArrowReadMode]=ir.module.tsTrivia?.eachArrowSyntax===strictEachArrowProfile;
     options[strictBooleanGuardReadMode]=ir.module.tsTrivia?.booleanGuardSyntax===strictBooleanGuardProfile;
     options[strictCompoundBooleanReturnReadMode]=ir.module.tsTrivia?.compoundBooleanReturnSyntax===strictCompoundBooleanReturnProfile;
+    options[strictWhileConditionReadMode]=ir.module.tsTrivia?.whileConditionSyntax===strictWhileConditionProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -366,3 +367,9 @@ export function strictCompoundBooleanReturnCandidate(value){
   if(!exactFields(value,["op","value","compoundBooleanReturn","text","groupOpen","groupClose"])||value.op!=="return"||value.compoundBooleanReturn!==true||value.value?.kind!=="binary"||!["and","or"].includes(value.value.op)||typeof value.text!=="string"||!value.text.startsWith("(")||!value.text.endsWith(")")||value.groupOpen!=="("||value.groupClose!==")")throw Error("Invalid strict compound boolean return");
   return {op:"return",value:strictExpressionCandidate(value.text)};
 }
+
+// LIRA-195: the existing checked grouped binary projection, used only
+// by the independent, compiler-proved direct while condition profile.
+export const strictWhileConditionProfile="direct-while-condition-v1";
+export const strictWhileConditionReadMode=Symbol("checked direct while condition");
+export const hasWhileConditionMetadata=n=>contains(n,v=>objectNode(v)&&Object.hasOwn(v,"bareWhileCondition"));

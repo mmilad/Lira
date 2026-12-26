@@ -181,7 +181,7 @@ export type NativeYield = {kind:"ts.yield";delegate:boolean;expr:Expression|null
 export type NativeAwait = {kind:"ts.await";expr:Expression;text:string};
 /** Checked native expression spelling, explicit grouping and structured operands. */
 export type NativeGroupedExpression =
-  | {kind:"ts.grouped_binary";operator:"+"|"-"|"*"|"/"|"<"|">"|"<="|">="|"==="|"!=="|"&&"|"||";left:Expression;right:Expression;text:string}
+  | {kind:"ts.grouped_binary";operator:"+"|"-"|"*"|"/"|"<"|">"|"<="|">="|"==="|"!=="|"&&"|"||";left:Expression;right:Expression;text:string;bareWhileCondition?:true}
   | {kind:"ts.grouped_unary";operator:"!"|"-";expr:Expression;text:string}
   | {kind:"ts.grouped_conditional";condition:Expression;question:"?";then:Expression;colon:":";else:Expression;text:string}
   | {kind:"ts.expression_group";open:"(";expr:Expression;close:")";text:string};
@@ -344,6 +344,7 @@ export interface NativeSourceTrivia {
   eachArrowSyntax?: "direct-each-arrow-v1";
   booleanGuardSyntax?: "direct-boolean-guard-v1";
   compoundBooleanReturnSyntax?: "direct-compound-boolean-return-v1";
+  whileConditionSyntax?: "direct-while-condition-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];
