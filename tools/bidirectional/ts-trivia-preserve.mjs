@@ -4,7 +4,7 @@
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
-import { retainedNativeText, strictBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile, strictBareReturnedArrowProfile, strictReturnedArrowConditionalProfile, hasBareReturnedArrowMetadata } from './native-projections.mjs';
+import { retainedNativeText, strictBinderProfile, strictConstructorBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile, strictBareReturnedArrowProfile, strictReturnedArrowConditionalProfile, hasBareReturnedArrowMetadata } from './native-projections.mjs';
 
 const own=(o,k)=>!!o&&Object.hasOwn(o,k);
 const whitespace=text=>typeof text==='string'&&/^\s*$/u.test(text);
@@ -476,7 +476,7 @@ function validComment(p){
 }
 export function validateSourceTrivia(ir){
   const t=ir?.module?.tsTrivia;
-  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[]),...(own(t,'returnArrowSyntax')?['returnArrowSyntax']:[]),...(own(t,'returnedArrowConditionalSyntax')?['returnedArrowConditionalSyntax']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||own(t,'returnArrowSyntax')&&t.returnArrowSyntax!==strictBareReturnedArrowProfile||own(t,'returnedArrowConditionalSyntax')&&(t.returnedArrowConditionalSyntax!==strictReturnedArrowConditionalProfile||t.returnArrowSyntax!==strictBareReturnedArrowProfile)||hasBareReturnedArrowMetadata(ir)!==(t.returnArrowSyntax===strictBareReturnedArrowProfile)||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
+  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'constructorBinderSyntax')?['constructorBinderSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[]),...(own(t,'returnArrowSyntax')?['returnArrowSyntax']:[]),...(own(t,'returnedArrowConditionalSyntax')?['returnedArrowConditionalSyntax']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||own(t,'constructorBinderSyntax')&&t.constructorBinderSyntax!==strictConstructorBinderProfile||own(t,'returnArrowSyntax')&&t.returnArrowSyntax!==strictBareReturnedArrowProfile||own(t,'returnedArrowConditionalSyntax')&&(t.returnedArrowConditionalSyntax!==strictReturnedArrowConditionalProfile||t.returnArrowSyntax!==strictBareReturnedArrowProfile)||hasBareReturnedArrowMetadata(ir)!==(t.returnArrowSyntax===strictBareReturnedArrowProfile)||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
   let last;
   for(const g of t.gaps){
     const nested=own(g,'owner'),list=nested?ownerList(ir,g.owner):{items:ir.body,order:[]};

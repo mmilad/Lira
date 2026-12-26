@@ -122,10 +122,13 @@ export const hasNativeConstructorOperatorDefault = n => contains(n, v =>
 // A v3 document without this marker must continue to use its original reader.
 export const strictBinderProfile = "function-binders-v1";
 export const strictBinderReadMode = Symbol("checked native function binder reader");
+export const strictConstructorBinderProfile = "parameter-property-nested-binders-v1";
+export const strictConstructorBinderReadMode = Symbol("checked native constructor parameter-property binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
   const options={externals:!!ir.module.externals,[signedLiteralReadMode]:hasNativeSignedLiteral(ir)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
+    options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;
     options[strictExpressionReadMode]=[strictExpressionProfile,strictDefaultExpressionProfile].includes(ir.module.tsTrivia?.exprSyntax);
     options[strictDefaultExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
     options[strictBareReturnedArrowReadMode]=ir.module.tsTrivia?.returnArrowSyntax===strictBareReturnedArrowProfile;
