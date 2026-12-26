@@ -1259,6 +1259,22 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(!unbracedThenMode||n.elseStatement||ts.isBlock(n.thenStatement)||n.thenStatement.parent!==n||n.expression.parent!==n||value.then.length!==1||origins.get(value.condition)!==n.expression||origins.get(value.then[0])!==n.thenStatement||containsOpaque(value))return null;
     const then=n.thenStatement,child=value.then[0],block=n.parent;
     if(!ts.isBlock(block)||!block.statements.includes(n)||then.end!==n.end)return null;
+    // The ordinary printer adds groups around shared binary/conditional and
+    // several other expressions. If that changed the direct compiler root,
+    // checked reimport would lose this marker. Admit only stable direct
+    // expression forms, or the pre-existing independently checked exact
+    // grouped condition. Never widen expression grouping in this lane.
+    function stableDirect(node,model,grouped=false){
+      if(!node||!model||origins.get(model)!==node)return false;
+      if(grouped&&strictExpressions.has(model))return model.text===node.getText(file);
+      if(model.kind==="literal")return ts.isStringLiteral(node)||ts.isNumericLiteral(node)&&Number.isFinite(Number(node.text))||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(node.kind);
+      if(model.kind==="ref")return (strictIdentifier(node)||node.kind===K.ThisKeyword)&&model.name===node.getText(file);
+      if(model.kind==="member")return ts.isPropertyAccessExpression(node)&&strictSimpleReceiver(node)&&model.parts.join(".")===node.getText(file);
+      if(model.kind==="call")return ts.isCallExpression(node)&&!node.questionDotToken&&!ts.isOptionalChain(node)&&!node.typeArguments&&["ref","member"].includes(model.callee?.kind)&&stableDirect(node.expression,model.callee)&&node.arguments.length===model.args.length&&node.arguments.every((arg,i)=>stableDirect(arg,model.args[i]));
+      if(model.kind==="index")return ts.isElementAccessExpression(node)&&!node.questionDotToken&&!ts.isOptionalChain(node)&&stableDirect(node.expression,model.target)&&stableDirect(node.argumentExpression,model.index);
+      return false;
+    }
+    if(!stableDirect(n.expression,value.condition,true))return null;
     const blank=text=>/^\s*$/u.test(text),lineBreak=text=>/[\r\n\u2028\u2029]/u.test(text);
     // The existing compiler tree, not a guessed semicolon, proves this
     // original branch boundary. For ASI admit only an actual next variable
@@ -1275,10 +1291,10 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(actualExpressionComments.some(c=>c.pos<then.getStart(file)&&n.getStart(file)<c.end))return null;
     if(ts.isReturnStatement(then)){
       const keyword=then.getFirstToken(file);
-      if(child.op!=="return"||!then.expression||then.expression.parent!==then||!child.value||origins.get(child.value)!==then.expression||keyword?.kind!==K.ReturnKeyword||!/^[ \t]*$/u.test(source.slice(keyword.end,then.expression.getStart(file)))||actualExpressionComments.some(c=>c.pos<then.end&&then.getStart(file)<c.end))return null;
+      if(child.op!=="return"||!then.expression||then.expression.parent!==then||!stableDirect(then.expression,child.value)||keyword?.kind!==K.ReturnKeyword||!/^[ \t]*$/u.test(source.slice(keyword.end,then.expression.getStart(file)))||actualExpressionComments.some(c=>c.pos<then.end&&then.getStart(file)<c.end))return null;
     }else if(ts.isExpressionStatement(then)){
       const e=then.expression;
-      if(child.op!=="set"||child.target?.kind!=="index"||child.value?.kind!=="record"||!ts.isBinaryExpression(e)||e.parent!==then||e.operatorToken.kind!==K.EqualsToken||!ts.isElementAccessExpression(e.left)||!ts.isObjectLiteralExpression(e.right)||e.left.parent!==e||e.right.parent!==e||origins.get(child.target)!==e.left||origins.get(child.value)!==e.right||!e.right.properties.length||!e.right.properties.every(p=>ts.isPropertyAssignment(p)&&strictIdentifier(p.name))||actualExpressionComments.some(c=>c.pos<e.right.getStart(file)&&then.getStart(file)<c.end))return null;
+      if(child.op!=="set"||child.target?.kind!=="index"||child.value?.kind!=="record"||!ts.isBinaryExpression(e)||e.parent!==then||e.operatorToken.kind!==K.EqualsToken||!ts.isElementAccessExpression(e.left)||!ts.isObjectLiteralExpression(e.right)||e.left.parent!==e||e.right.parent!==e||!stableDirect(e.left,child.target)||origins.get(child.value)!==e.right||!e.right.properties.length||e.right.properties.length!==child.value.fields.length||!e.right.properties.every((p,i)=>ts.isPropertyAssignment(p)&&strictIdentifier(p.name)&&child.value.fields[i].name===p.name.text&&stableDirect(p.initializer,child.value.fields[i].value))||actualExpressionComments.some(c=>c.pos<e.right.getStart(file)&&then.getStart(file)<c.end))return null;
     }else return null;
     // Build the exact real Block ancestry now; verify that its corresponding
     // modeled child lists still survive in lockstep after root modeling.
