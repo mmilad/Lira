@@ -5,31 +5,51 @@
   "title": "Route CLI and playground through separate built-in registry roles (GitHub #107)",
   "kind": "task",
   "description": "Phase B only after independently approved #106 separate source/target registry. External Claude candidate pending handoff, no Dot claim. CLI tools/lira.mjs and playground preview/typescript/worker use fixed legacy optional entry today. Route through createLira/private roles with exact existing CLI validation, output, error/exit and absent parser behavior; omit absent undefined options rather than pass through scoped request JSON. Native check roundTrip path preserved. Lazy browser workers and explicit serve allowlist needed modules, optional parsers only on demand; real Chrome test. Correct outdated docs sentence saying no plugin API. Exact root portable path tested, no public registry/contract or external reader widening, separate checked PR.",
-  "status": "todo",
+  "status": "done",
   "priority": "normal",
   "labels": [
-    "external-claude-active"
+    "verified"
   ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
   "acceptance": [
     {
       "text": "CLI and playground convert through validated registry with existing result/error/output/exit and optional parser lazy loading unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Real browser actual Chrome and serve allowlist tests, outdated docs corrected",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent product review/fresh installed Node/Deno/strict gate and historical pin verification",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/107"
   ],
   "createdAt": "2026-12-25T21:59:32.638Z",
-  "updatedAt": "2026-12-26T00:03:37.300Z",
-  "why": "CLI and playground should consume the same validated registry as API users once separate reader/writer registration is independently proven."
+  "updatedAt": "2026-12-26T01:00:33.981Z",
+  "why": "CLI and playground should consume the same validated registry as API users once separate reader/writer registration is independently proven.",
+  "assignee": null,
+  "outcome": {
+    "summary": "Claude completed private registry routing for CLI and playground; Dot independently reviewed exact combined PR123 and hosted integration. Existing CLI exits, optional parser behavior, and browser preview contract preserved.",
+    "verifiedBy": "Exact 51faa21f5d90ae134a41d2d0503d23382b188da6/tree a640f2a901e81f0af5bd18d57d03f048dea96745 strict15 full1129/1129 actual Chrome, package52, Node/Deno parity, 51 focused and 154 exact CLI controls, manifest14 actual49 and schema10 actual6 unchanged per-ID.",
+    "changedFiles": [
+      "docs/conversion-api.md",
+      "playground/preview.mjs",
+      "playground/typescript.mjs",
+      "playground/worker.mjs",
+      "test/api/cli.test.mjs",
+      "test/playground.test.mjs",
+      "tools/lira.mjs",
+      "tools/serve.mjs"
+    ],
+    "commits": [
+      "91212aba0ddbf6c11336931963a0c6c0f1e8e9be",
+      "51faa21f5d90ae134a41d2d0503d23382b188da6"
+    ]
+  },
+  "completedAt": "2026-12-26T01:00:33.696Z"
 }
