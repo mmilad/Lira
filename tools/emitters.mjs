@@ -2,7 +2,7 @@ import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/mod
 import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
 export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
-import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate } from "./bidirectional/native-projections.mjs";
+import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -849,6 +849,7 @@ function emitTsStmtRaw(stmt, indent) {
   if (stmt.op === "opaque") return pad + stmt.text;
   if (stmt.op === "return") {
     if (stmt.value == null) return `${pad}return;`;
+    if(isStrictBareReturnedArrowCandidate(stmt))return `${pad}return ${emitTsLambda(stmt.value)};`;
     return `${pad}return ${emitTsExpr(stmt.value)};`;
   }
   if (stmt.op === "throw") {

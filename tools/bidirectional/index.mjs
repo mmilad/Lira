@@ -1,7 +1,7 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
-import { nativeCandidateDescriptor, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
+import { nativeCandidateDescriptor, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, isBareReturnedArrowMetadata, hasBareReturnedArrowMetadata, strictBareReturnedArrowCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit, equivalentRoundTripDiagnosticLayout } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
@@ -29,6 +29,11 @@ function blocked(target, reason) {
 // all original IR fields agree. No caller-supplied verifier or bypass.
 function nativeDeclarationCandidate(value,strict=false) {
   if(!value||typeof value!=="object")return value;
+  if(isBareReturnedArrowMetadata(value)){
+    if(!strict)throw Error("Bare returned arrow requires strict TypeScript trivia");
+    const mapped=Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)]));
+    return strictBareReturnedArrowCandidate(mapped);
+  }
   if(isStrictGroupedExpression(value))return strictExpressionCandidate(value.text);
   if(isNativeSignedLiteral(value)){
     if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native signed literal spelling");
@@ -71,6 +76,7 @@ export function emit(ir, target = "ts", { entry = false, source } = {}) {
   try {
     const imported = "sourceKind" in ir.module;
     if(strictTrivia(ir))validateSourceTrivia(ir);
+    else if(hasBareReturnedArrowMetadata(ir))return blocked(target,"Bare returned arrow requires strict TypeScript trivia");
     if (entry && (imported || target === "dsl")) return blocked(target, "Entry calls require Lira input and a code target");
     const keywordIssues = blockerIssues(ir, target === "dsl" ? "lira" : target, outputIssue, target);
     if (keywordIssues.length) return { code: null, errors: keywordIssues, issues: keywordIssues };
