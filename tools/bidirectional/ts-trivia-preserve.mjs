@@ -4,7 +4,7 @@
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
-import { retainedNativeText, strictBinderProfile, strictConstructorBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile, strictBareReturnedArrowProfile, strictReturnedArrowConditionalProfile, strictUnbracedThenProfile, strictOverloadConditionProfile, strictOverloadReturnProfile, strictOverloadAssignmentProfile, strictOverloadArrowArgumentProfile, hasBareArrowArgumentMetadata, hasBareAssignmentRhsMetadata, hasUnbracedThenMetadata, hasBareReturnedArrowMetadata } from './native-projections.mjs';
+import { retainedNativeText, strictBinderProfile, strictConstructorBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile, strictBareReturnedArrowProfile, strictReturnedArrowConditionalProfile, strictUnbracedThenProfile, strictOverloadConditionProfile, strictOverloadReturnProfile, strictOverloadAssignmentProfile, strictOverloadArrowArgumentProfile, strictOverloadConditionSuffixProfile, hasBareArrowArgumentMetadata, hasBareAssignmentRhsMetadata, hasUnbracedThenMetadata, hasBareReturnedArrowMetadata } from './native-projections.mjs';
 
 const own=(o,k)=>!!o&&Object.hasOwn(o,k);
 const whitespace=text=>typeof text==='string'&&/^\s*$/u.test(text);
@@ -130,6 +130,74 @@ function recordFieldOwner(ir,path){
   const parent=ownerList(ir,ifPath+'/then');
   if(!parent||parent.items!==node.then)return null;
   return {items:record.fields,order:[...parent.order,1,0],recordFields:true};
+}
+// LIRA-229: a scalar condition suffix, deliberately not a statement list
+// and never represented by a fictitious array child or delimiter IR node.
+function conditionSuffixModel(ir,path){
+  const found=typeof path==='string'&&/^\/body\/(0|[1-9]\d*)\/body\/(0|[1-9]\d*)$/u.exec(path);
+  if(!found)return null;
+  const i=Number(found[1]),j=Number(found[2]),fn=ir.body[i],node=fn?.body?.[j],set=node?.then?.[0],value=set?.value;
+  if(!Number.isSafeInteger(i)||!Number.isSafeInteger(j)||fn?.op!=='define'||fn.kind!=='function'||typeof fn.name!=='string'||retainedNativeText(fn)!==undefined||!Array.isArray(fn.body)||ir.body[i-1]?.op!=='ts.signature'||ir.body[i-1]?.name!==fn.name||node?.op!=='if'||node.unbracedThen||node.else!==null||!node.condition||typeof node.condition.text!=='string'||!['ts.grouped_binary','ts.expression_group'].includes(node.condition.kind)||!Array.isArray(node.then)||node.then.length!==1||set?.op!=='set'||set.target?.kind!=='member'||value?.kind!=='ts.assignment_expression'||value.operator!=='='||value.bareAssignmentRhs!==true)return null;
+  return {i,j,fn,node,set,value};
+}
+const suffixWhitespace=text=>whitespace(text)&&!/[\r\n\u2028\u2029]/u.test(text);
+// No documentation, protected directive, bundler/coverage/lint annotation,
+// or multiline token enters this new lane. Conservatively refuse marker-like
+// spellings rather than infer an ordinary comment from an unknown annotation.
+const ordinarySuffixBlock=text=>typeof text==='string'&&text.startsWith('/*')&&!text.startsWith('/**')&&!text.startsWith('/*!')&&text.indexOf('*/',2)===text.length-2&&text.length>=4&&!/[\r\n\u2028\u2029@#]/u.test(text)&&!/(?:__PURE__|__NO_SIDE_EFFECTS__|sourceMappingURL|sourceURL|eslint|istanbul|webpack|vite-ignore|rollup|c8 ignore|biome-ignore|prettier-ignore)/iu.test(text);
+// Shared compiler token proof: the importer may allow a suffix only before
+// the actual closing parenthesis. The collector and generated reproof use
+// exactly the same boundary. Empty whitespace is allowed for insertion only.
+export function overloadConditionSuffixGap(file,node,comments=compilerComments(file)){
+  if(!ts.isIfStatement(node)||node.elseStatement||!ts.isBlock(node.thenStatement)||node.expression.parent!==node||node.thenStatement.parent!==node)return null;
+  const t=node.getChildren(file),close=t[3],text=file.text;
+  if(t.length!==5||t[0].kind!==ts.SyntaxKind.IfKeyword||t[0].getText(file)!=='if'||t[1].kind!==ts.SyntaxKind.OpenParenToken||t[1].getText(file)!=='('||t[2]!==node.expression||close.kind!==ts.SyntaxKind.CloseParenToken||close.getText(file)!==')'||t[4]!==node.thenStatement)return null;
+  const start=node.expression.end,end=close.getStart(file);
+  if(start>end)return null;
+  const range={start,end},group=comments.filter(c=>c.pos<end&&start<c.end);
+  if(!group.length)return suffixWhitespace(text.slice(start,end))?range:null;
+  if(group.length!==1)return null;
+  const comment=group[0];
+  if(!contains(range,comment)||comment.kind!==ts.SyntaxKind.MultiLineCommentTrivia||!ordinarySuffixBlock(text.slice(comment.pos,comment.end))||!suffixWhitespace(text.slice(start,comment.pos))||!suffixWhitespace(text.slice(comment.end,end))||compilerDocAttachments(file).some(d=>d.start===comment.pos&&d.end===comment.end)||sourceDirectives(file).some(d=>d.start<comment.end&&comment.pos<d.end))return null;
+  return {...range,comment};
+}
+function conditionSuffixOwners(file,ir,spans,top,comments){
+  const out=[],match=(n,path)=>!!n&&spans[path]?.start===n.getStart(file)&&spans[path]?.end===n.end;
+  for(const a of top){
+    const fn=a.node,model=a.model,path=a.path;
+    if(!path||!model||model.op!=='define'||model.kind!=='function'||!ts.isFunctionDeclaration(fn)||fn.parent!==file||!fn.name||!ts.isIdentifier(fn.name)||fn.name.getText(file)!==model.name||fn.name.text!==model.name||!fn.body||!ts.isBlock(fn.body)||fn.body.parent!==fn||!Array.isArray(model.body)||fn.body.statements.length!==model.body.length||!fn.body.statements.every((n,i)=>n.parent===fn.body&&match(n,path+'/body/'+i))||fn.parameters.length!==model.params?.length||!fn.parameters.every((p,i)=>p.parent===fn&&ts.isIdentifier(p.name)&&p.name.getText(file)===model.params[i].name&&match(p,path+'/params/'+i)))continue;
+    const root=Number(path.slice(6)),actualIndex=file.statements.indexOf(fn);
+    let count=0;
+    for(let i=root-1,k=actualIndex-1;i>=0&&k>=0&&ir.body[i]?.op==='ts.signature'&&ir.body[i].name===model.name;i--,k--){
+      const d=file.statements[k],p=rootPath(i),m=ir.body[i];
+      if(!ts.isFunctionDeclaration(d)||d.parent!==file||d.body||!d.name||!ts.isIdentifier(d.name)||d.name.getText(file)!==model.name||!match(d,p)||d.parameters.length!==m.params?.length||!d.parameters.every((v,l)=>v.parent===d&&ts.isIdentifier(v.name)&&v.name.getText(file)===m.params[l].name&&match(v,p+'/params/'+l))){count=0;break;}
+      count++;
+    }
+    if(!count)continue;
+    for(const [j,node]of fn.body.statements.entries()){
+      const owner=path+'/body/'+j,condition=owner+'/condition',site=conditionSuffixModel(ir,owner);
+      if(!site||!ts.isIfStatement(node)||node.elseStatement||!match(node,owner)||!match(node.expression,condition)||site.node.condition.text!==node.expression.getText(file)||!ts.isBlock(node.thenStatement)||node.thenStatement.parent!==node||node.thenStatement.statements.length!==1)continue;
+      const block=node.thenStatement,statement=block.statements[0],root=statement.expression,base=owner+'/then/0';
+      if(!ts.isExpressionStatement(statement)||statement.parent!==block||!match(statement,base)||!root||root.parent!==statement)continue;
+      const t=block.getChildren(file);
+      if(t.length!==3||t[0].kind!==ts.SyntaxKind.OpenBraceToken||t[1].kind!==ts.SyntaxKind.SyntaxList||t[2].kind!==ts.SyntaxKind.CloseBraceToken||t[0].end!==block.statements.pos||t[1].pos!==block.statements.pos||t[1].end!==block.statements.end||t[1].getChildren(file).length!==1||t[1].getChildren(file)[0]!==statement||t[2].end!==block.end)continue;
+      const names=new Set();let receiver;
+      function target(e,m,p){
+        if(!ts.isBinaryExpression(e)||e.operatorToken.kind!==ts.SyntaxKind.EqualsToken||e.operatorToken.getText(file)!=='='||e.left.parent!==e||e.right.parent!==e||!ts.isPropertyAccessExpression(e.left)||e.left.questionDotToken||ts.isOptionalChain(e.left)||!ts.isIdentifier(e.left.expression)||!ts.isIdentifier(e.left.name)||e.left.expression.parent!==e.left||e.left.name.parent!==e.left||m?.kind!=='member'||m.parts?.length!==2||m.parts[0]!==e.left.expression.getText(file)||m.parts[1]!==e.left.name.getText(file)||!match(e.left,p)||names.has(m.parts[1])||receiver!==undefined&&receiver!==m.parts[0]||!model.params.some(x=>x.name===m.parts[0]))return false;
+        receiver=m.parts[0];names.add(m.parts[1]);return true;
+      }
+      if(!target(root,site.set.target,base+'/target'))continue;
+      let e=root.right,m=site.value,p=base+'/value',valid=true,depth=0;
+      while(ts.isBinaryExpression(e)){
+        if(m?.kind!=='ts.assignment_expression'||m.operator!=='='||m.text!==e.getText(file)||!match(e,p)||!target(e,m.target,p+'/target')||depth>0&&own(m,'bareAssignmentRhs')){valid=false;break;}
+        depth++;e=e.right;m=m.right;p+='/right';
+      }
+      if(!valid||!depth||!ts.isAsExpression(e)||!ts.isIdentifier(e.expression)||e.type.kind!==ts.SyntaxKind.AnyKeyword||m?.kind!=='ts.as'||m.expr?.kind!=='ref'||m.expr.name!==e.expression.getText(file)||m.annotation?.type?.kind!=='ts.any'||!match(e,p)||!match(e.expression,p+'/expr')||!match(e.type,p+'/annotation')||!match(e.type,p+'/annotation/type'))continue;
+      const range=overloadConditionSuffixGap(file,node,comments);
+      if(range)out.push({owner,condition,...range});
+    }
+  }
+  return out;
 }
 function ownerList(ir,path) {
   const record=recordFieldOwner(ir,path);if(record)return record;
@@ -505,15 +573,24 @@ function consecutive(left,right,count,owner){
 }
 // Analyze original or checked generated source using the same actual compiler
 // comment ranges. No source reconstruction and no nearest-ancestor guesses.
-export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArrowConditionalSyntax,ifBodySyntax,overloadAssignmentSyntax,overloadArrowArgumentSyntax){
+export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArrowConditionalSyntax,ifBodySyntax,overloadAssignmentSyntax,overloadArrowArgumentSyntax,overloadConditionSuffixMode){
   const text=file.text,comments=compilerComments(file),directives=sourceDirectives(file),docs=compilerDocAttachments(file),anchors=roots(file,ir,spans),owners=exactOwners(ir,spans,text);
   verifyTokenCoverage(file,comments);
   const table={kind:'ts.trivia',gaps:[],covered:[],...(returnArrowSyntax?{returnArrowSyntax}:{}),...(returnedArrowConditionalSyntax?{returnedArrowConditionalSyntax}:{}),...(ifBodySyntax?{ifBodySyntax}:{}),...(overloadAssignmentSyntax?{overloadConditionSyntax:strictOverloadConditionProfile,overloadAssignmentSyntax}:{}),...(overloadArrowArgumentSyntax?{overloadConditionSyntax:strictOverloadConditionProfile,overloadArrowArgumentSyntax}:{})},ranges={},seen=new Set();
   let nested;
+  const suffixes=overloadConditionSuffixMode&&overloadAssignmentSyntax?conditionSuffixOwners(file,ir,spans,anchors,comments):[];
   const protectedComment=c=>directives.some(d=>d.start<c.end&&c.pos<d.end);
   const marker=c=>c.pos===0&&firstBoundary(text)>0&&c.end<=firstBoundary(text);
   for(const c of comments){
     if(protectedComment(c)||marker(c))continue;
+    const suffix=suffixes.find(x=>x.comment===c);
+    if(suffix){
+      if(!table.conditionSuffixes){table.overloadConditionSuffixSyntax=strictOverloadConditionSuffixProfile;table.conditionSuffixes=[];}
+      const parts=[],p='/module/tsTrivia/conditionSuffixes/'+table.conditionSuffixes.length;
+      const add=(start,end,form)=>{if(start===end)return;const k=parts.length;parts.push({kind:form?'ts.comment':'ts.whitespace',...(form?{form}:{}),text:text.slice(start,end)});ranges[p+'/parts/'+k]={start,end};};
+      add(suffix.start,c.pos);add(c.pos,c.end,'block');add(c.end,suffix.end);
+      table.conditionSuffixes.push({owner:suffix.owner,condition:suffix.condition,parts});ranges[p]={start:suffix.start,end:suffix.end};continue;
+    }
     const owner=owners.find(r=>contains(r,c));
     const attached=docAttachment(docs,c);
     if(owner){const i=table.covered.length;table.covered.push({owner:owner.path,offset:c.pos-owner.start,length:c.end-c.pos,form:attached?'doc':coverKind(c)});ranges['/module/tsTrivia/covered/'+i]={start:c.pos,end:c.end};continue;}
@@ -578,7 +655,21 @@ function validComment(p){
 }
 export function validateSourceTrivia(ir){
   const t=ir?.module?.tsTrivia;
-  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'constructorBinderSyntax')?['constructorBinderSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[]),...(own(t,'returnArrowSyntax')?['returnArrowSyntax']:[]),...(own(t,'returnedArrowConditionalSyntax')?['returnedArrowConditionalSyntax']:[]),...(own(t,'ifBodySyntax')?['ifBodySyntax']:[]),...(own(t,'overloadConditionSyntax')?['overloadConditionSyntax']:[]),...(own(t,'overloadReturnSyntax')?['overloadReturnSyntax']:[]),...(own(t,'overloadAssignmentSyntax')?['overloadAssignmentSyntax']:[]),...(own(t,'overloadArrowArgumentSyntax')?['overloadArrowArgumentSyntax']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||own(t,'constructorBinderSyntax')&&t.constructorBinderSyntax!==strictConstructorBinderProfile||own(t,'returnArrowSyntax')&&t.returnArrowSyntax!==strictBareReturnedArrowProfile||own(t,'returnedArrowConditionalSyntax')&&(t.returnedArrowConditionalSyntax!==strictReturnedArrowConditionalProfile||t.returnArrowSyntax!==strictBareReturnedArrowProfile)||own(t,'ifBodySyntax')&&t.ifBodySyntax!==strictUnbracedThenProfile||own(t,'overloadConditionSyntax')&&t.overloadConditionSyntax!==strictOverloadConditionProfile||own(t,'overloadReturnSyntax')&&(t.overloadReturnSyntax!==strictOverloadReturnProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.ifBodySyntax!==strictUnbracedThenProfile)||own(t,'overloadAssignmentSyntax')&&(t.overloadAssignmentSyntax!==strictOverloadAssignmentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||own(t,'overloadArrowArgumentSyntax')&&(t.overloadArrowArgumentSyntax!==strictOverloadArrowArgumentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||hasBareArrowArgumentMetadata(ir)!==(t.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile)||hasBareAssignmentRhsMetadata(ir)!==(t.overloadAssignmentSyntax===strictOverloadAssignmentProfile)||hasUnbracedThenMetadata(ir)!==(t.ifBodySyntax===strictUnbracedThenProfile)||hasBareReturnedArrowMetadata(ir)!==(t.returnArrowSyntax===strictBareReturnedArrowProfile)||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
+  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'constructorBinderSyntax')?['constructorBinderSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[]),...(own(t,'returnArrowSyntax')?['returnArrowSyntax']:[]),...(own(t,'returnedArrowConditionalSyntax')?['returnedArrowConditionalSyntax']:[]),...(own(t,'ifBodySyntax')?['ifBodySyntax']:[]),...(own(t,'overloadConditionSyntax')?['overloadConditionSyntax']:[]),...(own(t,'overloadReturnSyntax')?['overloadReturnSyntax']:[]),...(own(t,'overloadAssignmentSyntax')?['overloadAssignmentSyntax']:[]),...(own(t,'overloadArrowArgumentSyntax')?['overloadArrowArgumentSyntax']:[]),...(own(t,'overloadConditionSuffixSyntax')?['overloadConditionSuffixSyntax']:[]),...(own(t,'conditionSuffixes')?['conditionSuffixes']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||own(t,'constructorBinderSyntax')&&t.constructorBinderSyntax!==strictConstructorBinderProfile||own(t,'returnArrowSyntax')&&t.returnArrowSyntax!==strictBareReturnedArrowProfile||own(t,'returnedArrowConditionalSyntax')&&(t.returnedArrowConditionalSyntax!==strictReturnedArrowConditionalProfile||t.returnArrowSyntax!==strictBareReturnedArrowProfile)||own(t,'ifBodySyntax')&&t.ifBodySyntax!==strictUnbracedThenProfile||own(t,'overloadConditionSyntax')&&t.overloadConditionSyntax!==strictOverloadConditionProfile||own(t,'overloadReturnSyntax')&&(t.overloadReturnSyntax!==strictOverloadReturnProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.ifBodySyntax!==strictUnbracedThenProfile)||own(t,'overloadAssignmentSyntax')&&(t.overloadAssignmentSyntax!==strictOverloadAssignmentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||own(t,'overloadArrowArgumentSyntax')&&(t.overloadArrowArgumentSyntax!==strictOverloadArrowArgumentProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile)||hasBareArrowArgumentMetadata(ir)!==(t.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile)||hasBareAssignmentRhsMetadata(ir)!==(t.overloadAssignmentSyntax===strictOverloadAssignmentProfile)||hasUnbracedThenMetadata(ir)!==(t.ifBodySyntax===strictUnbracedThenProfile)||hasBareReturnedArrowMetadata(ir)!==(t.returnArrowSyntax===strictBareReturnedArrowProfile)||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
+  if(own(t,'overloadConditionSuffixSyntax')||own(t,'conditionSuffixes')){
+    if(t.overloadConditionSuffixSyntax!==strictOverloadConditionSuffixProfile||t.overloadConditionSyntax!==strictOverloadConditionProfile||t.overloadAssignmentSyntax!==strictOverloadAssignmentProfile||!Array.isArray(t.conditionSuffixes)||!t.conditionSuffixes.length)throw Error('Invalid strict overload condition suffix profile');
+    let prior;
+    for(const suffix of t.conditionSuffixes){
+      const site=conditionSuffixModel(ir,suffix?.owner);
+      if(!site||!exactKeys(suffix,['owner','condition','parts'])||suffix.condition!==suffix.owner+'/condition'||!Array.isArray(suffix.parts)||!suffix.parts.length||suffix.parts.length>3||prior&&compareOrder([site.i,site.j],prior)<=0)throw Error('Invalid strict overload condition suffix owner');
+      prior=[site.i,site.j];let count=0;
+      for(const [i,p]of suffix.parts.entries()){
+        if(exactKeys(p,['kind','text'])&&p.kind==='ts.whitespace'&&p.text&&suffixWhitespace(p.text)){if(suffix.parts[i-1]?.kind==='ts.whitespace')throw Error('Adjacent suffix whitespace pieces are noncanonical');continue;}
+        if(!validComment(p)||p.form!=='block'||!ordinarySuffixBlock(p.text)||++count!==1)throw Error('Invalid ordinary condition suffix token');
+      }
+      if(count!==1)throw Error('Condition suffix requires one ordinary block comment');
+    }
+  }
   let last;
   for(const g of t.gaps){
     const nested=own(g,'owner'),list=nested?ownerList(ir,g.owner):{items:ir.body,order:[]};
@@ -626,6 +717,14 @@ export function insertSourceTrivia(file,baseIR,spans,table){
     // The existing empty-module writer omits a final newline after the marker.
     if(!list&&g.left===null&&g.right===null&&moduleMarker(text)&&!/[\r\n]$/.test(text))value='\n'+value;
     replacements.push({...range,value});
+  }
+  if(table.conditionSuffixes){
+    const suffixes=conditionSuffixOwners(file,baseIR,spans,top,compilerComments(file));
+    for(const suffix of table.conditionSuffixes){
+      const r=suffixes.find(x=>x.owner===suffix.owner&&x.condition===suffix.condition);
+      if(!r||r.comment||!suffixWhitespace(text.slice(r.start,r.end)))throw Error('Native condition suffix is not a proven empty compiler delimiter gap');
+      replacements.push({start:r.start,end:r.end,value:suffix.parts.map(p=>p.text).join('')});
+    }
   }
   replacements.sort((a,b)=>a.start-b.start||a.end-b.end);
   if(replacements.some((r,i)=>i&&(replacements[i-1].end>r.start||replacements[i-1].start===r.start)))throw Error('Overlapping native trivia insertion ranges');

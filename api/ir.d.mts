@@ -335,6 +335,9 @@ export interface NativeSourceTrivia {
   overloadReturnSyntax?: "direct-overload-unbraced-return-v1";
   overloadAssignmentSyntax?: "direct-overload-member-chain-v1";
   overloadArrowArgumentSyntax?: "direct-overload-array-arrow-argument-v1";
+  overloadConditionSuffixSyntax?: "direct-overload-condition-suffix-v1";
+  /** Exact scalar suffix of a proven direct grouped overload If condition. */
+  conditionSuffixes?: {owner:string;condition:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"block";text:string})[]}[];
   gaps: {/** Present only for an exact nested statement-list owner. */ owner?: string; left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string}|{kind:"ts.comment";form:"doc";text:string;owner:string;ordinal:number})[]}[];
   /** Comments already contained in an exact emitted text owner; never emitted twice. */
   covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];
