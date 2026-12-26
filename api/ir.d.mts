@@ -320,7 +320,7 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
   // declares no binding and is never merged with an implementation.
   | { id?: string; op: "ts.signature"; name: string; modifiers: { export?: true; declare?: true };
       params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] } | NativeTypeAlias | NativeInterface | OpaqueStatement;
-/** Native strict source trivia (exchange v3). Paths are actual adjacent roots or children of a proven explicit statement Block.
+/** Native strict source trivia (exchange v3). Paths are actual adjacent roots, proven explicit statement Block children, or a separately checked scalar owner.
  * Absolute UTF-16 ranges live in the parsed unit's spans, not serialized IR. */
 export interface NativeSourceTrivia {
   kind: "ts.trivia";

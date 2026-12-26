@@ -144,7 +144,7 @@ const suffixWhitespace=text=>whitespace(text)&&!/[\r\n\u2028\u2029]/u.test(text)
 // No documentation, protected directive, bundler/coverage/lint annotation,
 // or multiline token enters this new lane. Conservatively refuse marker-like
 // spellings rather than infer an ordinary comment from an unknown annotation.
-const ordinarySuffixBlock=text=>typeof text==='string'&&text.startsWith('/*')&&!text.startsWith('/**')&&!text.startsWith('/*!')&&text.indexOf('*/',2)===text.length-2&&text.length>=4&&!/[\r\n\u2028\u2029@#]/u.test(text)&&!/(?:__PURE__|__NO_SIDE_EFFECTS__|sourceMappingURL|sourceURL|eslint|istanbul|webpack|vite-ignore|rollup|c8 ignore|biome-ignore|prettier-ignore)/iu.test(text);
+const ordinarySuffixBlock=text=>typeof text==='string'&&text.startsWith('/*')&&!text.startsWith('/**')&&!text.startsWith('/*!')&&text.indexOf('*/',2)===text.length-2&&text.length>=4&&!/[\r\n\u2028\u2029@#]/u.test(text)&&!/(?:__PURE__|__NO_SIDE_EFFECTS__|sourceMappingURL|sourceURL|eslint|istanbul|webpack|vite-ignore|rollup|(?:c8|v8|nyc|coverage)\s+ignore|biome-ignore|prettier-ignore|deno-lint-ignore|(?:oxlint|tslint|stylelint)[-:])/iu.test(text);
 // Shared compiler token proof: the importer may allow a suffix only before
 // the actual closing parenthesis. The collector and generated reproof use
 // exactly the same boundary. Empty whitespace is allowed for insertion only.
@@ -194,7 +194,7 @@ function conditionSuffixOwners(file,ir,spans,top,comments){
       }
       if(!valid||!depth||!ts.isAsExpression(e)||!ts.isIdentifier(e.expression)||e.type.kind!==ts.SyntaxKind.AnyKeyword||m?.kind!=='ts.as'||m.expr?.kind!=='ref'||m.expr.name!==e.expression.getText(file)||m.annotation?.type?.kind!=='ts.any'||!match(e,p)||!match(e.expression,p+'/expr')||!match(e.type,p+'/annotation')||!match(e.type,p+'/annotation/type'))continue;
       const range=overloadConditionSuffixGap(file,node,comments);
-      if(range)out.push({owner,condition,...range});
+      if(range&&!comments.some(c=>c.pos<node.end&&node.getStart(file)<c.end&&c!==range.comment))out.push({owner,condition,...range});
     }
   }
   return out;
