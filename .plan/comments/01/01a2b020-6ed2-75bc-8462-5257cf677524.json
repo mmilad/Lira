@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b020-6ed2-75bc-8462-5257cf677524",
+  "ticketId": "01a2b007-86eb-7b3e-a282-1ed3e5309c70",
+  "body": "Read-only exact PR135 preflight: actual doc [23277,23369), direct constructor [23262,23445), parameter [23372,23437), public readonly iterate, compiler exact callable type [23397,23437) but current shared function model has no mapped type span and erases callback/item binders and adds parentheses. Mask only doc, strict read succeeds yet full actual output structural IR refusal; isolated masked CallbackIterable output raw AST refusal. No safe narrow doc-only product solution. Separate LIRA224 native parameter-property nested callable binder design prerequisite, keep this ticket blocked/planned. No lowering or runtime scope change.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T02:14:05.266Z"
+}

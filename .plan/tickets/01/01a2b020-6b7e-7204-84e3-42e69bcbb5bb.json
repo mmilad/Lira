@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b020-6b7e-7204-84e3-42e69bcbb5bb",
+  "number": 223,
+  "title": "Design direct returned block-arrow body conditional grouping prerequisite",
+  "kind": "feature",
+  "description": "EXPR-01/02 conditional grouping design-only. Actual date-fns getRoundingMethod direct returned block arrow has const initializer ternary [176,210) and return ternary [286,311) whose generated parentheses differ, while middle call child exact. After independent bare wrapper prerequisite, design exact compiler owner and direct immediate body statement/operand site proof, preserve contextual and lexical evaluation/short-circuit/receiver semantics and complete raw AST/diagnostic/links/old marker compatibility, no general nested callable grouping or unrelated top-level/initializer scope, no trivia ownership work. Existing type/expr marker compatibility and private checked projection, pinned default and exact receipts preserved. Product not authorized by design.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Returned block-arrow body has nearest unnamed ArrowFunction outside current strict expression site policy; the authentic two conditional roots remain raw AST drift after wrapper correction.",
+  "acceptance": [
+    {
+      "text": "Reproduce both actual remaining raw AST roots after separately completed wrapper, strict compiler/site proof and authored runtime/lexical/precedence/old mode negative controls before claim",
+      "met": false
+    },
+    {
+      "text": "Plan reviewed bounded conditional context and exact historical evidence handling, no general nested expression expansion or broad grouping claim.",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116",
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T02:14:04.413Z",
+  "updatedAt": "2026-12-26T02:14:04.413Z"
+}

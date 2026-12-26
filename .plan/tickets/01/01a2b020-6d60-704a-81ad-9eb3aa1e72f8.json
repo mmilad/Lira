@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b020-6d60-704a-81ad-9eb3aa1e72f8",
+  "number": 224,
+  "title": "Design native constructor parameter-property nested callable binder fidelity prerequisite",
+  "kind": "feature",
+  "description": "TYPE-05.function-type and TYPE-01.type-grouping design-only. Actual VS Code arrays.ts CallbackIterable constructor property /body/62/members/1/params/0 [23372,23437), type [23397,23437) (callback: (item:T)=>boolean)=>void becomes ((p0: ((p0:T)=>boolean))=>void), shared model and unspanned type. Exact native ts.function recursion already works in authored direct native type alias, but modelParameterProperty uses non-exact type. Separate scoped strict mode for actual direct top-level named class constructor implementation and already supported parameter-property modifiers, exact nested binder/form/type local simple leaves and sameTypeSyntax/source spans, old typeSyntax marker successor or private orthogonal mode, no silent LIRA192 expansion. No lowering or field/write synthesis, no runtime/init/super/receiver behavior change, preserve prior opaque constructor boundaries and authored ES2015/22 define/assignment property ordering/diagnostic controls. Existing full masked actual arrays.ts strict structural output refusal and isolated raw AST drift remain until measured. No constructor doc scope or product authorization.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Actual CallbackIterable parameter-property annotation is currently shared kind:function with no mapped type span and rewritten binder spelling, so constructor doc-only admission is not defensible.",
+  "acceptance": [
+    {
+      "text": "Exact nested callable type, binder and parentheses proof in actual class constructor with structured mapped native type and previous mode compatibility, no lowering/runtime change",
+      "met": false
+    },
+    {
+      "text": "Design independently reviewed authored compiler/field initialization/receiver/order/diagnostic and exact history controls, link to actual doc prerequisite, no broad constructor widening.",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-26T02:14:04.896Z",
+  "updatedAt": "2026-12-26T02:14:04.896Z"
+}
