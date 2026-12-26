@@ -86,13 +86,17 @@ const isOverloadGuardProjection=n=>isBareOverloadGuardConditionMetadata(n)&&n.ki
 export const isEachArrowMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"bareEachArrowArgument")||Object.hasOwn(n,"bareEachArrowParameter"));
 export const hasEachArrowMetadata=n=>contains(n,isEachArrowMetadata);
 const isEachArrowProjection=n=>isEachArrowMetadata(n)&&n.kind==="lambda"&&(n.bareEachArrowArgument===true||n.bareEachArrowParameter===true);
-const checkedProjection = n => isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isBareBooleanGuardConditionMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareBooleanGuardCondition");
+export const isBareBooleanGuardThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareBooleanGuardThen");
+export const hasBooleanGuardMetadata=n=>contains(n,v=>isBareBooleanGuardConditionMetadata(v)||isBareBooleanGuardThenMetadata(v));
+const isBooleanGuardProjection=n=>isBareBooleanGuardConditionMetadata(n)&&n.kind==="binary"&&n.bareBooleanGuardCondition===true||isBareBooleanGuardThenMetadata(n)&&n.op==="if"&&n.bareBooleanGuardThen===true;
+const checkedProjection = n => isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -171,6 +175,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictPredicateInstanceofReadMode]=ir.module.tsTrivia?.predicateInstanceofSyntax===strictPredicateInstanceofProfile;
     options[strictOverloadGuardReadMode]=ir.module.tsTrivia?.overloadGuardSyntax===strictOverloadGuardProfile;
     options[strictEachArrowReadMode]=ir.module.tsTrivia?.eachArrowSyntax===strictEachArrowProfile;
+    options[strictBooleanGuardReadMode]=ir.module.tsTrivia?.booleanGuardSyntax===strictBooleanGuardProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -331,4 +336,21 @@ export function strictEachArrowCandidate(value){
   const block=Object.hasOwn(value,"body"),arg=Object.hasOwn(value,"bareEachArrowArgument"),param=Object.hasOwn(value,"bareEachArrowParameter");
   if(!exactFields(value,["kind","receiver","params","returns",block?"body":"expression","text","arrowToken",...(arg?["bareEachArrowArgument"]:[]),...(param?["bareEachArrowParameter"]:[])])||value.kind!=="lambda"||value.receiver!=="lexical"||value.returns!==null||(!arg&&!param)||arg&&value.bareEachArrowArgument!==true||param&&value.bareEachArrowParameter!==true||typeof value.text!=="string"||!value.text.trim()||value.arrowToken!=="=>"||block&&value.params?.length!==1||!block&&(param||value.params?.length!==2))throw Error("Invalid strict each arrow");
   return strictExpressionCandidate(arg?value.text:"("+value.text+")");
+}
+
+// LIRA-237: exact direct ordinary boolean guard projections; no generic
+// ASI or grouping rule. In particular do not insert a semicolon into the
+// new bare-return lane, as that can activate an older strict reader.
+export const strictBooleanGuardProfile="direct-boolean-guard-v1";
+export const strictBooleanGuardReadMode=Symbol("checked direct ordinary boolean guard");
+export function strictBooleanGuardConditionCandidate(value){
+  const l=value?.left,r=value?.right;
+  if(!exactFields(value,["kind","op","left","right","bareBooleanGuardCondition","operator","text"])||value.kind!=="binary"||value.op!=="or"||value.bareBooleanGuardCondition!==true||value.operator!=="||"||typeof value.text!=="string"||!value.text.trim()||!exactFields(l,["kind","op","expr","operator"])||l.kind!=="unary"||l.op!=="not"||l.operator!=="!"||l.expr?.kind!=="ref"||!exactFields(r,["kind","op","left","right","operator"])||r.kind!=="binary"||r.op!=="!="||r.operator!=="!=="||!exactFields(r.left,["kind","expr","operator"])||r.left.kind!=="ts.typeof"||r.left.operator!=="typeof"||r.left.expr?.kind!=="ref"||r.right?.kind!=="literal"||r.right.type!=="string"||r.right.value!=="object")throw Error("Invalid strict boolean guard condition");
+  return strictExpressionCandidate(value.text);
+}
+export function strictBooleanGuardThenCandidate(value){
+  const child=value?.then?.[0];
+  if(!exactFields(value,["op","condition","then","else","bareBooleanGuardThen"])||value.op!=="if"||value.bareBooleanGuardThen!==true||value.else!==null||value.then?.length!==1||!isStrictExpressionCandidate(value.condition)||!exactFields(child,["op","value"])||child.op!=="return"||!exactFields(child.value,["kind","type","value"])||child.value.kind!=="literal"||child.value.type!=="boolean"||typeof child.value.value!=="boolean")throw Error("Invalid strict boolean guard then");
+  const candidate={op:"if",condition:value.condition,then:[{op:"opaque",language:"ts",syntax:"ReturnStatement",text:"return "+String(child.value.value)}],else:null};
+  unbracedThenCandidates.add(candidate);return candidate;
 }

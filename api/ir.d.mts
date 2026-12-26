@@ -143,7 +143,7 @@ export interface NativeNonNull { kind: "ts.non_null"; expr: Expression }
 export interface NativeNew { kind: "ts.new"; target: Reference | (NativeAssertion & { kind: "ts.as"; expr: Reference }); typeArgs?: NativeTypeUse[]; args: Argument[]; parens: boolean }
 export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: string } | NativeChain | NativeAssertion; segments: [ChainSegment, ...ChainSegment[]] }
 /** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
-export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression }
+export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression; operator?: "typeof" }
 /** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
 export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; operator?: "instanceof"; text?: string }
 /** LIRA-124: TypeScript-only native values. Object entries are ordered, not writes to IR members. */
@@ -199,7 +199,7 @@ export type Expression =
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!"; text?: string }
-  | { kind: "binary"; op: Operator; left: Expression; right: Expression }
+  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; operator?: "||" | "!=="; text?: string }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
@@ -267,7 +267,7 @@ export type Statement = { id?: string } & (
   /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */
   | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
-  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true; bareOverloadGuardThen?: true }
+  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true; bareOverloadGuardThen?: true; bareBooleanGuardThen?: true }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
   | NativeExpressionStatement
@@ -342,6 +342,7 @@ export interface NativeSourceTrivia {
   predicateInstanceofSyntax?: "direct-predicate-instanceof-v1";
   overloadGuardSyntax?: "direct-overload-guard-v1";
   eachArrowSyntax?: "direct-each-arrow-v1";
+  booleanGuardSyntax?: "direct-boolean-guard-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];
