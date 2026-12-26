@@ -270,6 +270,24 @@ occur as statements in function bodies and in `then` and `else`.
 Module-level variables, `readonly` variables, and declarations without the fields
 above are refused with their path and source range.
 
+#### Fourth revision: calls between functions (LIRA-208)
+
+`portableV1R4` (revision `lira.portable.v1.r4`, SHA-256
+`b4c6d709cd5349427bc6400d8c46c9339c70ae7641af91053775fa431cfb4a8d`) is the
+third revision plus `expr.call`. A call has a `callee`, which is a `ref`, and
+`args`, one expression for each parameter. It has the result type of the
+function.
+
+- The callee is a function of the same module. It can be declared before or
+  after the call, and a function can call itself. A writer for a target that
+  needs declarations first has to order or declare them.
+- A function name occurs only as a callee, never as a value. Programs such as
+  `return g`, which the earlier revisions still admit, are refused.
+- The host proves the primitive type of every value, including conditions,
+  returned values and arguments.
+- Calls are expressions only. A call as a statement, `print` and `void`
+  functions stay out.
+
 #### Refusals
 
 When a valid program does not fit the contract, there is one blocking issue
@@ -277,9 +295,9 @@ for each unsupported construct, with its `keyword`, `path` and known source
 range, for example `Contract lira.portable.v1.r1 does not include stmt.if.
 Contract lira.portable.v1.r2 does.` The code is `plugin-contract-incompatible`,
 or `ir-version-not-representable` for `==` and `!=`, which need document
-version 2. Malformed JSON still names the field that does not fit. A wider
-r3 revision is suggested only when the checked program actually fits it.
-Unproved local initializer/assignment values report the precise IR path and
+version 2. Malformed JSON still names the field that does not fit. For constructs
+added after r2, a wider revision is suggested only when it admits the whole
+program. Unproved values report the precise IR path and
 nearest reader-provided statement span (no invented JSON source ranges).
 
 The admission helper checks the original JSON shape before current checked

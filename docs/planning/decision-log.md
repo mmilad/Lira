@@ -1183,3 +1183,11 @@ See section 13 of the [external writer RFC](external-plugin-api-rfc.md) for the 
 - A variable needs a type or an initial value, and a constant needs an initial value. Lira accepts less, but a writer could not declare such a local.
 - Shadowing in nested statement lists is allowed, because it is valid Lira. A writer whose target has no block scope has to rename or refuse.
 - Module-level variables and `readonly` stay out.
+
+### 2026-12-26 - r4 external writer contract (LIRA-208, issue 109)
+
+`lira.portable.v1.r4` adds calls between functions of the module to r3. r1, r2 and r3 keep their exact bytes and admit the same programs as before. milad approved building this step in the Claude project on 2026-12-26 ("Both, more code first", which covers `if`, variables and calls). Its integration follows the same review and authorization as r2 and r3.
+
+- Only call expressions are added. In this contract functions have no effects, so a call statement would do nothing until `void` functions or `print` are added.
+- r4 proves the primitive type of every value, not only of initializers and assignments. A function name is therefore never a value. The earlier revisions admit `return g` for a function `g`, which is not valid TypeScript, and stay as published.
+- A refusal by an older revision names the first later revision that admits the whole program, or none.

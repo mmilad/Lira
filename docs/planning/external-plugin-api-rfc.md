@@ -289,8 +289,8 @@ that includes it. A malformed document is refused by field, as before.
 |---|---|---|---|
 | 0 | r1 | functions with returned expressions | published, unchanged |
 | 1 | r2 | `if` and `else` | published in PR #188 |
-| 2 | r3 | local variables, constants and assignment | authorized for PR #196 integration, subject to review and verification |
-| 3 | r4 | calls between functions of the module | design proposal; owner approval required |
+| 2 | r3 | local variables, constants and assignment | published in PR #196 |
+| 3 | r4 | calls between functions of the module | implemented, integration subject to review and owner authorization |
 | later | open | loops, `void` functions, lists, classes | design proposal; concrete writer and owner approval required |
 
 Each step has positive, refusal and runtime tests, plus a consumer that runs
