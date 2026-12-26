@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b420-ff7c-7e2a-a202-7fba01c770b2",
+  "number": 246,
+  "title": "Preserve strictly proven direct typed-default block-arrow outer initializer grouping (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-02 grouping, FUNC-02 typed empty defaults, direct lexical block-arrow outer initializer boundary only. Independent optional checked strict v3 profile/private reader mode, a single dedicated true-only marker for exact direct bare initializer, independent of all prior rest-validator, returned, predicate, object-record and other arrow modes; no global emitter or grammar relaxation. Require unique actual ordinary synchronous non-generic exported const sole VariableDeclaration and one direct plain lexical ArrowFunction, no contextual type, exact real source tokens/owner ranges and actual one compiler call signature selected declaration===arrow, sole own two plain required typed formals with independently fresh empty object default, each exact name/type/default and actual lexical binding, actual five modeled surviving body statements/paths. No speculative DOM or external identities; compiler-syntax fact is independent of missing DOM. Preserve exactly the ordinary previous modeled body, all six inner generated grouping pairs and actual authored AND group in the accepted strongest prior canonical body. Project only exact outer wrapper at private verified site and preserve existing structured lambda/body/graph/operations/type evidence. Do not copy arbitrary body text or infer broader body grammar. Verify actual constructor/assertion blocks, same receiver/member/property refs, actual for-of array pattern and exact nested condition own named binds, real token/order/owner, exact formal type origins and observed diagnostics; keep body syntax and actual diagnostics unchanged, no inference when external or DOM declarations absent. Exclude contextual/async/generic/recovered/aliased/default variant, invalid declaration ownership/shadow/malformed globals, unsupported inner syntax and owner/body/metadata forgeries, no generalized callback/lambda/group/condition/argument projection. Fully grouped previous strict route absent new marker, old profiles do not enable new site. Strict checked exact generated reimport and actual old reader fail closed for new profile, preserve reviewed archived public/default/portable/v1/v2/v3 complete Results and existing literal capability. Any added arrowToken map leaf must be actual compiler equalsGreaterThanToken and exact original/generated spans only; source-free maps no fabricated original provenance. Prior boundary maps retained, explicit quantified new marker evidence only.\nAuthentic pinned Ky merge.ts 2584 bytes commit3ba40cc6333cf1847c02c51744e22ab7c04407f5 blob525d49b5628428da986ffd32845a9d98cb542ee9 SHA256 21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755. Actual root4 mergeHeaders[477,998), ArrowFunction[505,997), actual own formals [506,533),[535,562) unique compiler declarations, both unresolved error KyHeadersInit type, one actual call signature declaration===arrow, no contextual type, return any. Actual five body statements [570,643),[645,709),[711,784),[787,978),[981,995). Compiler isolated actual unresolved type-only named KyHeadersInit import and TS2792 prior module, actual globalThis.Headers TS7017 ranges[600,607),[701,708),[741,748), RequestInit TS2304[619,630),[760,771), no selected constructor/member signatures; explicit lack of DOM support not guessed. Root-local five dx and actual ordered17 lexical links, exact compiler condition || over authored && [840,884) and both strict===; both comparison values bind actual array-pattern second element, bool ref preceding const. Two independent read-only preflights on exact29c4f8d4/tree64a50dd7 confirmed generated root[501,1052), seven wrapper pairs [529,1051) outer arrow, [634,669),[781,816) two constructor as assertion args, [700,739) direct instanceof const initializer, [876,949),[899,922),[927,948) whole condition and two comparisons. Actual authored AND group retained (generated [877,923)). Removing ONLY synthetic outer chars at indices529 and1050 preserves exact full existing IR8 roots/93 ordered links/10 raw fingerprint dx/ops/maps304 strongest prior canonical mixed shell, source-free root4 maps53/whole304 with no fabricated original ranges. Actual outer-only strict raw currently refuses; old fully grouped shell succeeds. All seven manual removal exact root4 raw only root7 changed, but NOT this implementation scope. Target strongest mixed actual canonical body strictly exact with dedicated outer flag; full unmodified actual root4 still differs due independent six inner pairs and full source raw explicit refusal [4,7], no full-root or whole-file support claim. Retain prior roots3/5/6 exact, root7 unchanged, nested strict read6/6 out4/6, VS Code arrays.ts structural refusal unchanged.\nStrong resolved authored alternative exact local `type KyHeadersInit=Record<string,string|undefined>|Headers; declare global {interface RequestInit {headers?: KyHeadersInit} interface Headers {entries():IterableIterator<[string,string|undefined]>;delete(k:string):void;set(k:string,v:string|undefined):void;} var Headers:{new(init?:KyHeadersInit):Headers};}` plus equivalent scoped authored root. Both actual new sites genuine same unique selected construct signature [272,304), actual return Headers, full canonical inner shell exact outer-only IR3/17 links/0dx/ops/maps58 baseline. Author/reviewer authored runtime only: 42-event log exact, independent default freshness, receiver/order of entries/delete/set, Headers-instance string undefined deletion vs ordinary string preservation, actual undefined deletion, thrown Proxy/token/identity/abrupt ordering. No upstream execution. Authored fully grouped variant previous exact marker absent, unsupported declared/global declaration recovery/malformed/shadow/alias/type/default/owner/body cases fail closed without modifying old complete Results. Actual original/generated maps and source-free compile+JSON replay, old actual reader rejects new profile and retains old documents, all prior strict/profile/capability preserved. Strict15 actual hosted Chrome/fresh52 package/actual49+6/manifest14/current24-history87/four raw corpora and Node+Deno portable/native old digests plus additive r2 branch digest fbe7029cbbeae89c7cf4a13ac91558c5ab4d20248afd4240cdd14ee413773078 exact, no evidence repin unless independently reviewed genuine helper-pin successor. LIRA196/214 stay OPEN, readiness false/null.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine Ky mergeHeaders root4 has seven synthetic generated group pairs. Two independent exact preflights prove that removing only the outer arrow wrapper yields a safe, independently measurable native strict syntax facet while preserving all current structured children and other six groups. Keep broader arrow/if families and remaining raw roots explicit.",
+  "acceptance": [
+    {
+      "text": "Exact ordinary survived unique top-level exported const direct lexical two typed own fresh-empty-map defaults and actual no-context compiler signature, exact five direct modeled body statements and same genuine binders/order/parent/tokens, actual unresolved import plus missing DOM diagnostics and no invented selected declarations, separately resolved genuine ambient constructor/compiler proof, no guessed external or recovered declarations",
+      "met": true
+    },
+    {
+      "text": "Independent optional strict checked profile and one dedicated true-only bare outer facet only, preserve all six inner generated grouping pairs and actual authored AND group, exact surviving source/generated owner and modeled paths/token maps, private exact projection/replay, old fully grouped absent and previous profiles do not activate, actual prior reader fail closed",
+      "met": true
+    },
+    {
+      "text": "Actual strongest full mixed shell exact strict raw AST/IR8 roots/93 ordered links/10dx/ops/maps304 baseline plus only real compiler marker map if added, checked JSON/source-free compile, genuine full unmodified source raw still [4,7] refusal and other six root4 pairs explicitly unchanged, prior roots3/5/6 and nested read6/6 output4/6 and VS Code refusal unchanged",
+      "met": true
+    },
+    {
+      "text": "Resolved authored strong shell exact3 roots/17links/0dx with both actual unique constructor selections, authored runtime default freshness/entries/delete/set/undefined order/receiver/throw identity/abrupt completion, no upstream execution or broader claim",
+      "met": true
+    },
+    {
+      "text": "Unsupported/recovered/contextual/async/generic/alias/default/body/owner/global/malformed/forged metadata fail closed, exact archived prior full direct/registered Results and v1/v2/v3/default/portable/literal capability preserved, no invalid marked JSON output or unverified generalized shape",
+      "met": true
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15 actual Chrome/fresh52 package/Node/Deno original and r2 branch digests exact, all four corpus logs and manifest14 actual49/6 exact, schema27 current24/history87 unchanged except separately reviewed necessary narrow pin successor, readiness false/null",
+      "met": true
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T20:53:11.164Z",
+  "updatedAt": "2026-12-26T21:20:53.254Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped direct typed-default block-arrow outer initializer only, exact strongest mixed Ky shell. All six inner grouping pairs preserved, full original Ky raw roots [4,7] remain explicit; nested strict read6/6 output4/6, VS Code refusal unchanged. No general arrow/body or DOM support claim. Independent product and evidence approval and exact hosted #50.",
+    "verifiedBy": "Exact published 0252d847af2fce049d312d991e70ef7b57b785ba/tree86dde3429d4bba1cf9f5a7b02eafe5fa6982d83b; run52009149647 job160807175891 artifact17936052091 ZIP SHA256 8740e6eaa113d383abfb193b57db5808c314060b9c6bbc359e353b1031b6b38e report cf5aeeaef3d74b719f4334b3905568a07830bc8efd694303eba079addd0b9d1f. Strict15 all30 logs 1313/1313 zero fail/skip, actual Chrome and fresh52 package same yP8Z digest. All six new cases; full source mixed 8 roots/93 ordered links/10dx/ops/maps304 exact, genuine unresolved selected identity absent; resolved authored 3/17/0 compile/runtime, default freshness/entries/delete/set/undefined/proxy/throw, no upstream execution. Author933/933 exact final product, 107 old strict sources/428 direct+registered strict full Results and 214 default,107 old docs,56 version cases/31 accepted, actual previous reader rejects new marked docs, literal capabilities intact. Reviewer malformed global imports and globalThis recovery corrected with prior valid type/value cases preserved. Schema28 current24/history91 canonical ea93e1c2, only three current pin observations independently migrated; old policy/manifest14/corpora unchanged, actual49+6 ordered per-ID exact run49, Node/Deno portable/native/r2 branch outputs unchanged and permissions denied. Readiness false/null; broader LIRA196/214 stay OPEN.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-typed-default-block-arrow.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/emitters.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "9f7f2046cf8e312492e4fc4e343bebd7b7ad58bf",
+      "b9bbeeb875dd16e372e73260defdad9908484a76",
+      "cff46011b5f87c8835999e4e23bd06e417d68168",
+      "0252d847af2fce049d312d991e70ef7b57b785ba"
+    ]
+  },
+  "completedAt": "2026-12-26T21:20:53.254Z"
+}

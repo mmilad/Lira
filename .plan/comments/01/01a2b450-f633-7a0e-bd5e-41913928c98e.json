@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b450-f633-7a0e-bd5e-41913928c98e",
+  "ticketId": "01a2b450-f336-7b4d-9970-bd43a56d1ada",
+  "body": "Plan-only exact current merged develop 32ef802e5f58fdf620b24a47376172075f903233/tree36f5a1a9beca9dade7e7a5ebaaa5546fd4053906. User approved PR196 r3 only via specific selection. Original reviewer blocked callable primitive mismatch and misleading hints, independently approved exact docs and product correction before integration. Parent175 active, relates design208 unchanged, no future revisions/native bridge authorized. No product or remote edits until plan merged.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T21:45:34.515Z"
+}
