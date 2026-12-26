@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b192-426c-74de-949c-54e355b1787d",
+  "number": 236,
+  "title": "Preserve strictly proven direct each callback arrow argument and independent bare formal (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-01/FUNC arrow grouping: independent private optional checked strict v3 eachArrowSyntax requiring existing overloadConditionSyntax and actual grouped condition. True-only bareEachArrowArgument and bareEachArrowParameter independently on existing structured lexical lambda; first permits independent argument/one untyped plain formal grouping flag, second typed two-formal only bareEachArrowArgument. Exact native arrow text and actual => token provenance only when marked. One explicitly authored outer group with bare key preserves that group through exact private checked projection, arg flag absent. Bare first arg with authored (key) marks argument only; fully grouped outer/formal prior unchanged, no multi-group or arbitrary nested callback/arrow/global emitter/ASI widening. Actual coherent contiguous ordinary top-level named overload group and sole implementation exact checker symbol/valueDeclaration may be signature, exact selected signature and actual already modeled params/returns, unique two required typed plain implementation formals explicit any (obj,iter in actual), no default/rest/optional/decorator/this/unknown modifier, exact actual Block one direct real If and two explicitly braced actual arms each one actual direct standalone call, exact prior grouped native binary === actual getArchtype(obj) direct normal call selected actual same-source forward ordinary helper FunctionDeclaration, strict final surviving same-source helper actual modeled root, exact own formal arg and actual prior modeled whole named non-type import ArchType ImportSpecifier, unresolved module diagnostic explicit only, never infer export/member identity. Actual first call Reflect.ownKeys(obj).forEach exact actual receiver structure, own formal binder, actual pinned Reflect library module[853,6492) and selected ownKeys FunctionDeclaration[5136,5190) only lib.es2015.reflect.d.ts, actual receiver type (string|symbol)[] and exact Array actual library declaration set eight (lib.es5.d.ts two, lib.es2015.core, iterable, symbol.wellknown, lib.es2016.array.include, lib.es2019.array, lib.es2022.array), exact actual forEach library selected MethodSignature[65620,65708) from lib.es5.d.ts/contextual callback CallSignature[65640,65685), parameter key string|symbol actual contextual type, no source augmentation/shadow/duplicate/recovered. Second call obj.forEach exact implementation own formal explicit any, compiler member symbol and actual selected signature declaration absent, actual contextual any, no fabricated callable identity. Exact first callback lexical nonasync nongeneric untyped single plain named formal required (bare or one authored parenthesized), direct real Block/sole actual plain iter call with own impl formal iter, exact callback formal, indexed own obj[callback formal], own obj capture in order; second callback lexical nonasync nongeneric two distinct plain any typed formals required, actual exact real parens/comma/tokens, direct actual iter(index,entry,obj) sole expression body exact unique formal and captures. No defaults/rest/optional/destructuring/this/comment/recovery/other contexts; actual token/spans/parent/sibling lists and exact chosen signatures/callee declaration/lexical links, preserve genuine opaque/comment routes and exact prior diagnostics, no mutating recovery probe. Mandatory final surviving owner/group/actual forward helper/item/each callback forms, original/generated actual token incl => and formal delimiter provenance, private checked native text projection only actual marked lambda with necessary single authored outer grouping retained, previous markers alone never enable (LIRA228 separate no-else tuple branch). Checked replay before success; old complete direct+registered Results and replay/refusal, old marker-absent strict grouped/default/portable/archive/v1/v2/v3 and literal capability contract unchanged, actual previous reader fail closed. Actual pinned Immer each signature[1594,1714), impl[1715,1958), own obj[1736,1744),iter[1746,1755), grouped condition[1764,1800), helper callee[1764,1775) actual forward function[1974,2247), arg[1776,1779) own obj, ArchType[1785,1793) actual prior ImportSpecifier[101,109). First call[1806,1876), Reflect[1806,1813), ownKeys[1814,1821), receiver call[1806,1826), forEach[1827,1834), arrow[1835,1875), key param[1835,1838), =>[1839,1841), Block[1842,1875), inner iter call[1847,1871), callee[1847,1851)→impl iter, key refs[1852,1855)/[1861,1864)→callback formal, obj[1857,1860)/[1867,1870)→impl capture. Second call[1889,1953), receiver obj[1889,1892) own any formal, arrow[1901,1952), typed params[1902,1912)/[1914,1924), =>[1926,1928), body call[1929,1952), iter[1929,1933), index[1934,1939), entry[1941,1946), obj[1948,1951) actual unique respective callback binders/impl capture. Actual each implementation has15 direct ordered lexical links (guard3+arms12), strongest full authentic import + each leading JSDoc/signature+impl and getArchtype PURE[1430,2247)+isMap/isSet PURE[3178,3382), generated arrow edits[562,604),[634,687) (no-doc[399,441)/[471,524)), full raw AST/IR6 roots/33 links/1dx/ops exact. Exact postmerge b1f20129 recheck same strong/no-doc and independently mixed grouped first outer+bare key, bare first outer+authored (key), second outer grouped, fully grouped old. Full original source-free generated edits only callback roots restore checked23/183/1dx/ops and raw remaining indices[4,6] isDraftable/isPlainObject. Prior checked serialization all true. Authored runtime only getter/proxy/ownKeys/order, receiver/args/captures, callback side effects and throw identity, no execution upstream; exact maps and compile/JSON. Full actual source output still explicit unrelated raw roots refusal. Schema19 current24/history63/manifest14 all49+6/SDK retained except separately reviewed necessary successor for genuine changed helper (likely index); no auto repin. Independent exact review and hosted strict15 actual. Readiness false/null; broader LIRA214 OPEN.",
+  "status": "in_progress",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine Immer each implementation has two independent callback argument wrappers added by the writer and one added parenthesis pair around its first untyped plain formal. Both independently verified authentic preflights and exact postmerge recheck prove only these edits restore this root; two other full-file raw roots remain. Keep the general arrow/call grammar outside this bounded lane.",
+  "acceptance": [
+    {
+      "text": "Exact ordinary coherent same-symbol overload group and actual one direct If with real grouped condition/braced two arms, exact prior modeled named import and surviving forward helper/root checker proof, actual first genuine pinned Reflect/ownKeys/Array/forEach contextual library signatures and exact second own any formal receiver without inferred callable declaration, exact plain callback formals/captures/iter binder and ordered arguments, no source augmentation/recovery/other site",
+      "met": false
+    },
+    {
+      "text": "Separate optional private strict eachArrowSyntax requiring actual existing grouped overload condition, two independent true-only flags first bareEachArrowArgument/bareEachArrowParameter and only second bareEachArrowArgument, actual original/generated token and parameter/arrow spans with exact one authored group preserved as appropriate, mandatory surviving owner and private checked projection only these exact lambdas, prior profiles never enable",
+      "met": false
+    },
+    {
+      "text": "Actual strongest unmodified each/authentic import+JSDoc+forward helper/PURE and isMap/isSet exact native AST/IR6roots/33links/1dx/ops/maps/compile/checked JSON plus no-doc and independently mixed/grouped controls, actual full checked23/183/1dx each raw root exact while other two roots remain explicit source refusal",
+      "met": false
+    },
+    {
+      "text": "Authored runtime exact ownKeys/order/receiver/args/captures/throw controls, compiler/forged metadata/recovery/shadow/source augmentation/other scope/group/comment negatives, actual previous reader fail closed, old complete direct+registered Results/replay/refusal and grouped/default/portable/v1/v2/v3/literal capability preserved, no invalid marked JSON success",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15 actual Chrome/fresh package52/SDK parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema19 current/history and manifest14 except separately reviewed necessary successor, readiness false/null",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T08:58:02.220Z",
+  "updatedAt": "2026-12-26T08:58:03.027Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T08:58:02.872Z",
+    "expiresAt": "2026-12-26T09:58:02.872Z"
+  }
+}
