@@ -5,32 +5,34 @@
   "title": "Integrate verified signed literal for-clause default replay correction (GitHub #112, PR189)",
   "kind": "bug",
   "description": "Integrate only owner-approved external PR189 signed literal for-clause default replay follow-up to completed LIRA197/#112. Keep completed historical parent and other tickets unchanged. Original authored 677439d268f5b0b22b18ef1fb2e6aa5eeee5f553 (exact PR lineage verified from final corrected ac8e8bb1a87481d0e113fbef9057b5dc40cb738e/treef5f73ff1bf9b671f93a9cd5d8cd78aa901295826), independent exact signed10/10, fresh package, saved old documents/strict source compatibility and immutable pins approved. Original parent a2adc0e2a3900d80c5bc9684dc5eeb4c40924681. Preserve new-source default mode recognition only for exact writer grouping of a root signed numeric/bigint literal inside a modeled native for-clause (initializer/condition/update), checked private signedClauseReadMode only when actual existing non-strict document already holds such a clause. Strict mode source and checked archived documents with authored grouped clause remain prior exact retained text, not inferred modern shape. Exact group delimiters and internal sign-to-operand trivia retained without admitting surrounding wrapper trivia, no widening arbitrary parenthesized roots, operand grouping, malformed literals, nested/unrelated clauses, portable or other native syntax, no public API expansion. Keep genuine signed literal types, runtime negative zero/BigInt/precision, exact compiler declaration/consumer and expression maps, exact legacy saved v1/v2/v3 and strict/profile/portable Results. Corrected docs explain narrow sign interior trivia and exact prior archived replay. No executable upstream source evaluation.\nThe independently verified isolated local forward merge rehearsal f088cedd52dd64d9288ce22f66736efbfa62a527/tree82c83b5ec8a39c3d5788b6e5cffc38d62de46109 used ordered parents PR189 corrected ac8e8bb1 and native schema27 product533d2d967d36f565da1cab4c1e5887c1d7679c3b/tree dac35ace599f7128828d8ed4fceb9ceabd8c14ac. Only two actual additive import.mjs conflicts (native-projections import list and analyze private reader option destructuring); resolve on the latest exact develop preserving ALL native object/conditional/rest and other historic profile fields plus signedClauseReadMode and signedClauseMode default. Exact normalized signed PR additions/deletions relative schema27 equal original approved PR189 relative a2adc0e2 for all four paths: docs/ir-contract.md, test/api/native-signed-literal.test.mjs, tools/bidirectional/import.mjs, tools/bidirectional/native-projections.mjs. Diff84 insertions/4 deletions, no manifest/index/history/evidence or unrelated changes. Rehearsal signed/capability/new and previous strict 41/41 plus existing general for-loop11/11, total52/52 zero fail/skip, fresh installed typed52 package1/1 sha512-XBeA6j8Oz6Y6ByjusR8Gi1e3CoV4hbvnhJ96T5i/XGfe9u3lHrta5J9JkXWxYuXX08Z8VQXOq22cgwh3VwYPhw==, all four historical corpus raw logs exact, all current24/history87 immutable observations exact. No actual forward merge until this plan-only ticket published to verified develop.\nAfter plan merge, reconstruct forward merge with first parent exact corrected PR189 ac8e8bb1 and second parent exact then-published develop containing native closure and this plan. Verify exact direct parent/tree and intended four-file product diff relative new develop using actual Git comparison and independent review, old signed/strict/native profile, whole existing API, fresh package and all actual historical corpus/manifest/49/6 per-ID parity. Schema27 current24/history87 remain unchanged, no automatic repin or history edit. Require exact hosted strict15 all30 logs, actual Chrome/fresh52 package/Node/Deno parity and previous benchmark/refusal scope, readiness false/null. Only owner-authorized PR189 integration, no PR188 or additional native lane in this scoped work; no main/preview changes.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a2af37-50bd-730e-9fe7-e9c61a59fa32",
   "why": "The default native writer groups signed literal roots in for clauses, but the prior clause reader rejected the exact writer spelling and widened or lost checked replay. Independent reviewed Claude correction already exists; integrate its exact narrow delta after native LIRA243 without weakening historical behavior or reopening unrelated signed literal scope.",
   "acceptance": [
     {
       "text": "Exact forward merge on latest plan-merged develop with first parent independently approved corrected PR189 ac8e8bb1 and second parent exact published develop, only actual additive import/analyze conflicts resolved preserving all native modes and original signed clause fields, normalized exact approved four-file delta and no unrelated product/history/manifest/index/evidence changes",
-      "met": false
+      "met": true
     },
     {
       "text": "Default source and checked signed for-clause native literal roots restore exact writer grouping only, actual numeric/bigint runtime and declaration semantics, exact original and generated source maps and JSON/compile/registered results, narrow sign-to-operand interior trivia documentation/tests, unsupported or forged group/refusal boundaries unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Preserve actual previous archived saved v1/v2/v3 and strict authored group/source, default and portable older behavior and all old native strict profiles and literal capability tests, including genuine prior for-loop tests",
-      "met": false
+      "met": true
     },
     {
       "text": "Fresh installed package52 and all four actual historical corpus logs, manifest14 and all49/6 ordered per-ID exact, schema27 current24/history87 immutable unchanged with no repin, nested strict6/6 read4/6 output and remaining refusals explicit",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact combined review and full hosted strict15 all30 logs actual Chrome/fresh52 package/Node/Deno parity, exact tested published SHA and no new readiness or full-language claim",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
@@ -38,12 +40,8 @@
     "https://github.com/mmilad/Lira/pull/189"
   ],
   "createdAt": "2026-12-26T20:13:44.666Z",
-  "updatedAt": "2026-12-26T20:14:09.224Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T20:13:45.024Z",
-    "expiresAt": "2026-12-26T21:13:45.024Z"
-  },
+  "updatedAt": "2026-12-26T20:29:57.727Z",
+  "assignee": null,
   "repro": {
     "steps": [
       "Default native convert actual source export function f(n:number){let r=0",
@@ -58,5 +56,21 @@
     ],
     "expected": "Default exact writer grouping reimports the same signed native for-clause root with identical checked IR and runtime/maps; strict or archived authored grouped clauses remain exact retained opaque text and no wrapper trivia is newly admitted.",
     "actual": "Before PR189, exact writer-grouped signed root was rejected by the clause reader and modeled for-clause replay could fail. Prior authored grouped clause remains opaque and must not be reinterpreted for existing strict or archived documents."
-  }
+  },
+  "outcome": {
+    "summary": "Owner-approved Claude PR189 exact signed literal root for-clause default replay correction integrated forward with verified native develop. Actual two additive import/analyze option conflicts only resolved preserving native object/generic conditional/rest validator and all prior modes plus signedClauseReadMode and exact default. Normalized exact intended approved four-file delta relative latest develop84 insertions/4 deletions, no manifest/index/history/evidence or unrelated changes. Genuine default exact writer-grouped signed numeric/bigint roots replay unchanged, narrow sign-to-operand interior trivia, actual checked runtime/declaration/maps/JSON, archived exact v1/v2/v3 and strict authored grouped clauses, portable and old native behavior preserved. LIRA197 parent unchanged completed, LIRA196/214 stay OPEN, previous nested strict6/6 read4/6 output and remaining Ky/VS Code refusals explicit, no expanded readiness claim.",
+    "verifiedBy": "Exact published ordered forward merge803163c488e734d3fcf5238b4ae1616dbf608782/treee6bb1a78bd6a5eb74d821025b7384d150f94ec93 parents ac8e8bb1a87481d0e113fbef9057b5dc40cb738e and47292e184efc1073e334139ee0479b4a186bedb7. Independent original corrected signed10/10 + fresh package/old saved documents approval, independent final integrated review and exact hosted #48 https://github.com/mmilad/Lira/actions/runs/52003455542 job160788869351 artifact17933457230 ZIP SHA256 c924e6bba4fa1342a40d6d00e90c586838c6c814f5e8c9c969c6b174828ffbb9 report SHA256 66b16657549c0d8d06ee19e48d9f074add176193ef972517c2e78bea16fc4281 strict15/15 1300/1300 no fail/skip/cancel/todo all30 log hashes exact, real Chrome and fresh52-file package. Author integrated same exact tree full API920/920, signed10/general for11/capability3/native28=52/52 focus, exact published fresh package1/1 sha512-XBeA6j8Oz6Y6ByjusR8Gi1e3CoV4hbvnhJ96T5i/XGfe9u3lHrta5J9JkXWxYuXX08Z8VQXOq22cgwh3VwYPhw==. Actual frozen/closed/date-fns/type-fest/manifest14 prior raw logs unchanged and all49 and six direct ordered per-ID equal run47; exact integrated actual49 SHA7923fd2ef72e11bf57b184991914ff1f0bf30ba2e461956924cf6fe0c639544e, actual6 SHA1777f8ca25f02f5142798571086ce5b7e45d266a7066663fbaffbe5af5a277e9, schema27 current24/history87 unchanged/no successor, Node/Deno parity and all seven permission denials, readiness false/null.",
+    "changedFiles": [
+      "docs/ir-contract.md",
+      "test/api/native-signed-literal.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/native-projections.mjs"
+    ],
+    "commits": [
+      "677439d268f5b0b22b18ef1fb2e6aa5eeee5f553",
+      "ac8e8bb1a87481d0e113fbef9057b5dc40cb738e",
+      "803163c488e734d3fcf5238b4ae1616dbf608782"
+    ]
+  },
+  "completedAt": "2026-12-26T20:29:57.727Z"
 }

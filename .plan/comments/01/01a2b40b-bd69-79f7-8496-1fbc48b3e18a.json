@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b40b-bd69-79f7-8496-1fbc48b3e18a",
+  "ticketId": "01a2b3fc-e35a-7901-a5ca-a30ef7fff61c",
+  "body": "Exact Claude original677439d268f5b0b22b18ef1fb2e6aa5eeee5f553 + correctedac8e8bb1a87481d0e113fbef9057b5dc40cb738e independently reviewed. Local prior rehearsal f088cedd/tree82c83b5e used ordered native schema27 parent and approved PR189, 52/52/pkg/old corpus and 24/87 pins exact. Final actual merged parents verified, normalized exact original signed additions/deletions preserved across native import/analyze context; four intended product paths only versus latest develop, no inherited develop paths counted as implementation. Actual author focused52/52 and full API920/920 on identical published tree, package52/old four corpus logs/49/6 per-ID and historical origins exact. Exact prior run47 six regenerated immutable533d2d96 report SHA10ae322e659f6c17d1373420271e85d64e2f51b83b3f9b6e3f30f162082963c3 and actual49 hosted stdout SHAa2f46fb6b305b15d1a0198fd23bffadf26de4e32f0782e224f49855634371ced. Actual signed root maps/runtime and previous exact saved results/strict source, narrow sign interior trivia with guarded wrapper unchanged. LIRA197 completed historical unchanged, LIRA196/214 open, no PR188 work or remote writes in this closure; readiness false/null.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T20:29:57.993Z"
+}
