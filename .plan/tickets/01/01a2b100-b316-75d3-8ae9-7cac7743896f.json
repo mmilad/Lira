@@ -5,42 +5,62 @@
   "title": "Preserve strictly proven unbraced overload array-binding callback call (GitHub #117)",
   "kind": "feature",
   "description": "STMT-02.if-else and EXPR-02.group-boundary: distinct bounded unbraced then direct callback CallExpression prerequisite related to LIRA214 (broader else-if/else/open criteria stay open) and LIRA196 (ordinary direct initializer arrows stay separate). Existing LIRA215/225/226/228/229 complete. Only existing exact coherent ordinary top-level overload signature group and actual direct no-else IfStatement in its implementation Block, previous actual grouped condition proof as LIRA228, actual direct bare identifier guard unique implementation boolean formal, actual sole direct ExpressionStatement/CallExpression then with no compiler Block, exact real IfKeyword/open paren/guard/close paren/then tokens and actual complete sibling statement list/origins. Reuse exactly LIRA228 actual nonoptional ordinary Object.entries(single unique implementation formal ref) with actual standard compiler library Object symbol/selected entries signature returning tuple array, actual forEach library member selected callback signature, sole bare lexical sync expression ArrowFunction with existing exact two distinct named untyped ArrayBindingPattern elements, actual contextual tuple callback type, direct same coherent recursive overload call with exact actual second element ref + primitive boolean and no call-resolution recovery. Do not admit unrelated call/receiver/argument/arrow/other body contexts, generic/async/grouped/optional/index/computed/private/super/rest/default/unknown shapes, arbitrary expression or block unwrapping. Actual complete owner/compiler binder and original/generated exact source spans/parent/tokens/order/actual sole direct then and checked structured existing invoke/lambda proof. Real explicit statement semicolon OR actual terminal direct call CloseParenToken + direct actual next ReturnStatement real ReturnKeyword and exact whitespace-only linebreak gap; no unknown ASI, no else/dangling else, no comment in actual If/header/then or ASI gap, no later two genuine head comments admitted yet. Independent optional strict v3 overloadBareCallSyntax:\"direct-overload-unbraced-arrow-call-v1\" private reader mode requiring existing exact overloadConditionSyntax+overloadArrowArgumentSyntax+ifBodySyntax; earlier modes alone never admit unbraced callback. Existing true-only unbracedThen on actual If and bareArrowArgument+exact text on existing structured lambda, narrow private checked projection admits only exact direct invoke sole already privately branded arrow argument in existing unbraced candidate (no generic emitter change, no global unwrap, no public caller option). Mode/metadata/owner dependency/no-op/forged validations and mandatory final complete surviving modeled actual signature group/implementation/direct guard/sole bare call/receiver/formal/arg/pattern/body origins, exact imported/generated child spans/link/dx/raw AST/IR/maps/checked JSON and compiler checks. Existing LIRA215 checked default JSON writer prevents invalid new marker success; prior v1/v2/v3 and absent-mode/default/portable unchanged, actual previous reader rejects new profile, prior direct/registered full Results JSON-only/dual and explicitly grouped/previous braced argument replay/refusal unchanged where unproved. Actual pinned Immer common.ts group signature[5146,5198) impl[5199,5735), later If[5483,5721), IfKeyword[5483,5485), open[5486,5487), guard[5487,5491) uniquely binds impl formal[5235,5256), close[5491,5492), genuine bare ExpressionStatement/Call[5655,5721) direct parent If, call terminal close[5720,5721), actual next ReturnKeyword[5723,5729) direct sibling, gap [5721,5723) exact newline-tab. Exact LIRA228 child receiver/binder/contextual and arrow spans [5683,5720), same genuine source checker. Both independent preflights and exact postmerge develop247467ed: complete authentic extracted freeze+helper [5146,5787), mask ONLY later actual two line comments [5495,5575),[5578,5652), earlier original suffix retained and no authored braces. Current strict READ valid with prior LIRA215/226/227/229 markers, later bare branch/lambda unmarked, current strict TS raw AST refuses; direct+registered JSON-only true and dual false TS but checked valid JSON. Sole generated tokens { [379,380), arrow outer ( [413,414), ) [451,452), } [457,458) removal restores complete raw AST/IR including exact original suffix table, 5 diagnostics,23 links. Target this full authentic extracted later-mask-only function+helper strict AST/dx/link/IR/maps/checked JSON/compile exact, actual full pinned later-mask READ with new actual call+arrow marker and exact prior suffix; genuine full original first refusal remains [5495,5575), later two line comments separate, no whole original freeze/file output claim. Authored contextual tuple/recursive bindings, condition false guard, receiver/getter/argument evaluation order and exact thrown identity, semicolon+ASI and negative/forged/old modes controls, only authored runtime. Exact schema15 current24/history49/manifest14/all49+6/SDK retained unless independently reviewed genuine changed helper requires separate versioned successor, no automatic repin. Hosted strict15 and exact independent product review before closure.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The genuine later bare If callback is already fully structured. After LIRA228 argument and LIRA229 suffix proof, exactly four writer-added tokens differ in the entire extracted authentic later-mask-only freeze+helper source, independently proven. This is a separate direct unbraced call owner from earlier return/indexed set lanes and later header trivia.",
   "acceptance": [
     {
       "text": "Exact compiler coherent overload implementation/group and actual direct no-else bare sole ExpressionStatement call in actual Block, actual unique bool guard formal and full reused LIRA228 library receiver/selected signatures/contextual tuple/recursive checker proof, actual direct call/arg/pattern/body/token/spans plus explicit semicolon or direct actual next ReturnKeyword whitespace-only linebreak and complete owner proof, no comment/else/other owner/ASI",
-      "met": false
+      "met": true
     },
     {
       "text": "Orthogonal independent strict optional overloadBareCallSyntax/private mode requires existing condition/arrow/ifBody profiles, true-only existing unbracedThen+bareArrowArgument and exact private checked branded direct invoke projection only at actual surviving complete owner, old modes alone do not enable, no generic emitter or public option/old profile expansion and no invalid marked JSON success",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual complete authentic later-mask-only freeze+helper shell with earlier original suffix strict full raw AST/dx/links/IR/maps/checked JSON/compile and actual full pinned later-mask READ exact condition/chain/suffix/new call+arrow spans, original two comments and whole original full output distinct refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored actual contextual type and lexical pair/recursive binding/false guard/getter/receiver/argument order/thrown identity plus explicit semicolon/ASI/unsupported/forged controls, actual previous reader refuses new profile, old v1/v2/v3/default/portable and prior braced/unproved direct+registered JSON-only/dual complete Results and replay/refusal exact",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product review and hosted strict15 all mandatory actual Chrome/pkg/SDK, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema15 current/history and manifest14 retained except separate independently reviewed necessary pin successor, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T06:19:02.806Z",
-  "updatedAt": "2026-12-26T06:19:03.780Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T06:19:03.658Z",
-    "expiresAt": "2026-12-26T07:19:03.658Z"
-  }
+  "updatedAt": "2026-12-26T06:32:56.491Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped LIRA230 complete PR161 exact independently reviewed product and dedicated/previous test-only progression. Exact coherent direct overload with previous grouped condition and unique boolean formal guard, actual direct no-else sole bare expression callback call with complete reused LIRA228 library members/selected signatures/contextual tuple and recursive checker binding, real explicit semicolon or direct actual next ReturnKeyword whitespace-only linebreak, no comments/header/ASI gap or wider call owner. New independent overloadBareCallSyntax mode requiring previous condition/arrow/ifBody profiles, true-only existing unbracedThen+bareArrowArgument pair, exact narrowly branded private invoke/argument candidate in existing unbraced writer, no emitter/global unwrap/public option/default/portable expansion. Full authentic extracted freeze+helper [5146,5787) mask ONLY two later comments [5495,5575),[5578,5652), original earlier suffix retained, no authored braces: complete strict raw AST/IR/5dx/23links/maps/JSON/compile exact. Actual full pinned later-mask strict READ exact new bare callback/arrow spans and original suffix owner/range, but full-file structural candidate refusal remains. Genuine full original first refusal [5495,5575), both original line comments separate next scalar trivia prerequisite; no whole original freeze/file or language readiness claim. Broader LIRA214 remains open.",
+    "verifiedBy": "Independent exact final review 65/65 including actual extracted function, fresh installed package52, 114 independent prior Result,24 forged document,18 archive controls. Local exact final 148/148 strict actual pinned18 no skip/fail, 38 old unproved IR/errors/spans/links/dx/serialization and152 direct/registered JSON-only/dual complete Results exact, default18 complete Results, 38 actual old v1/v2/v3 documents checked replay/reserialize exact,3 genuine new docs old reader refuses/current exact. Actual fresh installed Node24.24.0 package52 1/1 logSHA390a3fe47ba3b35420fc669f58fcc7cb48b12f5d99c258f023b2bf83b5e8698a. Authored actual semicolon and ReturnKeyword LF/CRLF/U+2028/U+2029, exact contextual tuple/lexical recursion, receiver/getter/call/false guard and original throw identity, mixed marked braced/bare and unproved bare site, wrong owner/ASI/comment/forgery/refusal. Five prior tests intentionally strengthen exact actual new marker+span and semicolon positive/next-VariableStatement control without weakening previous masks and full output refusal. Hosted run32 https://github.com/mmilad/Lira/actions/runs/51909088697 exact71b8c42b33bc1709c2be98833e82c9c7a1874302/tree780ae270af8cd38afb39abe0f69dae1061e865e7 artifact17897515465 ZIP SHA210f153410faeb4593861b1a2a846bd2302d1a7bedff04b4d010fa99c4f96493 reportSHA8f49a8e7a62c2795f3cb78c9be1837acd95ee6b91c4a0558edada290e3a74943 all30 log hashes exact, strict15 full1226/1226 zero fail/skip/todo/cancel actual Chrome, fresh package52, frozen6/closed3+/3-/date-fns8/type-fest4 exact logs; actual49 all per-ID run31 aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7 hosted logSHA0197ac7af06e6b64f828681258a410db9d1a67d8f34090d47bdbfc63a8929f78; actual6 reportSHA25462eaae7df3b3207e87f05b6b51137873035e0a1ee6420c19e58be46d23ad0 byte-identical independent run all6 run31 aggregate9f5c1cfbeb6947f931c42053ce3e81503fa23ea9cc3d6808623b9fa7abdc27d3. Exact schema15 policy08c07689715f4513442d604e4463362a6cf21d8c1a54f6244dda5ac89de69d10, all24 current/49 historical pin observations and manifest14 unchanged, no evidence succession. Actual installed Node/Deno SDK parity denied permissions unchanged SDK logSHA317fb206e47918d22d452080aa29300ad95ef8e3cfc42e7e27c5e3ab2f9b27ae. Readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "test/api/strict-bare-arrow-argument.test.mjs",
+      "test/api/strict-bare-member-chain.test.mjs",
+      "test/api/strict-overload-condition-suffix.test.mjs",
+      "test/api/strict-overload-condition.test.mjs",
+      "test/api/strict-overload-formal-return.test.mjs",
+      "test/api/strict-unbraced-callback.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "a7c93f320280f91c076bea0446bc5311e690a6b2",
+      "71b8c42b33bc1709c2be98833e82c9c7a1874302"
+    ]
+  },
+  "completedAt": "2026-12-26T06:32:56.491Z"
 }
