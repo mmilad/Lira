@@ -72,15 +72,20 @@ export const isDirectElseIfMetadata=n=>objectNode(n)&&Object.hasOwn(n,"directEls
 export const hasDirectElseIfMetadata=n=>contains(n,isDirectElseIfMetadata);
 export const isDirectElseIfArmsMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"bareElseIfThen")||Object.hasOwn(n,"bareElseIfFinalElse"));
 export const hasDirectElseIfArmsMetadata=n=>contains(n,isDirectElseIfArmsMetadata);
-export const isBarePredicateInstanceofMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"barePredicateInstanceof")||n.kind==="ts.instanceof"&&(Object.hasOwn(n,"operator")||Object.hasOwn(n,"text")));
+// Old unmarked native instanceof values may have extraneous text/operator
+// fields in the literal capability vocabulary. They retain the prior lane;
+// only a new own marker requests new checked data validation, and only its
+// actual true native shape classifies the private writer capability.
+export const isBarePredicateInstanceofMetadata=n=>objectNode(n)&&Object.hasOwn(n,"barePredicateInstanceof");
 export const hasBarePredicateInstanceofMetadata=n=>contains(n,isBarePredicateInstanceofMetadata);
-const checkedProjection = n => isBarePredicateInstanceofMetadata(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+const isBarePredicateInstanceofProjection=n=>isBarePredicateInstanceofMetadata(n)&&n.kind==="ts.instanceof"&&n.barePredicateInstanceof===true;
+const checkedProjection = n => isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || hasBarePredicateInstanceofMetadata(ir);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.

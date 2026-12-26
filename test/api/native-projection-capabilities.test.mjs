@@ -50,6 +50,14 @@ const table=[
   [stmt('ts.throw'),'',false,undefined],
   [expr('ts.spread'),'',false,undefined],
   ...['ts.chain','ts.as','ts.satisfies','ts.angle','ts.non_null','ts.typeof','ts.instanceof','ts.in','ts.nullish','ts.object','ts.new','ts.any','ts.union','ts.type_literal','ts.array_hole','ts.binding_parameter','ts.parameter_property','literal'].map(kind=>[expr(kind),'',false,undefined]),
+  // LIRA-234: only an own true marker on the actual native instanceof
+  // classifies the new checked writing capability; older incidental fields
+  // and malformed marker values do not change the literal vocabulary.
+  [expr('ts.instanceof',{operator:'instanceof'}),'',false,undefined],
+  [expr('ts.instanceof',{operator:'instanceof',barePredicateInstanceof:false}),'',false,undefined],
+  [expr('ts.instanceof',{operator:'instanceof',barePredicateInstanceof:'true'}),'',false,undefined],
+  [expr('ts.instanceof',{operator:'instanceof',barePredicateInstanceof:true,left:{kind:'ref',name:'x'},right:{kind:'ref',name:'Map'}}),'TP',false,undefined],
+  [expr('literal',{barePredicateInstanceof:true}),'',false,undefined],
   ...['ts.for','ts.for_of','ts.signature','ts.type_alias','ts.interface','ts.expression'].map(op=>[stmt(op),'',false,undefined]),
   [{op:'define',kind:'class',text:'authentic spelling'},'',false,undefined],
   [{op:'define',kind:'function',text:'authentic spelling'},'',false,undefined],
@@ -104,6 +112,19 @@ test('old exact spellings retain explicit guarded versus raw and strict covered 
  const bad=importTypeScript('export const x=(1 == 2);').ir;bad.body[0].init.text='999';assert.match(emitTypeScript(bad),/export const x = \(999\);/);assert.equal(emit(bad,'ts').code,null);assert.equal(serializeIR(bad).code,null);
  for(const field of ['nativeComputedText','nativeGeneratorText','tsTrivia']){const forged=importTypeScript('export const x=1;').ir;forged.body[0][field]='wrong owner';assert.equal(hasNativeDeclarationProjection(forged),true);assert.equal(nativeCandidateDescriptor(forged.body[0]),undefined);assert.throws(()=>emitTypeScript(forged),/Native projection requires compiler validation/);assert.equal(emit(forged,'ts').code,null);assert.equal(serializeIR(forged).code,null);}
  const computed=importTypeScript('export class C{["x"]=1;}').ir;const portable=structuredClone(computed);delete portable.module.sourceKind;assert.throws(()=>emitPython(portable),/Native projection has no proven Python lowering/);
+ // Old marker-absent decorative instanceof fields retain raw capability
+ // and the exact older checked structural refusal, not the new marker gate.
+ const predSource='function f(x:any){return (x instanceof Map);}';
+ for(const options of [{},{sourceTrivia:'preserve'}]){
+  const old=importTypeScript(predSource,undefined,options),version=options.sourceTrivia?3:2,message=options.sourceTrivia?'Native trivia structural candidate would change the IR':'Output would change the IR';
+  for(const fields of [{text:'authentic spelling'},{operator:'instanceof'},{text:'x instanceof Map',operator:'instanceof'},{text:''},{operator:'other'},{text:null,operator:false}]){
+   const ir=structuredClone(old.ir);Object.assign(ir.body[0].body[0].value,fields);
+   const out=emit(ir,'ts');assert.equal(out.code,null);assert.equal(out.errors[0].message,message);assert.equal(serializeIR(ir).errors[0].message,message);assert.equal(importJSON(JSON.stringify({version,ir})).errors[0].message,message);
+   if(!options.sourceTrivia)assert.equal(emitTypeScript(ir),emitTypeScript(old.ir));
+  }
+  const forged=structuredClone(old.ir);forged.body[0].body[0].value.barePredicateInstanceof=false;
+  assert.equal(emit(forged,'ts').errors[0].message,options.sourceTrivia?'Invalid strict TypeScript trivia profile':'Bare predicate instanceof requires strict TypeScript trivia');assert.equal(serializeIR(forged).code,null);
+ }
  const grouped=importTypeScript('export const a=1,b=2;').ir;assert.deepEqual(expressionTypes(grouped),{});const ordinary=importTypeScript('export const x=1;').ir;assert.notEqual(Object.keys(expressionTypes(ordinary)).length,0);
  const strict=roundTrip('/** doc */\nexport namespace N{\n/** nested */\nexport const x=1;} // end',undefined,{sourceTrivia:'preserve'});assert.ok(strict.ok,JSON.stringify(strict.errors));assert.equal(strict.before.ir.module.tsTrivia.covered.length,1);assert.equal(strict.code.match(/\/\*\* nested \*\//g).length,1);assert.equal(strict.before.ir.module.tsTrivia.gaps[0].parts[0].form,'doc');const doc=JSON.parse(serializeIR(strict.before.ir).code);assert.equal(doc.version,3);assert.equal(importJSON(JSON.stringify({...doc,version:2})).ir,null);assert.deepEqual(importJSON(JSON.stringify(doc)).ir,strict.before.ir);
  const forged=structuredClone(doc);forged.ir.module.tsTrivia.covered[0].owner='/body/0/body/0';assert.equal(importJSON(JSON.stringify(forged)).ir,null);
