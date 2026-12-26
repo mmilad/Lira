@@ -5,42 +5,54 @@
   "title": "Preserve ordinary internal trivia in directly returned bare block-arrow body (GitHub #116)",
   "kind": "feature",
   "description": "LEX-03 ordinary internal line/block trivia only. Dedicated terminal /body/i/body/0/value/body owner under surviving existing LIRA222 bareReturnedArrow true, direct modeled lambda receiver lexical, complete statement list; actual unique ordinary inferred-return top-level named synchronous FunctionDeclaration, exact root/name/scope, sole immediate ReturnStatement direct bare ArrowFunction Block with actual brace/NodeArray/all child span-parent-order proof, never peel authored groups or descend arbitrary arrow/loop/if/constructor/nested contexts. Only internal gap between both adjacent immediate statements with actual explicit semicolon at left boundary, exact compiler ordinary token coverage and whitespace, no ASI or inline expression tokens, no doc-looking/attached or known special annotations in any group part, protected directive/retained source handling stays prior route. Preserve original/generated raw AST, diagnostics, links, exact UTF16 gap/parts/child maps, JSON and checked compile. Reuse existing strict v3 returnArrowSyntax/bareReturnedArrow and direct-conditional profile only where present; generated private unmarked base retains modeled return metadata, no new profile or broad arrowField/writer/index/API/importer change. Actual unmodified pinned date-fns getRoundingMethod source comment [250,274), gap [245,279), child spans [162,211), [216,245), [279,312); both prerequisite grouping fixes now merged. Target full actual original strict read/reprint/checked JSON and all8 supplied project parity, strengthen old masked tests while retaining explicit masked prerequisite controls. Authored lexical this/arguments/deferred and lazy conditional runtime, CRLF/astral line/block, exact diagnostic/link facts, unsupported ASI/grouped/nested/doc/annotation/forged metadata fail closed or existing protected route unchanged. Actual archived prior reader rejects new gap, old docs and default/portable unchanged. Existing schema12 current24/history39 pins and historical frozen/actual49/6/SDK gates retained, no migration if exact.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
   "acceptance": [
     {
       "text": "Dedicated terminal modeled LIRA222 bare-return arrow owner and compiler exact unique ordinary top-level function, sole direct ReturnStatement, immediate bare ArrowFunction Block/braces/NodeArray/all direct child spans parent identity and order",
-      "met": false
+      "met": true
     },
     {
       "text": "Internal ordinary line/block gap between two exact adjacent immediate statement anchors, explicit semicolon left boundary and whitespace/token coverage, ASI/inline/nested/grouped/docs/annotation/directives/forgery refuse or unchanged prior protected route",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact full unmodified pinned actual getRoundingMethod strict read/reprint raw AST/dx/links, exact original/generated gap/part/comment/child maps and checked JSON/compile, supplied eight-file project links/edges/raw diagnostic/graph parity, strengthen both prior masked tests while retaining masked grouping controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored lexical this/arguments and deferred/lazy runtime exact, CRLF/astral UTF16 and ordinary mixed comments, previous archived reader fails closed new owner and old v1/v2/v3 documents exact, existing strict/default/portable/API/profile semantics unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product review and hosted strict15 all current/history pins historical frozen/closed/date-fns/type-fest actual49/6 installed SDK preserved, explicit reviewed succession only if proven necessary, no broad readiness claim",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T01:46:53.370Z",
-  "updatedAt": "2026-12-26T02:49:07.185Z",
+  "updatedAt": "2026-12-26T02:59:36.196Z",
   "why": "Actual returned-arrow comment is outside the already proven initializer/assignment arrow lanes; preserve lexical and evaluation semantics.",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T02:49:07.072Z",
-    "expiresAt": "2026-12-26T03:49:07.072Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact direct bare returned block-arrow ordinary internal trivia complete, full unmodified real getRoundingMethod strict read/reprint/JSON/maps and 8-file project parity verified.",
+    "verifiedBy": "Independent exact remote review + hosted strict15/15 run22 full1170/1170 actual Chrome, fresh package52, current/history schema12 pins, actual49/6 per-ID and Node/Deno parity unchanged; no broader readiness claim.",
+    "changedFiles": [
+      "test/api/strict-bare-returned-arrow.test.mjs",
+      "test/api/strict-returned-arrow-conditional.test.mjs",
+      "test/api/strict-returned-arrow-trivia.test.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "588010b5dd204cc5723c70a08322d8c71baed4d8"
+    ]
+  },
+  "completedAt": "2026-12-26T02:59:35.961Z"
 }

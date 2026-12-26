@@ -98,7 +98,16 @@ function functionTypeParamOwner(ir,path){
   if(!Number.isSafeInteger(i)||alias?.op!=='ts.type_alias'||retainedNativeText(alias)!==undefined||type?.kind!=='ts.function'||retainedNativeText(type)!==undefined||own(type,'typeParameters')||!Array.isArray(type.params)||!type.params.length||!type.params.every(parameterDocModel)||!own(type,'returns')||type.returns===null||type.returns===undefined||type.returns?.kind==='opaque')return null;
   return {items:type.params,order:[2*i+1,0],functionTypeParams:true};
 }
+// LIRA-220: a terminal list under the already checked LIRA-222 marker.
+// The unmarked structural candidate still has the return-node metadata.
+function returnedArrowBodyOwner(ir,path){
+  const match=typeof path==='string'&&/^\/body\/(0|[1-9]\d*)\/body\/0\/value\/body$/u.exec(path);if(!match)return null;
+  const i=Number(match[1]),fn=ir.body[i],ret=fn?.body?.[0],a=ret?.value;
+  if(!Number.isSafeInteger(i)||fn?.op!=='define'||fn.kind!=='function'||typeof fn.name!=='string'||retainedNativeText(fn)!==undefined||!Array.isArray(fn.body)||fn.body.length!==1||ret?.op!=='return'||ret.bareReturnedArrow!==true||retainedNativeText(ret)!==undefined||a?.kind!=='lambda'||a.receiver!=='lexical'||retainedNativeText(a)!==undefined||!own(a,'body')||!Array.isArray(a.body))return null;
+  return {items:a.body,order:[2*i+1,0,1,0],returnedArrowBody:true};
+}
 function ownerList(ir,path) {
+  const returned=returnedArrowBodyOwner(ir,path);if(returned)return returned;
   const params=functionTypeParamOwner(ir,path);if(params)return params;
   const properties=propertyMemberOwner(ir,path);if(properties)return properties;
   const members=classMemberOwner(ir,path);if(members)return members;
@@ -147,7 +156,13 @@ function nestedLists(file,ir,spans,top) {
       return;
     }
     if(!fields.length)return;
-    if(ts.isFunctionDeclaration(n)&&model.op==='define'&&model.kind==='function'&&n.body)branch(n.body,path+'/body');
+    if(ts.isFunctionDeclaration(n)&&model.op==='define'&&model.kind==='function'&&n.body){
+      // Do not widen arrowField or descend into a returned expression. Only
+      // the actual immediate marked return of this exact top-level owner.
+      const p=path+'/body/0',q=p+'/value',ret=n.body.statements[0],a=ret?.expression;
+      if(returnedArrowBodyOwner(ir,q+'/body')&&n.parent===file&&n.name&&ts.isIdentifier(n.name)&&n.name.text===model.name&&n.name.getText(file)===model.name&&n.body.parent===n&&n.body.statements.length===1&&ret.parent===n.body&&ts.isReturnStatement(ret)&&match(ret,p)&&a&&ts.isArrowFunction(a)&&a.parent===ret&&match(a,q)&&ts.isBlock(a.body)&&a.body.parent===a)branch(a.body,q+'/body');
+      branch(n.body,path+'/body');
+    }
     else if(ts.isIfStatement(n)&&model.op==='if'){
       branch(n.thenStatement,path+'/then');
       if(n.elseStatement)branch(n.elseStatement,path+'/else');
@@ -228,7 +243,7 @@ function nestedLists(file,ir,spans,top) {
     if(nodes.length!==owned.items.length||!nodes.every((child,i)=>match(child,path+'/'+i)))return;
     if(ts.isBlock(n)){
       const open=n.getFirstToken(file),close=n.getLastToken(file);
-      if(owned.methodBody){
+      if(owned.methodBody||owned.returnedArrowBody){
         // Unlike a guessed descendant block, verify actual direct braces
         // and the compiler statement NodeArray of the method body exactly.
         const tokens=n.getChildren(file),opens=tokens.filter(t=>t.kind===ts.SyntaxKind.OpenBraceToken),closes=tokens.filter(t=>t.kind===ts.SyntaxKind.CloseBraceToken);
@@ -237,9 +252,9 @@ function nestedLists(file,ir,spans,top) {
       if(open?.kind!==ts.SyntaxKind.OpenBraceToken||close?.kind!==ts.SyntaxKind.CloseBraceToken||open.end>close.getStart(file))return;
       const anchors=nodes.map((node,i)=>({...span(node),node,path:path+'/'+i}));
       if(anchors.some((a,i)=>a.start<open.end||a.end>close.getStart(file)||i&&anchors[i-1].end>a.start))return;
-      out.push({owner:path,anchors,start:open.end,end:close.getStart(file),...(owned.methodBody?{methodBody:true}:{})});
+      out.push({owner:path,anchors,start:open.end,end:close.getStart(file),...(owned.methodBody?{methodBody:true}:{}),...(owned.returnedArrowBody?{returnedArrowBody:true}:{})});
     }
-    if(!owned.methodBody)nodes.forEach((child,i)=>visit(child,path+'/'+i));
+    if(!owned.methodBody&&!owned.returnedArrowBody)nodes.forEach((child,i)=>visit(child,path+'/'+i));
   }
   for(const a of top)if(a.path)visit(a.node,a.path);
   return out;
@@ -256,6 +271,12 @@ function nestedPair(lists,c) {
 // that boundary rather than relying on a generated semicolon to prove it.
 function unsafeNestedASI(pair,file){
   const n=pair.left?.node;
+  if(pair.list?.returnedArrowBody){
+    const last=n?.getLastToken(file);
+    // Both anchors are required, and the original left statement must have
+    // its actual explicit semicolon. Never let the writer repair an ASI gap.
+    return !n||!pair.right||last?.kind!==ts.SyntaxKind.SemicolonToken||last.getText(file)!==';'||last.end!==n.end;
+  }
   if(pair.list?.classMembers&&n){
     // A previous member whose body ends in a real brace, or whose explicit
     // semicolon ends the member, is proven. Field ASI and other uncertain
@@ -340,7 +361,7 @@ function directFunctionTypeParamDoc(d,neighbor,file){
 }
 function gapDocOwner(d,neighbor,file){
   if(neighbor.list?.functionTypeParams)return directFunctionTypeParamDoc(d,neighbor,file);
-  if(neighbor.list?.methodBody)return null;
+  if(neighbor.list?.methodBody||neighbor.list?.returnedArrowBody)return null;
   if(neighbor.list?.propertyMembers)return directPropertyDoc(d,neighbor,file)??directSignatureDoc(d,neighbor,file);
   if(neighbor.list?.classMembers){
     const a=neighbor.right,n=a?.node,m=a?.model;
@@ -416,6 +437,10 @@ export function collectSourceTrivia(file,ir,spans,returnArrowSyntax,returnedArro
     const key=(listOwner??'')+'|'+left+'|'+right;if(seen.has(key))continue;seen.add(key);
     const r=paramRange??gapRange(text,pair),group=comments.filter(x=>contains(r,x)&&!marker(x));
     if(!group.length||group.some(protectedComment))refuse(c,'Strict TypeScript trivia cannot move protected comments');
+    if(pair.list?.returnedArrowBody){
+      const special=group.find(x=>specialModuleHeaderComment(text.slice(x.pos,x.end)));
+      if(special)refuse(special,'Strict returned-arrow trivia cannot yet prove a special annotation');
+    }
     const moduleRoot=firstNamedModuleRoot(pair,file);
     if(moduleRoot&&moduleRoot.jsDoc?.length){
       // Do not admit ordinary bundler/directive comments alongside the new
@@ -466,6 +491,7 @@ export function validateSourceTrivia(ir){
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
     if(list.methodBody&&docOrdinal)throw Error('Method body trivia admits ordinary comments only');
+    if(list.returnedArrowBody&&(docOrdinal||g.left===null||g.right===null||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Returned-arrow body trivia requires internal ordinary statement gaps');
     if(list.functionTypeParams&&(!docOrdinal||g.right===null||!parameterDocModel(list.items[gapAnchorIndex(g.right,g.owner)])||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('FunctionType parameter trivia requires proven documentation on a supported right parameter');
     if(list.propertyMembers&&(!docOrdinal||g.right===null||!(propertyDocModel(list.items[gapAnchorIndex(g.right,g.owner)])||list.signatureMembers&&signatureDocModel(list.items[gapAnchorIndex(g.right,g.owner)]))||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Property member trivia requires proven documentation on a supported right property');
     if(list.classMembers&&(!docOrdinal||g.right===null||!docMemberModel(list.items[gapAnchorIndex(g.right,g.owner)])))throw Error('Class member trivia requires documentation on a supported right member');
