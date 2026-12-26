@@ -61,13 +61,15 @@ export function lowerNativeSignedNumbers(ir){
 export const isStrictGroupedExpression = n => objectNode(n) && ["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group"].includes(n.kind);
 export const isBareReturnedArrowMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareReturnedArrow");
 export const hasBareReturnedArrowMetadata=n=>contains(n,isBareReturnedArrowMetadata);
-const checkedProjection = n => isBareReturnedArrowMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isUnbracedThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"unbracedThen");
+export const hasUnbracedThenMetadata=n=>contains(n,isUnbracedThenMetadata);
+const checkedProjection = n => isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -133,6 +135,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictDefaultExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
     options[strictBareReturnedArrowReadMode]=ir.module.tsTrivia?.returnArrowSyntax===strictBareReturnedArrowProfile;
     options[strictReturnedArrowConditionalReadMode]=ir.module.tsTrivia?.returnedArrowConditionalSyntax===strictReturnedArrowConditionalProfile;
+    options[strictUnbracedThenReadMode]=ir.module.tsTrivia?.ifBodySyntax===strictUnbracedThenProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -174,3 +177,16 @@ export const isStrictBareReturnedArrowCandidate=n=>objectNode(n)&&bareReturnedAr
 // Earlier expression and returned-arrow markers do not enable these sites.
 export const strictReturnedArrowConditionalProfile="direct-conditional-sites-v1";
 export const strictReturnedArrowConditionalReadMode=Symbol("checked direct returned arrow conditional sites");
+
+// LIRA-225: an exact no-else IfStatement with one supported direct then.
+// This private brand preserves the statement shape, not arbitrary braces.
+export const strictUnbracedThenProfile="unbraced-then-v1";
+export const strictUnbracedThenReadMode=Symbol("checked native unbraced then statement");
+const unbracedThenCandidates=new WeakSet();
+export function strictUnbracedThenCandidate(value){
+  const child=value?.then?.[0];
+  if(!exactFields(value,["op","condition","then","else","unbracedThen"])||value.op!=="if"||value.unbracedThen!==true||!value.condition||value.else!==null||!Array.isArray(value.then)||value.then.length!==1||!(child?.op==="return"&&child.value!=null||child?.op==="set"&&child.target?.kind==="index"&&child.value?.kind==="record"))throw Error("Invalid strict unbraced then statement");
+  const candidate={op:"if",condition:value.condition,then:value.then,else:null};
+  unbracedThenCandidates.add(candidate);return candidate;
+}
+export const isStrictUnbracedThenCandidate=n=>objectNode(n)&&unbracedThenCandidates.has(n);
