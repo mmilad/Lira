@@ -5,42 +5,68 @@
   "title": "Preserve strictly proven bare outer and final arms of direct else-if (GitHub #117)",
   "kind": "feature",
   "description": "STMT-02.if-else: distinct bounded LIRA214 related successor of completed LIRA232, parent broader remains OPEN. Independent optional checked strict v3 directElseIfArmsSyntax:\"direct-else-if-bare-arms-v1\" private reader mode requiring existing exact elseIfSyntax:\"direct-else-if-v1\" and surviving true-only directElseIf on outer model. Two independent true-only flags on this actual outer marker (bareElseIfThen, bareElseIfFinalElse), only for each actual immediate real compiler non-Block separately proven supported branch, no fake list or broad unbracedThen/else grammar. Keep deliberately authored braced other branch EXACT prior behavior, real middle then Block unchanged. Reuse complete exact LIRA232 top-level unique ordinary sync function, exact earlier modeled owner/param headers/root import/enum/helper and local const distinct same receiver === ref/member conditions, outer real direct else-owned one inner If, prior exact compiler token/parent/spans/order/diagnostics/no recovery/opaque references/guard and lexical binder proof intact. Outer actual plain direct member call ExpressionStatement shape from LIRA232, unique exact owner receiver formal and two actual argument formals, real compiler CallExpression/member/open/arg SyntaxList/separator/close tokens and exact source spans, immediate actual outer.thenStatement parent outer and actual following ElseKeyword from same outer getChildren, valid real terminal semicolon or actual terminal call CloseParenToken.end===statement.end and whitespace-only gap to real ElseKeyword containing linebreak (LF/CRLF/CR/U+2028/U+2029). Final actual plain direct simple indexed set ExpressionStatement from LIRA232, actual unique owner receiver/key/RHS formal references, real indexed access bracket/delimiter and bare equals token and terminal actual RHS Identifier.end===statement.end, immediate actual inner.elseStatement parent inner, exact inner.end===outer.end===statement.end, actual terminal outer If in its already proved owner Block with real CloseBraceToken (same owner list), explicit real terminal semicolon or whitespace-only gap with actual linebreak to actual close brace. Do not extend ASI before other sibling tokens, inline/missing delimiter/recovered/mixed comments, dangling else/else-if chain, nested/unrelated conditions, other call/index assignments or broad branch owner. No comments anywhere new site, existing earlier protected routes/refusals unchanged. Separate actual flags tracked before metadata, final exact surviving corresponding owner, direct else-if proof, exact actual then/final op, all existing source spans and actual child binding identities; no orphan/no-op flag or profile, reject malformed/false fields/forged positions and prior reader sees new checked profile/shape fail closed. Private branded writer projection only exact existing directElseIf candidate, branch-specific rendering using existing checked plain member call/index set, no string surgery/global unwrap, no broad branch/emitter/API option. Old directElseIf and exprSyntax/ifBodySyntax alone never enable bare flags, existing v1/v2/v3 profiles/default/portable paths retain old braces and previous complete direct+registered JSON-only/dual Results/replay/refusal for unproved scopes; new marked JSON must never succeed unreplayably, valid bare and braced mixed branches reimport independently with same flags, preserve existing protected/comment routes. Actual pinned Immer common.ts set [2641,2894), outer If [2747,2892), CloseParen[2769,2770), true actual bare ExpressionStatement[2771,2803) plain CallExpression same span, member[2771,2780), OpenParen[2780,2781), SyntaxList[2781,2802) and terminal CloseParen[2802,2803), real ElseKeyword[2805,2809), ASI gap[2803,2805)=newline-tab. Inner If[2810,2892), actual inner then Block[2834,2857), ElseKeyword[2858,2862), true actual final bare ExpressionStatement and BinaryExpression[2863,2892), indexed target[2863,2884), equals[2885,2886), RHS identifier[2887,2892), actual enclosing function Block CloseBrace[2893,2894), ASI gap[2892,2893)=newline. Actual modeled /body/13/body/1/then/0/callee,args/0,args/1 and /body/13/body/1/else/0/else/0/target/target,target/index,value bind exact unique /body/13/params/0..2. Both independent preflights and exact postmerge aac5be6d recheck: full source-free checked output only generated braces positions[2869,2911,2975,3014] remove→complete IR23 roots/183 ordered links/1 actual TS2792 exact, set raw AST now exact, full original still six unrelated raw top-level roots isDraftable/isPlainObject/original/each/isMap/isSet. Strong actual unmodified extracted authentic set with full authentic import header and minimal authored typed helper, plus resolved enum/helper authored variant: independently mixed shells (only other branch deliberately braced) remove outer-only [355,397]/final-only [461,500] in import shell, both [355,397,461,500] original both; exact raw AST/IR/15 ordered links/1dx. Resolved enum/helper corresponding [240,282]/[346,385] and both4 gives15links/0dx exact. Prior strict checked JSON serializes true on all these shells while source raw AST refused. Target full exact unmodified extracted set+authentic import/header and minimal authored helper, resolved enum/helper and both mixed authored braced alternatives exact raw AST/dx/link/IR/maps/compile/checked JSON, actual original full-file set raw root exact while six remaining independent raw AST roots explicit and original output refuses. Authored runtime only lazy condition sequencing/receiver/args/index setter order/true/false paths/throw identity, compiler diagnostic parity, old docs and forged controls. No upstream source execution. Exact schema16 current24/history53/manifest14/all49+6/SDK retained except separately reviewed necessary schema17 successor for actual helper pins (likely index/emitter, verify), no automatic repin. Independent exact product review+actual hosted strict15 gate, readiness false/null.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The genuine Immer set root now structurally replays via LIRA232 but source output still adds two independent Blocks. Exact removal of these four generated braces completes the extracted original source AST, with six other full-file AST roots distinct. Preserve only the real proven branch shape in this exact direct else-if owner.",
   "acceptance": [
     {
       "text": "Exact existing LIRA232 surviving direct else-if owner and both independently actual bare branch compiler parent/token/original span/formal binding proof, real explicit semicolon or exact actual terminal call CloseParen/ElseKeyword or RHS identifier/terminal enclosing Block close whitespace linebreak, no other ASI/owner/comment/recovered context and deliberate other authored braced branch unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent private strict v3 profile requiring LIRA232, two independent true-only flags and private checked branded writer only this exact owner, exact final surviving proof and old marker modes alone not widening, no general unbraced or global unwrap/API option",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual unmodified extracted authentic set with full import/header plus minimal authored helper and resolved enum/helper, both mixed-braced controls exact raw AST/dx/links/IR/maps/compile/checked JSON, actual full original set raw root exact 23 roots/183links/1dx and six broader raw AST roots remain explicit",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime lazy sequencing/member receiver/args/index setter/throws and diagnostics, forged/no-op/unsupported token/binding/owner/ASI and actual prior-reader refusal, older modes/default/portable and direct+registered complete Results/replay/refusal unchanged where unproved with no invalid new marked JSON success",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15 all mandatory Chrome/fresh package52/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema16 current/history and manifest14 except separately reviewed necessary schema17 successor, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T07:32:15.371Z",
-  "updatedAt": "2026-12-26T07:32:16.107Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T07:32:15.987Z",
-    "expiresAt": "2026-12-26T08:32:15.987Z"
-  }
+  "updatedAt": "2026-12-26T07:50:05.862Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped strict independently proven bare outer member-call and final indexed set of existing exact LIRA232 direct else-if verified PR167 combined. Full unmodified authentic extracted set and both independent mixed-braced import/enum shells now strict AST/dx/link/IR/maps/JSON/compile exact. Full checked IR23/183links/1dx set root now raw exact; original full source-to-TS still refuses six unrelated raw AST roots. LIRA214 remains OPEN; no broad readiness claim.",
+    "verifiedBy": "Independent exact product + separate schema17 successor review and hosted strict15 run35 51917119951: 1241/1241 actual tests, zero fail/skip/todo/cancel; actual Chrome, fresh installed52, strict frozen6/closed3+/3-/date-fns8/type-fest4, actual49 and six partial per-ID unchanged, actual Node/Deno SDK parity and denied permissions. Local exact product163/163,84 prior full Results/21 unproved/31 defaults/45 archived docs/6 new prior-reader refusals. Schema17 all24 current/57 historical exact; schema16 preserved, manifest14 unchanged; readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-direct-else-if-arms.test.mjs",
+      "test/api/strict-direct-else-if.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/emitters.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "2537e01e5024460aaaaed370e12cc1fc832dd2a7",
+      "8443832dfef4cad31973ccba000ccfba7711260a",
+      "bd0c7ea7ceb4c05e7b329feb10bd11bc5aeae552"
+    ]
+  },
+  "completedAt": "2026-12-26T07:50:05.862Z"
 }
