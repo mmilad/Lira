@@ -115,9 +115,9 @@ function writeDocument({ ir, documentVersion, decode }) {
     // The new overload condition profile must never introduce a successful
     // JSON result that cannot replay. All marker-absent bytes and explicit
     // document-version handling retain their previous path.
-    if (ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1") {
+    if (ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1" || ir.module.tsTrivia?.elseIfSyntax === "direct-else-if-v1") {
       const decoded = decode(code);
-      if (!decoded.ir || !equalData(decoded.ir, ir)) refuse("Checked overload condition IR did not roundtrip exactly.");
+      if (!decoded.ir || !equalData(decoded.ir, ir)) refuse(ir.module.tsTrivia?.overloadConditionSyntax === "direct-overload-if-conditions-v1" ? "Checked overload condition IR did not roundtrip exactly." : "Checked direct else-if IR did not roundtrip exactly.");
     }
     return code;
   }

@@ -68,13 +68,15 @@ export const hasBareAssignmentRhsMetadata=n=>contains(n,isBareAssignmentRhsMetad
 export const isBareArrowArgumentMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareArrowArgument");
 export const hasBareArrowArgumentMetadata=n=>contains(n,isBareArrowArgumentMetadata);
 export const hasBareOverloadCallMetadata=n=>contains(n,v=>isUnbracedThenMetadata(v)&&v.then?.[0]?.op==="ts.expression"&&isBareArrowArgumentMetadata(v.then[0].value?.args?.[0]));
-const checkedProjection = n => isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isDirectElseIfMetadata=n=>objectNode(n)&&Object.hasOwn(n,"directElseIf");
+export const hasDirectElseIfMetadata=n=>contains(n,isDirectElseIfMetadata);
+const checkedProjection = n => isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -148,6 +150,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadConditionSuffixReadMode]=ir.module.tsTrivia?.overloadConditionSuffixSyntax===strictOverloadConditionSuffixProfile;
     options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
     options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
+    options[strictDirectElseIfReadMode]=ir.module.tsTrivia?.elseIfSyntax===strictDirectElseIfProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -251,3 +254,15 @@ export const strictOverloadBareCallReadMode=Symbol("checked direct overload bare
 // of the exact LIRA-230 bare callback call.
 export const strictOverloadBareCallHeadProfile="direct-overload-bare-call-head-v1";
 export const strictOverloadBareCallHeadReadMode=Symbol("checked direct overload bare call head trivia");
+
+// LIRA-232: checked exact direct else-if ownership, not a generic brace unwrap.
+export const strictDirectElseIfProfile="direct-else-if-v1";
+export const strictDirectElseIfReadMode=Symbol("checked direct else-if ownership");
+const directElseIfCandidates=new WeakSet();
+export function strictDirectElseIfCandidate(value){
+  const inner=value?.else?.[0];
+  if(!exactFields(value,["op","condition","then","else","directElseIf"])||value.op!=="if"||value.directElseIf!==true||!value.condition||value.then?.length!==1||value.then[0]?.op!=="call"||value.else?.length!==1||!exactFields(inner,["op","condition","then","else"])||inner.op!=="if"||!isStrictExpressionCandidate(inner.condition)||inner.then?.length!==1||inner.then[0]?.op!=="call"||inner.else?.length!==1||inner.else[0]?.op!=="set"||inner.else[0].target?.kind!=="index")throw Error("Invalid strict direct else-if");
+  const candidate={op:"if",condition:value.condition,then:value.then,else:value.else};
+  directElseIfCandidates.add(candidate);return candidate;
+}
+export const isStrictDirectElseIfCandidate=n=>objectNode(n)&&directElseIfCandidates.has(n);

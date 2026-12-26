@@ -267,7 +267,7 @@ export type Statement = { id?: string } & (
   /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */
   | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
-  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true }
+  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
   | NativeExpressionStatement
@@ -337,6 +337,7 @@ export interface NativeSourceTrivia {
   overloadArrowArgumentSyntax?: "direct-overload-array-arrow-argument-v1";
   overloadConditionSuffixSyntax?: "direct-overload-condition-suffix-v1";
   overloadBareCallSyntax?: "direct-overload-unbraced-arrow-call-v1";
+  elseIfSyntax?: "direct-else-if-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];

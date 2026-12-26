@@ -5,42 +5,80 @@
   "title": "Preserve strictly proven direct else-if ownership and native condition (GitHub #117)",
   "kind": "feature",
   "description": "STMT-02.if-else: separate bounded LIRA214 related successor; do not close parent or widen other branch contexts. Independent optional checked strict v3 elseIfSyntax:\"direct-else-if-v1\" private reader mode and true-only directElseIf on outer if model preserving existing else array, with actual surviving outer/inner owner and exact inner native grouped condition. Prior exprSyntax and old ifBody/overload markers alone never enable lane. Only actual immediate direct outer If in real Block of top-level ordinary unique named sync non-generator FunctionDeclaration; exact full surviving ordered statements, params, owner and compiler bindings, no nested/overload/recovered owner or declarations. Exactly one direct else-owned inner If (compiler parent outer, actual ElseKeyword immediately followed by inner IfKeyword separated only whitespace) with no further else-if, exact actual open/close parens, condition bare BinaryExpression strict === ref/member in both outer and inner, same unique local preceding const binder (actual t) and same simple member receiver declaration, distinct member names. Exact compiler starts/ends/tokens/spans, actual name symbols and corresponding model refs, duplicate/recovered binding exclusion; authentic imported ArchType exact unique ImportSpecifier binding with unresolved module TS2307 allowed as existing diag only, no guessed external member identity. Authored resolved enum variant also supported. Require exact same local const initialization direct helper call with one actual implementation formal ref, unique same-source ordinary helper or genuine import binding; exact real formal and plain callable member branches with same receiver formal and actual argument refs, terminal shared indexed assignment same receiver+key+RHS actual formal refs. No arbitrary expressions, optional chain, type assertions, modifiers, extra statements, dangling else, additional chain, grouping or scope rewrite, actual compiler recovery, or comments in new exact site. Actual outer then may be sole direct bare call or braced sole same plain call; inner then actual braced sole plain call; final else sole actual direct bare indexed set or braced same plain set. Existing ordinary then/final else brace behavior remains unchanged; no new unbraced markers, not claiming their AST fidelity. Permit bare and canonical braced equivalents only when all exact actual forms independently prove, never broaden ASI or synthesize references. Real explicit semicolon or provable actual plain boundary in permitted branch as appropriate, no unsafe same-line recovery. Orthogonal strictExpressionSite discriminator for this actual inner condition, own tracked actual root and final surviving outer/inner marker and mapped children proof, do not relax old immediate-Block guard or enable arbitrary nested grouping. Existing ts.grouped_binary checked native projection for actual bare === condition; no generic unwrap. Private branded exact else-if writer candidate only renders actual direct sole inner If without artificial else Block; no general emitter behavior change. Old strict marker-absent private reimport, v1/v2/v3/default/portable, existing braced else+if and other chains, grouped/unproved/negative input direct+registered JSON-only/dual complete Results and replay/refusal unchanged; forged/no-op metadata, missing/wrong owners, wrong child/condition/binder, invalid field values and old actual prior reader fail closed. New marked JSON must never succeed unreplayably, include marker-only checked default JSON gate if necessary (no public option, explicit old formats unchanged). Actual Immer pinned common.ts set [2641,2894), outer If [2747,2892), outer cond[2751,2769), bare call[2771,2803), real else token[2805,2809), direct inner If[2810,2892), open[2813,2814), inner cond Binary[2814,2832), close[2832,2833), then Block[2834,2857), else[2858,2862), bare indexed set[2863,2892). Actual t unique local VariableDeclaration[2723,2745), ArchType exact ImportSpecifier[101,109). Current full strict READ success; sole full raw baseline IR difference /body/13/body/1/else/0/condition, remove four generated tokens {2459,(2469,)2488,}2575 then actual existing trivia insertion restores EXACT 23-root IR/183 ordered links/1 diagnostic; full raw AST still differs in seven roots isDraftable/isPlainObject/original/each/set/isMap/isSet, independent. Both independent preflights and exact postmerge95e0aa8 recheck agree. Strong bounded shells exact set source with ONLY separate outer call/final indexed set deliberately braced, authentic full import header plus authored minimal typed helper function (4 generated tokens404,414,433,520 removal gives exact raw AST/IR/15links/1dx) and resolved enum/helper authored variant (289,299,318,405 gives exact raw AST/IR/15links/0dx), old serialize refuses. Target both shell strict original/generated actual AST/dx/link/IR/maps/checked JSON/compile exact, real full source structural IR baseline and existing trivia check advances if proven, explicitly no full raw AST/output guarantee. Authored runtime lazy condition/member receiver/argument/branch/assignment order, throw identity, true branch/false branches, no dangling else/lexical scope change; actual upstream never executed. Exact schema15 current24/history49/manifest14/all49+6/SDK retained except separately reviewed necessary versioned schema16 successor for actual index/emitter helper pins, no automatic repin. Independent exact product review+hosted strict15 gate.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The only first full Immer structural candidate IR mismatch is nested else-if condition grouping after the writer creates an artificial else block. Exact four-token removal preserves all 23 modeled roots, 183 links and one diagnostic after actual trivia insertion; separate bare-arm and seven raw AST root gaps remain.",
   "acceptance": [
     {
       "text": "Exact compiler proven unique ordinary top-level function/direct sole nested else-if owner, real tokens/spans/branch actual complete ordered nodes and name/symbol proof incl local const, receiver import/enum and formal refs, no recovered/nested/other chain or broad ASI/owner expansion, preserve existing outer/final branch block behavior",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent private strict v3 mode, true-only directElseIf, orthogonal exact inner grouped === ref/member site and final surviving owner proof, private branded writer only this actual direct else-if, no broad grouping/writer/global unwrap or public options",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual strongest two authentic set shells exact raw AST/dx/links/IR/maps/checked JSON/compile, actual original full-file structural IR/trivia progression measured with 23 roots/183links/1dx and seven independent raw AST roots explicit, no whole-file claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime lazy condition/call receiver/argument/index/setter order and throw, forged/no-op/wrong path/owner/condition/binder/unsupported syntax and old braced else+if/other chains, actual prior-reader refusal, old modes direct/registered full Results/replay/refusal and no invalid marked JSON success",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15 all mandatory Chrome/fresh package52/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema15 current/history and manifest14 except separate independently reviewed necessary successor, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T07:00:00.784Z",
-  "updatedAt": "2026-12-26T07:00:15.092Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T07:00:01.414Z",
-    "expiresAt": "2026-12-26T08:00:01.414Z"
-  }
+  "updatedAt": "2026-12-26T07:29:48.443Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped strict direct else-if ownership and checked inner native strict equality verified exact PR165 combined. Two actual bounded set shells with outer/final arms deliberately braced pass raw AST/dx/links/IR/maps/JSON/compile. Full original source strict READ and checked source-free output/JSON now exact 23 roots/183 links/1 diagnostic; source-to-TS still refuses original native AST seven unrelated roots including two bare set arms. LIRA214 remains open; no broad readiness claim.",
+    "verifiedBy": "Independent exact product + separate schema16 evidence successor review and hosted strict15 run34 51914938253: 1236/1236 actual tests, zero fail/skip/todo/cancel; actual Chrome, fresh installed52, strict frozen6/closed3+/3-/date-fns8/type-fest4, actual49 and six partial per-ID unchanged, actual Node/Deno SDK parity and denied permissions. Local exact product158/158,188 prior complete Results/47 unproved/54 defaults/62 archived docs/4 new prior-reader refusals. Schema16 all24 current/53 historical exact; schema15 retained, manifest14 unchanged; readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-bare-arrow-argument.test.mjs",
+      "test/api/strict-bare-callback-head.test.mjs",
+      "test/api/strict-bare-member-chain.test.mjs",
+      "test/api/strict-direct-else-if.test.mjs",
+      "test/api/strict-nested-trivia.test.mjs",
+      "test/api/strict-overload-condition-suffix.test.mjs",
+      "test/api/strict-overload-condition.test.mjs",
+      "test/api/strict-overload-formal-return.test.mjs",
+      "test/api/strict-record-field-trivia.test.mjs",
+      "test/api/strict-unbraced-callback.test.mjs",
+      "test/api/strict-unbraced-then.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/emitters.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "fea68e2401a106bf323e1744f0a5dd80bdc24537",
+      "b28c0e54182e1a8974ef0f4438e1866d558a113b",
+      "343ab3c85aa660da488eecc51bbef9e4b7a49cda",
+      "af0f18a8390e3442acbe5b150879935113d08144",
+      "cca08076b609ce195961468033b60e9d90772514"
+    ]
+  },
+  "completedAt": "2026-12-26T07:29:48.443Z"
 }
