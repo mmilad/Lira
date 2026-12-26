@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -320,6 +320,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     assert.equal(error.stdout, "");
     assert.deepEqual(JSON.parse(error.stderr), expected.issues);
   }
+  // LIRA-208: the second writer contract, strictly typed from the installed package.
+  writeFileSync(join(full, "branch-consumer.mts"), readFileSync(new URL("./sdk-conformance/branch-consumer.mts", import.meta.url)));
+  tsc("--noEmit", "branch-consumer.mts");
+  assert.deepEqual(JSON.parse(node(full, "branch-consumer.mts")).contracts, ["lira.portable.v1.r1", "lira.portable.v1.r2"]);
   // Execute only the fixed, trusted function above.
   tsc("math.ts");
   assert.equal(node(full, "--input-type=module", "-e", 'import {twice} from "./math.js"; console.log(twice(21))').trim(), "42");

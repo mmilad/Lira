@@ -47,6 +47,11 @@ export function freeze(value) {
   }
   return value;
 }
+/** Zero-based range with its one-based line and column. */
+export function position(source, { start, end }) {
+  const prefix = source.slice(0, start).split(/\r\n|[\n\r\u2028\u2029]/);
+  return { start, end, line: prefix.length, column: prefix.at(-1).length + 1 };
+}
 export const text = value => typeof value === "string";
 
 // Only virtual relative POSIX file paths. A conservative, case-insensitive

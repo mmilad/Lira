@@ -216,6 +216,41 @@ its canonical `JSON.stringify` SHA-256 is
 Changing catalog or semantics requires a successor revision rather than
 reinterpreting r1.
 
+#### Second revision: if and else (LIRA-208)
+
+`portableV1R2` (revision `lira.portable.v1.r2`, SHA-256
+`7dce4edbde7429af18299573b5dbda41419be280678c19841c3fef281b21624d`) is the
+first revision plus the feature `stmt.if`. `portableV1` is unchanged.
+
+```js
+import { defineWriter, portableV1R2 } from "@mmilad/lira/plugin";
+export const writer = defineWriter({
+  id: "my-branches",
+  accepts: portableV1R2,
+  supports: portableV1R2.features,
+  emit({ ir }) { /* function bodies hold return and if statements */ },
+});
+```
+
+An `if` has a checked boolean `condition`, the statements `then`, and `else`,
+which is `null` without an else branch. An else-if is a nested `if` in `else`.
+Every path still has to return a value.
+
+- A writer accepts exactly one revision, and the revision selects the type of
+  the IR it receives. Writers for different revisions work in one scope.
+- A writer for the first revision keeps its output and refuses a program with
+  `if`. No change to that writer is needed.
+- `preparePortableV1` uses the first revision unless `contractRevision` names
+  another one. In `convert`, `contractRevision` must be the one the writer
+  accepts.
+
+When a valid program does not fit the contract, there is one blocking issue
+for each unsupported construct, with its `keyword`, `path` and known source
+range, for example `Contract lira.portable.v1.r1 does not include stmt.if.
+Contract lira.portable.v1.r2 does.` The code is `plugin-contract-incompatible`,
+or `ir-version-not-representable` for `==` and `!=`, which need document
+version 2. Malformed JSON still names the field that does not fit.
+
 The admission helper checks the original JSON shape before current checked
 DSL decoding, then derives a canonical frozen v1 snapshot with exact feature
 paths, original text and only reader-provided spans/links. A bare JSON IR
@@ -269,8 +304,8 @@ The root and existing optional parser APIs remain unchanged. The SDK imports
 no optional parser. To compose the actual built-in readers, import
 `typescript` from `@mmilad/lira/typescript` or `python` from
 `@mmilad/lira/python` and include it in `plugins`. Existing built-in targets
-then work through the corresponding entry point. The initial external
-writer contract is still exclusively portable Lira-v1: native TypeScript
+then work through the corresponding entry point. The external
+writer contracts are still exclusively portable Lira-v1: native TypeScript
 and Python profiles, strict trivia, opaque and v2 equality are refused for
 external targets even if a built-in can convert them. No native external
 translation or external reader API is claimed.
