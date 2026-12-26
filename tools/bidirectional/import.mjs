@@ -1166,8 +1166,24 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(!rhs||!(rhs.flags&ts.SymbolFlags.Value)||!decl||!ts.isVariableDeclaration(decl)||decl.getSourceFile().fileName!==lib||!ts.isIdentifier(decl.name)||decl.name.text!==name||!decl.type||!ts.isTypeReferenceNode(decl.type)||!ts.isIdentifier(decl.type.typeName)||decl.type.typeName.text!==name+"Constructor"||ds?.length!==4||!ds.includes(decl))return null;
     const interfaces=ds.filter(d=>d!==decl);
     if(![lib,iter,well].every(f=>interfaces.filter(d=>d.getSourceFile().fileName===f&&ts.isInterfaceDeclaration(d)&&ts.isIdentifier(d.name)&&d.name.text===name).length===1))return null;
+    const ctorSymbol=checker.getSymbolAtLocation(decl.type.typeName),ctorDeclarations=ctorSymbol?.declarations;
+    if(ctorDeclarations?.length!==3||![lib,iter,well].every(f=>ctorDeclarations.filter(d=>d.getSourceFile().fileName===f&&ts.isInterfaceDeclaration(d)&&ts.isIdentifier(d.name)&&d.name.text===name+"Constructor").length===1))return null;
     const ctors=checker.getSignaturesOfType(checker.getTypeAtLocation(n.right),ts.SignatureKind.Construct);
-    if(ctors.length!==(name==="Map"?4:2)||!ctors.every(s=>{const d=s.declaration;return d&&ts.isConstructSignatureDeclaration(d)&&ts.isInterfaceDeclaration(d.parent)&&d.parent.name.text===name+"Constructor"&&[lib,iter].includes(d.getSourceFile().fileName);}))return null;
+    if(ctors.length!==(name==="Map"?4:2)||!ctors.every(s=>{const d=s.declaration;return d&&ts.isConstructSignatureDeclaration(d)&&ctorDeclarations.includes(d.parent)&&[lib,iter].includes(d.getSourceFile().fileName);}))return null;
+    // The checker may recover the library symbol despite a duplicated
+    // top-level source binder of the same name. Only actual diagnosed
+    // declaration names in the global lexical scope invalidate it; do not
+    // reject unrelated diagnostics in a separate function/block.
+    function recoveredLibraryBinder(statements){
+      function bad(id){return id&&strictIdentifier(id)&&[name,name+"Constructor"].includes(id.text)&&diagnosedName(id);}
+      return statements.some(s=>{
+        if(ts.isVariableStatement(s))return s.declarationList.declarations.some(d=>bindingNames(d.name).some(bad));
+        if(ts.isImportDeclaration(s)){const c=s.importClause,b=c?.namedBindings;return bad(c?.name)||!!b&&(ts.isNamespaceImport(b)?bad(b.name):b.elements.some(e=>bad(e.name)));}
+        if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return recoveredLibraryBinder(s.body.statements);
+        return bad(s.name);
+      });
+    }
+    if(recoveredLibraryBinder(file.statements))return null;
     const typeSymbol=checker.getSymbolAtLocation(pred.type.typeName),binding=typeSymbol?.declarations?.[0];
     if(!binding||binding.getSourceFile()!==file||!selected(pred.type.typeName,binding))return null;
     let prior,importRoot;
