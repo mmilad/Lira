@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 19,
+  "schemaVersion": 20,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -226,8 +226,8 @@
         },
         {
           "path": "tools/bidirectional/index.mjs",
-          "blob": "c61f471872729fbf000c600efc83730a101add98",
-          "originCommit": "4421a48ea1f42205bbae5c832d51c840740b8cf7"
+          "blob": "a2f32f8c14915c34e58d6e1513dded11cc4a9a68",
+          "originCommit": "50f40d7c73d903f378a4a853afec0d68fef254c8"
         }
       ],
       "outputDigest": "720ebf6ca0f4c3519b717d2741a6a560c7a93110d8670f6fb1b2e34d9527e2f7",
@@ -271,8 +271,8 @@
         },
         {
           "path": "tools/bidirectional/index.mjs",
-          "blob": "c61f471872729fbf000c600efc83730a101add98",
-          "originCommit": "4421a48ea1f42205bbae5c832d51c840740b8cf7"
+          "blob": "a2f32f8c14915c34e58d6e1513dded11cc4a9a68",
+          "originCommit": "50f40d7c73d903f378a4a853afec0d68fef254c8"
         },
         {
           "path": "tools/emitters.mjs",
@@ -732,6 +732,28 @@
         "path": "tools/bidirectional/index.mjs",
         "blob": "ae8a9058e5b8ce3fbbcca2dd7a56fc9fbec95972",
         "originCommit": "9899f247bd4a6e88f1849bc1d9b7eaad1ff0cc5a"
+      }
+    ]
+  },
+  "previousSchema19": {
+    "schemaVersion": 19,
+    "registryCommit": "0b9809ebd1ede99b05fd1c27813305cac7bcc33a",
+    "registryBlob": "6a29dcd5d51eced9a78d0e54dd11d25001b24abf",
+    "policyDigest": "d59c38a777377bc65d482cbd5ff22d6c57143cc8eeb738e4ce0cd53cce7c2095",
+    "manifestVersion": 14,
+    "manifestDigest": "2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803",
+    "supersededPins": [
+      {
+        "proofId": "callable-self",
+        "path": "tools/bidirectional/index.mjs",
+        "blob": "c61f471872729fbf000c600efc83730a101add98",
+        "originCommit": "4421a48ea1f42205bbae5c832d51c840740b8cf7"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/bidirectional/index.mjs",
+        "blob": "c61f471872729fbf000c600efc83730a101add98",
+        "originCommit": "4421a48ea1f42205bbae5c832d51c840740b8cf7"
       }
     ]
   }
