@@ -5,42 +5,55 @@
   "title": "Preserve ordinary post-comma trivia in proven indexed record assignment (GitHub #116)",
   "kind": "feature",
   "description": "LEX-03.comments bounded direct shared record property-list lane after completed LIRA225. No new public IR field spans or profile, no arbitrary expression descent. Dedicated terminal /value/fields under actual surviving LIRA225 marked unbracedThen:true no-else sole direct nonblock ExpressionStatement whose immediate compiler expression is plain exact EqualsToken indexed set and already modeled shared record RHS. Existing strict ifBodySyntax proof anchors exact ordinary top-level fn and actual braced if/for Block ancestors via existing marker, direct actual owner and mapped condition/set/target/record spans. Complete exact compiler ObjectLiteralExpression brace tokens, NodeArray/SyntaxList children alternating actual plain identifier PropertyAssignments and real commas (exact optional trailing comma inventory, no trailing gap), all modeled unique plain field names/order exact, no computed/spread/shorthand/getter/method/decorator or arbitrary native object traversal, each direct property has independently exact mapped initializer span and actual identifier/colon/initializer child order. Derive only private ephemeral compiler field/name spans for this terminal owner in source and generated reproof, no importer/public general field map. Ordinary line/block only actual postcomma whitespace gap between two real adjacent property anchors, exact comma.end after previous property and before next property start; no punctuation stripping or global gapRange rewrite. Both anchors mandatory, reject leading/precomma/trailing/doc-looking, actual attached docs, any special annotation/directive spelling anywhere entire newly admitted ordinary gap; opaque native text, protected directives and earlier routes unchanged. Generated unmarked baseline must prove same terminal owner, actual fields and separators again before replacing only proved whitespace. Strict raw AST/diagnostic/lexical links/reimport/sourceMap/operation gates retained, no new refs or evaluation rewriting. Pinned Immer common.ts e2d222b actual [3498,4947) complete unmodified shallowCopy target, ordinary comment [4502,4547) in object [4454,4609), actual preceding comma [4500,4501), right property enumerable [4553,4580) with initializer [4565,4580). Exact postmerge preflight ad365f04: mask only actual comment produces complete strict AST/dx/link/IR parity and both LIRA225 nodes. Original extracted gap [1003,1055) versus generated [1063,1064) in strict masked output, manual sole exact gap restoration yields original full extracted raw AST, diagnostic fingerprint7, lexical links54, ordinary comments and attached docs equal. Full unmodified file may advance first refusal from [4502,4547) to separate [5357,5373) but no full-file output claim. Authored CRLF/astral line/block, exact receiver/key/RHS order, false branch unchanged, no widening unsafe property or anchor contexts, forged table/owner/field and old-reader actual archive refusal for new owner, all earlier/default/portable modes unchanged. Leaf+focused tests preferred. Current schema13 24 observations and 43 historical pins, manifest14/actual49/6/SDK unchanged unless separately reviewed explicit successor required. Independent product and hosted strict15 before closure.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
   "acceptance": [
     {
       "text": "Exact existing strict marked unbraced no-else If sole actual direct indexed = shared record set terminal /value/fields, actual unique ordinary fn and braced ancestor lockstep through LIRA225 proof, exact modeled set/target/record and direct PropertyAssignments, unique identifier names/order, initializer spans/colon and complete brace/NodeArray/SyntaxList/separator proof with private ephemeral anchors only",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact ordinary line/block postcomma whitespace gap only with real both adjacent anchors, strict complete group and special/doc/leading/precomma/trailing/wrong owner/unsupported properties refusal, exact generated baseline compiler reproof and validation before only whitespace replacement, no broad importer or API/profile/field span or previous routes widening",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual unmodified extracted pinned shallowCopy original/compiler AST, raw diagnostic fingerprint, lexical links and exact strict IR/reprint/source maps/checked JSON and compile parity including genuine enumerable gap and both LIRA225 sites, full unmodified file first refusal advancement measured without whole-file claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored line/block CRLF and astral, false branch/key/receiver/RHS order, prior route and wrong property/owner/group/forged metadata negatives, actual archived previous reader refusal for newly represented owner and prior v1/v2/v3/default/portable unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product review and hosted strict15 all required steps, fresh SDK/package, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema13 24 current and 43 historical pins or separate reviewed successor only if genuinely required, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T01:46:53.789Z",
-  "updatedAt": "2026-12-26T04:13:07.618Z",
+  "updatedAt": "2026-12-26T04:28:52.139Z",
   "why": "The genuine Immer object-property ordinary comment is now the sole refusal in the extracted shallowCopy function after LIRA225 proved the actual two unbraced then nodes. The bounded property owner and exact postcomma gap are independently proven without broad object trivia or semantic rewriting.",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T04:13:07.495Z",
-    "expiresAt": "2026-12-26T05:13:07.495Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Ordinary internal post-comma line/block gaps only in exact terminal /value/fields under existing LIRA225 marked sole no-else direct indexed = shared record set; independent compiler owner/condition/set/target/record spans, full real brace/NodeArray/SyntaxList identifier property/colon/ordered initializer/real separator proof, private ephemeral direct field anchors, both adjacent anchors mandatory. No public field spans/profile, broad importer/writer/context widening or arbitrary property expression descent. Exact generated unmarked baseline reproof before only whitespace replacement and original AST/dx/links/IR/maps/replay gates. Independent review identified missing direct collector condition span proof (not a public exploit), corrected 908feec6 adds exact condition span check and actual missing/forged span regression, public behavior unchanged. Authentic pinned full unmodified extracted Immer shallowCopy [3498,4947) strict read/reprint/checked JSON/compile/source maps exact raw AST, diagnostics, lexical links54, both LIRA225 marked sites and genuine ordinary comment [4502,4547) original extracted [1004,1049) terminal /body/0/body/4/then/3/body/3/then/0/value/fields between actual comma [1002,1003) and enumerable property [1055,1082), original extracted gap [1003,1055). Original full file first refusal advances to unrelated [5357,5373) /* Map or Set */; no whole-file or broader readiness claim. Earlier mask-only and pinned statement-gap controls retained and strengthened. LIRA204 broader inventory remains open.",
+    "verifiedBy": "Independent exact product + corrected condition span review approved published 908feec6be99a23eb4e57d1fa1dc0d402eb779a5/tree f9181c5c46740191760bec782557bdb0614a0ac0. Corrected local115/115 broader strict actual all18 with no fail/skip/todo/cancel, six new targeted tests incl direct missing/forged condition span, CRLF/astral line/block, exact receiver/key/RHS order/false branch, protected/opaque/doc/special/leading/precomma/trailing/wrong owner/forgery, real actual unmodified extracted function; actual archived prior59c37108 reader13 old v1/v2/v3 exact, 2 new field-gap docs refused by actual old reader and current exact replay, 4 old protected/opaque/out-of-scope routes exact. Fresh package52 local corrected1/1 after pinned reset cache metadata warm; all four actual frozen/closed/date-fns/type-fest logs byte-identical run25. Corrected same-tree local actual49 SHA59127334d907648f4b2a706821180c7a80a00dc975c2b11c536e4e9d6ece3c31 all49 ordered caseId/outputDigest aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7 exact run25; exact remote actual6 SHA7348822a2c6ecb5c5568b534971725d531c72c9dce5e7e8ae66648fc4b680564 all6 proofId/outputDigest exact aggregate9f5c1cfbeb6947f931c42053ce3e81503fa23ea9cc3d6808623b9fa7abdc27d3. Schema13 canonical a895709ed9227f15c5601815ef4f8539e8b35a5b5c851ecdc44f00ed0f493eae, all24 current and43 historical pins exact, manifest14 unchanged. Actual required hosted strict15 all1193/1193 zero fail/skip/todo/cancel, actual Chrome, fresh package52, six frozen/closed3+/3-/date-fns8/type-fest4, all49+6 per-ID exact run25, Node/Deno installed SDK parity+permissions. Run26 https://github.com/mmilad/Lira/actions/runs/51896236490 job160448950360 artifact17891798390 ZIP 1ebb22a798f4571cb4b840511c0f507439d15c83bf6e3d0f08c508a3aaf69c8d report dc7f13ea4e984682f0f5988dd44d39930450418d44d3c6d0a131c1dfce7d3ba9 all30 log hashes exact; actual49 log eaab987e5a77463131126882adcde3a67f1b319c0b6d583a15838dca25d05e89 SDK fb94f8a08af1f1ce1f01b3a9c3dede20ec0f8d4987f3a7563676830def93583e. Readiness false/null; no general attestation.",
+    "changedFiles": [
+      "test/api/strict-nested-trivia.test.mjs",
+      "test/api/strict-record-field-trivia.test.mjs",
+      "test/api/strict-unbraced-then.test.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "f1823e5441cd0f06ac4e706b027c3ffeeec6a9a1",
+      "908feec6be99a23eb4e57d1fa1dc0d402eb779a5"
+    ]
+  },
+  "completedAt": "2026-12-26T04:28:52.139Z"
 }
