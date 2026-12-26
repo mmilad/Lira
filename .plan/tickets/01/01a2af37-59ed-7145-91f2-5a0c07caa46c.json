@@ -5,42 +5,52 @@
   "title": "Preserve genuine leading JSDoc file headers before imports (GitHub #116)",
   "kind": "feature",
   "description": "LEX-03.jsdoc/comments. Bounded strict top-level first named import or explicit named external re-export JSDoc only. Existing gapDocOwner and source trivia table, no schema/API change: no list/left, right /body/0, exact unique compiler first SourceFile statement and full modeled root span, matching nonempty named clause, moduleSpecifier, exact outer and per-item type-only, identifiers, aliases and order, no default binding or attributes. Require actual compiler-attached exact doc range/text/object and ordinal; multiple docs only if complete sequential actual attachments. Preserve existing raw compiler AST, diagnostics, links, exact checked reimport, source directive and existing declaration trivia gates. Exclude true unattached/doc EOF/internal/trailing/later roots, namespace/default/side-effect/import-equals/opaque imports and star/namespace/local exports, malformed source, protected directives and bundler annotation semantics. No broad docRootKinds change, no importer span widening. Default historical comment behavior unchanged. Separate LIRA202 interface/property, LIRA203 annotation design, LIRA204 other contexts. Actual pinned 18-file scan found zero matching first root docs; report measured scope, no 107-file or whole-file readiness claim.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "acceptance": [
     {
       "text": "Actual TS5.9.3 first named import and explicit named external re-export ownership, clause/module/specifier/type-only/alias exactness, attached doc text/range/ordinal including multiple actual docs, original and generated UTF16 spans with Unicode BOM CRLF and exact strict source/registered/JSON replay and compile",
-      "met": false
+      "met": true
     },
     {
       "text": "Original/generated compiler complete raw AST and ordered diagnostic/link parity, actual supplied project module map/reference parity with no new runtime claim, existing bare-vs-trivia compiler comparison and source directive gates unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Prior strictly supported ordinary comments/declaration docs and default historical behavior unchanged, archived exact previous v3 reader replays prior accepted documents and refuses new lane, no schema or public API change and no guessed original provenance",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual true unattached and unsupported/later/opaque roots, forged owner/path/ordinal/text and malformed inputs, directive/shebang/triple-slash and bundle annotation controls fail closed with precise range where applicable, no broad trivia ownership or ASI change",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15, current/historical pins, pinned frozen/closed/date-fns/type-fest, ordered actual49 and current actual6/SDK evidence preserved or explicitly separately reviewed successor, measured first-refusal comparison (pinned corpus zero matching roots, authored repro not broad 107-file claim).",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-25T21:59:30.029Z",
-  "updatedAt": "2026-12-26T01:17:12.264Z",
+  "updatedAt": "2026-12-26T01:29:55.906Z",
   "why": "The reported 107 first strict refusals at file header/import are the highest-frequency single comment context, and independent narrow proof is preferable to broad trivia state.",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T01:17:12.165Z",
-    "expiresAt": "2026-12-26T03:17:12.165Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped first named module JSDoc ownership independently approved and exact hosted integration passed. No schema/API/pin change; unsupported contexts remain explicit. No claim beyond authored six supported clause forms.",
+    "verifiedBy": "Independent exact product review and hosted strict15, full1140/1140 actual Chrome, five new scoped tests, all49 and six prior proofs unchanged, package52 and Node/Deno parity; previous archive and precise negative controls documented.",
+    "changedFiles": [
+      "test/api/strict-module-header-jsdoc.test.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "c1b57a51d0f52201eacf95a5ddb567882c0713aa"
+    ]
+  },
+  "completedAt": "2026-12-26T01:29:55.669Z"
 }

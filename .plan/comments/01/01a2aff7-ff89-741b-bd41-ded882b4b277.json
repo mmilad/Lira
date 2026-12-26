@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aff7-ff89-741b-bd41-ded882b4b277",
+  "ticketId": "01a2af37-59ed-7145-91f2-5a0c07caa46c",
+  "body": "Team handoff | independently verified implementation | Dot implementation | separate independent reviewer and hosted artifact verifier | coordinator publishes plan-only closure then merges exact PR129. Exact tested published c1b57a51d0f52201eacf95a5ddb567882c0713aa tree905d4366163d22576775457b6c41569d1e93e8f1 direct develop2fd0a553485fcfafa938d94cb955b85cb99f6255. Only trivia leaf and new focused test. Six authored exact first named import/explicit named re-export clauses, incl outer/item type-only and alias, compiler actual first statement and doc object/range/ordinal, multiple docs with ordinary comment, Unicode BOM CRLF and original/generated UTF16 maps, exact JSON v3 replay/compile and supplied graph/dx/link parity. Current default comment drop unchanged; no schema or public API change. Initial independent reviewer caught mixed ordinary bundler annotation admission; corrected same exact reviewed final tree with all new gap parts scanned and actual offending range, source and forged JSON controls, prior ordinary-only behavior unchanged. 43/43 scoped local tests actual incl pinned earlier lanes; exact previous reader archived on base supplied 4 previously accepted v3 byte-exact replay and 2 new header v3 explicit refusal before narrow correction, independent final review approved. True unsupported/unattached/later/internal/opaque owners, directive/annotation, malformed and forged token controls refused. Pinned 18 source preflight found zero matching first module doc roots; authored six clauses only, not reported 107-file or whole-file advance.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T01:29:55.337Z"
+}
