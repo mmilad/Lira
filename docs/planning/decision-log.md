@@ -1165,9 +1165,9 @@ milad decided to register all languages through the registry instead of keeping 
 - JSON goes to the reader of its source profile. The `/typescript` entry keeps reading every document through its compiler-backed reader, because its results are public behavior.
 - Definitions are branded and internal. External readers stay deferred (LIRA-183), and the external writer contract is unchanged.
 
-### 2026-12-26 - Wider contracts for external writers (issues 109 and 108)
+### 2026-12-26 - r2 external writer contract (LIRA-208, issue 109)
 
-milad approved both, more code first: the writer contract grows in small, separately reviewed steps (LIRA-208), then external writers get TypeScript and Python input (LIRA-207). Built-in languages are not affected.
+The owner authorized integrating PR #188 for `if` and `else` in the r2 writer contract, subject to independent review and verification. Built-in languages are not affected. The proposed later r3/r4 revisions, loops and wider constructs, and external writer admission of native TypeScript/Python inputs (LIRA-207, issue 108) remain design proposals requiring separate owner approval. No implementation or sequencing commitment is made for those proposals.
 
 - Each step is a new frozen revision that contains the previous one. `lira.portable.v1.r1` keeps its exact bytes. The first step, `lira.portable.v1.r2`, adds `if` and `else`.
 - A writer accepts exactly one revision and only ever receives programs inside it. Writers for older revisions keep working without changes.

@@ -265,9 +265,11 @@ execution remain out of scope. Implementation is scheduled separately.
 
 ## 13. Wider writer contracts (LIRA-208, issue 109)
 
-milad approved widening the external writer contract on 2026-12-26, in small,
-separately reviewed steps. TypeScript and Python input for external writers
-(LIRA-207, issue 108) is approved as the work after it.
+On 2026-12-26, the owner authorized integrating PR #188, which adds only
+`if` and `else` in the r2 external writer contract, subject to independent
+review and verification. Further contract revisions and TypeScript/Python
+input for external writers (LIRA-207, issue 108) are design proposals, not
+approved implementation work; each requires separate owner approval.
 
 **Contract identity.** A step publishes a new frozen descriptor with its own
 revision, catalog and pinned digest. It contains everything the previous one
@@ -285,10 +287,10 @@ that includes it. A malformed document is refused by field, as before.
 | Step | Revision | Adds | State |
 |---|---|---|---|
 | 0 | r1 | functions with returned expressions | published, unchanged |
-| 1 | r2 | `if` and `else` | this step |
-| 2 | r3 | local variables, constants and assignment | next |
-| 3 | r4 | calls between functions of the module | after step 2 |
-| later | open | loops, `void` functions, lists, classes | needs a concrete writer |
+| 1 | r2 | `if` and `else` | authorized for PR #188 integration, subject to review and verification |
+| 2 | r3 | local variables, constants and assignment | design proposal; owner approval required |
+| 3 | r4 | calls between functions of the module | design proposal; owner approval required |
+| later | open | loops, `void` functions, lists, classes | design proposal; concrete writer and owner approval required |
 
 Each step has positive, refusal and runtime tests, plus a consumer that runs
 from the installed package in Node and Deno.
