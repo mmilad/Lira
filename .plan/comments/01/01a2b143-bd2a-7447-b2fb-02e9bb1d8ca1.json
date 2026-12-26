@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b143-bd2a-7447-b2fb-02e9bb1d8ca1",
+  "ticketId": "01a2b143-b98b-70c5-86ea-215b7430b365",
+  "body": "Exact postmerge aac5be6d3097344d13af7c34149f037b67fb0b61 tree94bce60d81c1486e643470a3f4a62af846ac1375 rechecked all actual source facts. Full checked output only four set brace tokens [2869,2911,2975,3014], deletion preserves exact IR23/183links/1dx and leaves six independent raw top-level roots [4,6,8,10,16,17]. Authentic import/header+authored helper shells: independently outer-only [355,397], final-only [461,500], both4, complete exact raw AST, IR,15 ordered links/1dx. Resolved enum/helper variant [240,282], [346,385], both4, exact raw AST, IR,15 ordered links/0dx. Prior JSON serializes all. Two flags separately tied to exact actual branches /then/0 and /else/0/else/0, existing LIRA232 marker only. Existing LIRA214 remains OPEN. No product or evidence edits before plan merged.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T07:32:16.298Z"
+}
