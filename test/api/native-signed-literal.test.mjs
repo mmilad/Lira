@@ -127,3 +127,33 @@ test('measured prior supported portable negatives retain runtime and improve lit
   const replay=portableConvert({from:'lira',source:now.get('lira')},{target:'ts'});assert.ok(replay.ok);assert.deepEqual(declarations(replay.files[0].code),declarations(s));
  }
 });
+
+// Exact document written by the reader at 24929832 (before the GitHub #112 loop follow-up).
+const priorGroupedLoop={"version":2,"ir":{"module":{"op":"module","name":"input","sourceKind":"module"},"body":[{"op":"define","kind":"constant","name":"A","modifiers":{"export":true},"init":{"kind":"ts.signed_number_literal","operator":"-","operand":{"text":"1"},"text":"-1"}},{"op":"define","kind":"function","name":"f","modifiers":{"export":true},"params":[{"name":"n","type":"number"}],"returns":"number","body":[{"op":"define","kind":"variable","name":"r","modifiers":{},"init":{"kind":"literal","type":"number","value":0}},{"op":"opaque","language":"ts","syntax":"ForStatement","text":"for(let i=(-2);i<n;i++){r+=i;}"},{"op":"return","value":{"kind":"ref","name":"r"}}]}]}};
+test('signed literals at the root of a for clause reprint in default and strict mode, through JSON and with exact maps',()=>{
+ const wrap=b=>'export function f(n:number,o:{p:number}):number{let r=0;'+b+'return r;}';
+ const cases=[
+  ['for(let i=-2;i<n;i++){r+=i;}',1,3],['for(let i=-2,j=0;i<n;i++,j++){r+=j;}',1,3],['for(let i:number=-0x2;i<n;i++){r+=i;}',1,3],
+  ['for(let i=-2;i<=2;i++){for(let j=-2;j<=2;j++){r+=i*j+n;}}',2,3],['for(let i=n;i>0;i+=-1){r+=i;}',1,3],['for(let i=n;i>0;i=-1){r+=i;}',1,3],
+  ['for(o.p=-1;o.p<n;o.p++){r+=o.p;}',1,3],['for(let i=0;-1;i++){if(i>n){break;}r+=i;}',1,3]
+ ];
+ for(const [body,count,n]of cases){
+  const s=wrap(body),r=same(s),loop=r.before.ir.body[0].body[1];assert.equal(loop.op,'ts.for',body);assert.equal(paths(loop).length,count,body);
+  const call='exports.f('+n+',{p:0})';assert.equal(runtime(r.code,call),runtime(s,call),body);assert.deepEqual(declarations(r.code),declarations(s),body);
+  const doc=serializeIR(r.before.ir).code,json=importJSON(doc);assert.deepEqual(json.ir,r.before.ir);const replay=emit(json.ir,'ts');assert.equal(replay.code,r.code,body);
+  const st=roundTrip(s,undefined,strict);if(count===1){assert.ok(st.ok,body+JSON.stringify(st.errors));assert.deepEqual(triviaAstShape(compileUnit(st.code).file),triviaAstShape(compileUnit(s).file));}
+ }
+ const big=same('export function f(n:bigint):bigint{let r=0n;for(let i=-2n;i<n;i++){r+=i;}return r;}');assert.equal(big.before.ir.body[0].body[1].init[0].init.kind,bigintKind);assert.equal(runtime(big.code,'exports.f(3n)'),0n);
+ const s=wrap(cases[0][0]),out=convert({from:'ts',source:s},{target:'ts',sourceMap:true});assert.ok(out.ok,JSON.stringify(out.issues));
+ const m=out.files[0].map.find(x=>x.path==='/body/0/body/1/init/0/init');assert.equal(out.files[0].code.slice(m.start,m.end),'-2');assert.equal(s.slice(m.source.start,m.source.end),'-2');
+});
+
+test('only the writer grouping of a signed for clause is read back, and strict or earlier documents keep authored groups',()=>{
+ const wrap=v=>'export function f(n:number):number{let r=0;for(let i='+v+';i<n;i++){r+=i;}return r;}',loop=ir=>ir.body.at(-1).body[1];
+ const plain=same(wrap('-2')),grouped=same(wrap('(-2)'));assert.deepEqual(grouped.before.ir,plain.before.ir);assert.equal(grouped.code,plain.code);
+ for(const v of ['((-2))','(/* why */-2)','(\n-2)','(-(2))','(+2)','(n)','(0)']){const r=same(wrap(v));assert.equal(loop(r.before.ir).op,'opaque',v);assert.ok(r.code.includes('let i='+v),v);}
+ assert.equal(loop(same(wrap('-(2)')).before.ir).init[0].init.kind,'unary');
+ const st=roundTrip(wrap('(-2)'),undefined,strict);assert.ok(st.ok,JSON.stringify(st.errors));assert.equal(loop(st.before.ir).op,'opaque');assert.ok(st.code.includes('let i=(-2)'));
+ const old=importJSON(JSON.stringify(priorGroupedLoop));assert.ok(old.ir,JSON.stringify(old.errors));assert.deepEqual(old.ir,priorGroupedLoop.ir);assert.equal(loop(old.ir).op,'opaque');
+ const replay=convert({from:'json',source:JSON.stringify(priorGroupedLoop)},{target:'ts'});assert.ok(replay.ok,JSON.stringify(replay.issues));assert.deepEqual(replay.ir,priorGroupedLoop.ir);
+});
