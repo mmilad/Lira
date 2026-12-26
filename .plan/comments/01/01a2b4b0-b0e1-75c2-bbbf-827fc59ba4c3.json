@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b4b0-b0e1-75c2-bbbf-827fc59ba4c3",
+  "ticketId": "01a2b4b0-ae0f-7719-82fc-539ac04dfd11",
+  "body": "DOT: Sole bounded next native TS lane after exact PR206 merge. Two independent read-only preflights confirm only reset unary operand pair. Exact postmerge Git diff against tested combined contains only three plan-comment/ticket closure paths, no product/evidence byte drift; old expired Codex LIRA164 lease untouched and LIRA196/214 remain todo/open. Plan-only, independent plan approval and merge before implementation, no remote writes.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T23:30:08.225Z"
+}
