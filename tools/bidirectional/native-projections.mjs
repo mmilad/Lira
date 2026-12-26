@@ -72,13 +72,15 @@ export const isDirectElseIfMetadata=n=>objectNode(n)&&Object.hasOwn(n,"directEls
 export const hasDirectElseIfMetadata=n=>contains(n,isDirectElseIfMetadata);
 export const isDirectElseIfArmsMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"bareElseIfThen")||Object.hasOwn(n,"bareElseIfFinalElse"));
 export const hasDirectElseIfArmsMetadata=n=>contains(n,isDirectElseIfArmsMetadata);
-const checkedProjection = n => isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isBarePredicateInstanceofMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"barePredicateInstanceof")||n.kind==="ts.instanceof"&&(Object.hasOwn(n,"operator")||Object.hasOwn(n,"text")));
+export const hasBarePredicateInstanceofMetadata=n=>contains(n,isBarePredicateInstanceofMetadata);
+const checkedProjection = n => isBarePredicateInstanceofMetadata(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || hasBarePredicateInstanceofMetadata(ir);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -154,6 +156,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
     options[strictDirectElseIfReadMode]=ir.module.tsTrivia?.elseIfSyntax===strictDirectElseIfProfile;
     options[strictDirectElseIfArmsReadMode]=ir.module.tsTrivia?.directElseIfArmsSyntax===strictDirectElseIfArmsProfile;
+    options[strictPredicateInstanceofReadMode]=ir.module.tsTrivia?.predicateInstanceofSyntax===strictPredicateInstanceofProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -280,3 +283,13 @@ export function strictDirectElseIfCandidate(value){
   return candidate;
 }
 export const isStrictDirectElseIfCandidate=n=>objectNode(n)&&directElseIfCandidates.has(n);
+
+// LIRA-234: exact marked bare instanceof in one proved predicate return.
+// The private grouped-expression projection writes its native spelling only
+// after exact full-context compiler re-import, not general type-test syntax.
+export const strictPredicateInstanceofProfile="direct-predicate-instanceof-v1";
+export const strictPredicateInstanceofReadMode=Symbol("checked predicate return instanceof");
+export function strictPredicateInstanceofCandidate(value){
+  if(!exactFields(value,["kind","left","right","operator","text","barePredicateInstanceof"])||value.kind!=="ts.instanceof"||value.barePredicateInstanceof!==true||value.operator!=="instanceof"||typeof value.text!=="string"||!value.text.trim()||!exactFields(value.left,["kind","name"])||value.left.kind!=="ref"||typeof value.left.name!=="string"||!exactFields(value.right,["kind","name"])||value.right.kind!=="ref"||!["Map","Set"].includes(value.right.name))throw Error("Invalid strict predicate instanceof");
+  return strictExpressionCandidate(value.text);
+}
