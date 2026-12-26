@@ -73,6 +73,11 @@ function methodBodyOwner(ir,path){
 function propertyDocModel(m){
   return !!m&&retainedNativeText(m)===undefined&&typeof m.name==='string'&&own(m,'type')&&m.type!==null&&m.type!==undefined&&m.type?.kind!=='opaque'&&(m.kind==='ts.property_signature'||m.op==='define'&&m.kind==='property');
 }
+// LIRA-217: nameless direct native interface signatures, no signature-local
+// type parameters. The exact compiler parameter/return proof is below.
+function signatureDocModel(m){
+  return !!m&&retainedNativeText(m)===undefined&&['ts.call_signature','ts.construct_signature'].includes(m.kind)&&!own(m,'name')&&!own(m,'typeParameters')&&Array.isArray(m.params)&&own(m,'returns')&&m.returns!==null&&m.returns!==undefined&&m.returns?.kind!=='opaque';
+}
 function propertyMemberOwner(ir,path){
   const match=typeof path==='string'&&/^\/body\/(0|[1-9]\d*)(\/type)?\/members$/u.exec(path);if(!match)return null;
   const i=Number(match[1]),n=ir.body[i],alias=!!match[2];
@@ -80,7 +85,7 @@ function propertyMemberOwner(ir,path){
   if(alias?(n.op!=='ts.type_alias'||n.type?.kind!=='ts.type_literal'||retainedNativeText(n.type)!==undefined):!(n.op==='ts.interface'||n.op==='define'&&n.kind==='interface'))return null;
   const model=alias?n.type:n;
   if(!own(model,'members')||!Array.isArray(model.members))return null;
-  return {items:model.members,order:[2*i+1,0],propertyMembers:true};
+  return {items:model.members,order:[2*i+1,0],propertyMembers:true,signatureMembers:!alias&&n.op==='ts.interface'};
 }
 function ownerList(ir,path) {
   const properties=propertyMemberOwner(ir,path);if(properties)return properties;
@@ -135,6 +140,16 @@ function nestedLists(file,ir,spans,top) {
       if(n.elseStatement)branch(n.elseStatement,path+'/else');
     }else if(ts.isWhileStatement(n)&&model.op==='while'||ts.isForStatement(n)&&model.op==='ts.for'||ts.isForOfStatement(n)&&['for','ts.for_of'].includes(model.op))branch(n.statement,path+'/body');
   }
+  function exactSignatureType(type,model,path){
+    return !!type&&model!==undefined&&model!==null&&model?.kind!=='opaque'&&(typeof model==='string'?type.getText(file)===model:match(type,path));
+  }
+  function signatureMatches(node,model,path){
+    if(!signatureDocModel(model)||!(ts.isCallSignatureDeclaration(node)&&model.kind==='ts.call_signature'||ts.isConstructSignatureDeclaration(node)&&model.kind==='ts.construct_signature')||node.typeParameters||node.modifiers?.length||!node.type||node.type.parent!==node||!exactSignatureType(node.type,model.returns,path+'/returns')||node.parameters.length!==model.params.length)return false;
+    return node.parameters.every((p,i)=>{
+      const m=model.params[i],paramPath=path+'/params/'+i;
+      return m&&p.parent===node&&match(p,paramPath)&&ts.isIdentifier(p.name)&&p.name.getText(file)===m.name&&p.name.text===m.name&&!p.initializer&&!p.modifiers?.length&&p.type?.parent===p&&!!p.questionToken===!!m.optional&&!!p.dotDotDotToken===!!m.rest&&exactSignatureType(p.type,m.type,paramPath+'/type');
+    });
+  }
   function propertyMembers(root,n,path){
     const owned=propertyMemberOwner(ir,path),model=pathNode(ir,path.replace(/(?:\/type)?\/members$/u,''));
     if(!owned||!root.name||!ts.isIdentifier(root.name)||root.name.text!==model?.name)return;
@@ -148,10 +163,10 @@ function nestedLists(file,ir,spans,top) {
       // Primitive/shared named types are strings with exact compiler text;
       // structured types require their actual mapped compiler type span.
       const typeMatches=ts.isPropertySignature(node)&&node.type&&(typeof model?.type==='string'?node.type.getText(file)===model.type:match(node.type,memberPath+'/type'));
-      return {...span(node),node,path:memberPath,model,typeMatches};
+      return {...span(node),node,path:memberPath,model,typeMatches,signatureMatches:owned.signatureMembers&&signatureMatches(node,model,memberPath)};
     });
     if(anchors.some((a,i)=>a.start<open.end||a.start>=a.end||a.end>end||i&&anchors[i-1].end>a.start))return;
-    out.push({owner:path,anchors,start:open.end,end,propertyMembers:true});
+    out.push({owner:path,anchors,start:open.end,end,propertyMembers:true,signatureMembers:owned.signatureMembers});
   }
   function classMembers(n,path){
     const owned=classMemberOwner(ir,path);if(!owned||!n.name||!ts.isIdentifier(n.name))return;
@@ -266,6 +281,13 @@ function firstNamedModuleDoc(d,neighbor,file){
   if(specialModuleHeaderComment(text))return null;
   return {owner:neighbor.right.path,ordinal:d.ordinal};
 }
+function directSignatureDoc(d,neighbor,file){
+  const a=neighbor.right,n=a?.node;
+  if(!neighbor.list?.signatureMembers||!a?.path||!a.signatureMatches||!d||d.node!==n)return null;
+  const doc=n.jsDoc?.[d.ordinal],text=file.text.slice(d.start,d.end);
+  if(!doc||doc.parent!==n||doc.getStart(file)!==d.start||doc.end!==d.end||doc.getText(file)!==text||specialModuleHeaderComment(text))return null;
+  return {owner:a.path,ordinal:d.ordinal};
+}
 function directPropertyDoc(d,neighbor,file){
   const a=neighbor.right,n=a?.node,m=a?.model;
   if(!neighbor.list?.propertyMembers||!a?.path||!a.typeMatches||!d||d.node!==n||!propertyDocModel(m)||!ts.isPropertySignature(n)||!ts.isIdentifier(n.name)||n.name.text!==m.name||n.name.getText(file)!==m.name||!n.type||n.type.parent!==n||n.initializer)return null;
@@ -277,7 +299,7 @@ function directPropertyDoc(d,neighbor,file){
 }
 function gapDocOwner(d,neighbor,file){
   if(neighbor.list?.methodBody)return null;
-  if(neighbor.list?.propertyMembers)return directPropertyDoc(d,neighbor,file);
+  if(neighbor.list?.propertyMembers)return directPropertyDoc(d,neighbor,file)??directSignatureDoc(d,neighbor,file);
   if(neighbor.list?.classMembers){
     const a=neighbor.right,n=a?.node,m=a?.model;
     if(!d||!a?.path||d.node!==n||!docMemberModel(m)||memberDocKinds.get(n.kind)!==m.kind||n.modifiers?.some(t=>t.kind===ts.SyntaxKind.Decorator)||m.kind!=='constructor'&&(!n.name||!ts.isIdentifier(n.name)||n.name.text!==m.name))return null;
@@ -355,7 +377,7 @@ export function collectSourceTrivia(file,ir,spans){
       const right=pair.right?.node,actual=group.map(x=>docAttachment(docs,x)).filter(d=>d?.node===right);
       const special=group.find(x=>specialModuleHeaderComment(text.slice(x.pos,x.end)));
       if(special)refuse(special,'Strict TypeScript trivia cannot yet prove documentation attachment with a special annotation');
-      if(!right?.jsDoc?.length||actual.length!==right.jsDoc.length||!actual.every((d,i)=>d.ordinal===i&&directPropertyDoc(d,pair,file)))refuse(c,'Strict TypeScript trivia cannot yet prove property documentation attachment');
+      if(!right?.jsDoc?.length||actual.length!==right.jsDoc.length||!actual.every((d,i)=>d.ordinal===i&&gapDocOwner(d,pair,file)))refuse(c,'Strict TypeScript trivia cannot yet prove property documentation attachment');
     }
     if(pair.list?.classMembers&&!group.some(x=>gapDocOwner(docAttachment(docs,x),pair,file)))refuse(c,'Strict TypeScript trivia cannot attach an ordinary-only class member comment');
     const i=table.gaps.length,parts=[],p='/module/tsTrivia/gaps/'+i;
@@ -392,7 +414,7 @@ export function validateSourceTrivia(ir){
     }
     if(!comment)throw Error('Only comment-bearing native trivia gaps are represented');
     if(list.methodBody&&docOrdinal)throw Error('Method body trivia admits ordinary comments only');
-    if(list.propertyMembers&&(!docOrdinal||g.right===null||!propertyDocModel(list.items[gapAnchorIndex(g.right,g.owner)])||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Property member trivia requires proven documentation on a supported right property');
+    if(list.propertyMembers&&(!docOrdinal||g.right===null||!(propertyDocModel(list.items[gapAnchorIndex(g.right,g.owner)])||list.signatureMembers&&signatureDocModel(list.items[gapAnchorIndex(g.right,g.owner)]))||g.parts.some(p=>p.kind==='ts.comment'&&specialModuleHeaderComment(p.text))))throw Error('Property member trivia requires proven documentation on a supported right property');
     if(list.classMembers&&(!docOrdinal||g.right===null||!docMemberModel(list.items[gapAnchorIndex(g.right,g.owner)])))throw Error('Class member trivia requires documentation on a supported right member');
   }
   const ends=new Map();
