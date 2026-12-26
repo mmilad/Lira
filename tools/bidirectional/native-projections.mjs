@@ -126,13 +126,16 @@ const isConstructorAssertionArgumentProjection=n=>isConstructorAssertionArgument
 export const isBlockInstanceofInitializerMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareTypedDefaultBlockInstanceofInitializer");
 export const hasBlockInstanceofInitializerMetadata=n=>contains(n,isBlockInstanceofInitializerMetadata);
 const isBlockInstanceofInitializerProjection=n=>isBlockInstanceofInitializerMetadata(n)&&n.kind==="ts.instanceof"&&n.bareTypedDefaultBlockInstanceofInitializer===true;
-const checkedProjection = n => isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isBlockCompoundConditionMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareTypedDefaultBlockConditionGroup");
+export const hasBlockCompoundConditionMetadata=n=>contains(n,isBlockCompoundConditionMetadata);
+const isBlockCompoundConditionProjection=n=>isBlockCompoundConditionMetadata(n)&&n.kind==="binary"&&n.bareTypedDefaultBlockConditionGroup===true;
+const checkedProjection = n => isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -217,6 +220,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     options[strictObjectPredicateArrowReadMode]=ir.module.tsTrivia?.objectPredicateArrowSyntax===strictObjectPredicateArrowProfile;
     options[strictObjectRecordArrowReadMode]=ir.module.tsTrivia?.objectRecordArrowSyntax===strictObjectRecordArrowProfile;
+    options[strictBlockCompoundConditionReadMode]=ir.module.tsTrivia?.blockCompoundConditionSyntax===strictBlockCompoundConditionProfile;
     options[strictBlockInstanceofInitializerReadMode]=ir.module.tsTrivia?.blockInstanceofInitializerSyntax===strictBlockInstanceofInitializerProfile;
     options[strictConstructorAssertionArgumentReadMode]=ir.module.tsTrivia?.constructorAssertionArgumentSyntax===strictConstructorAssertionArgumentProfile;
     options[strictTypedDefaultBlockArrowReadMode]=ir.module.tsTrivia?.typedDefaultBlockArrowSyntax===strictTypedDefaultBlockArrowProfile;
@@ -472,6 +476,10 @@ export const strictBlockInstanceofInitializerProfile="direct-block-instanceof-in
 export const strictBlockInstanceofInitializerReadMode=Symbol("checked direct block instanceof initializer");
 const blockInstanceofInitializerCandidates=new WeakSet();
 export const isStrictBlockInstanceofInitializerCandidate=n=>objectNode(n)&&blockInstanceofInitializerCandidates.has(n);
+export const strictBlockCompoundConditionProfile="direct-block-compound-condition-v1";
+export const strictBlockCompoundConditionReadMode=Symbol("checked direct block compound condition");
+const blockCompoundConditionCandidates=new WeakSet();
+export const isStrictBlockCompoundConditionCandidate=n=>objectNode(n)&&blockCompoundConditionCandidates.has(n);
 const typedDefaultBlockArrowCandidates=new WeakSet();
 export function strictTypedDefaultBlockArrowCandidate(value){
   if(!exactFields(value,["kind","receiver","params","returns","body","bareTypedDefaultBlockArrowInitializer"])||value.kind!=="lambda"||value.receiver!=="lexical"||value.bareTypedDefaultBlockArrowInitializer!==true||value.params?.length!==2||!value.params.every(p=>p.default?.kind==="map"&&p.default.entries?.length===0&&typeof p.type==="string")||value.returns!==null||value.body?.length!==5||!value.body.slice(0,3).every(x=>x.op==="define"&&x.kind==="constant")||value.body[3]?.op!=="ts.for_of"||value.body[4]?.op!=="return")throw Error("Invalid strict typed-default block arrow");
@@ -492,6 +500,21 @@ export function strictTypedDefaultBlockArrowCandidate(value){
     const {bareTypedDefaultBlockInstanceofInitializer,...bare}=init;blockInstanceofInitializerCandidates.add(bare);decl.init=bare;
   }
   if(hasBlockInstanceofInitializerMetadata(candidate))throw Error("Invalid strict block instanceof initializer owner");
+  const loop=candidate.body[3],iff=loop.body?.[0],condition=iff?.condition,and=condition?.left;
+  if(hasBlockCompoundConditionMetadata(candidate)){
+    const parts=loop.pattern?.elements,valueName=parts?.[1]?.target?.name;
+    const bin=(x,op)=>x?.kind==="binary"&&x.op===op;
+    const ref=(x,name)=>typeof name==="string"&&x?.kind==="ref"&&x.name===name;
+    if(loop.body?.length!==1||iff?.op!=="if"||loop.pattern?.kind!=="ts.array_pattern"||parts?.length!==2||parts[1]?.target?.kind!=="ts.binding_name"||!bin(condition,"or")||!bin(and,"and")||!ref(and.left,decl.name)||!bin(and.right,"==")||!bin(condition.right,"==")||!ref(and.right.left,valueName)||!ref(condition.right.left,valueName)||and.right.right?.kind!=="literal"||and.right.right.type!=="string"||and.right.right.value!=="undefined"||!ref(condition.right.right,"undefined"))throw Error("Invalid strict block compound condition owner");
+    // Process nested exact sites first. The AND stays on the ordinary
+    // writer route even when both comparisons and the outer OR are bare.
+    for(const [owner,key]of [[and,"right"],[condition,"right"],[iff,"condition"]]){
+      const x=owner[key];if(!isBlockCompoundConditionMetadata(x))continue;
+      if(!exactFields(x,["kind","op","left","right","bareTypedDefaultBlockConditionGroup"])||x.bareTypedDefaultBlockConditionGroup!==true)throw Error("Invalid strict block compound condition facet");
+      const {bareTypedDefaultBlockConditionGroup,...bare}=x;blockCompoundConditionCandidates.add(bare);owner[key]=bare;
+    }
+  }
+  if(hasBlockCompoundConditionMetadata(candidate))throw Error("Invalid strict block compound condition site");
   typedDefaultBlockArrowCandidates.add(candidate);return candidate;
 }
 export const isStrictTypedDefaultBlockArrowCandidate=n=>objectNode(n)&&typedDefaultBlockArrowCandidates.has(n);
