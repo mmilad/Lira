@@ -436,7 +436,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
   const typeContext = createTypeReadContext({file, checker, diagnostics}, origins);
-  const strictBinders=new WeakSet(),strictConstructorBinders=new WeakMap(),strictExpressions=new WeakSet(),strictDefaults=new WeakSet(),strictBareReturns=new WeakSet(),strictReturnedConditionals=new WeakSet(),strictUnbracedThens=new WeakMap(),strictOverloadConditions=new WeakMap(),strictOverloadReturns=new WeakMap(),strictOverloadAssignments=new WeakMap(),strictOverloadArrowArguments=new WeakMap(),strictDirectElseIfConditions=new WeakMap(),typeSyntaxLeaves=new WeakMap(),expressionSyntaxLeaves=new WeakMap();
+  const strictBinders=new WeakSet(),strictConstructorBinders=new WeakMap(),strictExpressions=new WeakSet(),strictDefaults=new WeakSet(),strictBareReturns=new WeakSet(),strictReturnedConditionals=new WeakSet(),strictUnbracedThens=new WeakMap(),strictOverloadConditions=new WeakMap(),strictOverloadReturns=new WeakMap(),strictOverloadAssignments=new WeakMap(),strictOverloadArrowArguments=new WeakMap(),strictDirectElseIfConditions=new WeakMap(),directElseIfPriorRoots=new WeakMap(),typeSyntaxLeaves=new WeakMap(),expressionSyntaxLeaves=new WeakMap();
   const scopeNames = new Map();
   const references = [];
   const ambiguousNativeSymbols = new Set();
@@ -1008,14 +1008,17 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(!receiver||!helper||!unique(left.expression,receiver)||!unique(right.expression,receiver)||!unique(init.expression,helper)||left.name.text===right.name.text||receiver.getSourceFile()!==file||helper.getSourceFile()!==file)return null;
     function importBinding(d){
       if(!ts.isImportSpecifier(d)||d.isTypeOnly||d.propertyName||!strictIdentifier(d.name))return false;
-      const clause=d.parent?.parent,im=clause?.parent;
-      return ts.isImportClause(clause)&&!clause.name&&!clause.isTypeOnly&&ts.isImportDeclaration(im)&&im.parent===file&&ts.isStringLiteral(im.moduleSpecifier)&&!im.attributes&&!im.assertClause&&!diagnostics.some(x=>x.start<im.end&&im.getStart(file)<x.end&&!( [2307,2792].includes(x.code)&&x.start===im.moduleSpecifier.getStart(file)&&x.end===im.moduleSpecifier.end));
+      const clause=d.parent?.parent,im=clause?.parent,prior=im&&directElseIfPriorRoots.get(im);
+      // A genuine selected compiler specifier is insufficient when another
+      // sibling makes the whole import opaque. Use the actual earlier
+      // modeled root and item, never a speculative second import traversal.
+      return ts.isImportClause(clause)&&!clause.name&&!clause.isTypeOnly&&ts.isImportDeclaration(im)&&im.parent===file&&ts.isStringLiteral(im.moduleSpecifier)&&!im.attributes&&!im.assertClause&&prior?.op==="import"&&prior.style==="named"&&origins.get(prior)===im&&prior.items?.some(x=>origins.get(x)===d&&x.name===d.name.text&&x.alias===null&&!x.typeOnly)&&!diagnostics.some(x=>x.start<im.end&&im.getStart(file)<x.end&&!( [2307,2792].includes(x.code)&&x.start===im.moduleSpecifier.getStart(file)&&x.end===im.moduleSpecifier.end));
     }
     if(ts.isEnumDeclaration(receiver)){
-      if(receiver.parent!==file||!unique(receiver.name,receiver)||diagnostics.some(d=>d.start<receiver.end&&receiver.getStart(file)<d.end)||![left,right].every(m=>{const members=receiver.members.filter(e=>strictIdentifier(e.name)&&e.name.text===m.name.text);return members.length===1&&unique(m.name,members[0]);}))return null;
+      if(receiver.parent!==file||directElseIfPriorRoots.get(receiver)?.op!=="opaque"||directElseIfPriorRoots.get(receiver)?.syntax!=="EnumDeclaration"||!unique(receiver.name,receiver)||diagnostics.some(d=>d.start<receiver.end&&receiver.getStart(file)<d.end)||![left,right].every(m=>{const members=receiver.members.filter(e=>strictIdentifier(e.name)&&e.name.text===m.name.text);return members.length===1&&unique(m.name,members[0]);}))return null;
     }else if(!importBinding(receiver))return null;
     if(ts.isFunctionDeclaration(helper)){
-      if(helper.parent!==file||!helper.body||!Array.isArray(overloadHeaderModels.get(helper)?.body)||origins.get(overloadHeaderModels.get(helper))!==helper||helper.asteriskToken||helper.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!unique(helper.name,helper)||structurallyDiagnosedHeader(helper)||duplicateDiagnostics.some(d=>inDeclarationHeader(d,helper))||checker.getResolvedSignature(init)?.declaration!==helper)return null;
+      if(helper.parent!==file||!helper.body||directElseIfPriorRoots.get(helper)!==overloadHeaderModels.get(helper)||!Array.isArray(overloadHeaderModels.get(helper)?.body)||origins.get(overloadHeaderModels.get(helper))!==helper||helper.asteriskToken||helper.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!unique(helper.name,helper)||structurallyDiagnosedHeader(helper)||duplicateDiagnostics.some(d=>inDeclarationHeader(d,helper))||checker.getResolvedSignature(init)?.declaration!==helper)return null;
     }else if(!importBinding(helper))return null;
     // Exact bare/braced equivalents of the existing ordinary printer. Each
     // real direct statement owns a compiler-proven terminal boundary.
@@ -2277,9 +2280,11 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     return { ...base, ir: null, errors: directives.refused.map(({ kind, message, start, end }) => ({ code: "unsupported", kind, message, start, end })) };
   }
   const topLevel = n => {
-    if (!directives.keep.has(n)) return declaration(n);
-    opaqueNodes.add(n);
-    return mark(n, opaque(n, "op"));
+    let value;
+    if (!directives.keep.has(n)) value=declaration(n);
+    else {opaqueNodes.add(n);value=mark(n, opaque(n, "op"));}
+    if(directElseIfMode)directElseIfPriorRoots.set(n,value);
+    return value;
   };
   try {
     const ir = {
