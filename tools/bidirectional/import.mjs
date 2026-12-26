@@ -6,7 +6,7 @@ import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker, compilerComments } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mjs";
-import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictConstructorBinderProfile, strictConstructorBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, strictBareReturnedArrowProfile, strictBareReturnedArrowReadMode, strictReturnedArrowConditionalProfile, strictReturnedArrowConditionalReadMode, strictUnbracedThenProfile, strictUnbracedThenReadMode, signedLiteralReadMode } from "./native-projections.mjs";
+import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictConstructorBinderProfile, strictConstructorBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, strictBareReturnedArrowProfile, strictBareReturnedArrowReadMode, strictReturnedArrowConditionalProfile, strictReturnedArrowConditionalReadMode, strictUnbracedThenProfile, strictUnbracedThenReadMode, strictOverloadConditionProfile, strictOverloadConditionReadMode, signedLiteralReadMode } from "./native-projections.mjs";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
@@ -415,7 +415,7 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [signedLiteralReadMode]: signedMode=true } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [strictOverloadConditionReadMode]: overloadConditionMode = sourceTrivia==="preserve", [signedLiteralReadMode]: signedMode=true } = {}) {
   if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
@@ -436,7 +436,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
   const typeContext = createTypeReadContext({file, checker, diagnostics}, origins);
-  const strictBinders=new WeakSet(),strictConstructorBinders=new WeakMap(),strictExpressions=new WeakSet(),strictDefaults=new WeakSet(),strictBareReturns=new WeakSet(),strictReturnedConditionals=new WeakSet(),strictUnbracedThens=new WeakMap(),typeSyntaxLeaves=new WeakMap(),expressionSyntaxLeaves=new WeakMap();
+  const strictBinders=new WeakSet(),strictConstructorBinders=new WeakMap(),strictExpressions=new WeakSet(),strictDefaults=new WeakSet(),strictBareReturns=new WeakSet(),strictReturnedConditionals=new WeakSet(),strictUnbracedThens=new WeakMap(),strictOverloadConditions=new WeakMap(),typeSyntaxLeaves=new WeakMap(),expressionSyntaxLeaves=new WeakMap();
   const scopeNames = new Map();
   const references = [];
   const ambiguousNativeSymbols = new Set();
@@ -918,6 +918,60 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     actualExpressionComments??=compilerComments(file);
     return count===1&&strictSyntax(root)&&!actualExpressionComments.some(c=>c.pos<root.end&&root.getStart(file)<c.end);
   }
+  // LIRA-215: direct If condition in one actual contiguous, coherent
+  // overload declaration group. A function symbol's valueDeclaration may
+  // be its first signature; the sole compiler body proves implementation.
+  const overloadGroups=new WeakMap(),overloadHeaderModels=new WeakMap();
+  function overloadGroup(owner){
+    if(overloadGroups.has(owner))return overloadGroups.get(owner);
+    const check=()=>{
+      if(!owner.name||!strictIdentifier(owner.name)||owner.parent!==file||!owner.body||!ts.isBlock(owner.body)||owner.body.parent!==owner)return null;
+      const symbol=checker.getSymbolAtLocation(owner.name),decls=symbol?.declarations;
+      if(!symbol||!(symbol.flags&ts.SymbolFlags.Function)||!decls||decls.length<2||decls.at(-1)!==owner)return null;
+      const index=file.statements.indexOf(owner),first=index-decls.length+1,mods=owner.modifiers??[];
+      if(first<0||mods.some(m=>m.kind!==K.ExportKeyword)||mods.length>1)return null;
+      for(const [i,d]of decls.entries()){
+        const implementation=d===owner,dm=d.modifiers??[];
+        if(d!==file.statements[first+i]||!ts.isFunctionDeclaration(d)||d.parent!==file||d.getSourceFile()!==file||!d.name||!strictIdentifier(d.name)||d.name.text!==owner.name.text||checker.getSymbolAtLocation(d.name)!==symbol||!!d.body!==implementation||d.asteriskToken||dm.length!==mods.length||dm.some(m=>m.kind!==K.ExportKeyword)||d.typeParameters&&!simpleTypeParameters(d))return null;
+        if(!d.parameters.every(p=>{
+          if(p.parent!==d||!strictIdentifier(p.name)||p.name.text==="this"||p.modifiers?.length||!implementation&&p.initializer)return false;
+          const binder=checker.getSymbolAtLocation(p.name);return binder?.declarations?.length===1&&binder.declarations[0]===p;
+        })||!checker.getSignatureFromDeclaration(d))return null;
+      }
+      // The earlier signatures and the implementation header have already
+      // been modeled before the implementation body is read. Unsupported
+      // header types/parameters remain in their exact prior reader lane.
+      if(!decls.every(d=>{
+        const item=overloadHeaderModels.get(d);
+        return item?.op===(d===owner?"define":"ts.signature")&&origins.get(item)===d&&item.name===owner.name.text&&Array.isArray(item.params)&&item.params.length===d.parameters.length&&item.params.every((param,i)=>origins.get(param)===d.parameters[i]&&param.name===d.parameters[i].name.text)&&!containsOpaque({params:item.params,returns:item.returns,typeBounds:item.typeBounds});
+      }))return null;
+      const signatures=checker.getSignaturesOfType(checker.getTypeOfSymbolAtLocation(symbol,owner.name),ts.SignatureKind.Call);
+      if(signatures.length!==decls.length-1||!signatures.every((s,i)=>s.declaration===decls[i]))return null;
+      const badGroup=new Set([2300,2383,2384,2385,2386,2387,2388,2389,2390,2391,2392,2393,2394,2395,2403,2434,2440,2451]);
+      if(diagnostics.some(d=>badGroup.has(d.code)&&d.start<owner.end&&decls[0].getStart(file)<d.end))return null;
+      // Header grammar and invalid binder order/shape can leave apparently
+      // coherent compiler overload signatures after recovery. Keep those
+      // declarations in the previous reader lane. This is deliberately
+      // limited to actual declaration headers, not unrelated use-site or
+      // nested body diagnostics (including unresolved types/names).
+      const badHeader=new Set([1014,1015,1016,1047,1048,1090,1098,1138,1139,1225,1229,1273,1274,1277,1346,1390,2313,2368,2369,2370,2371,2372,2373,2396,2463,2523,2524,2677,2680,2706,2744]);
+      if(diagnostics.some(diag=>badHeader.has(diag.code)&&decls.some(d=>diag.start<(d.body?.getStart(file)??d.end)&&d.getStart(file)<diag.end)))return null;
+      return decls;
+    };
+    const accepted=check();overloadGroups.set(owner,accepted);return accepted;
+  }
+  function overloadConditionSite(root,p){
+    if(!overloadConditionMode||!ts.isIfStatement(p)||p.expression!==root||root.parent!==p)return null;
+    const block=p.parent,owner=block?.parent;
+    if(!ts.isBlock(block)||!owner||!ts.isFunctionDeclaration(owner)||owner.body!==block||!block.statements.includes(p))return null;
+    const declarations=overloadGroup(owner);if(!declarations)return null;
+    let bare=root;while(ts.isParenthesizedExpression(bare))bare=bare.expression;
+    if(!strictOperator(bare)||!strictSyntax(root)||recoveredAmbiguousReference(root))return null;
+    let conditional=false;function visit(n){if(ts.isConditionalExpression(n))conditional=true;ts.forEachChild(n,visit);}visit(root);
+    actualExpressionComments??=compilerComments(file);
+    if(conditional||actualExpressionComments.some(c=>c.pos<root.end&&root.getStart(file)<c.end))return null;
+    return {root,statement:p,owner,declarations};
+  }
   function strictExpressionSite(n) {
     let root=n,p=n.parent;
     for(;p;root=p,p=p.parent){
@@ -929,6 +983,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(strictExpressionSites.has(root))return strictExpressionSites.get(root);
     const safe=()=>{
       if(returnedArrowConditionalSite(root,p))return "returned-conditional";
+      const overload=overloadConditionSite(root,p);if(overload)return overload;
       if(!expressionMode)return false;
       const parameterDefault=ts.isParameter(p)&&p.initializer===root;
       if(parameterDefault){
@@ -957,7 +1012,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   }
   const strictExpressionKinds=new Set(["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group","ref","member","literal","call","index"]);
   function strictExpression(n) {
-    if(!expressionMode&&!returnedConditionalMode||!strictRootKind(n))return null;
+    if(!expressionMode&&!returnedConditionalMode&&!overloadConditionMode||!strictRootKind(n))return null;
     const site=strictExpressionSite(n);if(!site)return null;
     const before=checkpoint();
     const child=node=>{
@@ -981,7 +1036,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
         v={kind:"ts.expression_group",open:"(",expr:child(n.expression),close:")",text:n.getText(file)};
         leaves={open:n.getFirstToken(file),close:n.getLastToken(file)};
       }
-      if(site==="returned-conditional")strictReturnedConditionals.add(v);else strictExpressions.add(v);if(site==="default")strictDefaults.add(v);expressionSyntaxLeaves.set(v,leaves);return mark(n,v);
+      if(typeof site==="object")strictOverloadConditions.set(v,site);else if(site==="returned-conditional")strictReturnedConditionals.add(v);else strictExpressions.add(v);if(site==="default")strictDefaults.add(v);expressionSyntaxLeaves.set(v,leaves);return mark(n,v);
     }catch(error){if(!(error instanceof Unsupported))throw error;rollback(before);return null;}
   }
   const expr = guard(modelExpr, "kind");
@@ -1556,6 +1611,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       value.returns = result === n.type && (kind === "function" || kind === "method") ? returnType(typeContext, n, result) : type(typeContext, result);
     }
     if (generic) typeParameters(n, value);
+    if (overloadConditionMode&&kind==="function"&&n.parent===file)overloadHeaderModels.set(n,value);
     value.body = signature ? null : n.body.statements.map(statement);
     return value;
   }
@@ -1773,7 +1829,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     const value = { op: "ts.signature", name: identifier(n.name), modifiers, params: n.parameters.map(exactParameter), returns: returnType(typeContext, n, n.type, true) };
     if (n.typeParameters) typeParameters(n, value);
     signatureNodes.add(n);
-    return mark(n, value);
+    const result=mark(n,value);if(overloadConditionMode)overloadHeaderModels.set(n,result);return result;
   }
   function directRecursiveAlias(n) {
     const alias=checker.getSymbolAtLocation(n.name);
@@ -1998,7 +2054,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     }
     const paths = new WeakMap();
     const spans = {};
-    let usedStrictBinders=false,usedStrictConstructorBinders=false,usedStrictExpressions=false,usedStrictDefaults=false,usedStrictBareReturns=false,usedStrictReturnedConditionals=false,usedStrictUnbracedThens=false;
+    let usedStrictBinders=false,usedStrictConstructorBinders=false,usedStrictExpressions=false,usedStrictDefaults=false,usedStrictBareReturns=false,usedStrictReturnedConditionals=false,usedStrictUnbracedThens=false,usedStrictOverloadConditions=false;
     function index(value, path) {
       if (!value || typeof value !== "object") return;
       paths.set(value, path);
@@ -2010,6 +2066,17 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
         const {p,ctor,cls}=strictConstructorBinders.get(value),site=/^\/body\/(\d+)\/members\/(\d+)\/params\/(\d+)\/type$/u.exec(path),model=site&&ir.body[Number(site[1])],member=model?.members?.[Number(site?.[2])],param=member?.params?.[Number(site?.[3])];
         if(!site||model?.op!=="define"||model.kind!=="class"||model.nativeComputedText!==undefined||origins.get(model)!==cls||member?.op!=="define"||member.kind!=="constructor"||origins.get(member)!==ctor||param?.kind!=="ts.parameter_property"||origins.get(param)!==p||param.type!==value)throw new TriviaRefusal({pos:p.getStart(file),end:p.end},"Strict nested constructor binder requires its complete modeled parameter-property owner");
         usedStrictConstructorBinders=true;
+      }
+      if(strictOverloadConditions.has(value)){
+        const site=strictOverloadConditions.get(value),{root,statement,owner,declarations}=site,found=/^\/body\/(\d+)\/body\/(\d+)\/condition(?:\/|$)/u.exec(path);
+        const i=found&&Number(found[1]),j=found&&Number(found[2]),model=found&&ir.body[i],ifModel=model?.body?.[j],expected=found&&"/body/"+i+"/body/"+j+"/condition",first=i-declarations.length+1;
+        const fail=()=>{throw new TriviaRefusal({pos:root.getStart(file),end:root.end},"Strict overload condition requires its complete modeled signature group and actual direct if owner");};
+        if(!found||first<0||model?.op!=="define"||model.kind!=="function"||origins.get(model)!==owner||!Array.isArray(model.body)||model.body.length!==owner.body.statements.length||!model.body.every((child,k)=>origins.get(child)===owner.body.statements[k])||ifModel?.op!=="if"||origins.get(ifModel)!==statement||origins.get(ifModel.condition)!==root||strictOverloadConditions.get(ifModel.condition)!==site||!(path===expected||path.startsWith(expected+"/")))fail();
+        for(const [k,d]of declarations.entries()){
+          const item=ir.body[first+k],implementation=d===owner;
+          if(origins.get(item)!==d||item?.name!==owner.name.text||item.op!==(implementation?"define":"ts.signature")||implementation&&item!==model||!Array.isArray(item.params)||item.params.length!==d.parameters.length||!item.params.every((param,l)=>origins.get(param)===d.parameters[l]&&param.name===d.parameters[l].name.text)||containsOpaque({params:item.params,returns:item.returns,typeBounds:item.typeBounds}))fail();
+        }
+        usedStrictOverloadConditions=true;
       }
       if(strictExpressions.has(value))usedStrictExpressions=true;
       if(strictDefaults.has(value))usedStrictDefaults=true;
@@ -2036,6 +2103,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(usedStrictBinders)ir.module.tsTrivia.typeSyntax=strictBinderProfile;
       if(usedStrictConstructorBinders)ir.module.tsTrivia.constructorBinderSyntax=strictConstructorBinderProfile;
       if(usedStrictExpressions)ir.module.tsTrivia.exprSyntax=usedStrictDefaults?strictDefaultExpressionProfile:strictExpressionProfile;
+      if(usedStrictOverloadConditions)ir.module.tsTrivia.overloadConditionSyntax=strictOverloadConditionProfile;
       Object.assign(spans,trivia.ranges);
     }
     const links = finalizeLexicalLinks({
