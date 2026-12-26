@@ -137,7 +137,7 @@ export type ChainSegment =
  * (`ts.chain`); it needs exchange version 2.
  */
 export interface NativeTypeUse { type: TypeRef }
-export interface NativeAssertion { kind: "ts.as" | "ts.satisfies" | "ts.angle"; expr: Expression; annotation: NativeTypeUse }
+export interface NativeAssertion { kind: "ts.as" | "ts.satisfies" | "ts.angle"; expr: Expression; annotation: NativeTypeUse; bareConstructorAssertionArgument?: true }
 export interface NativeNonNull { kind: "ts.non_null"; expr: Expression }
 /** An asserted direct target requires parens=true and no outer typeArgs. Checked native emission/reader enforce this relation. */
 export interface NativeNew { kind: "ts.new"; target: Reference | (NativeAssertion & { kind: "ts.as"; expr: Reference }); typeArgs?: NativeTypeUse[]; args: Argument[]; parens: boolean }
@@ -349,6 +349,7 @@ export interface NativeSourceTrivia {
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
   typedDefaultBlockArrowSyntax?: "direct-typed-default-block-arrow-v1";
+  constructorAssertionArgumentSyntax?: "direct-constructor-assertion-argument-v1";
   restValidatorArrowSyntax?: "direct-rest-validator-arrow-v1";
   genericConditionalReturnSyntax?: "direct-generic-conditional-return-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
