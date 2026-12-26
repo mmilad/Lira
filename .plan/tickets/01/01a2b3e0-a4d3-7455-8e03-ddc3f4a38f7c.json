@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3e0-a4d3-7455-8e03-ddc3f4a38f7c",
+  "number": 243,
+  "title": "Preserve strictly proven direct lexical rest-arrow validator grouping (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-01/02 grouping, typed lexical rest-arrow validator initializer, direct for-of/if guard only. Independent optional checked strict v3 profile/private reader mode with four independent true-only facets (bare outer initializer, bare expression root of direct if condition, bare unary ! call operand, bare right strict-inequality comparison). Exact authored arrow/type/condition text, real actual operators/tokens/owner/ref/spans, preserve existing structured lambda/for-of/if/call/new/return/spread child paths, retain the actual original authored single OR group, independently authored one real group and fully grouped old route no marker. Private branded exact site projection only, no generic emitter or broad condition/argument/arrow/unary unwrap, no speculative external identities or mutating recovery. Actual unique ordinary top-level exported const sole VariableDeclaration and one direct plain synchronous nongeneric lexical ArrowFunction, one true typed rest formal Array<Partial<Options>|undefined> with explicit Partial<Options> return and real two-statement Block. Sole direct first ForOfStatement with actual const one unique plain source binding, actual same own rest formal iterable, real braced loop with sole direct IfStatement, no else. Exact actual condition one direct && of genuine one outer authored group around || of !isObject(own source) and Array.isArray(own source), right source !== intrinsic undefined. Actual genuine prior modeled unique named non-type import for isObject, real selected compiler signature has no declaration, zero params and actual unresolved error return with explicit TS2792 module range, no guessed predicate or callable identity. Separate resolved authored local same-source predicate with actual selected compiler signature and same own source binding. Exact pinned Array value/type symbols and ArrayConstructor interfaces and selected genuine lib.es5.d.ts isArray MethodSignature[70794,70826), actual checked boolean return/predicate metadata and call arity/ref/spans, genuine TypeError and TypeErrorConstructor value/type/signature/construct provenance for sole direct throw new TypeError(one actual string literal) in real braced then, exact intrinsic undefined with no declarations. Actual Partial genuine lib.es5 type alias[73752,73801), Options actual unique prior modeled type-only named ImportSpecifier[28,35), exact explicit TS2792 module range [42,63), actual error types only, independently resolved authored local alias and real compiler types/consumer. No guessed external members or inferred results. Exact final sole direct return plain forward genuine unique modeled same-source generic lexical arrow, one own typed rest Array<Partial<T>|undefined> and own T return, actual compiler selected declaration, exactly empty object followed by genuine spread of the identical own rest parameter, no reordered arguments/extra roots/async/generic or grouped unsupported forms. Genuine library visible type/value/constructor declaration sets and actual compiler selected signatures, fail closed for type/value/constructor shadows, source/global augmentation, diagnosed or recovered declarations/signatures including interfaces/enums/type aliases/malformed imports/global namespaces before/after, actual conflicting library declaration recovery, no spelling-only claims. Preserve unrelated body/use-site diagnostics or refuse exact unproved sites; no global traversal/recovery mutations. Exact independently mixed sixteen grouping states, all-grouped old route and previous profiles alone do not enable. Authored runtime only: actual rest order/identity and invocation order, short-circuit isObject and Array.isArray, accept undefined vs reject null/nonobject/arrays/functions, genuine thrown TypeError message and abrupt behavior, revoked Proxy actual abrupt ordering, helper call order/identity/throws, declaration emit and downstream consumer. No upstream execution.\nActual pinned Ky merge.ts 2584 bytes commit3ba40cc6333cf1847c02c51744e22ab7c04407f5 blob525d49b5628428da986ffd32845a9d98cb542ee9 SHA256 21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755. Genuine root3 validateAndMerge statement[146,475), sole declaration[159,474), arrow[178,474), typed rest[179,226), rest id[182,189), Array[191,226), Partial[197,213), UndefinedKeyword[216,225), return type[229,245), =>[246,248), Block[249,474), ForOfStatement[252,436), const local[263,269), iterable own rest[273,280), loop Block[282,436), sole direct If[286,433), condition AND[290,358), real authored OR group[290,334), OR[291,333), && token[335,337), RHS[338,358), source ref[338,344), !==[345,348), actual intrinsic undefined[349,358), throw Block[360,433), throw[365,429), native construct[371,428), Return[439,472), forward Call[446,471), callee[446,455), empty object[456,458), same-rest spread[460,470), own rest id[463,470). Actual prior non-type named isObject ImportSpecifier[119,127), unresolved module TS2792[134,143), true no selected signature declaration, error return and no guessed predicate. Actual forward deepMerge VariableDeclaration[1717,2582) and selected ArrowFunction[1729,2582). Real compiler library Array/ArrayConstructor and TypeError/TypeErrorConstructor, exact type-only Options sibling import[0,64), genuine pinned Partial. Read-only author and independent reviewer postmerge a185470b preflights: writer-added char pairs [202,514] outer, [318,391] whole if condition, [321,338] unary operand, [369,390] RHS comparison. Remove only eight chars restores actual root3 raw AST; full structured IR8 roots/93 ordered links/10dx/ops unchanged, prior roots5/6 preserved, strongest full mixed shell previous canonical other roots plus unchanged actual root3 exact whole raw AST/IR/links/dx/ops/old JSON. Target actual full mixed strict raw/IR8/93/10/ops/all exact original/generated maps/checked source-free compile+JSON; actual full unmodified root3 exact native raw, independent remaining raw roots4/7 explicit refusal; previous nested strict read6/6 out4/6, VS Code arrays.ts structural refusal and four other full exact output files unchanged. Resolved authored alternative full6 roots/18 links/0dx exact. Sixteen authored independent grouping variants, fully grouped old route no-op and forged metadata fail closed, exact archived direct+registered full Results, explicit v1/v2/v3/default/portable/literal capability preserved, actual previous reader fail closed for new profile. No broad LIRA196/214 closure. Independent product review and strict15 hosted real Chrome/fresh package52/Node/Deno parity, exact schema26 current24/history84 manifest14 and actual49/6 unchanged except separately reviewed necessary successor only for genuine helper pin changes, no automatic repin. Readiness false/null.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine Ky validateAndMerge has four independent synthetic writer group pairs while its authored OR group already exists. Exact author/reviewer and postmerge read-only proofs restore root3 with eight character removals only and preserve all current structured children, facts, graph, diagnostics and operations. Leave broader LIRA196/214 and unrelated roots open.",
+  "acceptance": [
+    {
+      "text": "Exact ordinary survived unique top-level lexical rest-arrow, real own rest/formal and const for-of binder/actual two-statement body and Braced if/throw, genuine prior modeled selected isObject named unresolved import no signature declaration/error only and independently resolved compiler alternative, actual pinned Array and ArrayConstructor/TypeError and TypeErrorConstructor/Partial and Options type-only origin/intrinsic undefined plus selected forward same-source generic arrow and exactly same own rest spread, exact tokens/spans/owners/refs, no guessed external or recovered declarations",
+      "met": true
+    },
+    {
+      "text": "Independent optional strict checked profile and four independent true-only facets on exact proven site, preserve genuine authored OR group and independently authored one-group states, exact source/generated owner and modeled paths/token/ref maps, private exact projection/replay, old all-grouped no marker, old profiles do not activate, actual prior reader fail closed",
+      "met": true
+    },
+    {
+      "text": "Actual strongest full mixed shell strict raw AST/IR8 roots/93 ordered links/10dx/ops/maps/compile/checked JSON exact, full unmodified Ky source-free root3 native raw exact, original source refusal only remaining roots4/7, resolved authored full6 roots/18links/0dx and sixteen mixed author controls, prior nested read6/6 output4/6 and other VS Code refusal unchanged",
+      "met": true
+    },
+    {
+      "text": "Authored runtime rest/order/identity, actual short-circuit and undefined/null/array/function/nonobject branch behavior, genuine TypeError and revoked Proxy/throw identity/abrupt ordering, declaration emit/downstream consumer, unsupported owner/group/type/argument/ref/actual compiler global shadows/augmentation/recovery before/after interface/enum/import/namespace and forged marker/text controls, exact old complete direct/registered Results and v1/v2/v3/default/portable/literal capability preserved, no invalid marked JSON output or upstream execution",
+      "met": true
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15 actual Chrome/fresh52 package/Node/Deno parity, corpus logs and manifest14 actual49/6 exact, schema26 current/history unchanged except separately reviewed necessary narrow pin successor, readiness false/null",
+      "met": true
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T19:42:53.651Z",
+  "updatedAt": "2026-12-26T20:11:19.938Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact direct lexical rest-arrow validator grouping, four independent true-only facets, genuine authored OR group. Actual compiler rest/for-of own binds, Array.isArray pinned Array and ArrayConstructor, TypeError/TypeErrorConstructor plus inherited Error/ErrorConstructor, Partial/undefined and prior named unresolved predicate and type-only origins, exact selected forward generic arrow and same-rest spread. Actual strongest Ky mixed full source strict raw AST/IR8 roots/93 ordered links/10dx/ops/304 source maps/checked source-free compile+JSON, full actual unmodified root3 exact and remaining raw roots4/7 explicitly refuse. Authored independently resolved local arrow and ordinary selected predicate full6/18/0, sixteen independent groups each resolved/unresolved with fully grouped prior route, runtime rest/branch/short-circuit/order/TypeError and revoked Proxy/throw identity/actual declarations+consumer. No upstream execution or broader grammar. Nested reads6/6 outputs4/6, VS Code arrays.ts structural refusal explicit, LIRA196/214 stay OPEN, readiness false/null.",
+    "verifiedBy": "Exact hosted 533d2d967d36f565da1cab4c1e5887c1d7679c3b/tree dac35ace599f7128828d8ed4fceb9ceabd8c14ac independently approved. Hosted #47 https://github.com/mmilad/Lira/actions/runs/52000933152 job160780776715 artifact17932527318 ZIP SHA256 cd4c895ab7e99222a0a570defe7b7d01f0e7bc2937c482d6bd44ba8e53933109 report SHA256 72840d0fa2de62a4c3d4b75193734ac7f0cde6513a3cf027500432c871174816 strict15/15 1297/1297 zero fail/skip/cancel/todo all30 log hashes exact, real Chrome and fresh52-file package. Author exact published f577b7b2 full API917/917, dedicated6/6, installed52 package1/1 sha512-EH5pX2DfjiO1E6scMuDl99FKDcDNT8LxEOsVbxXoH+Z/b6fEnzbi3yVid2D6/kvX7U4UdEhdvPlLEGqtT3W9BA==; independent gate9/9 plus16 ordinary groups/12 unsupported/40 recovery controls and package. Frozen/closed/date-fns/type-fest/manifest14 prior logs unchanged, all49 and six direct per-ID equal run46, reviewed schema27 current24/history87, exact previous historical evidence, two changed index observations only with separately reviewed successor. Actual Node/Deno parity and all seven permission denials, readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-generic-conditional-return.test.mjs",
+      "test/api/strict-nested-trivia.test.mjs",
+      "test/api/strict-object-record-arrow.test.mjs",
+      "test/api/strict-rest-validator-arrow.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "4897c9f62d9d210588a154a140d1d8c4ddb06c3b",
+      "ec570c60936fb66f294a7fe8986ed37d56cc0520",
+      "f577b7b2dec1998d7f5f6fd050e779dd3eb00c9a",
+      "533d2d967d36f565da1cab4c1e5887c1d7679c3b"
+    ]
+  },
+  "completedAt": "2026-12-26T20:11:19.938Z"
+}

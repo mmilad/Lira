@@ -148,7 +148,7 @@ export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression; operator?: 
 export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; operator?: "instanceof"; text?: string }
 /** LIRA-124: TypeScript-only native values. Object entries are ordered, not writes to IR members. */
 export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression }
-export interface NativeNullish { kind: "ts.nullish"; left: Expression; right: Expression }
+export interface NativeNullish { kind: "ts.nullish"; left: Expression; right: Expression; operator?: "??" }
 export type NativeObjectKey = { form: "name" | "string"; text: string } | { form: "number"; value: number };
 export type NativeObjectProperty =
   | { property: "spread"; value: Expression }
@@ -200,7 +200,7 @@ export type Expression =
   | { kind: "construct"; type: string; args: Argument[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!" | "-"; text?: string }
   | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
-  | { kind: "conditional"; condition: Expression; then: Expression; else: Expression }
+  | { kind: "conditional"; condition: Expression; then: Expression; else: Expression; questionToken?: "?"; colonToken?: ":" }
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
@@ -212,7 +212,7 @@ export type Expression =
   | { kind: "list"; elements: ArrayElement[] }
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
-  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareComparatorArrowArgument?: true; bareComparatorUnaryOperand?: true; bareObjectRecordArrowInitializer?: true; bareObjectPredicateArrowInitializer?: true; bareObjectPredicateArrowBody?: true; bareObjectPredicateArrowLeft?: true; bareObjectPredicateArrowRight?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareComparatorArrowArgument?: true; bareComparatorUnaryOperand?: true; bareObjectRecordArrowInitializer?: true; bareRestValidatorInitializer?: true; bareRestValidatorCondition?: true; bareRestValidatorUnaryOperand?: true; bareRestValidatorComparison?: true; bareObjectPredicateArrowInitializer?: true; bareObjectPredicateArrowBody?: true; bareObjectPredicateArrowLeft?: true; bareObjectPredicateArrowRight?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
       & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never; bareArrowArgument?: true }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
@@ -259,7 +259,7 @@ export type Statement = { id?: string } & (
   | NativeVariableGroup | NativeNestedFunction
   | Binding | ({ op: "call" } & Call)
   /** Strict-only bare directly returned block arrow, checked compiler context. */
-  | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; text?: string; groupOpen?: "("; groupClose?: ")" }
+  | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; bareGenericConditionalReturn?: true; bareGenericConditionalComparison?: true; bareGenericConditionalFirstNullish?: true; bareGenericConditionalSecondNullish?: true; text?: string; groupOpen?: "("; groupClose?: ")" }
   | { op: "throw"; value: Expression }
   | { op: "super"; args: Argument[] }
   | { op: "await"; value: ({ kind: "call" } & Call) | Invoke }
@@ -348,6 +348,8 @@ export interface NativeSourceTrivia {
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
+  restValidatorArrowSyntax?: "direct-rest-validator-arrow-v1";
+  genericConditionalReturnSyntax?: "direct-generic-conditional-return-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];
