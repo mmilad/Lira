@@ -4,8 +4,8 @@
   "number": 195,
   "title": "Preserve strict native expression grouping in proven while conditions",
   "kind": "feature",
-  "description": "STMT-02.while and EXPR-02.group-boundary only. Actual pinned arraysFind.ts raw compiler AST /4/8/2/0 [1874,1879) and /6/8/2/0 [3050,3055) i < j become ParenthesizedExpression (i < j). Plan-only backlog: establish exact compiler WhileStatement owner and explicit modeled body, safe ordinary condition context and grouping without changing reevaluation, short-circuit, break/continue, mutation, capture or body execution. Design old-marker compatibility and canonical versioned private checked profile before product, no general loop/header or expression context expansion. Keep strict original AST, diagnostic, lexical and sourceMap proof, legacy/portable and evidence pins intact. No whole-file claim.",
-  "status": "todo",
+  "description": "STMT-02.while (matrix inventory_pending) and EXPR-02.group-boundary only. Original exact pinned arraysFind.ts raw compiler AST /4/8/2/0 [1874,1879) and /6/8/2/0 [3050,3055) i < j become ParenthesizedExpression (i < j). Refine the previous bounded two-root ticket, retain its existing three acceptance rows including authored break/continue, repeated condition evaluation, short-circuit preservation on old unsupported/explicitly grouped routes and history; no broader while family certification. Both independent preflights and exact postmerge cdb926835512d72313523a6c0bc081317b848923 recheck pinned blob176d5e69b1b889b52808f422afd0c001fd20867f SHA26be6962f8931dd2b3e5dd3260e9893e4174cade7dfea6013a63c30bd1df046f. Actual findLastIdxMonotonous root[1684,2007), direct WhileStatement[1867,1990), WhileKeyword[1867,1872), open[1873,1874), direct bare binary[1874,1879), left[1874,1875), actual <[1876,1877), right[1878,1879), close[1879,1880), actual explicit Block[1881,1990); unique actual own mutable let binder declaration i[1833,1845), j[1852,1864). Actual findFirstIdxMonotonousOrArrLen root[2851,3179), direct WhileStatement[3043,3166), WhileKeyword[3043,3048), open[3049,3050), direct bare binary[3050,3055), left[3050,3051), actual <[3052,3053), right[3054,3055), close[3055,3056), Block[3057,3166), unique actual own mutable let binders i[3009,3021),j[3028,3040). Full source-free exact generated replacements [1912,1919),[3111,3118) with actual i < j spelling only: individual raw residual [7,12]/[5,12], both residual only [12] findFirstMin direct call-argument arrow independent LIRA196-related context (separate plan later); exact full14 roots/144 ordered links/3dx/IR/ops, old JSON valid. Strongest authentic two attached JSDoc ordinal0 declarations [1362,2007)+[2531,3179), actual generated replacements [531,538),[1205,1212) produce complete raw AST/IR2roots/32links/0dx/ops, two isolated doc-bearing shells 1root/16links/0dx, corrections [531,538)/[538,545), independently mixed one explicitly authored grouped condition each and both grouped old controls all exact. Product target strict actual these shells, source/gen compiler maps and checked JSON/compile, full actual source retains only explicit remaining unrelated raw findFirstMin refusal, no full file output claim. Narrow independent optional checked strict v3 whileConditionSyntax/private reader mode, deferred admission on exact surviving modeled ordinary named top-level FunctionDeclaration (actual generic T and typed/default formals as prior modeled, no overload/nested/class/async/generator/arrow scope), actual immediate direct real WhileStatement and braced real Block exactly matching all modeled direct siblings/body children/order/spans. Only actual bare BinaryExpression < of two distinct exact unique earlier own mutable let numeric locals, each actual simple same unique identifier binder and actual single let declaration already modeled with numeric compiler type, exact initializer from earlier own numeric formal or plain numeric literal, exact lexical reference/compiler identity and actual operator/tokens/spans. No shadow/recovered duplicate/malformed/source positions/internal comments, no general loop/header/body/condition/member/call/other op grammar or generic AST normalization; existing checked native grouped binary shape reused in deferred conversion with equivalent original ref paths/actual operator leaf and private projection, separate profile only actual surviving new node. Existing exprSyntax alone never enables; explicit authored grouped while conditions unchanged old route, no generic emitter or index change if existing projection suffices. Mandatory final surviving owner/site and checked replay before success; actual old reader fails closed new marker, old unproved full direct/registered Results and replay/refusal, marker-absent strict, explicit prior v1/v2/v3 and default/portable/literal capability preserved. Authored runtime repeated condition evaluation/mutation, zero/multiple iterations, continue/break, capture/throw and short-circuit controls on preserved prior route, no upstream execution. Exact original/generated spans incl while and condition/operator/operands/braces; independent product review and hosted strict15 actual Chrome, fresh52 package and Node/Deno dual SDK parity, frozen/closed/date-fns/type-fest, manifest14 actual49 and six per-ID exact, schema22 current24/history72 unchanged except genuine separately independently reviewed necessary helper successor; no auto repin. Readiness false/null; related LIRA214 remains OPEN and full while family unassessed.",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -23,8 +23,32 @@
     {
       "text": "Actual strict gate and historical evidence parity, no readiness claim",
       "met": false
+    },
+    {
+      "text": "Exact ordinary survived top-level owner/direct real WhileStatement Block and complete modeled sibling/body spans, actual bare < two earlier distinct unique own numeric mutable let locals with exact supported initializers and lexical checker identity, no other context/operator/recovery/trivia/shadow",
+      "met": false
+    },
+    {
+      "text": "independent optional whileConditionSyntax and deferred canonical checked native grouped binary/actual tokens only, old profiles alone never activate, exact old explicit authored groups and actual old reader fail closed. No generalized loop or emitter change.",
+      "met": false
+    },
+    {
+      "text": "Actual strongest unmodified attached-JSDoc combined two functions strict raw AST/IR2roots/32 ordered links/0dx/ops/maps/compile/checked JSON and individually mixed authored-grouped and singles exact",
+      "met": false
+    },
+    {
+      "text": "full checked14roots/144links/3dx/ops both while raw roots exact, only separate raw findFirstMin refusal remains. Prior independent all historical proof and no readiness claim.",
+      "met": false
     }
   ],
   "createdAt": "2026-12-25T21:36:22.073Z",
-  "updatedAt": "2026-12-25T22:07:27.731Z"
+  "updatedAt": "2026-12-26T10:31:57.233Z",
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T10:31:57.009Z",
+    "expiresAt": "2026-12-26T11:31:57.009Z"
+  }
 }
