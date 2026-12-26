@@ -19,8 +19,10 @@ function typeOf(e: PortableExpressionV1, scope: Scope): PortablePrimitiveV1 {
     assert(type, "Checked name");
     return type;
   }
-  if (["<", ">", "<=", ">=", "and", "or"].includes(e.op)) return "boolean";
-  return typeOf(e.left, scope);
+  if (["<", ">", "<=", ">="].includes(e.op)) return "boolean";
+  const left = typeOf(e.left, scope), right = typeOf(e.right, scope);
+  if (e.op === "+" && (left === "string" || right === "string")) return "string";
+  return left;
 }
 function block(body: readonly Statement[], outer: Scope): string {
   const scope: Scope = new Map(outer);
@@ -73,4 +75,12 @@ assert(JSON.stringify(result.files[1]) === JSON.stringify(builtin(source, { targ
 assert(result.issues.map(i => `${i.keyword}:${i.line}`).join() === "decl.constant:3,decl.variable:4,decl.constant:6,stmt.assign:7,stmt.assign:9", "Refusals name locals and their lines");
 const admitted = preparePortableV1(source, { contractRevision: portableV1R3.revision });
 assert(admitted.ok && admitted.snapshot.contract === portableV1R3, "Explicit revision admission");
-console.log(JSON.stringify({ contract: portableV1R3.revision, files: result.files, issues: result.issues }));
+const strings = { from: "lira", source: [
+  "module strings", "define function f(a:number,b:boolean) -> string",
+  '  define constant left = a + "x"', '  define constant right = "y" + b', '  define constant fallback = "" or right',
+  "  return left + fallback",
+].join("\n") } as const;
+const stringResult = createLira({ plugins: [locals] }).convert(strings, { target: "locals-tree" });
+assert(stringResult.ok, "Mixed primitive concatenation is admitted");
+assert(stringResult.files[0].code === '(function f (do (const left:string (+ a "x")) (const right:string (+ "y" b)) (const fallback:string (or "" right)) (return (+ left fallback))))', "Infer strings in both orientations and string or: " + stringResult.files[0].code);
+console.log(JSON.stringify({ contract: portableV1R3.revision, files: result.files, issues: result.issues, strings: stringResult.files }));

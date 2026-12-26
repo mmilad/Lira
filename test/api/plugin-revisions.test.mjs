@@ -31,7 +31,7 @@ const locals = fn("define variable total: number", "define constant double = a *
   "  define variable total = 100", "  assign total = total + a", "  if (a > 3)", "    return total", "  assign a = double", "  return a", "return total");
 
 test("the third revision adds typed or inferred locals and assignment", () => {
-  assert.equal(createHash("sha256").update(JSON.stringify(portableV1R3)).digest("hex"), "a7fcc92c2c15e33b752af86dd0c9399b0d50c8d6f7fedb3920fbedb43b45c67c");
+  assert.equal(createHash("sha256").update(JSON.stringify(portableV1R3)).digest("hex"), "542f2e62a8aa89d6d1ec002240f21a4c23cb72bc1d559c7003d35f07ba1d9071");
   assert.deepEqual(portableV1R3.features, [...portableV1R2.features, "decl.variable", "decl.constant", "stmt.assign"]);
   const admitted = preparePortableV1(locals, R3);
   assert.equal(admitted.ok, true, JSON.stringify(admitted.issues));
@@ -88,6 +88,99 @@ test("locals outside the third revision are refused at their place", () => {
     const result = preparePortableV1(json(document), R3);
     assert.equal(result.ok, false, String(change));
     assert.equal(result.issues[0].path, path, String(change) + JSON.stringify(result.issues));
+  }
+});
+
+test("r3 new write slots require actual primitive lexical bindings before either writer hook", () => {
+  const prefix = "module m\ndefine function g(a:number) -> number\n  return a\ndefine export function f(a:number) -> number\n  ";
+  const cases = [
+    ["define variable x:number\n  assign x = g\n  return x", "/body/1/body/1/value", "assign x = g"],
+    ["define variable x=g\n  return a", "/body/1/body/0/init", "define variable x=g"],
+    ["define constant x=g\n  return a", "/body/1/body/0/init", "define constant x=g"],
+    ["assign a=g\n  return a", "/body/1/body/0/value", "assign a=g"],
+    ["assign a=f\n  return a", "/body/1/body/0/value", "assign a=f"],
+    ["define constant x=g\n  define constant y=x\n  return a", "/body/1/body/0/init", "define constant x=g"],
+    ["define variable x = g + \"s\"\n  return a", "/body/1/body/0/init/left", "define variable x = g + \"s\""],
+  ];
+  let checks = 0, emits = 0;
+  const third = names("third", portableV1R3, { check() { checks++; }, emit() { emits++; return { files: [{ name: "bad.txt", code: "bad" }] }; } });
+  const host = createLira({ plugins: [third] });
+  for (const [body, path, text] of cases) {
+    const input = lira(prefix + body), unit = parse(input);
+    // These are actual legacy accepted programs, not just malformed IR.
+    assert.equal(unit.ok, true, JSON.stringify(unit.issues));
+    for (const from of [input, json({ version: 1, ir: unit.ir }), json(unit.ir)]) {
+      const denied = preparePortableV1(from, R3);
+      assert.equal(denied.ok, false, body);
+      assert.equal(denied.snapshot, null);
+      assert.equal(denied.issues.length, 1);
+      const i = denied.issues[0];
+      assert.deepEqual([i.code, i.path, i.blocking], ["plugin-contract-incompatible", path, true]);
+      assert.match(i.message, /checked primitive binding/);
+      if (from.from === "lira") assert.equal(from.source.slice(i.start, i.end), text);
+      else assert.equal(i.start, undefined);
+      const mixed = host.convert(from, { target: ["third", "ts"] });
+      assert.equal(mixed.ok, false);
+      assert.ok(mixed.issues.some(x => x.target === "third" && x.path === path && x.blocking));
+      assert.deepEqual(mixed.files.filter(f => f.target === "third"), []);
+      assert.deepEqual(mixed.files.filter(f => f.target === "ts"), convert(from, { target: "ts" }).files);
+      assert.equal(checks, 0); assert.equal(emits, 0);
+    }
+  }
+  // The concrete first counterexample generates an actual compiler error
+  // on the legacy route, not merely a theoretical difference.
+  const invalid = convert(lira(prefix + cases[0][0]), { target: "ts" }).files[0].code;
+  assert.ok(compilerDiagnostics(invalid).some(d => d.code === 2322));
+  // No change to prior return/reference admission or its frozen descriptors.
+  const legacy = lira(prefix + "return g"), old = parse(legacy);
+  for (const contract of [portableV1, portableV1R2, portableV1R3]) for (const from of [legacy, json({version:1,ir:old.ir}), json(old.ir)]) {
+    const r = preparePortableV1(from, { contractRevision: contract.revision });
+    assert.equal(r.ok, true, JSON.stringify(r.issues));
+    assert.deepEqual(r.snapshot.document.ir, old.ir);
+  }
+});
+
+// A real pinned TypeScript program, not transpileModule's syntax-only check.
+function compilerDiagnostics(source) {
+  const name = "/r3-consumer.ts", options = { strict: true, noEmit: true, types: [], target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext };
+  const host = ts.createCompilerHost(options), old = host.getSourceFile.bind(host);
+  host.getSourceFile = (file, language, ...rest) => file === name ? ts.createSourceFile(file, source, language, true) : old(file, language, ...rest);
+  return ts.getPreEmitDiagnostics(ts.createProgram([name], options, host));
+}
+
+test("r3 positive primitive aliases, parameter assignment, shadowing and mixed concatenation stay checked", async () => {
+  const input = lira(["module m", "define function g(a:number) -> number", "  return a", "define export function f(a:number, b:boolean) -> string",
+    "  define variable outer = a", "  assign a = outer + 1", "  define constant left = a + \"x\"", "  define constant right = \"y\" + b",
+    "  define variable result:string = left", "  if (b)", "    define constant g = right", "    assign result = result + g", "  else", "    define variable g = \"\"", "    assign g = g or right", "    assign result = g + result", "  return result"].join("\n"));
+  const unit = parse(input); assert.equal(unit.ok, true, JSON.stringify(unit.issues));
+  let seen = 0;
+  const writer = names("third", portableV1R3, { check() { seen++; } });
+  for (const from of [input, json({version:1,ir:unit.ir}),json(unit.ir)]) {
+    const r = preparePortableV1(from, R3); assert.ok(r.ok, JSON.stringify(r.issues));
+    assert.deepEqual(r.snapshot.document.ir, unit.ir);
+    const mixed = createLira({ plugins: [writer] }).convert(from, { target: ["third", "ts"] });
+    assert.ok(mixed.ok, JSON.stringify(mixed.issues));
+    const code = mixed.files.find(f => f.target === "ts").code;
+    assert.deepEqual(compilerDiagnostics(code), []);
+    const js = ts.transpile(code, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+    const actual = await import("data:text/javascript," + encodeURIComponent(js));
+    assert.equal(actual.f(2,true), "3xytrue");
+    assert.equal(actual.f(2,false), "yfalse3x");
+  }
+  assert.equal(seen, 3);
+});
+
+test("older revision hints name only genuinely eligible r3 local contracts", () => {
+  const cases = [lira("module m\ndefine variable x = 1"), lira("module m\ndefine constant x = 1"),
+    fn("define variable x", "assign x = 1", "return x"), fn("define constant x: number", "return a"),
+    fn("define readonly variable x = 1", "return a")];
+  for (const input of cases) {
+    const unit = parse(input); assert.ok(unit.ok, JSON.stringify(unit.issues));
+    for (const from of [input, json({version:1,ir:unit.ir}),json(unit.ir)]) for (const contract of [portableV1, portableV1R2]) {
+      const denied = preparePortableV1(from, {contractRevision:contract.revision});
+      assert.equal(denied.ok,false); assert.ok(denied.issues.some(i=>i.keyword === "decl.variable" || i.keyword === "decl.constant"));
+      assert.ok(denied.issues.every(i=>!i.message.includes("Contract lira.portable.v1.r3 does.")), JSON.stringify(denied.issues));
+    }
   }
 });
 
