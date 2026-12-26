@@ -5,32 +5,34 @@
   "title": "Preserve strictly proven unbraced then return and indexed record set",
   "kind": "feature",
   "description": "STMT-02.if-else first bounded child of LIRA214. Orthogonal optional strict v3 ifBodySyntax:\"unbraced-then-v1\" and true-only existing if metadata unbracedThen:true, independently tracked actual surviving nodes with mandatory canonical modeled owner postcheck, private strict reader mode selected only actual strict source or exact checked marker and private branded writer only this exact direct branch. Existing exprSyntax or any previous profile alone MUST NOT enable new context. Only actual IfStatement no else, sole immediate actual nonblock ReturnStatement WITH expression same-line return keyword/operand or direct plain EqualsToken indexed set with already modeled direct record RHS, actual immediate parent Block and lockstep exact supported ordinary unique named top-level FunctionDeclaration and actual braced if/for Block ancestry (no unbraced ancestor traversal, no arbitrary arrow/class/namespace/try/nested bare If). Exact actual compiler node/condition/then child owner/parent/spans and surviving model path/fact ownership, no opaque/diagnosed ambiguous/malformed/recovered source, no comments in condition/keyword/branch boundaries or ASI uncertainty. Explicit real semicolon at then end OR bounded actual compiler ASI: If.end===then.end, actual next immediate VariableStatement or enclosing Block close only, whitespace-only linebreak gap and same compiler direct sibling parse; no guessed continuation, no bare return newline/declarations/break/other branch kinds, no else/dangling else/else-if. Preserve previously braced forms and all old strict marker-absent v3/v1/v2/default/portable paths. No public caller option, no broad writer unwrap or condition grouping normalization, existing statement printer direct output privately projected and full original/generated raw AST/dx/link checked. Actual pinned Immer shallowCopy function [3498,4947) mask ONLY ordinary object comment [4502,4547) target full exact raw AST/dx/link/JSON/maps, two genuine unbraced no-else nodes If[3652,3716) return[3677,3716) and If[4405,4609) assignment[4435,4609), actual no-semicolon boundaries next VariableStatement/close brace. Actual unmodified object comment remains LIRA221, later full-file comments and any else-if or condition grouping separate, do not claim full file. Authored exact branch/runtime/receiver/key/RHS order/dangling-else/ASI/diagnostic/provenance and forged metadata/owner/no-op controls, actual prior archive exact marker-absent and previous reader refusal; no semantic/runtime refs synthesized. Current schema12 index and emitter helper pin changes expected: after exact product independently approved, separate explicit reviewed versioned successor with old historical schemas/39 pins/manifest14/actual49+6/SDK retained, no auto-repin, independent hosted strict15. Broader LIRA214 criteria including else/else-if remain open.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a2af3e-9c4f-7868-8fff-c2d7256edf97",
   "why": "The actual shallowCopy mask-only function currently fails raw AST because the writer inserts two unbraced then Blocks. Removing only four actual writer-added braces proves full original masked function raw AST/dx/links equality, enabling LIRA221 actual function milestone without broad control-flow normalization.",
   "acceptance": [
     {
       "text": "Exact compiler proven no-else IfStatement sole immediate nonblock ReturnStatement with same-line expression or direct plain indexed set record under immediate actual Block lockstep ordinary top-level fn and supported actual braced if/for ancestors, exact condition/then/owner spans and explicit semi or bounded real next VariableStatement/close-brace ASI proof, no malformed/recovered/unbraced ancestor or other contexts",
-      "met": false
+      "met": true
     },
     {
       "text": "Canonical orthogonal strict-only ifBodySyntax unbraced-then-v1 and true-only unbracedThen metadata with private reader mode and independently tracked surviving complete modeled owner postcheck, private branded direct writer only eligible branch, prior expr/profile alone never enables new context, no global unwrap or condition normalization",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual complete pinned mask-only shallowCopy function exact original/generated raw AST/dx/links and JSON/compile, exact both genuine If and then child/condition source+generated maps, actual old ordinary comment still LIRA221, no full file or else-if claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime side-effect/receiver and branch association/ASI/diagnostic controls, dangling else/declarations/bare return newline/unsafe or forged owner/profile/no-op fail closed or old behavior, prior archive old v1/v2/v3 exact and new previous reader refusal, legacy/default/portable/API unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product review and hosted strict15, installed SDK parity, historical frozen/closed/date-fns/type-fest actual49/6 preserved, explicit separately reviewed successor for index/emitter helper pins with all previous schema/history exact if changed, no broader readiness claim",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
@@ -38,10 +40,33 @@
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T03:43:05.884Z",
-  "updatedAt": "2026-12-26T03:43:27.563Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T03:43:27.456Z",
-    "expiresAt": "2026-12-26T04:43:27.456Z"
-  }
+  "updatedAt": "2026-12-26T04:10:39.843Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped native strict ifBodySyntax=unbraced-then-v1 / true-only unbracedThen, private checked reader and branded direct writer; actual immediate no-else sole same-line return with canonical stable direct expression or indexed plain record assignment, exact compiler root/condition/then and actual ordinary top-level fn/braced if/for Block lockstep, same compiler explicit semicolon or bounded next VariableStatement/close brace ASI proof. No unbraced ancestor, dangling else, else-if, arbitrary branch owner, default/portable/public option or global grouping change. Independent review caught the initial writer-added grouped return/condition JSON false success; exact fcc40a12 correction admits only independently canonical actual direct roots, preserving unproved lane unmarked old IR/JSON or old refusal. LIRA225 only; parent LIRA214 broader else/else-if criteria remain open. Actual pinned Immer common.ts masked only [4502,4547) in complete extracted shallowCopy [3498,4947), exact strict raw AST, compiler diagnostic fingerprint, lexical links, IR, read/reprint/checked JSON/compile/source maps across both genuine no-else nodes If[3652,3716) then Return[3677,3716), If[4405,4609) then indexed Assignment[4435,4609). No original full-function success yet because actual object comment is LIRA221 (unmodified full file still first refuses [4502,4547), mask advances [5357,5373)). No full-file or broader readiness claim.",
+    "verifiedBy": "Independent exact product + separate schema13 successor review approved published b59ee24b50cb9dcfe088b2e88531cccfe52e9dc9/tree d235004c740ce222eda0c3a0b53e9c9443b0c908. Actual 109/109 strict author focused, exact prior ff43dace archive 11 v1/v2/v3 and 2 new old-reader refusals; 25 unproved direct roots old/new IR and serialized result exact, 100/100 complete direct+registered JSON-only/dual conversion Results exact incl issues/maps, 8 canonical positive roots; actual authored receiver/key/RHS order/branch/ASI/diagnostics and forged marker/owner/no-op controls. Fresh package52, all 4 pinned corpus logs byte-identical run24; independent combined actual49 report684dc16540e2f262dcdbebfeeece92a2b6d194131e10bb7d6ad52d046243b7ad all49 ordered caseId/outputDigest aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7 exact run24; actual6 report9fdfb3fc60daaeffcbb84d6cc8cbe0873da49d65658fbf973482c44ebc748885 all6 proofId/outputDigest aggregate9f5c1cfbeb6947f931c42053ce3e81503fa23ea9cc3d6808623b9fa7abdc27d3 exact. Schema13 canonical a895709ed9227f15c5601815ef4f8539e8b35a5b5c851ecdc44f00ed0f493eae, 3 current pin observations only (index twice, emitter once), historical schema12 exact reconstruction and 43 historical pins, manifest14 unchanged. Actual required hosted strict15 all1187/1187 zero fail/skip/todo/cancel, actual Chrome, fresh package52, six frozen/closed3+/3-/date-fns8/type-fest4, all49+6 per-ID exact run24, Node/Deno installed SDK parity+permissions. Run25 attempt2 https://github.com/mmilad/Lira/actions/runs/51893955443 artifact17890638860 ZIP a94627ac749be91108a5293e60d3bb33cf829afb63025b756ec564691da356e9 report bd88cc3b672079feb9186abe597265abdbb2db7f4bf923dc68292860bc78846a, actual49 log d936c0d3db91c0452600e9b216b1bcd5b2599a5fcd0aa3f9443899aafa79aa4a SDK69e54e9d4901cd61dbbe6b62eb5658a4c22260a9cdcbfaa11343a3a52225ffae. Readiness false/null; no general attestation.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-unbraced-then.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/emitters.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "b1b9938cbb63da4b597ca8a633eb43a7f794cff1",
+      "fcc40a12a843596e22e6977ee6982584bea23a95",
+      "b59ee24b50cb9dcfe088b2e88531cccfe52e9dc9"
+    ]
+  },
+  "completedAt": "2026-12-26T04:10:39.843Z"
 }

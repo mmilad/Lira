@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b08b-29b3-7cda-b134-1ec72d84e453",
+  "ticketId": "01a2b071-ec9c-702d-9cbb-091e50d68949",
+  "body": "Scoped native strict ifBodySyntax=unbraced-then-v1 / true-only unbracedThen, private checked reader and branded direct writer; actual immediate no-else sole same-line return with canonical stable direct expression or indexed plain record assignment, exact compiler root/condition/then and actual ordinary top-level fn/braced if/for Block lockstep, same compiler explicit semicolon or bounded next VariableStatement/close brace ASI proof. No unbraced ancestor, dangling else, else-if, arbitrary branch owner, default/portable/public option or global grouping change. Independent review caught the initial writer-added grouped return/condition JSON false success; exact fcc40a12 correction admits only independently canonical actual direct roots, preserving unproved lane unmarked old IR/JSON or old refusal. LIRA225 only; parent LIRA214 broader else/else-if criteria remain open. Actual pinned Immer common.ts masked only [4502,4547) in complete extracted shallowCopy [3498,4947), exact strict raw AST, compiler diagnostic fingerprint, lexical links, IR, read/reprint/checked JSON/compile/source maps across both genuine no-else nodes If[3652,3716) then Return[3677,3716), If[4405,4609) then indexed Assignment[4435,4609). No original full-function success yet because actual object comment is LIRA221 (unmodified full file still first refuses [4502,4547), mask advances [5357,5373)). No full-file or broader readiness claim.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T04:10:39.923Z"
+}
