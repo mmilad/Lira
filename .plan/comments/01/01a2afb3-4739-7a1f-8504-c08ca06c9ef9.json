@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2afb3-4739-7a1f-8504-c08ca06c9ef9",
+  "ticketId": "01a2af37-530f-74b0-8d2e-8785b6678cee",
+  "body": "Closed #113 false refusal and unreplayable native JSON for direct plain assignment with opaque outer target using existing exact native operator and already modeled children, preserving prior diagnostics and opaque boundaries.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T00:14:51.705Z"
+}
