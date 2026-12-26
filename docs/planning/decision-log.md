@@ -1164,3 +1164,13 @@ milad decided to register all languages through the registry instead of keeping 
 - A writer receives the validated unit and the checked services of the language it came from. TypeScript input still reaches Python only through the compiler checks of LIRA-51, and Python ordering is still checked before `ts` and `lira` output (LIRA-79).
 - JSON goes to the reader of its source profile. The `/typescript` entry keeps reading every document through its compiler-backed reader, because its results are public behavior.
 - Definitions are branded and internal. External readers stay deferred (LIRA-183), and the external writer contract is unchanged.
+
+### 2026-12-26 - Wider contracts for external writers (issues 109 and 108)
+
+milad approved both, more code first: the writer contract grows in small, separately reviewed steps (LIRA-208), then external writers get TypeScript and Python input (LIRA-207). Built-in languages are not affected.
+
+- Each step is a new frozen revision that contains the previous one. `lira.portable.v1.r1` keeps its exact bytes. The first step, `lira.portable.v1.r2`, adds `if` and `else`.
+- A writer accepts exactly one revision and only ever receives programs inside it. Writers for older revisions keep working without changes.
+- A valid program outside a contract is refused with one issue per unsupported construct, with its keyword, path and source range, instead of the first field that does not fit.
+
+See section 13 of the [external writer RFC](external-plugin-api-rfc.md) for the steps and the alternatives.

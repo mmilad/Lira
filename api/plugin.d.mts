@@ -7,27 +7,40 @@ export type PortableExpressionV1 =
   | { readonly kind: "literal"; readonly type: "boolean"; readonly value: boolean }
   | { readonly kind: "ref"; readonly name: string }
   | { readonly kind: "binary"; readonly op: PortableBinaryOperatorV1; readonly left: PortableExpressionV1; readonly right: PortableExpressionV1 };
-export interface PortableModuleV1 {
+/** Published external writer contracts. r2 is r1 plus if/else (LIRA-208). */
+export type PortableRevisionV1 = "lira.portable.v1.r1" | "lira.portable.v1.r2";
+type R1 = "lira.portable.v1.r1";
+export interface PortableReturnV1 { readonly id: string; readonly op: "return"; readonly value: PortableExpressionV1 }
+export interface PortableIfV1<R extends PortableRevisionV1 = "lira.portable.v1.r2"> {
+  readonly id: string; readonly op: "if"; readonly condition: PortableExpressionV1;
+  readonly then: readonly PortableStatementV1<R>[];
+  /** null without an else branch. An else-if is a nested if. */
+  readonly else: readonly PortableStatementV1<R>[] | null;
+}
+export type PortableStatementV1<R extends PortableRevisionV1 = R1> = PortableReturnV1 | (R extends "lira.portable.v1.r2" ? PortableIfV1<R> : never);
+export interface PortableModuleV1<R extends PortableRevisionV1 = R1> {
   readonly module: { readonly op: "module"; readonly id: string; readonly name: string };
   readonly body: readonly {
     readonly id: string; readonly op: "define"; readonly kind: "function"; readonly name: string;
     readonly modifiers: { readonly export?: true };
     readonly params: readonly { readonly name: string; readonly type: PortablePrimitiveV1 }[];
     readonly returns: PortablePrimitiveV1;
-    readonly body: readonly { readonly id: string; readonly op: "return"; readonly value: PortableExpressionV1 }[];
+    readonly body: readonly PortableStatementV1<R>[];
   }[];
 }
-export interface PortableContractV1 {
+export interface PortableContractV1<R extends PortableRevisionV1 = R1> {
   readonly profile: "portable";
   readonly documentVersion: 1;
-  readonly revision: "lira.portable.v1.r1";
-  readonly features: readonly PortableFeatureV1[];
+  readonly revision: R;
+  readonly features: readonly PortableFeatureV1<R>[];
   readonly catalog: Readonly<Record<string, unknown>>;
 }
 export const portableV1: PortableContractV1;
-export interface PortableSnapshotV1 {
-  readonly contract: PortableContractV1;
-  readonly document: { readonly version: 1; readonly ir: PortableModuleV1 };
+/** Successor of portableV1 that adds if/else. */
+export const portableV1R2: PortableContractV1<"lira.portable.v1.r2">;
+export interface PortableSnapshotV1<R extends PortableRevisionV1 = R1> {
+  readonly contract: PortableContractV1<R>;
+  readonly document: { readonly version: 1; readonly ir: PortableModuleV1<R> };
   readonly features: readonly { readonly keyword: string; readonly path: string }[];
   readonly provenance: {
     readonly input: "source" | "json";
@@ -36,18 +49,19 @@ export interface PortableSnapshotV1 {
     readonly links: readonly Readonly<Link>[];
   };
 }
-export type PortableAdmissionV1 =
-  | { readonly ok: true; readonly snapshot: PortableSnapshotV1; readonly issues: readonly Readonly<Issue>[] }
+export type PortableAdmissionV1<R extends PortableRevisionV1 = R1> =
+  | { readonly ok: true; readonly snapshot: PortableSnapshotV1<R>; readonly issues: readonly Readonly<Issue>[] }
   | { readonly ok: false; readonly snapshot: null; readonly issues: readonly Readonly<Issue>[] };
-/** Checked admission to the initial portable writer contract. */
-export function preparePortableV1(input: { from: "lira" | "json"; source: string }, options?: {
-  documentVersion?: 1; contractRevision?: "lira.portable.v1.r1";
-}): PortableAdmissionV1;
+/** Checked admission to one portable writer contract, r1 unless requested. */
+export function preparePortableV1<R extends PortableRevisionV1 = R1>(input: { from: "lira" | "json"; source: string }, options?: {
+  documentVersion?: 1; contractRevision?: R;
+}): PortableAdmissionV1<R>;
 
 export const PLUGIN_API_VERSION: 1;
 export type JsonData = null | boolean | number | string | readonly JsonData[] | { readonly [key: string]: JsonData };
-export type PortableFeatureV1 = "decl.function" | "mod.export" | "stmt.return" | `type.${PortablePrimitiveV1}` |
-  `expr.literal.${PortablePrimitiveV1}` | "expr.ref" | `expr.binary.${PortableBinaryOperatorV1}`;
+export type PortableFeatureV1<R extends PortableRevisionV1 = R1> = "decl.function" | "mod.export" | "stmt.return" | `type.${PortablePrimitiveV1}` |
+  `expr.literal.${PortablePrimitiveV1}` | "expr.ref" | `expr.binary.${PortableBinaryOperatorV1}` |
+  (R extends "lira.portable.v1.r2" ? "stmt.if" : never);
 export interface WriterIssue {
   readonly code: string;
   readonly message: string;
@@ -59,31 +73,34 @@ export interface WriterOutput {
   readonly files?: readonly { readonly name: string; readonly code: string }[];
   readonly issues?: readonly WriterIssue[];
 }
-export interface WriterContext extends PortableSnapshotV1 {
-  readonly ir: PortableModuleV1;
+export interface WriterContext<R extends PortableRevisionV1 = R1> extends PortableSnapshotV1<R> {
+  readonly ir: PortableModuleV1<R>;
   readonly symbols: readonly Readonly<SymbolInfo>[];
   readonly issues: readonly Readonly<Issue>[];
   readonly options: JsonData;
   at(path: string): unknown;
   symbolAt(path: string): Readonly<SymbolInfo> | undefined;
 }
-export interface WriterDefinition<Id extends string = string> {
+export interface WriterDefinition<Id extends string = string, R extends PortableRevisionV1 = R1> {
   readonly id: Id;
-  readonly accepts: PortableContractV1;
-  readonly supports: readonly PortableFeatureV1[];
+  /** The one contract this writer reads. It selects the type of the IR. */
+  readonly accepts: PortableContractV1<R>;
+  readonly supports: readonly PortableFeatureV1<R>[];
   /** Local development default 0.0.0, not a released writer version. */
   readonly version?: string;
   readonly apiVersion?: 1;
-  readonly check?: (context: WriterContext) => readonly WriterIssue[] | undefined;
-  readonly emit: (context: WriterContext) => WriterOutput;
+  readonly check?: (context: WriterContext<R>) => readonly WriterIssue[] | undefined;
+  readonly emit: (context: WriterContext<R>) => WriterOutput;
 }
-export interface WriterPlugin<Id extends string = string> extends WriterDefinition<Id> {
+export interface WriterPlugin<Id extends string = string, R extends PortableRevisionV1 = R1> extends WriterDefinition<Id, R> {
   readonly role: "writer";
   readonly version: string;
   readonly apiVersion: 1;
 }
 /** Trusted synchronous local module writer; no automatic loading or sandbox. */
-export function defineWriter<const Id extends string>(definition: WriterDefinition<Id>): WriterPlugin<Id>;
+export function defineWriter<const Id extends string, R extends PortableRevisionV1 = R1>(definition: WriterDefinition<Id, R>): WriterPlugin<Id, R>;
+/** A writer for any published contract. */
+export type AnyWriterPlugin = { [R in PortableRevisionV1]: WriterPlugin<string, R> }[PortableRevisionV1];
 /** Obtain only from the built-in optional parser entry points. */
 export interface BuiltinReader<Id extends "typescript" | "python" = "typescript" | "python"> {
   readonly id: Id;
@@ -98,7 +115,8 @@ export interface ScopedOptions {
   readonly entry?: boolean;
   readonly sourceMap?: boolean;
   readonly documentVersion?: 1 | 2 | 3;
-  readonly contractRevision?: "lira.portable.v1.r1";
+  /** Require this contract. Writers for another one are refused. */
+  readonly contractRevision?: PortableRevisionV1;
   readonly pluginOptions?: Readonly<Record<string, JsonData>>;
 }
 export type ScopedIssue = Omit<Issue, "target"> & { target?: string; plugin?: string };
@@ -106,6 +124,6 @@ export type ScopedFile = Omit<File, "target"> & { target: string; plugin?: strin
 export type ScopedResult = Omit<Unit, "issues"> & { issues: ScopedIssue[] } & (
   { ok: true; ir: IR; files: [ScopedFile, ...ScopedFile[]] } |
   { ok: false; ir: IR | null; files: ScopedFile[] });
-export function createLira(config?: { readonly plugins?: readonly (WriterPlugin | BuiltinReader)[] }): {
+export function createLira(config?: { readonly plugins?: readonly (AnyWriterPlugin | BuiltinReader)[] }): {
   convert(input: ScopedInput, options: ScopedOptions): ScopedResult;
 };

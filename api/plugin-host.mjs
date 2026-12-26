@@ -1,11 +1,11 @@
 // LIRA-178/179: explicit trusted module writers. No private compiler import,
 // runtime discovery, implicit I/O, generated execution or isolation claim.
 import * as rootAPI from "./index.mjs";
-import { portableV1, preparePortableV1 } from "./plugin-contract.mjs";
+import { contracts, admit } from "./plugin-contract.mjs";
 import { builtinLanguage } from "./builtin-adapter.mjs";
 import { createDispatcher } from "./conversion.mjs";
 import { liraLanguage, typescriptLanguage, pythonLanguage } from "./languages.mjs";
-import { record, dense, jsonData, freeze, text, pathKey, atPath } from "./plugin-data.mjs";
+import { record, dense, jsonData, freeze, position, text, pathKey, atPath } from "./plugin-data.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { issue } from "../tools/bidirectional/issues.mjs";
 
@@ -27,14 +27,16 @@ function definition(input, allowRole) {
   if (Object.hasOwn(d, "apiVersion") && d.apiVersion !== PLUGIN_API_VERSION) throw TypeError("Incompatible plugin API version");
   const version = Object.hasOwn(d, "version") ? d.version : "0.0.0";
   if (!validVersion(version)) throw TypeError("Invalid plugin version");
-  let supports;
+  let supports, accepts;
   try {
-    if (!equalData(jsonData(d.accepts), portableV1)) throw TypeError();
+    const claimed = jsonData(d.accepts);
+    accepts = contracts.find(contract => equalData(claimed, contract));
+    if (!accepts) throw TypeError();
     supports = dense(d.supports);
-    if (new Set(supports).size !== supports.length || supports.some(k => !portableV1.features.includes(k))) throw TypeError();
+    if (new Set(supports).size !== supports.length || supports.some(k => !accepts.features.includes(k))) throw TypeError();
   } catch { throw TypeError("Incompatible plugin contract or feature catalog"); }
   if (!syncHook(d.emit) || Object.hasOwn(d, "check") && !syncHook(d.check)) throw TypeError("Expected synchronous writer hooks");
-  return Object.freeze({ role: "writer", id: d.id, apiVersion: PLUGIN_API_VERSION, version, accepts: portableV1,
+  return Object.freeze({ role: "writer", id: d.id, apiVersion: PLUGIN_API_VERSION, version, accepts,
     supports: Object.freeze(supports), emit: d.emit, ...(d.check ? { check: d.check } : {}) });
 }
 
@@ -47,9 +49,8 @@ const invalidRequest = () => ({ ok: false, ir: null, files: [], links: [], spans
 function irIssue(target, code, message, snapshot, path, details = {}) {
   const found = path !== undefined && atPath(snapshot.document.ir, path) !== undefined;
   const span = found && snapshot.provenance.input === "source" && snapshot.provenance.spans[path];
-  const prefix = span && snapshot.provenance.text.slice(0, span.start).split(/\r\n|[\n\r\u2028\u2029]/);
   return problem(target, code, message, { plugin: target, ...(found ? {path} : {}),
-    ...(span ? {...span, line:prefix.length,column:prefix.at(-1).length+1} : {}), ...details });
+    ...(span ? position(snapshot.provenance.text,span) : {}), ...details });
 }
 // Do not await hooks. The intrinsic Promise method checks the actual
 // internal slot, including ordinary promises from another realm, without
@@ -104,7 +105,7 @@ function output(raw, target, snapshot, occupied) {
   const files = Object.hasOwn(result,"files") ? dense(result.files).map(f => {
     const d = record(f, ["name","code"], ["name","code"]);
     if (!text(d.name) || !text(d.code)) throw TypeError("Invalid file");
-    return {name:d.name, code:d.code, target, plugin:target, contractRevision:portableV1.revision,module:snapshot.document.ir.module.name};
+    return {name:d.name, code:d.code, target, plugin:target, contractRevision:snapshot.contract.revision,module:snapshot.document.ir.module.name};
   }) : [];
   // Validate all claimed files even if the writer intends to refuse. Never
   // accept a partially valid result or reserve paths for a blocked target.
@@ -193,8 +194,7 @@ export function createLira(config = {}) {
     if (!external) return dispatcher.write(admissionToken,options);
     const unit=dispatcher.unit(admissionToken);
     if (!unit.ok || unit.issues.some(i=>i.blocking)) return {...unit,ok:false,files:[]};
-    const files=[], issues=[...unit.issues], occupied=new Set();
-    let admission;
+    const files=[], issues=[...unit.issues], occupied=new Set(), admissions=new Map();
     for (const target of targets) {
       if (dispatcher.targets.includes(target)) {
         const r=dispatcher.write(admissionToken,{target,
@@ -210,12 +210,13 @@ export function createLira(config = {}) {
       }
       const writer=writers.get(target);
       if (!writer) { issues.push(problem(target,"unsupported-output","No writer registered for target.")); continue; }
-      if (!admission) {
-        admission=preparePortableV1({from:input.from,source:input.source},{
+      // Each writer sees the program only through the contract it accepts.
+      if (!admissions.has(writer.accepts)) {
+        admissions.set(writer.accepts,admit({from:input.from,source:input.source},{
           ...(Object.hasOwn(options,"documentVersion")?{documentVersion:options.documentVersion}:{}),
-          ...(Object.hasOwn(options,"contractRevision")?{contractRevision:options.contractRevision}:{})});
+          ...(Object.hasOwn(options,"contractRevision")?{contractRevision:options.contractRevision}:{})},writer.accepts));
       }
-      const r=writerResult(writer,admission,options,occupied);
+      const r=writerResult(writer,admissions.get(writer.accepts),options,occupied);
       issues.push(...r.issues);files.push(...r.files);
       for(const key of r.keys)occupied.add(key);
     }

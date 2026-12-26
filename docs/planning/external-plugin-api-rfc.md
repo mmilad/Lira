@@ -263,6 +263,43 @@ public reader design, and the optional external native pilot, project/maps,
 hierarchical imports, configs, new languages, public release and untrusted
 execution remain out of scope. Implementation is scheduled separately.
 
+## 13. Wider writer contracts (LIRA-208, issue 109)
+
+milad approved widening the external writer contract on 2026-12-26, in small,
+separately reviewed steps. TypeScript and Python input for external writers
+(LIRA-207, issue 108) is approved as the work after it.
+
+**Contract identity.** A step publishes a new frozen descriptor with its own
+revision, catalog and pinned digest. It contains everything the previous one
+has. A published descriptor never changes, and the document version stays 1.
+
+**Negotiation.** A writer names one descriptor in `accepts`. The host admits
+the program once per accepted contract, so a writer never sees a construct
+outside its own contract, even next to a writer with a wider one. The host does
+not translate between revisions or pick one for the writer.
+
+**Refusals.** A valid program that does not fit is refused with one issue per
+construct: keyword, path, known source range and, if there is one, the revision
+that includes it. A malformed document is refused by field, as before.
+
+| Step | Revision | Adds | State |
+|---|---|---|---|
+| 0 | r1 | functions with returned expressions | published, unchanged |
+| 1 | r2 | `if` and `else` | this step |
+| 2 | r3 | local variables, constants and assignment | next |
+| 3 | r4 | calls between functions of the module | after step 2 |
+| later | open | loops, `void` functions, lists, classes | needs a concrete writer |
+
+Each step has positive, refusal and runtime tests, plus a consumer that runs
+from the installed package in Node and Deno.
+
+**Alternatives not taken.** Adding features to r1 would let an existing writer
+receive statements it was never written for. One growing "latest" descriptor
+would have the same problem at the next release. A negotiated list of revisions
+in `accepts` would leave the writer to find out which IR it received; a writer
+that wants more constructs can accept the newer revision instead, because it
+includes the older one.
+
 ## References
 
 Own exact reviewed PR74 base (recheck latest before committing):
