@@ -2,7 +2,7 @@ import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/mod
 import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
 export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
-import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate } from "./bidirectional/native-projections.mjs";
+import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -884,6 +884,7 @@ function emitTsStmtRaw(stmt, indent) {
     if(isStrictUnbracedThenCandidate(stmt))return `${pad}if (${emitTsExpr(stmt.condition)})\n${emitTsStmt(stmt.then[0], indent + 1)}`;
     const thenBody = emitTsBody(stmt.then, indent + 1);
     let out = `${pad}if (${emitTsExpr(stmt.condition)}) {\n${thenBody}${pad}}`;
+    if(isStrictDirectElseIfCandidate(stmt))return out + " else " + emitTsStmt(stmt.else[0],indent).slice(pad.length);
     if (stmt.else) {
       const elseBody = emitTsBody(stmt.else, indent + 1);
       out += ` else {\n${elseBody}${pad}}`;
