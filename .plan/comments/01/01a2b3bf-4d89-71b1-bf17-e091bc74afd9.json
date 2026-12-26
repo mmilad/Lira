@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3bf-4d89-71b1-bf17-e091bc74afd9",
+  "ticketId": "01a2b232-9cad-7dc9-9e13-b40728d80b48",
+  "body": "Exact published product c8fc7b9, author full API906/906 and actual package52 passing. Actual archived predecessor139ef2e2 65 unproved/grouped old strict importer Results,260 direct+registered full JSON-only/dual strict Results,130 default,64 old strict docs,56 explicit/default version Results and31 checked versions v1=6/v2=13/v3=12 identical. Previous actual reader rejects both new marked unresolved/resolved docs, current replay exact. Reviewer caught TS2300 and TS2567 recovered global Required type declarations and malformed global imports, corrected narrowly actual binder guard, no unrelated value/local/nested/body diagnostics rejected; package new consumer variable collision corrected without weakening checks. Exact final c8fc7b9 actual49 SHA dc22cff8bea64fe034022b5f59f1f22c60574e2d71c3bc5c01cc29e9b43e6cc2 all ordered caseId/outputDigest equal run44, stale immutable index refused before reviewed schema25 successor. Genuine full actual pinned merge.ts blob525d49b5628428da986ffd32845a9d98cb542ee9 SHA21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755, actual root6 exact raw and all8/93/10 IR, other raw roots[3,4,5,7] remain. Strong mixed and resolved authored shell exact with true-only new marker, old authored outer group/no-op and forged fail closed. No scope broadened, prior four exact full files and other arrays.ts structural refusal unchanged. LIRA196/214 OPEN.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T19:06:28.617Z"
+}

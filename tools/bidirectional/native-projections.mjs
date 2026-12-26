@@ -100,13 +100,16 @@ const objectPredicateArrowFlags=["bareObjectPredicateArrowInitializer","bareObje
 export const isObjectPredicateArrowMetadata=n=>objectNode(n)&&objectPredicateArrowFlags.some(k=>Object.hasOwn(n,k));
 export const hasObjectPredicateArrowMetadata=n=>contains(n,isObjectPredicateArrowMetadata);
 const isObjectPredicateArrowProjection=n=>isObjectPredicateArrowMetadata(n)&&n.kind==="lambda"&&objectPredicateArrowFlags.some(k=>n[k]===true);
-const checkedProjection = n => isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isObjectRecordArrowMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareObjectRecordArrowInitializer");
+export const hasObjectRecordArrowMetadata=n=>contains(n,isObjectRecordArrowMetadata);
+const isObjectRecordArrowProjection=n=>isObjectRecordArrowMetadata(n)&&n.kind==="lambda"&&n.bareObjectRecordArrowInitializer===true;
+const checkedProjection = n => isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -190,6 +193,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictWhileConditionReadMode]=ir.module.tsTrivia?.whileConditionSyntax===strictWhileConditionProfile;
     options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     options[strictObjectPredicateArrowReadMode]=ir.module.tsTrivia?.objectPredicateArrowSyntax===strictObjectPredicateArrowProfile;
+    options[strictObjectRecordArrowReadMode]=ir.module.tsTrivia?.objectRecordArrowSyntax===strictObjectRecordArrowProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -400,4 +404,12 @@ export function strictObjectPredicateArrowCandidate(value){
   const flags=objectPredicateArrowFlags.filter(k=>Object.hasOwn(value,k)),m=value.expression;
   if(!exactFields(value,["kind","receiver","params","returns","expression","text","arrowToken",...flags])||value.kind!=="lambda"||value.receiver!=="lexical"||value.params?.length!==1||value.params[0]?.type?.kind!=="ts.unknown"||value.returns?.kind!=="ts.predicate"||value.returns.parameter!==value.params[0].name||value.returns.type?.kind!=="ts.object"||!flags.length||flags.some(k=>value[k]!==true)||typeof value.text!=="string"||!value.text.trim()||value.arrowToken!=="=>"||m?.kind!=="binary"||m.op!=="and"||m.operator!=="&&"||m.left?.kind!=="binary"||m.left.op!=="!="||m.left.operator!=="!=="||m.right?.kind!=="binary"||m.right.op!=="=="||m.right.operator!=="==="||m.right.left?.kind!=="ts.typeof"||m.right.left.operator!=="typeof")throw Error("Invalid strict object predicate arrow");
   return strictExpressionCandidate(value.bareObjectPredicateArrowInitializer?value.text:"("+value.text+")");
+}
+
+// LIRA-241: only the checked exact direct grouped-object-body initializer.
+export const strictObjectRecordArrowProfile="direct-object-record-arrow-v1";
+export const strictObjectRecordArrowReadMode=Symbol("checked direct object record arrow");
+export function strictObjectRecordArrowCandidate(value){
+  if(!exactFields(value,["kind","receiver","params","returns","expression","text","arrowToken","bareObjectRecordArrowInitializer"])||value.kind!=="lambda"||value.receiver!=="lexical"||value.bareObjectRecordArrowInitializer!==true||value.params?.length!==2||!value.params.every(p=>p.default?.kind==="map"&&p.default.entries?.length===0)||value.returns?.kind!=="ts.generic"||value.returns.name!=="Required"||value.expression?.kind!=="record"||value.expression.fields?.length!==4||typeof value.text!=="string"||!value.text.trim()||value.arrowToken!=="=>")throw Error("Invalid strict object record arrow");
+  return strictExpressionCandidate(value.text);
 }
