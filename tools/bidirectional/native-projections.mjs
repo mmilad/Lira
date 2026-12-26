@@ -107,13 +107,17 @@ const genericConditionalReturnFlags=["bareGenericConditionalReturn","bareGeneric
 export const isGenericConditionalReturnMetadata=n=>objectNode(n)&&genericConditionalReturnFlags.some(k=>Object.hasOwn(n,k));
 export const hasGenericConditionalReturnMetadata=n=>contains(n,isGenericConditionalReturnMetadata);
 const isGenericConditionalReturnProjection=n=>isGenericConditionalReturnMetadata(n)&&n.op==="return"&&genericConditionalReturnFlags.some(k=>n[k]===true);
-const checkedProjection = n => isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+const restValidatorArrowFlags=["bareRestValidatorInitializer","bareRestValidatorCondition","bareRestValidatorUnaryOperand","bareRestValidatorComparison"];
+export const isRestValidatorArrowMetadata=n=>objectNode(n)&&restValidatorArrowFlags.some(k=>Object.hasOwn(n,k));
+export const hasRestValidatorArrowMetadata=n=>contains(n,isRestValidatorArrowMetadata);
+const isRestValidatorArrowProjection=n=>isRestValidatorArrowMetadata(n)&&n.kind==="lambda"&&restValidatorArrowFlags.some(k=>n[k]===true);
+const checkedProjection = n => isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -198,6 +202,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     options[strictObjectPredicateArrowReadMode]=ir.module.tsTrivia?.objectPredicateArrowSyntax===strictObjectPredicateArrowProfile;
     options[strictObjectRecordArrowReadMode]=ir.module.tsTrivia?.objectRecordArrowSyntax===strictObjectRecordArrowProfile;
+    options[strictRestValidatorArrowReadMode]=ir.module.tsTrivia?.restValidatorArrowSyntax===strictRestValidatorArrowProfile;
     options[strictGenericConditionalReturnReadMode]=ir.module.tsTrivia?.genericConditionalReturnSyntax===strictGenericConditionalReturnProfile;
     if(!base)options.sourceTrivia="preserve";
   }
@@ -426,4 +431,13 @@ export function strictGenericConditionalReturnCandidate(value){
   const flags=genericConditionalReturnFlags.filter(k=>Object.hasOwn(value,k)),m=value.value;
   if(!exactFields(value,["op","value","text",...flags])||value.op!=="return"||!flags.length||flags.some(k=>value[k]!==true)||typeof value.text!=="string"||!value.text.trim()||m?.kind!=="conditional"||m.questionToken!=="?"||m.colonToken!==":"||m.condition?.kind!=="binary"||m.condition.op!=="and"||m.condition.operator!=="&&"||m.condition.right?.operator!=="==="||m.else?.kind!=="ts.chain"||m.else.segments?.length!==1||m.else.segments[0].args?.length!==2||!m.else.segments[0].args.every(x=>x.kind==="ts.nullish"&&x.operator==="??"))throw Error("Invalid strict generic conditional return");
   return {op:"return",value:strictExpressionCandidate(value.text)};
+}
+
+// LIRA-243: exact private projection for a surviving checked lexical rest-arrow.
+export const strictRestValidatorArrowProfile="direct-rest-validator-arrow-v1";
+export const strictRestValidatorArrowReadMode=Symbol("checked direct rest validator arrow");
+export function strictRestValidatorArrowCandidate(value){
+  const flags=restValidatorArrowFlags.filter(k=>Object.hasOwn(value,k)),f=value.body?.[0],c=f?.body?.[0]?.condition;
+  if(!exactFields(value,["kind","receiver","params","returns","body","text","arrowToken",...flags])||value.kind!=="lambda"||value.receiver!=="lexical"||value.params?.length!==1||value.params[0].rest!==true||value.returns?.kind!=="ts.generic"||value.returns.name!=="Partial"||value.body?.length!==2||f.op!=="for"||f.body?.length!==1||f.body[0].op!=="if"||f.body[0].else!==null||f.body[0].then?.length!==1||f.body[0].then[0].op!=="ts.throw"||value.body[1].op!=="return"||c?.kind!=="binary"||c.op!=="and"||c.operator!=="&&"||c.left?.op!=="or"||c.left.operator!=="||"||c.left.left?.op!=="not"||c.left.left.operator!=="!"||c.right?.op!=="!="||c.right.operator!=="!=="||!flags.length||flags.some(k=>value[k]!==true)||typeof value.text!=="string"||!value.text.trim()||value.arrowToken!=="=>")throw Error("Invalid strict rest validator arrow");
+  return strictExpressionCandidate(value.bareRestValidatorInitializer?value.text:"("+value.text+")");
 }
