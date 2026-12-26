@@ -50,8 +50,27 @@ export const portableV1R2 = freeze({
   catalog: catalogR2,
 });
 
+// LIRA-208: r2 plus local variables, constants and assignment.
+export const portableV1R3 = freeze({
+  ...portableV1R2,
+  revision: "lira.portable.v1.r3",
+  features: [...portableV1R2.features, "decl.variable", "decl.constant", "stmt.assign"],
+  catalog: { ...catalogR2,
+    variable: { required: ["op", "kind", "name", "modifiers"], optional: ["id", "type", "init"], op: "define", kind: "variable", presenceRule: "type, init or both" },
+    constant: { required: ["op", "kind", "name", "modifiers", "init"], optional: ["id", "type"], op: "define", kind: "constant" },
+    assign: { required: ["op", "name", "value"], optional: ["id"], op: "assign" },
+    localModifiers: { required: [], optional: [] },
+    slots: { ...catalogR2.slots,
+      statement: "return, if, variable, constant or assign",
+      variable: "local to its statement list and the lists nested in it; an inner list may shadow it; primitive type, or the type of init when omitted; assigned on every path before a read",
+      constant: "scoped like variable; never assigned",
+      assign: "checked name of a parameter or variable in scope; expression of its type",
+    },
+  },
+});
+
 /** Every published revision, oldest first. */
-export const contracts = Object.freeze([portableV1, portableV1R2]);
+export const contracts = Object.freeze([portableV1, portableV1R2, portableV1R3]);
 const bad = (path, message) => { throw Object.assign(Error(message), { path }); };
 function fields(value, spec, path) {
   if (!value || typeof value !== "object" || Array.isArray(value)) bad(path, "Expected an object");
@@ -104,6 +123,22 @@ function inventory(ir, { catalog }) {
       if (value.else !== null) list(value.else, path + "/else", statement);
       return;
     }
+    const local = value?.op === "define" && ["variable", "constant"].includes(value.kind) && catalog[value.kind];
+    if (local) {
+      fields(value, local, path); identifier(value.name, path + "/name");
+      fields(value.modifiers, catalog.localModifiers, path + "/modifiers");
+      const typed = Object.hasOwn(value, "type"), initialized = Object.hasOwn(value, "init");
+      if (!typed && !initialized) bad(path, "A variable needs a type or an initial value");
+      add("decl." + value.kind, path);
+      if (typed) type(value.type, path + "/type");
+      if (initialized) expr(value.init, path + "/init");
+      return;
+    }
+    if (value?.op === "assign" && catalog.assign) {
+      fields(value, catalog.assign, path); identifier(value.name, path + "/name");
+      add("stmt.assign", path); expr(value.value, path + "/value");
+      return;
+    }
     fields(value, catalog.return, path);
     oneOf(value.op, ["return"], path + "/op");
     add("stmt.return", path); expr(value.value, path + "/value");
@@ -113,6 +148,7 @@ function inventory(ir, { catalog }) {
   oneOf(ir.module.op, ["module"], "/module/op");
   identifier(ir.module.name, "/module/name");
   list(ir.body, "/body", (fn, path) => {
+    if (catalog[fn?.kind] && fn.kind !== "function") bad(path, `Module-level ${fn.kind} is not part of this contract`);
     fields(fn, catalog.function, path);
     oneOf(fn.op, ["define"], path + "/op"); oneOf(fn.kind, ["function"], path + "/kind");
     identifier(fn.name, path + "/name");
@@ -131,9 +167,10 @@ function inventory(ir, { catalog }) {
   return found;
 }
 
-function refusal(message, path, code = "plugin-contract-incompatible") {
-  return freeze({ ok: false, snapshot: null, issues: [issue("api", code, message, path === undefined ? {} : { path })] });
+function refusal(message, path, code = "plugin-contract-incompatible", unit) {
+  return freeze({ ok: false, snapshot: null, issues: [issue("api", code, message, path === undefined ? {} : { path, ...range(unit, path) })] });
 }
+const range = (unit, path) => unit?.ok && unit.spans[path] ? position(unit.source, unit.spans[path]) : {};
 
 /** Name every construct of a checked program that the contract leaves out, or
  * return null when the program is refused for another reason. */
@@ -148,13 +185,13 @@ function missingConstructs(unit, contract) {
     const code = ["expr.binary.==", "expr.binary.!="].includes(keyword) ? "ir-version-not-representable" : "plugin-contract-incompatible";
     const wider = contracts.find(c => c.features.includes(keyword));
     return issue("api", code, `Contract ${contract.revision} does not include ${keyword}.` + (wider ? ` Contract ${wider.revision} does.` : ""),
-      { path, keyword, ...(unit.spans[path] ? position(unit.source, unit.spans[path]) : {}) });
+      { path, keyword, ...range(unit, path) });
   }) });
 }
 
-function shapeError(ir, contract) {
-  try { inventory(ir, contract); return null; }
-  catch (error) { return error; }
+function fit(ir, contract) {
+  try { return { features: inventory(ir, contract) }; }
+  catch (error) { return { error }; }
 }
 
 function plainRecord(record, allowed) {
@@ -194,8 +231,8 @@ export function admit(input, options, contract) {
       if (raw && Object.hasOwn(raw, "version")) {
         if (raw.version !== 1) return refusal("This contract accepts only version 1 JSON envelopes.", undefined, "ir-version-not-representable");
         fields(raw, { required: ["version", "ir"], optional: [] }, "");
-        rejected = shapeError(raw.ir, contract);
-      } else rejected = shapeError(raw, contract);
+        rejected = fit(raw.ir, contract).error;
+      } else rejected = fit(raw, contract).error;
     }
     const unit = parse({ from, source });
     // A valid program outside this contract is described by its constructs,
@@ -205,7 +242,8 @@ export function admit(input, options, contract) {
     const missing = missingConstructs(unit, contract);
     if (missing) return missing;
     if (exchangeVersion(unit.ir) !== 1) return refusal("This contract requires a losslessly representable version 1.", undefined, "ir-version-not-representable");
-    const features = inventory(unit.ir, contract);
+    const { features, error } = fit(unit.ir, contract);
+    if (error) return refusal(error.message, error.path, undefined, unit);
     // Verify the canonical normalized payload survives its actual versioned
     // decoder unchanged. IDs are reader-derived, not original source facts.
     const document = { version: 1, ir: unit.ir };

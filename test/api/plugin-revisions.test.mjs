@@ -5,10 +5,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import { parse, convert } from "../../api/index.mjs";
-import { portableV1, portableV1R2, preparePortableV1, defineWriter, createLira } from "../../api/plugin.mjs";
+import { portableV1, portableV1R2, portableV1R3, preparePortableV1, defineWriter, createLira } from "../../api/plugin.mjs";
 import { keywordsOf } from "../../tools/keywords.mjs";
 
 const R2 = { contractRevision: "lira.portable.v1.r2" };
+const R3 = { contractRevision: "lira.portable.v1.r3" };
 const lira = source => ({ from: "lira", source });
 const json = value => ({ from: "json", source: JSON.stringify(value) });
 const fn = (...lines) => lira(["module m", "define export function f(a: number, b: boolean) -> number", ...lines.map(l => "  " + l)].join("\n"));
@@ -23,6 +24,71 @@ test("the second revision is the first plus if, frozen under its own identity", 
   assert.deepEqual([portableV1R2.profile, portableV1R2.documentVersion, portableV1R2.revision], ["portable", 1, "lira.portable.v1.r2"]);
   assert.throws(() => { portableV1R2.catalog.if.required.push("text"); }, TypeError);
   assert.equal(portableV1.catalog.if, undefined);
+});
+
+// The inner total shadows the outer one, so its assignment must not escape.
+const locals = fn("define variable total: number", "define constant double = a * 2", "if (b)", "  assign total = double", "else",
+  "  define variable total = 100", "  assign total = total + a", "  if (a > 3)", "    return total", "  assign a = double", "  return a", "return total");
+
+test("the third revision adds typed or inferred locals and assignment", () => {
+  assert.equal(createHash("sha256").update(JSON.stringify(portableV1R3)).digest("hex"), "a7fcc92c2c15e33b752af86dd0c9399b0d50c8d6f7fedb3920fbedb43b45c67c");
+  assert.deepEqual(portableV1R3.features, [...portableV1R2.features, "decl.variable", "decl.constant", "stmt.assign"]);
+  const admitted = preparePortableV1(locals, R3);
+  assert.equal(admitted.ok, true, JSON.stringify(admitted.issues));
+  const { document, features, provenance } = admitted.snapshot;
+  assert.deepEqual(features, keywordsOf(document.ir));
+  const [total, double] = document.ir.body[0].body;
+  assert.deepEqual([total.type, "init" in total, "type" in double, double.init.kind], ["number", false, false, "binary"]);
+  const { start, end } = provenance.spans["/body/0/body/2/else/1"];
+  assert.equal(locals.source.slice(start, end), "assign total = total + a");
+  assert.deepEqual(preparePortableV1(json(document), R3).snapshot.document, document);
+
+  // Writers for older revisions refuse the same program by construct.
+  const host = createLira({ plugins: [names("first", portableV1), names("second", portableV1R2), names("third", portableV1R3)] });
+  const mixed = host.convert(locals, { target: ["first", "second", "third"] });
+  assert.deepEqual(mixed.files.map(f => [f.target, f.contractRevision]), [["third", "lira.portable.v1.r3"]]);
+  const refused = target => [...new Set(mixed.issues.filter(i => i.target === target).map(i => i.message))].sort();
+  const message = (r, keyword, wider) => `Contract lira.portable.v1.${r} does not include ${keyword}. Contract lira.portable.v1.${wider} does.`;
+  assert.deepEqual(refused("second"), ["decl.constant", "decl.variable", "stmt.assign"].map(k => message("r2", k, "r3")));
+  assert.deepEqual(refused("first"), [["decl.constant", "r3"], ["decl.variable", "r3"], ["stmt.assign", "r3"], ["stmt.if", "r2"]].map(([k, w]) => message("r1", k, w)));
+});
+
+test("locals outside the third revision are refused at their place", () => {
+  const shape = (input, message, path, line) => {
+    assert.equal(parse(input).ok, true);
+    const [found, ...rest] = preparePortableV1(input, R3).issues;
+    assert.deepEqual([found.code, found.message, found.path, found.line, rest.length], ["plugin-contract-incompatible", message, path, line, 0]);
+  };
+  shape(fn("define variable x", "assign x = 1", "return x"), "A variable needs a type or an initial value", "/body/0/body/0", 3);
+  shape(fn("define constant x: number", "return a"), "Missing field: init", "/body/0/body/0", 3);
+  shape(lira("module m\ndefine variable x = 1"), "Module-level variable is not part of this contract", "/body/0", 2);
+  shape(lira("module m\ndefine constant x = 1"), "Module-level constant is not part of this contract", "/body/0", 2);
+  assert.deepEqual(preparePortableV1(fn("define readonly variable x = 1", "return x"), R3).issues.map(i => i.keyword), ["mod.readonly"]);
+  assert.deepEqual(preparePortableV1(fn("define variable x: number? = a", "return a"), R3).issues.map(i => i.keyword), ["type.nullable"]);
+  // Bindings keep the checks of authored Lira.
+  for (const [lines, code] of [
+    [["define constant x = 1", "assign x = 2", "return x"], "immutable-binding"],
+    [["define variable x: number = b", "return a"], "assignment-type-mismatch"],
+    [["define variable x: number", "if (b)", "  assign x = 1", "return x"], "unassigned-read"],
+    [["if (b)", "  define variable x = 1", "return x"], "unresolved-name"],
+    [["assign y = 1", "return a"], "unresolved-name"],
+  ]) assert.equal(preparePortableV1(fn(...lines), R3).issues[0].code, code, lines.join());
+  const valid = preparePortableV1(locals, R3).snapshot.document;
+  for (const [change, path] of [
+    [f => { f[0].modifiers.export = true; }, "/body/0/body/0/modifiers"],
+    [f => { f[0].type = "void"; }, "/body/0/body/0/type"],
+    [f => { f[1].init = null; }, "/body/0/body/1/init"],
+    [f => { f[1].text = "x"; }, "/body/0/body/1"],
+    [f => { delete f[1].name; }, "/body/0/body/1"],
+    [f => { f[2].then[0].name = "a.b"; }, "/body/0/body/2/then/0/name"],
+    [f => { f[2].then[0].form = "postfix"; }, "/body/0/body/2/then/0"],
+  ]) {
+    const document = structuredClone(valid);
+    change(document.ir.body[0].body);
+    const result = preparePortableV1(json(document), R3);
+    assert.equal(result.ok, false, String(change));
+    assert.equal(result.issues[0].path, path, String(change) + JSON.stringify(result.issues));
+  }
 });
 
 test("nested branches are admitted with every feature and their source text", () => {
@@ -88,9 +154,8 @@ test("a first revision writer keeps its output and refuses if by name and place"
   assert.deepEqual(refused.issues.map(i => [i.code, i.keyword, i.line]), [3, 6, 7].map(line => ["unsupported-output", "stmt.if", line]));
 });
 
-test("constructs outside both revisions are named wherever they occur", () => {
+test("constructs outside every revision are named wherever they occur", () => {
   const cases = [
-    [fn("define variable x: number = a", "assign x = x + 1", "return x"), ["decl.variable", "stmt.assign"]],
     [fn("while (b)", "  return 1", "return 2"), ["stmt.while"]],
     [fn("return -(a)"), ["expr.unary.-"]],
     [fn("return f(a, b)"), ["expr.call"]],
@@ -100,7 +165,7 @@ test("constructs outside both revisions are named wherever they occur", () => {
   for (const [input, expected] of cases) {
     const unit = parse(input);
     assert.equal(unit.ok, true, JSON.stringify(unit.issues));
-    for (const revision of ["lira.portable.v1.r1", "lira.portable.v1.r2"]) for (const from of [input, json(unit.ir)]) {
+    for (const { revision } of [portableV1, portableV1R2, portableV1R3]) for (const from of [input, json(unit.ir)]) {
       const result = preparePortableV1(from, { contractRevision: revision });
       assert.equal(result.ok, false);
       assert.deepEqual([...new Set(result.issues.map(i => i.keyword))], expected, JSON.stringify(result.issues));
@@ -125,26 +190,30 @@ test("a requested revision must be the one the writer accepts", () => {
   }
   assert.throws(() => names("claim", portableV1, { supports: ["stmt.if"] }), TypeError);
   assert.throws(() => names("forged", { ...portableV1R2, revision: portableV1.revision }), TypeError);
-  assert.throws(() => names("future", { ...portableV1R2, revision: "lira.portable.v1.r3" }), TypeError);
+  assert.throws(() => names("future", { ...portableV1R2, revision: "lira.portable.v1.r4" }), TypeError);
 });
 
 test("an external writer reproduces the behavior of the built-in TypeScript output", async () => {
   const operators = { and: "&&", or: "||" };
+  const declaration = s => `${s.kind === "constant" ? "const" : "let"} ${s.name}${s.init ? " = " + expression(s.init) : ""};`;
   const expression = e => e.kind === "literal" ? JSON.stringify(e.value) : e.kind === "ref" ? e.name
     : `(${expression(e.left)} ${operators[e.op] ?? e.op} ${expression(e.right)})`;
   const block = body => "{" + body.map(s => s.op === "return" ? `return ${expression(s.value)};`
+    : s.op === "define" ? declaration(s) : s.op === "assign" ? `${s.name} = ${expression(s.value)};`
     : `if(${expression(s.condition)})${block(s.then)}${s.else ? "else" + block(s.else) : ""}`).join("") + "}";
-  const javascript = names("script", portableV1R2, { emit: ({ ir }) => ({ files: [{ name: "m.js",
+  const javascript = names("script", portableV1R3, { emit: ({ ir }) => ({ files: [{ name: "m.js",
     code: ir.body.map(f => `export function ${f.name}(${f.params.map(p => p.name)})${block(f.body)}`).join("\n") }] }) });
   const load = code => import("data:text/javascript," + encodeURIComponent(code));
-  const external = createLira({ plugins: [javascript] }).convert(nested, { target: "script" });
-  assert.equal(external.ok, true, JSON.stringify(external.issues));
-  const mine = await load(external.files[0].code);
-  const builtin = await load(ts.transpile(convert(nested, { target: "ts" }).files[0].code, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }));
-  const seen = new Set();
-  for (const a of [-2, 0, 1, 3, 4]) for (const b of [true, false]) {
-    assert.equal(mine.f(a, b), builtin.f(a, b), `f(${a}, ${b})`);
-    seen.add(mine.f(a, b));
+  for (const [input, results] of [[nested, [0, 1, 2, 3, 6, 8]], [locals, [-4, 0, 2, 6, 8, 104]]]) {
+    const external = createLira({ plugins: [javascript] }).convert(input, { target: "script" });
+    assert.equal(external.ok, true, JSON.stringify(external.issues));
+    const mine = await load(external.files[0].code);
+    const builtin = await load(ts.transpile(convert(input, { target: "ts" }).files[0].code, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }));
+    const seen = new Set();
+    for (const a of [-2, 0, 1, 3, 4]) for (const b of [true, false]) {
+      assert.equal(mine.f(a, b), builtin.f(a, b), `f(${a}, ${b})`);
+      seen.add(mine.f(a, b));
+    }
+    assert.deepEqual([...seen].sort((x, y) => x - y), results);
   }
-  assert.deepEqual([...seen].sort((x, y) => x - y), [0, 1, 2, 3, 6, 8]);
 });

@@ -1174,3 +1174,12 @@ The owner authorized integrating PR #188 for `if` and `else` in the r2 writer co
 - A valid program outside a contract is refused with one issue per unsupported construct, with its keyword, path and source range, instead of the first field that does not fit.
 
 See section 13 of the [external writer RFC](external-plugin-api-rfc.md) for the steps and the alternatives.
+
+### 2026-12-26 - r3 external writer contract (LIRA-208, issue 109)
+
+`lira.portable.v1.r3` adds local variables, constants and assignment to r2. r1 and r2 keep their exact bytes. This is the second step of what milad approved for issue 109 on 2026-12-26: `if`, variables and calls, then TypeScript and Python input (issue 108), in small, separately reviewed steps. The r2 entry above listed the later steps as not yet approved; this entry supersedes that part.
+
+- An omitted type stays omitted. The writer derives it from the initial value, because the contract passes on the checked program and adds no facts of its own.
+- A variable needs a type or an initial value, and a constant needs an initial value. Lira accepts less, but a writer could not declare such a local.
+- Shadowing in nested statement lists is allowed, because it is valid Lira. A writer whose target has no block scope has to rename or refuse.
+- Module-level variables and `readonly` stay out.
