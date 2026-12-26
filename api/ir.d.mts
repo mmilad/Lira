@@ -145,7 +145,7 @@ export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: stri
 /** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
 export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression; operator?: "typeof" }
 /** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
-export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; operator?: "instanceof"; text?: string }
+export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; bareTypedDefaultBlockInstanceofInitializer?: true; operator?: "instanceof"; text?: string }
 /** LIRA-124: TypeScript-only native values. Object entries are ordered, not writes to IR members. */
 export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression }
 export interface NativeNullish { kind: "ts.nullish"; left: Expression; right: Expression; operator?: "??" }
@@ -350,6 +350,7 @@ export interface NativeSourceTrivia {
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
   typedDefaultBlockArrowSyntax?: "direct-typed-default-block-arrow-v1";
   constructorAssertionArgumentSyntax?: "direct-constructor-assertion-argument-v1";
+  blockInstanceofInitializerSyntax?: "direct-block-instanceof-initializer-v1";
   restValidatorArrowSyntax?: "direct-rest-validator-arrow-v1";
   genericConditionalReturnSyntax?: "direct-generic-conditional-return-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
