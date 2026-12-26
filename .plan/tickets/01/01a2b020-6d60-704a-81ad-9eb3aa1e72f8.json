@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "01a2b020-6d60-704a-81ad-9eb3aa1e72f8",
   "number": 224,
-  "title": "Design native constructor parameter-property nested callable binder fidelity prerequisite",
+  "title": "Preserve strict native constructor parameter-property nested callable binders",
   "kind": "feature",
-  "description": "TYPE-05.function-type and TYPE-01.type-grouping design-only. Actual VS Code arrays.ts CallbackIterable constructor property /body/62/members/1/params/0 [23372,23437), type [23397,23437) (callback: (item:T)=>boolean)=>void becomes ((p0: ((p0:T)=>boolean))=>void), shared model and unspanned type. Exact native ts.function recursion already works in authored direct native type alias, but modelParameterProperty uses non-exact type. Separate scoped strict mode for actual direct top-level named class constructor implementation and already supported parameter-property modifiers, exact nested binder/form/type local simple leaves and sameTypeSyntax/source spans, old typeSyntax marker successor or private orthogonal mode, no silent LIRA192 expansion. No lowering or field/write synthesis, no runtime/init/super/receiver behavior change, preserve prior opaque constructor boundaries and authored ES2015/22 define/assignment property ordering/diagnostic controls. Existing full masked actual arrays.ts strict structural output refusal and isolated raw AST drift remain until measured. No constructor doc scope or product authorization.",
-  "status": "in_planning",
+  "description": "TYPE-05.function-type and TYPE-01.type-grouping. Strict-only orthogonal optional v3 constructorBinderSyntax:\"parameter-property-nested-binders-v1\" and private reader mode selected only actual strict source or exact checked marker. Existing typeSyntax function-binders-v1 alone must NOT enable new context; separate surviving node tracking and mandatory final modeled owner postcheck, no surviving orphan marker or cache leakage, fail closed. Only actual unique ordinary named noncomputed top-level class with sole direct constructor implementation already eligible for existing native parameter-property modeling; exact actual constructor/formal ownership, plain identifier typed parameter-property in existing PROPERTY_ORDERS, no own initializer/optional/rest/decorator or other unsupported modifiers. No alteration to existing constructor projection/default/opaque safety/runtime lowering boundaries. Only formerly shared function shape with at least one nested callable (depth two: direct outer and direct inner FunctionType, multiple exact sibling nested callback formals permitted), explicit authored ParenthesizedTypeNode wrappers, plain simple typed named binders no local generics/optional/rest/this/predicate/default/modifier, all leaves primitive or compiler-proven unique same-file local type references, exact root and child actual binder symbols and parent/order/type forms, no diagnosed/opaque/uncertain/external/internal-trivia admission. Reuse existing ts.function/ts.paren and type(context,n,true), sameTypeSyntax(root,emitTsType(value)), recursive type/formal/name/leaf/returns original/generated spans and actual lexical scope evidence, not runtime binding facts. Existing naturally-native forms and previous marker/profile modes unchanged. Current strict old v1/v2/v3 replay, previous reader new profile refusal, no public API options or portable/default change. Actual pinned VS Code arrays.ts CallbackIterable<T> constructor property /body/62/members/1/params/0 [23372,23437), type [23397,23437) (callback: (item:T)=>boolean)=>void; exact T resolves class TypeParameter [23176,23177), exact callback/item symbols/formals and leaf spans. Target full strict read/reprint raw AST/dx/links/checked JSON/maps of minimal extracted same-generic class constructor shell preserving exact real constructor bytes except only doc [23277,23369) mask; full doc-masked file and class read may model type exactly but their unrelated existing structural/raw AST output refusals remain explicit. Unmodified first doc refusal remains LIRA219, no whole class/file claim. Authored ES2015/22 × define/assign actual runtime field order/super/receiver/initializer/diagnostic/lexical controls and explicit negatives; no synthetic fields/writes/ref inference. No writer/index change if existing type projection suffices. Schema12 current24/history39 pins and historical frozen/actual49/6/SDK tests exact; no successor unless separately independently proven needed. Independent product review and hosted strict15 before closure.",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -13,11 +13,23 @@
   "why": "Actual CallbackIterable parameter-property annotation is currently shared kind:function with no mapped type span and rewritten binder spelling, so constructor doc-only admission is not defensible.",
   "acceptance": [
     {
-      "text": "Exact nested callable type, binder and parentheses proof in actual class constructor with structured mapped native type and previous mode compatibility, no lowering/runtime change",
+      "text": "Exact formerly shared depth-two nested callable root beneath unique actual ordinary top-level class sole modeled native parameter-property constructor, plain eligible modifiers/formal, exact named binder symbols parent/type/local refs and explicit authored parentheses, no unsupported form or broader owner admission",
       "met": false
     },
     {
-      "text": "Design independently reviewed authored compiler/field initialization/receiver/order/diagnostic and exact history controls, link to actual doc prerequisite, no broad constructor widening.",
+      "text": "Orthogonal strict v3 constructorBinderSyntax parameter-property-nested-binders-v1 and private reimport mode, independently tracked surviving type nodes and mandatory complete modeled constructor/parameter owner postcheck, old typeSyntax alone does not enable new context, exact ts.function/ts.paren projection and no runtime lowering or writer normalization",
+      "met": false
+    },
+    {
+      "text": "Actual pinned exact minimal same-generic constructor shell masking only existing doc fully strict read/reprint raw AST/dx/links checked JSON/compile and exact source/generated recursive root/formal/name/leaf/type/group maps, full masked original class/file other refusals and unmodified LIRA219 doc refusal remain explicitly independent",
+      "met": false
+    },
+    {
+      "text": "Authored ES2015/22 define/assign exact runtime property order and receiver/init/super safety, compiler type/scope/diagnostic and explicit grouping controls, old archive v1/v2/v3 exact and new previous reader refusal, forged/no-op/unsupported/uncertain type and metadata fail closed or prior route unchanged, public/default/portable unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15, installed SDK parity, current/history pins historical frozen/closed/date-fns/type-fest actual49/6 unchanged or separate reviewed successor only if necessary, no broad readiness claim",
       "met": false
     }
   ],
@@ -25,5 +37,10 @@
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T02:14:04.896Z",
-  "updatedAt": "2026-12-26T02:14:04.896Z"
+  "updatedAt": "2026-12-26T03:01:50.232Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T03:01:50.016Z",
+    "expiresAt": "2026-12-26T04:01:50.016Z"
+  }
 }

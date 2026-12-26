@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b04c-26d1-75d5-a051-6b6afefdbd9d",
+  "ticketId": "01a2b020-6d60-704a-81ad-9eb3aa1e72f8",
+  "body": "Independent preflights matched and repeated on exact latest published develop736465060450d3294fd86b3aebe917d0788e3ba4/tree1ad66249e326c4090c71155d2763e2dd8ebb5258: only trivia leaf changed since previous design; pinned arrays.ts bytes/SHA3d020bc93c949375fcc25df594482f1ca31937325d3df0219b2a5ae21674053c/blob9035ffd9f18229dd019830545de1b919dedbf89d exact. Actual full unmodified doc first refusal [23277,23369), mask-only full source structural refusal, isolated masked class and exact same-generic constructor shell raw AST refusal. Manual replacement solely nested type shape with existing native alias ts.function/ts.paren gives full constructor shell original raw AST/dx/default lexical link equality, exact T resolves actual class TypeParameter [23176,23177), callback/item symbols own real formals. Earlier full masked class other 9 member AST roots and full source 40 pre-existing else-if field diffs remain separate, no whole-file claim. Authored existing native type shape manual feasibility exact field keys iterate,n,first,last ES2015/22 define/assign plus callback runtime. Plan strict independent narrowly scoped marker and source proof, no lowering, no other owner context. Product only after plan published, independent exact product review+hosted strict gate.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T03:01:50.417Z"
+}
