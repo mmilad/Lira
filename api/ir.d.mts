@@ -145,7 +145,7 @@ export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: stri
 /** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
 export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression }
 /** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
-export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression }
+export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; operator?: "instanceof"; text?: string }
 /** LIRA-124: TypeScript-only native values. Object entries are ordered, not writes to IR members. */
 export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression }
 export interface NativeNullish { kind: "ts.nullish"; left: Expression; right: Expression }
@@ -339,6 +339,7 @@ export interface NativeSourceTrivia {
   overloadBareCallSyntax?: "direct-overload-unbraced-arrow-call-v1";
   elseIfSyntax?: "direct-else-if-v1";
   directElseIfArmsSyntax?: "direct-else-if-bare-arms-v1";
+  predicateInstanceofSyntax?: "direct-predicate-instanceof-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";
   /** Exact scalar head gap before a proven direct bare callback call. */
   bareCallHeads?: {owner:string;statement:string;parts:({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line";text:string})[]}[];
