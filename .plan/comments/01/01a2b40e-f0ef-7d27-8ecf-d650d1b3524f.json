@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b40e-f0ef-7d27-8ecf-d650d1b3524f",
+  "ticketId": "01a2b40e-45f1-7b56-8638-605b9cc9cc80",
+  "body": "Team handoff | plan claimed | Dot integration of independently reviewed Claude PR188 corrected1b95e927 plus independently reviewed narrow docs correction cf22b62b | independent combined reviewer | root publish plan-only before forward merge. Exact develop8548e27/tree17367b32, owner selected both PR188/189 at 20:45, PR189 already merged; PR188 r2 if/else only. Parent LIRA175 active SDK initiative, relates_to design LIRA208 which remains in_planning (normal child claim prohibited while design ancestor in planning); LIRA207/#108 and later r3/r4 future proposals remain separately gated. No force claim, no source/remote writes here.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T20:33:27.791Z"
+}
