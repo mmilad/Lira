@@ -213,7 +213,7 @@ export type Expression =
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
   | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[] }
-      & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never }));
+      & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never; bareArrowArgument?: true; text?: string }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
 interface Declaration {
@@ -334,6 +334,7 @@ export interface NativeSourceTrivia {
   overloadConditionSyntax?: "direct-overload-if-conditions-v1";
   overloadReturnSyntax?: "direct-overload-unbraced-return-v1";
   overloadAssignmentSyntax?: "direct-overload-member-chain-v1";
+  overloadArrowArgumentSyntax?: "direct-overload-array-arrow-argument-v1";
   gaps: {/** Present only for an exact nested statement-list owner. */ owner?: string; left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string}|{kind:"ts.comment";form:"doc";text:string;owner:string;ordinal:number})[]}[];
   /** Comments already contained in an exact emitted text owner; never emitted twice. */
   covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];
