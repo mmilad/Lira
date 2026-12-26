@@ -129,6 +129,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictExpressionReadMode]=[strictExpressionProfile,strictDefaultExpressionProfile].includes(ir.module.tsTrivia?.exprSyntax);
     options[strictDefaultExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
     options[strictBareReturnedArrowReadMode]=ir.module.tsTrivia?.returnArrowSyntax===strictBareReturnedArrowProfile;
+    options[strictReturnedArrowConditionalReadMode]=ir.module.tsTrivia?.returnedArrowConditionalSyntax===strictReturnedArrowConditionalProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -164,3 +165,9 @@ export function strictBareReturnedArrowCandidate(value){
   bareReturnedArrowCandidates.add(candidate);return candidate;
 }
 export const isStrictBareReturnedArrowCandidate=n=>objectNode(n)&&bareReturnedArrowCandidates.has(n);
+
+
+// LIRA-223: separate strict-only direct returned arrow conditional sites.
+// Earlier expression and returned-arrow markers do not enable these sites.
+export const strictReturnedArrowConditionalProfile="direct-conditional-sites-v1";
+export const strictReturnedArrowConditionalReadMode=Symbol("checked direct returned arrow conditional sites");
