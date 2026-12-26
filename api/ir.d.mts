@@ -267,7 +267,7 @@ export type Statement = { id?: string } & (
   /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */
   | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
-  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null }
+  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
   | NativeExpressionStatement
@@ -330,6 +330,7 @@ export interface NativeSourceTrivia {
   exprSyntax?: "authored-groups-v1" | "authored-groups-defaults-v2";
   returnArrowSyntax?: "bare-returned-block-arrow-v1";
   returnedArrowConditionalSyntax?: "direct-conditional-sites-v1";
+  ifBodySyntax?: "unbraced-then-v1";
   gaps: {/** Present only for an exact nested statement-list owner. */ owner?: string; left: string|null; right: string|null; parts: ({kind:"ts.whitespace";text:string}|{kind:"ts.comment";form:"line"|"block";text:string}|{kind:"ts.comment";form:"doc";text:string;owner:string;ordinal:number})[]}[];
   /** Comments already contained in an exact emitted text owner; never emitted twice. */
   covered: {owner:string;offset:number;length:number;form:"line"|"block"|"doc"}[];
