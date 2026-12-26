@@ -5,43 +5,45 @@
   "title": "Preserve opaque native plain assignment targets without false refusal (GitHub #113)",
   "kind": "bug",
   "description": "CLASS-03.private-field, EXPR-06.private-name, STMT-01.set. After verified #114, repair direct plain EqualsToken property/index assignment statement whose modeled outer target is opaque, not arbitrary opaque descendants or new assignment forms. Actual preflight ccbacf50: this.#x=v, a.#x=v, this.#x[k]=v, this.#x.y=v, (u??={})[k]=1 and (u??={})[k].x=1 all valid compiler input yet current shared set prints opaque target with added parentheses, reimports as native operator statement and checked TS default refuses Output would change the IR, strict structural candidate refuses, public JSON-only reports ok but produces unreplayable native JSON. Re-run on exact latest published base. Narrow tools/bidirectional/import.mjs modelStatement EqualsToken branch only: model target and RHS once, retain existing ordinary shared set if outer target nonopaque, if outer opaque use existing mark compiler expression as ts.assignment_expression and containing ts.operator_statement with exact e.getText and original compiler statement span, existing opaque target and modeled RHS. No second expression modeling if reusing children. If reuse impossible, checkpoint before attempted modeling and rollback discarded refs/declaration/opaque nodes, then existing nativeOperator; never retain stale references or infer private field/receiver/key storage identity. Existing native inspector facts keep opaque target and genuine RHS links/calls, syntactic write only, no guessed target reference/getter read. No new IR schema, source profile marker, shared emitter or global opaque unwrap. Valid default and registered native direct/Input→JSON→TS replay plus legacy compiler/validate and generated/source maps exact; legacy JSON reconstructed source never original provenance. Prior accepted parenthesized native op documents `(this.#x=v);`, `(this.#x)=v;`, `((u??={})[k]=1);` unchanged, archived exact prior reader refuses new direct shape by checked IR equality. Malformed old bare set with opaque target native JSON previously refused, still refuse; no invented acceptance. Native v1/portableV1 refusal unchanged and malformed/injected text/target/RHS/kind/fields must fail-closed. Actual compiler spans/dx/links equality, unknown private TS2339 and optional write TS2779 preserve exact existing diagnostic/refusal, no repair. Strict canonical direct exact including raw original AST when supported, unsupported internal comment still explicit refusal or existing exact proven coverage, no broad strict comment admission. Runtime authored only ES2015/ES2022 actual private brand valid/invalid, exactly one receiver/key/RHS evaluation, throwing key/RHS, setter/Proxy order/no accidental getter, nested write target values and constructor ordinary body when same bounded semantics. Opaque target facts intentionally omit unresolved internals, do not claim structured runtime storage. Preserve ordinary shared name/property/index/chain sets, existing index containing opaque child which already succeeds, assertion receiver chain, private compound += whole opaque, ++ existing native update, nested return a.#x=v existing native direct with strict raw-AST refusal, destructure whole opaque. Parameter-property constructor containing opaque target remains whole opaque Constructor, for-header stays opaque, no default/constructor boundary expansion. Explicitly compare archival prior native v1/v2/v3 and old portable/shared behavior, strict raw AST gate never weakened. No registry/CLI/playground changes, #107 Claude separate. All historical schema10/manifest14 pins and current LIRA197 successor/corpus receipts re-scanned, no repin or baseline change unless separately independently reviewed actual exact deltas. Independent review, actual hosted strict gate and installed Node/Deno. No readiness claim.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "Independent actual 699-file sweep reported this cause in 14 of 16 IR refusals. Exact read-only preflight reproduced six valid root-opaque plain assignment forms plus public unreplayable JSON. #112 and #114 silent correctness issues are now verified closed; next address this bounded native explicit refusal without broad modeling change.",
   "acceptance": [
     {
       "text": "Six valid direct plain equals property/index forms with outer opaque target reprint existing exact ts.operator_statement and ts.assignment_expression without new shape, once modeled target and RHS, actual default native/registered roundTrip and checked compile/validate/JSON-only replay and exact original/generated compiler spans, real lexical links/facts and no invented target identity",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored ES2015/ES2022 actual runtime private brand valid and bad receiver, receiver/index/key/RHS order once, throwing key/RHS and setter/Proxy no getter, preserved exact scope/compiler diagnostics or explicit refusal for unknown private TS2339 and optional write TS2779",
-      "met": false
+      "met": true
     },
     {
       "text": "Preserve existing ordinary shared name/property/index/chain and structured target with opaque child, prior private compound/update and nested return, ordinary constructor body correction only as same bounded target semantics, parameter-property constructor and for-header remain opaque, destructure/default controls unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Old accepted native v1/v2/v3 exact parenthesized documents and shared/portable behavior preserved, prior malformed bare set+opaque JSON remains refused, exact previous reader fails closed new bare native statement, malformed/injected text/target/RHS/kind/fields rejected, reconstructed JSON maps not original provenance",
-      "met": false
+      "met": true
     },
     {
       "text": "Strict native exact raw AST/dx/link parity for supported canonical assignment, explicit refusal unchanged for uncovered internal comment/unrelated expression grouping, no broad emitter/reader/profile or public API expansion",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact product review and actual hosted strict15 real Chrome, installed Node/Deno parity, exact schema10/manifest14 and all actual49/six partial per-ID results compared, preserve all historical corpus/frozen receipts and any necessary successor separately reviewed, no readiness claim",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/113"
   ],
   "createdAt": "2026-12-25T21:59:28.271Z",
-  "updatedAt": "2026-12-26T00:03:37.776Z",
+  "updatedAt": "2026-12-26T00:14:51.936Z",
   "repro": {
     "steps": [
       "RoundTrip valid class A { #x=0",
@@ -53,9 +55,17 @@
     "expected": "Valid plain assignment with opaque target reprints native whole expression exactly or explicit refusal, no duplicate evaluation/inferred target refs, native emitted JSON replayable, original compiler AST/diagnostic/links retained where strict is supported.",
     "actual": "Direct native default and strict structural output refuse because opaque target was parenthesized into a different IR, JSON-only reports success but cannot be replayed. Existing parenthesized native operator shape succeeds."
   },
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T00:03:37.673Z",
-    "expiresAt": "2026-12-26T02:03:37.673Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Closed #113 false refusal and unreplayable native JSON for direct plain assignment with opaque outer target using existing exact native operator and already modeled children, preserving prior diagnostics and opaque boundaries.",
+    "verifiedBy": "Exact hosted PR125 a76aa4b0087dd7cecdebb1cb28a89d2a73061273/tree c02cf82e983df2d4e05928feac37e4af6619c682, strict15 full1126/1126 actual Chrome, Node/Deno SDK, manifest14 actual49 and schema10 actual6 exact unchanged per-ID, 24 current/32 historic pins unchanged; independent product/gate approval, no readiness claim.",
+    "changedFiles": [
+      "test/api/native-opaque-assignment.test.mjs",
+      "tools/bidirectional/import.mjs"
+    ],
+    "commits": [
+      "a76aa4b0087dd7cecdebb1cb28a89d2a73061273"
+    ]
+  },
+  "completedAt": "2026-12-26T00:14:51.634Z"
 }
