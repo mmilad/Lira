@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b450-f336-7b4d-9970-bd43a56d1ada",
+  "number": 248,
+  "title": "Integrate owner-approved bounded external writer portable revision r3 local declarations and assignments (PR196, GitHub #109)",
+  "kind": "feature",
+  "description": "Owner scope: Milad selected Ja, r3 prüfen und integrieren on 2026-12-26 22:34 Berlin, message Sentinel_84f03e63431881918a76506e2d0a58b6. Only PR196 r3 after independent review and exact integration gate. LIRA175 active SDK parent, related design-only LIRA208 stays in_planning, LIRA207 native bridge #108 remains owner-gated design; no future r4/calls/loops/native inputs/publishing authorization. LIRA196/214 stay OPEN, native TypeScript remains priority. Original PR196 exact bd984119fb8bd878fa1ec3e828698e9872e41d02/tree33e759a71bbd2347aa94d0a7bc0e2026098ce2d6, docs-only scoped correction local0473d0da5e98c6c0193747abe4f4c313cfffd357/tree09dacd8f2e2fd791d8ea4a8cbd29d357b06ba800; final narrow independently APPROVED correction local4721015d07dc6f48f1a3e1ff5be414c6933a9ea8/tree173f216f03a4c3a4dd9e494bf5b85649d98c9576 direct docs correction. Publish approved exact correction lineage only after this plan independently reviewed and merged, then forward merge into original PR branch with exact corrected published head as first parent and exact current merged develop as second, expected-head lease, preserve all inherited native profiles, package tests and schema29, no unrelated source changes/automatic repin. Final combined review and full hosted gate mandatory.\nFrozen r1/r2 descriptor canonical SHA256 33912070bf423c8390f5453123e878cde23ae937b4481a5c64fa1f65cea28f9a and 7dce4edbde7429af18299573b5dbda41419be280678c19841c3fef281b21624d unchanged, including exact old complete Results across 78 source/v1-envelope/bare-IR cases and preexisting return-fn admission. New corrected r3 descriptor exclusively canonical SHA256 542f2e62a8aa89d6d1ec002240f21a4c23cb72bc1d559c7003d35f07ba1d9071, documentVersion1, additional features only decl.variable/decl.constant/stmt.assign, explicit primitive local inference; no silent old revision expansion, no global checker rewrite. Scope existing validated module writer admission. Reject unsafe unknown/nonprimitive/callable refs, recursive function values and assigned aliases/type mismatches at NEW init/assignment slots before external hook in DSL source, checked v1 envelope and bare IR, independently mixed builtin/native target unchanged. Actual original bug g function->number admitted and emitted TS2322 in let x:number; x=g; return x despite number result, actual new regression proves refusal before external hook for seven variants x3 forms, precise IR path and nearest real DSL source statement span (no fabricated JSON span), independent builtin target still separately valid. Preserve immutable declared targets, duplicate/TDZ/future/self references, scope-aware block shadowing and predeclaration, mutable param/local targets, declared/inferred primitive exact type, definite assignment across branches. All new accepted runtime and actual compiler output exact, actual string concat both numeric/string orientations and and/or boolean/string operand result. Existing old return-fn admission preserved, no wider callable handling promise.\nContextual revised compatibility hints only when whole actual shape plus primitive proof admits selected wider revision, not misleading module-level/local missing type or initializer/const without init/callable cases. Preserve normal valid nested r3 hint and established r2 hints. Actual installed truthful generic revision typing/default r1 and selected r3 value-required, explicit/inferred/union identities, strict TS compiler negative controls, raw malformed/native/strict/v2/v3 invalid refusal, reviewed docs restricted to specific r3 and future owner-gated designs. Independent reviewed corrected product 21 source/v1/bare callable/type negative cases before hook plus4 actual compiler/runtime positives, 78 old accepted complete Results exact, plugin33/33 and actual fresh52 package pass, 10 strict tsc negative probes plus positive default/inferred/explicit/union.\nActual previously verified portable digest 6e59ef2971274c766e1de26d6c578cec342b958a859da58ffb9cbc8b5b8cc9d6, native digest 1b5d7bde6076d13b707f1168b1c8ea44e4705e594fa85770a17657837ea27bc7, r2 branch fbe7029cbbeae89c7cf4a13ac91558c5ab4d20248afd4240cdd14ee413773078 unchanged. New corrected local actual Node24.24 r3 output SHA256 d1c33ad03d920539d258b8d2cb169ffc7fc036da5d34dd1e1f4c00b0999944a6, fixture SHA e1986afec3f160565a8f012bae08dbfa48d19e69d8836c30a673a5d5229bd9ae, independent fresh installed actual old output digests unchanged; require actual pinned Node24.22.3/Deno2.9.10 strict tsc/Deno check and all applicable consumers seven permissions denied, exact r3 branch scope and output distinct new digest.\nLatest native LIRA247 PR198 merged develop32ef802e5f58fdf620b24a47376172075f903233/tree36f5a1a9beca9dade7e7a5ebaaa5546fd4053906 after hosted51 full1318/1318 strict15 all30 logs actual Chrome/pkg52, actual49+6 per-ID/manifest14/four historical raw corpus exact prior, schema29 canonicalba68d1b56a27f20618e675f2c9fa353d446688c957033958ae315d421af6b775 current24/history95 immutable. Native raw Ky roots4/7 explicit, nested strict read6/6 out4/6 unchanged, broad LIRA196/214 OPEN. Preserve exact baseline and all current r1/r2/earlier explicit native profiles, no unrelated evidence drift, require exact integrated candidate independent review and hosted strict15 actual Chrome/fresh52 package/current24/history95/actual49+6/four raw corpora/manifest14 and SDK real Node+Deno. Readiness false/null, not broad portable or native support.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
+  "why": "The owner explicitly approved reviewing and integrating only PR196 r3. Bounded negotiated local primitive bindings/assignment must be validated before trusted external hooks, without changing frozen r1/r2 behavior or approving later contract/native bridge plans.",
+  "acceptance": [
+    {
+      "text": "Frozen r1/r2 descriptor bytes and exact historical78 accepted source/v1/bare complete Results including preexisting return-fn unchanged, r3-only corrected descriptor canonical542f2e62a8aa89d6d1ec002240f21a4c23cb72bc1d559c7003d35f07ba1d9071 and only decl.variable/decl.constant/stmt.assign features with explicit primitive local inference",
+      "met": false
+    },
+    {
+      "text": "New local init/assignment slots exact lexical declared/inferred primitive type proof prehook, callable/nonprimitive/unknown/ref mismatch fail closed across actual source/v1/envelope/bare including mixed independent builtin target, reproduce actual original TS2322 and prove scoped corrected rejection, no inherent old r1/r2 behavior change",
+      "met": false
+    },
+    {
+      "text": "Actual local shadow/TDZ/self/future/duplicate/definite assignment/mutable target/typed runtime and compiler tests, exact operand type/concat both orders and boolean/string result primitive, no broader checker rewrite",
+      "met": false
+    },
+    {
+      "text": "Truthful contextual revision hints only actually admitted whole shape, exact path/real source span and no fabricated JSON ranges, malformed/native/version/shape refusal and actual truthful installed strict TypeScript revision/generic/default/inferred/explicit/union API plus negative controls",
+      "met": false
+    },
+    {
+      "text": "Actual pinned Node/Deno installed strict typed/runtime conformance old portable/native/r2 outputs exact, new r3 measured independent distinct digest d1c33ad03d920539d258b8d2cb169ffc7fc036da5d34dd1e1f4c00b0999944a6 and seven permissions denied for applicable consumers, docs authorized r3 only and future r4/native bridge/loops excluded",
+      "met": false
+    },
+    {
+      "text": "Final exact approved correction lineage and forward merge ordered parents with current published develop preserving inherited native profiles and baseline1318, independent review and strict15 all30 hosted Chrome/fresh52 package, current24/history95/manifest14/actual49+6/frozen/closed/date-fns/type-fest immutable and no readiness claim",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/pull/196",
+    "https://github.com/mmilad/Lira/issues/109"
+  ],
+  "createdAt": "2026-12-26T21:45:33.750Z",
+  "updatedAt": "2026-12-26T21:45:34.339Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T21:45:34.215Z",
+    "expiresAt": "2026-12-26T22:45:34.215Z"
+  }
+}
