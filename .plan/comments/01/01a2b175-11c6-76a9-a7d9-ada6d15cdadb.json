@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b175-11c6-76a9-a7d9-ada6d15cdadb",
+  "ticketId": "01a2b156-41be-733a-96fc-0a85bcc4738e",
+  "body": "Exact direct predicate-return native Map/Set lane independently reviewed, corrected, and hosted-verified. Actual unmodified extracted isMap/isSet strict roundTrip AST/IR/maps/ordered links/diagnostics/compile/JSON exact; complete original checked source-free IR23/183links/1dx, these two raw roots exact, four other raw roots explicitly still refuse. Broader LIRA214 remains OPEN.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T08:26:09.222Z"
+}
