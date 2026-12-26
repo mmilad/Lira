@@ -5,42 +5,54 @@
   "title": "Preserve genuine direct native FunctionType parameter JSDoc after exact comma boundaries (GitHub #116)",
   "kind": "feature",
   "description": "LEX-03.jsdoc/comments. Only terminal top-level native ts.type_alias→direct actual compiler FunctionTypeNode model ts.function /body/i/type/params. Exact unique direct parent/root/type spans/name, actual direct open/close parens and arrow token, NodeArray and direct SyntaxList alternating exact parameter identities and actual separating CommaToken, optional pre-existing trailing comma recognized. Complete ordered exact named identifier formals with explicit type/name/optional flag/full mapped spans, no rest/this/default/destructure/modifiers or FunctionType-local type params, exact string type compiler spelling or structured mapped type span and return. Original and generated actual post-open or preceding comma.end right-parameter whitespace gap only, reject any pre-comma/overlap at exact range and no trailing/right-null or ordinary-only gap, no punctuation stripping/global gapRange rewrite. Existing writer canonicalizes optional trailing comma away, unchanged raw AST policy and no literal punctuation claim. Genuine compiler doc object parent/range/text/ordinal complete, known annotations anywhere new doc gap refuse, prior protected directive/opaque coverage unchanged. Existing strict full AST/dx/link/project/JSON/maps/previous reader/default gates unchanged, no schema/API change or generic recursive owner. Actual pinned locale/types.ts /body/5/type/params/0–1 docs [1977,2016),[2036,2066), exact formals [2019,2032),[2069,2102); actual full unmodified strict reprint must be demonstrated, prior manual feasibility only. Other parameter/constructor/member/arrow/object/comment modes excluded and LIRA203 design untouched.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
   "acceptance": [
     {
       "text": "Exact direct native alias FunctionType compiler parent/root/type span, unique direct parens/arrow/SyntaxList NodeArray and alternating exact parameter objects/comma tokens, complete exact typed named non-rest/non-this/no local generic children/name/optional/type and return, genuine own doc object/range/text/ordinal complete",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact original and generated verified post-open/post-separator comma.end whitespace intervals only, explicit pre-comma/overlap refusal before grouping, no trailing/right-null gap or punctuation stripping/global gapRange modification, existing trailing comma canonical normalization documented and unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual authored and unmodified pinned locale/types.ts full strict read/reprint if proved, complete original compiler AST including docs/dx/link and supplied eight-file project parity, original/generated UTF16 maps and exact v3 JSON replay/compile with no guessed provenance",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual or forged unsupported/unattached/ordinary-only/pre-comma/trailing/local generic/rest/this/default/destructure/opaque or unspanned structured type/parenthesized/nested/method/constructor/annotation/directive context fail closed except prior exact opaque-covered route preserved, previous accepted modes/default unchanged and actual previous archived v3 reader explicit new lane refusal, no schema/API change",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15, current/history pins/frozen/closed/date-fns/type-fest, ordered actual49/current actual6/SDK evidence preserved or reviewed successor, report measured full unmodified pinned admission and remaining independent contexts with no broad readiness claim.",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T01:46:52.740Z",
-  "updatedAt": "2026-12-26T01:59:00.979Z",
+  "updatedAt": "2026-12-26T02:09:48.037Z",
   "why": "Two actual remaining locale FunctionType docs have different comma-delimited ownership and require separate proof.",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T01:59:00.893Z",
-    "expiresAt": "2026-12-26T03:59:00.893Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped direct alias FunctionType parameter JSDoc independently approved and exact hosted integration passed. Unmodified full pinned locale/types.ts now strictly reads/reprints both real docs and verified post-separator maps, full supplied project parity. No punctuation restoration, schema/API/pin change or broader parameter claim.",
+    "verifiedBy": "Independent exact product review and hosted strict15, full1155/1155 real Chrome, five new scoped tests plus strengthened property/signature tests, actual two docs/maps/full project parity, prior archive/current/history pins intact, actual49 hosted and six unchanged package52 Node/Deno parity.",
+    "changedFiles": [
+      "test/api/strict-functiontype-param-jsdoc.test.mjs",
+      "test/api/strict-property-jsdoc.test.mjs",
+      "test/api/strict-signature-jsdoc.test.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "2d27bfa0af4a172905ccd3f9384adfe7097706ea"
+    ]
+  },
+  "completedAt": "2026-12-26T02:09:47.753Z"
 }
