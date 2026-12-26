@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "01a2b020-6b7e-7204-84e3-42e69bcbb5bb",
   "number": 223,
-  "title": "Design direct returned block-arrow body conditional grouping prerequisite",
+  "title": "Preserve direct returned bare block-arrow body conditional grouping",
   "kind": "feature",
-  "description": "EXPR-01/02 conditional grouping design-only. Actual date-fns getRoundingMethod direct returned block arrow has const initializer ternary [176,210) and return ternary [286,311) whose generated parentheses differ, while middle call child exact. After independent bare wrapper prerequisite, design exact compiler owner and direct immediate body statement/operand site proof, preserve contextual and lexical evaluation/short-circuit/receiver semantics and complete raw AST/diagnostic/links/old marker compatibility, no general nested callable grouping or unrelated top-level/initializer scope, no trivia ownership work. Existing type/expr marker compatibility and private checked projection, pinned default and exact receipts preserved. Product not authorized by design.",
-  "status": "in_planning",
+  "description": "EXPR-01/02 conditional grouping. Only actual direct single ordinary const initializer or direct explicit-semicolon ReturnStatement expression in immediate compiler Block of proven LIRA222 immediate bare returned block ArrowFunction, sole direct ReturnStatement of unique top-level ordinary inferred-return sync function with exact modeled typed formals and surviving bareReturnedArrow marker. Root must be actual ConditionalExpression or authored ParenthesizedExpression chain peeling to ConditionalExpression, no operator-only/call root or arbitrary nested callback/loop/if/assign/arrow initializer/constructor/receiver/conditional chain widening. Reuse existing ts.grouped_conditional, ts.grouped_binary, ts.expression_group and private compiler-checked strictExpressionCandidate projection, exact conditions/operands/branch/group/operator tokens/spans, no unsupported opaque or internal comments. Orthogonal optional strict v3 returnedArrowConditionalSyntax:\"direct-conditional-sites-v1\" and private reader mode selected only actual source or exact checked marker, existing exprSyntax/returnArrowSyntax alone MUST NOT enable new context; mark new nodes separately so this marker does not itself enable ordinary older expression/default sites. Require mandatory final actual complete modeled bareReturnedArrow postcheck: no orphan marker if owner/model later fails, cache-safe rollback or explicit refusal, no silent admission. No writer/index change if existing projection suffices, no public caller option, old marker-absent v3 and v1/v2/default/portable unchanged. Exact authored AST/dx/link/project/JSON/maps/contextual type/conditional facts/lazy branch side effects and precedence, prior reader rejection of new marker, forged/no-op/unsupported contexts fail closed. Actual pinned getRoundingMethod mask-only comment [250,274) target both roots [176,210) and [286,311) incl condition binary exact, full masked original raw AST/dx/link equality must be demonstrated. Unmodified comment remains separate LIRA220 refusal, no full unmodified-file or readiness claim. Current schema12 pins verify, explicit successor only if actual pin/evidence changes after independent product review.",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -13,11 +13,23 @@
   "why": "Returned block-arrow body has nearest unnamed ArrowFunction outside current strict expression site policy; the authentic two conditional roots remain raw AST drift after wrapper correction.",
   "acceptance": [
     {
-      "text": "Reproduce both actual remaining raw AST roots after separately completed wrapper, strict compiler/site proof and authored runtime/lexical/precedence/old mode negative controls before claim",
+      "text": "Exact compiler proven LIRA222 immediate bare returned block-arrow owner with surviving modeled return metadata, direct single const initializer or immediate explicit-semicolon return root peeling authored parens to ConditionalExpression, exact regular condition/branch/operator/token/span ownership without unsupported nested or nonconditional root expansion",
       "met": false
     },
     {
-      "text": "Plan reviewed bounded conditional context and exact historical evidence handling, no general nested expression expansion or broad grouping claim.",
+      "text": "Canonical orthogonal strict-only returnedArrowConditionalSyntax direct-conditional-sites-v1 and private reimport mode, independently track new actual surviving nodes, previous exprSyntax/returnArrowSyntax alone not enable new context, mandatory modeled bareReturnedArrow postcheck without orphan marker/cache leakage, existing grouped checked projection no writer normalization",
+      "met": false
+    },
+    {
+      "text": "Authored direct and explicitly grouped compiler raw AST/dx/link/contextual/precedence/conditional facts/runtime lazy branch and deferred side effects, exact source and generated UTF16 token/child maps and v3 JSON/compile with no guessed provenance, actual mask-only pinned two roots including full masked original raw AST/dx/link parity, original comment still LIRA220 refusal",
+      "met": false
+    },
+    {
+      "text": "Unsupported grouped owner/async/nested/loop/if/assignment/default/nonconditional or unsupported operand/comments/forge/no-op marker/metadata/owner either prior behavior or explicit refusal, actual archived previous reader exact prior v3/v1/v2 replay and new marker refusal, old modes/default/portable/API unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15, installed package/SDK dual parity, current/history pins/frozen/closed/date-fns/type-fest, ordered actual49/current actual6 preserved or explicit separately reviewed successor if changed, no full original file/readiness claim.",
       "met": false
     }
   ],
@@ -26,5 +38,10 @@
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T02:14:04.413Z",
-  "updatedAt": "2026-12-26T02:14:04.413Z"
+  "updatedAt": "2026-12-26T02:33:08.530Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T02:33:08.407Z",
+    "expiresAt": "2026-12-26T04:33:08.407Z"
+  }
 }
