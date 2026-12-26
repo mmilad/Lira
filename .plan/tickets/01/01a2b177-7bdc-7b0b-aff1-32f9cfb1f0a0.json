@@ -5,42 +5,71 @@
   "title": "Preserve strictly proven direct overload guard unary call and independent bare then call (GitHub #117)",
   "kind": "feature",
   "description": "EXPR-01/statement grouping: independent optional strict v3 overloadGuardSyntax private mode and two separately proven true-only flags, bareOverloadGuardCondition on existing unary op:not expr:call plus exact native text and actual ! operator leaf private checked projection, bareOverloadGuardThen on actual If with no else and direct plain call, narrow private writer only this existing exact guard. Old unbracedThen, overloadConditionSyntax, exprSyntax alone never enable; no global unwrap, grouping API or broader if/ASI grammar. Exact coherent contiguous ordinary top-level named overload group and actual checker same symbol declarations, sole real implementation, valueDeclaration may intentionally be signature, actual unique one call signature from signature declaration, exact already modeled signature and implementation headers plus single actual required plain formal, no opaque/recovered/duplicate header. Actual first If of two-statement ordinary implementation, exact owner Block/direct siblings and next actual direct ReturnStatement, actual ! direct call operand OR exactly one authored operand group for bare-then-only. No whole/group multiple/other unary/compound/else/nested owner/comments. Actual prior modeled unique earlier plain ordinary helper FunctionDeclaration and actual chosen signature returning boolean, same unique implementation formal arg, exact prior modeled whole named import and selected earlier non-type ImportSpecifier for bare-then call, allow actual unresolved module diagnostic only at explicit module string (no inferred external callable identity), canonical nonnegative integer literal and same formal argument. Exact compiler tokens/parent/spans, no recovered/shadow/opaque/duplicate/group/comments; actual call resolution diagnostics overlapping selected helper/header/site fail closed, unrelated dx unchanged. Explicit semicolon or true actual call CloseParen terminal then next actual ReturnKeyword real direct sibling whitespace linebreak, no comments/other ASI boundary. Mandatory final surviving owner/site/flags with exact original/generated token, operand, refs and mappings, checked JSON replay before success; actual prior reader fail closed, old complete Results and replay/refusal, old marker-absent strict grouped/default/portable/archive unchanged. Actual pinned Immer original signature[1253,1305), implementation[1306,1430), single formal[1331,1350), Block[1357,1430), first direct If[1360,1395), IfKeyword[1360,1362), opening[1363,1364), prefix condition[1364,1379), ![1364,1365), actual Call[1365,1379) callee[1365,1372), open[1372,1373), same implementation formal arg[1373,1378), close[1378,1379), If close[1379,1380), direct bare call statement[1381,1395), callee[1381,1384) actual unique prior non-type named ImportSpecifier[112,115) unresolved ../internal diagnostic, args canonical literal[1385,1387), comma/formal[1389,1394), true close[1394,1395); gap[1395,1397) newline-tab, direct ReturnStatement[1397,1428) and ReturnKeyword[1397,1403), outer close[1429,1430). Actual prior isDraft[275,363) checker selected real prior FunctionDeclaration signature returning boolean, same modeled root2. Strongest actual full import+isDraft JSDoc/PURE[202,363)+original JSDoc/PURE signature+impl[1165,1430), generated condition[520,537) and then[539,564) exact manual fixes, 4roots/9links/1dx full raw AST/IR/ops parity; no-doc shell[275,363)+[1253,1430) exact same outcomes, independently mixed deliberate braced then and explicit one operand group prove flags separately. Postmerge exact4c2ac0b source SHA d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88 revalidated both shell/mixed controls and full IR23/183links/1dx/ops, raw remaining syntax-array root indices4,6,10 (isDraftable,isPlainObject,each), checked prior serialization true. Full generated condition[1427,1444) and then[1446,1471) corrections only. Authored mock import CJS execution only, sequencing/identity/throws/return; never execute upstream. Full actual source output still explicit unrelated raw roots refusal. Schema18 current24/history60, manifest14 and exact49/6/SDK retained except separately reviewed necessary successor if actual changed pins; no auto repin. Independent exact review and hosted strict15 actual. Readiness false/null; broader LIRA214 remains OPEN.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The genuine Immer original overload implementation has exactly two independent writer-created grouping differences: parenthesized operand of !isDraft(value) and braces around die(15,value). Both independent preflights and exact postmerge recheck prove complete authentic bounded shell raw AST/IR/links/dx/operations parity after correcting only these two generated sites. Keep all broader guard/statement grouping scopes open.",
   "acceptance": [
     {
       "text": "Exact ordinary coherent same-symbol overload group and already modeled sole implementation/header/formal, actual first direct If and actual next Return, exact compiler prior boolean helper selected signature and prior modeled named non-type import/callee and own formal refs, no recovered/opaque/duplicate/shadow/other owner",
-      "met": false
+      "met": true
     },
     {
       "text": "Separate optional strict overloadGuardSyntax and independently proven true-only bareOverloadGuardCondition exact unary text/operator source/generated token and bareOverloadGuardThen actual direct call/real terminal semicolon or next ReturnKeyword whitespace ASI, mandatory surviving owner and private checked projection only these exact sites, old markers never enable",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual strongest genuine unmodified original+isDraft+full import shell/JSDoc/PURE and no-doc and independently mixed variants strict exact raw AST/IR/ordered links/dx/ops/maps/compile/checked JSON, full23/183/1dx checked IR and actual original raw root exact while other three roots remain explicit source refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime CJS mock import sequencing/receiver/return/throw identity, compiler/token/owner/forged metadata/recovery/grouping/comments/ASI negative controls, actual previous reader fail closed, old direct+registered full Results/replay/refusal and grouped/default/portable/v1/v2/v3 preserved no new invalid marked JSON success",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15 Chrome/fresh package52/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged, exact schema18 current/history and manifest14 except separately reviewed proven successor, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T08:28:47.452Z",
-  "updatedAt": "2026-12-26T08:28:48.544Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T08:28:48.238Z",
-    "expiresAt": "2026-12-26T09:28:48.238Z"
-  }
+  "updatedAt": "2026-12-26T08:55:43.169Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact direct overload guard unary-call and independent bare then call facets independently reviewed, corrected, and hosted verified. Actual unmodified strongest original/isDraft/import/JSDoc/PURE and mixed shells strict AST/IR/maps/ordered links/dx/ops/compile/JSON exact4roots/9links/1dx, full checked23/183/1dx and original raw root exact; three unrelated raw roots remain explicit source refusal. Broader LIRA214 remains OPEN.",
+    "verifiedBy": "GHA run51923773761 exactc27612d6f7f45e5a28a1c9899b5088aa48a3fd5d/tree9e7d8fee8b6595d91bda8de23a3b375cd035556a, strict15/15 1251/1251 no fail/skip/todo/cancel, all30 hashes, actual Chrome and fresh installed52, frozen6/closed3+/3− date-fns8/type-fest4/manifest14 prior raw logs identical, exact49 and schema19 six ordered per-ID digests exact prior, current24/history63, Node/Deno parity all7 permissions denied. No readiness certification.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-direct-else-if-arms.test.mjs",
+      "test/api/strict-overload-guard.test.mjs",
+      "test/api/strict-predicate-instanceof.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "93118a4d9b9aa56886d1a6c88cf90771cc05b539",
+      "f4b0aada1703d579334f1483caf8058f1a655657",
+      "11ad95f1dfc6abdba3c379e9e0879508012a64a5",
+      "4421a48ea1f42205bbae5c832d51c840740b8cf7",
+      "c27612d6f7f45e5a28a1c9899b5088aa48a3fd5d"
+    ]
+  },
+  "completedAt": "2026-12-26T08:55:43.169Z"
 }
