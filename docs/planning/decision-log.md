@@ -1177,7 +1177,7 @@ See section 13 of the [external writer RFC](external-plugin-api-rfc.md) for the 
 
 ### 2026-12-26 - r3 external writer contract (LIRA-208, issue 109)
 
-`lira.portable.v1.r3` adds local variables, constants and assignment to r2. r1 and r2 keep their exact bytes. This is the second step of what milad approved for issue 109 on 2026-12-26: `if`, variables and calls, then TypeScript and Python input (issue 108), in small, separately reviewed steps. The r2 entry above listed the later steps as not yet approved; this entry supersedes that part.
+`lira.portable.v1.r3` adds local variables, constants and assignment to r2. r1 and r2 keep their exact bytes. On 2026-12-26, the owner separately authorized integrating PR #196 for this r3 scope, subject to independent review and verification. That authorization does not extend to r4 calls, loops or wider constructs, or external writer admission of native TypeScript/Python inputs (LIRA-207, issue 108). Those remain design proposals requiring separate owner approval; the owner-gating recorded in the r2 entry otherwise remains in force. No implementation or sequencing commitment is made for those proposals.
 
 - An omitted type stays omitted. The writer derives it from the initial value, because the contract passes on the checked program and adds no facts of its own.
 - A variable needs a type or an initial value, and a constant needs an initial value. Lira accepts less, but a writer could not declare such a local.
