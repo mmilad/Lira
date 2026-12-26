@@ -5,36 +5,38 @@
   "title": "Integrate owner-approved bounded external writer portable revision r2 if/else (PR188, GitHub #109)",
   "kind": "feature",
   "description": "Owner authorized integrating PR188 and PR189 at 20:45 2026-12-26 (owner message Sentinel_6ad7d4596cdc8191a3a1ff84a3383104). PR189 already verified and merged. This bounded implementation child under the already active SDK initiative LIRA175, explicitly related to design ticket LIRA208/#109 integrates only corrected external writer PR188, not blanket approval of parent design. LIRA208 remains in_planning. LIRA207/#108 (native TypeScript/Python external writer input) is separate and remains owner-gated design; no approval of the proposed later r3/r4 variables/assignments/calls, loops/classes, other languages, external reader or project APIs, or mandatory future implementation order.\nOriginal Claude product f16d3f96f4040fb7ca18606f9f7f8286ff1fa96f and independent review correction 1b95e927e2ed04782a8ab30fd3364487bfef14c3/tree67a3d7a38c44176495bee5da786d5ff19f9cf5a5 relative a2adc0e2. Independently approved actual corrected package type/runtime parity: exact revision identity tests, six negative type checks, all28 plugin tests and fresh installed package. The independently reviewed local documentation-only scope correction cf22b62b925c7bb94a212f99b0ee5cc0fb0e4992/tree993ace41574004e9f9e34e3f9e880f5910b59293 touches only docs/planning/decision-log.md and docs/planning/external-plugin-api-rfc.md, correcting overbroad owner-approval/next-step language; retain actual authorized r2 only, no commitment to further revisions or native inputs. Include this exact approved doc correction in forward integration, no future design implementation. Integrate with first parent actual corrected existing PR188 branch (and the approved doc correction via exact verified checkpoint as appropriate), latest exact then-published develop as second parent, only actual additive conflicts resolved, preserve all recently verified native signed #189/rest validator and historical profile modes; exact Git comparison of authored delta and no unrelated product changes. No remote writes until plan published and independent combined verification.\nRetain frozen original portableV1 revision lira.portable.v1.r1 SHA256 33912070bf423c8390f5453123e878cde23ae937b4481a5c64fa1f65cea28f9a unchanged, including accepted payload, output, runtime, old source/range and path isolation, API/type defaults, explicit old revision and old writer behavior/refusals. Add distinct frozen portableV1R2 descriptor lira.portable.v1.r2 SHA256 7dce4edbde7429af18299573b5dbda41419be280678c19841c3fef281b21624d, documentVersion1 only stmt.if (nested if, explicit then list and else list or null, boolean conditions, every path still returns). Else-if nested if in else; recursively check raw JSON shape before existing checked DSL/canonical decode, canonical frozen v1 snapshot and exact immutable feature paths, original text/only reader-provided ranges/links. Do not silently widen r1 or accept malformed/r2 native/strict/v2/v3 document variants; version1 refusal for ==/!= needing document version2 (ir-version-not-representable). Each writer explicitly accepts exactly one frozen revision descriptor, revision identity verification and immutable/data-only callbacks; old r1 default preparePortableV1 preserved, explicit contractRevision must match writer in convert, mixed targets independent and fail closed only scoped target. Unsupported valid construct/refusal keyword/path/exact known source range, plugin-contract-incompatible diagnostic with correct revision/next revision where found, revised wording intentional; malformed input still names invalid field. Old r1 no regressions other than reviewed intentional diagnostic distinction. No unsupported native TypeScript/Python inputs or other language support.\nCorrected installed TypeScript API must match real runtime: non-generic default overload truthful r1, selected generic revision value required for r2 and selected union, no type-only/generic bypass/unsound generic default. Actual tsc consumer positive/negative, exact declared revision and callback input shapes. Node/Deno exact installed conformance for frozen r1 output/path isolation/security permissions and new r2 separate digest/branch runtime equivalence (all7 permissions denied), mixed target behavior, nested positive/refusal and all return paths. Prior native conformance, archived checked source/default/strict profile and all signed for-loop #189/LIRA243 actual proof remain exact on the final integrated bytes. Independent exact combined review, full strict15 hosted all30 log hashes actual Chrome/fresh52 installed package, prior actual49 and six direct ordered per-ID exact, four raw corpus logs frozen/closed/date-fns/type-fest, manifest14 and schema27 current24/history87 unchanged (no automatic repin or history edit), readiness false/null. Main and preview untouched.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a2a976-0e0c-7fc7-a3a6-34eec29121fd",
   "why": "The owner explicitly selected integrating both PR188 and PR189 at 20:45 on 2026-12-26. PR189 is already verified and merged. Integrate only the independently reviewed r2 if/else contract revision with truthful installed type selection and narrow corrected RFC scope; retain the immutable r1 contract, and leave all other design proposals gated.",
   "acceptance": [
     {
       "text": "Frozen original r1 descriptor exact SHA33912070bf423c8390f5453123e878cde23ae937b4481a5c64fa1f65cea28f9a and old accepted payload/output/runtime/type/API compatibility, new distinct frozen r2 identity SHA7dce4edbde7429af18299573b5dbda41419be280678c19841c3fef281b21624d documentVersion1 only stmt.if, no r1 silent weakening",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact nested if/else/else-null, actual checked boolean conditions and all paths return, raw JSON shape prevalidation before canonical checked replay, immutable feature paths and source/range/link provenance",
-      "met": false
+      "met": true
     },
     {
       "text": "Exactly one descriptor per writer and mixed targets independent, unsupported construct refusal exact keyword/path/available range and revised diagnostics intentional, malformed/v2/v3/strict==!= version boundaries, no native inputs",
-      "met": false
+      "met": true
     },
     {
       "text": "Corrected non-generic default r1 and selected generic value-required r2/union truthful real installed tsc positive/negative/actual runtime callback shape, frozen accepted revision identity and no generic type-only bypass",
-      "met": false
+      "met": true
     },
     {
       "text": "Previous r1 output/path isolation and seven permission denials, new branch runtime equivalence and exact installed Node plus Deno conformance separate digest, no unsupported language promise",
-      "met": false
+      "met": true
     },
     {
       "text": "Latest exact integrated forward merge with approved narrow RFC correction, native signed #189/LIRA243/old archives+full gates actual Chrome/package52/49+6/current24-history87/frozen/closed/date-fns/type-fest no manifest/evidence pin drift/readiness claims and independent exact combined review, no future approval",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
@@ -42,10 +44,31 @@
     "https://github.com/mmilad/Lira/pull/188"
   ],
   "createdAt": "2026-12-26T20:32:44.017Z",
-  "updatedAt": "2026-12-26T20:33:27.616Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T20:33:27.451Z",
-    "expiresAt": "2026-12-26T21:33:27.451Z"
-  }
+  "updatedAt": "2026-12-26T20:50:35.905Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Owner-approved bounded PR188 integration only: frozen r1 descriptor exact SHA33912070bf423c8390f5453123e878cde23ae937b4481a5c64fa1f65cea28f9a documentVersion1/20 features, distinct frozen r2 SHA7dce4edbde7429af18299573b5dbda41419be280678c19841c3fef281b21624d documentVersion1/21 features, only additive stmt.if. Genuine nested if/else/else-null, boolean and every path returns, raw JSON prevalidation/canonical immutable feature/path/range/links. One revision per writer, independent mixed targets, explicit unsupported diagnostic keyword/path/range and version/native/strict refusals, corrected truthful installed non-generic default r1 and selected generic value-required r2/union. Exact previous portable/native output digests and independent additive r2 branch consumer parity/digest. Owner-authorized scope only, RFC clarification excludes future r3/r4/native bridge commitments; LIRA175 unchanged, LIRA208/207 stay in_planning, LIRA196/214 stay OPEN, native nested reads6/6 out4/6 with Ky/VS Code remaining refusals explicit. Readiness false/null.",
+    "verifiedBy": "Exact published forward merge29c4f8d4f4f3f026d2fa3651d8d100f5b9f4ed39/tree64a50dd750bc78b611cf0e488fd398228c038cad ordered parents9291a3f21f4ad9948373e6d3f21315a6d2ff0b41 and d1e8ab751169ee087c83716913b62ac5de27fe7e. Independent corrected original PR188 and exact combined approval. Hosted #49 attempt2 https://github.com/mmilad/Lira/actions/runs/52005473545 job160795720808 artifact17935215159 ZIP SHA256 e6ef6408968d597ad78bfec8fa259f01e88bd33456828f698c1739033af8d265 report SHA256 3d00ff5bd80d9d83a26fddfb752141265b01615c35ea0cbf5f55a0b33ed58143 strict15/15 1307/1307 no fail/skip/cancel/todo all30 log hashes exact, seven r2 tests passed, actual Chrome and fresh52-file package. Author exact published API927/927 zero failures/skips, plugin focused30/30, typed installed52 package1/1 sha512-vf6QKXJJHQ0R6MJ9ZJCvi46GwreHYiwg/i6WEr6NunxcyVin8gdsP4j8FJV+MMoEAHLhchVKFbvuObVbH7bGpQ==. Actual frozen/closed/date-fns/type-fest/manifest14 prior raw logs unchanged and all49 and six direct ordered per-ID equal run48; integrated actual49 SHA6c94cc440a299a7fbc8d1347012498706899c7cfa6d7202c7c19bbcb4cb8ee17, actual6 SHA61f630492e4ca86ebbfc4ddaefa23f4b4248ac00220729d1d80b9c9880af9f77, schema27 current24/history87 unchanged/no successor. Actual official Node24.22.3 and Deno2.9.10 strict tsc5.9.3 and Deno check, r2 branch fixture SHA256 9ab203c29a65668c07c4540bbf47d25730641cbd7dd3a3f033ef003d47d3968a, branch digest fbe7029cbbeae89c7cf4a13ac91558c5ab4d20248afd4240cdd14ee413773078 exact both, old portable SHA6e59ef2971274c766e1de26d6c578cec342b958a859da58ffb9cbc8b5b8cc9d6 and native supplement SHA1b5d7bde6076d13b707f1168b1c8ea44e4705e594fa85770a17657837ea27bc7 unchanged, both consumers all seven permission denials, readiness false/null.",
+    "changedFiles": [
+      "api/plugin-contract.mjs",
+      "api/plugin-data.mjs",
+      "api/plugin-host.mjs",
+      "api/plugin.d.mts",
+      "api/plugin.mjs",
+      "docs/conversion-api.md",
+      "docs/planning/decision-log.md",
+      "docs/planning/external-plugin-api-rfc.md",
+      "test/api/plugin-revisions.test.mjs",
+      "test/package.test.mjs",
+      "test/sdk-conformance.mjs",
+      "test/sdk-conformance/branch-consumer.mts"
+    ],
+    "commits": [
+      "f16d3f96f4040fb7ca18606f9f7f8286ff1fa96f",
+      "1b95e927e2ed04782a8ab30fd3364487bfef14c3",
+      "9291a3f21f4ad9948373e6d3f21315a6d2ff0b41",
+      "29c4f8d4f4f3f026d2fa3651d8d100f5b9f4ed39"
+    ]
+  },
+  "completedAt": "2026-12-26T20:50:35.905Z"
 }
