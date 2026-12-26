@@ -8,7 +8,7 @@
   "status": "todo",
   "priority": "normal",
   "labels": [
-    "external-claude-assigned"
+    "external-claude-active"
   ],
   "properties": {},
   "parentId": "01a286cd-769c-7e61-a239-fafd17c2bbac",
@@ -30,6 +30,6 @@
     "https://github.com/mmilad/Lira/issues/107"
   ],
   "createdAt": "2026-12-25T21:59:32.638Z",
-  "updatedAt": "2026-12-25T23:45:03.775Z",
+  "updatedAt": "2026-12-26T00:03:37.300Z",
   "why": "CLI and playground should consume the same validated registry as API users once separate reader/writer registration is independently proven."
 }
