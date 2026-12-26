@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b09e-185f-7be1-9d47-e266fe52080e",
+  "ticketId": "01a2af3e-9ed4-7db7-ab2f-49251403668e",
+  "body": "Independent author and reviewer exact postmerge confirmation 3da93b649496da9e805e9c64a69e872c4a4c35f8/tree a5984171c30bedcb8ad942a9132f26270ece7d6e; actual pinned common.ts SHA d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88/Blob692157b7e7022f16b56b1896bdb3e07243e20397. Checker freeze actual symbol declarations file roots19/20 [5146,5198) and [5199,5735), same symbol, call signatures exactly first and actual implementation signature exists (valueDeclaration is first signature). Actual If[5264,5330) condition[5268,5318) isFrozen(obj)||isDraft(obj)||!isDraftable(obj); second If[5332,5461) condition[5336,5356) getArchtype(obj)>1. Full read after masking [5357,5373),[5495,5575),[5578,5652) maps /body/20/body/0/condition and /body/20/body/1/condition, obj binds /body/20/params/0 and actual call links. Both actual conditions with exact original overload signature+implementation header in authored braced-body shell: old strict read, raw output adds parens at generated roots[141,197),[227,249), manual root-only restore yields full AST/dx4/links11 equal. Old direct+registered JSON-only and dual Results replay exact for bare/grouped/unique marker mixed/independent unbraced forms. Six actual invalid group controls TS2393 multiple,2391 gap,2394 incompatible,2383 export mismatch,2384 ambient,2391/2434 namespace merge preserve old JSON replay and dual TS refusal. Authored method receiver/lazy order manual runtime exact. Full mask-all actual output still separate raw structural changes and refusal, no broader claim. Product not started.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T04:31:20.671Z"
+}

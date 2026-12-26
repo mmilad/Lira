@@ -2,22 +2,34 @@
   "schemaVersion": 1,
   "id": "01a2af3e-9ed4-7db7-ab2f-49251403668e",
   "number": 215,
-  "title": "Preserve strict operator grouping in proven overload implementations (GitHub #117)",
+  "title": "Preserve strict direct if-condition grouping in proven overload implementations (GitHub #117)",
   "kind": "feature",
-  "description": "FUNC-01.overload and EXPR-02.group-boundary. Reported operator in overload implementation strict refusal. Inventory exact compiler signature/implementation correspondence from existing LIRA113, prove unique inhabited implemented body and lexically correct owner/bindings/diagnostics under overloads. Ambiguous/recovered/multiple implementations stay refused. Bounded actual grouped expressions only when caller contextual inference and compiler declarations preserved, no arbitrary nested/default/arrow context admission. Use explicit checked profile and old reader compatibility; no changes before design review.",
-  "status": "in_planning",
+  "description": "FUNC-01.overload / EXPR-02.group-boundary scoped direct IfStatement condition only. Orthogonal optional strict v3 overloadConditionSyntax:\"direct-overload-if-conditions-v1\" and private reader mode selected only actual strict input or checked exact marker (existing exprSyntax, other profile markers alone MUST NOT enable new context). Do not relax singleton declaration guard globally. Only exact direct immediate IfStatement of actual sole ordinary named top-level FunctionDeclaration implementation Block under one contiguous coherent compiler overload signature group. Checker symbol actual exact declarations in source order, at least one adjacent ordinary same-name bodyless standalone signature then exactly one body-bearing implementation, all same source direct root FunctionDeclaration and exact compiler names/modifiers, checker call signatures correspond to bodyless declaration sequence and getSignatureFromDeclaration implementation exists. Do NOT equate symbol.valueDeclaration with implementation (actual valueDeclaration is first signature). No ambient/async/generator/default export/merged namespace/multiple impl/intervening declaration/unsupported binder or diagnosed structural overload recovery, reject actual group/name collisions/ambiguous references and overload structural diagnostic codes (2383/2384/2389/2391/2393/2394/2434 and other real group recovery errors). Unrelated body/use-site diagnostics retained byte-semantic exact by existing strict compiler gate. Existing LIRA113 ts.signature roots and actual implementation define body/params/source spans remain separate, no guessed refs or overload public callable identity. Strictly existing supported binary/unary/explicit group syntax rooted at direct ordinary binary condition (optional authored explicit parens and only proved ordinary operands; no conditional chain, assignment, wider call/receiver/optional/generic/other contexts). Reuse existing checked native grouped binary/unary/expression_group and private exact text projection, no global unwrap, no public caller options or portable/default behavior change. Track new grouped nodes separately against actual root and complete group descriptor, mandatory final modeled owner postcheck: every new grouped node under exact surviving root condition with actual n/origin, exact direct If child and full actual implementation Block modeled sibling list, exact previous adjacent modeled ts.signature(s) and sole define function origin/group/name/parameter binding correspondence; no orphan speculative marker if root or owner fails (cache-safe rollback or explicit refusal). No widening of unbraced body/return/default/while/arrow/member/nested owner, separate LIRA214 and assignment/arrow/trivia. Authenticated pinned full Immer common.ts group actual signature [5146,5198) and impl [5199,5735), first If[5264,5330) binary condition [5268,5318), second If[5332,5461) condition [5336,5356). Mask only three actual unrelated comment ranges [5357,5373),[5495,5575),[5578,5652) for full read root proof. Actual full mask-all structural output still refused due independent branch/assignment/arrow (do not claim authentic entire group/file). Extracted actual overload signature + implementation header and both actual conditions in authored braced-body shell, exact two original root spellings and full raw AST/dx/link/IR/maps/JSON/compile target. Independent confirmation on postmerge base3da93b64: old strict output differs solely on generated condition root ranges [141,197),[227,249), replacing only with authentic two condition strings gives full AST/dx4/links11 equal. Actual full orig comment remains separate future terminal inline If condition trivia. Authored short-circuit/receiver evaluation, precedence/group, overload declaration inference/call consumer and diagnostics, no actual upstream runtime execution. Prior explicit grouped old docs and unrelated unique-function exprSyntax remain exact. Actual previous reader refuses new marker, old unmarked v1/v2/v3 and legacy/default/portable exact. Unsupported and ambiguous cases preserve exact old direct+registered JSON-only and dual-target complete Results and replay/refusal, including six measured invalid overload groups. No new invalid JSON-only success: validate canonical full checked reimport for admitted source, existing raw original AST gate blocks independent body differences. Schema13 all24 current observations/43 historical pins, manifest14/actual49/6/SDK retained unless separate reviewed successor genuinely needed. Independent product and hosted strict15 before closure.",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
-  "why": "Overload implementation bodies were explicitly excluded from the earlier unique-declaration expression lane. Require separately verified compiler implementation identity, not relaxed singleton guard.",
+  "why": "The genuine Immer freeze overload implementation exposes two direct ordinary if-condition expression roots that earlier unique-declaration strict lane intentionally excludes. Existing LIRA215 directly covers this prerequisite before the next inline condition trivia family. Both independent postmerge preflights prove exact compiler signature correspondence and manually only the two condition roots in a bounded shell, but wider branch/assignment/arrow and file trivia remain independent.",
   "acceptance": [
     {
-      "text": "Actual unique compiler overload implementation proof and exact raw AST/diagnostic/links/span positive and ambiguity negatives",
+      "text": "Exact ordinary coherent contiguous actual top-level bodyless signature group and sole implementation checker proof including exact same symbol/source/order/modifiers, matching actual checker callable declaration signatures and implementation signature, explicit diagnosed ambiguous/recovered/mixed/unsupported groups refusal, no symbol.valueDeclaration implementation assumption or singleton guard relaxation",
       "met": false
     },
     {
-      "text": "Independent strict gate and historical compatibility",
+      "text": "Orthogonal strict-only overloadConditionSyntax direct-overload-if-conditions-v1 private reader and existing checked grouped binary/unary/authored-group projection only direct If condition with restricted actual compiler operands, exact source spans and complete surviving modeled signature group/implementation Block/If/condition/child origin postcheck, no orphan marker or arbitrary context/branch/writer/API/default changes",
+      "met": false
+    },
+    {
+      "text": "Actual two pinned original conditions and real signature/implementation header proven in bounded authored braced-body shell with exact original/generated AST/dx/links/IR/maps/checked JSON and compile parity, actual full masked file read root mapping and independent remaining unbraced/assignment/arrow/trivia or structural output refusals explicit, no whole-group/file guarantee",
+      "met": false
+    },
+    {
+      "text": "Authored runtime short-circuit/evaluation order/receiver/precedence/explicit grouping, overload declaration and downstream typed consumer and compiler diagnostics, wrong owner/ambiguous group/orphan/forged metadata controls, actual prior reader new marker refusal and old v1/v2/v3 marker-absent/doc/legacy/portable unchanged, old direct and registered JSON-only/dual complete Results and replay/refusal on all unproved contexts exact, no new invalid JSON success",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head product review and hosted strict15 all mandatory gates, fresh package/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged and schema13 current24/history43 or separately reviewed successor if genuinely needed, readiness false/null",
       "met": false
     }
   ],
@@ -25,5 +37,10 @@
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-25T22:07:26.420Z",
-  "updatedAt": "2026-12-25T22:07:26.420Z"
+  "updatedAt": "2026-12-26T04:31:20.465Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T04:31:20.366Z",
+    "expiresAt": "2026-12-26T05:31:20.366Z"
+  }
 }
