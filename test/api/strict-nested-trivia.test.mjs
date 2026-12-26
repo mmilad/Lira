@@ -130,6 +130,7 @@ test('nested comments preserve supplied-map compiler diagnostics and captured bi
 });
 
 if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross previous refusal boundaries without broadening unsupported syntax',()=>{
+ // LIRA-239: the same historical actual source now passes the full raw AST gate.
  // LIRA-238: the same historical source/masks now pass the full raw AST gate.
  const m=JSON.parse(fs.readFileSync(new URL('../frozen/typescript-slices.json',import.meta.url)));
  const wanted={'src/utils/common.ts':{root:[2910,3178],comment:[2957,3083],owner:'/body/0/body',fullHead:true},'src/vs/base/common/arrays.ts':{root:[6166,7499],comment:[7158,7166],owner:'/body/0/body/4/body/5/then',fullDoc:true},'src/vs/base/common/arraysFind.ts':{structuredDoc:true}};
@@ -138,7 +139,7 @@ if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross pr
   const b=fs.readFileSync(path.join(process.env.LIRA_FROZEN_CACHE,slice.id,slice.commit,f.path));assert.equal(b.length,f.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256);
   const s=b.toString('utf8'),p=parse({from:'ts',source:s,...strict}),r=roundTrip(s,undefined,strict);total++;parsed+=p.ok;passed+=r.ok;
   const w=wanted[f.path];if(!w)continue;
-  if(w.structuredDoc){assert.equal(p.ok,true);assert.equal(r.ok,false);assert.match(r.errors[0].message,/original native AST/);continue;}
+  if(w.structuredDoc){assert.equal(p.ok,true);assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);continue;}
   if(w.fullDoc){assert.ok(p.ok,JSON.stringify(p.issues));const gi=p.ir.module.tsTrivia.gaps.findIndex(g=>g.owner==='/body/62/members/1/params');assert.ok(gi>=0);assert.deepEqual(p.spans[`/module/tsTrivia/gaps/${gi}/parts/1`],{start:23277,end:23369});assert.equal(p.ir.module.tsTrivia.gaps[gi].parts[1].owner,'/body/62/members/1/params/0');assert.equal(r.ok,false);assert.match(r.errors[0].message,/structural candidate/);}else if(w.fullHead){assert.ok(p.ok,JSON.stringify(p.issues));assert.equal(p.ir.module.tsTrivia.overloadBareCallHeadSyntax,'direct-overload-bare-call-head-v1');const h=p.ir.module.tsTrivia.bareCallHeads[0];assert.equal(h.owner,'/body/20/body/3');assert.equal(h.statement,'/body/20/body/3/then/0');assert.deepEqual(p.spans['/module/tsTrivia/bareCallHeads/0'],{start:5492,end:5655});assert.deepEqual(p.spans['/module/tsTrivia/bareCallHeads/0/parts/1'],{start:5495,end:5575});assert.deepEqual(p.spans['/module/tsTrivia/bareCallHeads/0/parts/3'],{start:5578,end:5652});assert.equal(h.parts[1].text,s.slice(5495,5575));assert.equal(h.parts[3].text,s.slice(5578,5652));assert.deepEqual([h.parts[1].text,h.parts[3].text],["// See #590, don't recurse into non-enumerable / Symbol properties when freezing","// So use Object.entries (only string-like, enumerables) instead of each()"]);assert.equal(p.ir.module.tsTrivia.elseIfSyntax,'direct-else-if-v1');assert.equal(p.ir.body[13].body[1].directElseIf,true);assert.deepEqual(p.spans['/body/13/body/1/else/0/condition'],{start:2814,end:2832});assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);}else{assert.equal(p.ok,false);assert.deepEqual([p.issues[0].start,p.issues[0].end],w.next);}
   if(!w.root)continue;
   const [a,z]=w.root,source=s.slice(a,z),single=importTypeScript(source,undefined,strict);assert.ok(single.ir,JSON.stringify(single.errors));
@@ -151,5 +152,5 @@ if(process.env.LIRA_FROZEN_CACHE)test('actual pinned statement comments cross pr
   if(f.path==="src/utils/common.ts"){assert.ok(isolated.ok,JSON.stringify(isolated.errors));assert.deepEqual(triviaAstShape(compileUnit(source).file),triviaAstShape(compileUnit(isolated.code).file));assert.deepEqual(isolated.before.links,isolated.after.links);assert.deepEqual(fingerprint(isolated.before.diagnostics),fingerprint(isolated.after.diagnostics));}
   else{assert.equal(isolated.ok,false);assert.match(isolated.errors[0].message,/Native trivia structural candidate would change the IR/);}
  }
- assert.deepEqual([total,parsed,passed],[6,6,2]);
+ assert.deepEqual([total,parsed,passed],[6,6,3]);
 });

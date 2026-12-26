@@ -93,13 +93,16 @@ const isBooleanGuardProjection=n=>isBareBooleanGuardConditionMetadata(n)&&n.kind
 export const isCompoundBooleanReturnMetadata=n=>objectNode(n)&&Object.hasOwn(n,"compoundBooleanReturn");
 export const hasCompoundBooleanReturnMetadata=n=>contains(n,isCompoundBooleanReturnMetadata);
 const isCompoundBooleanReturnProjection=n=>isCompoundBooleanReturnMetadata(n)&&n.op==="return"&&n.compoundBooleanReturn===true;
-const checkedProjection = n => isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isComparatorArrowMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"bareComparatorArrowArgument")||Object.hasOwn(n,"bareComparatorUnaryOperand"));
+export const hasComparatorArrowMetadata=n=>contains(n,isComparatorArrowMetadata);
+const isComparatorArrowProjection=n=>isComparatorArrowMetadata(n)&&n.kind==="lambda"&&(n.bareComparatorArrowArgument===true||n.bareComparatorUnaryOperand===true);
+const checkedProjection = n => isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -181,6 +184,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictBooleanGuardReadMode]=ir.module.tsTrivia?.booleanGuardSyntax===strictBooleanGuardProfile;
     options[strictCompoundBooleanReturnReadMode]=ir.module.tsTrivia?.compoundBooleanReturnSyntax===strictCompoundBooleanReturnProfile;
     options[strictWhileConditionReadMode]=ir.module.tsTrivia?.whileConditionSyntax===strictWhileConditionProfile;
+    options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -373,3 +377,13 @@ export function strictCompoundBooleanReturnCandidate(value){
 export const strictWhileConditionProfile="direct-while-condition-v1";
 export const strictWhileConditionReadMode=Symbol("checked direct while condition");
 export const hasWhileConditionMetadata=n=>contains(n,v=>objectNode(v)&&Object.hasOwn(v,"bareWhileCondition"));
+
+// LIRA-239: independent direct argument and unary operand facets, only
+// the checked comparator callback site may use this spelling projection.
+export const strictComparatorArrowProfile="direct-comparator-arrow-v1";
+export const strictComparatorArrowReadMode=Symbol("checked direct comparator arrow");
+export function strictComparatorArrowCandidate(value){
+  const arg=Object.hasOwn(value,"bareComparatorArrowArgument"),operand=Object.hasOwn(value,"bareComparatorUnaryOperand"),body=value.expression;
+  if(!exactFields(value,["kind","receiver","params","returns","expression","text","arrowToken",...(arg?["bareComparatorArrowArgument"]:[]),...(operand?["bareComparatorUnaryOperand"]:[])])||value.kind!=="lambda"||value.receiver!=="lexical"||value.returns!==null||value.params?.length!==2||(!arg&&!operand)||arg&&value.bareComparatorArrowArgument!==true||operand&&value.bareComparatorUnaryOperand!==true||typeof value.text!=="string"||!value.text.trim()||value.arrowToken!=="=>"||!exactFields(body,["kind","op","expr",...(operand?["operator"]:[])])||body.kind!=="unary"||body.op!=="-"||operand&&body.operator!=="-"||body.expr?.kind!=="call"||body.expr.args?.length!==2)throw Error("Invalid strict comparator arrow");
+  return strictExpressionCandidate(arg?value.text:"("+value.text+")");
+}

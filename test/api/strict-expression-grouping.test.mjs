@@ -79,11 +79,12 @@ test('archived v1/v2 and v3 absent/type-only documents preserve older expression
 });
 
 if(process.env.LIRA_FROZEN_CACHE)test('actual pinned three MonotonousArray expressions and complete isolated class now strictly reprint; whole file still refuses',()=>{
+ // LIRA-239: the same historical actual source now passes the full raw AST gate.
  const m=JSON.parse(fs.readFileSync(new URL('../frozen/typescript-slices.json',import.meta.url))),slice=m.slices.find(s=>s.id==='vscode-arrays'),f=slice.files.find(f=>f.path.endsWith('/arraysFind.ts')),bytes=fs.readFileSync(path.join(process.env.LIRA_FROZEN_CACHE,slice.id,slice.commit,f.path));assert.equal(bytes.length,f.bytes);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),f.sha256);
  const source=bytes.toString('utf8'),start=3708,isolated=source.slice(start,4851),r=keep(isolated),out=convert({from:'ts',source:isolated,...strict},{target:'ts',sourceMap:true});assert.ok(out.ok);assert.equal(r.before.ir.module.tsTrivia.typeSyntax,'function-binders-v1');assert.equal(r.before.ir.module.tsTrivia.exprSyntax,profile);
  const roots=[[4413,4466,'ts.grouped_binary','this._prevFindLastPredicate(item) && !predicate(item)'],[4786,4793,'ts.grouped_binary','idx + 1'],[4804,4845,'ts.grouped_conditional','idx === -1 ? undefined : this._array[idx]']];
  for(const [a,b,kind,text]of roots){const hits=Object.entries(r.before.spans).filter(([p,v])=>v.start+start===a&&v.end+start===b&&at(r.before.ir,p)?.kind===kind);assert.equal(hits.length,1);const [key,span]=hits[0],node=at(r.before.ir,key);assert.equal(node.text,text);const dest=r.after.spans[key],map=out.files[0].map.find(m=>m.path===key);assert.deepEqual(map.source,{path:key,...span});assert.deepEqual([map.start,map.end],[dest.start,dest.end]);assert.equal(r.code.slice(dest.start,dest.end),text);}
  const original=compileUnit(isolated).file,printed=compileUnit(r.code).file;const follow=(n,p)=>p.split('/').slice(1).reduce((v,i)=>{const c=[];ts.forEachChild(v,x=>{c.push(x);});return c[Number(i)];},n);
  for(const p of ['/0/7/3/0/1/0/1/0/2/0/0','/0/7/3/2/0/2','/0/7/3/3/0'])assert.deepEqual(raw(follow(original,p)),raw(follow(printed,p)));
- const whole=roundTrip(source,undefined,strict);assert.ok(whole.before.ir);assert.equal(whole.ok,false);assert.match(whole.errors[0].message,/original native AST/);
+ const whole=roundTrip(source,undefined,strict);assert.ok(whole.before.ir);assert.ok(whole.ok,JSON.stringify(whole.errors));assert.deepEqual(whole.before.ir,whole.after.ir);assert.deepEqual(whole.before.links,whole.after.links);
 });
