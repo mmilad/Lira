@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b08d-6b94-7d53-9f34-b6d1462cdb13",
+  "ticketId": "01a2b007-89dd-7dca-a669-6b2feaf351af",
+  "body": "Exact postmerge preflight ad365f04ab880829f17e410f6143c620f75fa816/tree d2e2624699b5290972fbd20849d85f6a2b91b9a0 confirms both independent earlier checks. Real pinned file SHA d522168762abbdd355a695b3805e8498d91f42f68bd40b0d0871fd2678990a88/Blob692157b7e7022f16b56b1896bdb3e07243e20397. Mask only [4502,4547), extracted function [3498,4947) strict native raw AST/dx/links/IR exact with two genuine LIRA225 markers. Terminal extracted /body/0/body/4/then/3/body/3/then/0/value/fields: exact original object [956,1111) generated [1026,1111), four actual direct plain PropertyAssignments with mapped initializer spans [977,981),[998,1002),[1067,1082),[1096,1105) and actual generated [1042,1046),[1058,1062),[1076,1091),[1100,1109); real comma at original [1002,1003) / generated[1062,1063), exact postcomma gap [1003,1055) / generated[1063,1064). Replace only generated space with original gap restores original unmodified extracted function AST/raw diagnostics7/default links54/comments excluding synthetic marker/docs none. Full file first refusal [4502,4547), mask advances [5357,5373). Authored manual line CRLF/astral and block astral exact AST/dx/link and runtime key, next, next with false branch untouched. No product edits yet.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T04:13:07.860Z"
+}
