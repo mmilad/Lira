@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b012-a39c-7d42-94da-93ad6f3d4290",
+  "ticketId": "01a2b007-85c4-700c-82f6-0c6e72fdb001",
+  "body": "Team handoff | plan-only sole assignment | Dot | separate independent reviewer after product | implement only from published plan merge. Exact develop1bcd44256f191b5380b3f293bc9a813eb99a44ea. Two independent read-only preflights matched TS5.9.3 actual locale FormatDistanceTokenFn alias root[1937,2116), direct FunctionType[1973,2115), OpenParen[1973,1974), NodeArray[1974,2103) hasTrailingComma true, Parameter0[2019,2032), actual separator[2032,2033), Parameter1[2069,2102), trailing[2102,2103), close[2104,2105). Actual post-open/post-comma doc-bearing gaps [1974,2019),[2033,2069), generated corresponding empty whitespace [1958,1958),[1972,1973). Existing writer canonicalizes trailing comma away even on masked source before doc work. Manual restore exact source gaps without touching separator yields complete unmodified original compiler AST including docs/dx/links equality, feasibility only; actual candidate must prove full unmodified strict success. Explicitly refuse pre-comma/overlapping and trailing comments before grouping so none can be dropped, repeat exact generated separator proof, no global gapRange rewrite or punctuation guarantee. No product edits or other claim.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T01:59:01.276Z"
+}
