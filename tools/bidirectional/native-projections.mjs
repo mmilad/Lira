@@ -90,13 +90,16 @@ export const isBareBooleanGuardConditionMetadata=n=>objectNode(n)&&Object.hasOwn
 export const isBareBooleanGuardThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareBooleanGuardThen");
 export const hasBooleanGuardMetadata=n=>contains(n,v=>isBareBooleanGuardConditionMetadata(v)||isBareBooleanGuardThenMetadata(v));
 const isBooleanGuardProjection=n=>isBareBooleanGuardConditionMetadata(n)&&n.kind==="binary"&&n.bareBooleanGuardCondition===true||isBareBooleanGuardThenMetadata(n)&&n.op==="if"&&n.bareBooleanGuardThen===true;
-const checkedProjection = n => isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isCompoundBooleanReturnMetadata=n=>objectNode(n)&&Object.hasOwn(n,"compoundBooleanReturn");
+export const hasCompoundBooleanReturnMetadata=n=>contains(n,isCompoundBooleanReturnMetadata);
+const isCompoundBooleanReturnProjection=n=>isCompoundBooleanReturnMetadata(n)&&n.op==="return"&&n.compoundBooleanReturn===true;
+const checkedProjection = n => isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -176,6 +179,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadGuardReadMode]=ir.module.tsTrivia?.overloadGuardSyntax===strictOverloadGuardProfile;
     options[strictEachArrowReadMode]=ir.module.tsTrivia?.eachArrowSyntax===strictEachArrowProfile;
     options[strictBooleanGuardReadMode]=ir.module.tsTrivia?.booleanGuardSyntax===strictBooleanGuardProfile;
+    options[strictCompoundBooleanReturnReadMode]=ir.module.tsTrivia?.compoundBooleanReturnSyntax===strictCompoundBooleanReturnProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -353,4 +357,12 @@ export function strictBooleanGuardThenCandidate(value){
   if(!exactFields(value,["op","condition","then","else","bareBooleanGuardThen"])||value.op!=="if"||value.bareBooleanGuardThen!==true||value.else!==null||value.then?.length!==1||!isStrictExpressionCandidate(value.condition)||!exactFields(child,["op","value"])||child.op!=="return"||!exactFields(child.value,["kind","type","value"])||child.value.kind!=="literal"||child.value.type!=="boolean"||typeof child.value.value!=="boolean")throw Error("Invalid strict boolean guard then");
   const candidate={op:"if",condition:value.condition,then:[{op:"opaque",language:"ts",syntax:"ReturnStatement",text:"return "+String(child.value.value)}],else:null};
   unbracedThenCandidates.add(candidate);return candidate;
+}
+
+// LIRA-238: projection confined to exact checked final compound return.
+export const strictCompoundBooleanReturnProfile="direct-compound-boolean-return-v1";
+export const strictCompoundBooleanReturnReadMode=Symbol("checked direct compound boolean return");
+export function strictCompoundBooleanReturnCandidate(value){
+  if(!exactFields(value,["op","value","compoundBooleanReturn","text","groupOpen","groupClose"])||value.op!=="return"||value.compoundBooleanReturn!==true||value.value?.kind!=="binary"||!["and","or"].includes(value.value.op)||typeof value.text!=="string"||!value.text.startsWith("(")||!value.text.endsWith(")")||value.groupOpen!=="("||value.groupClose!==")")throw Error("Invalid strict compound boolean return");
+  return {op:"return",value:strictExpressionCandidate(value.text)};
 }
