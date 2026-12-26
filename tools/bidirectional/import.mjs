@@ -1330,8 +1330,17 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.EqualsToken) {
         if (ts.isIdentifier(e.left)) return mark(n, ref(e.left,
           { op: "assign", name: identifier(e.left), value: expr(e.right) }));
-        if (ts.isPropertyAccessExpression(e.left) || ts.isElementAccessExpression(e.left))
-          return mark(n, { op: "set", target: expr(e.left), value: expr(e.right) });
+        if (ts.isPropertyAccessExpression(e.left) || ts.isElementAccessExpression(e.left)) {
+          const target = expr(e.left), right = expr(e.right);
+          // LIRA-198: an opaque lvalue would be parenthesized by the shared
+          // set writer and reimport as a different statement. Keep the actual
+          // native operator spelling and already modeled children instead.
+          if (target.kind === "opaque") {
+            const text = e.getText();
+            return mark(n, {op:"ts.operator_statement", value:mark(e, {kind:"ts.assignment_expression", operator:"=", target, right, text}), text});
+          }
+          return mark(n, { op: "set", target, value: right });
+        }
       }
       const native = nativeOperator(skipParens(e));
       if (native) return mark(n, {op:"ts.operator_statement", value:native, text:e.getText()});
