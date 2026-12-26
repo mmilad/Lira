@@ -5,42 +5,68 @@
   "title": "Preserve strictly proven direct intrinsic object-predicate arrow initializer and independent boolean grouping (GitHub #117)",
   "kind": "feature",
   "description": "FUNC-03.expression-arrow and EXPR-02.group-boundary only. Independent optional checked strict v3 objectPredicateArrowSyntax/private reader mode, four independent true-only facets on existing modeled lexical lambda for missing outer initializer, whole boolean body, left comparison and right comparison writer groups; exact authored arrow text and actual =>, &&, !==, ===, typeof token/operand/parameter/type source spans as relevant, retain structured lambda/binary/ref/type paths, private checked projection only exact marked site preserving every authored single explicit group. Fully grouped old route unchanged and no marker, old exprSyntax/comparatorArrowSyntax/eachArrowSyntax/other modes never activate. No generic emitter, unwrap, general predicate/arrow/initializer or grouping grammar widening, no mutating recovery probe. Exact ordinary top-level exported const VariableStatement with one VariableDeclaration unique own plain identifier, actual real equals/const/semicolon tokens, single direct immediate ArrowFunction or one actual authored initializer group, no annotation/contextual signature or optional/generic/async/destructured/default/rest/receiver/block/lambda nesting, exact one required typed plain unique formal intrinsic unknown (actual compiler UnknownKeyword and checker intrinsic unknown), actual nonasserts TypePredicateNode intrinsic object (actual ObjectKeyword and compiler signature predicate.parameterIndex 0/name, exact same unique own formal binding for predicate identifier, left ref and typeof operand, actual checker signature.declaration===arrow, contextual type undefined, actual boolean expression, no inferred predicate/type or compiler recovery). Exact immediate authored body BinaryExpression or one real explicit group, actual && of exact !== (own formal bare ref, actual null literal) and === (actual typeof bare own formal, actual string literal value object), each direct operand optionally one real authored group separately, no shifted precedence, compound/recursive/group multiples/other operators or literal/protected/inline/malformed/recovered changed actual context, actual token/parent/range proof. Prior retained leading eslint line in existing header gap remains byte-exact, no new trivia route or broadened annotations. Actual pinned Ky source/utils/is.ts commit3ba40cc6333cf1847c02c51744e22ab7c04407f5 blob b8dead96b23f8fd041101bb2c6a7c4134487922c SHA256 de6d7f57390949b8bdf4f9e3cbf36dfc90a2ed98c79f3be7e2c97a0938bcbff9 163bytes. Actual const declaration[70,161), ArrowFunction[81,161), formal[82,96) name[82,87) unknown[89,96), TypePredicate[99,114) same formal[99,104) object[108,114), =>[115,117), body AND[118,161), left[118,132) own ref[118,123), !==[124,127), null[128,132), &&[133,135), right[136,161) typeof[136,148) own ref[143,148), ===[149,152), literal[153,161). Existing strict read define constant lexical lambda with predicate and binary children, IR1root/2 ordered references/0dx/ops, strict source-free/JSON exact but original raw AST explicit refusal; generated parenthesis char indices pairs [97,184],[135,183],[136,151],[156,182] remove only eight characters gives exact actual full raw AST/IR/links/dx/ops. Both exact independent preflights and postmerge d49b98fc recheck all sixteen independent grouping states raw/IR/links/dx/ops and old checked JSON equal, all grouped retains legacy representation. New private optional profile and true-only flags with exact real surviving source owner/init model/binder/children provenance required, no marker on unproved sites or no-op, mandatory exact generated reimport/reprojection before new marked JSON success; forged source texts/flags/spans/owners/ops/type/refs fail closed, previous real archived reader refuses new profile, prior v1/v2/v3/default/portable/complete direct+registered Results/JSON replay and literal capability unchanged. Actual unmodified full pinned Ky is.ts roundTrip strict, raw AST/IR1/2/0/ops/source/generated maps/checked source-free compile+JSON; sixteen authored variants exact; independently mixed and both grouped controls preserve old facts. Authored runtime only: short-circuit/null/undefined/object/array/function/primitives/Proxy and exact predicate result/refs, actual pinned upstream never executed; compiler declaration and consumer type narrowings exact. Nested strict read6/6 output4/6 measured target, existing arraysFind/Immer exact and two separate full output refusals Ky merge.ts/VS Code arrays.ts retained, no universal readiness claim. Schema23 current24/history75 and manifest14 all49+6/SDK keep exact apart from separately independently reviewed real changed helper pins if necessary, no auto-repin. Independent exact product review and hosted strict15 actual Chrome, fresh52 package and real Node/Deno parity; readiness false/null.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "why": "The complete pinned Ky is.ts is already structurally modeled and checked JSON/source-free emits, but the emitter inserts four parenthesis pairs across one real direct predicate arrow; exact independent postmerge preflights prove removing only those synthetic groups restores the actual file and all sixteen authored group states without changing the existing IR/graph/diagnostics/operations. LIRA196 is broader ordinary initializer work and remains OPEN, LIRA214 OPEN. Use this separate bounded intrinsic predicate lane.",
   "acceptance": [
     {
       "text": "Exact real surviving sole top-level exported const owner, genuine plain lexical single typed unknown formal and actual nonasserts intrinsic object predicate same unique checker formal, actual checker own signature and no contextual type, exact real boolean && with !== null and typeof === object literal actual tokens/owners/ranges/references, no unsupported forms or recovered source",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent optional strict profile and four independent true-only grouping facets, preserve all exact authored single-group choices and old fully grouped route, exact original/generated token/type/formal/ref spans and private checked source-free projection/replay with surviving owner proof, no generic emitter or broad grammar, forged/no-op metadata and actual previous reader fail closed",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual complete unmodified pinned Ky is.ts raw AST/IR1root/2 ordered links/0dx/ops/maps/compile/checked JSON exact, all16 authored mixed/grouped variants exact and existing header unchanged, measured strict frozen reads6/6 outputs4/6 while other two refusals and previous successful files remain unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime exact short-circuit and predicate truth table, compiler predicate declaration/downstream narrowing parity, unsupported contextual/owner/group/token/type/shadow/recovery/trivia controls, complete prior direct/registered Results/replay/refusal and old v1/v2/v3/default/portable/literal capability preserved, no invalid marked JSON or upstream execution",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product review and strict15 hosted real Chrome/fresh package52/Node/Deno parity, frozen/closed/date-fns/type-fest manifest14 actual49/6 unchanged, exact schema23 current/history or independently reviewed narrow successor only for actual changed observations, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-26T11:25:49.498Z",
-  "updatedAt": "2026-12-26T11:25:50.272Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T11:25:50.139Z",
-    "expiresAt": "2026-12-26T12:25:50.139Z"
-  }
+  "updatedAt": "2026-12-26T11:48:48.182Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact direct intrinsic unknown-to-object predicate const arrow grouping recovered. Four independent true-only facets, real sole formal/predicate/boolean syntax and compiler signature, all16 authored group states exact including all-grouped legacy. Real unmodified pinned Ky is.ts raw AST/IR1root/2 ordered links/0dx/ops/22 source maps/checked source-free compile+JSON and original eslint header exact; frozen strict read6/6 output4/6, remaining merge.ts source raw and arrays.ts structural refusals unchanged. Author runtime only and actual tsc declaration emit/downstream consumer. LIRA196/214 stay OPEN, readiness false/null. Three independently reviewed product/test/evidence commits with exact schema24 successor, no blanket repin.",
+    "verifiedBy": "Exact tested 1d026b5b9e34644df6eb44716e792454ea05b675/treebdd7c2ca9b2b8a661bb352fc857921610a5dff3f independently approved. Hosted #44 https://github.com/mmilad/Lira/actions/runs/51942415737 job160595752815 artifact17909278663 ZIP SHA256 767c1c32b4cb9a100a82322d860b37e02faeff132b650520644d0b82377dcf73 report SHA256 e17b6cfd3c19c2528910bb8c0dafe2dce58906aea7f3300a907a1746ac33b46f strict15/15 1281/1281 zero fail/skips/cancel/todo all30 log hashes exact, real Chrome and fresh52-file package. Author exact published product full API901/901, focused15/15, independent reviewer48/48, actual typed installed package. Historic actual49/6 per-ID direct exact run43, frozen/closed/date-fns/type-fest/manifest14 logs unchanged, reviewed schema24 current24/history78 policy156d4b8ecde18181f0e1592c2e97da2e54db8a288c1b47d9b9fe0cb027db935a with exact schema23 and all prior history, exact actual6 report0556e78539322181598aed3b42e63a938b9c98d9c2ed0d383a55ec0c9db05fbd. Only two repeated current index observations changed, historical originals untouched. Actual Node/Deno parity and all seven permission denials, readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-nested-trivia.test.mjs",
+      "test/api/strict-object-predicate-arrow.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "3ae80e8a098d069993f205c4b704c649e1002de4",
+      "aa0d39aa109a29446e51fd98ab3d4e123932e51f",
+      "1d026b5b9e34644df6eb44716e792454ea05b675"
+    ]
+  },
+  "completedAt": "2026-12-26T11:48:48.182Z"
 }
