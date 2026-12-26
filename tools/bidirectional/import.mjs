@@ -1538,7 +1538,10 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(primitive.has(n.kind))return true;
       if(!ts.isTypeReferenceNode(n)||n.typeArguments||!strictIdentifier(n.typeName))return false;
       const s=checker.getSymbolAtLocation(n.typeName),ds=s?.declarations??[];
-      return ds.length===1&&ds[0].getSourceFile()===file&&!(s.flags&ts.SymbolFlags.Alias)&&(ts.isTypeParameterDeclaration(ds[0])||ts.isTypeAliasDeclaration(ds[0])||ts.isInterfaceDeclaration(ds[0])||ts.isClassDeclaration(ds[0]));
+      // Compiler recovery can expose a single declaration even for a
+      // duplicate type name. Check this actual declaration, not spelling
+      // elsewhere: a genuinely unique class-local T may shadow that name.
+      return ds.length===1&&ds[0].getSourceFile()===file&&!(s.flags&ts.SymbolFlags.Alias)&&!duplicateDiagnostics.some(d=>d.start<ds[0].end&&ds[0].getStart(file)<d.end)&&(ts.isTypeParameterDeclaration(ds[0])||ts.isTypeAliasDeclaration(ds[0])||ts.isInterfaceDeclaration(ds[0])||ts.isClassDeclaration(ds[0]));
     }
     function peel(n){while(ts.isParenthesizedTypeNode(n)){if(n.type.parent!==n)return null;n=n.type;}return n;}
     let nested=false;
