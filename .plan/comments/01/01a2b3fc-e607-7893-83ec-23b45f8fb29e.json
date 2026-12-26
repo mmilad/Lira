@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b3fc-e607-7893-83ec-23b45f8fb29e",
+  "ticketId": "01a2b3fc-e35a-7901-a5ca-a30ef7fff61c",
+  "body": "Team handoff | plan claimed | Dot integration of independently reviewed Claude PR189 | independent combined reviewer | root publish plan-only before forward merge. Exact develop ff73ab42/treea09671aa, parent LIRA197/#112 remains completed. Owner-approved external correction ac8e8bb1, isolated rehearsal f088cedd/tree82c83b5e exact four paths and two additive import/analyze conflicts, 52/52/pkg/old corpus and 24/87 pins exact. PR188 second, no other work or remote writes in this plan step.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T20:13:45.351Z"
+}
