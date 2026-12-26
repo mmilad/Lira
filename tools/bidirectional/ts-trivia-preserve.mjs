@@ -201,7 +201,7 @@ function nestedLists(file,ir,spans,top) {
     const then=owner.thenStatement,e=then?.expression,n=e?.right;
     // The marker is independently proved by the strict importer. Recheck
     // this exact direct compiler site, not a nearest descendant object.
-    if(!owned||owner.elseStatement||!ts.isBlock(owner.parent)||!owner.parent.statements.includes(owner)||!ts.isExpressionStatement(then)||then.parent!==owner||!match(then,base)||!e||!ts.isBinaryExpression(e)||e.parent!==then||e.operatorToken.kind!==ts.SyntaxKind.EqualsToken||e.operatorToken.getText(file)!=='='||!ts.isElementAccessExpression(e.left)||e.left.parent!==e||!match(e.left,base+'/target')||!n||!ts.isObjectLiteralExpression(n)||n.parent!==e||!match(n,valuePath)||n.properties.length!==owned.items.length)return;
+    if(!owned||owner.elseStatement||!ts.isBlock(owner.parent)||!owner.parent.statements.includes(owner)||!match(owner.expression,ifPath+'/condition')||!ts.isExpressionStatement(then)||then.parent!==owner||!match(then,base)||!e||!ts.isBinaryExpression(e)||e.parent!==then||e.operatorToken.kind!==ts.SyntaxKind.EqualsToken||e.operatorToken.getText(file)!=='='||!ts.isElementAccessExpression(e.left)||e.left.parent!==e||!match(e.left,base+'/target')||!n||!ts.isObjectLiteralExpression(n)||n.parent!==e||!match(n,valuePath)||n.properties.length!==owned.items.length)return;
     const tokens=n.getChildren(file),opens=tokens.filter(t=>t.kind===ts.SyntaxKind.OpenBraceToken),closes=tokens.filter(t=>t.kind===ts.SyntaxKind.CloseBraceToken),lists=tokens.filter(t=>t.kind===ts.SyntaxKind.SyntaxList&&t.pos===n.properties.pos&&t.end===n.properties.end);
     if(opens.length!==1||closes.length!==1||lists.length!==1)return;
     const [open]=opens,[close]=closes,[list]=lists,end=close.getStart(file);

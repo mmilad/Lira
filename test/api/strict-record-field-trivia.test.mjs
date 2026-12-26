@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {compilerComments,compilerDocAttachments,sourceDirectives} from '../../tools/bidirectional/ts-source-trivia.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {collectSourceTrivia,triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'},profile='unbraced-then-v1',owner='/body/0/body/0/then/0/value/fields',span=(n,file)=>({start:n.getStart(file),end:n.end}),at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
@@ -31,6 +31,11 @@ test('record field lane refuses leading pre-comma trailing doc special duplicate
  const ordinary=keep(make('{a:1, /* first */ b:2, /* second */ c:3,}'));assert.equal(ordinary.before.ir.module.tsTrivia.gaps.length,2);
  const getter=importTypeScript(make('{a:1, /* getter */ get b(){return 2}}'),undefined,strict);assert.ok(getter.ir);assert.equal(getter.ir.module.tsTrivia.gaps.length,0);assert.equal(getter.ir.module.tsTrivia.covered.length,1);assert.equal(getter.ir.module.tsTrivia.ifBodySyntax,undefined);
  const protectedSource=make('{a:1,\n// @ts-ignore\nb:missing}'),protectedIR=importTypeScript(protectedSource,undefined,strict);assert.ok(protectedIR.ir);assert.ok(!protectedIR.ir.module.tsTrivia.gaps.some(g=>g.owner?.endsWith('/fields')));assert.ok(sourceDirectives(compileUnit(protectedSource).file).length);
+});
+test('direct terminal collector requires the exact mapped condition span as well as record fields',()=>{
+ const s='function f(a:boolean,t:any,k:string){if(a)t[k]={a:1, /* actual gap */ b:2};return t;}',r=keep(s),file=compileUnit(s).file,ir=r.before.ir,condition='/body/0/body/0/condition',spans=r.before.spans,check=map=>collectSourceTrivia(file,ir,map,undefined,undefined,profile);
+ assert.deepEqual(check(spans).table,ir.module.tsTrivia);
+ for(const map of [Object.fromEntries(Object.entries(spans).filter(([k])=>k!==condition)),{...spans,[condition]:{...spans[condition],start:spans[condition].start+1}}])assert.throws(()=>check(map),/cannot yet attach an internal comment outside a proven statement gap/);
 });
 test('forged record field anchors, owner and token mutations fail closed, legacy defaults unchanged',()=>{const r=keep(source),doc=JSON.parse(serializeIR(r.before.ir).code),bad=ir=>{assert.equal(emit(ir,'ts').code,null);assert.equal(importJSON(JSON.stringify({version:3,ir})).ir,null);assert.equal(serializeIR(ir).code,null);},gap=ir=>ir.module.tsTrivia.gaps[0],iff=ir=>ir.body[0].body[0],fields=ir=>iff(ir).then[0].value.fields;
  for(const mutate of [ir=>gap(ir).owner=owner.replace('/body/0','/body/00'),ir=>gap(ir).owner=owner+'/0/value/fields',ir=>gap(ir).left=null,ir=>gap(ir).right=null,ir=>gap(ir).right=owner+'/2',ir=>gap(ir).left=owner+'/1',ir=>delete iff(ir).unbracedThen,ir=>delete ir.module.tsTrivia.ifBodySyntax,ir=>iff(ir).then[0].target={kind:'ref',name:'t'},ir=>fields(ir)[1].name=fields(ir)[0].name,ir=>fields(ir)[1].name='bad-name',ir=>gap(ir).parts[1].text='// injected\nwrong()',ir=>gap(ir).parts[1].text='//#__PURE__',ir=>gap(ir).parts[1].text='//@ts-ignore',ir=>gap(ir).parts[2].text=' ',ir=>gap(ir).parts[1]={kind:'ts.comment',form:'block',text:'/** doc */'}]){const ir=structuredClone(doc.ir);mutate(ir);bad(ir);}
