@@ -2,17 +2,33 @@
   "schemaVersion": 1,
   "id": "01a2b007-86eb-7b3e-a282-1ed3e5309c70",
   "number": 219,
-  "title": "Design bounded constructor parameter-property documentation ownership (GitHub #116)",
+  "title": "Preserve strictly proven direct constructor parameter-property documentation (GitHub #116)",
   "kind": "feature",
-  "description": "Actual VS Code arrays.ts doc [23277,23369), compiler Constructor /body/62/members/1 [23262,23445), parameter /params/0 [23372,23437) modeled ts.parameter_property public readonly iterate function type. Distinct from type-only alias params; exact constructor root and actual parameter NodeArray punctuation, modifier/type/name/ordinal and preserved runtime initialization/receiver semantics, no generic parameter owner. Design-only first, preserve prior opaque parameter-property semantics and strict raw AST/dx/link/source maps/old reader. No broader class field or arbitrary nesting.",
-  "status": "in_planning",
+  "description": "LEX-03 attached JSDoc only. Dedicated terminal /body/i/members/j/params under exact modeled native top-level ClassDeclaration, true uniquely named direct sole constructor implementation and actual root/member braces/NodeArray/all modeled sibling member spans and ordered parent identity, actual ConstructorKeyword/open/close/SyntaxList/parameter NodeArray/comma alternation/child order and spans, exact post-open or post-comma whitespace gap (no punctuation stripping or global gapRange rewrite). All actual direct formal/model name/type/modifier identities proven; target only genuine ts.parameter_property with exact supported ordered public/protected/private/readonly or visibility+readonly modifier tokens, plain identifier typed no own initializer/default/rest/optional/decorator/override/destructure/this/unknown modifier; plain supported exact typed siblings allowed only as proven anchors, their docs not admitted. Exact type either primitive/local simple name string matching actual compiler text, or structured native type with actual mapped /type compiler span incl LIRA224 recursive nested callable. No unspanned shared callable shortcut or broader owner; existing protected opaque/default/receiver/directive behavior unchanged, no lowering/field/write/ref synthesis. Exact genuine compiler doc object/owner/ordinal/range/full attachment set; doc starts on its own separate line after actual separator with only indentation before it, inline same-line attached docs explicitly deferred; precomma/trailing/right-null/ordinary-only/wrong owner/inline/type-internal refusal, known special annotation spelling in ANY newly admitted group part refuse at offending range; ordinary mixed comments only with actual docs and exact coverage. Reuse checked trivia leaf/existing marker/profiles only, no broad importer/writer/index/API or type syntax changes. Actual pinned VS Code arrays.ts CallbackIterable<T> original constructor [23262,23445), parameter public readonly iterate [23372,23437), real doc [23277,23369) ordinal0 in actual post-open [23274,23372), actual nested type [23397,23437) exact via LIRA224. Target unmodified exact extracted same-generic authentic constructor shell (only minimal enclosing class wrapper, no doc mask) full raw AST/dx/link/JSON/maps and checked compile; prior mask-only structural grouping control retained. Measure actual unmodified full strict read advancement and genuine exact doc owner/maps if admitted, retain independent whole class/file raw/structural reprint refusals, no general full class/file success. Authored two genuine property docs CRLF/astral post-open/post-comma exact maps and 4 ES2015/22 define/assign runtime order/receiver/super/diagnostic/protected-default negative controls. Previous actual archived reader rejects new terminal owner; prior v1/v2/v3 profiles/default/portable unchanged. Schema12 current24/history39 pins and frozen/closed/date-fns/type-fest actual49/6/SDK retained, separate reviewed successor only if independently proven necessary. Independent product review and hosted strict15 before closure.",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
   "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
   "acceptance": [
     {
-      "text": "Prove actual compiler owner and precise constructor parameter-property separation with explicit protected runtime/diagnostic/old reader controls before product claim.",
+      "text": "Exact terminal modeled top-level class sole actual direct native constructor list, class/member/formal spans/order/parent/braces/parens/NodeArray/SyntaxList/comma proof, target plain modeled ts.parameter_property exact supported ordered modifier/name/type ownership and exact primitive or mapped structured LIRA224 callable type, no broader parameter owner or unspanned shared type",
+      "met": false
+    },
+    {
+      "text": "Exact actual compiler attached JSDoc object/ordinal/range and full group post-open/post-comma whitespace after real separator, docs own separate line, mixed ordinary only with genuine docs, precomma/trailing/inline/ordinary-only/wrong-owner/internal/annotation/forgery refuse or previous protected opaque route unchanged",
+      "met": false
+    },
+    {
+      "text": "Actual unmodified extracted same-generic authentic pinned constructor shell full strict raw AST/dx/links checked JSON/compile exact original/generated doc/gap/part/type/formal maps, actual full unmodified strict admission or measured first-refusal advancement and independently unchanged broader class/file output refusals, retain prior mask-only binder controls",
+      "met": false
+    },
+    {
+      "text": "Authored two real property docs CRLF/astral post-open/post-comma exact maps and ES2015/22 define/assign runtime property order/receiver/super/initializer/diagnostics exact, old archive v1/v2/v3 exact prior reader new terminal owner refusal, prior profiles/default/portable and native parameter-property opaque safety unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact-head review and hosted strict15, installed SDK parity, current/history pins historical frozen/closed/date-fns/type-fest actual49/6 unchanged or separate reviewed successor only if necessary, no broad readiness claim",
       "met": false
     }
   ],
@@ -20,6 +36,11 @@
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T01:46:53.035Z",
-  "updatedAt": "2026-12-26T01:47:04.725Z",
-  "why": "The actual VS Code constructor parameter-property is runtime-bearing and must not be conflated with type-only parameters."
+  "updatedAt": "2026-12-26T03:23:58.567Z",
+  "why": "The actual VS Code constructor parameter-property is runtime-bearing and must not be conflated with type-only parameters.",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-26T03:23:58.476Z",
+    "expiresAt": "2026-12-26T04:23:58.476Z"
+  }
 }
