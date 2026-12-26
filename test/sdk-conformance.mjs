@@ -69,14 +69,14 @@ try {
   assert.equal(metadata.exports["./plugin"].types,"./api/plugin.d.mts");
   for(const name of ["typescript","@lezer/python"])assert(!existsSync(join(consumer,"node_modules",name)),"Portable install loaded an optional parser");
   assert.equal(readJson(join(consumer,"package-lock.json")).packages["node_modules/@mmilad/lira"].integrity,integrity,"Installed tarball integrity differs");
-  for(const name of ["writer.mts","consumer.mts","permissions.mts","branch-consumer.mts"]) copyFileSync(join(fixtures,name),join(consumer,name));
+  for(const name of ["writer.mts","consumer.mts","permissions.mts","branch-consumer.mts","locals-consumer.mts"]) copyFileSync(join(fixtures,name),join(consumer,name));
   writeFileSync(join(consumer,"deno.json"),JSON.stringify({nodeModulesDir:"manual",compilerOptions:{strict:true}}));
   const tsc=join(compiler,"node_modules","typescript","bin","tsc");
   assert.equal(run(process.execPath,[tsc,"--version"],consumer,npmEnv),"Version "+exactCompiler);
-  run(process.execPath,[tsc,"--strict","--noEmit","--module","NodeNext","--target","ES2022","--allowImportingTsExtensions","consumer.mts","branch-consumer.mts"],consumer,npmEnv);
+  run(process.execPath,[tsc,"--strict","--noEmit","--module","NodeNext","--target","ES2022","--allowImportingTsExtensions","consumer.mts","branch-consumer.mts","locals-consumer.mts"],consumer,npmEnv);
   const nodeOut=run(process.execPath,["consumer.mts"],consumer,npmEnv);
   const imports=["--cached-only","--no-remote","--node-modules-dir=manual","--config","deno.json"];
-  denoRun("check",...imports,"consumer.mts","branch-consumer.mts","permissions.mts");
+  denoRun("check",...imports,"consumer.mts","branch-consumer.mts","locals-consumer.mts","permissions.mts");
   const denied=["--no-prompt","--deny-run","--deny-net","--deny-write","--deny-read","--deny-env","--deny-ffi","--deny-sys"];
   const permissions=JSON.parse(denoRun("run",...imports,...denied,"permissions.mts"));
   assert.equal(permissions.deno,exactDeno);
@@ -87,6 +87,9 @@ try {
   const branchOut=run(process.execPath,["branch-consumer.mts"],consumer,npmEnv);
   assert.equal(denoRun("run",...imports,...denied,"branch-consumer.mts"),branchOut,"Actual Node and Deno branch consumer outputs differ");
   assert.deepEqual(JSON.parse(branchOut).contracts,["lira.portable.v1.r1","lira.portable.v1.r2"]);
+  const localsOut=run(process.execPath,["locals-consumer.mts"],consumer,npmEnv);
+  assert.equal(denoRun("run",...imports,...denied,"locals-consumer.mts"),localsOut,"Actual Node and Deno locals consumer outputs differ");
+  assert.equal(JSON.parse(localsOut).contract,"lira.portable.v1.r3");
   for(const name of ["typescript","@lezer/python"])assert(!existsSync(join(consumer,"node_modules",name)),"Deno installed an optional parser");
   assert.equal(checkedTree(),tree,"Repository tree changed during conformance.");
   const result=JSON.parse(nodeOut);
@@ -130,6 +133,7 @@ try {
     fixtures:Object.fromEntries(["writer.mts","consumer.mts","permissions.mts"].map(n=>[n,sha(readFileSync(join(fixtures,n)))])),
     denoPermissions:permissions.permissions, denoNodePathAbsent:true, outputSHA256:sha(nodeOut), output:result,
     branchRevision:{fixtureSHA256:sha(readFileSync(join(fixtures,"branch-consumer.mts"))),outputSHA256:sha(branchOut),nodeDenoResultsEqual:true},
+    localsRevision:{fixtureSHA256:sha(readFileSync(join(fixtures,"locals-consumer.mts"))),outputSHA256:sha(localsOut),nodeDenoResultsEqual:true},
     nativeSupplement:{status:"passed",compiler:exactCompiler,optionalPythonInstalled:false,fixtureSHA256:sha(readFileSync(join(fixtures,"native-consumer.mts"))),
       outputSHA256:sha(nativeNodeOut),readScope:"installed TypeScript compiler lib directory only",permissionsFixtureSHA256:sha(readFileSync(join(fixtures,"native-permissions.mts"))),permissions:nativePermissions,nodeDenoResultsEqual:true},
     scope:"portable module-only SDK with separate bounded native TS adapter consumer; no native external writer, broader language equivalence, generated execution or release claim"},null,2));

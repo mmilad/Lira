@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b461-2f22-7deb-ad12-5be760155ba1",
+  "ticketId": "01a2b450-f336-7b4d-9970-bd43a56d1ada",
+  "body": "Independent corrected original and exact ordered forward integration approved. Hosted #52 attempt2 verifies all six scoped acceptance criteria and previous native+portable evidence. Only owner-approved r3 integration closed; do not infer approval for r4, loops, calls or native bridge, design207/208 and active parent175 unchanged. Native broad196/214 remain open. No main/preview promotion.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:03:17.666Z"
+}

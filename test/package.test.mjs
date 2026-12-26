@@ -321,9 +321,11 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     assert.equal(error.stdout, "");
     assert.deepEqual(JSON.parse(error.stderr), expected.issues);
   }
-  // LIRA-208: the second writer contract, strictly typed from the installed package.
-  writeFileSync(join(full, "branch-consumer.mts"), readFileSync(new URL("./sdk-conformance/branch-consumer.mts", import.meta.url)));
-  tsc("--noEmit", "branch-consumer.mts");
+  // LIRA-208: the later writer contracts, strictly typed from the installed package.
+  const consumers = ["branch-consumer.mts", "locals-consumer.mts"];
+  for (const name of consumers) writeFileSync(join(full, name), readFileSync(new URL("./sdk-conformance/" + name, import.meta.url)));
+  tsc("--noEmit", ...consumers);
+  assert.equal(JSON.parse(node(full, "locals-consumer.mts")).contract, "lira.portable.v1.r3");
   assert.deepEqual(JSON.parse(node(full, "branch-consumer.mts")).contracts, ["lira.portable.v1.r1", "lira.portable.v1.r2"]);
   // Execute only the fixed, trusted function above.
   tsc("math.ts");

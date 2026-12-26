@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b461-2e52-7013-8a0a-4f8e290ead07",
+  "ticketId": "01a2b450-f336-7b4d-9970-bd43a56d1ada",
+  "body": "User-authorized PR196 r3 only, exact original corrected docs/product and ordered forward integration, only new primitive lexical local declaration/init/assignment slots, no old r1/r2 behavior rewrite. Future r4/calls/loops/native bridge #108 separate owner-gated; parent175 and design207/208 unchanged. Native first remains priority; LIRA196/214 OPEN. No broad readiness or main promotion.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T22:03:17.458Z"
+}

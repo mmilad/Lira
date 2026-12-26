@@ -244,12 +244,43 @@ Every path still has to return a value.
   another one. In `convert`, `contractRevision` must be the one the writer
   accepts.
 
+#### Third revision: local variables and assignment (LIRA-208)
+
+`portableV1R3` (revision `lira.portable.v1.r3`, SHA-256
+`542f2e62a8aa89d6d1ec002240f21a4c23cb72bc1d559c7003d35f07ba1d9071`) is the
+second revision plus `decl.variable`, `decl.constant` and `stmt.assign`. They
+occur as statements in function bodies and in `then` and `else`.
+
+- A `define` statement with kind `variable` or `constant` has a `name`, empty
+  `modifiers`, and an optional `type` and `init`. A variable always has at least
+  one of the two, and a constant always has `init`. Without a `type`, the type
+  is that of `init`; the host does not add it.
+- An `assign` statement has a `name` and a `value`. The name is a variable or a
+  parameter, never a constant.
+- A local is visible in its own statement list and the lists nested in it. An
+  inner list may declare the same name again, which is a different variable. A
+  writer for a target without block scope has to rename or refuse it.
+- The host has already checked names, types, constants, and that a variable is
+  assigned on every path before it is read. Local initializers and assignment
+  values also require an independently checked primitive type; references must
+  resolve to actual primitive parameters or locals, not callable or unknown
+  values. Inferred primitive locals are allowed, while function parameter and
+  result types remain explicit. No type is added to the supplied IR.
+
+Module-level variables, `readonly` variables, and declarations without the fields
+above are refused with their path and source range.
+
+#### Refusals
+
 When a valid program does not fit the contract, there is one blocking issue
 for each unsupported construct, with its `keyword`, `path` and known source
 range, for example `Contract lira.portable.v1.r1 does not include stmt.if.
 Contract lira.portable.v1.r2 does.` The code is `plugin-contract-incompatible`,
 or `ir-version-not-representable` for `==` and `!=`, which need document
-version 2. Malformed JSON still names the field that does not fit.
+version 2. Malformed JSON still names the field that does not fit. A wider
+r3 revision is suggested only when the checked program actually fits it.
+Unproved local initializer/assignment values report the precise IR path and
+nearest reader-provided statement span (no invented JSON source ranges).
 
 The admission helper checks the original JSON shape before current checked
 DSL decoding, then derives a canonical frozen v1 snapshot with exact feature
