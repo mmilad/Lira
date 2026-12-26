@@ -949,6 +949,13 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(signatures.length!==decls.length-1||!signatures.every((s,i)=>s.declaration===decls[i]))return null;
       const badGroup=new Set([2300,2383,2384,2385,2386,2387,2388,2389,2390,2391,2392,2393,2394,2395,2403,2434,2440,2451]);
       if(diagnostics.some(d=>badGroup.has(d.code)&&d.start<owner.end&&decls[0].getStart(file)<d.end))return null;
+      // Header grammar and invalid binder order/shape can leave apparently
+      // coherent compiler overload signatures after recovery. Keep those
+      // declarations in the previous reader lane. This is deliberately
+      // limited to actual declaration headers, not unrelated use-site or
+      // nested body diagnostics (including unresolved types/names).
+      const badHeader=new Set([1014,1015,1016,1047,1048,1090,1098,1138,1139,1225,1229,1273,1274,1277,1346,1390,2313,2368,2369,2370,2371,2372,2373,2396,2463,2523,2524,2677,2680,2706,2744]);
+      if(diagnostics.some(diag=>badHeader.has(diag.code)&&decls.some(d=>diag.start<(d.body?.getStart(file)??d.end)&&d.getStart(file)<diag.end)))return null;
       return decls;
     };
     const accepted=check();overloadGroups.set(owner,accepted);return accepted;
