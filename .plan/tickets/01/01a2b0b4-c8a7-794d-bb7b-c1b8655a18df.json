@@ -5,32 +5,34 @@
   "title": "Preserve strictly proven direct overload bare formal-return then (GitHub #117)",
   "kind": "feature",
   "description": "STMT-02.if-else narrow sibling child of LIRA225 under LIRA214, LIRA215 completed prerequisite. Orthogonal optional strict v3 overloadReturnSyntax:\"direct-overload-unbraced-return-v1\" private reader mode requiring existing exact overloadConditionSyntax and ifBodySyntax plus true-only unbracedThen existing metadata. Previous ifBodySyntax, overloadConditionSyntax or exprSyntax alone never enable this lane; new marker only tracked actual surviving root, no no-op/forged metadata. Reuse existing private branded direct unbraced then RETURN writer unchanged, no index/emitter/body rewrite or public caller option. Only already proved LIRA215 direct ordinary grouped actual condition of an immediate actual direct top-level coherent overload implementation Block IfStatement no else and actual sole immediate NONBLOCK ReturnStatement with same-line exact actual plain identifier expression uniquely resolving the actual implementation formal parameter (not signature formal, local, outer, this, opaque, call, literal or arbitrary operand). Exact actual compiler name/source/source span and symbol binder in implementation and exact corresponding modeled ref/parameter origins, actual direct return keyword/parent/then/If/condition/implementation Block full sibling list spans and exact complete surviving same-symbol contiguous signatures + sole implementation LIRA215 proof incl corrected header structural guards. No new malformed/recovered group admission or ambiguous refs, no unbraced ancestor/else/dangling else/else-if/constructor/method/nested owner/call/assignment. Explicit real terminal semicolon or actual immediate next same-Block IfStatement with real IfKeyword and whitespace-only gap containing linebreak (exact If.end===then.end, actual next sibling start), no comment/head/operand/ASI uncertainty, do not extend other next tokens/close or previous LIRA225 contexts. Exact prior default/portable/old v1/v2/v3 and LIRA225/LIRA215 marker-absent or combined old docs retain previous reader modes, actual prior reader new marker refusal, old direct/registered JSON-only and dual-target complete Results and replay/refusal exact for unproved scopes; existing marker-only checked default JSON gate continues to block new invalid JSON, no broad API change. Actual pinned Immer common.ts freeze signature[5146,5198) sole impl[5199,5735), first If[5264,5330) grouped cond[5268,5318), then Return[5320,5330) identifier obj[5327,5330) uniquely bound actual impl formal[5225,5233), actual next IfKeyword[5332,5334), no-semicolon gap[5330,5332)=newline-tab. Both independent exact postmerge ddaf969d preflights: exact original signature+implementation header and genuine first statement with next second actual condition authored braced-body shell, old output differs solely generated first brace tokens[193,194),[213,214), manual removal proves full raw AST/dx4/links11 parity. Target actual bounded original-header shell full strict AST/dx/link/IR/maps/checked JSON/compile, full authentic mask-all file READ both LIRA215 roots and first genuine unbraced-return owner/binding with separate independent structural/output refusal (assignment RHS group, later bare call and wrapped arrow arg, and actual ordinary comments). Actual unmodified full file continues independent first comment[5357,5373). Later If[5483,5721) bare call/arrow arg[5683,5720) and comment/next-Return ASI separate; no whole-group/file guarantee. Authored receiver/lazy condition and formal-return runtime, first real next IfKeyword/explicit semi, same-line and unsupported return/control/forgery/archive controls. Verify all24 current and43 historical schema13 pins and manifest14 actual49/6/SDK unchanged (separate reviewed successor only if genuinely required), independent exact product and hosted strict15 before closure. Parent LIRA214 broader else/else-if remains open.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a2af3e-9c4f-7868-8fff-c2d7256edf97",
   "why": "The genuine Immer freeze first direct overload bare return is now the next bounded native AST mismatch after LIRA215 proves both condition roots. The exact existing writer projection suffices for this formal-reference-only lane, independently proven in an original-header bounded shell; later bare call/arrow argument, chained assignment and comments need distinct decisions.",
   "acceptance": [
     {
       "text": "Exact existing coherent LIRA215 actual signature group and sole top-level impl/direct actual no-else If and grouped condition, actual immediate same-line ReturnStatement with exact identifier uniquely bound to corresponding actual implementation formal, exact compiler/body/condition/then/ref/formal spans, all real sibling owners and explicit semicolon or real next IfKeyword whitespace linebreak ASI proof, no other owner/return/next tokens or malformed/recovered groups",
-      "met": false
+      "met": true
     },
     {
       "text": "Orthogonal strict-only overloadReturnSyntax direct-overload-unbraced-return-v1 private read requiring overloadConditionSyntax and ifBodySyntax plus true-only unbracedThen metadata, exact surviving signature group and implementation Block/condition/return/formal origins postcheck, existing branded direct return writer only, old profile flags alone never enable, no new invalid JSON result or API/default/portable/broader body changes",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual full bounded authentic original-header first bare return and next real If shell exact strict original/generated raw AST/dx/links/IR/maps/checked JSON and compile parity, actual full pinned mask-all read exact first If/then/ref/formal binding and both condition sites, separate assignment/arrow/bare call/trivia/raw structural output refusal retained, no whole-group/file claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Authored runtime lazy condition/receiver and returned formal identity plus explicit semi/actual next If ASI, unsafe newline/other next/operand/local/outer/else/forgery/invalid group negatives, actual previous reader new profile refusal and old v1/v2/v3/marker-absent/combined prior modes exact, prior direct and registered JSON-only/dual complete Results and replay/refusal exact for unproved scope",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head product review and hosted strict15 all mandatory gates, fresh package/SDK actual parity, frozen/closed/date-fns/type-fest actual49/6 unchanged and schema13 current24/history43 or separately reviewed successor only if required, readiness false/null",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
@@ -38,10 +40,23 @@
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-26T04:56:07.591Z",
-  "updatedAt": "2026-12-26T04:56:08.311Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T04:56:08.175Z",
-    "expiresAt": "2026-12-26T05:56:08.175Z"
-  }
+  "updatedAt": "2026-12-26T05:10:14.661Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped direct formal-reference bare return under existing LIRA215 actual grouped condition and coherent overload signature group, exact immediate actual top-level implementation Block If no else and sole actual same-line ReturnStatement of uniquely checker-bound implementation formal identifier. Exact compiler If/condition/return/name/formal owner/child spans and actual surviving modeled implementation and adjacent signature group, compiler exact header/ambiguity guard, explicit real terminal semicolon or direct actual next same-Block IfKeyword real sibling with whitespace-only linebreak gap. Orthogonal strict v3 overloadReturnSyntax=direct-overload-unbraced-return-v1 requires prior overloadConditionSyntax and ifBodySyntax plus true-only unbracedThen metadata; older profiles alone never enable this lane. Existing private branded direct return writer unchanged, no public API option, global unwrap, other return operands/branch/owner/next-token widening or runtime/default/portable changes. Authentic pinned Immer freeze signature [5146,5198) sole impl[5199,5735), first If[5264,5330) grouped cond[5268,5318), then Return[5320,5330) identifier obj[5327,5330) uniquely bound actual impl formal[5225,5233) /body/20/params/0, exact actual next IfKeyword[5332,5334) with no-semicolon gap[5330,5332)=newline-tab. Exact original signature/header and genuine first statement with next actual condition authored braced-body shell full strict AST/dx/links/IR/maps/checked JSON and compile. Full authentic mask-all file READ both LIRA215 roots and first genuine bare return exact, unmodified full file continues separate comment refusal [5357,5373). Wider actual overload output still independent assignment RHS parentheses and later bare call Block+arrow argument wrapper, ordinary condition/call-head trivia; full masked output/JSON still fail closed. LIRA214 and separate assignment/arrow/trivia scopes stay open, no whole-group/file or broader readiness claim.",
+    "verifiedBy": "Independent exact product review approved published4e25f2efda0a1ac04310014ea6a675b0c49cb633/tree52cdd296adc86d59dc7fbe608b0ef780d8ec700a. Actual local126/126 broader strict all18 fixtures zero fail/skip/todo/cancel, 5 new targeted tests incl actual genuine exact compiler/formal/ASI proof, bounded real source shell, authored receiver/lazy condition and exact formal object identity, wrong contexts/operands/next tokens/forged metadata, prior marker/refusal controls. Exact previous28f481d8 old/current unproved26 IR/errors/serialize Result exact26/26 and complete direct+registered JSON-only/dual conversion Results diagnostics/files/maps exact104/104; actual archive18 old v1/v2/v3 profiles decode+reserialize exact (incl prior original LIRA215-only and combined old ifBodySyntax+overloadConditionSyntax), 2 new marker docs refused by actual prior reader and exact current replay, 18 additional actual default and portable target complete Results exact. Fresh package52 1/1 incl typed new profile, four actual corpus logs byte-identical run27. Same-tree local actual49 SHA996c4ff30a3256a0d6b7ca61a24bcdec65199706ef83ae75aded1e6e4ea1be1d all49 ordered caseId/outputDigest aggregate7c05f520cc6e9427cdfbe1f64cbe24ce111621af36aa54c8c39b4ca559da5bb7 exact run27; exact remote actual6 SHA7ebd786cbd99db3d19910427a6b899a07c1f298e386a0976089ae9bc597f811c all6 ordered proofId/outputDigest exact aggregate9f5c1cfbeb6947f931c42053ce3e81503fa23ea9cc3d6808623b9fa7abdc27d3. Schema13 canonical a895709ed9227f15c5601815ef4f8539e8b35a5b5c851ecdc44f00ed0f493eae, all24 current and43 historical original pins exact, manifest14 unchanged. Actual required hosted strict15 all1204/1204 zero fail/skip/todo/cancel, actual Chrome, fresh package52, six frozen/closed3+/3-/date-fns8/type-fest4, all49+6 per-ID exact run27, Node/Deno installed SDK parity+permissions. Run28 https://github.com/mmilad/Lira/actions/runs/51900345265 job160462098862 artifact17893207499 ZIP7c0d5b835033a98b8b0379011ab25708dbd59262e1bf551b29268c1e97bd43a4 reportabb35cd669a003e3929f23a490861981a04c4d4d6462b75e4232736bbb4bd9bb all30 hashes, actual49 log ed2999119996260cc2c87704aa46c75f4e789aa34648abfb741bdacee2cb48cf SDK b6883f3809db17628c25a8f3f4a43802cc956d44d301db2b87f38cbe3a61185d. Readiness false/null; no general attestation.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "test/api/strict-overload-condition.test.mjs",
+      "test/api/strict-overload-formal-return.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "4e25f2efda0a1ac04310014ea6a675b0c49cb633"
+    ]
+  },
+  "completedAt": "2026-12-26T05:10:14.661Z"
 }
