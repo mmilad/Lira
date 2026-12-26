@@ -83,13 +83,16 @@ export const isBareOverloadGuardConditionMetadata=n=>objectNode(n)&&Object.hasOw
 export const isBareOverloadGuardThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareOverloadGuardThen");
 export const hasOverloadGuardMetadata=n=>contains(n,v=>isBareOverloadGuardThenMetadata(v)||isBareOverloadGuardConditionMetadata(v));
 const isOverloadGuardProjection=n=>isBareOverloadGuardConditionMetadata(n)&&n.kind==="unary"&&n.bareOverloadGuardCondition===true||isBareOverloadGuardThenMetadata(n)&&n.op==="if"&&n.bareOverloadGuardThen===true;
-const checkedProjection = n => isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isEachArrowMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"bareEachArrowArgument")||Object.hasOwn(n,"bareEachArrowParameter"));
+export const hasEachArrowMetadata=n=>contains(n,isEachArrowMetadata);
+const isEachArrowProjection=n=>isEachArrowMetadata(n)&&n.kind==="lambda"&&(n.bareEachArrowArgument===true||n.bareEachArrowParameter===true);
+const checkedProjection = n => isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -167,6 +170,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictDirectElseIfArmsReadMode]=ir.module.tsTrivia?.directElseIfArmsSyntax===strictDirectElseIfArmsProfile;
     options[strictPredicateInstanceofReadMode]=ir.module.tsTrivia?.predicateInstanceofSyntax===strictPredicateInstanceofProfile;
     options[strictOverloadGuardReadMode]=ir.module.tsTrivia?.overloadGuardSyntax===strictOverloadGuardProfile;
+    options[strictEachArrowReadMode]=ir.module.tsTrivia?.eachArrowSyntax===strictEachArrowProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -317,4 +321,14 @@ export function strictOverloadGuardThenCandidate(value){
   const c=value?.condition,child=value?.then?.[0];
   if(!exactFields(value,["op","condition","then","else","bareOverloadGuardThen"])||value.op!=="if"||value.bareOverloadGuardThen!==true||value.else!==null||value.then?.length!==1||!(bareOverloadGuardConditions.has(c)||c?.kind==="unary"&&c.op==="not"&&c.expr?.kind==="call")||!exactFields(child,["op","callee","args"])||child.op!=="call"||child.callee?.kind!=="ref"||child.args?.length!==2||child.args[0]?.kind!=="literal"||child.args[0].type!=="number"||child.args[1]?.kind!=="ref")throw Error("Invalid strict overload guard then");
   const candidate={op:"if",condition:c,then:value.then,else:null};unbracedThenCandidates.add(candidate);return candidate;
+}
+
+// LIRA-236: separate checked projection of direct each callback facets.
+// The exact native arrow spelling is confined to its already modeled lambda.
+export const strictEachArrowProfile="direct-each-arrow-v1";
+export const strictEachArrowReadMode=Symbol("checked direct each arrow");
+export function strictEachArrowCandidate(value){
+  const block=Object.hasOwn(value,"body"),arg=Object.hasOwn(value,"bareEachArrowArgument"),param=Object.hasOwn(value,"bareEachArrowParameter");
+  if(!exactFields(value,["kind","receiver","params","returns",block?"body":"expression","text","arrowToken",...(arg?["bareEachArrowArgument"]:[]),...(param?["bareEachArrowParameter"]:[])])||value.kind!=="lambda"||value.receiver!=="lexical"||value.returns!==null||(!arg&&!param)||arg&&value.bareEachArrowArgument!==true||param&&value.bareEachArrowParameter!==true||typeof value.text!=="string"||!value.text.trim()||value.arrowToken!=="=>"||block&&value.params?.length!==1||!block&&(param||value.params?.length!==2))throw Error("Invalid strict each arrow");
+  return strictExpressionCandidate(arg?value.text:"("+value.text+")");
 }
