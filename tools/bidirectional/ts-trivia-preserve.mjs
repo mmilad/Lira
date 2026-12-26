@@ -4,7 +4,7 @@
 // This leaf never imports the importer or either writer.
 import { ts } from './platform.mjs';
 import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from './ts-source-trivia.mjs';
-import { retainedNativeText, strictBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile } from './native-projections.mjs';
+import { retainedNativeText, strictBinderProfile, strictExpressionProfile, strictDefaultExpressionProfile, strictBareReturnedArrowProfile, hasBareReturnedArrowMetadata } from './native-projections.mjs';
 
 const own=(o,k)=>!!o&&Object.hasOwn(o,k);
 const whitespace=text=>typeof text==='string'&&/^\s*$/u.test(text);
@@ -389,10 +389,10 @@ function consecutive(left,right,count,owner){
 }
 // Analyze original or checked generated source using the same actual compiler
 // comment ranges. No source reconstruction and no nearest-ancestor guesses.
-export function collectSourceTrivia(file,ir,spans){
+export function collectSourceTrivia(file,ir,spans,returnArrowSyntax){
   const text=file.text,comments=compilerComments(file),directives=sourceDirectives(file),docs=compilerDocAttachments(file),anchors=roots(file,ir,spans),owners=exactOwners(ir,spans,text);
   verifyTokenCoverage(file,comments);
-  const table={kind:'ts.trivia',gaps:[],covered:[]},ranges={},seen=new Set();
+  const table={kind:'ts.trivia',gaps:[],covered:[],...(returnArrowSyntax?{returnArrowSyntax}:{})},ranges={},seen=new Set();
   let nested;
   const protectedComment=c=>directives.some(d=>d.start<c.end&&c.pos<d.end);
   const marker=c=>c.pos===0&&firstBoundary(text)>0&&c.end<=firstBoundary(text);
@@ -451,7 +451,7 @@ function validComment(p){
 }
 export function validateSourceTrivia(ir){
   const t=ir?.module?.tsTrivia;
-  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
+  if(!['script','module'].includes(ir?.module?.sourceKind)||!Array.isArray(ir?.body)||!(exactKeys(t,['kind','gaps','covered',...(own(t,'typeSyntax')?['typeSyntax']:[]),...(own(t,'exprSyntax')?['exprSyntax']:[]),...(own(t,'returnArrowSyntax')?['returnArrowSyntax']:[])])&&(!own(t,'typeSyntax')||t.typeSyntax===strictBinderProfile)&&(!own(t,'exprSyntax')||[strictExpressionProfile,strictDefaultExpressionProfile].includes(t.exprSyntax)))||own(t,'returnArrowSyntax')&&t.returnArrowSyntax!==strictBareReturnedArrowProfile||hasBareReturnedArrowMetadata(ir)!==(t.returnArrowSyntax===strictBareReturnedArrowProfile)||t.kind!=='ts.trivia'||!Array.isArray(t.gaps)||!Array.isArray(t.covered))throw Error('Invalid strict TypeScript trivia profile');
   let last;
   for(const g of t.gaps){
     const nested=own(g,'owner'),list=nested?ownerList(ir,g.owner):{items:ir.body,order:[]};

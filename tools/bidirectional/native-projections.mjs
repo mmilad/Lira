@@ -59,13 +59,15 @@ export function lowerNativeSignedNumbers(ir){
 }
 
 export const isStrictGroupedExpression = n => objectNode(n) && ["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group"].includes(n.kind);
-const checkedProjection = n => exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isBareReturnedArrowMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareReturnedArrow");
+export const hasBareReturnedArrowMetadata=n=>contains(n,isBareReturnedArrowMetadata);
+const checkedProjection = n => isBareReturnedArrowMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -126,6 +128,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictExpressionReadMode]=[strictExpressionProfile,strictDefaultExpressionProfile].includes(ir.module.tsTrivia?.exprSyntax);
     options[strictDefaultExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
+    options[strictBareReturnedArrowReadMode]=ir.module.tsTrivia?.returnArrowSyntax===strictBareReturnedArrowProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -147,3 +150,17 @@ export const strictExpressionReadMode=Symbol("checked native expression grouping
 // LIRA-194: prior v1 expression documents must not newly admit defaults.
 export const strictDefaultExpressionProfile="authored-groups-defaults-v2";
 export const strictDefaultExpressionReadMode=Symbol("checked native parameter default grouping reader");
+
+
+// LIRA-222: a bare direct returned block arrow has no expression wrapper.
+// Only the private checked statement candidate can request that spelling.
+// Metadata remains on the semantic return, not on the structured lambda.
+export const strictBareReturnedArrowProfile="bare-returned-block-arrow-v1";
+export const strictBareReturnedArrowReadMode=Symbol("checked bare returned block arrow");
+const bareReturnedArrowCandidates=new WeakSet();
+export function strictBareReturnedArrowCandidate(value){
+  if(!exactFields(value,["op","value","bareReturnedArrow"])||value.op!=="return"||value.bareReturnedArrow!==true||value.value?.kind!=="lambda"||value.value.receiver!=="lexical"||!Array.isArray(value.value.body)||Object.hasOwn(value.value,"expression")||Object.hasOwn(value.value,"typeParams"))throw Error("Invalid strict bare returned block arrow");
+  const candidate={op:"return",value:value.value};
+  bareReturnedArrowCandidates.add(candidate);return candidate;
+}
+export const isStrictBareReturnedArrowCandidate=n=>objectNode(n)&&bareReturnedArrowCandidates.has(n);
