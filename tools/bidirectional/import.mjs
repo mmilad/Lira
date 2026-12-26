@@ -2047,8 +2047,23 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     // Recovered source/global declarations may not masquerade as an absent
     // external or genuine selected symbol. This check is read-only and local
     // to the named bindings of the proved site.
-    const names=new Set(["globalThis","Headers","RequestInit","undefined",tn,...(!unresolved?["Record"]:[])]);
-    function conflicts(statements,global=false){const bad=id=>!!id&&ts.isIdentifier(id)&&names.has(id.text)&&(diagnosedName(id)||diagnostics.some(d=>d.code===2567&&d.start===id.getStart(file)&&d.end===id.end)||global);return statements.some(s=>{if(s===provenGlobal)return false;if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return conflicts(s.body.statements,true);if(ts.isModuleDeclaration(s)||ts.isTypeAliasDeclaration(s)||ts.isInterfaceDeclaration(s)||ts.isClassDeclaration(s)||ts.isEnumDeclaration(s)||ts.isFunctionDeclaration(s))return bad(s.name);if(ts.isVariableStatement(s))return s.declarationList.declarations.some(d=>bindingNames(d.name).some(bad));if(ts.isImportDeclaration(s)){const cl=s.importClause,b=cl?.namedBindings;return !!cl&&(bad(cl.name)||!!b&&(ts.isNamespaceImport(b)?bad(b.name):b.elements.some(e=>bad(e.name))));}if(ts.isImportEqualsDeclaration(s))return bad(s.name);return false;});}
+    const typeNames=new Set(["globalThis","Headers","RequestInit",tn,...(!unresolved?["Record"]:[])]),valueNames=new Set(["globalThis","Headers","undefined"]),names=new Set([...typeNames,...valueNames]);
+    function conflicts(statements,global=false){
+      const diagnosed=id=>diagnosedName(id)||diagnostics.some(d=>d.code===2567&&d.start===id.getStart(file)&&d.end===id.end);
+      const bad=(id,set)=>!!id&&ts.isIdentifier(id)&&set.has(id.text)&&(global||diagnosed(id));
+      return statements.some(s=>{
+        if(s===provenGlobal)return false;
+        if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return conflicts(s.body.statements,true);
+        if(ts.isModuleDeclaration(s))return !!s.name&&ts.isIdentifier(s.name)&&names.has(s.name.text)&&(diagnosed(s.name)||global&&valueNames.has(s.name.text));
+        if(ts.isTypeAliasDeclaration(s)||ts.isInterfaceDeclaration(s))return bad(s.name,typeNames);
+        if(ts.isClassDeclaration(s)||ts.isEnumDeclaration(s))return bad(s.name,names);
+        if(ts.isFunctionDeclaration(s))return bad(s.name,valueNames);
+        if(ts.isVariableStatement(s))return s.declarationList.declarations.some(d=>bindingNames(d.name).some(id=>bad(id,valueNames)));
+        if(ts.isImportDeclaration(s)){const cl=s.importClause,b=cl?.namedBindings,badImport=id=>bad(id,names);return !!cl&&(badImport(cl.name)||!!b&&(ts.isNamespaceImport(b)?badImport(b.name):b.elements.some(e=>badImport(e.name))));}
+        if(ts.isImportEqualsDeclaration(s))return bad(s.name,names);
+        return false;
+      });
+    }
     if(conflicts(file.statements))return null;
     return lambda;
   }
