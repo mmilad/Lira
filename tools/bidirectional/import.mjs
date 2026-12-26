@@ -2006,13 +2006,16 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(!hookDecl||hookSymbol.declarations.length!==1||!selected(p0.type.typeName,hookDecl)||!selected(p1.type?.typeName,hookDecl)||!typeName||p0.name.text===p1.name.text||!required||required.declarations?.length!==1||required.declarations[0].getSourceFile().fileName!=="lib.es5.d.ts"||!ts.isTypeAliasDeclaration(required.declarations[0])||required.declarations[0].getText()!=="type Required<T> = {\n    [P in keyof T]-?: T[P];\n};")return null;
     // A diagnosed source type declaration in the global lexical scope can
     // recover to the library alias despite TS2300. Reject that actual type
-    // binder, not an unrelated value name or nested/use-site diagnostic.
-    function recoveredRequiredBinder(statements){
-      const bad=id=>!!id&&strictIdentifier(id)&&id.text==="Required"&&diagnosedName(id);
+    // binder (including a global enum, TS2567), not an unrelated value
+    // name or nested/use-site diagnostic. The library type alias cannot
+    // merge with a source global type declaration.
+    function recoveredRequiredBinder(statements,global=false){
+      const bad=id=>!!id&&strictIdentifier(id)&&id.text==="Required"&&(global||diagnosedName(id)||diagnostics.some(d=>d.code===2567&&d.start===id.getStart(file)&&d.end===id.end));
       return statements.some(s=>{
-        if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return recoveredRequiredBinder(s.body.statements);
+        if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return recoveredRequiredBinder(s.body.statements,true);
         if(ts.isInterfaceDeclaration(s)||ts.isTypeAliasDeclaration(s)||ts.isClassDeclaration(s)||ts.isEnumDeclaration(s))return bad(s.name);
-        if(ts.isImportDeclaration(s)){const cl=s.importClause,b=cl?.namedBindings;return !!cl&&(cl.isTypeOnly&&(bad(cl.name)||!!b&&ts.isNamespaceImport(b)&&bad(b.name))||!!b&&ts.isNamedImports(b)&&b.elements.some(e=>(cl.isTypeOnly||e.isTypeOnly)&&bad(e.name)));}
+        if(ts.isImportDeclaration(s)){const cl=s.importClause,b=cl?.namedBindings;return !!cl&&((global||cl.isTypeOnly)&&(bad(cl.name)||!!b&&ts.isNamespaceImport(b)&&bad(b.name))||!!b&&ts.isNamedImports(b)&&b.elements.some(e=>(global||cl.isTypeOnly||e.isTypeOnly)&&bad(e.name)));}
+        if(ts.isImportEqualsDeclaration(s))return (global||s.isTypeOnly)&&bad(s.name);
         return false;
       });
     }
