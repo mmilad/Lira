@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b007-85c4-700c-82f6-0c6e72fdb001",
+  "number": 218,
+  "title": "Design direct native FunctionType parameter JSDoc with exact comma boundaries (GitHub #116)",
+  "kind": "feature",
+  "description": "Actual date-fns locale/types.ts Parameter docs [1977,2016),[2036,2066) direct FormatDistanceTokenFn ts.type_alias→ts.function /body/5/type/params/0..1, param spans [2019,2032),[2069,2102), FunctionType [1973,2115). Exact explicit open paren and comma separator outside prior parameter span, trailing comma [2102,2103); require deliberate actual SyntaxList and punctuation-aware gap start after proven comma.end, not broad existing whitespace gap normalization. Direct top-level native alias only, name/type/optional/rest/spans/return and doc object/ordinal exact, no constructor/method/arrow/nested contexts. Design and independent evidence before implementation; strict old v3/AST/dx/link/JSON/maps unchanged.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
+  "acceptance": [
+    {
+      "text": "Plan exact compiler separator and generated gap proof without broad punctuation or trivia normalization, actual two residual docs and negative controls",
+      "met": false
+    },
+    {
+      "text": "Scoped independent implementation criteria preserve strict gates and previous readers, no broader parameter claims.",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-26T01:46:52.740Z",
+  "updatedAt": "2026-12-26T01:47:04.581Z",
+  "why": "Two actual remaining locale FunctionType docs have different comma-delimited ownership and require separate proof."
+}

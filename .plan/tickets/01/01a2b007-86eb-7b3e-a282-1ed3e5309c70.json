@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b007-86eb-7b3e-a282-1ed3e5309c70",
+  "number": 219,
+  "title": "Design bounded constructor parameter-property documentation ownership (GitHub #116)",
+  "kind": "feature",
+  "description": "Actual VS Code arrays.ts doc [23277,23369), compiler Constructor /body/62/members/1 [23262,23445), parameter /params/0 [23372,23437) modeled ts.parameter_property public readonly iterate function type. Distinct from type-only alias params; exact constructor root and actual parameter NodeArray punctuation, modifier/type/name/ordinal and preserved runtime initialization/receiver semantics, no generic parameter owner. Design-only first, preserve prior opaque parameter-property semantics and strict raw AST/dx/link/source maps/old reader. No broader class field or arbitrary nesting.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2af37-5fc4-7142-ab64-26b1883a84b5",
+  "acceptance": [
+    {
+      "text": "Prove actual compiler owner and precise constructor parameter-property separation with explicit protected runtime/diagnostic/old reader controls before product claim.",
+      "met": false
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/116"
+  ],
+  "createdAt": "2026-12-26T01:46:53.035Z",
+  "updatedAt": "2026-12-26T01:47:04.725Z",
+  "why": "The actual VS Code constructor parameter-property is runtime-bearing and must not be conflated with type-only parameters."
+}
