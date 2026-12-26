@@ -5,42 +5,52 @@
   "title": "Preserve proven interface and type-property native documentation gaps (GitHub #116)",
   "kind": "feature",
   "description": "LEX-03.jsdoc/comments. Bounded strict genuine named identifier direct PropertySignature documentation only in actual terminal top-level InterfaceDeclaration matching shared define/interface or native ts.interface at /body/i/members, or actual top-level TypeAliasDeclaration with direct TypeLiteralNode matching native ts.type_alias→ts.type_literal at /body/i/type/members. Prove unique exact compiler root and type spans, direct braces and actual member NodeArray, all direct modeled sibling paths/spans/order and explicit semicolon terminals. Right property exact compiler name/readonly/optional/type and genuine actual doc object parent/range/text/ordinal, all sequential attachments complete. Doc-bearing gap only, ordinary mixed allowed only if exact proof, refuse special annotation/directive spellings anywhere new gap. Exclude plain shared record.fields with missing member spans, opaque/unproved or quoted/computed/method/index/call/construct/recursive or nested type members, unattached/ordinary-only/trailing/internal docs, comma/ASI. Existing exact retained opaque coverage, old reader/version/default and all strict compiler raw AST/dx/link/project/reimport and directive gates unchanged. No global docRootKinds/importer widening. Authentic pinned 62 full-source default-model attachments (date-fns locale/types.ts 35, src/types.ts 27) only count as recovered if actual strict candidate admission measured, not manual preflight or isolated opaque. locale first [320,378), src/types earlier construct signature and fp earlier call signature separate, locale unrelated parameter docs remain separately refused. No broad reported 64-file or whole-file promise.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
-  "labels": [],
+  "labels": [
+    "verified"
+  ],
   "properties": {},
   "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
   "acceptance": [
     {
       "text": "Exact direct shared/native interface and native direct alias type-literal compiler root/braces/NodeArray, unique all sibling spans/order and explicit semicolon, right named property model/name/readonly/optional/type exact with actual compiler doc object/range/ordinal and complete multiple docs, authored Unicode BOM CRLF and original/generated UTF16 source maps",
-      "met": false
+      "met": true
     },
     {
       "text": "Actual strict checked source/registered/JSON replay and compile preserve raw AST including doc attachments, diagnostic/link and supplied project parity, no invented runtime member facts or original provenance, existing bare-vs-trivia compiler gate unchanged",
-      "met": false
+      "met": true
     },
     {
       "text": "Refuse unattached/ambiguous/unsupported/ordinary-only/internal/trailing/opaque/recursive/record.fields/other member docs, comma or ASI, protected directive and mixed ordinary/doc annotation, forged owner/path/index/ordinal/text/order with precise range where applicable, no broad importer/docRootKinds expansion",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing accepted exact retained text, ordinary and declaration docs and legacy default behavior unchanged, actual archived previous v3 reader exact old accepted docs and explicit refusal of new direct property gap, no schema/API change",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact-head review and hosted strict15, current/history pins/frozen/closed/date-fns/type-fest, ordered actual49/current actual6/SDK evidence preserved or reviewed successor, report measured strict admission/refusal on authentic pinned full source, distinguish 62 potential from actual admitted and unrelated contexts.",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/116"
   ],
   "createdAt": "2026-12-25T21:59:30.525Z",
-  "updatedAt": "2026-12-26T01:31:30.935Z",
+  "updatedAt": "2026-12-26T01:44:38.049Z",
   "why": "About 64 first refusals at type/interface properties are a distinct compiler owner family after header/import.",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-26T01:31:30.839Z",
-    "expiresAt": "2026-12-26T03:31:30.839Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact direct property JSDoc independently approved and hosted strict integration passed. 62 actual docs strictly reprint in preserved-context copies excluding only known unrelated blockers; unmodified whole-file refusals remain visible. No schema/API/pin change.",
+    "verifiedBy": "Independent exact product review and hosted strict15, full1145/1145 actual Chrome and five scoped tests, archive/current/history pins intact, actual49/6 unchanged, package52 and Node/Deno parity.",
+    "changedFiles": [
+      "test/api/strict-property-jsdoc.test.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "6de8c43de8d6dfb44e8c5d4534f0e5cffe760c8e"
+    ]
+  },
+  "completedAt": "2026-12-26T01:44:37.773Z"
 }
