@@ -147,7 +147,7 @@ export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression; operator?: 
 /** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
 export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; bareTypedDefaultBlockInstanceofInitializer?: true; operator?: "instanceof"; text?: string }
 /** LIRA-124: TypeScript-only native values. Object entries are ordered, not writes to IR members. */
-export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression }
+export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression; bareGenericRestBlockInOperand?: true }
 export interface NativeNullish { kind: "ts.nullish"; left: Expression; right: Expression; operator?: "??" }
 export type NativeObjectKey = { form: "name" | "string"; text: string } | { form: "number"; value: number };
 export type NativeObjectProperty =
@@ -199,7 +199,7 @@ export type Expression =
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
   | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; bareGenericRestBlockUnaryOperand?: true; operator?: "!" | "-"; text?: string }
-  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; bareTypedDefaultBlockConditionGroup?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
+  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; bareTypedDefaultBlockConditionGroup?: true; bareGenericRestBlockAndCondition?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression; questionToken?: "?"; colonToken?: ":" }
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
@@ -348,6 +348,7 @@ export interface NativeSourceTrivia {
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
+  genericRestBlockCompoundConditionSyntax?: "direct-generic-rest-block-compound-condition-v1";
   genericRestBlockUnaryOperandSyntax?: "direct-generic-rest-block-unary-operand-v1";
   genericRestBlockArrowSyntax?: "direct-generic-rest-block-arrow-v1";
   typedDefaultBlockArrowSyntax?: "direct-typed-default-block-arrow-v1";

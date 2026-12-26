@@ -135,13 +135,17 @@ const isGenericRestBlockArrowProjection=n=>isGenericRestBlockArrowMetadata(n)&&n
 export const isGenericRestBlockUnaryOperandMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareGenericRestBlockUnaryOperand");
 export const hasGenericRestBlockUnaryOperandMetadata=n=>contains(n,isGenericRestBlockUnaryOperandMetadata);
 const isGenericRestBlockUnaryOperandProjection=n=>isGenericRestBlockUnaryOperandMetadata(n)&&n.kind==="unary"&&n.bareGenericRestBlockUnaryOperand===true;
-const checkedProjection = n => isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isGenericRestBlockAndConditionMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareGenericRestBlockAndCondition");
+export const isGenericRestBlockInOperandMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareGenericRestBlockInOperand");
+export const hasGenericRestBlockCompoundConditionMetadata=n=>contains(n,x=>isGenericRestBlockAndConditionMetadata(x)||isGenericRestBlockInOperandMetadata(x));
+const isGenericRestBlockCompoundConditionProjection=n=>isGenericRestBlockAndConditionMetadata(n)&&n.kind==="binary"&&n.bareGenericRestBlockAndCondition===true||isGenericRestBlockInOperandMetadata(n)&&n.kind==="ts.in"&&n.bareGenericRestBlockInOperand===true;
+const checkedProjection = n => isGenericRestBlockCompoundConditionProjection(n) || isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -226,6 +230,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     options[strictObjectPredicateArrowReadMode]=ir.module.tsTrivia?.objectPredicateArrowSyntax===strictObjectPredicateArrowProfile;
     options[strictObjectRecordArrowReadMode]=ir.module.tsTrivia?.objectRecordArrowSyntax===strictObjectRecordArrowProfile;
+    options[strictGenericRestBlockCompoundConditionReadMode]=ir.module.tsTrivia?.genericRestBlockCompoundConditionSyntax===strictGenericRestBlockCompoundConditionProfile;
     options[strictGenericRestBlockUnaryOperandReadMode]=ir.module.tsTrivia?.genericRestBlockUnaryOperandSyntax===strictGenericRestBlockUnaryOperandProfile;
     options[strictGenericRestBlockArrowReadMode]=ir.module.tsTrivia?.genericRestBlockArrowSyntax===strictGenericRestBlockArrowProfile;
     options[strictBlockCompoundConditionReadMode]=ir.module.tsTrivia?.blockCompoundConditionSyntax===strictBlockCompoundConditionProfile;
@@ -535,6 +540,11 @@ export const strictGenericRestBlockUnaryOperandProfile="direct-generic-rest-bloc
 export const strictGenericRestBlockUnaryOperandReadMode=Symbol("checked direct generic rest block unary operand");
 const genericRestBlockUnaryOperandCandidates=new WeakSet();
 export const isStrictGenericRestBlockUnaryOperandCandidate=n=>objectNode(n)&&genericRestBlockUnaryOperandCandidates.has(n);
+export const strictGenericRestBlockCompoundConditionProfile="direct-generic-rest-block-compound-condition-v1";
+export const strictGenericRestBlockCompoundConditionReadMode=Symbol("checked direct generic rest block compound condition");
+const genericRestBlockAndCandidates=new WeakSet(),genericRestBlockInCandidates=new WeakSet();
+export const isStrictGenericRestBlockAndConditionCandidate=n=>objectNode(n)&&genericRestBlockAndCandidates.has(n);
+export const isStrictGenericRestBlockInOperandCandidate=n=>objectNode(n)&&genericRestBlockInCandidates.has(n);
 const genericRestBlockArrowCandidates=new WeakSet();
 export const isStrictGenericRestBlockArrowCandidate=n=>objectNode(n)&&genericRestBlockArrowCandidates.has(n);
 export function strictGenericRestBlockArrowCandidate(value){
@@ -549,5 +559,19 @@ export function strictGenericRestBlockArrowCandidate(value){
     const {bareGenericRestBlockUnaryOperand,...bare}=u;genericRestBlockUnaryOperandCandidates.add(bare);reset.condition=bare;
   }
   if(hasGenericRestBlockUnaryOperandMetadata(candidate))throw Error("Invalid strict generic rest block unary operand site");
+  if(hasGenericRestBlockCompoundConditionMetadata(candidate)){
+    const inner=outer?.else?.[0],pair=inner?.then?.[0],recursive=pair?.body?.[0],and=recursive?.condition,inc=and?.right,pat=pair?.pattern,parts=pat?.elements,k=parts?.[0]?.target?.name,v=parts?.[1]?.target?.name,acc=candidate.body[0].name,pred=inner?.condition?.callee?.name;
+    const ref=(x,name)=>typeof name==="string"&&exactFields(x,["kind","name"])&&x.kind==="ref"&&x.name===name;
+    if(loop.body?.length!==1||outer?.op!=="if"||outer.else?.length!==1||inner?.op!=="if"||inner.then?.length!==3||pair?.op!=="ts.for_of"||pair.mode!=="let"||pair.body?.length!==2||pat?.kind!=="ts.array_pattern"||parts?.length!==2||!parts.every(x=>x.kind==="ts.binding_element"&&x.target?.kind==="ts.binding_name")||recursive?.op!=="if"||recursive.else!==null||recursive.then?.length!==1||and?.kind!=="binary"||and.op!=="and"||and.left?.kind!=="call"||!ref(and.left.callee,pred)||and.left.args?.length!==1||!ref(and.left.args[0],v)||inc?.kind!=="ts.in"||!ref(inc.left,k)||!ref(inc.right,acc))throw Error("Invalid strict generic rest block compound condition owner");
+    if(isGenericRestBlockInOperandMetadata(inc)){
+      if(!exactFields(inc,["kind","left","right","bareGenericRestBlockInOperand"])||inc.bareGenericRestBlockInOperand!==true)throw Error("Invalid strict generic rest block in operand");
+      const {bareGenericRestBlockInOperand,...bare}=inc;genericRestBlockInCandidates.add(bare);and.right=bare;
+    }
+    if(isGenericRestBlockAndConditionMetadata(and)){
+      if(!exactFields(and,["kind","op","left","right","bareGenericRestBlockAndCondition"])||and.bareGenericRestBlockAndCondition!==true)throw Error("Invalid strict generic rest block AND condition");
+      const {bareGenericRestBlockAndCondition,...bare}=and;genericRestBlockAndCandidates.add(bare);recursive.condition=bare;
+    }
+  }
+  if(hasGenericRestBlockCompoundConditionMetadata(candidate))throw Error("Invalid strict generic rest block compound condition site");
   genericRestBlockArrowCandidates.add(candidate);return candidate;
 }
