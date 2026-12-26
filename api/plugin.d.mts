@@ -53,8 +53,11 @@ export type PortableAdmissionV1<R extends PortableRevisionV1 = R1> =
   | { readonly ok: true; readonly snapshot: PortableSnapshotV1<R>; readonly issues: readonly Readonly<Issue>[] }
   | { readonly ok: false; readonly snapshot: null; readonly issues: readonly Readonly<Issue>[] };
 /** Checked admission to one portable writer contract, r1 unless requested. */
-export function preparePortableV1<R extends PortableRevisionV1 = R1>(input: { from: "lira" | "json"; source: string }, options?: {
-  documentVersion?: 1; contractRevision?: R;
+export function preparePortableV1(input: { from: "lira" | "json"; source: string }, options?: {
+  documentVersion?: 1; contractRevision?: R1;
+}): PortableAdmissionV1<R1>;
+export function preparePortableV1<R extends PortableRevisionV1>(input: { from: "lira" | "json"; source: string }, options: {
+  documentVersion?: 1; contractRevision: R;
 }): PortableAdmissionV1<R>;
 
 export const PLUGIN_API_VERSION: 1;
