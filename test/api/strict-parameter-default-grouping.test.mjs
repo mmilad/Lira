@@ -81,14 +81,15 @@ test('archived v1/v2 and all four previous v3 marker forms reimport with exact o
 });
 
 if(process.env.LIRA_FROZEN_CACHE)test('actual pinned arraysFind default parameter root and complete isolated function strictly reprint; three unrelated whole-file roots refuse',()=>{
+ // LIRA-239: the same historical actual source now passes the full raw AST gate.
  const m=JSON.parse(fs.readFileSync(new URL('../frozen/typescript-slices.json',import.meta.url))),slice=m.slices.find(s=>s.id==='vscode-arrays'),f=slice.files.find(f=>f.path.endsWith('/arraysFind.ts')),bytes=fs.readFileSync(path.join(process.env.LIRA_FROZEN_CACHE,slice.id,slice.commit,f.path));assert.equal(bytes.length,f.bytes);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),f.sha256);
  const source=bytes.toString('utf8'),file=compileUnit(source).file,start=604,end=860,oldFn=file.statements[2],param=oldFn.parameters[2],initial=param.initializer;assert.deepEqual([oldFn.getStart(file),oldFn.end,initial.getStart(file),initial.end],[start,end,701,717]);assert.equal(initial.getText(file),'array.length - 1');
  const isolated=source.slice(start,end),r=keep(isolated),out=convert({from:'ts',source:isolated,...strict},{target:'ts',sourceMap:true});assert.ok(out.ok);assert.equal(r.before.ir.module.tsTrivia.typeSyntax,'function-binders-v1');assert.equal(r.before.ir.module.tsTrivia.exprSyntax,profile);
  const key='/body/0/params/2/default',node=at(r.before.ir,key);assert.deepEqual(node,{kind:'ts.grouped_binary',operator:'-',left:{kind:'member',parts:['array','length']},right:{kind:'literal',type:'number',value:1},text:'array.length - 1'});assert.deepEqual(r.before.spans[key],{start:701-start,end:717-start});
  const of=compileUnit(isolated).file,gf=compileUnit(r.code).file,op=of.statements[0].parameters[2].initializer,gp=gf.statements[0].parameters[2].initializer;
  assert.deepEqual(raw(op),raw(gp));assertRange(r,of,gf,key,op,gp,out.files[0].map);assertRange(r,of,gf,key+'/operator',op.operatorToken,gp.operatorToken,out.files[0].map);assert.equal(r.before.links.find(x=>x.at===key+'/left').binding,'/body/0/params/0');
- const whole=roundTrip(source,undefined,strict);assert.ok(whole.before.ir);assert.equal(whole.ok,false);assert.match(whole.errors[0].message,/original native AST/);assert.equal(whole.before.ir.module.tsTrivia.exprSyntax,profile);
+ const whole=roundTrip(source,undefined,strict);assert.ok(whole.before.ir);assert.ok(whole.ok,JSON.stringify(whole.errors));assert.deepEqual(whole.before.ir,whole.after.ir);assert.deepEqual(whole.before.links,whole.after.links);assert.equal(whole.before.ir.module.tsTrivia.exprSyntax,profile);
  const candidate=emit(whole.before.ir,'ts');assert.ok(candidate.code);const gen=compileUnit(candidate.code).file;const children=n=>{const out=[];ts.forEachChild(n,x=>{out.push(x);});return out;},mismatches=[];
  (function walk(a,b,p){if(!a||!b||a.kind!==b.kind||(!ts.isSourceFile(a)&&typeof a.text==='string'&&a.text!==b.text)){mismatches.push([p,a.getStart(file),a.end]);return;}const xs=children(a),ys=children(b);assert.equal(xs.length,ys.length,p);xs.forEach((v,i)=>walk(v,ys[i],p+'/'+i));})(file,gen,'');
- assert.equal(whole.before.ir.module.tsTrivia.whileConditionSyntax,"direct-while-condition-v1");assert.deepEqual(mismatches,[['/11/6/0/0/2',5844,5871]]);
+ assert.equal(whole.before.ir.module.tsTrivia.whileConditionSyntax,"direct-while-condition-v1");assert.equal(whole.before.ir.module.tsTrivia.comparatorArrowSyntax,"direct-comparator-arrow-v1");assert.deepEqual(mismatches,[]);
 });
