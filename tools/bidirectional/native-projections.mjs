@@ -65,13 +65,15 @@ export const isUnbracedThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"unbracedT
 export const hasUnbracedThenMetadata=n=>contains(n,isUnbracedThenMetadata);
 export const isBareAssignmentRhsMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareAssignmentRhs");
 export const hasBareAssignmentRhsMetadata=n=>contains(n,isBareAssignmentRhsMetadata);
-const checkedProjection = n => isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+export const isBareArrowArgumentMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareArrowArgument");
+export const hasBareArrowArgumentMetadata=n=>contains(n,isBareArrowArgumentMetadata);
+const checkedProjection = n => isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -141,6 +143,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadConditionReadMode]=ir.module.tsTrivia?.overloadConditionSyntax===strictOverloadConditionProfile;
     options[strictOverloadReturnReadMode]=ir.module.tsTrivia?.overloadReturnSyntax===strictOverloadReturnProfile;
     options[strictOverloadAssignmentReadMode]=ir.module.tsTrivia?.overloadAssignmentSyntax===strictOverloadAssignmentProfile;
+    options[strictOverloadArrowArgumentReadMode]=ir.module.tsTrivia?.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -215,3 +218,12 @@ export function strictUnbracedThenCandidate(value){
   unbracedThenCandidates.add(candidate);return candidate;
 }
 export const isStrictUnbracedThenCandidate=n=>objectNode(n)&&unbracedThenCandidates.has(n);
+
+// LIRA-228: a proved direct bare lexical array-binding callback argument.
+// Only checked reimport may request this narrowly branded arrow spelling.
+export const strictOverloadArrowArgumentProfile="direct-overload-array-arrow-argument-v1";
+export const strictOverloadArrowArgumentReadMode=Symbol("checked direct overload array arrow argument");
+export function strictBareArrowArgumentCandidate(value){
+  if(!exactFields(value,["kind","receiver","params","returns","expression","bareArrowArgument","text"])||value.kind!=="lambda"||value.receiver!=="lexical"||value.bareArrowArgument!==true||value.returns!==null||value.params?.length!==1||value.params[0]?.kind!=="ts.binding_parameter"||value.expression?.kind!=="call")throw Error("Invalid strict bare arrow argument");
+  return strictExpressionCandidate(value.text);
+}
