@@ -144,6 +144,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadReturnReadMode]=ir.module.tsTrivia?.overloadReturnSyntax===strictOverloadReturnProfile;
     options[strictOverloadAssignmentReadMode]=ir.module.tsTrivia?.overloadAssignmentSyntax===strictOverloadAssignmentProfile;
     options[strictOverloadArrowArgumentReadMode]=ir.module.tsTrivia?.overloadArrowArgumentSyntax===strictOverloadArrowArgumentProfile;
+    options[strictOverloadConditionSuffixReadMode]=ir.module.tsTrivia?.overloadConditionSuffixSyntax===strictOverloadConditionSuffixProfile;
     if(!base)options.sourceTrivia="preserve";
   }
   return options;
@@ -227,3 +228,8 @@ export function strictBareArrowArgumentCandidate(value){
   if(!exactFields(value,["kind","receiver","params","returns","expression","bareArrowArgument","text"])||value.kind!=="lambda"||value.receiver!=="lexical"||value.bareArrowArgument!==true||value.returns!==null||value.params?.length!==1||value.params[0]?.kind!=="ts.binding_parameter"||value.expression?.kind!=="call")throw Error("Invalid strict bare arrow argument");
   return strictExpressionCandidate(value.text);
 }
+
+// LIRA-229: independent checked ordinary scalar condition suffix trivia.
+// Earlier overload condition/assignment documents do not activate it.
+export const strictOverloadConditionSuffixProfile="direct-overload-condition-suffix-v1";
+export const strictOverloadConditionSuffixReadMode=Symbol("checked direct overload condition suffix trivia");
