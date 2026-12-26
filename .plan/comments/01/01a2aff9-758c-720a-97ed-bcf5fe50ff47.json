@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2aff9-758c-720a-97ed-bcf5fe50ff47",
+  "ticketId": "01a2af37-5bdd-7c08-a4dc-1c1bb7e42735",
+  "body": "Team handoff | plan-only assignment | Dot | independent reviewer after product | implement only from published plan merge. Exact develop eb89cfefcf22606dfed17a21b99f13979bc08759. Independent preflights matched TS5.9.3 direct property attachment and all sibling spans: 62 pinned candidate docs in 22 interfaces, locale/types.ts 35 (24 native +11 shared), src/types.ts 27 native. Locale /body/1 root [292,894), first [320,378), named code member [381,394), seven explicit-semicolon docs. Full source manual property-only insertion feasibility, not actual strict admission, earlier src/types construct and fp call docs separate, locale parameter docs [1977,2016) and [2036,2066) outside scope. 12 isolated default roots become opaque due missing semantic context, never count as recovered. Direct native type alias authored exact spans, plain record alias no spans excluded. Bounded terminal owner paths and genuine doc-bearing named property only. All strict compiler AST/dx/link and prior reader gates remain binding. No product edits or other claim.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T01:31:31.084Z"
+}
