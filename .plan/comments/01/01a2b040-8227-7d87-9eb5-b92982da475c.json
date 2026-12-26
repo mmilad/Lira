@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b040-8227-7d87-9eb5-b92982da475c",
+  "ticketId": "01a2b007-883a-7038-823f-67955c20879e",
+  "body": "Published develop3370d210 post-LIRA223, independently matched read-only preflights. Unmodified first refusal ordinary comment [250,274); mask only comment strict full raw AST/dx/link parity. Actual owner [55,319), return [129,317), arrow [136,316), Block [156,316), all three direct child source spans and explicit semicolon exact. Manual insertion of original gap [245,279) into generated [257,260) exact ordinary whitespace yields full original raw AST/dx parity, ordinary token [262,286), default lexical links and masked strict reimport full IR/links exact; actual supplied project 28 links/14 edges and raw diagnostics [] unchanged, graph equal. Authored mixed CRLF/astral line/block receiver and deferred callback runtime [0,17,[9]], AST/dx/links exact. Prior strict unsupported ASI/grouped/doc/special cases measured and protected directive route unchanged. Existing LIRA222 marker sufficient, no new profile needed, no expected current24/historical39 pin impact. Implementation only after this plan published, independent exact product review+hosted strict gate required; no broad owner expansion.",
+  "author": "Dot",
+  "createdAt": "2026-12-26T02:49:07.367Z"
+}
