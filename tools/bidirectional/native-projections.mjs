@@ -238,6 +238,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
     options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
     options[strictDirectElseChildReadMode]=ir.module.tsTrivia?.elseChildSyntax===strictDirectElseChildProfile;
+    options[strictDirectElseComparatorReadMode]=ir.module.tsTrivia?.elseComparatorSyntax===strictDirectElseComparatorProfile;
     options[strictDirectElseChainReadMode]=ir.module.tsTrivia?.elseChainSyntax===strictDirectElseChainProfile;
     options[strictDirectElseIfReadMode]=ir.module.tsTrivia?.elseIfSyntax===strictDirectElseIfProfile;
     options[strictDirectElseIfArmsReadMode]=ir.module.tsTrivia?.directElseIfArmsSyntax===strictDirectElseIfArmsProfile;
@@ -381,6 +382,8 @@ export const strictDirectElseChildProfile="direct-else-child-v1";
 export const strictDirectElseChildReadMode=Symbol("checked direct else child ownership");
 // Consecutive direct edges are a separate profile, not an extension of the
 // historical single-edge reader. Candidates still use the same private brand.
+export const strictDirectElseComparatorProfile="direct-else-own-numeric-comparator-v1";
+export const strictDirectElseComparatorReadMode=Symbol("checked direct else own numeric comparator");
 export const strictDirectElseChainProfile="direct-else-chain-v1";
 export const strictDirectElseChainReadMode=Symbol("checked consecutive direct else children");
 export const hasDirectElseChainMetadata=n=>contains(n,v=>v?.op==="if"&&v.directElseChild===true&&v.else?.length===1&&v.else[0]?.directElseChild===true);
