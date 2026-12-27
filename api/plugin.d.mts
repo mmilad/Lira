@@ -67,6 +67,8 @@ export interface PortableSnapshotV1<R extends PortableRevisionV1 = R1> {
   readonly features: readonly { readonly keyword: string; readonly path: string }[];
   readonly provenance: {
     readonly input: "source" | "json";
+    /** The language of the program in `text`. Paths, spans and links refer to it. */
+    readonly language: "lira" | "typescript";
     readonly text: string;
     readonly spans: Readonly<Record<string, Readonly<Span>>>;
     readonly links: readonly Readonly<Link>[];

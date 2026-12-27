@@ -2,6 +2,7 @@ import {createHash} from "node:crypto";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {cases,projects,jsonCases} from "../fixtures/lira-189-matrix-cases.mjs";
+import {withOriginalRefusal} from "./lira-207-refusal.mjs";
 export const digest=value=>createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export const compiler={module:"NodeNext",moduleResolution:"NodeNext",target:"ES2022",strict:true,lib:["lib.es2022.d.ts"]};
 const nativeOptions={target:["ts","json","facts","keywords"],sourceMap:true};
@@ -58,10 +59,10 @@ export async function collectMatrix(root) {
   return {units,maps,jsons,calls};
 }
 export function receipts(result) {
-  return {units:result.units.map(({case:c,legacy,native,mixed,json,legacyJson})=>({
-    id:c.id,cases:c.cases,fixture:digest(c),legacy:digest(legacy),native:digest(native),mixed:digest(mixed),json:digest(json),legacyJson:digest(legacyJson)
+  return {units:result.units.map(({case:c,input,legacy,native,mixed,json,legacyJson})=>({
+    id:c.id,cases:c.cases,fixture:digest(c),legacy:digest(legacy),native:digest(native),mixed:digest(withOriginalRefusal(mixed,input,"matrix-probe")),json:digest(json),legacyJson:digest(legacyJson)
   })), maps:result.maps.map(({case:c,original,native,legacy,virtual,results})=>({
     id:c.id,cases:c.cases,fixture:digest(c),original:digest(original),native:digest(native),legacy:digest(legacy),virtual:digest(virtual),
     files:Object.entries(results).map(([name,x])=>({name,native:digest(x.native),legacy:digest(x.legacy)}))
-  })),jsons:result.jsons.map(({case:c,input,legacy,native,mixed})=>({id:c.id,cases:c.cases,fixture:digest(c),input:digest(input),legacy:digest(legacy),native:digest(native),mixed:digest(mixed)})),calls:result.calls};
+  })),jsons:result.jsons.map(({case:c,input,legacy,native,mixed})=>({id:c.id,cases:c.cases,fixture:digest(c),input:digest(input),legacy:digest(legacy),native:digest(native),mixed:digest(withOriginalRefusal(mixed,input,"matrix-probe"))})),calls:result.calls};
 }

@@ -1191,3 +1191,14 @@ See section 13 of the [external writer RFC](external-plugin-api-rfc.md) for the 
 - Only call expressions are added. In this contract functions have no effects, so a call statement would do nothing until `void` functions or `print` are added.
 - r4 proves the primitive type of every value, not only of initializers and assignments. A function name is therefore never a value. The earlier revisions admit `return g` for a function `g`, which is not valid TypeScript, and stay as published.
 - A refusal by an older revision names the first later revision that admits the whole program, or none.
+
+### 2026-12-27 - TypeScript input for external writers (LIRA-207, issue 108)
+
+An external writer accepts TypeScript source when the `typescript` reader is registered. milad approved building this step in the Claude project on 2026-12-26 ("Both, more code first", where "both" includes TypeScript and Python input). Its integration follows the same review and authorization as r2 to r4. Python input is a separate later step.
+
+- The host uses the built-in `lira` writer and the existing contract admission. The portable program must have the same nodes at the same paths as the TypeScript program, so original ranges stay valid.
+- The contracts do not change, and existing writers need no opt-in. `provenance.language` names the language of `provenance.text`.
+- A program with any TypeScript error is refused for external writers, because Lira accepts some programs that TypeScript rejects.
+- The LIRA-189 receipts stay frozen. They recorded one fixed refusal for external writers; the tests put that issue back before they compare, so all other result data is still proved unchanged.
+
+See section 14 of the [external writer RFC](external-plugin-api-rfc.md).

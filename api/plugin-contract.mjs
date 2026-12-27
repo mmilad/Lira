@@ -5,6 +5,7 @@ import { parse } from "./index.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { issue } from "../tools/bidirectional/issues.mjs";
+import { lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { keywordsOf } from "../tools/keywords.mjs";
 import { freeze, position } from "./plugin-data.mjs";
 
@@ -275,9 +276,12 @@ function primitiveError(ir, contract) {
 // token. Report the precise failing IR path and its nearest real source span;
 // do not invent subexpression offsets or source spans for JSON documents.
 function unprovedRefusal(error, unit) {
-  let at = error.path;
+  return freeze({ ok: false, snapshot: null, issues: [issue("api", "plugin-contract-incompatible", error.message, { path: error.path, ...nearestRange(unit, error.path) })] });
+}
+function nearestRange(unit, path) {
+  let at = path;
   while (at && !unit.spans[at]) at = at.slice(0, at.lastIndexOf("/"));
-  return freeze({ ok: false, snapshot: null, issues: [issue("api", "plugin-contract-incompatible", error.message, { path: error.path, ...range(unit, at) })] });
+  return range(unit, at);
 }
 
 function refusal(message, path, code = "plugin-contract-incompatible", unit) {
@@ -331,16 +335,61 @@ export function preparePortableV1(input, options = {}) {
   return admit(input, options);
 }
 
+function negotiate(options, contract) {
+  options = plainRecord(options, ["documentVersion", "contractRevision"]);
+  if (options.documentVersion !== undefined && options.documentVersion !== 1) return { refused: refusal("This contract requires document version 1.", undefined, "ir-version-not-representable") };
+  const requested = options.contractRevision;
+  contract ??= requested === undefined ? portableV1 : contracts.find(c => c.revision === requested);
+  if (!contract) return { refused: refusal("Unsupported contract revision") };
+  if (requested !== undefined && requested !== contract.revision) return { refused: refusal(`Unsupported contract revision: the writer accepts ${contract.revision}.`) };
+  return { contract };
+}
+
+/** LIRA-207: admission of a checked TypeScript unit. `portable` is the result
+ * of the built-in Lira writer for that same unit, so there is no second
+ * conversion. The program is admitted as Lira text, and its original ranges
+ * stay valid because both IRs must have the same nodes at the same paths. */
+export function admitTypeScript(unit, portable, options, contract) {
+  try {
+    const { refused } = negotiate(options, contract);
+    if (refused) return refused;
+    // JSON input has reconstructed TypeScript ranges, never original ones.
+    const fromJSON = unit.jsonSource !== undefined;
+    const relocate = issues => freeze({ ok: false, snapshot: null, issues: issues.filter(i => i.blocking).map(({ code, message, path, keyword }) =>
+      issue("api", code, message, { ...(path === undefined ? {} : { path }), ...(keyword === undefined ? {} : { keyword }), ...(fromJSON || path === undefined ? {} : nearestRange(unit, path)) })) });
+    if (!portable.files.length) return relocate(portable.issues.map(i => ({ ...i, code: "plugin-contract-incompatible",
+      message: i.keyword ? `Contract ${contract.revision} does not include ${i.keyword}.` : i.message })));
+    const admission = admit({ from: "lira", source: portable.files[0].code }, options, contract);
+    if (!admission.ok) return relocate(admission.issues);
+    // LIRA-51: Lira accepts some programs that TypeScript rejects. No contract
+    // has imports or globals, so every compiler diagnostic is about the program.
+    const diagnostics = unit.issues.filter(i => i.code === "ts-diagnostic");
+    if (diagnostics.length) return relocate(diagnostics.map(i => ({ ...i, blocking: true, code: "plugin-contract-incompatible",
+      message: `An external writer requires a type-correct program. TS${i.tsCode}: ${i.message}` })));
+    const { document } = admission.snapshot;
+    const native = lowerNativeSignedNumbers(unit.ir), { sourceKind, ...module } = native.module;
+    if (!equalData(withoutIds({ ...native, module }), withoutIds(document.ir))) return refusal("The portable program does not match the TypeScript program.");
+    return freeze({ ...admission, issues: unit.issues, snapshot: { ...admission.snapshot, provenance: {
+      input: fromJSON ? "json" : "source", language: "typescript", text: fromJSON ? unit.jsonSource : unit.source,
+      spans: fromJSON ? {} : unit.spans, links: unit.links } } });
+  } catch (error) {
+    return refusal(error.message, error.path);
+  }
+}
+// IDs are derived by each reader and carry no program meaning.
+function withoutIds(value) {
+  if (Array.isArray(value)) return value.map(withoutIds);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "id").map(([key, child]) => [key, withoutIds(child)]));
+}
+
 /** Admission for one writer's contract. Without a contract, the requested
  * revision selects it and the first revision stays the default. */
 export function admit(input, options, contract) {
   try {
-    options = plainRecord(options, ["documentVersion", "contractRevision"]);
-    if (options.documentVersion !== undefined && options.documentVersion !== 1) return refusal("This contract requires document version 1.", undefined, "ir-version-not-representable");
-    const requested = options.contractRevision;
-    contract ??= requested === undefined ? portableV1 : contracts.find(c => c.revision === requested);
-    if (!contract) return refusal("Unsupported contract revision");
-    if (requested !== undefined && requested !== contract.revision) return refusal(`Unsupported contract revision: the writer accepts ${contract.revision}.`);
+    const negotiated = negotiate(options, contract);
+    if (negotiated.refused) return negotiated.refused;
+    contract = negotiated.contract;
     input = plainRecord(input, ["from", "source"]);
     if (typeof input.source !== "string" || !["lira", "json"].includes(input.from)) return refusal("Expected portable source or JSON input");
     const { from, source } = input;
@@ -372,7 +421,7 @@ export function admit(input, options, contract) {
     if (!again.ok || !equalData(again.ir, document.ir)) return refusal("Contract payload does not survive checked decoding");
     return freeze({ ok: true, snapshot: {
       contract, document, features,
-      provenance: { input: from === "lira" ? "source" : "json", text: source, spans: unit.spans, links: unit.links },
+      provenance: { input: from === "lira" ? "source" : "json", language: "lira", text: source, spans: unit.spans, links: unit.links },
     }, issues: unit.issues });
   } catch (error) {
     return refusal(error.message, error.path);

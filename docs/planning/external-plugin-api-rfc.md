@@ -268,9 +268,9 @@ execution remain out of scope. Implementation is scheduled separately.
 On 2026-12-26, the owner authorized integrating PR #188 for `if` and `else`
 in r2, and separately authorized integrating PR #196 for local variables,
 constants and assignment in r3, subject to independent review and verification.
-Further revisions, including r4 calls, and TypeScript/Python input for external
-writers (LIRA-207, issue 108) remain design proposals requiring separate owner
-approval. No implementation or sequencing commitment is made for those proposals.
+The r4 calls followed in PR #202. TypeScript input for external writers
+(LIRA-207, issue 108) is described in section 14. Python input and further
+revisions remain design proposals.
 
 **Contract identity.** A step publishes a new frozen descriptor with its own
 revision, catalog and pinned digest. It contains everything the previous one
@@ -290,7 +290,7 @@ that includes it. A malformed document is refused by field, as before.
 | 0 | r1 | functions with returned expressions | published, unchanged |
 | 1 | r2 | `if` and `else` | published in PR #188 |
 | 2 | r3 | local variables, constants and assignment | published in PR #196 |
-| 3 | r4 | calls between functions of the module | implemented, integration subject to review and owner authorization |
+| 3 | r4 | calls between functions of the module | published in PR #202 |
 | later | open | loops, `void` functions, lists, classes | design proposal; concrete writer and owner approval required |
 
 Each step has positive, refusal and runtime tests, plus a consumer that runs
@@ -302,6 +302,28 @@ would have the same problem at the next release. A negotiated list of revisions
 in `accepts` would leave the writer to find out which IR it received; a writer
 that wants more constructs can accept the newer revision instead, because it
 includes the older one.
+
+## 14. TypeScript input for external writers (LIRA-207, issue 108)
+
+milad approved building TypeScript and Python input in the Claude project on
+2026-12-26 ("Both, more code first"). This is the TypeScript step. Its
+integration follows the same review and authorization as r2 to r4.
+
+1. The registered TypeScript reader reads the source once.
+2. The built-in `lira` writer turns the checked unit into portable Lira or
+   refuses. There is no second converter.
+3. That program is admitted against the contract the writer accepts.
+4. Any TypeScript diagnostic refuses the request for external writers.
+5. The host compares the native and the portable IR without IDs, the source
+   profile and the spelling of signed number literals. Any other difference
+   refuses the request. Equal paths are what keeps the original ranges valid.
+
+No contract descriptor changes. Existing writers need no opt-in, because they
+only receive data inside their contract. The SDK still loads no parser.
+
+**Alternatives not taken.** A native TypeScript contract would expose the
+internal IR of the reader. A second lowering inside the SDK could disagree with
+the built-in Lira output.
 
 ## References
 
