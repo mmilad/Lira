@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b4df-ce85-798e-aa51-50a21912c359",
+  "number": 254,
+  "title": "Audit STMT-02 coverage using a reusable per-feature checklist",
+  "kind": "task",
+  "description": "Apply the owner-directed checklist in docs/planning/typescript-feature-matrix.md before further native product feature work. Audit the six existing stable P1 case IDs STMT-02.if-else, STMT-02.while, STMT-02.for-of-plain-const, STMT-02.c-style-for, STMT-02.per-iteration-let, STMT-02.break-continue. The TypeScript-native profile currently lists this family as inventory_only, zero explicit variants. Establish reviewed legal variant/applicability scope with expected structured support, authentic opaque preservation, explicit refusal or deferred-by-approved-profile separately. Reuse actual named test/subcontrol assertions first; map each scoped applicable axis and identify only genuine missing discriminating controls, without counting route samples, repeated tests or receipt counts as completion. Record the current Ky generic-rest-block direct else-if as a missing structural variant under LIRA-214 and STMT-02.if-else, not a separate corpus-file task. LIRA-195 and LIRA-111 are historic bounded controls, LIRA-189 is lifecycle route parity, LIRA-253 is prior compound grouping. These relationships are references, not duplicate implementation assignments. This first ticket is an audit/plan-only work package; subsequent product work is authorized via the existing scoped tasks after review. Do not edit product, tests, matrix JSON statuses/evidence, companion policy, evidence machinery or existing ticket status in this planning package.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The owner wants development to follow semantic feature checklists rather than chasing incidental corpus differences or test counts. Existing strong controls can be reused before adding tests, while making real unmet variants visible.",
+  "acceptance": [
+    {
+      "text": "All six stable case IDs mapped to existing exact named assertions/subcontrols and historical bounded tickets with applicable axes and actual evidence limitations, rather than duplicated fixtures",
+      "met": false
+    },
+    {
+      "text": "Reviewed explicit legal variant/applicability and expected native outcomes per case with reasoned exclusions only through accepted profile policy, no self-certification and portable scope separate",
+      "met": false
+    },
+    {
+      "text": "Concrete missing assertion or behavior gaps prioritized as a coherent checklist, including Ky else-if under the existing LIRA-214 variant, with no arbitrary corpus progression or new implementation assignment",
+      "met": false
+    },
+    {
+      "text": "Practical progress per case complete/partial/open/deferred grounded in actual reviewed evidence and no readiness claim, P0 obligations and lifecycle route samples distinguished",
+      "met": false
+    },
+    {
+      "text": "Independent review of the audit against exact published base and existing tests before any product task begins, no product/test/evidence/status changes in this planning package",
+      "met": false
+    }
+  ],
+  "createdAt": "2026-12-27T00:21:36.005Z",
+  "updatedAt": "2026-12-27T00:21:36.005Z"
+}
