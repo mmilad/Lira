@@ -175,9 +175,9 @@ test('existing native member, call, index and ordinary optional access preserve 
     assert.deepEqual(b.diagnostics,[]);assert.deepEqual(r.after.diagnostics,[]);assert.deepEqual(fingerprint(b.diagnostics),fingerprint(r.after.diagnostics));
     runtime(run(source));runtime(run(r.code));
     const req={from:'ts',source,...strict},out=convert(req,{target:['ts','json'],sourceMap:true});
-    assert.ok(out.ok,JSON.stringify(out.issues));assert.deepEqual(out,registered.convert(req,{target:['ts','json'],sourceMap:true}));
+    assert.ok(out.ok,JSON.stringify(out.issues));assert.deepEqual(out,registered.convert(req,{target:['ts','json'],sourceMap:true}));assert.equal(out.files[0].code,r.code);
     assert.deepEqual(importJSON(out.files[1].code).ir,b.ir);assert.deepEqual(importJSON(serializeIR(b.ir).code).ir,b.ir);
-    const free=compile(b.ir,{target:'ts',sourceMap:true});assert.ok(free.ok);assert.deepEqual(raw(free.files[0].code),raw(source));assert.deepEqual(free.files[0].map,out.files[0].map.map(({source,...m})=>m));
+    const free=compile(b.ir,{target:'ts',sourceMap:true});assert.ok(free.ok);assert.equal(free.files[0].code,out.files[0].code);assert.deepEqual(raw(free.files[0].code),raw(source));assert.deepEqual(free.files[0].map,out.files[0].map.map(({source,...m})=>m));
     const original=compilerNodes(source,c),printed=compilerNodes(r.code,c),actual=out.files[0].map;
     assert.equal(actual.length,maps);assert.deepEqual(Object.keys(original.nodes).sort(),Object.keys(b.spans).sort());
     assert.deepEqual(Object.keys(printed.nodes).sort(),Object.keys(r.after.spans).sort());
