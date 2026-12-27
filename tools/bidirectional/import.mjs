@@ -2400,7 +2400,11 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     if(!topLevelBinaryInitializerMode)return [];
     actualExpressionComments??=compilerComments(file);
     const dx=n=>diagnostics.some(d=>d.start<n.end&&n.getStart(file)<d.end);
-    const commented=n=>actualExpressionComments.some(c=>c.pos<n.end&&n.getStart(file)<c.end);
+    // Existing native trivia gates own leading and same-line trailing
+    // comments. This packet is deliberately comment-free at the declaration,
+    // including the historical raw-AST refusal with an actual file head.
+    const reserved=moduleMarker(source)?.[0].length??0;
+    const commented=n=>actualExpressionComments.some(c=>!(c.pos===0&&c.end<=reserved)&&(c.pos<n.end&&n.getFullStart()<c.end||c.pos>=n.end&&/^[ \t]*$/u.test(source.slice(n.end,c.pos))));
     const real=(n,k,spell)=>n?.kind===k&&n.getText(file)===spell;
     function selected(id,d){
       if(!id||!d||!strictIdentifier(id)||diagnosedName(id))return false;
