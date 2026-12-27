@@ -210,6 +210,27 @@ test("the fourth revision adds calls between functions of the module", () => {
     assert.deepEqual([...new Set(issues.map(i => i.keyword))].sort(), keywords);
     for (const i of issues) assert.equal(i.message, `Contract ${contract.revision} does not include ${i.keyword}. Contract lira.portable.v1.${i.keyword === "stmt.if" ? "r2" : "r4"} does.`);
   }
+
+  // Retain the former minimal call-refusal fixture independently of the
+  // larger program: only r4 admits it, and admission does not execute it.
+  const self = fn("return f(a, b)"), selfUnit = parse(self);
+  assert.equal(selfUnit.ok, true, JSON.stringify(selfUnit.issues));
+  for (const input of [self, json({ version: 1, ir: selfUnit.ir }), json(selfUnit.ir)]) {
+    for (const { revision } of [portableV1, portableV1R2, portableV1R3]) {
+      const denied = preparePortableV1(input, { contractRevision: revision });
+      assert.equal(denied.ok, false);
+      assert.equal(denied.snapshot, null);
+      assert.deepEqual(denied.issues, [{ origin: "api", code: "plugin-contract-incompatible", severity: "error", blocking: true,
+        message: `Contract ${revision} does not include expr.call. Contract lira.portable.v1.r4 does.`, path: "/body/0/body/0/value", keyword: "expr.call" }]);
+    }
+    const admitted = preparePortableV1(input, R4);
+    assert.equal(admitted.ok, true, JSON.stringify(admitted.issues));
+    assert.deepEqual(admitted.issues, []);
+    assert.equal(admitted.snapshot.contract.revision, portableV1R4.revision);
+    assert.deepEqual(admitted.snapshot.document, { version: 1, ir: selfUnit.ir });
+    assert.deepEqual(admitted.snapshot.features, keywordsOf(selfUnit.ir));
+    assert.deepEqual(admitted.snapshot.features.filter(f => f.keyword === "expr.call"), [{ keyword: "expr.call", path: "/body/0/body/0/value" }]);
+  }
 });
 
 test("the fourth revision admits a function name only as a checked callee", () => {
