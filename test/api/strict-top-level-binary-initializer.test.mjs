@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
-import {strictTopLevelBinaryInitializerReadMode} from '../../tools/bidirectional/native-projections.mjs';
+import {strictTopLevelBinaryInitializerReadMode,strictTopLevelConditionalInitializerReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,librarySources,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';
@@ -118,7 +118,10 @@ test('ordinary top-level const binary initializers preserve actual precedence, p
     'const f=()=>1+2;','export const x=1+"a";','export const x=0x1+2;',
   ];
   for(const s of [...oldExact,...negative]){
-    const current=importTypeScript(s,undefined,strict),prior=importTypeScript(s,undefined,old);assert.deepEqual(current,prior,s);assert.equal(current.ir?.module.tsTrivia?.topLevelBinaryInitializerSyntax,undefined,s);
+    // Preserve the actual packet1 negative under the genuine old conditional
+    // reader mode. The now-proved literal is a current positive in packet2.
+    const packet1=s==='export const x=true?1:2;'?{[strictTopLevelConditionalInitializerReadMode]:false}:{};
+    const current=importTypeScript(s,undefined,{...strict,...packet1}),prior=importTypeScript(s,undefined,{...old,...packet1});assert.deepEqual(current,prior,s);assert.equal(current.ir?.module.tsTrivia?.topLevelBinaryInitializerSyntax,undefined,s);
     if(oldExact.includes(s))assert.ok(roundTrip(s,undefined,strict).ok,s);
     for(const target of ['json',['ts','json']]){const req={from:'ts',source:s,...strict};assert.deepEqual(convert(req,{target,sourceMap:true}),registered.convert(req,{target,sourceMap:true}),s);}
   }
