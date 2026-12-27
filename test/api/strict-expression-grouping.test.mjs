@@ -7,6 +7,7 @@ import {convert,compile,roundTrip} from '@mmilad/lira/typescript';
 import {parse as portableParse} from '@mmilad/lira';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
 import {emitTypeScript} from '../../tools/emitters.mjs';
+import {strictOrdinaryExpressionArrowBodyReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';
@@ -53,7 +54,10 @@ test('native expression facts and runtime preserve receiver and once-only short-
 
 test('unsupported syntax and contexts remain existing mode or explicitly refuse, with no new comment coverage or raw writer bypass',()=>{
  const sources=['function f(a:number,b:number){return (a??b)+1;}','function f(a:number,b:number){return a**b;}','function f(a:number,b:number){return a==b;}','function f(a:number,b:number){return a+(b as number);}','function f(a:number){return a?.toString()+1;}','function f(a:number){return (a+1).toString();}','function f(a:number){return (a+1,2);}','function f(a:number){return new Number(a+1);}','function f(a:number){return a+/* keep */1;}','function f(a:number){return a+(()=>1)();}','const f=(a:number)=>a+1;','class C{constructor(a:number){let x=a+1;}}','class C{get x(){return 1+2;}}','function f(a:number){if(a)return a+1;return a;}','function f(a:number){for(let i=0;i<a+1;i++){} }','function f(a:number){while(a+1){} }','function f(a:number){return a??1||2;}','function f(a:number){return a+;}'];
- for(const s of sources){const p=importTypeScript(s,undefined,strict);assert.equal(p.ir?.module.tsTrivia.exprSyntax,undefined,s);if(p.ir){const legacy=importTypeScript(s);assert.deepEqual(p.ir.body,legacy.ir.body,s);}else assert.ok(p.errors.length,s);}
+ // LIRA-196 packet2 progresses only this genuine former negative; preserve
+ // the exact former expression-grouping mode. Current native proof lives in
+ // the dedicated shared arrow-body test.
+ for(const s of sources){const p=importTypeScript(s,undefined,s==='const f=(a:number)=>a+1;'?{...strict,[strictOrdinaryExpressionArrowBodyReadMode]:false}:strict);assert.equal(p.ir?.module.tsTrivia.exprSyntax,undefined,s);if(p.ir){const legacy=importTypeScript(s);assert.deepEqual(p.ir.body,legacy.ir.body,s);}else assert.ok(p.errors.length,s);}
  const comment=importTypeScript('function f(a:number){return a+/* real */1;}',undefined,strict);assert.equal(comment.ir,null);assert.match(comment.errors[0].message,/internal comment/);
  const string=keep('function f(a:string){return a+"/* not a comment */";}');assert.equal(string.before.ir.module.tsTrivia.exprSyntax,profile);assert.deepEqual(string.before.ir.module.tsTrivia.covered,[]);
  const newIR=keep('function f(a:number){return a+1;}').before.ir;assert.throws(()=>emitTypeScript(newIR),/compiler validation/);

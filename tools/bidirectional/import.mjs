@@ -6,7 +6,7 @@ import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker, compilerComments } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal, overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mjs";
-import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictConstructorBinderProfile, strictConstructorBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, strictBareReturnedArrowProfile, strictBareReturnedArrowReadMode, strictReturnedArrowConditionalProfile, strictReturnedArrowConditionalReadMode, strictUnbracedThenProfile, strictUnbracedThenReadMode, strictOverloadConditionProfile, strictOverloadConditionReadMode, strictOverloadReturnProfile, strictOverloadReturnReadMode, strictOverloadAssignmentProfile, strictOverloadAssignmentReadMode, strictOverloadArrowArgumentProfile, strictOverloadArrowArgumentReadMode, strictOverloadConditionSuffixReadMode, strictOverloadBareCallProfile, strictOverloadBareCallReadMode, strictOverloadBareCallHeadReadMode, strictDirectElseIfProfile, strictDirectElseIfReadMode, strictDirectElseIfArmsProfile, strictDirectElseIfArmsReadMode, strictPredicateInstanceofProfile, strictPredicateInstanceofReadMode, strictOverloadGuardProfile, strictOverloadGuardReadMode, strictEachArrowProfile, strictEachArrowReadMode, strictBooleanGuardProfile, strictBooleanGuardReadMode, strictCompoundBooleanReturnProfile, strictCompoundBooleanReturnReadMode, strictWhileConditionProfile, strictWhileConditionReadMode, strictComparatorArrowProfile, strictComparatorArrowReadMode, strictObjectPredicateArrowProfile, strictObjectPredicateArrowReadMode, strictObjectRecordArrowProfile, strictObjectRecordArrowReadMode, strictGenericConditionalReturnProfile, strictGenericConditionalReturnReadMode, strictRestValidatorArrowProfile, strictRestValidatorArrowReadMode, strictTypedDefaultBlockArrowProfile, strictTypedDefaultBlockArrowReadMode, strictConstructorAssertionArgumentProfile, strictConstructorAssertionArgumentReadMode, signedLiteralReadMode, signedClauseReadMode } from "./native-projections.mjs";
+import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictConstructorBinderProfile, strictConstructorBinderReadMode, strictNestedCallbackBinderProfile, strictNestedCallbackBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictTopLevelBinaryInitializerProfile, strictTopLevelBinaryInitializerReadMode, strictTopLevelConditionalInitializerProfile, strictTopLevelConditionalInitializerReadMode, strictTopLevelUnaryInitializerProfile, strictTopLevelUnaryInitializerReadMode, strictRawTemplateProfile, strictRawTemplateReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, strictBareReturnedArrowProfile, strictBareReturnedArrowReadMode, strictReturnedArrowConditionalProfile, strictReturnedArrowConditionalReadMode, strictUnbracedThenProfile, strictUnbracedThenReadMode, strictOverloadConditionProfile, strictOverloadConditionReadMode, strictOverloadReturnProfile, strictOverloadReturnReadMode, strictOverloadAssignmentProfile, strictOverloadAssignmentReadMode, strictOverloadArrowArgumentProfile, strictOverloadArrowArgumentReadMode, strictOverloadConditionSuffixReadMode, strictOverloadBareCallProfile, strictOverloadBareCallReadMode, strictOverloadBareCallHeadReadMode, strictDirectElseIfProfile, strictDirectElseIfReadMode, strictDirectElseIfArmsProfile, strictDirectElseIfArmsReadMode, strictPredicateInstanceofProfile, strictPredicateInstanceofReadMode, strictOverloadGuardProfile, strictOverloadGuardReadMode, strictEachArrowProfile, strictEachArrowReadMode, strictBooleanGuardProfile, strictBooleanGuardReadMode, strictCompoundBooleanReturnProfile, strictCompoundBooleanReturnReadMode, strictWhileConditionProfile, strictWhileConditionReadMode, strictComparatorArrowProfile, strictComparatorArrowReadMode, strictObjectPredicateArrowProfile, strictObjectPredicateArrowReadMode, strictObjectRecordArrowProfile, strictObjectRecordArrowReadMode, strictGenericConditionalReturnProfile, strictGenericConditionalReturnReadMode, strictRestValidatorArrowProfile, strictRestValidatorArrowReadMode, strictTypedDefaultBlockArrowProfile, strictTypedDefaultBlockArrowReadMode, strictConstructorAssertionArgumentProfile, strictConstructorAssertionArgumentReadMode, strictBlockInstanceofInitializerProfile, strictBlockInstanceofInitializerReadMode, strictBlockCompoundConditionProfile, strictBlockCompoundConditionReadMode, strictGenericRestBlockArrowProfile, strictGenericRestBlockArrowReadMode, strictGenericRestBlockUnaryOperandProfile, strictGenericRestBlockUnaryOperandReadMode, strictGenericRestBlockCompoundConditionProfile, strictGenericRestBlockCompoundConditionReadMode, strictDirectElseChildProfile, strictDirectElseChildReadMode, strictDirectElseChainProfile, strictDirectElseChainReadMode, strictOrdinaryExpressionArrowProfile, strictOrdinaryExpressionArrowReadMode, strictOrdinaryBlockArrowProfile, strictOrdinaryBlockArrowReadMode, strictOrdinaryExpressionArrowBodyProfile, strictOrdinaryExpressionArrowBodyReadMode, signedLiteralReadMode, signedClauseReadMode } from "./native-projections.mjs";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
@@ -415,7 +415,7 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [strictOverloadConditionReadMode]: overloadConditionMode = sourceTrivia==="preserve", [strictOverloadReturnReadMode]: overloadReturnMode = sourceTrivia==="preserve", [strictOverloadAssignmentReadMode]: overloadAssignmentMode = sourceTrivia==="preserve", [strictOverloadArrowArgumentReadMode]: overloadArrowArgumentMode = sourceTrivia==="preserve", [strictOverloadConditionSuffixReadMode]: overloadConditionSuffixMode = sourceTrivia==="preserve", [strictOverloadBareCallReadMode]: overloadBareCallMode = sourceTrivia==="preserve", [strictOverloadBareCallHeadReadMode]: overloadBareCallHeadMode = sourceTrivia==="preserve", [strictDirectElseIfReadMode]: directElseIfMode = sourceTrivia==="preserve", [strictDirectElseIfArmsReadMode]: directElseIfArmsMode = sourceTrivia==="preserve", [strictPredicateInstanceofReadMode]: predicateInstanceofMode = sourceTrivia==="preserve", [strictOverloadGuardReadMode]: overloadGuardMode = sourceTrivia==="preserve", [strictEachArrowReadMode]: eachArrowMode = sourceTrivia==="preserve", [strictBooleanGuardReadMode]: booleanGuardMode = sourceTrivia==="preserve", [strictCompoundBooleanReturnReadMode]: compoundBooleanReturnMode = sourceTrivia==="preserve", [strictWhileConditionReadMode]: whileConditionMode = sourceTrivia==="preserve", [strictComparatorArrowReadMode]: comparatorArrowMode = sourceTrivia==="preserve", [strictObjectPredicateArrowReadMode]: objectPredicateArrowMode = sourceTrivia==="preserve", [strictObjectRecordArrowReadMode]: objectRecordArrowMode = sourceTrivia==="preserve", [strictGenericConditionalReturnReadMode]: genericConditionalReturnMode = sourceTrivia==="preserve", [strictRestValidatorArrowReadMode]: restValidatorArrowMode = sourceTrivia==="preserve", [strictTypedDefaultBlockArrowReadMode]: typedDefaultBlockArrowMode = sourceTrivia==="preserve", [strictConstructorAssertionArgumentReadMode]: constructorAssertionArgumentMode = sourceTrivia==="preserve", [signedLiteralReadMode]: signedMode=true, [signedClauseReadMode]: signedClauseMode=sourceTrivia===undefined } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictNestedCallbackBinderReadMode]: nestedCallbackBinderMode=sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictTopLevelBinaryInitializerReadMode]: topLevelBinaryInitializerMode=sourceTrivia==="preserve", [strictTopLevelConditionalInitializerReadMode]: topLevelConditionalInitializerMode=sourceTrivia==="preserve", [strictTopLevelUnaryInitializerReadMode]: topLevelUnaryInitializerMode=sourceTrivia==="preserve", [strictRawTemplateReadMode]: rawTemplateMode=sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [strictOverloadConditionReadMode]: overloadConditionMode = sourceTrivia==="preserve", [strictOverloadReturnReadMode]: overloadReturnMode = sourceTrivia==="preserve", [strictOverloadAssignmentReadMode]: overloadAssignmentMode = sourceTrivia==="preserve", [strictOverloadArrowArgumentReadMode]: overloadArrowArgumentMode = sourceTrivia==="preserve", [strictOverloadConditionSuffixReadMode]: overloadConditionSuffixMode = sourceTrivia==="preserve", [strictOverloadBareCallReadMode]: overloadBareCallMode = sourceTrivia==="preserve", [strictOverloadBareCallHeadReadMode]: overloadBareCallHeadMode = sourceTrivia==="preserve", [strictDirectElseIfReadMode]: directElseIfMode = sourceTrivia==="preserve", [strictDirectElseIfArmsReadMode]: directElseIfArmsMode = sourceTrivia==="preserve", [strictPredicateInstanceofReadMode]: predicateInstanceofMode = sourceTrivia==="preserve", [strictOverloadGuardReadMode]: overloadGuardMode = sourceTrivia==="preserve", [strictEachArrowReadMode]: eachArrowMode = sourceTrivia==="preserve", [strictBooleanGuardReadMode]: booleanGuardMode = sourceTrivia==="preserve", [strictCompoundBooleanReturnReadMode]: compoundBooleanReturnMode = sourceTrivia==="preserve", [strictWhileConditionReadMode]: whileConditionMode = sourceTrivia==="preserve", [strictComparatorArrowReadMode]: comparatorArrowMode = sourceTrivia==="preserve", [strictObjectPredicateArrowReadMode]: objectPredicateArrowMode = sourceTrivia==="preserve", [strictObjectRecordArrowReadMode]: objectRecordArrowMode = sourceTrivia==="preserve", [strictGenericConditionalReturnReadMode]: genericConditionalReturnMode = sourceTrivia==="preserve", [strictRestValidatorArrowReadMode]: restValidatorArrowMode = sourceTrivia==="preserve", [strictTypedDefaultBlockArrowReadMode]: typedDefaultBlockArrowMode = sourceTrivia==="preserve", [strictConstructorAssertionArgumentReadMode]: constructorAssertionArgumentMode = sourceTrivia==="preserve", [strictBlockInstanceofInitializerReadMode]: blockInstanceofInitializerMode = sourceTrivia==="preserve", [strictBlockCompoundConditionReadMode]: blockCompoundConditionMode = sourceTrivia==="preserve", [strictGenericRestBlockArrowReadMode]: genericRestBlockArrowMode = sourceTrivia==="preserve", [strictGenericRestBlockUnaryOperandReadMode]: genericRestBlockUnaryOperandMode = sourceTrivia==="preserve", [strictGenericRestBlockCompoundConditionReadMode]: genericRestBlockCompoundConditionMode = sourceTrivia==="preserve", [strictDirectElseChildReadMode]: directElseChildMode=sourceTrivia==="preserve", [strictDirectElseChainReadMode]: directElseChainMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowReadMode]: ordinaryExpressionArrowMode=sourceTrivia==="preserve", [strictOrdinaryBlockArrowReadMode]: ordinaryBlockArrowMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowBodyReadMode]: ordinaryExpressionArrowBodyMode=sourceTrivia==="preserve", [signedLiteralReadMode]: signedMode=true, [signedClauseReadMode]: signedClauseMode=sourceTrivia===undefined } = {}) {
   if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
@@ -436,7 +436,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // Build plain data first, then assign addresses once the full tree exists.
   const origins = new WeakMap();
   const typeContext = createTypeReadContext({file, checker, diagnostics}, origins);
-  const strictBinders=new WeakSet(),strictConstructorBinders=new WeakMap(),strictExpressions=new WeakSet(),strictDefaults=new WeakSet(),strictBareReturns=new WeakSet(),strictReturnedConditionals=new WeakSet(),strictUnbracedThens=new WeakMap(),strictOverloadConditions=new WeakMap(),strictOverloadReturns=new WeakMap(),strictOverloadAssignments=new WeakMap(),strictOverloadArrowArguments=new WeakMap(),strictDirectElseIfConditions=new WeakMap(),directElseIfPriorRoots=new WeakMap(),predicateInstanceofSites=new WeakMap(),predicatePriorRoots=new WeakMap(),guardPriorRoots=new WeakMap(),strictOverloadGuards=new WeakMap(),typeSyntaxLeaves=new WeakMap(),expressionSyntaxLeaves=new WeakMap();
+  const strictBinders=new WeakSet(),strictConstructorBinders=new WeakMap(),strictNestedCallbackBinders=new WeakMap(),strictExpressions=new WeakSet(),strictDefaults=new WeakSet(),strictBareReturns=new WeakSet(),strictReturnedConditionals=new WeakSet(),strictUnbracedThens=new WeakMap(),strictOverloadConditions=new WeakMap(),strictOverloadReturns=new WeakMap(),strictOverloadAssignments=new WeakMap(),strictOverloadArrowArguments=new WeakMap(),strictDirectElseIfConditions=new WeakMap(),directElseIfPriorRoots=new WeakMap(),predicateInstanceofSites=new WeakMap(),predicatePriorRoots=new WeakMap(),guardPriorRoots=new WeakMap(),strictOverloadGuards=new WeakMap(),typeSyntaxLeaves=new WeakMap(),expressionSyntaxLeaves=new WeakMap();
   const scopeNames = new Map();
   const references = [];
   const ambiguousNativeSymbols = new Set();
@@ -1992,6 +1992,182 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // LIRA-246: a single outer group facet for this narrowly proved direct
   // typed-default lexical block arrow. Inner expressions and statements are
   // unchanged structured models, rendered by the existing writer.
+  // LIRA-251: the outer initializer only. This finite owner proof does not
+  // select any of the inner expression or else-if grouping decisions.
+  // STMT-02 packet 1: preserve a direct compiler Else→If, not an
+  // authored Block containing an If. Work only on surviving modeled lists.
+  function exactElseChildBlock(n,w){
+    if(!n||!ts.isBlock(n)||!Array.isArray(w)||n.statements.length!==w.length)return false;
+    const c=n.getChildren(file),parts=c[1]?.getChildren(file);
+    return c.length===3&&c[0].kind===K.OpenBraceToken&&c[0].getText(file)==="{"&&c[1].kind===K.SyntaxList&&parts.length===w.length&&c[2].kind===K.CloseBraceToken&&c[2].getText(file)==="}"&&c[2].end===n.end&&w.every((m,i)=>origins.get(m)===n.statements[i]&&parts[i]===n.statements[i]&&n.statements[i].parent===n);
+  }
+  function exactElseChildSite(a,m){
+      if(m?.op!=="if"||origins.get(m)!==a||origins.get(m.condition)!==a.expression||a.expression.parent!==a||a.thenStatement.parent!==a||!exactElseChildBlock(a.thenStatement,m.then)||!!a.elseStatement!==(m.else!==null))return false;
+      const c=a.getChildren(file),real=(t,k,x)=>t?.kind===k&&t.getText(file)===x,blank=(x,y)=>x.end<=y.getStart(file)&&/^\s*$/u.test(source.slice(x.end,y.getStart(file)));
+      return c.length===(a.elseStatement?7:5)&&real(c[0],K.IfKeyword,"if")&&real(c[1],K.OpenParenToken,"(")&&c[2]===a.expression&&real(c[3],K.CloseParenToken,")")&&c[4]===a.thenStatement&&blank(c[3],c[4])&&(!a.elseStatement||real(c[5],K.ElseKeyword,"else")&&c[6]===a.elseStatement&&c[6].parent===a&&blank(c[4],c[5])&&blank(c[5],c[6]));
+  }
+  function directElseChildStructure(n,w){
+    if(!n||!ts.isIfStatement(n)||!n.elseStatement||!ts.isIfStatement(n.elseStatement)||w?.op!=="if"||w.directElseIf||w.unbracedThen||w.else?.length!==1||containsOpaque(w))return false;
+    const inner=n.elseStatement,im=w.else[0];
+    if(inner.elseStatement&&!ts.isBlock(inner.elseStatement))return false;
+    actualExpressionComments??=compilerComments(file);
+    return exactElseChildSite(n,w)&&exactElseChildSite(inner,im)&&n.end===inner.end&&(!inner.elseStatement?im.else===null:exactElseChildBlock(inner.elseStatement,im.else))&&!actualExpressionComments.some(c=>c.pos<n.end&&n.getStart(file)<c.end);
+  }
+  function ordinaryDirectElseChildren(model){
+    const owner=origins.get(model),accepted=[];
+    const selected=(n,d)=>!!n&&!!d&&strictIdentifier(n)&&!diagnosedName(n)&&checker.getSymbolAtLocation(n)?.declarations?.length===1&&checker.getSymbolAtLocation(n).declarations[0]===d;
+    if(!owner||!ts.isFunctionDeclaration(owner)||owner.parent!==file||!owner.name||!selected(owner.name,owner)||owner.asteriskToken||owner.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!owner.body||model?.op!=="define"||model.kind!=="function"||!exactElseChildBlock(owner.body,model.body)||containsOpaque(model)||owner.parameters.length!==model.params?.length||!owner.parameters.every((p,i)=>p.name&&selected(p.name,p)&&p.type&&!p.dotDotDotToken&&!p.questionToken&&!p.initializer&&origins.get(model.params[i])===p)||structurallyDiagnosedHeader(owner)||file.parseDiagnostics?.length||diagnostics.some(d=>d.start<owner.end&&owner.getStart(file)<d.end))return accepted;
+    // TS recovery may split an inconsistent exported overload group into
+    // declaration-local symbols. The read-site symbol alone is insufficient.
+    // Require one genuine ordinary top-level name and its actual visible value.
+    if(checker.resolveName(owner.name.text,owner,ts.SymbolFlags.Value,false)!==checker.getSymbolAtLocation(owner.name)||file.statements.some(x=>x!==owner&&ts.isFunctionDeclaration(x)&&x.name?.text===owner.name.text))return accepted;
+    // A structural marker must not silently activate new binary/grouping
+    // projections. Only existing stable condition roots, with actual value
+    // identity, qualify. Unproved conditions remain on their prior route.
+    function stable(n,m){
+      if(!n||!m||origins.get(m)!==n)return false;
+      if(strictExpressions.has(m))return m.text===n.getText(file);
+      if(m.kind==="literal")return [K.TrueKeyword,K.FalseKeyword,K.NullKeyword,K.StringLiteral,K.NumericLiteral].includes(n.kind);
+      if(m.kind==="ref")return selected(n,checker.getSymbolAtLocation(n)?.declarations?.[0])&&m.name===n.text;
+      if(m.kind==="call")return ts.isCallExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&!n.typeArguments&&!n.arguments.hasTrailingComma&&m.callee?.kind==="ref"&&stable(n.expression,m.callee)&&n.arguments.length===m.args?.length&&n.arguments.every((a,i)=>stable(a,m.args[i]))&&!!checker.getResolvedSignature(n)?.declaration;
+      return false;
+    }
+    function cleanReferences(n,participants=new Set([n,n.elseStatement])){
+      let valid=true;
+      function visit(t){
+        // This is a one-level structural packet, not an admission of
+        // unsupported nested unbraced or chained statements in its arms.
+        if(!participants.has(t)&&ts.isIfStatement(t)&&(!ts.isBlock(t.thenStatement)||t.elseStatement&&!ts.isBlock(t.elseStatement)))valid=false;
+        if((ts.isForStatement(t)||ts.isForOfStatement(t)||ts.isForInStatement(t)||ts.isWhileStatement(t)||ts.isDoStatement(t))&&!ts.isBlock(t.statement))valid=false;
+        if(ts.isIdentifier(t))for(const d of checker.getSymbolAtLocation(t)?.declarations??[])for(const id of d.name?bindingNames(d.name):[])if(diagnosedName(id))valid=false;
+        if(valid)ts.forEachChild(t,visit);
+      }
+      visit(n);return valid;
+    }
+    // Maximal actual direct chain. Every edge must prove the same existing
+    // stable condition and ordinary Block ownership before any marker is set.
+    function chainAt(n,w){
+      if(!directElseChainMode||containsOpaque(w))return null;
+      const participants=new Set(),edges=[];
+      let a=n,m=w;
+      for(;;){
+        if(!a||!m||m.directElseIf||m.unbracedThen||!exactElseChildSite(a,m)||!stable(a.expression,m.condition))return null;
+        participants.add(a);
+        const child=a.elseStatement;
+        if(!child||ts.isBlock(child)){
+          if(child&&!exactElseChildBlock(child,m.else)||!child&&m.else!==null)return null;
+          break;
+        }
+        if(!ts.isIfStatement(child)||m.else?.length!==1||a.end!==child.end)return null;
+        edges.push({n:a,w:m});
+        a=child;m=m.else[0];
+      }
+      actualExpressionComments??=compilerComments(file);
+      if(edges.length<2||actualExpressionComments.some(c=>c.pos<n.end&&n.getStart(file)<c.end)||!cleanReferences(n,participants))return null;
+      return edges;
+    }
+    function walk(block,models){
+      if(!exactElseChildBlock(block,models))return;
+      for(const [i,n] of block.statements.entries()){
+        const w=models[i];
+        if(ts.isIfStatement(n)&&w.op==="if"){
+          if(directElseChildStructure(n,w)&&stable(n.expression,w.condition)&&stable(n.elseStatement.expression,w.else[0].condition)&&cleanReferences(n))accepted.push({n,w});
+          else {
+            const chain=chainAt(n,w);
+            if(chain)accepted.push({chain});
+          }
+          // Do not descend into direct chains or unbraced arms.
+          if(ts.isBlock(n.thenStatement)&&(!n.elseStatement||ts.isBlock(n.elseStatement))){
+            walk(n.thenStatement,w.then);
+            if(n.elseStatement)walk(n.elseStatement,w.else);
+          }
+        }else if(ts.isForStatement(n)&&w.op==="ts.for"||ts.isForOfStatement(n)&&["for","ts.for_of"].includes(w.op)||ts.isWhileStatement(n)&&w.op==="while"){
+          if(ts.isBlock(n.statement))walk(n.statement,w.body);
+        }
+      }
+    }
+    walk(owner.body,model.body);return accepted;
+  }
+  function strictGenericRestBlockArrowSite(ir,model){
+    if(!genericRestBlockArrowMode||model?.op!=="define"||model.kind!=="constant"||model.modifiers?.export!==true||model.type!==undefined)return null;
+    const st=origins.get(model),lambda=model.init,list=st?.declarationList,d=list?.declarations?.[0],arrow=d?.initializer;
+    const real=(n,k,s)=>n?.kind===k&&n.getText(file)===s;
+    const selected=(n,b)=>!!n&&!!b&&strictIdentifier(n)&&!diagnosedName(n)&&checker.getSymbolAtLocation(n)?.declarations?.length===1&&checker.getSymbolAtLocation(n).declarations[0]===b;
+    const dx=(n,end=n.end)=>diagnostics.filter(x=>x.start<end&&n.getStart(file)<x.end);
+    const typeOf=n=>checker.getTypeAtLocation(n),any=t=>t?.flags===ts.TypeFlags.Any;
+    function lib(sym,name,expected){const ds=sym?.declarations;return sym?.name===name&&ds?.length===expected.length&&expected.every(([f,k,start,end])=>ds.filter(x=>x.getSourceFile().fileName===f&&x.kind===k&&x.getStart()===start&&x.end===end).length===1);}
+    const I=K.InterfaceDeclaration,V=K.VariableDeclaration,L="lib.es5.d.ts";
+    const arrayDs=[[L,I,57628,70549],[L,V,70873,70896],["lib.es2015.core.d.ts",I,853,3518],["lib.es2015.iterable.d.ts",I,2710,3130],["lib.es2015.symbol.wellknown.d.ts",I,3117,3361],["lib.es2016.array.include.d.ts",I,853,1208],["lib.es2019.array.d.ts",I,2152,3162],["lib.es2022.array.d.ts",I,853,1105]],arrayCtor=[[L,I,70551,70859],["lib.es2015.core.d.ts",I,3520,4271],["lib.es2015.iterable.d.ts",I,3132,3728],["lib.es2015.symbol.wellknown.d.ts",I,10684,10763]],objDs=[[L,I,4043,5012],[L,V,9862,9887]],objCtor=[[L,I,5014,9780],["lib.es2015.core.d.ts",I,10378,13064],["lib.es2017.object.d.ts",I,853,2472],["lib.es2019.object.d.ts",I,894,1472],["lib.es2022.object.d.ts",I,853,1084]];
+    function globalValue(n,name,ds,ctors,range){if(!n||!strictIdentifier(n)||n.text!==name)return null;const sym=checker.getSymbolAtLocation(n),vd=sym?.valueDeclaration,ctor=vd?.type&&ts.isTypeReferenceNode(vd.type)&&checker.getSymbolAtLocation(vd.type.typeName);return lib(sym,name,ds)&&vd?.getSourceFile().fileName===L&&vd.getStart()===range[0]&&vd.end===range[1]&&lib(ctor,name+"Constructor",ctors)&&[arrow,n].every(scope=>checker.resolveName(name,scope,ts.SymbolFlags.Value,false)===sym&&checker.resolveName(name,scope,ts.SymbolFlags.Type,false)===sym&&checker.resolveName(name+"Constructor",scope,ts.SymbolFlags.Type,false)===ctor)?sym:null;}
+    function mapped(n,w){return !!n&&!!w&&origins.get(w)===n;}
+    function ref(n,w,b){return selected(n,b)&&w?.kind==="ref"&&w.name===b.name.text&&mapped(n,w);}
+    function block(n,models){if(!n||!ts.isBlock(n)||!Array.isArray(models)||n.statements.length!==models.length||!models.every((m,i)=>mapped(n.statements[i],m)&&n.statements[i].parent===n))return false;const t=n.getChildren(file),l=t[1]?.getChildren(file);return t.length===3&&real(t[0],K.OpenBraceToken,"{")&&t[0].end===n.statements.pos&&t[1].kind===K.SyntaxList&&l.length===models.length&&l.every((x,i)=>x===n.statements[i])&&real(t[2],K.CloseBraceToken,"}")&&t[2].end===n.end;}
+    function one(n){if(!n)return null;if(!ts.isParenthesizedExpression(n))return n;const c=n.getChildren(file);return c.length===3&&real(c[0],K.OpenParenToken,"(")&&c[1]===n.expression&&n.expression.parent===n&&real(c[2],K.CloseParenToken,")")&&c[2].end===n.end&&!ts.isParenthesizedExpression(n.expression)?n.expression:null;}
+    function tokenCall(n,count){if(!n||!ts.isCallExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||n.typeArguments||n.arguments.length!==count||n.arguments.hasTrailingComma)return false;const c=n.getChildren(file),l=c[2]?.getChildren(file);return c.length===4&&c[0]===n.expression&&real(c[1],K.OpenParenToken,"(")&&c[2].kind===K.SyntaxList&&l.length===2*count-1&&l.every((x,j)=>j%2?real(x,K.CommaToken,","):x===n.arguments[j/2]&&x.parent===n)&&real(c[3],K.CloseParenToken,")")&&c[3].end===n.end;}
+    function call(n,w,count){return tokenCall(n,count)&&w?.kind==="call"&&w.args?.length===count&&mapped(n,w);}
+    function member(n,w,b,name){if(!n||!ts.isPropertyAccessExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||!strictIdentifier(n.expression)||!real(n.name,K.Identifier,name)||w?.kind!=="member"||w.parts?.length!==2||w.parts[0]!==n.expression.text||w.parts[1]!==name||!mapped(n,w)||b&&!selected(n.expression,b))return false;const z=n.getChildren(file);return z.length===3&&z[0]===n.expression&&real(z[1],K.DotToken,".")&&z[2]===n.name;}
+    function binary(n,k,spell){if(!n||!ts.isBinaryExpression(n)||!real(n.operatorToken,k,spell))return false;const c=n.getChildren(file);return c.length===3&&c[0]===n.left&&c[1]===n.operatorToken&&c[2]===n.right&&n.left.parent===n&&n.right.parent===n;}
+    function semi(n){return real(n?.getLastToken(file),K.SemicolonToken,";")&&n.getLastToken(file).end===n.end;}
+    if(!st||!ts.isVariableStatement(st)||st.parent!==file||st.modifiers?.length!==1||!real(st.modifiers[0],K.ExportKeyword,"export")||!list||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||!d||d.parent!==list||!selected(d.name,d)||model.name!==d.name.text||d.type||d.exclamationToken||!arrow||!ts.isArrowFunction(arrow)||arrow.parent!==d||arrow.modifiers?.length||arrow.typeParameters?.length!==1||arrow.typeParameters.hasTrailingComma||arrow.parameters.length!==1||arrow.parameters.hasTrailingComma||!arrow.type||!ts.isBlock(arrow.body)||file.parseDiagnostics?.length||dx(st,arrow.body.getStart(file)).length||lambda?.kind!=="lambda"||lambda.receiver!=="lexical"||!mapped(arrow,lambda)||lambda.params?.length!==1||lambda.body?.length!==5||lambda.typeParams?.length!==1||lambda.typeBounds||containsOpaque(lambda)||checker.getContextualType(arrow)!==undefined||!block(arrow.body,lambda.body))return null;
+    const tp=arrow.typeParameters[0],p=arrow.parameters[0],pm=lambda.params[0],pt=p.type,ret=arrow.type,arr=pt?.typeName&&checker.getSymbolAtLocation(pt.typeName),u=pt?.typeArguments?.[0],part=u?.types?.[0],partial=part?.typeName&&checker.getSymbolAtLocation(part.typeName);
+    const ac=arrow.getChildren(file),dc=d.getChildren(file),lc=list.getChildren(file),sc=st.getChildren(file),pc=p.getChildren(file);
+    if(sc.length!==3||sc[0].kind!==K.SyntaxList||sc[0].getChildren(file).length!==1||sc[0].getChildren(file)[0]!==st.modifiers[0]||sc[1]!==list||!semi(st)||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==d||dc.length!==3||dc[0]!==d.name||!real(dc[1],K.EqualsToken,"=")||dc[2]!==arrow||ac.length!==10||!real(ac[0],K.LessThanToken,"<")||ac[1].kind!==K.SyntaxList||ac[1].getChildren(file).length!==1||ac[1].getChildren(file)[0]!==tp||!real(ac[2],K.GreaterThanToken,">")||!real(ac[3],K.OpenParenToken,"(")||ac[4].kind!==K.SyntaxList||ac[4].getChildren(file).length!==1||ac[4].getChildren(file)[0]!==p||!real(ac[5],K.CloseParenToken,")")||!real(ac[6],K.ColonToken,":")||ac[7]!==ret||ac[8]!==arrow.equalsGreaterThanToken||!real(ac[8],K.EqualsGreaterThanToken,"=>")||ac[9]!==arrow.body||!selected(tp.name,tp)||tp.constraint||tp.default||tp.modifiers?.length||!selected(p.name,p)||p.name.text==="this"||p.modifiers?.length||p.questionToken||p.initializer||!real(p.dotDotDotToken,K.DotDotDotToken,"...")||!pt||pc.length!==4||pc[0]!==p.dotDotDotToken||pc[1]!==p.name||!real(pc[2],K.ColonToken,":")||pc[3]!==pt||!mapped(p,pm)||pm.name!==p.name.text||pm.rest!==true||lambda.typeParams[0]!==tp.name.text||lambda.returns!==tp.name.text)return null;
+    actualExpressionComments??=compilerComments(file);if(actualExpressionComments.some(c=>c.pos<st.end&&st.getStart(file)<c.end))return null;
+    function ownType(n){return !!n&&ts.isTypeReferenceNode(n)&&!n.typeArguments&&selected(n.typeName,tp);}
+    function generic(n,name,sym){return !!n&&ts.isTypeReferenceNode(n)&&strictIdentifier(n.typeName)&&n.typeName.text===name&&checker.getSymbolAtLocation(n.typeName)===sym&&n.typeArguments?.length===1&&!n.typeArguments.hasTrailingComma;}
+    if(!lib(arr,"Array",arrayDs)||!lib(partial,"Partial",[[L,K.TypeAliasDeclaration,73752,73801]])||checker.resolveName("Partial",arrow,ts.SymbolFlags.Type,false)!==partial||!generic(pt,"Array",arr)||!u||!ts.isUnionTypeNode(u)||u.types.length!==2||!generic(part,"Partial",partial)||!ownType(part.typeArguments[0])||!real(u.types[1],K.UndefinedKeyword,"undefined")||!ownType(ret)||!mapped(pt,pm.type)||pm.type.kind!=="ts.generic"||pm.type.name!=="Array"||pm.type.args?.length!==1||pm.type.args[0]?.kind!=="ts.union"||pm.type.args[0].types?.length!==2||pm.type.args[0].types[0]?.kind!=="ts.generic"||pm.type.args[0].types[0].name!=="Partial"||pm.type.args[0].types[0].args?.length!==1||pm.type.args[0].types[0].args[0]!==tp.name.text||pm.type.args[0].types[1]?.kind!=="ts.undefined")return null;
+    const sig=checker.getSignatureFromDeclaration(arrow),sigs=checker.getSignaturesOfType(typeOf(arrow),ts.SignatureKind.Call);if(sigs.length!==1||sigs[0]!==sig||sig?.declaration!==arrow||sig.parameters.length!==1||sig.parameters[0].valueDeclaration!==p||sig.typeParameters?.length!==1||sig.typeParameters[0]!==typeOf(tp.name)||checker.getReturnTypeOfSignature(sig)!==typeOf(tp.name)||typeOf(ret)!==typeOf(tp.name))return null;
+    const [s0,s1,s2,loop,returnStmt]=arrow.body.statements,[m0,m1,m2,lm,rm]=lambda.body;
+    function decl(s,w,typed){const l=s?.declarationList,q=l?.declarations?.[0];if(!s||!ts.isVariableStatement(s)||s.modifiers?.length||!l||l.getFirstToken(file).kind!==K.LetKeyword||l.declarations.length!==1||!q||!selected(q.name,q)||q.exclamationToken||!semi(s)||!q.initializer||!ts.isObjectLiteralExpression(q.initializer)||q.initializer.properties.length||(typed?!q.type||!real(q.type,K.AnyKeyword,"any"):!!q.type))return null;return w?.op==="define"&&w.kind==="variable"&&w.name===q.name.text&&mapped(s,w)&&w.init?.kind==="map"&&w.init.entries?.length===0&&mapped(q.initializer,w.init)&&(typed?w.type?.kind==="ts.any":w.type===undefined)?q:null;}
+    const acc=decl(s0,m0,true),heads=decl(s1,m1,false),hooks=decl(s2,m2,false);if(!acc||!heads||!hooks)return null;
+    function loopDecl(n,mode){const l=n?.initializer,q=l?.declarations?.[0],z=n?.getChildren(file);return n&&ts.isForOfStatement(n)&&!n.awaitModifier&&l&&ts.isVariableDeclarationList(l)&&l.getFirstToken(file).kind===mode&&l.declarations.length===1&&q&&!q.type&&!q.initializer&&!q.exclamationToken&&z.length===7&&real(z[0],K.ForKeyword,"for")&&real(z[1],K.OpenParenToken,"(")&&z[2]===l&&real(z[3],K.OfKeyword,"of")&&z[4]===n.expression&&real(z[5],K.CloseParenToken,")")&&z[6]===n.statement?q:null;}
+    const src=loopDecl(loop,K.ConstKeyword);if(!src||!selected(src.name,src)||lm.op!=="for"||lm.name!==src.name.text||!ref(loop.expression,lm.iterable,p)||lm.body?.length!==1||!block(loop.statement,lm.body)||!ts.isReturnStatement(returnStmt)||!semi(returnStmt)||rm.op!=="return"||!ref(returnStmt.expression,rm.value,acc))return null;
+    function ifSite(n,w,thenCount,hasElse){if(!n||!ts.isIfStatement(n)||w?.op!=="if"||!mapped(n,w)||!!n.elseStatement!==hasElse||w.then?.length!==thenCount||!block(n.thenStatement,w.then)||(!hasElse&&w.else!==null))return false;const z=n.getChildren(file);return z.length===(hasElse?7:5)&&real(z[0],K.IfKeyword,"if")&&real(z[1],K.OpenParenToken,"(")&&z[2]===n.expression&&real(z[3],K.CloseParenToken,")")&&z[4]===n.thenStatement&&(!hasElse||real(z[5],K.ElseKeyword,"else")&&z[6]===n.elseStatement);}
+    const outer=loop.statement.statements[0],om=lm.body[0];if(!ifSite(outer,om,2,true)||om.else?.length!==1)return null;
+    const inner=ts.isBlock(outer.elseStatement)?(block(outer.elseStatement,om.else)?outer.elseStatement.statements[0]:null):outer.elseStatement,im=om.else[0],reset=outer.thenStatement.statements[0],resetm=om.then[0];if(!ifSite(inner,im,3,false)||!ifSite(reset,resetm,1,false))return null;
+    function arrayCall(n,w,b){if(!call(n,w,1)||!ref(n.arguments[0],w.args[0],b)||!member(n.expression,w.callee,null,"isArray")||globalValue(n.expression.expression,"Array",arrayDs,arrayCtor,[70873,70896])!==arr)return false;const ms=checker.getSymbolAtLocation(n.expression.name),ss=checker.getResolvedSignature(n);return lib(ms,"isArray",[[L,K.MethodSignature,70794,70826]])&&ss?.declaration===ms.declarations[0]&&ss.parameters.length===1&&checker.getReturnTypeOfSignature(ss)===checker.getBooleanType();}
+    const un=reset.expression,um=resetm.condition;if(!arrayCall(outer.expression,om.condition,src)||!ts.isPrefixUnaryExpression(un)||un.operator!==K.ExclamationToken||!real(un.getFirstToken(file),K.ExclamationToken,"!")||um?.kind!=="unary"||um.op!=="not"||!mapped(un,um)||!arrayCall(one(un.operand),um.expr,acc))return null;
+    function assign(n,w,b){const e=n?.expression;return n&&ts.isExpressionStatement(n)&&semi(n)&&binary(e,K.EqualsToken,"=")&&selected(e.left,b)&&w?.op==="assign"&&w.name===b.name.text&&mapped(n,w)?e.right:null;}
+    const empty=assign(reset.thenStatement.statements[0],resetm.then[0],acc),spread=assign(outer.thenStatement.statements[1],om.then[1],acc),em=resetm.then[0].value,sm=om.then[1].value;if(!empty||!ts.isArrayLiteralExpression(empty)||empty.elements.length||em?.kind!=="list"||em.elements?.length!==0||!mapped(empty,em)||!spread||!ts.isArrayLiteralExpression(spread)||spread.elements.length!==2||spread.elements.hasTrailingComma||sm?.kind!=="list"||sm.elements?.length!==2||!mapped(spread,sm)||!spread.elements.every((x,i)=>ts.isSpreadElement(x)&&real(x.getFirstToken(file),K.DotDotDotToken,"...")&&sm.elements[i]?.kind==="ts.spread"&&mapped(x,sm.elements[i])&&ref(x.expression,sm.elements[i].expr,[acc,src][i])))return null;
+    const predNode=inner.expression;if(!ts.isCallExpression(predNode)||!strictIdentifier(predNode.expression))return null;
+    const pr=checker.getSymbolAtLocation(predNode.expression)?.declarations?.[0];
+    if(!pr||!selected(predNode?.expression,pr))return null;
+    const unresolved=ts.isImportSpecifier(pr);
+    if(unresolved){const cl=pr.parent?.parent,decl=cl?.parent,from=decl?.moduleSpecifier,prior=ir.body.find(x=>origins.get(x)===decl);if(pr.propertyName||pr.isTypeOnly||!cl||!ts.isImportClause(cl)||cl.isTypeOnly||cl.name||!cl.namedBindings||!ts.isNamedImports(cl.namedBindings)||!decl||!ts.isImportDeclaration(decl)||decl.parent!==file||decl.end>st.getStart(file)||decl.attributes||decl.assertClause||!from||!ts.isStringLiteral(from)||prior?.op!=="import"||prior.style!=="named"||prior.typeOnly||prior.items?.length!==cl.namedBindings.elements.length||!cl.namedBindings.elements.every((x,i)=>strictIdentifier(x.name)&&!x.propertyName&&!x.isTypeOnly&&mapped(x,prior.items[i])&&prior.items[i].name===x.name.text&&prior.items[i].alias===null)||dx(decl).length!==1||dx(decl)[0].code!==2792||dx(decl)[0].start!==from.getStart(file)||dx(decl)[0].end!==from.end)return null;}
+    else{if(!ts.isFunctionDeclaration(pr))return null;const prior=ir.body.find(x=>origins.get(x)===pr),pp=pr.parameters?.[0],t=pr.type,ps=checker.getSignatureFromDeclaration(pr);if(!ps||pr.parent!==file||pr.end>st.getStart(file)||!pr.body||pr.asteriskToken||pr.modifiers?.some(t=>t.kind!==K.ExportKeyword)||pr.typeParameters||pr.parameters.length!==1||!pp||!selected(pp.name,pp)||pp.initializer||pp.dotDotDotToken||pp.questionToken||!pp.type||!t||!ts.isTypePredicateNode(t)||t.assertsModifier||!selected(t.parameterName,pp)||checker.getTypePredicateOfSignature(ps)?.parameterIndex!==0||checker.getReturnTypeOfSignature(ps)!==checker.getBooleanType()||prior?.op!=="define"||prior.kind!=="function"||!mapped(pp,prior.params?.[0])||containsOpaque(prior)||dx(pr).length)return null;}
+    function predicate(n,w,argument){if(!call(n,w,1)||!ref(n.expression,w.callee,pr)||!argument(n.arguments[0],w.args[0]))return false;const s=checker.getResolvedSignature(n);return unresolved?!!s&&!s.declaration&&!s.parameters.length&&any(checker.getReturnTypeOfSignature(s)):s?.declaration===pr&&s.parameters.length===1&&checker.getReturnTypeOfSignature(s)===checker.getBooleanType();}
+    if(!predicate(inner.expression,im.condition,(n,w)=>ref(n,w,src)))return null;
+    const entries=inner.thenStatement.statements[0],enm=im.then[0],pair=loopDecl(entries,K.LetKeyword),pat=pair?.name,parts=pat?.elements,pm2=enm.pattern;if(!pair||!pat||!ts.isArrayBindingPattern(pat)||parts.length!==2||parts.hasTrailingComma||!parts.every(x=>ts.isBindingElement(x)&&!x.dotDotDotToken&&!x.initializer&&!x.propertyName&&selected(x.name,x))||new Set([d,p,acc,heads,hooks,src,...parts].map(x=>x.name.text)).size!==8||enm.op!=="ts.for_of"||enm.mode!=="let"||pm2?.kind!=="ts.array_pattern"||pm2.elements?.length!==2||!mapped(pat,pm2)||!parts.every((x,i)=>pm2.elements[i]?.kind==="ts.binding_element"&&mapped(x,pm2.elements[i])&&pm2.elements[i].target?.kind==="ts.binding_name"&&pm2.elements[i].target.name===x.name.text&&mapped(x.name,pm2.elements[i].target))||enm.body?.length!==2||!block(entries.statement,enm.body))return null;
+    const [key,val]=parts,ec=entries.expression,ecm=enm.iterable;if(!call(ec,ecm,1)||!member(ec.expression,ecm.callee,null,"entries")||!globalValue(ec.expression.expression,"Object",objDs,objCtor,[9862,9887])||!ref(ec.arguments[0],ecm.args[0],src))return null;
+    const es=checker.getResolvedSignature(ec),ed=es?.declaration;if(!ed||ed.getSourceFile().fileName!=="lib.es2017.object.d.ts"||ed.kind!==K.MethodSignature||ed.getStart()!==1731||ed.end!==1796)return null;
+    const rec=entries.statement.statements[0],recm=enm.body[0];if(!ifSite(rec,recm,1,false))return null;const c=one(rec.expression),cm=recm.condition,inc=one(c?.right),inm=cm?.right;if(!binary(c,K.AmpersandAmpersandToken,"&&")||cm?.kind!=="binary"||cm.op!=="and"||!mapped(c,cm)||!predicate(c.left,cm.left,(n,w)=>ref(n,w,val))||!binary(inc,K.InKeyword,"in")||inm?.kind!=="ts.in"||!mapped(inc,inm)||!ref(inc.left,inm.left,key)||!ref(inc.right,inm.right,acc))return null;
+    const rc=assign(rec.thenStatement.statements[0],recm.then[0],val),rcm=recm.then[0].value,ix=rc?.arguments?.[0],ixm=rcm?.args?.[0];if(!call(rc,rcm,2)||!ref(rc.expression,rcm.callee,d)||!ix||!ts.isElementAccessExpression(ix)||ix.questionDotToken||ts.isOptionalChain(ix)||ixm?.kind!=="index"||!mapped(ix,ixm)||!ref(ix.expression,ixm.target,acc)||!ref(ix.argumentExpression,ixm.index,key)||!ref(rc.arguments[1],rcm.args[1],val)||checker.getResolvedSignature(rc)?.declaration!==arrow)return null;
+    const ob=assign(entries.statement.statements[1],enm.body[1],acc),obm=enm.body[1].value,props=ob?.properties;if(!ob||!ts.isObjectLiteralExpression(ob)||props.length!==2||props.hasTrailingComma||!ts.isSpreadAssignment(props[0])||!ts.isPropertyAssignment(props[1])||!ts.isComputedPropertyName(props[1].name)||obm?.kind!=="ts.object"||obm.properties?.length!==2||!mapped(ob,obm)||obm.properties[0].property!=="spread"||!ref(props[0].expression,obm.properties[0].value,acc)||obm.properties[1].property!=="computed"||!ref(props[1].name.expression,obm.properties[1].key,key)||!ref(props[1].initializer,obm.properties[1].value,val))return null;
+    function cap(n,w,name){const g=n?.expression,a=g?.expression;if(!n||!ts.isPropertyAccessExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||!real(n.name,K.Identifier,name)||!g||!ts.isParenthesizedExpression(g)||one(g)!==a||!a||!ts.isAsExpression(a)||!real(a.type,K.AnyKeyword,"any")||w?.kind!=="ts.chain"||!mapped(n,w)||w.base?.kind!=="ts.as"||!mapped(a,w.base)||w.base.annotation?.type?.kind!=="ts.any"||!ref(a.expression,w.base.expr,src)||w.segments?.length!==1||w.segments[0].segment!=="property"||w.segments[0].name!==name||w.segments[0].optional!==false)return false;return true;}
+    const helpers=[];
+    function mergeBranch(n,w,local,name){if(!ifSite(n,w,2,false)||!predicate(n.expression,w.condition,(a,b)=>cap(a,b,name)))return false;const c=assign(n.thenStatement.statements[0],w.then[0],local),v=w.then[0].value;if(!call(c,v,2)||!ref(c.arguments[0],v.args[0],local)||!cap(c.arguments[1],v.args[1],name))return false;const b=checker.getSymbolAtLocation(c.expression)?.declarations?.[0],s=checker.getResolvedSignature(c);if(!b||!ref(c.expression,v.callee,b))return false;let fn,prior;if(ts.isFunctionDeclaration(b)){fn=b;prior=ir.body.find(x=>mapped(b,x));if(prior?.op!=="define"||prior.kind!=="function"||b.parent!==file||b.end>st.getStart(file)||!b.body||b.asteriskToken)return false;}else if(ts.isVariableDeclaration(b)){const host=b.parent?.parent;fn=one(b.initializer);prior=ir.body.find(x=>mapped(host,x));if(!fn||!ts.isArrowFunction(fn)||!host||host.parent!==file||host.end>st.getStart(file)||prior?.op!=="define"||prior.kind!=="constant"||!mapped(fn,prior.init)||b.type||b.exclamationToken||!(b.parent.flags&ts.NodeFlags.Const)||b.parent.declarations.length!==1)return false;}else return false;
+      if(fn.modifiers?.some(t=>t.kind!==K.ExportKeyword)||fn.parameters.length!==2||!fn.parameters.every(x=>selected(x.name,x))||s?.declaration!==fn||s.parameters.length!==2||containsOpaque(ts.isFunctionDeclaration(fn)?prior:prior.init)||dx(fn,fn.body?.getStart(file)??fn.end).length)return false;helpers.push(b);
+      const ss=n.thenStatement.statements[1],set=ss.expression,sw=w.then[1];return ts.isExpressionStatement(ss)&&semi(ss)&&binary(set,K.EqualsToken,"=")&&sw?.op==="set"&&mapped(ss,sw)&&member(set.left,sw.target,acc,name)&&ref(set.right,sw.value,local);
+    }
+    if(!mergeBranch(inner.thenStatement.statements[1],im.then[1],hooks,"hooks")||!mergeBranch(inner.thenStatement.statements[2],im.then[2],heads,"headers")||helpers[0]===helpers[1]||helpers.includes(pr))return null;
+    const bodyDx=dx(st);if(unresolved){if(bodyDx.length!==2||![[2769,ec.arguments[0]],[2345,rc.arguments[1]]].every(([code,n])=>bodyDx.filter(x=>x.code===code&&x.start===n.getStart(file)&&x.end===n.end).length===1))return null;}else if(bodyDx.length)return null;
+    const typeNames=new Set(["Array","ArrayConstructor","Object","ObjectConstructor","Partial"]),valueNames=new Set(["Array","Object"]);
+    function conflicting(statements,global=false){const bad=(id,names)=>!!id&&ts.isIdentifier(id)&&names.has(id.text)&&(global||diagnosedName(id)||diagnostics.some(d=>d.code===2567&&d.start===id.getStart(file)&&d.end===id.end));return statements.some(s=>{if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return conflicting(s.body.statements,true);if(ts.isModuleDeclaration(s))return global&&strictIdentifier(s.name)&&(typeNames.has(s.name.text)||valueNames.has(s.name.text))&&diagnosedName(s.name);if(ts.isTypeAliasDeclaration(s)||ts.isInterfaceDeclaration(s))return bad(s.name,typeNames);if(ts.isClassDeclaration(s)||ts.isEnumDeclaration(s))return bad(s.name,typeNames)||bad(s.name,valueNames);if(ts.isVariableStatement(s))return s.declarationList.declarations.some(d=>bindingNames(d.name).some(id=>bad(id,valueNames)));if(ts.isFunctionDeclaration(s))return bad(s.name,valueNames);if(ts.isImportDeclaration(s)){const cl=s.importClause,b=cl?.namedBindings,badImport=id=>bad(id,typeNames)||bad(id,valueNames);return !!cl&&(badImport(cl.name)||!!b&&(ts.isNamespaceImport(b)?badImport(b.name):b.elements.some(e=>badImport(e.name))));}if(ts.isImportEqualsDeclaration(s))return bad(s.name,typeNames)||bad(s.name,valueNames);return false;});}
+    if(conflicting(file.statements))return null;
+    // The existing owner proof already checks the selected genuine Array
+    // method and exact own accumulator reference. The new operand facet
+    // additionally requires the real immediate bare compiler child.
+    const uc=un.getChildren(file),bareUnary=genericRestBlockUnaryOperandMode&&ts.isCallExpression(un.operand)&&un.operand.parent===un&&uc.length===2&&real(uc[0],K.ExclamationToken,"!")&&uc[1]===un.operand&&typeOf(un)===checker.getBooleanType()&&typeOf(un.operand)===checker.getBooleanType()?um:null;
+    // The existing owner has already proved the exact recursive IF,
+    // selected predicate, own tuple binders and accumulator. In the actual
+    // unresolved-import lane both the call and AND are compiler error-any;
+    // never infer a predicate declaration or normalize its diagnostics.
+    const bool=checker.getBooleanType(),err=t=>t?.flags===ts.TypeFlags.Any&&t.intrinsicName==="error",predSig=checker.getResolvedSignature(c.left);
+    const compoundProof=genericRestBlockCompoundConditionMode&&typeOf(inc)===bool&&typeOf(inc.left).flags===ts.TypeFlags.String&&typeOf(inc.right).flags===ts.TypeFlags.Any&&typeOf(c.left.arguments[0]).flags===ts.TypeFlags.Unknown&&(unresolved?!!predSig&&!predSig.declaration&&!predSig.parameters.length&&err(checker.getReturnTypeOfSignature(predSig))&&err(typeOf(c.left))&&err(typeOf(c)):predSig?.declaration===pr&&predSig.parameters.length===1&&checker.getReturnTypeOfSignature(predSig)===bool&&typeOf(c.left)===bool&&typeOf(c)===bool);
+    const bareAnd=compoundProof&&rec.expression===c&&c.parent===rec?cm:null;
+    const bareIn=compoundProof&&c.right===inc&&inc.parent===c?inm:null;
+    return {lambda,bareUnary,bareAnd,bareIn,outer,om,inner,im};
+  }
   function strictTypedDefaultBlockArrowSite(ir,model){
     if(!typedDefaultBlockArrowMode||model?.op!=="define"||model.kind!=="constant"||model.modifiers?.export!==true||model.type!==undefined)return null;
     const st=origins.get(model),lambda=model.init,list=st?.declarationList,d=list?.declarations?.[0],arrow=d?.initializer;
@@ -2029,7 +2205,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     const fl=loop.getChildren(file),dt=dl.getChildren(file),pt=pat.getChildren(file),ps=pt[1]?.getChildren(file),it=iff.getChildren(file);if(fl.length!==7||!real(fl[0],K.ForKeyword,"for")||!real(fl[1],K.OpenParenToken,"(")||fl[2]!==dl||!real(fl[3],K.OfKeyword,"of")||fl[4]!==loop.expression||!real(fl[5],K.CloseParenToken,")")||fl[6]!==ib||dt.length!==2||!real(dt[0],K.ConstKeyword,"const")||dt[1].kind!==K.SyntaxList||dt[1].getChildren(file).length!==1||dt[1].getChildren(file)[0]!==local||pt.length!==3||!real(pt[0],K.OpenBracketToken,"[")||pt[1].kind!==K.SyntaxList||ps.length!==3||ps[0]!==args[0]||!real(ps[1],K.CommaToken,",")||ps[2]!==args[1]||!real(pt[2],K.CloseBracketToken,"]")||it.length!==7||!real(it[0],K.IfKeyword,"if")||!real(it[1],K.OpenParenToken,"(")||it[2]!==iff.expression||!real(it[3],K.CloseParenToken,")")||it[4]!==iff.thenStatement||!real(it[5],K.ElseKeyword,"else")||it[6]!==iff.elseStatement)return null;
     const e=loop.expression,em=lm.iterable;if(!tokenCall(e,0)||em?.kind!=="call"||origins.get(em)!==e||em.args?.length!==0||!member(e.expression,em.callee,"entries",src))return null;calls.push(e);
     const cg=one(iff.expression),c=cg?.node,cm=im.condition;if(!bin(c,cm,K.BarBarToken,"||","or"))return null;const lg=one(c.left),o=lg?.node,om=cm.left;if(!lg?.grouped||!bin(o,om,K.AmpersandAmpersandToken,"&&","and")||!ref(o.left,om.left,flag))return null;
-    const l=one(o.right)?.node,r=one(c.right)?.node;if(!bin(l,om.right,K.EqualsEqualsEqualsToken,"===","==")||!ref(l.left,om.right.left,args[1])||!ts.isStringLiteral(l.right)||l.right.text!=="undefined"||om.right.right?.kind!=="literal"||om.right.right.type!=="string"||om.right.right.value!=="undefined"||origins.get(om.right.right)!==l.right||!bin(r,cm.right,K.EqualsEqualsEqualsToken,"===","==")||!ref(r.left,cm.right.left,args[1])||!real(r.right,K.Identifier,"undefined")||cm.right.right?.kind!=="ref"||cm.right.right.name!=="undefined"||origins.get(cm.right.right)!==r.right||typeOf(r.right).flags!==ts.TypeFlags.Undefined)return null;
+    const leg=one(o.right),reg=one(c.right),l=leg?.node,r=reg?.node;if(!bin(l,om.right,K.EqualsEqualsEqualsToken,"===","==")||!ref(l.left,om.right.left,args[1])||!ts.isStringLiteral(l.right)||l.right.text!=="undefined"||om.right.right?.kind!=="literal"||om.right.right.type!=="string"||om.right.right.value!=="undefined"||origins.get(om.right.right)!==l.right||!bin(r,cm.right,K.EqualsEqualsEqualsToken,"===","==")||!ref(r.left,cm.right.left,args[1])||!real(r.right,K.Identifier,"undefined")||cm.right.right?.kind!=="ref"||cm.right.right.name!=="undefined"||origins.get(cm.right.right)!==r.right||typeOf(r.right).flags!==ts.TypeFlags.Undefined)return null;
     const us=checker.getSymbolAtLocation(r.right);if(!us||us.declarations?.length||checker.resolveName("undefined",r.right,ts.SymbolFlags.Value,false)!==us)return null;
     function branch(s,w,name,bs){const z=s?.getChildren(file),c=s?.expression;if(!s||!ts.isExpressionStatement(s)||z.length!==2||z[0]!==c||!real(z[1],K.SemicolonToken,";")||z[1].end!==s.end||w?.op!=="call"||!tokenCall(c,bs.length)||!member(c.expression,w.callee,name,result)||w.args?.length!==bs.length||!bs.every((b,i)=>ref(c.arguments[i],w.args[i],b)))return false;calls.push(c);return true;}
     if(!branch(iff.thenStatement.statements[0],im.then[0],"delete",[args[0]])||!branch(iff.elseStatement.statements[0],im.else[0],"set",args))return null;
@@ -2074,7 +2250,16 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       const parameter=selectedSignature?.parameters?.[0],property=checker.getPropertyOfType(typeOf(node.type.objectType),"headers");
       return !!parameter&&!!property&&typeOf(node)===checker.getTypeOfSymbolAtLocation(parameter,node)&&typeOf(node)===checker.getTypeOfSymbolAtLocation(property,node);
     }).map(x=>x.model);
-    return {lambda,bareArgs};
+    // This independent facet is selected only at the already-proved direct
+    // const initializer and never selects a grouped operand or another site.
+    const bareInstanceof=blockInstanceofInitializerMode&&!fg.grouped&&f===flag.initializer&&f.parent===flag?fm:null;
+    // Only these three direct compiler-owned sites, with the AND's
+    // authored group retained by the existing proof. No general binary
+    // grouping inference; older profiles independently leave this off.
+    const bareConditionNodes=blockCompoundConditionMode&&[c,o,l,r].every(n=>typeOf(n)===checker.getBooleanType())?[
+      [cg,c,iff,iff.expression,cm],[leg,l,o,o.right,om.right],[reg,r,c,c.right,cm.right]
+    ].filter(([g,n,parent,direct])=>!g.grouped&&n===direct&&n.parent===parent).map(x=>x[4]):[];
+    return {lambda,bareArgs,bareInstanceof,bareConditionNodes};
   }
   function strictRestValidatorArrowSite(ir,model){
     if(!restValidatorArrowMode||model?.op!=="define"||model.kind!=="constant"||model.modifiers?.export!==true||model.type!==undefined)return null;
@@ -2205,6 +2390,437 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     const flags=[!og.grouped,!eqg.grouped,!args[0].grouped,!args[1].grouped];if(!flags.some(Boolean))return null;
     return {v,root,n,flags,leaves:[[cm,c.operatorToken,"&&"],[em,eq.operatorToken,"==="],[seg.args[0],args[0].node.operatorToken,"??"],[seg.args[1],args[1].node.operatorToken,"??"]]};
   }
+  // LIRA-196: prove the actual ordinary direct const initializer. A
+  // private candidate removes its outer wrapper only; the ordinary body
+  // emitter and all existing specialized arrow lanes are unchanged.
+  // LIRA-211: prove the existing shared expression and all earlier immutable
+  // primitive dependencies before constructing the same native grouped nodes
+  // as LIRA-193. Never perturb lexical records during tentative proof.
+  function strictPrimitiveExpressionSites(ir){
+    if(!topLevelBinaryInitializerMode&&!topLevelConditionalInitializerMode&&!topLevelUnaryInitializerMode&&!rawTemplateMode&&!ordinaryBlockArrowMode&&!ordinaryExpressionArrowBodyMode)return {initializers:false,conditionalInitializers:false,unaryInitializers:false,rawTemplates:false,blockArrows:false,arrowBodies:false,bareArrows:false};
+    actualExpressionComments??=compilerComments(file);
+    const dx=n=>diagnostics.some(d=>d.start<n.end&&n.getStart(file)<d.end);
+    // Existing native trivia gates own leading and same-line trailing
+    // comments. This packet is deliberately comment-free at the declaration,
+    // including the historical raw-AST refusal with an actual file head.
+    const reserved=moduleMarker(source)?.[0].length??0;
+    const commented=n=>actualExpressionComments.some(c=>!(c.pos===0&&c.end<=reserved)&&(c.pos<n.end&&n.getFullStart()<c.end||c.pos>=n.end&&file.getLineAndCharacterOfPosition(c.pos).line===file.getLineAndCharacterOfPosition(n.end).line&&/^[^\S\r\n\u2028\u2029]*$/u.test(source.slice(n.end,c.pos))));
+    const real=(n,k,spell)=>n?.kind===k&&n.getText(file)===spell;
+    function selected(id,d){
+      if(!id||!d||!strictIdentifier(id)||diagnosedName(id))return false;
+      const sym=checker.getSymbolAtLocation(id);
+      return sym?.valueDeclaration===d&&sym.declarations?.length===1&&sym.declarations[0]===d&&checker.resolveName(id.text,id,ts.SymbolFlags.Value,false)===sym;
+    }
+    function primitive(n){
+      const f=checker.getTypeAtLocation(n).flags;
+      if(f&ts.TypeFlags.NumberLike)return "number";
+      if(f&ts.TypeFlags.StringLike)return "string";
+      if(f&ts.TypeFlags.BooleanLike)return "boolean";
+      if(f&ts.TypeFlags.Null)return "null";
+      return null;
+    }
+    function declaration(st,m,allowAnnotation,arrowOwner=false,conditionalOwner=false){
+      const list=st?.declarationList,d=list?.declarations?.[0];
+      if(!st||!ts.isVariableStatement(st)||st.parent!==file||st.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!list||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||!d||d.parent!==list||!selected(d.name,d)||d.exclamationToken||!d.initializer||d.initializer.parent!==d||m?.op!=="define"||m.kind!=="constant"||m.name!==d.name.text||origins.get(m)!==st||scopeNames.get(d)!==m||!m.init||containsOpaque(m)||dx(st)||commented(st)||!arrowOwner&&!conditionalOwner&&(!primitive(d.name)||!primitive(d.initializer)))return null;
+      const sc=st.getChildren(file),lc=list.getChildren(file),dc=d.getChildren(file),off=st.modifiers?.length?1:0;
+      if(sc.length!==off+2||sc[off]!==list||!real(sc[off+1],K.SemicolonToken,";")||sc[off+1].end!==st.end||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==d||dc[0]!==d.name)return null;
+      if(d.type){
+        const kinds={number:K.NumberKeyword,string:K.StringKeyword,boolean:K.BooleanKeyword};
+        if(!allowAnnotation||!real(d.type,kinds[primitive(d.name)],primitive(d.name))||m.type!==primitive(d.name)||primitive(d.name)!==primitive(d.initializer)||dc.length!==5||!real(dc[1],K.ColonToken,":")||dc[2]!==d.type||!real(dc[3],K.EqualsToken,"=")||dc[4]!==d.initializer)return null;
+      }else if(m.type!==undefined||dc.length!==3||!real(dc[1],K.EqualsToken,"=")||dc[2]!==d.initializer)return null;
+      return d;
+    }
+    const proven=new WeakMap();
+    function dependency(id,seen){
+      const d=checker.getSymbolAtLocation(id)?.valueDeclaration;
+      if(!d||!ts.isVariableDeclaration(d)||!selected(id,d)||!selected(d.name,d)||d.end>=id.getStart(file)||seen.has(d))return false;
+      if(proven.has(d))return proven.get(d);
+      const st=d.parent?.parent,m=scopeNames.get(d);
+      if(!ir.body.includes(m)||declaration(st,m,true)!==d)return false;
+      const verified=!!proof(d.initializer,m.init,new Set([...seen,d]));
+      proven.set(d,verified);return verified;
+    }
+    const sharedOp=op=>({"&&":"and","||":"or","===":"==","!==":"!="})[op]??op;
+    function proof(n,m,seen,formals=null){
+      if(!n||!m||dx(n)||!primitive(n))return null;
+      if(ts.isParenthesizedExpression(n)){
+        const c=n.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==n.expression||n.expression.parent!==n||!real(c[2],K.CloseParenToken,")"))return null;
+        const inner=proof(n.expression,m,seen,formals);if(!inner)return null;
+        // Every shared binary prints exactly one group. An actual single
+        // group around every binary and none around leaves is the old shape.
+        return {n,m,inner,hasBinary:inner.hasBinary,oldExact:!!inner.left&&inner.left.oldExact&&inner.right.oldExact};
+      }
+      if(origins.get(m)!==n)return null;
+      if(strictOperator(n)){
+        const op=n.operatorToken.getText(file),c=n.getChildren(file);
+        if(formals&&["===","!=="].includes(op)||m.kind!=="binary"||m.op!==sharedOp(op)||c.length!==3||c[0]!==n.left||c[1]!==n.operatorToken||c[2]!==n.right||n.left.parent!==n||n.right.parent!==n||n.operatorToken.parent!==n)return null;
+        const left=proof(n.left,m.left,seen,formals),right=proof(n.right,m.right,seen,formals);
+        if(!left||!right)return null;
+        // Conservative pure primitive operations, not a new coercion lane.
+        const lt=primitive(n.left),rt=primitive(n.right);
+        if(["-","*","/"].includes(op)&&(lt!=="number"||rt!=="number")||op==="+"&&(lt!==rt||!["number","string"].includes(lt))||["<",">","<=",">="].includes(op)&&(lt!==rt||!["number","string"].includes(lt))||["&&","||"].includes(op)&&(lt!=="boolean"||rt!=="boolean"))return null;
+        return {n,m,left,right,hasBinary:true,oldExact:false};
+      }
+      if(ts.isIdentifier(n)){
+        const actual=checker.getSymbolAtLocation(n)?.valueDeclaration;
+        if(m.kind!=="ref"||m.name!==n.text||!(formals?.has(actual)?selected(n,actual):dependency(n,seen)))return null;
+      }else if(ts.isNumericLiteral(n)){
+        if(m.kind!=="literal"||m.type!=="number"||!Number.isFinite(m.value)||m.value!==Number(n.text)||String(m.value)!==n.getText(file))return null;
+      }else if(ts.isStringLiteral(n)){
+        if(m.kind!=="literal"||m.type!=="string"||m.value!==n.text||JSON.stringify(m.value)!==n.getText(file))return null;
+      }else if([K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind)){
+        const v=n.kind===K.NullKeyword?null:n.kind===K.TrueKeyword;
+        if(m.kind!=="literal"||m.type!==(v===null?"null":"boolean")||m.value!==v||n.getText(file)!==String(v))return null;
+      }else return null;
+      return {n,m,oldExact:true,hasBinary:false};
+    }
+    // LIRA-196 packet2: the ordinary arrow owner is separate, but the
+    // exact recursive primitive binary proof above is shared. Inferred type
+    // predicates and the earlier fully legacy-exact bodies are not this lane.
+    function arrowSite(m){
+      const st=origins.get(m),d=declaration(st,m,false,true),root=d?.initializer,lambda=m.init;
+      if(!root||lambda?.kind!=="lambda"||lambda.receiver!=="lexical"||lambda.returns!==null||!lambda.expression||containsOpaque(lambda))return null;
+      const bare=ts.isArrowFunction(root),arrow=bare?root:ts.isParenthesizedExpression(root)?root.expression:null;
+      if(!arrow||!ts.isArrowFunction(arrow)||bare&&!ordinaryExpressionArrowMode||arrow.modifiers?.length||arrow.typeParameters||arrow.type||ts.isBlock(arrow.body)||arrow.body.parent!==arrow||origins.get(lambda)!==arrow||lambda.params?.length!==arrow.parameters.length||arrow.parameters.hasTrailingComma||checker.getContextualType(arrow)!==undefined)return null;
+      if(!bare){const c=root.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==arrow||arrow.parent!==root||!real(c[2],K.CloseParenToken,")"))return null;}
+      const ac=arrow.getChildren(file),params=arrow.parameters,parts=ac[1]?.getChildren(file);
+      if(ac.length!==5||!real(ac[0],K.OpenParenToken,"(")||ac[0].end!==params.pos||ac[1].kind!==K.SyntaxList||ac[1].pos!==params.pos||ac[1].end!==params.end||parts.length!==Math.max(0,params.length*2-1)||!parts.every((x,i)=>i%2?real(x,K.CommaToken,","):x===params[i/2])||!real(ac[2],K.CloseParenToken,")")||ac[3]!==arrow.equalsGreaterThanToken||!real(ac[3],K.EqualsGreaterThanToken,"=>")||ac[4]!==arrow.body)return null;
+      const kinds={number:K.NumberKeyword,string:K.StringKeyword,boolean:K.BooleanKeyword};
+      for(const [i,p]of params.entries()){
+        const mp=lambda.params[i],c=p.getChildren(file),type=primitive(p.name);
+        if(p.parent!==arrow||!selected(p.name,p)||p.name.text==="this"||p.modifiers?.length||p.questionToken||p.dotDotDotToken||p.initializer||!p.type||!type||!real(p.type,kinds[type],type)||mp?.name!==p.name.text||mp.type!==type||origins.get(mp)!==p||c.length!==3||c[0]!==p.name||!real(c[1],K.ColonToken,":")||c[2]!==p.type)return null;
+      }
+      if(new Set(params.map(p=>p.name.text)).size!==params.length)return null;
+      const sig=checker.getSignatureFromDeclaration(arrow);
+      if(sig?.declaration!==arrow||sig.parameters.length!==params.length||sig.parameters.some((p,i)=>p.valueDeclaration!==params[i])||checker.getTypePredicateOfSignature(sig)!==undefined)return null;
+      const tree=proof(arrow.body,lambda.expression,new Set([d]),new Set(params));
+      return tree?.hasBinary&&!tree.oldExact?{m,d,tree,lambda,arrow,bare}:null;
+    }
+    // LIRA-211 packet2: a conditional result may be a genuine homogeneous
+    // compiler literal union. This separate domain proof never broadens the
+    // existing binary/arrow primitive classifier or dependency grammar.
+    function homogeneous(n){
+      const type=checker.getTypeAtLocation(n);
+      function domain(t){
+        if(t.isUnion()){
+          const parts=t.types.map(domain),first=parts[0];
+          return first&&parts.every(x=>x===first)?first:null;
+        }
+        if(t.flags&(ts.TypeFlags.Number|ts.TypeFlags.NumberLiteral))return "number";
+        if(t.flags&(ts.TypeFlags.String|ts.TypeFlags.StringLiteral))return "string";
+        if(t.flags&(ts.TypeFlags.Boolean|ts.TypeFlags.BooleanLiteral))return "boolean";
+        return null;
+      }
+      return domain(type);
+    }
+    function conditionalProof(n,m,seen){
+      if(!n||!m||dx(n))return null;
+      const result=homogeneous(n);if(!result)return null;
+      if(ts.isParenthesizedExpression(n)){
+        const c=n.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==n.expression||n.expression.parent!==n||!real(c[2],K.CloseParenToken,")"))return null;
+        const inner=conditionalProof(n.expression,m,seen);if(!inner||homogeneous(n.expression)!==result)return null;
+        // The shared writer synthesizes exactly one outer group for every
+        // binary or conditional. Do not mark the fully authored old shape.
+        const oldExact=inner.condition?inner.condition.oldExact&&inner.yes.oldExact&&inner.no.oldExact:!!inner.left&&inner.left.oldExact&&inner.right.oldExact;
+        return {n,m,inner,oldExact};
+      }
+      if(ts.isConditionalExpression(n)){
+        const c=n.getChildren(file);
+        if(origins.get(m)!==n||m.kind!=="conditional"||c.length!==5||c[0]!==n.condition||c[1]!==n.questionToken||!real(c[1],K.QuestionToken,"?")||c[2]!==n.whenTrue||c[3]!==n.colonToken||!real(c[3],K.ColonToken,":")||c[4]!==n.whenFalse||[n.condition,n.questionToken,n.whenTrue,n.colonToken,n.whenFalse].some(x=>x.parent!==n)||homogeneous(n.condition)!=="boolean"||homogeneous(n.whenTrue)!==result||homogeneous(n.whenFalse)!==result)return null;
+        const condition=conditionalProof(n.condition,m.condition,seen),yes=conditionalProof(n.whenTrue,m.then,seen),no=conditionalProof(n.whenFalse,m.else,seen);
+        return condition&&yes&&no?{n,m,condition,yes,no,oldExact:false}:null;
+      }
+      // Condition/branch binary islands must pass the unchanged finite
+      // primitive proof (including its original dependency and operator
+      // checks), never a conditional-as-binary operand or a null operand.
+      const tree=proof(n,m,seen);
+      const nonNull=t=>!!t&&!!homogeneous(t.n)&&(!t.inner||nonNull(t.inner))&&(!t.left||nonNull(t.left)&&nonNull(t.right));
+      return nonNull(tree)?tree:null;
+    }
+    function conditionalSite(m){
+      const d=declaration(origins.get(m),m,false,false,true);if(!d)return null;
+      let root=d.initializer;while(ts.isParenthesizedExpression(root))root=root.expression;
+      if(!ts.isConditionalExpression(root)||!homogeneous(d.name)||homogeneous(d.name)!==homogeneous(d.initializer))return null;
+      const tree=conditionalProof(d.initializer,m.init,new Set([d]));
+      return tree&&!tree.oldExact?{m,d,tree}:null;
+    }
+    // LIRA-211 packet3: a shared unary writer wraps its operand, not
+    // the entire expression. Keep exact authored legacy operand groups
+    // unmarked, and prove only this ordinary root family before projection.
+    function unaryProof(n,m,seen){
+      if(!n||!m||dx(n)||!homogeneous(n))return null;
+      if(ts.isParenthesizedExpression(n)){
+        const c=n.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==n.expression||n.expression.parent!==n||!real(c[2],K.CloseParenToken,")"))return null;
+        const inner=unaryProof(n.expression,m,seen);if(!inner||homogeneous(n.expression)!==homogeneous(n))return null;
+        return {n,m,inner,oldExact:!!inner.left&&inner.left.oldExact&&inner.right.oldExact};
+      }
+      if(strictPrefix(n)){
+        const c=n.getChildren(file),token=n.getFirstToken(file),minus=n.operator===K.MinusToken,domain=minus?"number":"boolean";
+        if(minus&&(ts.isNumericLiteral(n.operand)||ts.isBigIntLiteral(n.operand))||origins.get(m)!==n||m.kind!=="unary"||m.op!==(minus?"-":"not")||c.length!==2||c[0]!==token||!real(token,n.operator,minus?"-":"!")||c[1]!==n.operand||n.operand.parent!==n||homogeneous(n.operand)!==domain||homogeneous(n)!==domain)return null;
+        const operand=unaryProof(n.operand,m.expr,seen);
+        if(!operand)return null;
+        // The extra operand group is legacy-exact only when its child
+        // itself has exactly the old emitted form (including inner groups).
+        return {n,m,operand,oldExact:!!operand.inner&&operand.inner.oldExact};
+      }
+      const tree=proof(n,m,seen);
+      const nonNull=t=>!!t&&!!homogeneous(t.n)&&(!t.inner||nonNull(t.inner))&&(!t.left||nonNull(t.left)&&nonNull(t.right));
+      return nonNull(tree)?tree:null;
+    }
+    function unarySite(m){
+      const d=declaration(origins.get(m),m,false);if(!d)return null;
+      let root=d.initializer;while(ts.isParenthesizedExpression(root))root=root.expression;
+      if(!strictPrefix(root)||!homogeneous(d.name)||homogeneous(d.name)!==homogeneous(d.initializer))return null;
+      const tree=unaryProof(d.initializer,m.init,new Set([d]));
+      return tree&&!tree.oldExact?{m,d,tree}:null;
+    }
+    // LIRA-212: only the old shared template's raw lexical token mismatch.
+    // No new template/dependency grammar or arbitrary native text lane.
+    function templateSite(m){
+      const d=declaration(origins.get(m),m,false),n=d?.initializer,v=m.init;
+      if(!n||v?.kind!=="template"||origins.get(v)!==n||!Array.isArray(v.parts)||primitive(d.name)!=="string"||primitive(n)!=="string")return null;
+      const noSub=ts.isNoSubstitutionTemplateLiteral(n);
+      if(!noSub&&!ts.isTemplateExpression(n))return null;
+      const spansList=noSub?[]:n.templateSpans,tokens=noSub?[n]:[n.head,...spansList.map(s=>s.literal)],chunks=[],rawTokens=[],parts=[],leaves={};
+      if(!noSub&&(!spansList.length||n.head.parent!==n||n.getChildren(file).length!==2||n.getChildren(file)[0]!==n.head||n.getChildren(file)[1].kind!==K.SyntaxList||!n.getChildren(file)[1].getChildren(file).every((s,i)=>s===spansList[i])||n.getChildren(file)[1].getChildren(file).length!==spansList.length))return null;
+      const tick=String.fromCharCode(96),interpolation="$"+"{";
+      let mismatch=false,at=0;
+      for(const [i,t]of tokens.entries()){
+        const first=i===0,last=i===tokens.length-1,open=first?tick:"}",close=last?tick:interpolation,kind=noSub?K.NoSubstitutionTemplateLiteral:first?K.TemplateHead:last?K.TemplateTail:K.TemplateMiddle;
+        if(t.kind!==kind||typeof t.rawText!=="string"||typeof t.text!=="string"||t.getText(file)!==open+t.rawText+close||t.templateFlags&ts.TokenFlags.ContainsInvalidEscape||dx(t))return null;
+        if(i>0){
+          const s=spansList[i-1],e=s.expression,c=s.getChildren(file),part=v.parts[at++];
+          if(s.parent!==n||t.parent!==s||e.parent!==s||c.length!==2||c[0]!==e||c[1]!==t||!(ts.isIdentifier(e)||ts.isNumericLiteral(e)||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(e.kind))||!proof(e,part,new Set([d])))return null;
+          parts.push(part);
+        }
+        if(t.text){
+          const chunk=v.parts[at++];if(chunk?.kind!=="literal"||chunk.type!=="string"||chunk.value!==t.text)return null;
+        }
+        chunks.push(t.text);rawTokens.push(t.getText(file));leaves["rawTokens/"+i]=t;
+        // Exact unchanged old shared template escaping, only compare actual
+        // raw chunk spelling (substitution leaves are canonical by proof).
+        const legacy=t.text.replace(/[\\`]|\$\{|\r/g,m=>m==="\r"?"\\r":"\\"+m);
+        mismatch||=legacy!==t.rawText;
+      }
+      if(at!==v.parts.length||!mismatch)return null;
+      return {m,d,n,v,chunks,parts,rawTokens,leaves};
+    }
+    // LIRA-256: prove an ordinary direct lexical block arrow only when
+    // all existing statement and expression spellings already survive.
+    // The independently branded writer removes only the outer wrapper.
+    function blockArrowSite(m){
+      const d=declaration(origins.get(m),m,false,true),arrow=d?.initializer,lambda=m.init;
+      if(!arrow||!ts.isArrowFunction(arrow)||arrow.modifiers?.length||arrow.typeParameters||arrow.parameters.hasTrailingComma||!ts.isBlock(arrow.body)||arrow.body.parent!==arrow||file.parseDiagnostics?.length||lambda?.kind!=="lambda"||lambda.receiver!=="lexical"||origins.get(lambda)!==arrow||lambda.expression||!Array.isArray(lambda.body)||lambda.body.length!==arrow.body.statements.length||lambda.params?.length!==arrow.parameters.length||checker.getContextualType(arrow)!==undefined||containsOpaque(lambda))return null;
+      const c=arrow.getChildren(file),params=arrow.parameters,parts=c[1]?.getChildren(file),off=arrow.type?2:0,kinds={number:K.NumberKeyword,string:K.StringKeyword,boolean:K.BooleanKeyword,void:K.VoidKeyword};
+      if(c.length!==5+off||!real(c[0],K.OpenParenToken,"(")||c[0].end!==params.pos||c[1].kind!==K.SyntaxList||c[1].pos!==params.pos||c[1].end!==params.end||parts.length!==Math.max(0,params.length*2-1)||!parts.every((x,i)=>i%2?real(x,K.CommaToken,","):x===params[i/2])||!real(c[2],K.CloseParenToken,")")||c[3+off]!==arrow.equalsGreaterThanToken||!real(c[3+off],K.EqualsGreaterThanToken,"=>")||c[4+off]!==arrow.body)return null;
+      const own=new Set();
+      for(const [i,p]of params.entries()){
+        const mp=lambda.params[i],pc=p.getChildren(file),type=primitive(p.name);
+        if(p.parent!==arrow||!selected(p.name,p)||p.name.text==="this"||p.modifiers?.length||p.questionToken||p.dotDotDotToken||p.initializer||!p.type||!["number","string","boolean"].includes(type)||!real(p.type,kinds[type],type)||mp?.name!==p.name.text||mp.type!==type||origins.get(mp)!==p||pc.length!==3||pc[0]!==p.name||!real(pc[1],K.ColonToken,":")||pc[2]!==p.type)return null;
+        own.add(p);
+      }
+      if(new Set(params.map(p=>p.name.text)).size!==params.length)return null;
+      if(arrow.type){const type=lambda.returns;if(!Object.hasOwn(kinds,type)||!real(c[3],K.ColonToken,":")||c[4]!==arrow.type||!real(arrow.type,kinds[type],type))return null;}
+      else if(lambda.returns!==null)return null;
+      const sig=checker.getSignatureFromDeclaration(arrow);
+      if(sig?.declaration!==arrow||sig.parameters.length!==params.length||sig.parameters.some((p,i)=>p.valueDeclaration!==params[i])||checker.getTypePredicateOfSignature(sig)!==undefined)return null;
+      const retType=checker.getReturnTypeOfSignature(sig);
+      if(!(retType.flags&(ts.TypeFlags.NumberLike|ts.TypeFlags.StringLike|ts.TypeFlags.BooleanLike|ts.TypeFlags.Null|ts.TypeFlags.Void)))return null;
+      const body=arrow.body,bc=body.getChildren(file),items=body.statements;
+      if(bc.length!==3||!real(bc[0],K.OpenBraceToken,"{")||bc[1].kind!==K.SyntaxList||bc[1].getChildren(file).length!==items.length||!bc[1].getChildren(file).every((x,i)=>x===items[i])||!real(bc[2],K.CloseBraceToken,"}")||bc[2].end!==body.end)return null;
+      const seen=new Set([d]);
+      function simple(n,v){return !!n&&(strictIdentifier(n)||ts.isNumericLiteral(n)||ts.isStringLiteral(n)||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind))&&!!proof(n,v,seen,own);}
+      for(const [i,st]of items.entries()){
+        const v=lambda.body[i],sc=st.getChildren(file),last=st.getLastToken(file);
+        if(st.parent!==body||origins.get(v)!==st||!real(last,K.SemicolonToken,";")||last.end!==st.end)return null;
+        if(ts.isVariableStatement(st)){
+          const list=st.declarationList,local=list.declarations[0],lc=list.getChildren(file),dc=local?.getChildren(file);
+          if(st.modifiers?.length||sc.length!==2||sc[0]!==list||sc[1]!==last||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==local||!local||local.parent!==list||!selected(local.name,local)||local.exclamationToken||!local.initializer||local.initializer.parent!==local||v.op!=="define"||v.kind!=="constant"||v.name!==local.name.text||scopeNames.get(local)!==v||!simple(local.initializer,v.init)||dc[0]!==local.name)return null;
+          if(local.type){
+            const type=primitive(local.name);if(!["number","string","boolean"].includes(type)||!real(local.type,kinds[type],type)||v.type!==type||primitive(local.initializer)!==type||dc.length!==5||!real(dc[1],K.ColonToken,":")||dc[2]!==local.type||!real(dc[3],K.EqualsToken,"=")||dc[4]!==local.initializer)return null;
+          }else if(v.type!==undefined||dc.length!==3||!real(dc[1],K.EqualsToken,"=")||dc[2]!==local.initializer)return null;
+          own.add(local);
+        }else if(ts.isReturnStatement(st)){
+          if(i!==items.length-1||v.op!=="return"||!real(sc[0],K.ReturnKeyword,"return")||sc.at(-1)!==last)return null;
+          if(st.expression){
+            const e=st.expression;
+            if(sc.length!==3||sc[1]!==e||e.parent!==st)return null;
+            if(!simple(e,v.value)){
+              const tree=proof(e,v.value,seen,own);
+              if(!ts.isParenthesizedExpression(e)||!tree?.hasBinary||!tree.oldExact)return null;
+            }
+          }else if(sc.length!==2||v.value!==null)return null;
+        }else return null;
+      }
+      return {m,d,arrow,lambda};
+    }
+    const sites=[],conditionals=[],unaries=[],templates=[],blockArrows=[],arrows=[];
+    // All proofs finish before any original body/dependency is changed.
+    for(const m of ir.body){
+      if(topLevelBinaryInitializerMode){
+        const d=declaration(origins.get(m),m,false);
+        if(d){const tree=proof(d.initializer,m.init,new Set([d]));if(tree?.hasBinary&&!tree.oldExact)sites.push({m,d,tree});}
+      }
+      if(topLevelConditionalInitializerMode){const site=conditionalSite(m);if(site)conditionals.push(site);}
+      if(topLevelUnaryInitializerMode){const site=unarySite(m);if(site)unaries.push(site);}
+      if(rawTemplateMode){const site=templateSite(m);if(site)templates.push(site);}
+      if(ordinaryBlockArrowMode){const site=blockArrowSite(m);if(site)blockArrows.push(site);}
+      if(ordinaryExpressionArrowBodyMode){const site=arrowSite(m);if(site)arrows.push(site);}
+    }
+    function project(t){
+      const {n,m}=t;
+      if(t.inner){const value=mark(n,{kind:"ts.expression_group",open:"(",expr:project(t.inner),close:")",text:n.getText(file)});expressionSyntaxLeaves.set(value,{open:n.getFirstToken(file),close:n.getLastToken(file)});return value;}
+      if(t.left){const value=mark(n,{kind:"ts.grouped_binary",operator:n.operatorToken.getText(file),left:project(t.left),right:project(t.right),text:n.getText(file)});expressionSyntaxLeaves.set(value,{operator:n.operatorToken});return value;}
+      if(t.operand){const token=n.getFirstToken(file),value=mark(n,{kind:"ts.grouped_unary",operator:token.getText(file),expr:project(t.operand),text:n.getText(file)});expressionSyntaxLeaves.set(value,{operator:token});return value;}
+      if(t.condition){const value=mark(n,{kind:"ts.grouped_conditional",condition:project(t.condition),question:"?",then:project(t.yes),colon:":",else:project(t.no),text:n.getText(file)});expressionSyntaxLeaves.set(value,{question:n.questionToken,colon:n.colonToken});return value;}
+      return m;
+    }
+    for(const {m,d,tree}of sites){
+      if(m.init!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict top-level binary initializer requires its exact surviving declaration");
+      m.init=project(tree);
+    }
+    for(const {m,d,tree}of conditionals){
+      if(m.init!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict top-level conditional initializer requires its exact surviving declaration");
+      m.init=project(tree);
+    }
+    for(const {m,d,tree}of unaries){
+      if(m.init!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict top-level unary initializer requires its exact surviving declaration");
+      m.init=project(tree);
+    }
+    for(const {m,d,n,v,chunks,parts,rawTokens,leaves}of templates){
+      if(m.init!==v||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m||origins.get(v)!==n)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict raw template requires its exact surviving declaration");
+      const value=mark(n,{kind:"ts.template",chunks,parts,text:n.getText(file),rawTokens});expressionSyntaxLeaves.set(value,leaves);m.init=value;
+    }
+    for(const {m,d,arrow,lambda}of blockArrows){
+      if(m.init!==lambda||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m||origins.get(lambda)!==arrow)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict ordinary block arrow requires its exact surviving declaration");
+      lambda.bareOrdinaryBlockArrowInitializer=true;
+    }
+    let bareArrows=false;
+    for(const {m,d,tree,lambda,arrow,bare}of arrows){
+      if(m.init!==lambda||lambda.expression!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m||origins.get(lambda)!==arrow)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict ordinary binary arrow body requires its exact surviving declaration");
+      lambda.expression=project(tree);
+      if(bare){lambda.bareOrdinaryExpressionArrowInitializer=true;bareArrows=true;}
+    }
+    return {initializers:sites.length>0,conditionalInitializers:conditionals.length>0,unaryInitializers:unaries.length>0,rawTemplates:templates.length>0,blockArrows:blockArrows.length>0,arrowBodies:arrows.length>0,bareArrows};
+  }
+  function strictOrdinaryExpressionArrowSite(ir,model){
+    if(!ordinaryExpressionArrowMode||model?.op!=="define"||model.kind!=="constant"||model.type!==undefined)return null;
+    const st=origins.get(model),list=st?.declarationList,d=list?.declarations?.[0],arrow=d?.initializer,lambda=model.init;
+    const real=(n,k,spell)=>n?.kind===k&&n.getText(file)===spell;
+    const selected=(n,b)=>!!n&&!!b&&strictIdentifier(n)&&!diagnosedName(n)&&checker.getSymbolAtLocation(n)?.declarations?.length===1&&checker.getSymbolAtLocation(n).declarations[0]===b;
+    const dx=n=>diagnostics.some(x=>x.start<n.end&&n.getStart(file)<x.end);
+    const visible=(id,owner)=>checker.resolveName(id.text,owner,ts.SymbolFlags.Value,false)===checker.getSymbolAtLocation(id);
+    // A type spelling alone is not binding proof. A recovered duplicate
+    // alias or unresolved dependency can still be selected by the checker
+    // without a diagnostic at the arrow. Keep this lane conservative:
+    // intrinsic types and simple structural combinations of those types,
+    // or a unique genuinely modeled same-source alias with the same proof.
+    function provenType(n,seen=new Set()){
+      if(!n||dx(n))return false;
+      if([K.NumberKeyword,K.StringKeyword,K.BooleanKeyword,K.BigIntKeyword,K.SymbolKeyword,K.UnknownKeyword,K.AnyKeyword,K.NeverKeyword,K.VoidKeyword,K.ObjectKeyword,K.UndefinedKeyword].includes(n.kind))return true;
+      if(ts.isLiteralTypeNode(n))return [K.StringLiteral,K.NumericLiteral,K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.literal.kind);
+      if(ts.isParenthesizedTypeNode(n))return provenType(n.type,seen);
+      if(ts.isArrayTypeNode(n))return provenType(n.elementType,seen);
+      if(ts.isUnionTypeNode(n)||ts.isIntersectionTypeNode(n))return n.types.every(t=>provenType(t,seen));
+      if(!ts.isTypeReferenceNode(n)||n.typeArguments||!strictIdentifier(n.typeName))return false;
+      const symbol=checker.getSymbolAtLocation(n.typeName),b=symbol?.declarations?.[0],prior=ir.body.find(x=>origins.get(x)===b);
+      if(!b||!ts.isTypeAliasDeclaration(b)||b.parent!==file||b.typeParameters||!selected(n.typeName,b)||!selected(b.name,b)||checker.resolveName(n.typeName.text,n,ts.SymbolFlags.Type,false)!==symbol||dx(b)||seen.has(b)||prior?.op!=="ts.type_alias"||prior.name!==b.name.text||containsOpaque(prior))return false;
+      return provenType(b.type,new Set([...seen,b]));
+    }
+    function plain(p,m,owner){
+      if(!p||p.parent!==owner||!selected(p.name,p)||p.name.text==="this"||!p.type||p.modifiers?.length||p.questionToken||p.dotDotDotToken||p.initializer||m?.name!==p.name.text||origins.get(m)!==p||m.type==null||containsOpaque(m)||!provenType(p.type))return false;
+      const c=p.getChildren(file);return c.length===3&&c[0]===p.name&&real(c[1],K.ColonToken,":")&&c[2]===p.type&&typeContext.sameTypeSyntax(p.type,emitTsType(m.type));
+    }
+    function args(c,items){
+      const parts=c?.getChildren(file);return c?.kind===K.SyntaxList&&c.pos===items.pos&&c.end===items.end&&!items.hasTrailingComma&&parts.length===Math.max(0,items.length*2-1)&&parts.every((x,i)=>i%2?real(x,K.CommaToken,","):x===items[i/2]);
+    }
+    if(!st||!ts.isVariableStatement(st)||st.parent!==file||st.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!list||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||!d||d.parent!==list||!selected(d.name,d)||!visible(d.name,d)||model.name!==d.name.text||d.type||d.exclamationToken||!arrow||!ts.isArrowFunction(arrow)||arrow.parent!==d||arrow.modifiers?.length||arrow.typeParameters||arrow.type||ts.isBlock(arrow.body)||arrow.body.parent!==arrow||file.parseDiagnostics?.length||dx(st)||lambda?.kind!=="lambda"||lambda.receiver!=="lexical"||lambda.returns!==null||origins.get(lambda)!==arrow||lambda.params?.length!==arrow.parameters.length||!lambda.expression||containsOpaque(lambda)||!arrow.parameters.every((p,i)=>plain(p,lambda.params[i],arrow))||new Set(arrow.parameters.map(p=>p.name.text)).size!==arrow.parameters.length)return null;
+    const lc=list.getChildren(file),dc=d.getChildren(file),ac=arrow.getChildren(file),sc=st.getChildren(file),off=st.modifiers?.length?1:0;
+    if(sc.length!==off+2||sc[off]!==list||!real(sc[off+1],K.SemicolonToken,";")||sc[off+1].end!==st.end||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==d||dc.length!==3||dc[0]!==d.name||!real(dc[1],K.EqualsToken,"=")||dc[2]!==arrow||ac.length!==5||!real(ac[0],K.OpenParenToken,"(")||ac[0].end!==arrow.parameters.pos||!args(ac[1],arrow.parameters)||!real(ac[2],K.CloseParenToken,")")||ac[3]!==arrow.equalsGreaterThanToken||!real(ac[3],K.EqualsGreaterThanToken,"=>")||ac[4]!==arrow.body)return null;
+    const sig=checker.getSignatureFromDeclaration(arrow);
+    if(sig?.declaration!==arrow||sig.parameters.length!==arrow.parameters.length||sig.parameters.some((x,i)=>x.valueDeclaration!==arrow.parameters[i])||checker.getContextualType(arrow)!==undefined)return null;
+    actualExpressionComments??=compilerComments(file);if(actualExpressionComments.some(c=>c.pos<st.end&&st.getStart(file)<c.end))return null;
+    function literal(n,m){
+      return origins.get(m)===n&&m?.kind==="literal"&&(
+        n.kind===K.NumericLiteral&&m.type==="number"&&String(m.value)===n.getText(file)||
+        n.kind===K.StringLiteral&&m.type==="string"&&m.value===n.text||
+        n.kind===K.TrueKeyword&&m.type==="boolean"&&m.value===true||
+        n.kind===K.FalseKeyword&&m.type==="boolean"&&m.value===false||
+        n.kind===K.NullKeyword&&m.type==="null"&&m.value===null);
+    }
+    function modelAt(value,node){
+      if(!value||typeof value!=="object")return undefined;
+      if(origins.get(value)===node&&value.op==="define")return value;
+      for(const v of Object.values(value)){const found=modelAt(v,node);if(found)return found;}
+    }
+    function enclosing(n,owner){for(let p=n;p;p=p.parent)if(p===owner)return true;return false;}
+    // An inferred selected declaration can itself depend on an erroneous
+    // type or assertion without a use-site diagnostic. Follow only the
+    // actual simple immutable initializer graph; never infer arbitrary calls
+    // or assertion-bearing values. The finite path set prevents cycles.
+    function provenConst(b,seen=new Set(),helper=null){
+      if(!b||!ts.isVariableDeclaration(b)||!b.initializer||!selected(b.name,b)||!ts.isVariableDeclarationList(b.parent)||!(b.parent.flags&ts.NodeFlags.Const)||b.parent.declarations.length!==1||!ts.isVariableStatement(b.parent.parent)||seen.has(b))return false;
+      const st=b.parent.parent,global=st.parent===file,prior=global?ir.body.find(x=>origins.get(x)===st):helper&&enclosing(st,helper.body)?modelAt(ir,st):undefined;
+      if(global&&(b.end>arrow.getStart(file)||!visible(b.name,b))||!prior||prior.op!=="define"||prior.kind!=="constant"||prior.name!==b.name.text||!prior.init||containsOpaque(prior)||dx(st)||b.type&&(prior.type===undefined||!provenType(b.type)||!typeContext.sameTypeSyntax(b.type,emitTsType(prior.type))))return false;
+      function init(n){
+        if(!n)return false;
+        if([K.NumericLiteral,K.StringLiteral,K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind))return true;
+        if(ts.isIdentifier(n)){
+          const decl=checker.getSymbolAtLocation(n)?.valueDeclaration;
+          return selected(n,decl)&&((helper?.parameters.includes(decl))||decl?.end<n.getStart(file)&&provenConst(decl,new Set([...seen,b]),helper));
+        }
+        if(ts.isArrayLiteralExpression(n))return n.elements.every(init);
+        if(ts.isObjectLiteralExpression(n))return n.properties.every(p=>ts.isPropertyAssignment(p)&&(strictIdentifier(p.name)||ts.isStringLiteral(p.name)||ts.isNumericLiteral(p.name))&&init(p.initializer));
+        return false;
+      }
+      return init(b.initializer);
+    }
+    function provenHelperBody(fn){
+      let valid=true;
+      function visit(n){
+        if(!valid)return;
+        // These are outside this particular inferred-return proof, even
+        // when they have an independent existing IR representation.
+        if(ts.isAsExpression(n)||ts.isTypeAssertionExpression(n)||ts.isSatisfiesExpression(n)||ts.isNonNullExpression(n)||ts.isFunctionLike(n)||ts.isClassLike(n)){valid=false;return;}
+        if(ts.isReturnStatement(n)&&n.expression&&!ts.isIdentifier(n.expression)&&![K.NumericLiteral,K.StringLiteral,K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.expression.kind)){valid=false;return;}
+        if(ts.isTypeNode(n)){if(!provenType(n))valid=false;return;}
+        if(ts.isVariableDeclaration(n)&&!provenConst(n,new Set(),fn)){valid=false;return;}
+        if(ts.isIdentifier(n)){
+          const parent=n.parent;
+          if(!(ts.isVariableDeclaration(parent)&&parent.name===n)&&!(ts.isPropertyAccessExpression(parent)&&parent.name===n)&&!(ts.isPropertyAssignment(parent)&&parent.name===n)){
+            const d=checker.getSymbolAtLocation(n)?.valueDeclaration;
+            if(!selected(n,d)||!fn.parameters.includes(d)&&!provenConst(d,new Set(),fn)){valid=false;return;}
+          }
+        }
+        ts.forEachChild(n,visit);
+      }
+      visit(fn.body);return valid;
+    }
+    function ref(n,m,ownOnly=false){
+      if(!n||!strictIdentifier(n)||m?.kind!=="ref"||origins.get(m)!==n||m.name!==n.text)return false;
+      const b=checker.getSymbolAtLocation(n)?.valueDeclaration;
+      if(!selected(n,b))return false;
+      if(arrow.parameters.includes(b))return true;
+      return !ownOnly&&ts.isVariableDeclaration(b)&&!!b.parent?.parent&&b.parent.parent.parent===file&&b.end<st.getStart(file)&&provenConst(b);
+    }
+    function call(n,m){
+      if(!ts.isCallExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||n.typeArguments||!strictIdentifier(n.expression)||m?.kind!=="call"||origins.get(m)!==n||m.callee?.kind!=="ref"||m.callee.name!==n.expression.text||["print","append"].includes(m.callee.name)||origins.get(m.callee)!==n.expression||m.args?.length!==n.arguments.length||!n.arguments.every((a,i)=>ref(a,m.args[i],true)||literal(a,m.args[i])))return false;
+      const b=checker.getSymbolAtLocation(n.expression)?.valueDeclaration,prior=ir.body.find(x=>origins.get(x)===b),cs=checker.getResolvedSignature(n);
+      if(!b||!ts.isFunctionDeclaration(b)||b.parent!==file||b.end>st.getStart(file)||!b.body||!b.name||!selected(n.expression,b)||!selected(b.name,b)||!visible(b.name,b)||file.statements.some(x=>x!==b&&ts.isFunctionDeclaration(x)&&x.name?.text===b.name.text)||b.asteriskToken||b.modifiers?.some(t=>t.kind!==K.ExportKeyword)||b.typeParameters||b.type&&!provenType(b.type)||structurallyDiagnosedHeader(b)||dx(b)||prior?.op!=="define"||prior.kind!=="function"||containsOpaque(prior)||!b.parameters.every((p,i)=>plain(p,prior.params[i],b))||prior.params?.length!==b.parameters.length||cs?.declaration!==b||cs.parameters.length!==b.parameters.length||cs.parameters.some((x,i)=>x.valueDeclaration!==b.parameters[i])||checker.getSignatureFromDeclaration(b)?.declaration!==b||!provenHelperBody(b))return false;
+      const c=n.getChildren(file);return c.length===4&&c[0]===n.expression&&real(c[1],K.OpenParenToken,"(")&&c[1].end===n.arguments.pos&&args(c[2],n.arguments)&&real(c[3],K.CloseParenToken,")");
+    }
+    const body=arrow.body,m=lambda.expression;
+    let valid=literal(body,m)||ref(body,m)||call(body,m);
+    // The existing writer already produces one group for a shared binary.
+    // Admit only an actual authored single group around the exact stable
+    // arithmetic proof; never repair a bare body or add a new group facet.
+    if(!valid&&ts.isParenthesizedExpression(body)){
+      const n=body.expression,c=body.getChildren(file);
+      valid=c.length===3&&real(c[0],K.OpenParenToken,"(")&&c[1]===n&&n.parent===body&&real(c[2],K.CloseParenToken,")")&&ts.isBinaryExpression(n)&&n.operatorToken.kind===K.PlusToken&&m.kind==="binary"&&m.op==="+"&&origins.get(m)===n&&(ref(n.left,m.left)||literal(n.left,m.left))&&(ref(n.right,m.right)||literal(n.right,m.right));
+    }
+    return valid?lambda:null;
+  }
+
   function strictObjectRecordArrowSite(ir,model){
     if(!objectRecordArrowMode||model?.op!=="define"||model.kind!=="constant"||model.modifiers?.export!==true||model.type!==undefined)return null;
     const st=origins.get(model),list=st?.declarationList,d=list?.declarations?.[0],arrow=d?.initializer,lambda=model.init;
@@ -2749,6 +3365,92 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   }
   const containsOpaque = value => !!value && typeof value === "object" &&
     (value.kind === "opaque" || value.op === "opaque" || Object.values(value).some(containsOpaque));
+  // LIRA-255: work only on the already-surviving ordinary owner and
+  // formerly shared recursive annotation. No runtime declarations or
+  // references are added for the purely type-level formal syntax.
+  function strictNestedCallbackBinderSites(ir){
+    if(!nestedCallbackBinderMode)return false;
+    const dx=n=>diagnostics.some(d=>d.start<n.end&&n.getStart(file)<d.end);
+    const unique=(id,n)=>!!id&&strictIdentifier(id)&&!diagnosedName(id)&&checker.getSymbolAtLocation(id)?.declarations?.length===1&&checker.getSymbolAtLocation(id).declarations[0]===n;
+    const visible=(id,n,flags)=>checker.resolveName(id.text,n,flags,false)===checker.getSymbolAtLocation(id);
+    const real=(n,k,spell)=>n?.kind===k&&n.getText(file)===spell;
+    function site(p,v,owner,cls){
+      if(v?.type?.kind!=="function"||!p.type||p.type.parent!==p||p.parent!==owner||!unique(p.name,p)||p.name.text==="this"||p.modifiers?.length||p.initializer||p.questionToken||p.dotDotDotToken||origins.get(v)!==p||v.name!==p.name.text||dx(p))return false;
+      const root=p.type;
+      if(typeContext.hasInternalTypeTrivia(root)||typeContext.hasStructuralDiagnostic(root)||typeContext.hasExternalTypeUse(root)||typeContext.inExternalTypeApplication(root))return false;
+      let nested=false;
+      function leaf(n,seen=new Set()){
+        if(!n||dx(n))return false;
+        if(primitive.has(n.kind))return true;
+        if(ts.isParenthesizedTypeNode(n))return leaf(n.type,seen);
+        if(!ts.isTypeReferenceNode(n)||n.typeArguments||!strictIdentifier(n.typeName))return false;
+        const symbol=checker.getSymbolAtLocation(n.typeName),b=symbol?.declarations?.[0];
+        if(!b||b.getSourceFile()!==file||!unique(n.typeName,b)||!unique(b.name,b)||!visible(n.typeName,n,ts.SymbolFlags.Type)||dx(b)||seen.has(b)||symbol.flags&ts.SymbolFlags.Alias)return false;
+        const next=new Set([...seen,b]);
+        if(ts.isTypeParameterDeclaration(b))return !!cls&&b.parent===cls&&cls.typeParameters?.includes(b)&&!b.modifiers?.length&&(!b.constraint||leaf(b.constraint,next))&&(!b.default||leaf(b.default,next));
+        if(!ts.isTypeAliasDeclaration(b)||b.parent!==file||b.typeParameters)return false;
+        const prior=ir.body.find(x=>origins.get(x)===b);
+        return prior?.op==="ts.type_alias"&&prior.name===b.name.text&&!containsOpaque(prior)&&leaf(b.type,next);
+      }
+      function prove(n,depth){
+        if(!n)return false;
+        if(ts.isParenthesizedTypeNode(n)){
+          const c=n.getChildren(file);return c.length===3&&real(c[0],K.OpenParenToken,"(")&&c[1]===n.type&&n.type.parent===n&&real(c[2],K.CloseParenToken,")")&&c[2].end===n.end&&prove(n.type,depth);
+        }
+        if(!ts.isFunctionTypeNode(n))return depth>0&&leaf(n);
+        if(n.typeParameters||!n.type||n.type.parent!==n||n.parameters.hasTrailingComma||typeContext.hasFunctionFormDiagnostic(n)||dx(n))return false;
+        const c=n.getChildren(file),parts=c[1]?.getChildren(file);
+        if(c.length!==5||!real(c[0],K.OpenParenToken,"(")||c[0].end!==n.parameters.pos||c[1].kind!==K.SyntaxList||c[1].pos!==n.parameters.pos||c[1].end!==n.parameters.end||parts.length!==Math.max(0,n.parameters.length*2-1)||!parts.every((x,i)=>i%2?real(x,K.CommaToken,","):x===n.parameters[i/2]&&x.parent===n)||!real(c[2],K.CloseParenToken,")")||!real(c[3],K.EqualsGreaterThanToken,"=>")||c[4]!==n.type)return false;
+        if(depth>0)nested=true;
+        return prove(n.type,depth+1)&&n.parameters.every(a=>{
+          if(a.parent!==n||!unique(a.name,a)||a.name.text==="this"||a.modifiers?.length||a.dotDotDotToken||a.questionToken||a.initializer||!a.type||a.type.parent!==a)return false;
+          const c=a.getChildren(file);return c.length===3&&c[0]===a.name&&real(c[1],K.ColonToken,":")&&c[2]===a.type&&prove(a.type,depth+1);
+        });
+      }
+      if(!prove(root,0)||!nested)return false;
+      const value=type(typeContext,root,true);
+      if(containsOpaque(value)||!typeContext.sameTypeSyntax(root,emitTsType(value)))return false;
+      const leaves=[];
+      function pair(n,m){
+        if(ts.isParenthesizedTypeNode(n)){
+          if(m?.kind!=="ts.paren"||origins.get(m)!==n||!pair(n.type,m.type))return false;
+          leaves.push([m,{type:n.type}]);return true;
+        }
+        if(!ts.isFunctionTypeNode(n))return typeof m==="string";
+        if(m?.kind!=="ts.function"||origins.get(m)!==n||m.params.length!==n.parameters.length||!pair(n.type,m.returns))return false;
+        leaves.push([m,{returns:n.type}]);
+        return n.parameters.every((a,i)=>{const formal=m.params[i];if(origins.get(formal)!==a||formal.name!==a.name.text||!pair(a.type,formal.type))return false;leaves.push([formal,{name:a.name,type:a.type}]);return true;});
+      }
+      if(!pair(root,value))return false;
+      for(const [m,spans] of leaves)typeSyntaxLeaves.set(m,spans);
+      typeSyntaxLeaves.set(v,{name:p.name,type:p.type});
+      v.type=value;strictNestedCallbackBinders.set(value,{p,owner,cls});return true;
+    }
+    function owner(model,n,cls){
+      const fn=!cls;
+      if(model?.op!=="define"||model.kind!==(fn?"function":"method")||origins.get(model)!==n||!n.name||!unique(n.name,n)||!n.body||n.body.parent!==n||n.asteriskToken||n.questionToken||n.typeParameters||n.modifiers?.some(t=>t.kind===K.AsyncKeyword||t.kind===K.Decorator)||structurallyDiagnosedHeader(n)||duplicateDiagnostics.some(d=>inDeclarationHeader(d,n))||containsOpaque(model)||n.parameters.length!==model.params?.length||!n.parameters.every((p,i)=>origins.get(model.params[i])===p)||n.body.statements.length!==model.body?.length||!model.body.every((v,i)=>origins.get(v)===n.body.statements[i]))return;
+      if(fn&&(n.parent!==file||!visible(n.name,n,ts.SymbolFlags.Value)||file.statements.some(x=>x!==n&&ts.isFunctionDeclaration(x)&&x.name?.text===n.name.text)))return;
+      if(!fn&&(n.parent!==cls||!cls.members.includes(n)||cls.members.some(x=>x!==n&&ts.isMethodDeclaration(x)&&x.name?.getText(file)===n.name.getText(file))))return;
+      for(const [i,p] of n.parameters.entries())site(p,model.params[i],n,cls);
+    }
+    function classHeader(n){
+      // A recovered mixed-export class/interface can expose a singleton
+      // value symbol even though the actual class type declaration is not
+      // unique. Prove both visible namespaces and the actual header only.
+      const open=n.getChildren(file).find(t=>t.kind===K.OpenBraceToken);
+      return !!open&&real(open,K.OpenBraceToken,"{")&&unique(n.name,n)&&visible(n.name,n,ts.SymbolFlags.Value)&&visible(n.name,n,ts.SymbolFlags.Type)&&
+        !file.statements.some(x=>x!==n&&(ts.isClassDeclaration(x)||ts.isInterfaceDeclaration(x)||ts.isTypeAliasDeclaration(x)||ts.isModuleDeclaration(x))&&x.name&&ts.isIdentifier(x.name)&&x.name.text===n.name.text)&&
+        !diagnostics.some(d=>d.start<open.end&&n.getStart(file)<d.end);
+    }
+    for(const model of ir.body){
+      const n=origins.get(model);if(!n)continue;
+      if(ts.isFunctionDeclaration(n))owner(model,n,null);
+      else if(ts.isClassDeclaration(n)&&model?.op==="define"&&model.kind==="class"&&model.nativeComputedText===undefined&&n.parent===file&&classHeader(n)&&!n.members.some(m=>m.name&&ts.isComputedPropertyName(m.name))){
+        for(const member of model.members??[]){const node=origins.get(member);if(node&&ts.isMethodDeclaration(node))owner(member,node,n);}
+      }
+    }
+  }
+
   // LIRA-224: only the formerly shared nested callable type on an actual
   // parameter property of a unique top-level constructor implementation.
   // The independent checked mode does not extend LIRA-192 ordinary binders.
@@ -3149,6 +3851,8 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(!names.some(id=>ambiguousNativeSymbols.has(checker.getSymbolAtLocation(id))))return value;
       opaqueNodes.add(n);return mark(n,opaque(n,"op"));
     });
+    strictNestedCallbackBinderSites(ir);
+    const primitiveBinarySites=strictPrimitiveExpressionSites(ir);
     let usedStrictBooleanGuards=false;
     if(booleanGuardMode)for(const model of ir.body)for(const site of strictBooleanGuardSites(model)){
       if(site.bare)site.value.bareBooleanGuardThen=true;
@@ -3177,12 +3881,34 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       expressionSyntaxLeaves.set(condition,{operator:root.operatorToken});
       usedStrictWhileConditions=true;
     }
-    let usedStrictTypedDefaultBlockArrows=false,usedStrictConstructorAssertionArguments=false;
+    let usedStrictDirectElseChildren=false,usedStrictDirectElseChains=false;
+    const directElseChildAt=(n,w)=>{
+      if(directElseChildMode&&directElseChildStructure(n,w)){w.directElseChild=true;usedStrictDirectElseChildren=true;}
+    };
+    let usedStrictGenericRestBlockArrows=false,usedStrictGenericRestBlockUnaryOperands=false,usedStrictGenericRestBlockCompoundConditions=false;
+    if(genericRestBlockArrowMode)for(const model of ir.body){
+      const site=strictGenericRestBlockArrowSite(ir,model);
+      if(!site)continue;
+      site.lambda.bareGenericRestBlockArrowInitializer=true;usedStrictGenericRestBlockArrows=true;
+      if(site.bareUnary){site.bareUnary.bareGenericRestBlockUnaryOperand=true;usedStrictGenericRestBlockUnaryOperands=true;}
+      if(site.bareAnd){site.bareAnd.bareGenericRestBlockAndCondition=true;usedStrictGenericRestBlockCompoundConditions=true;}
+      if(site.bareIn){site.bareIn.bareGenericRestBlockInOperand=true;usedStrictGenericRestBlockCompoundConditions=true;}
+      directElseChildAt(site.outer,site.om);
+    }
+    if(directElseChildMode)for(const model of ir.body)for(const {n,w,chain} of ordinaryDirectElseChildren(model)){
+      if(chain){
+        for(const edge of chain)edge.w.directElseChild=true;
+        usedStrictDirectElseChildren=usedStrictDirectElseChains=true;
+      }else directElseChildAt(n,w);
+    }
+    let usedStrictTypedDefaultBlockArrows=false,usedStrictConstructorAssertionArguments=false,usedStrictBlockInstanceofInitializers=false,usedStrictBlockCompoundConditions=false;
     if(typedDefaultBlockArrowMode)for(const model of ir.body){
       const site=strictTypedDefaultBlockArrowSite(ir,model);if(!site)continue;
-      const {lambda,bareArgs}=site;
+      const {lambda,bareArgs,bareInstanceof,bareConditionNodes}=site;
       lambda.bareTypedDefaultBlockArrowInitializer=true;
       for(const arg of bareArgs){arg.bareConstructorAssertionArgument=true;usedStrictConstructorAssertionArguments=true;}
+      if(bareInstanceof){bareInstanceof.bareTypedDefaultBlockInstanceofInitializer=true;usedStrictBlockInstanceofInitializers=true;}
+      for(const node of bareConditionNodes){node.bareTypedDefaultBlockConditionGroup=true;usedStrictBlockCompoundConditions=true;}
       usedStrictTypedDefaultBlockArrows=true;
     }
     let usedStrictRestValidatorArrows=false;
@@ -3202,6 +3928,11 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       v.text=root.getText(file);v.value.questionToken="?";v.value.colonToken=":";expressionSyntaxLeaves.set(v.value,{questionToken:n.questionToken,colonToken:n.colonToken});
       for(const [w,t,spell]of leaves){w.operator=spell;expressionSyntaxLeaves.set(w,{operator:t});}
       usedStrictGenericConditionalReturns=true;
+    }
+    let usedStrictOrdinaryExpressionArrows=primitiveBinarySites.bareArrows;
+    if(ordinaryExpressionArrowMode)for(const model of ir.body){
+      const lambda=strictOrdinaryExpressionArrowSite(ir,model);
+      if(lambda){lambda.bareOrdinaryExpressionArrowInitializer=true;usedStrictOrdinaryExpressionArrows=true;}
     }
     let usedStrictObjectRecordArrows=false;
     if(objectRecordArrowMode)for(const model of ir.body){
@@ -3256,12 +3987,18 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     }
     const paths = new WeakMap();
     const spans = {};
-    let usedStrictBinders=false,usedStrictConstructorBinders=false,usedStrictExpressions=false,usedStrictDefaults=false,usedStrictBareReturns=false,usedStrictReturnedConditionals=false,usedStrictUnbracedThens=false,usedStrictOverloadConditions=false,usedStrictOverloadReturns=false,usedStrictOverloadAssignments=false,usedStrictOverloadArrowArguments=false,usedStrictOverloadBareCalls=false,usedStrictDirectElseIf=false,usedStrictDirectElseIfArms=false,usedStrictPredicateInstanceof=false,usedStrictOverloadGuard=false;
+    let usedStrictBinders=false,usedStrictConstructorBinders=false,usedStrictNestedCallbackBinders=false,usedStrictExpressions=false,usedStrictDefaults=false,usedStrictBareReturns=false,usedStrictReturnedConditionals=false,usedStrictUnbracedThens=false,usedStrictOverloadConditions=false,usedStrictOverloadReturns=false,usedStrictOverloadAssignments=false,usedStrictOverloadArrowArguments=false,usedStrictOverloadBareCalls=false,usedStrictDirectElseIf=false,usedStrictDirectElseIfArms=false,usedStrictPredicateInstanceof=false,usedStrictOverloadGuard=false;
     function index(value, path) {
       if (!value || typeof value !== "object") return;
       paths.set(value, path);
       if (origins.has(value)) spans[path] = range(origins.get(value));
       if(strictBinders.has(value))usedStrictBinders=true;
+      if(strictNestedCallbackBinders.has(value)){
+        const {p,owner,cls}=strictNestedCallbackBinders.get(value),site=/^\/body\/(\d+)(?:\/members\/(\d+))?\/params\/(\d+)\/type$/u.exec(path);
+        const root=site&&ir.body[Number(site[1])],member=cls?root?.members?.[Number(site?.[2])]:root,param=member?.params?.[Number(site?.[3])];
+        if(!site||!!site[2]!==!!cls||root?.op!=="define"||cls&&(root.kind!=="class"||origins.get(root)!==cls)||member?.op!=="define"||member.kind!==(cls?"method":"function")||origins.get(member)!==owner||origins.get(param)!==p||param.type!==value)throw new TriviaRefusal({pos:p.getStart(file),end:p.end},"Strict nested callback binder requires its complete modeled ordinary parameter owner");
+        usedStrictNestedCallbackBinders=true;
+      }
       if(strictConstructorBinders.has(value)){
         // Only a surviving exact modeled constructor parameter can advertise
         // the new mode, never a speculative type under a different owner.
@@ -3369,10 +4106,15 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     }
     index(ir, "");
     if(sourceTrivia==="preserve"){
-      const trivia=collectSourceTrivia(file,ir,spans,usedStrictBareReturns?strictBareReturnedArrowProfile:undefined,usedStrictReturnedConditionals?strictReturnedArrowConditionalProfile:undefined,usedStrictUnbracedThens?strictUnbracedThenProfile:undefined,usedStrictOverloadAssignments?strictOverloadAssignmentProfile:undefined,usedStrictOverloadArrowArguments?strictOverloadArrowArgumentProfile:undefined,overloadConditionSuffixMode,usedStrictOverloadBareCalls?strictOverloadBareCallProfile:undefined,overloadBareCallHeadMode,usedStrictDirectElseIf?strictDirectElseIfProfile:undefined,usedStrictDirectElseIfArms?strictDirectElseIfArmsProfile:undefined,usedStrictPredicateInstanceof?strictPredicateInstanceofProfile:undefined,usedStrictOverloadGuard?strictOverloadGuardProfile:undefined,usedStrictEachArrows?strictEachArrowProfile:undefined,usedStrictBooleanGuards?strictBooleanGuardProfile:undefined,usedStrictCompoundBooleanReturns?strictCompoundBooleanReturnProfile:undefined,usedStrictWhileConditions?strictWhileConditionProfile:undefined,usedStrictComparatorArrows?strictComparatorArrowProfile:undefined,usedStrictObjectPredicateArrows?strictObjectPredicateArrowProfile:undefined,usedStrictObjectRecordArrows?strictObjectRecordArrowProfile:undefined,usedStrictGenericConditionalReturns?strictGenericConditionalReturnProfile:undefined,usedStrictRestValidatorArrows?strictRestValidatorArrowProfile:undefined,usedStrictTypedDefaultBlockArrows?strictTypedDefaultBlockArrowProfile:undefined,usedStrictConstructorAssertionArguments?strictConstructorAssertionArgumentProfile:undefined);ir.module.tsTrivia=trivia.table;
+      const trivia=collectSourceTrivia(file,ir,spans,usedStrictBareReturns?strictBareReturnedArrowProfile:undefined,usedStrictReturnedConditionals?strictReturnedArrowConditionalProfile:undefined,usedStrictUnbracedThens?strictUnbracedThenProfile:undefined,usedStrictOverloadAssignments?strictOverloadAssignmentProfile:undefined,usedStrictOverloadArrowArguments?strictOverloadArrowArgumentProfile:undefined,overloadConditionSuffixMode,usedStrictOverloadBareCalls?strictOverloadBareCallProfile:undefined,overloadBareCallHeadMode,usedStrictDirectElseIf?strictDirectElseIfProfile:undefined,usedStrictDirectElseIfArms?strictDirectElseIfArmsProfile:undefined,usedStrictPredicateInstanceof?strictPredicateInstanceofProfile:undefined,usedStrictOverloadGuard?strictOverloadGuardProfile:undefined,usedStrictEachArrows?strictEachArrowProfile:undefined,usedStrictBooleanGuards?strictBooleanGuardProfile:undefined,usedStrictCompoundBooleanReturns?strictCompoundBooleanReturnProfile:undefined,usedStrictWhileConditions?strictWhileConditionProfile:undefined,usedStrictComparatorArrows?strictComparatorArrowProfile:undefined,usedStrictObjectPredicateArrows?strictObjectPredicateArrowProfile:undefined,usedStrictObjectRecordArrows?strictObjectRecordArrowProfile:undefined,usedStrictGenericConditionalReturns?strictGenericConditionalReturnProfile:undefined,usedStrictRestValidatorArrows?strictRestValidatorArrowProfile:undefined,usedStrictTypedDefaultBlockArrows?strictTypedDefaultBlockArrowProfile:undefined,usedStrictConstructorAssertionArguments?strictConstructorAssertionArgumentProfile:undefined,usedStrictBlockInstanceofInitializers?strictBlockInstanceofInitializerProfile:undefined,usedStrictBlockCompoundConditions?strictBlockCompoundConditionProfile:undefined,usedStrictGenericRestBlockArrows?strictGenericRestBlockArrowProfile:undefined,usedStrictGenericRestBlockUnaryOperands?strictGenericRestBlockUnaryOperandProfile:undefined,usedStrictGenericRestBlockCompoundConditions?strictGenericRestBlockCompoundConditionProfile:undefined,usedStrictDirectElseChildren?strictDirectElseChildProfile:undefined,usedStrictDirectElseChains?strictDirectElseChainProfile:undefined,usedStrictOrdinaryExpressionArrows?strictOrdinaryExpressionArrowProfile:undefined,primitiveBinarySites.rawTemplates?strictRawTemplateProfile:undefined,primitiveBinarySites.blockArrows?strictOrdinaryBlockArrowProfile:undefined);ir.module.tsTrivia=trivia.table;
       if(usedStrictBinders)ir.module.tsTrivia.typeSyntax=strictBinderProfile;
       if(usedStrictConstructorBinders)ir.module.tsTrivia.constructorBinderSyntax=strictConstructorBinderProfile;
+      if(usedStrictNestedCallbackBinders)ir.module.tsTrivia.nestedCallbackBinderSyntax=strictNestedCallbackBinderProfile;
       if(usedStrictExpressions)ir.module.tsTrivia.exprSyntax=usedStrictDefaults?strictDefaultExpressionProfile:strictExpressionProfile;
+      if(primitiveBinarySites.initializers)ir.module.tsTrivia.topLevelBinaryInitializerSyntax=strictTopLevelBinaryInitializerProfile;
+      if(primitiveBinarySites.conditionalInitializers)ir.module.tsTrivia.topLevelConditionalInitializerSyntax=strictTopLevelConditionalInitializerProfile;
+      if(primitiveBinarySites.unaryInitializers)ir.module.tsTrivia.topLevelUnaryInitializerSyntax=strictTopLevelUnaryInitializerProfile;
+      if(primitiveBinarySites.arrowBodies)ir.module.tsTrivia.ordinaryExpressionArrowBodySyntax=strictOrdinaryExpressionArrowBodyProfile;
       if(usedStrictOverloadConditions)ir.module.tsTrivia.overloadConditionSyntax=strictOverloadConditionProfile;
       if(usedStrictOverloadReturns)ir.module.tsTrivia.overloadReturnSyntax=strictOverloadReturnProfile;
       Object.assign(spans,trivia.ranges);

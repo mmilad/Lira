@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b494-a10b-73af-a1c8-e828b61393d5",
+  "number": 251,
+  "title": "Preserve strictly proven direct generic rest block-arrow outer initializer grouping (GitHub #117)",
+  "kind": "feature",
+  "description": "EXPR-02 grouping / direct generic rest block-arrow outer initializer boundary only. Strict native checked optional independent profile/private reader mode, a single true-only site facet on exact unique actual exported const direct bare generic rest lexical block arrow. No generic projection/grammar widening or arbitrary whole body text. Require actual compiler arrow and declaration owner/real tokens and one genuine unconstrained type param (own T), own one plain required rest typed Array<Partial<T>|undefined> and exact own T return, one actual signature with same own type/formal/return identities, contextual type undefined, no parse/header recovery. Exact actual modeled parameter and type/return spans and complete actual surviving body statements/paths with no opaque children. Array genuine pinned value/type/constructor declaration set, Partial actual pinned intrinsic alias, visible symbol identity and actual global recovery/shadow/augmentation guards (including nondiagnostic ctor interfaces, diagnosed namespace/enum, malformed global import), no guessed symbol. Existing LIRA243 proves genuine forward helper header but does not brand owner. Private checked candidate identity branding only exact existing generic lexical lambda and existing emitter preserves all its ordinary structured children; other syntax/group/if/for writer unchanged. Old grouped initializer route absent marker, independent historical read mode off, prior profiles cannot infer new facet. Final source/generated compiler owner proof and checked full IR reimport, no invalid marked JSON output, no raw metadata trusted; existing304 maps sufficient, source-free no invented ranges, optional operator leaves only actual compiler tokens exact source/generated spans.\nAuthentic pinned Ky merge.ts 2584 bytes commit3ba40cc6333cf1847c02c51744e22ab7c04407f5 blob525d49b5628428da986ffd32845a9d98cb542ee9 SHA256 21dfe5eed996e26f5b9b93ee6166131b6e787a9e000d58ddb02ac75950374755. Both independent preflights exact f9cbb2b9d3cf2b0878b9619c5438a6e9bb2b773f/tree089406f95566be321de697d4b6dd2621fa3e7684. Actual root7 statement[1704,2583), decl[1717,2582), arrow[1729,2582), generated stmt[1746,2749), wrapper[1771,2748), generated arrow[1772,2747); remove chars1771/2747 only, actual whole strongest mixed exact IR8/93links/10dx/ops/maps304 root7 maps114 source-free no source. Real one generic T[1730,1731), rest[1733,1774), dots1733:1736, name1736:1743, Array[1745,1774), Partial[1751,1761), Tref1759:1760, undefined1764:1773, returnT1777:1778, actual =>1779:1781. Compiler unique signature parameter sources, return same T binder, no contextual type. Array actual eight pinned declarations lib.es5 interface[57628,70549), value[70873,70896), lib.es2015.core interface[853,3518), iterable[2710,3130), symbol.wellknown[3117,3361), lib.es2016.array.include[853,1208), lib.es2019.array[2152,3162), lib.es2022.array[853,1105). Actual constructor type symbol exact pinned four interfaces (ES5, ES2015 core/iterable/symbol.wellknown) and visible type/value/ctor identities, Partial sole lib.es5 TypeAlias[73752,73801), T refs actual same unique declaration. Exact actual Array.isArray selected genuine ES5 MethodSignature[70794,70826) twice.\nActual finite body proof exact five top-level modeled direct statements [1785,1811),[1813,1830),[1832,1847),[1850,2558),[2561,2580). Three ordinary unique let initializers empty maps (acc explicit any), own const loop source binder[1861,1867), iterable rest[1871,1878), outer actual if[1884,2555) then real two statements (direct if unary !Array.isArray(acc) with array reset, followed exact ordered array spread assignment), direct else-if[2034,2555) with three direct body statements (let pair Object.entries loop and two member merge branches); modeled exact same if shape also canonical generated else block containing sole if. No change to inner else-if structure or existing grouped/bare exact unary and AND/in slots, four existing authored (source as any) groups retained. Match exact modeled children to actual source tokens/statement/lexical paths and own bindings, recursive call through exact own VariableDeclaration + actual ArrowFunction signature, both preceding selected helpers actual modeled same-source declarations and exact argument paths. Actual unresolved isObject calls actual prior unique named import[119,127), recovery no signature declaration/0 params/any no invented identity, actual Object.entries lib.es2017.object MethodSignature[1731,1796) selected via recovery with exact TS2769 source[2101,2107), recursive call exact own selected signature but actual TS2345 value[2202,2207) retained explicitly; no generic recovery admission or blanket body diagnostic filtering. Eight other dx outside root7 unchanged. Leading TODO preserved, no comments INSIDE proved owner. Other four distinct synthetic pairs unary[1972,2000), compound AND[2203,2244), native in[2223,2243), artificial else Block[2098,2719) retained; all five hypotheses manually give entire raw AST exact but this implementation only outer facet. Strongest canonical mixed strict raw AST/IR8/93/10/ops/maps304 exact after outer removal, current raw actual root7 still explicit refusal due four other pairs; earlier roots0–6 raw exact, nested read6/6 out4/6, VS Code separate and no full-file or broad readiness.\nResolved independently authored analogous renamed four-root control uses prior local genuine predicate and ordinary unique selected preceding helper declarations, exact same finite generic rest owner/recursion/array/object/merge logic and compiler0dx. Actual old IR4/49/0/maps152 and strongest canonical bare-only manual parity; verify resolved exact selected compiler type/declaration evidence and actual lexical own rest/return/recursive/local helper binds. Author-only runtime original/grouped/bare exact getter log14, array concatenation/reset, recursive object merge and fresh default/identity/throw/proxy, no upstream execution. Independent reviewer additionally preflighted a smaller authored generic rest header control IR1/26/1dx/maps71 with actual runtime getter sequence a,b,throw; useful header evidence but this ticket admits finite exact body shape only, no arbitrary rest arrow generalization. \nAuthored29 actual old strict read/JSON true and dual raw refusal negatives to preserve complete old unmarked Results or prior refusal: grouped outer, generic constraint/default/extra type param, nonrest, alternate array syntax/reverse union/unknown type/return any/async/mutable/contextual/comment, wrong loop mode/recursive helper/other helper/spread order/initializer/return, local Array type/value or Partial shadow, global Partial enum TS2567, nondiagnostic global ArrayConstructor/ObjectConstructor augmentations, global Array namespace TS2300, malformed import TS2667+2792, Object shadow, bad selected predicate helper TS2769. Add owner/opaque/unmapped/missing semicolon/forged metadata controls, preserve old typed shadow/refusal results and no new generalized syntax.\nPrior exact LIRA250 archive from f9cbb2b9: serialized SHA b9656db1dd1819773387280e8cd3d588205687839a34566187c8dac56ecddad7, replay b00b7e101daeb4c90c8be7816ca4a91b77f88ce157782c17db9fbc99bcb17df3 target[ts,json],sourceMap:true, mixed1a9be432209ce1a11b44c744f61e5ed437be4ebcf7e30056b46c44d06f9d2d99, source-free585ff0b2e0d9b783bbae57f00bacc409afcadb47f20fa596fefc302869856414, default84077803f90bebcfe08a4dacd7b961cb24ab558f3639a1dee0dc7037fac85eb6. Reproduce old modes/archive actual previous reader fail closed for newly marked docs, all prior direct/registered full Results, native capability literal guards/default/portable/v1/v2/v3 profiles unchanged.\nIndependent exact final review and strict15 actual hosted full suite/Chrome/fresh52 package/four raw corpora/manifest14/actual49+6/Node+Deno old portable/native and r2 branch plus r3 locals digest d1c33ad03d920539d258b8d2cb169ffc7fc036da5d34dd1e1f4c00b0999944a6 exact from hosted54, schema31 current24/history103 retained except separately reviewed necessary genuine helper-pin successor after product approval, no automatic repin. Readiness false/null, LIRA196/214 stay OPEN, SDK future r4/native bridge/loops still owner-gated.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "verified"
+  ],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The genuine Ky deepMerge root7 has five remaining generated structural/group pairs. Two independent exact preflights prove that removing only its outer generic rest block-arrow wrapper is a coherent next lane preserving all structured facts. Keep inner unary, compound AND/in and direct else-if pairs separate.",
+  "acceptance": [
+    {
+      "text": "Exact ordinary survived unique actual exported const direct bare generic rest block arrow with one unconstrained own T, exact Array<Partial<T>|undefined> rest and own T return/compiler signature and no contextual/header recovery, genuine Array value/type/ctor and Partial intrinsic identities, actual global recovery guards, exact finite five-statement body and lexical own/selected declaration proof with genuine actual two body recovery dx retained and no guessed declarations",
+      "met": true
+    },
+    {
+      "text": "Independent optional strict checked read mode and one true-only outer initializer facet, exact compiler tokens/owner/model paths and checked full reimport, private branded exact generic lexical lambda only, historical grouped/off modes unchanged, ordinary generic emitter and all four remaining inner pairs including authored as groups untouched, old reader fail closed",
+      "met": true
+    },
+    {
+      "text": "Actual strongest canonical mixed strict raw AST/IR8/93links/10dx/ops/maps304 exact root7 maps114 and checked JSON/source-free compile/maps no fabricated original provenance, remove only outer synthetic wrapper and original raw7 remains explicit due four other pairs, roots0–6 exact and nested read6/6 output4/6 unchanged",
+      "met": true
+    },
+    {
+      "text": "Resolved authored analogous renamed finite body actual same own rest/T/return/recursive/selected helper/compiler identities0dx exact4/49/0/maps152 and runtime original/grouped/bare array reset/spread, object merge/getter/default freshness and thrown identity/order/proxy, no upstream execution or broader rest grammar",
+      "met": true
+    },
+    {
+      "text": "29 authored prior accepted negative controls plus owner/opaque/unmapped/source semicolon/forged metadata exact old unmarked complete Results or prior refusal, actual old five archive digests and complete direct/registered/native/default/portable/v1/v2/v3/literal capability unchanged, no invalid marked JSON",
+      "met": true
+    },
+    {
+      "text": "Independent exact-head review and actual strict15 hosted full suite/Chrome/package52/four raw corpora/manifest14/49+6/Node/Deno original and r2/r3 digests unchanged, current24/history103 exact except separate reviewed genuine-pin successor, readiness false/null",
+      "met": true
+    }
+  ],
+  "refs": [
+    "https://github.com/mmilad/Lira/issues/117"
+  ],
+  "createdAt": "2026-12-26T22:59:29.163Z",
+  "updatedAt": "2026-12-26T23:27:47.684Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact PR206 direct generic rest block-arrow outer initializer only: finite actual compiler owner and generic rest/return/Array/Partial/Object/selected declaration proof plus independent true-only checked profile. Actual pinned Ky strongest canonical mixed strict source raw AST/IR 8 roots / 93 ordered lexical links / 10 diagnostics / operations / 304 maps (114 root7) and checked JSON/source-free compile exact; only generated outer parentheses removed, other four actual raw root7 differences remain explicit, roots0–6 exact, nested read6/6 out4/6, VS Code separate. Resolved authored 4/49/0/maps152 and authored runtime getter log14, merge/array reset/order/freshness/throw and proxy exact. Historical grouped/off and 40+ negatives/forgeries remain unchanged or prior refusal. No broad grammar, readiness or LIRA196/214 completion.",
+    "verifiedBy": "Independent ts_review approved exact product 9e98ae93d0d15abf5dfa291fb33e6bbb978990c5/tree8e648fa9, 26/26 focused plus fresh installed package, 356 historical result comparisons and 11 forgery controls. Author exact product API 959/959 zero fail/skip/todo/cancel, adjacent30/30, package52 SHA512-lRT1adwln6+JdLD1TnNgA3YJrnXZqLK2aOJAOT/oWv2Mi9dxoPxme9ahlzAKto1yEVLmzoxLWHSMKQrhYE5dxg==, archive145 old reads/580 direct+registered full Results/290 defaults/142 accepted old docs/44 explicit version cases and two actual prior-reader refusals; five old actual digest constants exact. All four raw corpus logs byte-identical, actual49 direct ordered same hosted54, actual6 correctly stale before separate three-observation schema32 successor. All103 earlier historical pins preserved, exact current24/history107 canonical7309ca64; independent evidence review approved. Exact hosted combined 8408662deaedd5dcbe933a4fc5d3cb97ccf761b9/tree265716e1584248f77ac01b80f1ec831ec5f3a505 run52023739973 job160853833863 artifact17941986556 ZIP SHA256 3cf66a9174d44d6444c01d2d3e9feff670ce80053e95049b95cab56197871125 report SHA256 b55e0b322786e25b2b3872300b90673b2c6a9bc58bf33adafcc1df3ce2cfe6c2; independently approved strict15/15 all30 log hashes, full1339/1339 zero fail/skip/todo/cancel, actual Chrome and fresh52 package, five new scoped tests, frozen6/closed3 positive+3 negative/date-fns8/type-fest4/manifest14 immutable, actual49 and six direct ordered digests exact prior54, all four original portable/native/r2/r3 actual pinned Node24.22.3/Deno2.9.10 strict consumer and output digests unchanged with seven permissions denied per applicable consumer, readiness false/null. Main/preview and the broad parent LIRA196/214 unchanged.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "api/languages.mjs",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/strict-generic-rest-block-arrow.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/emitters.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "40b8eabdf1e8372022b57028796aa42cc940f5a7",
+      "9e98ae93d0d15abf5dfa291fb33e6bbb978990c5",
+      "8408662deaedd5dcbe933a4fc5d3cb97ccf761b9"
+    ]
+  },
+  "completedAt": "2026-12-26T23:27:47.684Z"
+}

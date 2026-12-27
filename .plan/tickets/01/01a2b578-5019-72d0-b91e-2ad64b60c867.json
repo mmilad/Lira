@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b578-5019-72d0-b91e-2ad64b60c867",
+  "number": 255,
+  "title": "Preserve native recursive ordinary callback type binder and grouping syntax",
+  "kind": "feature",
+  "description": "TYPE-05.function-type plus TYPE-01.type-grouping scoped feature-first follow-up, related completed LIRA192 ordinary simple callable annotations and LIRA224 nested constructor parameter-property proof (do not reopen either). Independent actual read-only preflights on exact merged develop f981aef84fd043b45abd4343098cd77367dd5e33/treef1a7b43e511f80f1670f40228dd4989f01a8ed7d. Strict source reads ordinary nested callback but original raw AST refuses due old shared type writer inserted outer groups and p0 names. Actual export function f(save:(f:()=>number)=>void):void{} root[23,43), 2 old maps/0dx, writer save: ((p0: (() => number)) => void); nested named (f:(n:number)=>number)=>void root[23,51); returned ()=> (n:number)=>number [23,46), explicit ()=>((n:number)=>number) [23,47); outer authored group ( (f:(n:number)=>number)=>void ) [23,53); deeper actual (f:()=>()=>number)=>void [21,45). Unique prior same-source Alias and genuine class-local type parameter T show same gap. Mixed runnable actual export function run(consumer:(cb:(n:number)=>number,n:number)=>number,cb:(n:number)=>number,n:number){return consumer(cb,n);} strict false, simple sibling already typeSyntax function-binders-v1, 14 old map paths/3 runtime lexical refs/0dx. Both preflights actual existing ts.function/ts.paren type-only shape from real compiler nodes via existing native type reader and emitTsType reproduces the nine raw AST and zero dx fingerprints by replacing only the actual type annotation in generated candidate, no emitter or generic grouping change. Author independently confirmed all nine strict old refusals/maps/diagnostics in actual archived exact importer/compiler TS5.9.3 with byte-equal checked source modules; the mixed simple sibling old mode remains present.\n\nBounded reusable recursive actual grammar only same already-proved ordinary top-level named synchronous FunctionDeclaration or ordinary method under already-proved actual class owner, actual required typed plain identifier formal annotation root ending in FunctionType (including real authored ParenthesizedType chain), at least one actual nested FunctionType in direct callable parameter or return, arbitrary finite actual recursive depth and sibling nesting (not fixture spelling or depth marker). Prove each real FunctionType formal identity/parent/order/unique binder, exact compiler tokens/spans/return including authored wrappers, exact surviving modeled owner and origin, no recovery/opaque/comment/unsupported modifiers. Recursive primitive or actual unique nonambiguous same-source alias/class-local type param with dependency diagnostics validated, no guessed external identities, no arbitrary union/generic/optional/rest/this/predicate/overload/mapped/constructor/new owner. Existing naturally native nested optional/generic forms stay strict exact from earlier route with no new marker, existing complex/native/constructor and simple callback modes unchanged. Reuse existing type(context,root,true), ts.function/ts.paren and exact sameTypeSyntax(root,emitTsType(value)) on independent actual compiler syntax, existing typeSyntaxLeaves recording actual nested binder name/type and scalar return/type ranges. Actual type-only binder symbols are independent spelling/ownership syntax facts, not runtime symbols/links/read/write/facts: same nested type binder spelling as runtime formal must not create fabricated lexical reference. No new public IR shape or general type emitter, no fake maps/group normalization.\n\nIndependent optional strict nested-callback profile/private reader mode, old function-binders-v1 alone must NOT activate new recursive lane; exact surviving owner postcheck, exact profile/actual node presence, full checked generated reimport and source-free compile, prior actual reader fails closed new marker, older absent/simple/naturally-native docs exact. No broad old native mode change, portable/default preserved, no invalid marked JSON if any surviving owner or authored type structure unproved; forged marker/path/shape/no-op refuses.\n\nOne meaningful shared authored named test in safe unpinned test file (preflight immutable receipt/helper manifests; no duplicate historical registration). Positive actual nine forms above including explicit wrappers, own unique Alias and class-local T, mixed prior simple sibling, deeper recursive actual nodes and same-spelling type-only vs runtime binding, actual source/generated represented type/formal/name/return ranges from compiler, raw AST/IR/links and actual lexical/diagnostic parity, no invented type-only runtime facts. Runnable run(consumer,cb,n) authored ES2022/CommonJS original/reprint independent expected callback order, values/return, deferred receiver/throw exact sentinel identity; actual compiler selected signature and inferred declaration emit equality, not general project/type runtime claim. Zero diagnostics plus unrelated actual nonempty diagnostic parity control preserve raw fingerprint identity/multiplicity and each actual position where asserted; no executing invalid source. Explicit negative recovered/duplicate/unresolved/ambiguous dependency, external type, contextual/unproved owner, comments, generic/optional/rest/this/predicate/overload and forged metadata; existing naturally native complex optional/generic route exact unchanged. Preserve previous native/default/portable complete direct/registered Results and actual archived checked docs; separate prior old marker and actual older reader refusal. No upstream execution or Python.\n\nMatrix after exact published test review only, extend TYPE-05.function-type and empty TYPE-01.type-grouping existing rows solely genuinely asserted bounded native axes (do not infer lexical/facts/runtime from nested type binders or broader type owner, project/portable or case completion); existing history/prefix/other296 unchanged, 153→154 declared-only if existing policy validates, no registry/profile catalogue/attestation/readiness. Existing full hosted strict15 actual Chrome/fresh52, frozen historical corpora/manifest14/actual49+6/current24-history122 and all four actual Node/Deno SDK output digests/denied permissions exact, separate reviewed versioned successor only if actual current helper pin changes, no auto or historical repin. Plan-only now, implementation/test/matrix JSON only after exact independent approval and reviewed plan merge. Sole ordinary Dot lease.",
+  "status": "done",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Real nested function-type annotation currently loses binder names and grouping through the shared writer, despite existing native type model and writer supporting exact recursive syntax.",
+  "acceptance": [
+    {
+      "text": "Exact bounded recursive actual ordinary top-level named function or supported class method required plain parameter callback root with at least one actual nested FunctionType in parameter or return and authored ParenthesizedType, every actual binder/token/type/return/surviving owner and unique same-source leaf or class generic parameter proven, no new broad type grammar or constructor route",
+      "met": true
+    },
+    {
+      "text": "Separate optional strict nested callback profile and existing native ts.function/ts.paren/typeSyntaxLeaves projection, exact recursive actual compiler node/name/type/return spans and authored grouping, no emitter change or forged runtime lexical/facts from type-only binders, mixed prior simple/naturally-native routes and old profile documents exact, whole checked JSON/source-free/final reimport and actual previous reader fail closed",
+      "met": true
+    },
+    {
+      "text": "One meaningful shared authored group of actual nine forms, deeper nesting/explicit wrappers/alias/class-local T, mixed simple sibling and same-spelling type binder versus runtime formal, actual raw AST/IR/links/maps/diagnostics/compiler signature and declaration proof, runtime authored callback order/value/throw identity, no duplicate immutable fixture append",
+      "met": true
+    },
+    {
+      "text": "Explicit recovered/diagnosed dependency/unproved external or owner/unsupported nested forms/comments/forged metadata, actual zero and unrelated nonempty diagnostic fingerprint parity, original complete prior Results/default/portable/old routes exact, no invented source ranges or broadened owner/type contexts",
+      "met": true
+    },
+    {
+      "text": "Only exact independently reviewed genuinely scoped native matrix evidence for existing TYPE05/TYPE01 rows from actual published literal test, preserve prior evidence and other296 rows, no project/portable or whole-case/attestation/readiness, no new catalogue",
+      "met": true
+    },
+    {
+      "text": "Independent exact product/evidence review and full hosted strict15 actual Chrome/fresh52, historical corpus/manifest14/49+6 and all four SDK outputs/permissions exact, separate reviewed genuine changed current pin successor only, no historical repin",
+      "met": true
+    }
+  ],
+  "createdAt": "2026-12-27T03:08:10.649Z",
+  "updatedAt": "2026-12-27T03:33:44.178Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Scoped recursive ordinary callback annotations verified: native function/method actual required plain formal, recursive FunctionType parameter/return and real authored ParenthesizedType when present, exact unique same-source leaf/class parameter and compiler ownership, native recursive syntax and binder/type leaves preserved by independent strict profile without general writer changes. Nine authored forms, mixed simple sibling, exact maps/IR/raw AST/links/diagnostics and type-only/runtime binder separation; mixed runtime callback trace consumer:3,cb:3,cb:4 result14 and thrown sentinel identity. Corrected recovered class headers/mixed-export declarations; unrelated member diagnostics retained. Old simple/naturally-native/constructor/default/portable modes and actual previous reader controls preserved. Only two independently scoped existing matrix rows declared; 154/298 declared-only, partial inventory, no whole-case or readiness claim; LIRA99/192/224 and all broader scopes unchanged.",
+    "verifiedBy": "Independent exact product review 521985010faf8275f3b8d233caf68689f526a481; actual final typed-only fixture correction 7230cfdef7d1467726f9493663932ffa39a16ccd/treecd8cff284756a3a5ff28bd0c24019374ebe9ecc4 independently approved. Author focused30/30 plus separate previous trivia/function-type15/15, package fresh52 PASS1/1 sha512-0N9QBo2KvRar0oaIz2uoaG9soBztvscKcpiih7hu4mBJuR/RaQ3rE0fJK2VN2JNwOnwfXlQ0IO0WOjcRivzrFQ==; independent11/11 and old archived Results/actual-reader controls passed. Exact published final matrix 2d81309b22eeda7b1b04a27573b40e2b87ef488d/tree9e1d47b508316b6e794c71b6becfccc288b79f4c; matrix lint/report and policy9 passed. Independently approved exact hosted64 run52049949930 job160938377380 artifact17951514077 ZIP SHA256 e76a11a1b8fefc32bed69a14941dee81d2650e545cb51d923c9d175204e81734 report SHA256 fa57d017ce0fbe5c3dd56d1befe259d22538a2dd4bc61b51ea83f67f3ef446a4; strict15/15 all30 log hashes exact, full1356/1356 zero fail/skip/todo/cancel, one new literal ok731 no removed, immutable historical receipt ok911, actual Chrome and fresh52. Four corpus logs plus manifest14 unchanged prior63; actual49 and six ordered per-ID outputs equal prior63 (author exact report SHA256 0715effdbd1720dd9f1fd2f4f5d3a06540ad526078d78732e7f354bfd8ba983c and c6dde16ea627b9d067be8650e06ae4445c8fa65d0b8d2cc9981e0784fddf3971); schema36 current24/history122 exact, no changed pins or migration. All four hosted actual pinned Node24.22.3/Deno2.9.10 portable/native/r2/r3 SDK outputs and applicable permission denials exact prior63. Matrix154/298 declared-only readiness false/null.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "test/api/strict-nested-callback-binders.test.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mjs"
+    ],
+    "commits": [
+      "cb5ebb570fd5963466e4446059f9476674c1fc9e",
+      "521985010faf8275f3b8d233caf68689f526a481",
+      "7230cfdef7d1467726f9493663932ffa39a16ccd",
+      "2d81309b22eeda7b1b04a27573b40e2b87ef488d"
+    ]
+  },
+  "completedAt": "2026-12-27T03:33:16.529Z"
+}

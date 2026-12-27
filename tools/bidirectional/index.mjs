@@ -1,7 +1,7 @@
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
-import { nativeCandidateDescriptor, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, isBareReturnedArrowMetadata, hasBareReturnedArrowMetadata, strictBareReturnedArrowCandidate, isUnbracedThenMetadata, hasUnbracedThenMetadata, strictUnbracedThenCandidate, isBareAssignmentRhsMetadata, hasBareAssignmentRhsMetadata, strictBareAssignmentRhsCandidate, isBareArrowArgumentMetadata, hasBareArrowArgumentMetadata, strictBareArrowArgumentCandidate, isDirectElseIfMetadata, hasDirectElseIfMetadata, hasDirectElseIfArmsMetadata, strictDirectElseIfCandidate, isBarePredicateInstanceofMetadata, hasBarePredicateInstanceofMetadata, strictPredicateInstanceofCandidate, isBareOverloadGuardConditionMetadata, isBareOverloadGuardThenMetadata, hasOverloadGuardMetadata, strictOverloadGuardConditionCandidate, strictOverloadGuardThenCandidate, isEachArrowMetadata, hasEachArrowMetadata, strictEachArrowCandidate, isBareBooleanGuardConditionMetadata, isBareBooleanGuardThenMetadata, hasBooleanGuardMetadata, strictBooleanGuardConditionCandidate, strictBooleanGuardThenCandidate, isCompoundBooleanReturnMetadata, hasCompoundBooleanReturnMetadata, strictCompoundBooleanReturnCandidate, isComparatorArrowMetadata, hasComparatorArrowMetadata, strictComparatorArrowCandidate, isObjectPredicateArrowMetadata, hasObjectPredicateArrowMetadata, strictObjectPredicateArrowCandidate, isObjectRecordArrowMetadata, hasObjectRecordArrowMetadata, strictObjectRecordArrowCandidate, isGenericConditionalReturnMetadata, hasGenericConditionalReturnMetadata, strictGenericConditionalReturnCandidate, isRestValidatorArrowMetadata, hasRestValidatorArrowMetadata, strictRestValidatorArrowCandidate, isTypedDefaultBlockArrowMetadata, hasTypedDefaultBlockArrowMetadata, hasConstructorAssertionArgumentMetadata, strictTypedDefaultBlockArrowCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
+import { nativeCandidateDescriptor, isRawTemplateMetadata, hasRawTemplateMetadata, isStrictGroupedExpression, isNativeSignedLiteral, hasNativeSignedLiteral, lowerNativeSignedNumbers, strictExpressionCandidate, isBareReturnedArrowMetadata, hasBareReturnedArrowMetadata, strictBareReturnedArrowCandidate, isUnbracedThenMetadata, hasUnbracedThenMetadata, strictUnbracedThenCandidate, isBareAssignmentRhsMetadata, hasBareAssignmentRhsMetadata, strictBareAssignmentRhsCandidate, isBareArrowArgumentMetadata, hasBareArrowArgumentMetadata, strictBareArrowArgumentCandidate, isDirectElseChildMetadata, hasDirectElseChildMetadata, strictDirectElseChildCandidate, isDirectElseIfMetadata, hasDirectElseIfMetadata, hasDirectElseIfArmsMetadata, strictDirectElseIfCandidate, isBarePredicateInstanceofMetadata, hasBarePredicateInstanceofMetadata, strictPredicateInstanceofCandidate, isBareOverloadGuardConditionMetadata, isBareOverloadGuardThenMetadata, hasOverloadGuardMetadata, strictOverloadGuardConditionCandidate, strictOverloadGuardThenCandidate, isEachArrowMetadata, hasEachArrowMetadata, strictEachArrowCandidate, isBareBooleanGuardConditionMetadata, isBareBooleanGuardThenMetadata, hasBooleanGuardMetadata, strictBooleanGuardConditionCandidate, strictBooleanGuardThenCandidate, isCompoundBooleanReturnMetadata, hasCompoundBooleanReturnMetadata, strictCompoundBooleanReturnCandidate, isComparatorArrowMetadata, hasComparatorArrowMetadata, strictComparatorArrowCandidate, isObjectPredicateArrowMetadata, hasObjectPredicateArrowMetadata, strictObjectPredicateArrowCandidate, isOrdinaryExpressionArrowMetadata, hasOrdinaryExpressionArrowMetadata, strictOrdinaryExpressionArrowCandidate, isOrdinaryBlockArrowMetadata, hasOrdinaryBlockArrowMetadata, strictOrdinaryBlockArrowCandidate, isObjectRecordArrowMetadata, hasObjectRecordArrowMetadata, strictObjectRecordArrowCandidate, isGenericConditionalReturnMetadata, hasGenericConditionalReturnMetadata, strictGenericConditionalReturnCandidate, isRestValidatorArrowMetadata, hasRestValidatorArrowMetadata, strictRestValidatorArrowCandidate, isTypedDefaultBlockArrowMetadata, hasTypedDefaultBlockArrowMetadata, hasConstructorAssertionArgumentMetadata, hasBlockInstanceofInitializerMetadata, hasBlockCompoundConditionMetadata, strictTypedDefaultBlockArrowCandidate, isGenericRestBlockArrowMetadata, hasGenericRestBlockArrowMetadata, hasGenericRestBlockUnaryOperandMetadata, hasGenericRestBlockCompoundConditionMetadata, strictGenericRestBlockArrowCandidate, checkedTypeScriptReaderOptions as readerOptions } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mjs";
 import { canonicalFingerprint, fingerprint, compileUnit, equivalentRoundTripDiagnosticLayout } from "./compiler.mjs";
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
@@ -34,6 +34,10 @@ function nativeDeclarationCandidate(value,strict=false) {
     const mapped=Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)]));
     return strictBareReturnedArrowCandidate(mapped);
   }
+  if(isDirectElseChildMetadata(value)){
+    if(!strict)throw Error("Direct else child requires strict TypeScript trivia");
+    return strictDirectElseChildCandidate(Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)])));
+  }
   if(isDirectElseIfMetadata(value)){
     if(!strict)throw Error("Direct else-if requires strict TypeScript trivia");
     const mapped=Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)]));
@@ -60,6 +64,10 @@ function nativeDeclarationCandidate(value,strict=false) {
     if(!strict)throw Error("Boolean guard requires strict TypeScript trivia");
     return strictBooleanGuardThenCandidate(Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)])));
   }
+  if(isGenericRestBlockArrowMetadata(value)){
+    if(!strict)throw Error("Generic rest block arrow requires strict TypeScript trivia");
+    return strictGenericRestBlockArrowCandidate(Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)])));
+  }
   if(isTypedDefaultBlockArrowMetadata(value)){
     if(!strict)throw Error("Typed-default block arrow requires strict TypeScript trivia");
     return strictTypedDefaultBlockArrowCandidate(Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)])));
@@ -71,6 +79,14 @@ function nativeDeclarationCandidate(value,strict=false) {
   if(isGenericConditionalReturnMetadata(value)){
     if(!strict)throw Error("Generic conditional return requires strict TypeScript trivia");
     return strictGenericConditionalReturnCandidate(value);
+  }
+  if(isOrdinaryBlockArrowMetadata(value)){
+    if(!strict)throw Error("Ordinary block arrow requires strict TypeScript trivia");
+    return strictOrdinaryBlockArrowCandidate(Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)])));
+  }
+  if(isOrdinaryExpressionArrowMetadata(value)){
+    if(!strict)throw Error("Ordinary expression arrow requires strict TypeScript trivia");
+    return strictOrdinaryExpressionArrowCandidate(Object.fromEntries(Object.entries(value).map(([k,v])=>[k,nativeDeclarationCandidate(v,strict)])));
   }
   if(isObjectRecordArrowMetadata(value)){
     if(!strict)throw Error("Object record arrow requires strict TypeScript trivia");
@@ -103,6 +119,13 @@ function nativeDeclarationCandidate(value,strict=false) {
   if(isBarePredicateInstanceofMetadata(value)){
     if(!strict)throw Error("Bare predicate instanceof requires strict TypeScript trivia");
     return strictPredicateInstanceofCandidate(value);
+  }
+  if(isRawTemplateMetadata(value)){
+    if(!strict||!Array.isArray(value.rawTokens)||value.rawTokens.length!==value.chunks?.length||value.rawTokens.length!==value.parts?.length+1||!value.rawTokens.every(t=>typeof t==="string"))throw Error("Raw template tokens require strict TypeScript trivia and exact token shape");
+    // Only the private compiler-checked structural candidate may emit the
+    // raw template directly. Complete reimport proves text, raw/cooked
+    // tokens, substitutions and owner; ordinary native templates unchanged.
+    return strictExpressionCandidate(value.text);
   }
   if(isStrictGroupedExpression(value))return strictExpressionCandidate(value.text);
   if(isNativeSignedLiteral(value)){
@@ -146,19 +169,28 @@ export function emit(ir, target = "ts", { entry = false, source } = {}) {
   try {
     const imported = "sourceKind" in ir.module;
     if(strictTrivia(ir))validateSourceTrivia(ir);
+    else if(hasRawTemplateMetadata(ir))return blocked(target,"Raw template tokens require strict TypeScript trivia");
     else if(hasBareReturnedArrowMetadata(ir))return blocked(target,"Bare returned arrow requires strict TypeScript trivia");
     else if(hasCompoundBooleanReturnMetadata(ir))return blocked(target,"Compound boolean return requires strict TypeScript trivia");
     else if(hasBooleanGuardMetadata(ir))return blocked(target,"Boolean guard requires strict TypeScript trivia");
+    else if(hasBlockCompoundConditionMetadata(ir))return blocked(target,"Block compound condition requires strict TypeScript trivia");
+    else if(hasBlockInstanceofInitializerMetadata(ir))return blocked(target,"Block instanceof initializer requires strict TypeScript trivia");
     else if(hasConstructorAssertionArgumentMetadata(ir))return blocked(target,"Constructor assertion argument requires strict TypeScript trivia");
+    else if(hasGenericRestBlockCompoundConditionMetadata(ir))return blocked(target,"Generic rest block compound condition requires strict TypeScript trivia");
+    else if(hasGenericRestBlockUnaryOperandMetadata(ir))return blocked(target,"Generic rest block unary operand requires strict TypeScript trivia");
+    else if(hasGenericRestBlockArrowMetadata(ir))return blocked(target,"Generic rest block arrow requires strict TypeScript trivia");
     else if(hasTypedDefaultBlockArrowMetadata(ir))return blocked(target,"Typed-default block arrow requires strict TypeScript trivia");
     else if(hasRestValidatorArrowMetadata(ir))return blocked(target,"Rest validator arrow requires strict TypeScript trivia");
     else if(hasGenericConditionalReturnMetadata(ir))return blocked(target,"Generic conditional return requires strict TypeScript trivia");
+    else if(hasOrdinaryBlockArrowMetadata(ir))return blocked(target,"Ordinary block arrow requires strict TypeScript trivia");
+    else if(hasOrdinaryExpressionArrowMetadata(ir))return blocked(target,"Ordinary expression arrow requires strict TypeScript trivia");
     else if(hasObjectRecordArrowMetadata(ir))return blocked(target,"Object record arrow requires strict TypeScript trivia");
     else if(hasObjectPredicateArrowMetadata(ir))return blocked(target,"Object predicate arrow requires strict TypeScript trivia");
     else if(hasComparatorArrowMetadata(ir))return blocked(target,"Comparator arrow requires strict TypeScript trivia");
     else if(hasEachArrowMetadata(ir))return blocked(target,"Each arrow requires strict TypeScript trivia");
     else if(hasOverloadGuardMetadata(ir))return blocked(target,"Bare overload guard requires strict TypeScript trivia");
     else if(hasBarePredicateInstanceofMetadata(ir))return blocked(target,"Bare predicate instanceof requires strict TypeScript trivia");
+    else if(hasDirectElseChildMetadata(ir))return blocked(target,"Direct else child requires strict TypeScript trivia");
     else if(hasDirectElseIfMetadata(ir)||hasDirectElseIfArmsMetadata(ir))return blocked(target,"Direct else-if requires strict TypeScript trivia");
     else if(hasUnbracedThenMetadata(ir))return blocked(target,"Unbraced then requires strict TypeScript trivia");
     else if(hasBareAssignmentRhsMetadata(ir))return blocked(target,"Bare assignment RHS requires strict TypeScript trivia");

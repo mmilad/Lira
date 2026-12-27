@@ -145,9 +145,9 @@ export interface NativeChain { kind: "ts.chain"; base: { kind: "ref"; name: stri
 /** LIRA-119 (D118, TypeScript only): `typeof expr`, kept as written (`ts.typeof`, version 2). */
 export interface NativeTypeOf { kind: "ts.typeof"; expr: Expression; operator?: "typeof" }
 /** LIRA-119 (D118, TypeScript only): `left instanceof right`, kept as written (`ts.instanceof`, version 2). */
-export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; operator?: "instanceof"; text?: string }
+export interface NativeInstanceOf { kind: "ts.instanceof"; left: Expression; right: Expression; barePredicateInstanceof?: true; bareTypedDefaultBlockInstanceofInitializer?: true; operator?: "instanceof"; text?: string }
 /** LIRA-124: TypeScript-only native values. Object entries are ordered, not writes to IR members. */
-export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression }
+export interface NativeIn { kind: "ts.in"; left: Expression; right: Expression; bareGenericRestBlockInOperand?: true }
 export interface NativeNullish { kind: "ts.nullish"; left: Expression; right: Expression; operator?: "??" }
 export type NativeObjectKey = { form: "name" | "string"; text: string } | { form: "number"; value: number };
 export type NativeObjectProperty =
@@ -198,13 +198,13 @@ export type Expression =
   | Reference | Index | OpaqueExpression
   | ({ kind: "call" } & Call)
   | { kind: "construct"; type: string; args: Argument[] }
-  | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; operator?: "!" | "-"; text?: string }
-  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
+  | { kind: "unary"; op: "-" | "not"; expr: Expression; bareOverloadGuardCondition?: true; bareGenericRestBlockUnaryOperand?: true; operator?: "!" | "-"; text?: string }
+  | { kind: "binary"; op: Operator; left: Expression; right: Expression; bareBooleanGuardCondition?: true; bareTypedDefaultBlockConditionGroup?: true; bareGenericRestBlockAndCondition?: true; operator?: "||" | "!==" | "&&" | "==="; text?: string }
   | { kind: "conditional"; condition: Expression; then: Expression; else: Expression; questionToken?: "?"; colonToken?: ":" }
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
-  | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string }
+  | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string; rawTokens?: string[] }
   | NativeCallable | NativeIife | NativeIifeChain | NativeAwait | NativeGeneratorExpression | NativeYield
   | NativeSignedLiteral | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
@@ -212,7 +212,7 @@ export type Expression =
   | { kind: "list"; elements: ArrayElement[] }
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
-  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareComparatorArrowArgument?: true; bareComparatorUnaryOperand?: true; bareObjectRecordArrowInitializer?: true; bareRestValidatorInitializer?: true; bareTypedDefaultBlockArrowInitializer?: true; bareRestValidatorCondition?: true; bareRestValidatorUnaryOperand?: true; bareRestValidatorComparison?: true; bareObjectPredicateArrowInitializer?: true; bareObjectPredicateArrowBody?: true; bareObjectPredicateArrowLeft?: true; bareObjectPredicateArrowRight?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareComparatorArrowArgument?: true; bareComparatorUnaryOperand?: true; bareOrdinaryExpressionArrowInitializer?: true; bareOrdinaryBlockArrowInitializer?: true; bareObjectRecordArrowInitializer?: true; bareRestValidatorInitializer?: true; bareTypedDefaultBlockArrowInitializer?: true; bareGenericRestBlockArrowInitializer?: true; bareRestValidatorCondition?: true; bareRestValidatorUnaryOperand?: true; bareRestValidatorComparison?: true; bareObjectPredicateArrowInitializer?: true; bareObjectPredicateArrowBody?: true; bareObjectPredicateArrowLeft?: true; bareObjectPredicateArrowRight?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
       & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never; bareArrowArgument?: true }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
@@ -267,7 +267,7 @@ export type Statement = { id?: string } & (
   /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */
   | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
-  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true; bareOverloadGuardThen?: true; bareBooleanGuardThen?: true }
+  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; directElseChild?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true; bareOverloadGuardThen?: true; bareBooleanGuardThen?: true }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
   | NativeExpressionStatement
@@ -327,6 +327,7 @@ export interface NativeSourceTrivia {
   /** Optional checked native syntax profiles; old v3 documents may omit them. */
   typeSyntax?: "function-binders-v1";
   constructorBinderSyntax?: "parameter-property-nested-binders-v1";
+  nestedCallbackBinderSyntax?: "nested-ordinary-callback-binders-v1";
   exprSyntax?: "authored-groups-v1" | "authored-groups-defaults-v2";
   returnArrowSyntax?: "bare-returned-block-arrow-v1";
   returnedArrowConditionalSyntax?: "direct-conditional-sites-v1";
@@ -347,9 +348,23 @@ export interface NativeSourceTrivia {
   whileConditionSyntax?: "direct-while-condition-v1";
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
+  ordinaryExpressionArrowSyntax?: "direct-ordinary-expression-arrow-v1";
+  ordinaryBlockArrowSyntax?: "direct-ordinary-block-arrow-v1";
+  ordinaryExpressionArrowBodySyntax?: "ordinary-expression-arrow-binary-body-v1";
+  topLevelBinaryInitializerSyntax?: "direct-top-level-binary-initializer-v1";
+  topLevelConditionalInitializerSyntax?: "direct-top-level-conditional-initializer-v1";
+  topLevelUnaryInitializerSyntax?: "direct-top-level-unary-initializer-v1";
+  rawTemplateSyntax?: "direct-top-level-raw-template-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
+  elseChildSyntax?: "direct-else-child-v1";
+  elseChainSyntax?: "direct-else-chain-v1";
+  genericRestBlockCompoundConditionSyntax?: "direct-generic-rest-block-compound-condition-v1";
+  genericRestBlockUnaryOperandSyntax?: "direct-generic-rest-block-unary-operand-v1";
+  genericRestBlockArrowSyntax?: "direct-generic-rest-block-arrow-v1";
   typedDefaultBlockArrowSyntax?: "direct-typed-default-block-arrow-v1";
   constructorAssertionArgumentSyntax?: "direct-constructor-assertion-argument-v1";
+  blockInstanceofInitializerSyntax?: "direct-block-instanceof-initializer-v1";
+  blockCompoundConditionSyntax?: "direct-block-compound-condition-v1";
   restValidatorArrowSyntax?: "direct-rest-validator-arrow-v1";
   genericConditionalReturnSyntax?: "direct-generic-conditional-return-v1";
   overloadBareCallHeadSyntax?: "direct-overload-bare-call-head-v1";

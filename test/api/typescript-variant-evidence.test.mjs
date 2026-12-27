@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,assertVariantSchema2History,assertVariantSchema3History,assertVariantSchema4History,assertVariantSchema5History,assertVariantSchema6History,assertVariantSchema7History,assertVariantSchema8History,assertVariantSchema9History,assertVariantSchema10History,assertVariantSchema11History,assertVariantSchema12History,assertVariantSchema13History,assertVariantSchema14History,assertVariantSchema15History,assertVariantSchema16History,assertVariantSchema17History,assertVariantSchema18History,assertVariantSchema19History,assertVariantSchema20History,assertVariantSchema21History,assertVariantSchema22History,assertVariantSchema23History,assertVariantSchema24History,assertVariantSchema25History,assertVariantSchema26History,assertVariantSchema27History,assertVariantSchema28History,variantDigest,variantHistoricalPins,main} from '../../tools/ts_variant_evidence.mjs';
+import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,assertVariantSchema2History,assertVariantSchema3History,assertVariantSchema4History,assertVariantSchema5History,assertVariantSchema6History,assertVariantSchema7History,assertVariantSchema8History,assertVariantSchema9History,assertVariantSchema10History,assertVariantSchema11History,assertVariantSchema12History,assertVariantSchema13History,assertVariantSchema14History,assertVariantSchema15History,assertVariantSchema16History,assertVariantSchema17History,assertVariantSchema18History,assertVariantSchema19History,assertVariantSchema20History,assertVariantSchema21History,assertVariantSchema22History,assertVariantSchema23History,assertVariantSchema24History,assertVariantSchema25History,assertVariantSchema26History,assertVariantSchema27History,assertVariantSchema28History,assertVariantSchema29History,assertVariantSchema30History,assertVariantSchema31History,assertVariantSchema32History,assertVariantSchema33History,assertVariantSchema34History,assertVariantSchema35History,assertVariantSchema36History,assertVariantSchema37History,variantDigest,variantHistoricalPins,main} from '../../tools/ts_variant_evidence.mjs';
 import {manifest} from '../../tools/ts_feature_receipts.mjs';
 const input=readVariantRegistry();
 const mutate=fn=>{const x=structuredClone(input);fn(x);assert.ok(validateVariantRegistry(x).length);};
@@ -10,7 +10,7 @@ test('atomic registry declares exactly six scoped proofs but all 243 required va
   assert.deepEqual([report.p0.length,report.concepts.length,report.mappedAssertions],[199,44,6]);
   assert.ok([...report.p0,...report.concepts].every(v=>v.assessment==='unassessed'));
   assert.equal(report.p0.find(v=>v.id==='MOD-03.cycles#runtime').declaredProofIds.length,2);
-  assert.equal(report.registrySchemaVersion,29);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
+  assert.equal(report.registrySchemaVersion,38);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
   assert.equal(manifest.length,49);assert.equal(input.registry.mappings.filter(m=>m.oldReceiptCaseId!==null).length,1);
 });
 test('registry rejects unknown, dropped, duplicate, widened or forged assertion and pin data',()=>{
@@ -23,8 +23,116 @@ test('registry rejects unknown, dropped, duplicate, widened or forged assertion 
     r=>r.threshold='complete',r=>r.profile='other',r=>r.independentReview={verified:true},r=>r.mappings[0].assessment='complete',r=>r.mappings[0].skip=true,
   ];for(const fn of mutations)mutate(x=>fn(x.registry));
 });
-test('reviewed schema-29 successor retains exact schema-1 through schema-28 policies and rejects mismatched history',()=>{
-  const current=input.registry,v28=structuredClone(current);v28.schemaVersion=28;delete v28.previousSchema28;
+test('reviewed schema-38 successor retains exact schema-1 through schema-37 policies and rejects mismatched history',()=>{
+  const current=input.registry,v37=structuredClone(current);v37.schemaVersion=37;delete v37.previousSchema37;
+  for(const {proofId,...p} of current.previousSchema37.supersededPins){
+    const pins=v37.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"90e3850b2147736439df271b86d35d7d06eb0a06","originCommit":"71296182e261622a7fc3834f6c806d1b3528aec6"},{"path":"tools/emitters.mjs","blob":"67feb3894f406001f669de1528875344806c586d","originCommit":"71296182e261622a7fc3834f6c806d1b3528aec6"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v37),'dfc66b2c33cf0fbe119c32b2aa285c558f5174e1338546ff594e1e4b1f8b5dfd');
+  assert.doesNotThrow(()=>assertVariantSchema37History(v37,current));
+  assert.throws(()=>assertVariantSchema37History(current,current),/Historical schema-37/);
+  assert.deepEqual(current.previousSchema37,{"schemaVersion":37,"registryCommit":"5619a3134bbc04c350a9013fb34b15e7c44bac22","registryBlob":"2ff921cf069379325043b598a6e8438d1e827ddf","policyDigest":"dfc66b2c33cf0fbe119c32b2aa285c558f5174e1338546ff594e1e4b1f8b5dfd","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"8c178b8d5b62df0f756137a2a4716b419a34e2fc","originCommit":"be5f20cd10b627d1fc482625ae87dcd16ba61431"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"8c178b8d5b62df0f756137a2a4716b419a34e2fc","originCommit":"be5f20cd10b627d1fc482625ae87dcd16ba61431"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"540649ecd9d826ddf23b603b1db26dafd43354e7","originCommit":"f7db6a4cfa5e08d86af587874b0d2cfb87c09182"}]});
+  for(const fn of [x=>delete x.previousSchema37,x=>x.previousSchema37.registryBlob='0'.repeat(40),x=>x.previousSchema37.policyDigest='0'.repeat(64),x=>x.previousSchema37.manifestDigest='0'.repeat(64),x=>x.previousSchema37.supersededPins.pop(),x=>x.previousSchema37.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema37.supersededPins[1].originCommit='0'.repeat(40),x=>x.previousSchema37.supersededPins[2].blob='0'.repeat(40),x=>x.previousSchema37.supersededPins[2].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema37.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v36=structuredClone(v37);v36.schemaVersion=36;delete v36.previousSchema36;
+  for(const {proofId,...p} of current.previousSchema36.supersededPins){
+    const pins=v36.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"8c178b8d5b62df0f756137a2a4716b419a34e2fc","originCommit":"be5f20cd10b627d1fc482625ae87dcd16ba61431"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v36),'2b4964efc3a1a3b1d3b9109b99a36be91a37a3306b2c8785c6d9bcf1b356c157');
+  assert.doesNotThrow(()=>assertVariantSchema36History(v36,current));
+  assert.throws(()=>assertVariantSchema36History(current,current),/Historical schema-36/);
+  assert.deepEqual(current.previousSchema36,{"schemaVersion":36,"registryCommit":"8e220e516b574443eb2c329fec4302e2a648d45c","registryBlob":"1490dcf2f781844466a195e141c591c87c1c149e","policyDigest":"2b4964efc3a1a3b1d3b9109b99a36be91a37a3306b2c8785c6d9bcf1b356c157","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"6de76cc4a377c84e1ebbf545674e97287a328d2d","originCommit":"f7db6a4cfa5e08d86af587874b0d2cfb87c09182"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"6de76cc4a377c84e1ebbf545674e97287a328d2d","originCommit":"f7db6a4cfa5e08d86af587874b0d2cfb87c09182"}]});
+  for(const fn of [x=>delete x.previousSchema36,x=>x.previousSchema36.registryBlob='0'.repeat(40),x=>x.previousSchema36.policyDigest='0'.repeat(64),x=>x.previousSchema36.manifestDigest='0'.repeat(64),x=>x.previousSchema36.supersededPins.pop(),x=>x.previousSchema36.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema36.supersededPins[1].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema36.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v35=structuredClone(v36);v35.schemaVersion=35;delete v35.previousSchema35;
+  for(const {proofId,...p} of current.previousSchema35.supersededPins){
+    const pins=v35.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"6de76cc4a377c84e1ebbf545674e97287a328d2d","originCommit":"f7db6a4cfa5e08d86af587874b0d2cfb87c09182"},{"path":"tools/emitters.mjs","blob":"540649ecd9d826ddf23b603b1db26dafd43354e7","originCommit":"f7db6a4cfa5e08d86af587874b0d2cfb87c09182"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v35),'459eca1f9e501955e57c8346101e8bd23530f0b93953e067e77460eaa428ffc3');
+  assert.doesNotThrow(()=>assertVariantSchema35History(v35,current));
+  assert.throws(()=>assertVariantSchema35History(current,current),/Historical schema-35/);
+  assert.deepEqual(current.previousSchema35,{"schemaVersion":35,"registryCommit":"805d273952f4bc64512f4391968dee401aa34e1b","registryBlob":"7efdbbbc39355f37171bd3c15a5b438550ebd8e1","policyDigest":"459eca1f9e501955e57c8346101e8bd23530f0b93953e067e77460eaa428ffc3","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"c2a2b6d4fc9814e3464b9f915df423e412c0f691","originCommit":"0f440ea6720d2bd1e9d3adcea3cdda03238e2c19"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"c2a2b6d4fc9814e3464b9f915df423e412c0f691","originCommit":"0f440ea6720d2bd1e9d3adcea3cdda03238e2c19"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"f8f800eff95f4f22e7f24ff99f61aaa97835591e","originCommit":"efe904e487d8c285d3784fa6cdfedc61d02b8f56"}]});
+  for(const fn of [x=>delete x.previousSchema35,x=>x.previousSchema35.registryBlob='0'.repeat(40),x=>x.previousSchema35.policyDigest='0'.repeat(64),x=>x.previousSchema35.manifestDigest='0'.repeat(64),x=>x.previousSchema35.supersededPins.pop(),x=>x.previousSchema35.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema35.supersededPins[1].originCommit='0'.repeat(40),x=>x.previousSchema35.supersededPins[2].blob='0'.repeat(40),x=>x.previousSchema35.supersededPins[2].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema35.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v34=structuredClone(v35);v34.schemaVersion=34;delete v34.previousSchema34;
+  for(const {proofId,...p} of current.previousSchema34.supersededPins){
+    const pins=v34.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"c2a2b6d4fc9814e3464b9f915df423e412c0f691","originCommit":"0f440ea6720d2bd1e9d3adcea3cdda03238e2c19"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v34),'62b2bb1aa22103b228cff6b8784c934901d2ca67f76a9812a430feaf9731a91c');
+  assert.doesNotThrow(()=>assertVariantSchema34History(v34,current));
+  assert.throws(()=>assertVariantSchema34History(current,current),/Historical schema-34/);
+  assert.deepEqual(current.previousSchema34,{"schemaVersion":34,"registryCommit":"5d8431458a36e4dc850979fe3bef56b03c78139a","registryBlob":"4a64ab9afe71a9e84e1787172325e8d40fa56c92","policyDigest":"62b2bb1aa22103b228cff6b8784c934901d2ca67f76a9812a430feaf9731a91c","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"5c8430277006a25fc7f486a96bbbd5f0a1ba6bb7","originCommit":"efe904e487d8c285d3784fa6cdfedc61d02b8f56"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"5c8430277006a25fc7f486a96bbbd5f0a1ba6bb7","originCommit":"efe904e487d8c285d3784fa6cdfedc61d02b8f56"}]});
+  for(const fn of [x=>delete x.previousSchema34,x=>x.previousSchema34.registryBlob='0'.repeat(40),x=>x.previousSchema34.policyDigest='0'.repeat(64),x=>x.previousSchema34.manifestDigest='0'.repeat(64),x=>x.previousSchema34.supersededPins.pop(),x=>x.previousSchema34.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema34.supersededPins[1].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema34.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v33=structuredClone(v34);v33.schemaVersion=33;delete v33.previousSchema33;
+  for(const {proofId,...p} of current.previousSchema33.supersededPins){
+    const pins=v33.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"5c8430277006a25fc7f486a96bbbd5f0a1ba6bb7","originCommit":"efe904e487d8c285d3784fa6cdfedc61d02b8f56"},{"path":"tools/emitters.mjs","blob":"f8f800eff95f4f22e7f24ff99f61aaa97835591e","originCommit":"efe904e487d8c285d3784fa6cdfedc61d02b8f56"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v33),'ed13ab3d251150bd9e76bee49809ae64e069fe27c420a466f628e095e3d556d3');
+  assert.doesNotThrow(()=>assertVariantSchema33History(v33,current));
+  assert.throws(()=>assertVariantSchema33History(current,current),/Historical schema-33/);
+  assert.deepEqual(current.previousSchema33,{"schemaVersion":33,"registryCommit":"a4a7f55e0a3ddf41f43e4fb2143cf33a7da792d9","registryBlob":"01d4df0d62be39837e2094f8a81a6ea8d466e7fa","policyDigest":"ed13ab3d251150bd9e76bee49809ae64e069fe27c420a466f628e095e3d556d3","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"c427ca2b74a3c92963795540cca47b13c03a6e73","originCommit":"e38cf3ff712e5296839c15ec50f54f009838436d"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"c427ca2b74a3c92963795540cca47b13c03a6e73","originCommit":"e38cf3ff712e5296839c15ec50f54f009838436d"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"dad9d6a8f347661ff7eb4da7f99b4d0d2d7eba41","originCommit":"e38cf3ff712e5296839c15ec50f54f009838436d"}]});
+  for(const fn of [x=>delete x.previousSchema33,x=>x.previousSchema33.registryBlob='0'.repeat(40),x=>x.previousSchema33.policyDigest='0'.repeat(64),x=>x.previousSchema33.manifestDigest='0'.repeat(64),x=>x.previousSchema33.supersededPins.pop(),x=>x.previousSchema33.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema33.supersededPins[1].originCommit='0'.repeat(40),x=>x.previousSchema33.supersededPins[2].blob='0'.repeat(40),x=>x.previousSchema33.supersededPins[2].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema33.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v32=structuredClone(v33);v32.schemaVersion=32;delete v32.previousSchema32;
+  for(const {proofId,...p} of current.previousSchema32.supersededPins){
+    const pins=v32.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"c427ca2b74a3c92963795540cca47b13c03a6e73","originCommit":"e38cf3ff712e5296839c15ec50f54f009838436d"},{"path":"tools/emitters.mjs","blob":"dad9d6a8f347661ff7eb4da7f99b4d0d2d7eba41","originCommit":"e38cf3ff712e5296839c15ec50f54f009838436d"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v32),'7309ca6461e93eb0becd4ec0911f5c79160ebb0d337a275b4b9739a355747922');
+  assert.doesNotThrow(()=>assertVariantSchema32History(v32,current));
+  assert.throws(()=>assertVariantSchema32History(current,current),/Historical schema-32/);
+  assert.deepEqual(current.previousSchema32,{"schemaVersion":32,"registryCommit":"62fc68d9d5f8bf121107f95cea4f6a9884db6628","registryBlob":"99fa54dffe7a355ffb5485aa52b3f92da72cbe9b","policyDigest":"7309ca6461e93eb0becd4ec0911f5c79160ebb0d337a275b4b9739a355747922","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"ffb14c225cbca85ac048b032103ac1ab686014b3","originCommit":"9e98ae93d0d15abf5dfa291fb33e6bbb978990c5"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"ffb14c225cbca85ac048b032103ac1ab686014b3","originCommit":"9e98ae93d0d15abf5dfa291fb33e6bbb978990c5"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"681b016bd9c813543772526ef1874493a9d8c4b1","originCommit":"9e98ae93d0d15abf5dfa291fb33e6bbb978990c5"}]});
+  for(const fn of [x=>delete x.previousSchema32,x=>x.previousSchema32.registryBlob='0'.repeat(40),x=>x.previousSchema32.policyDigest='0'.repeat(64),x=>x.previousSchema32.manifestDigest='0'.repeat(64),x=>x.previousSchema32.supersededPins.pop(),x=>x.previousSchema32.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema32.supersededPins[1].originCommit='0'.repeat(40),x=>x.previousSchema32.supersededPins[2].blob='0'.repeat(40),x=>x.previousSchema32.supersededPins[2].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema32.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v31=structuredClone(v32);v31.schemaVersion=31;delete v31.previousSchema31;
+  for(const {proofId,...p} of current.previousSchema31.supersededPins){
+    const pins=v31.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"ffb14c225cbca85ac048b032103ac1ab686014b3","originCommit":"9e98ae93d0d15abf5dfa291fb33e6bbb978990c5"},{"path":"tools/emitters.mjs","blob":"681b016bd9c813543772526ef1874493a9d8c4b1","originCommit":"9e98ae93d0d15abf5dfa291fb33e6bbb978990c5"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v31),'fac15584db87a10e6423b225a4fd2aa5b83586d8aeceace5f43ef52418c69b7f');
+  assert.doesNotThrow(()=>assertVariantSchema31History(v31,current));
+  assert.throws(()=>assertVariantSchema31History(current,current),/Historical schema-31/);
+  assert.deepEqual(current.previousSchema31,{"schemaVersion":31,"registryCommit":"41619b7c67e78eb4cc1b3ab5e975d42f0ebc148c","registryBlob":"3df7264b779c9e815f32cf3184c115e851591a98","policyDigest":"fac15584db87a10e6423b225a4fd2aa5b83586d8aeceace5f43ef52418c69b7f","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"a9ffc8dddf3378217a4ab121beb808e16c5db5b7","originCommit":"f9cbb2b9d3cf2b0878b9619c5438a6e9bb2b773f"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"a9ffc8dddf3378217a4ab121beb808e16c5db5b7","originCommit":"f9cbb2b9d3cf2b0878b9619c5438a6e9bb2b773f"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"b281e92e5b57ebeb3ae0c9e9d250ab2954682f05","originCommit":"f9cbb2b9d3cf2b0878b9619c5438a6e9bb2b773f"}]});
+  for(const fn of [x=>delete x.previousSchema31,x=>x.previousSchema31.registryBlob='0'.repeat(40),x=>x.previousSchema31.policyDigest='0'.repeat(64),x=>x.previousSchema31.manifestDigest='0'.repeat(64),x=>x.previousSchema31.supersededPins.pop(),x=>x.previousSchema31.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema31.supersededPins[1].originCommit='0'.repeat(40),x=>x.previousSchema31.supersededPins[2].blob='0'.repeat(40),x=>x.previousSchema31.supersededPins[2].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema31.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v30=structuredClone(v31);v30.schemaVersion=30;delete v30.previousSchema30;
+  for(const {proofId,...p} of current.previousSchema30.supersededPins){
+    const pins=v30.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"a9ffc8dddf3378217a4ab121beb808e16c5db5b7","originCommit":"f9cbb2b9d3cf2b0878b9619c5438a6e9bb2b773f"},{"path":"tools/emitters.mjs","blob":"b281e92e5b57ebeb3ae0c9e9d250ab2954682f05","originCommit":"f9cbb2b9d3cf2b0878b9619c5438a6e9bb2b773f"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v30),'88b8ffc09317829fcaa38812927f718a62108fe5800e5d67212dadc529b4b0d8');
+  assert.doesNotThrow(()=>assertVariantSchema30History(v30,current));
+  assert.throws(()=>assertVariantSchema30History(current,current),/Historical schema-30/);
+  assert.deepEqual(current.previousSchema30,{"schemaVersion":30,"registryCommit":"1db26be05311f59373ee6b520f79f4c862233643","registryBlob":"dc30741fd434d27779b3b63139c235531404a777","policyDigest":"88b8ffc09317829fcaa38812927f718a62108fe5800e5d67212dadc529b4b0d8","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"b08768a39f303c5956df3725ba3252702967a61e","originCommit":"60eea96cd8d4c7ea975151428f5a718d91cbc70a"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"b08768a39f303c5956df3725ba3252702967a61e","originCommit":"60eea96cd8d4c7ea975151428f5a718d91cbc70a"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"029fe70f6a7306cdfdabbb8e6ac224ea51112e8a","originCommit":"60eea96cd8d4c7ea975151428f5a718d91cbc70a"}]});
+  for(const fn of [x=>delete x.previousSchema30,x=>x.previousSchema30.registryBlob='0'.repeat(40),x=>x.previousSchema30.policyDigest='0'.repeat(64),x=>x.previousSchema30.manifestDigest='0'.repeat(64),x=>x.previousSchema30.supersededPins.pop(),x=>x.previousSchema30.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema30.supersededPins[1].originCommit='0'.repeat(40),x=>x.previousSchema30.supersededPins[2].blob='0'.repeat(40),x=>x.previousSchema30.supersededPins[2].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema30.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v29=structuredClone(v30);v29.schemaVersion=29;delete v29.previousSchema29;
+  for(const {proofId,...p} of current.previousSchema29.supersededPins){
+    const pins=v29.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"b08768a39f303c5956df3725ba3252702967a61e","originCommit":"60eea96cd8d4c7ea975151428f5a718d91cbc70a"},{"path":"tools/emitters.mjs","blob":"029fe70f6a7306cdfdabbb8e6ac224ea51112e8a","originCommit":"60eea96cd8d4c7ea975151428f5a718d91cbc70a"}].find(x=>x.path===p.path));
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v29),'ba68d1b56a27f20618e675f2c9fa353d446688c957033958ae315d421af6b775');
+  assert.doesNotThrow(()=>assertVariantSchema29History(v29,current));
+  assert.throws(()=>assertVariantSchema29History(current,current),/Historical schema-29/);
+  assert.deepEqual(current.previousSchema29,{"schemaVersion":29,"registryCommit":"ea1a806fbfc310dd7e9818d87c47cd3d7b917616","registryBlob":"0776a028547a651e2e6737edfe79a5d815dacb23","policyDigest":"ba68d1b56a27f20618e675f2c9fa353d446688c957033958ae315d421af6b775","manifestVersion":14,"manifestDigest":"2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"819d8ed64ebe23770697d74689503cf302276620","originCommit":"3e9203b61f09ebb91fcd2dd59c64e2c4a8a51151"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"819d8ed64ebe23770697d74689503cf302276620","originCommit":"3e9203b61f09ebb91fcd2dd59c64e2c4a8a51151"},{"proofId":"trivia-line-gap","path":"tools/emitters.mjs","blob":"e9af4eb3144f69defba64fc594b5aca1c6d336de","originCommit":"3e9203b61f09ebb91fcd2dd59c64e2c4a8a51151"}]});
+  for(const fn of [x=>delete x.previousSchema29,x=>x.previousSchema29.registryBlob='0'.repeat(40),x=>x.previousSchema29.policyDigest='0'.repeat(64),x=>x.previousSchema29.manifestDigest='0'.repeat(64),x=>x.previousSchema29.supersededPins.pop(),x=>x.previousSchema29.supersededPins[0].blob='0'.repeat(40),x=>x.previousSchema29.supersededPins[1].originCommit='0'.repeat(40),x=>x.previousSchema29.supersededPins[2].blob='0'.repeat(40),x=>x.previousSchema29.supersededPins[2].originCommit='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema29.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{data.registry.mappings.find(m=>m.id===proofId).helperPins.find(p=>p.path===path)[field]='0'.repeat(40);});
+  const v28=structuredClone(v29);v28.schemaVersion=28;delete v28.previousSchema28;
   for(const {proofId,...p} of current.previousSchema28.supersededPins){
     const pins=v28.mappings.find(m=>m.id===proofId).helperPins;
     assert.deepEqual(pins.find(x=>x.path===p.path),[{"path":"tools/bidirectional/index.mjs","blob":"819d8ed64ebe23770697d74689503cf302276620","originCommit":"3e9203b61f09ebb91fcd2dd59c64e2c4a8a51151"},{"path":"tools/emitters.mjs","blob":"e9af4eb3144f69defba64fc594b5aca1c6d336de","originCommit":"3e9203b61f09ebb91fcd2dd59c64e2c4a8a51151"}].find(x=>x.path===p.path));
@@ -309,7 +417,7 @@ test('reviewed schema-29 successor retains exact schema-1 through schema-28 poli
   const runner=r.sharedPins.find(x=>x.path==='tools/ts_feature_receipts.mjs');
   assert.deepEqual(runner,{path:'tools/ts_feature_receipts.mjs',blob:'29b32532db253401bf475b52a09a070935c241e6',originCommit:'03da9254f7cb2231ccfb886dc58f5144bb60264e'});
   const h=r.previousSchema2;assert.equal(h.registryCommit,'5f1cada57b7b0f75a64ede00e1d23b7de8944e01');assert.equal(h.registryBlob,'80e8321b9f5e9b5e9819b6e1e78ef1c8ffc83b0a');assert.equal(h.policyDigest,'9bca51ee9fa53a71fc9d2ec9a687de0d6e9f3b21000a178727322cf4b9d24d7e');
-  assert.equal(variantHistoricalPins().length,95);assert.ok(variantHistoricalPins().every(Object.isFrozen));
+  assert.equal(variantHistoricalPins().length,129);assert.ok(variantHistoricalPins().every(Object.isFrozen));
   const v4=structuredClone(r);v4.schemaVersion=4;delete v4.previousSchema4;
   v4.sharedPins[v4.sharedPins.findIndex(p=>p.path===runner.path)]={path:runner.path,blob:'90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c',originCommit:'bb7b9268132c248590a096328b4f418701f3f26e'};
   const v4m=v4.mappings.find(m=>m.id==='trivia-line-gap');v4m.helperPins[v4m.helperPins.findIndex(p=>p.path===emitter.path)]={path:emitter.path,blob:'d18b576845b659618f16a69d2ef8a72f0dbc453a',originCommit:'63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549'};
