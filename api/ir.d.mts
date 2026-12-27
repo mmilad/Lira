@@ -212,7 +212,7 @@ export type Expression =
   | { kind: "list"; elements: ArrayElement[] }
   | { kind: "map"; entries: [] }
   // LIRA-108: typeParams are plain TypeScript-only type parameters (<T>(x: T) => x).
-  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareComparatorArrowArgument?: true; bareComparatorUnaryOperand?: true; bareOrdinaryExpressionArrowInitializer?: true; bareObjectRecordArrowInitializer?: true; bareRestValidatorInitializer?: true; bareTypedDefaultBlockArrowInitializer?: true; bareGenericRestBlockArrowInitializer?: true; bareRestValidatorCondition?: true; bareRestValidatorUnaryOperand?: true; bareRestValidatorComparison?: true; bareObjectPredicateArrowInitializer?: true; bareObjectPredicateArrowBody?: true; bareObjectPredicateArrowLeft?: true; bareObjectPredicateArrowRight?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
+  | ({ kind: "lambda"; receiver: "lexical"; params: Parameter[]; returns: TypeRef | null; typeParams?: string[]; typeBounds?: TypeBound[]; bareEachArrowArgument?: true; bareComparatorArrowArgument?: true; bareComparatorUnaryOperand?: true; bareOrdinaryExpressionArrowInitializer?: true; bareOrdinaryBlockArrowInitializer?: true; bareObjectRecordArrowInitializer?: true; bareRestValidatorInitializer?: true; bareTypedDefaultBlockArrowInitializer?: true; bareGenericRestBlockArrowInitializer?: true; bareRestValidatorCondition?: true; bareRestValidatorUnaryOperand?: true; bareRestValidatorComparison?: true; bareObjectPredicateArrowInitializer?: true; bareObjectPredicateArrowBody?: true; bareObjectPredicateArrowLeft?: true; bareObjectPredicateArrowRight?: true; bareEachArrowParameter?: true; arrowToken?: "=>"; text?: string }
       & ({ body: Statement[]; expression?: never } | { expression: Expression; body?: never; bareArrowArgument?: true }));
 
 export type Modifier = "public" | "protected" | "private" | "abstract" | "async" | "export" | "readonly" | "static";
@@ -349,6 +349,7 @@ export interface NativeSourceTrivia {
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   ordinaryExpressionArrowSyntax?: "direct-ordinary-expression-arrow-v1";
+  ordinaryBlockArrowSyntax?: "direct-ordinary-block-arrow-v1";
   ordinaryExpressionArrowBodySyntax?: "ordinary-expression-arrow-binary-body-v1";
   topLevelBinaryInitializerSyntax?: "direct-top-level-binary-initializer-v1";
   topLevelConditionalInitializerSyntax?: "direct-top-level-conditional-initializer-v1";
