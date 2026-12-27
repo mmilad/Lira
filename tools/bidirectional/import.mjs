@@ -2175,6 +2175,23 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(ftype.aliasSymbol!==checker.getSymbolAtLocation(alias.name)||ftype.aliasTypeArguments?.length!==1||ftype.aliasTypeArguments[0]!==ownerT||sig?.declaration!==af||sig.parameters.length!==2||sig.typeParameters?.length||!sig.parameters.every((s,j)=>s.valueDeclaration===af.parameters[j]&&checker.getTypeOfSymbolAtLocation(s,call)===ownerT)||checker.getReturnTypeOfSignature(sig).flags!==ts.TypeFlags.Number)return null;
       const list=loop.initializer,ld=list?.declarations?.[0],lc=loop.getChildren(file),ll=list?.getChildren(file),data=checker.getSymbolAtLocation(loop.expression)?.valueDeclaration,di=owner.parameters.indexOf(data),dt=data?.type,dm=model.params[di];
       if(di<0||di===fi||!strictIdentifier(loop.expression)||!ref(loop.expression,lm.iterable,data)||!dt||!ts.isArrayTypeNode(dt)||!typeRef(dt.elementType,tp)||!sameT(dt.elementType)||!checker.isArrayType(checker.getTypeAtLocation(data.name))||checker.getTypeArguments(checker.getTypeAtLocation(data.name))[0]!==ownerT||!mapped(data,dm)||dm.type?.kind!=="list"||dm.type.element!==tp.name.text||!list||!ts.isVariableDeclarationList(list)||list.parent!==loop||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||!ld||ld.parent!==list||!strictIdentifier(ld.name)||ld.type||ld.initializer||ld.exclamationToken||lm.name!==ld.name.text||!sameT(ld.name)||!ref(call.arguments[0],cm.args[0],ld)||lc.length!==7||!real(lc[0],K.ForKeyword,"for")||!real(lc[1],K.OpenParenToken,"(")||lc[2]!==list||!real(lc[3],K.OfKeyword,"of")||lc[4]!==loop.expression||!real(lc[5],K.CloseParenToken,")")||lc[6]!==block||ll.length!==2||!real(ll[0],K.ConstKeyword,"const")||ll[1].getChildren(file).length!==1||ll[1].getChildren(file)[0]!==ld)return null;
+      // Compiler recovery can expose the original library symbol even when a
+      // source-level global declaration competes with it. Require the exact
+      // intrinsic declaration set and independently exclude those binders.
+      function exactLibrarySymbol(sym,name,expected){const ds=sym?.declarations;return sym?.name===name&&ds?.length===expected.length&&expected.every(([f,k,start,end])=>ds.filter(x=>x.getSourceFile().fileName===f&&x.kind===k&&x.getStart()===start&&x.end===end).length===1);}
+      function competingGlobal(statements,name,global){
+        const named=id=>!!id&&ts.isIdentifier(id)&&id.text===name;
+        return statements.some(st=>{
+          if(ts.isModuleDeclaration(st)&&(st.flags&ts.NodeFlags.GlobalAugmentation)&&st.body&&ts.isModuleBlock(st.body))return competingGlobal(st.body.statements,name,true);
+          if(!global)return false;
+          if(ts.isTypeAliasDeclaration(st)||ts.isInterfaceDeclaration(st)||ts.isClassDeclaration(st)||ts.isEnumDeclaration(st)||ts.isModuleDeclaration(st))return named(st.name);
+          if(ts.isVariableStatement(st))return st.declarationList.declarations.some(d=>bindingNames(d.name).some(named));
+          if(ts.isFunctionDeclaration(st))return named(st.name);
+          return false;
+        });
+      }
+      const L="lib.es5.d.ts",I=K.InterfaceDeclaration,V=K.VariableDeclaration,arrayDs=[[L,I,57628,70549],[L,V,70873,70896],["lib.es2015.core.d.ts",I,853,3518],["lib.es2015.iterable.d.ts",I,2710,3130],["lib.es2015.symbol.wellknown.d.ts",I,3117,3361],["lib.es2016.array.include.d.ts",I,853,1208],["lib.es2019.array.d.ts",I,2152,3162],["lib.es2022.array.d.ts",I,853,1105]];
+      if(!exactLibrarySymbol(checker.getTypeAtLocation(data.name).target?.symbol,"Array",arrayDs)||competingGlobal(file.statements,"Array",!ts.isExternalModule(file)))return null;
       const pivot=checker.getSymbolAtLocation(call.arguments[1])?.valueDeclaration,pi=owner.body.statements.indexOf(pivot?.parent?.parent),pv=model.body[pi],pvNode=singleConst(owner.body.statements[pi],pv,owner.body),index=pivot?.initializer,ix=pv?.init;
       if(pi<0||pi>=li||pivot!==pvNode||pivot===ld||!sameT(pivot.name)||!ref(call.arguments[1],cm.args[1],pivot)||!index||!ts.isElementAccessExpression(index)||index.questionDotToken||ts.isOptionalChain(index)||!strictIdentifier(index.expression)||!ref(index.expression,ix.target,data)||ix.kind!=="index"||!index.argumentExpression||!mapped(index.argumentExpression,ix.index)||!sameT(index)||checker.getBaseTypeOfLiteralType(checker.getTypeAtLocation(index.argumentExpression)).flags!==ts.TypeFlags.Number||!sameT(call.arguments[0])||!sameT(call.arguments[1]))return null;
       const ic=index.getChildren(file);if(ic.length!==4||ic[0]!==index.expression||!real(ic[1],K.OpenBracketToken,"[")||ic[2]!==index.argumentExpression||!real(ic[3],K.CloseBracketToken,"]")||index.expression.parent!==index||index.argumentExpression.parent!==index)return null;
@@ -2187,11 +2204,13 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
         const d=checker.getSymbolAtLocation(arg)?.valueDeclaration,j=owner.parameters.indexOf(d);
         if(j<0||!ref(arg,im,d)||!number(arg)||!real(d.type,K.NumberKeyword,"number")||!mapped(d,model.params[j]))return null;
       }else{
+        const mathDs=[[L,I,25639,29543],[L,V,29644,29654],["lib.es2015.core.d.ts",I,4512,7966],["lib.es2015.symbol.wellknown.d.ts",I,5219,5280]];
+        if(competingGlobal(file.statements,"Math",!ts.isExternalModule(file)))return null;
         const sigAt=(t,k,start,end)=>{const s=checker.getResolvedSignature(t),d=s?.declaration;return !!d&&d.getSourceFile().fileName==="lib.es5.d.ts"&&d.kind===k&&d.getStart()===start&&d.end===end&&checker.getReturnTypeOfSignature(s).flags===ts.TypeFlags.Number;};
         const libMember=(t,start,end)=>{const ds=checker.getSymbolAtLocation(t)?.declarations;return ds?.length===1&&ds[0].getSourceFile().fileName==="lib.es5.d.ts"&&ds[0].getStart()===start&&ds[0].end===end;};
         function mathCall(t,m,name,count,start,end){
           if(!t||!ts.isCallExpression(t)||t.questionDotToken||ts.isOptionalChain(t)||t.typeArguments||t.arguments.length!==count||t.arguments.hasTrailingComma||!mapped(t,m)||m.kind!=="call"||m.args?.length!==count||!ts.isPropertyAccessExpression(t.expression)||t.expression.questionDotToken||!real(t.expression.expression,K.Identifier,"Math")||!real(t.expression.name,K.Identifier,name)||!mapped(t.expression,m.callee)||m.callee.kind!=="member"||m.callee.parts?.length!==2||m.callee.parts[0]!=="Math"||m.callee.parts[1]!==name||!libMember(t.expression.name,start,end)||!sigAt(t,K.MethodSignature,start,end))return false;
-          const sym=checker.getSymbolAtLocation(t.expression.expression),decl=sym?.valueDeclaration;return !!decl&&decl.getSourceFile().fileName==="lib.es5.d.ts"&&decl.getStart()===29644&&decl.end===29654&&checker.resolveName("Math",t,ts.SymbolFlags.Value,false)===sym;
+          const sym=checker.getSymbolAtLocation(t.expression.expression),decl=sym?.valueDeclaration;return exactLibrarySymbol(sym,"Math",mathDs)&&!!decl&&decl.getSourceFile().fileName==="lib.es5.d.ts"&&decl.getStart()===29644&&decl.end===29654&&checker.resolveName("Math",t,ts.SymbolFlags.Value,false)===sym;
         }
         if(!mathCall(arg,im,"floor",1,28060,28085))return null;
         const product=arg.arguments[0],pm=im.args[0],left=product?.left,right=product?.right;
