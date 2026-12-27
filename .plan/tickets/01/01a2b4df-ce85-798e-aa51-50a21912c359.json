@@ -14,7 +14,7 @@
   "acceptance": [
     {
       "text": "All six stable case IDs mapped to existing exact named assertions/subcontrols and historical bounded tickets with applicable axes and actual evidence limitations, rather than duplicated fixtures",
-      "met": false
+      "met": true
     },
     {
       "text": "Reviewed explicit legal variant/applicability and expected native outcomes per case with reasoned exclusions only through accepted profile policy, no self-certification and portable scope separate",
@@ -22,17 +22,17 @@
     },
     {
       "text": "Concrete missing assertion or behavior gaps prioritized as a coherent checklist, including Ky else-if under the existing LIRA-214 variant, with no arbitrary corpus progression or new implementation assignment",
-      "met": false
+      "met": true
     },
     {
       "text": "Practical progress per case complete/partial/open/deferred grounded in actual reviewed evidence and no readiness claim, P0 obligations and lifecycle route samples distinguished",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent review of the audit against exact published base and existing tests before any product task begins, no product/test/evidence/status changes in this planning package",
-      "met": false
+      "met": true
     }
   ],
   "createdAt": "2026-12-27T00:21:36.005Z",
-  "updatedAt": "2026-12-27T00:21:36.005Z"
+  "updatedAt": "2026-12-27T00:36:38.589Z"
 }
