@@ -222,6 +222,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
     options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
     options[strictDirectElseChildReadMode]=ir.module.tsTrivia?.elseChildSyntax===strictDirectElseChildProfile;
+    options[strictDirectElseChainReadMode]=ir.module.tsTrivia?.elseChainSyntax===strictDirectElseChainProfile;
     options[strictDirectElseIfReadMode]=ir.module.tsTrivia?.elseIfSyntax===strictDirectElseIfProfile;
     options[strictDirectElseIfArmsReadMode]=ir.module.tsTrivia?.directElseIfArmsSyntax===strictDirectElseIfArmsProfile;
     options[strictPredicateInstanceofReadMode]=ir.module.tsTrivia?.predicateInstanceofSyntax===strictPredicateInstanceofProfile;
@@ -350,6 +351,11 @@ export const strictOverloadBareCallHeadReadMode=Symbol("checked direct overload 
 // specialized directElseIf lane and all ordinary else Blocks remain untouched.
 export const strictDirectElseChildProfile="direct-else-child-v1";
 export const strictDirectElseChildReadMode=Symbol("checked direct else child ownership");
+// Consecutive direct edges are a separate profile, not an extension of the
+// historical single-edge reader. Candidates still use the same private brand.
+export const strictDirectElseChainProfile="direct-else-chain-v1";
+export const strictDirectElseChainReadMode=Symbol("checked consecutive direct else children");
+export const hasDirectElseChainMetadata=n=>contains(n,v=>v?.op==="if"&&v.directElseChild===true&&v.else?.length===1&&v.else[0]?.directElseChild===true);
 export function strictDirectElseChildCandidate(value){
   const inner=value?.else?.[0];
   if(!exactFields(value,["op","condition","then","else","directElseChild"])||value.op!=="if"||value.directElseChild!==true||!value.condition||!Array.isArray(value.then)||value.else?.length!==1||!exactFields(inner,["op","condition","then","else"])||inner.op!=="if"||!inner.condition||!Array.isArray(inner.then)||inner.else!==null&&!Array.isArray(inner.else))throw Error("Invalid strict direct else child");
