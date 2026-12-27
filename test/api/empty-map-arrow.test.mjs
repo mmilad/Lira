@@ -9,6 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,serializeIR} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,librarySources,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {strictOrdinaryBlockArrowReadMode} from '../../tools/bidirectional/native-projections.mjs';
 
 const bare=createLira(), registered=createLira({plugins:[native.typescript]});
 const map={kind:'map',entries:[]};
@@ -90,7 +91,9 @@ test('strict canonical lambda and true block preserve raw compiler AST; out-of-s
   const r=native.roundTrip(s,undefined,strict);assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);assert.deepEqual(fingerprint(r.before.diagnostics),fingerprint(r.after.diagnostics));assert.deepEqual(triviaAstShape(compileUnit(s).file),triviaAstShape(compileUnit(r.code).file));assert.deepEqual(fresh(r.code,'exports.f'),result);const doc=JSON.parse(serializeIR(r.before.ir).code);assert.equal(doc.version,3);assert.deepEqual(importJSON(JSON.stringify(doc)).ir,doc.ir);
  }
  for(const s of ['export const f=()=>({});','export const f=()=>(({}));','export const f = (() => (({})));','export const f=()=>{};','export const f=async()=>({});']){
-  const r=native.roundTrip(s,undefined,strict);assert.equal(r.ok,false,s);assert.match(r.errors[0].message,/original native AST/);
+  // The actual empty block now has its own independently proved profile.
+  // Retain every original negative and exact old-mode refusal assertion.
+  const r=native.roundTrip(s,undefined,s==='export const f=()=>{};'?{...strict,[strictOrdinaryBlockArrowReadMode]:false}:strict);assert.equal(r.ok,false,s);assert.match(r.errors[0].message,/original native AST/);
  }
  const c=native.roundTrip('export const f=()=>({/*empty*/});',undefined,strict);assert.equal(c.ok,false);assert.match(c.errors[0].message,/internal comment/);
 });
