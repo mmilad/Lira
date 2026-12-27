@@ -165,7 +165,7 @@ export type Argument = Expression | NativeSpread;
 export type ArrayElement = Argument | NativeArrayHole;
 /** Checked exact native operator spelling plus modeled operands. */
 export type NativeOperator =
-  | { kind: "ts.binary_operator"; operator: "==" | "!=" | "&" | "|" | "^" | "<<" | ">>" | ">>>" | "%" | "**"; left: Expression; right: Expression; text: string }
+  | { kind: "ts.binary_operator"; operator: "==" | "!=" | "&" | "|" | "^" | "<<" | ">>" | ">>>" | "%" | "**"; left: Expression; right: Expression; text: string; bareBitwiseInitializer?: true }
   | { kind: "ts.assignment_expression"; operator: "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "&&=" | "||=" | "??="; target: Expression; right: Expression; text: string; bareAssignmentRhs?: true }
   | { kind: "ts.update_expression"; operator: "++" | "--"; prefix: boolean; target: Expression; text: string }
   | { kind: "ts.delete" | "ts.bitwise_not" | "ts.unary_plus"; expr: Expression; text: string };
@@ -349,6 +349,7 @@ export interface NativeSourceTrivia {
   compoundBooleanReturnSyntax?: "direct-compound-boolean-return-v1";
   whileConditionSyntax?: "direct-while-condition-v1";
   inclusiveWhileSyntax?: "direct-inclusive-grouped-let-while-v1";
+  bareBitwiseInitializerSyntax?: "direct-inclusive-while-midpoint-v1";
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   ordinaryExpressionArrowSyntax?: "direct-ordinary-expression-arrow-v1";
