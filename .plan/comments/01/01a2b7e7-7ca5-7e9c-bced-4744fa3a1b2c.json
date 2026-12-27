@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b7e7-7ca5-7e9c-bced-4744fa3a1b2c",
+  "ticketId": "01a2b7d6-d213-7f79-82f3-a87424417184",
+  "body": "Scoped matrix-only reuse complete for BIND-01.const, BIND-01.let, BIND-01.assignment, STMT-01.assign, STMT-01.return. Formerly empty rows now point only to existing independently reviewed historical published literal ordinary standalone lexical blocks preserve exact nested ownership, shadow bindings and mutable writes, d477ee28a563cc76b70f5d2833850c675ba55d71, blob0cb7a797da33156951b58d9d878eab2d1b025c7e. No new test; existing named rerun1/1. Separately measured current11/11 raw/IR/refs/ops/dx/represented maps/direct=registered/checked JSON/sourcefree code/maps including explicit public/roundTrip/sourcefree byte equality, which is not a permanent explicit assertion of the historical test. Nine scoped native axes per case only; single initialized primitive const/let, genuine earlier mutable identifier assignment = literal/ref, literal/ref/bare return in already supported ordinary named functions/standalone blocks, distinguished lexical binder vs assignment statement path and return scope. Existing negatives and prior mode/default/portable behavior intact; no broad var/hoisting/TDZ/destructuring/compound/update/property/call/control-flow/project/portable/diagnostic coverage claim. Other293 rows/outer unchanged; matrix168/298 declared only, caseEvidenceReady false/releaseReady null. No test/product/profile/pin/schema/manifest/package changes; no readiness, main promotion, other languages, external SDK scope or Recognizer/Pointer integration. LIRA99/257/30 unchanged; sole Dot lease released after exact gate.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T14:28:50.981Z"
+}
