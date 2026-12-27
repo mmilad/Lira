@@ -218,6 +218,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictExpressionReadMode]=[strictExpressionProfile,strictDefaultExpressionProfile].includes(ir.module.tsTrivia?.exprSyntax);
     options[strictTopLevelBinaryInitializerReadMode]=ir.module.tsTrivia?.topLevelBinaryInitializerSyntax===strictTopLevelBinaryInitializerProfile;
     options[strictTopLevelConditionalInitializerReadMode]=ir.module.tsTrivia?.topLevelConditionalInitializerSyntax===strictTopLevelConditionalInitializerProfile;
+    options[strictTopLevelUnaryInitializerReadMode]=ir.module.tsTrivia?.topLevelUnaryInitializerSyntax===strictTopLevelUnaryInitializerProfile;
     options[strictDefaultExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
     options[strictBareReturnedArrowReadMode]=ir.module.tsTrivia?.returnArrowSyntax===strictBareReturnedArrowProfile;
     options[strictReturnedArrowConditionalReadMode]=ir.module.tsTrivia?.returnedArrowConditionalSyntax===strictReturnedArrowConditionalProfile;
@@ -274,6 +275,8 @@ export const strictTopLevelBinaryInitializerProfile="direct-top-level-binary-ini
 export const strictTopLevelBinaryInitializerReadMode=Symbol("checked top-level binary initializer grouping reader");
 export const strictTopLevelConditionalInitializerProfile="direct-top-level-conditional-initializer-v1";
 export const strictTopLevelConditionalInitializerReadMode=Symbol("checked top-level conditional initializer grouping reader");
+export const strictTopLevelUnaryInitializerProfile="direct-top-level-unary-initializer-v1";
+export const strictTopLevelUnaryInitializerReadMode=Symbol("checked top-level unary initializer grouping reader");
 
 // LIRA-194: prior v1 expression documents must not newly admit defaults.
 export const strictDefaultExpressionProfile="authored-groups-defaults-v2";
