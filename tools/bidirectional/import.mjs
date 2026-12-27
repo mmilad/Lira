@@ -2017,6 +2017,10 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     const owner=origins.get(model),accepted=[];
     const selected=(n,d)=>!!n&&!!d&&strictIdentifier(n)&&!diagnosedName(n)&&checker.getSymbolAtLocation(n)?.declarations?.length===1&&checker.getSymbolAtLocation(n).declarations[0]===d;
     if(!owner||!ts.isFunctionDeclaration(owner)||owner.parent!==file||!owner.name||!selected(owner.name,owner)||owner.asteriskToken||owner.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!owner.body||model?.op!=="define"||model.kind!=="function"||!exactElseChildBlock(owner.body,model.body)||containsOpaque(model)||owner.parameters.length!==model.params?.length||!owner.parameters.every((p,i)=>p.name&&selected(p.name,p)&&p.type&&!p.dotDotDotToken&&!p.questionToken&&!p.initializer&&origins.get(model.params[i])===p)||structurallyDiagnosedHeader(owner)||file.parseDiagnostics?.length||diagnostics.some(d=>d.start<owner.end&&owner.getStart(file)<d.end))return accepted;
+    // TS recovery may split an inconsistent exported overload group into
+    // declaration-local symbols. The read-site symbol alone is insufficient.
+    // Require one genuine ordinary top-level name and its actual visible value.
+    if(checker.resolveName(owner.name.text,owner,ts.SymbolFlags.Value,false)!==checker.getSymbolAtLocation(owner.name)||file.statements.some(x=>x!==owner&&ts.isFunctionDeclaration(x)&&x.name?.text===owner.name.text))return accepted;
     // A structural marker must not silently activate new binary/grouping
     // projections. Only existing stable condition roots, with actual value
     // identity, qualify. Unproved conditions remain on their prior route.
@@ -2031,6 +2035,10 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     function cleanReferences(n){
       let valid=true;
       function visit(t){
+        // This is a one-level structural packet, not an admission of
+        // unsupported nested unbraced or chained statements in its arms.
+        if(t!==n&&t!==n.elseStatement&&ts.isIfStatement(t)&&(!ts.isBlock(t.thenStatement)||t.elseStatement&&!ts.isBlock(t.elseStatement)))valid=false;
+        if((ts.isForStatement(t)||ts.isForOfStatement(t)||ts.isForInStatement(t)||ts.isWhileStatement(t)||ts.isDoStatement(t))&&!ts.isBlock(t.statement))valid=false;
         if(ts.isIdentifier(t))for(const d of checker.getSymbolAtLocation(t)?.declarations??[])for(const id of d.name?bindingNames(d.name):[])if(diagnosedName(id))valid=false;
         if(valid)ts.forEachChild(t,visit);
       }
