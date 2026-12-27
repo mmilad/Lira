@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
-import {strictOrdinaryExpressionArrowReadMode,strictOrdinaryExpressionArrowBodyReadMode} from '../../tools/bidirectional/native-projections.mjs';
+import {strictOrdinaryExpressionArrowReadMode,strictOrdinaryExpressionArrowBodyReadMode,strictOrdinaryBlockArrowReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,librarySources,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';
@@ -115,9 +115,10 @@ test('ordinary direct expression-arrow initializer keeps exact inferred callable
     // A separate legitimate earlier arrow may still mark independently.
     // Packet2 has a separately proved new body profile only for this former
     // negative. Keep the actual packet1 mode and its exact old assertion.
-    const a=importTypeScript(s,undefined,s==='export const f=(x:number)=>x+1;'?{...strict,[strictOrdinaryExpressionArrowBodyReadMode]:false}:strict),last=a.ir?.body.at(-1)?.init;
+    const blockPacket=s==='export const f=(x:number)=>{return x;};'?{[strictOrdinaryBlockArrowReadMode]:false}:{};
+    const a=importTypeScript(s,undefined,{...(s==='export const f=(x:number)=>x+1;'?{...strict,[strictOrdinaryExpressionArrowBodyReadMode]:false}:strict),...blockPacket}),last=a.ir?.body.at(-1)?.init;
     assert.equal(last?.bareOrdinaryExpressionArrowInitializer,undefined,s);
-    if(!a.ir?.module.tsTrivia?.ordinaryExpressionArrowSyntax)assert.deepEqual(a,importTypeScript(s,undefined,old),s);
+    if(!a.ir?.module.tsTrivia?.ordinaryExpressionArrowSyntax)assert.deepEqual(a,importTypeScript(s,undefined,{...old,...blockPacket}),s);
     for(const target of ['json',['ts','json']]){const req={from:'ts',source:s,...strict};assert.deepEqual(convert(req,{target,sourceMap:true}),registered.convert(req,{target,sourceMap:true}),s);}
   }
   const doc=JSON.parse(serializeIR(importTypeScript('export const f=(x:number)=>x;',undefined,strict).ir).code);
