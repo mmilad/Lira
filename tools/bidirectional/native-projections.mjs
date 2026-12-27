@@ -247,6 +247,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictEachArrowReadMode]=ir.module.tsTrivia?.eachArrowSyntax===strictEachArrowProfile;
     options[strictBooleanGuardReadMode]=ir.module.tsTrivia?.booleanGuardSyntax===strictBooleanGuardProfile;
     options[strictCompoundBooleanReturnReadMode]=ir.module.tsTrivia?.compoundBooleanReturnSyntax===strictCompoundBooleanReturnProfile;
+    options[strictInclusiveWhileReadMode]=ir.module.tsTrivia?.inclusiveWhileSyntax===strictInclusiveWhileProfile;
     options[strictWhileConditionReadMode]=ir.module.tsTrivia?.whileConditionSyntax===strictWhileConditionProfile;
     options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     options[strictObjectPredicateArrowReadMode]=ir.module.tsTrivia?.objectPredicateArrowSyntax===strictObjectPredicateArrowProfile;
@@ -481,7 +482,9 @@ export function strictCompoundBooleanReturnCandidate(value){
 // by the independent, compiler-proved direct while condition profile.
 export const strictWhileConditionProfile="direct-while-condition-v1";
 export const strictWhileConditionReadMode=Symbol("checked direct while condition");
-export const hasWhileConditionMetadata=n=>contains(n,v=>objectNode(v)&&Object.hasOwn(v,"bareWhileCondition"));
+export const strictInclusiveWhileProfile="direct-inclusive-grouped-let-while-v1";
+export const strictInclusiveWhileReadMode=Symbol("checked direct inclusive grouped-let while condition");
+export const hasWhileConditionMetadata=(n,inclusive=false)=>contains(n,v=>objectNode(v)&&Object.hasOwn(v,"bareWhileCondition")&&(v.operator==="<=")===inclusive);
 
 // LIRA-239: independent direct argument and unary operand facets, only
 // the checked comparator callback site may use this spelling projection.
