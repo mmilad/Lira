@@ -349,6 +349,7 @@ export interface NativeSourceTrivia {
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   ordinaryExpressionArrowSyntax?: "direct-ordinary-expression-arrow-v1";
+  ordinaryExpressionArrowBodySyntax?: "ordinary-expression-arrow-binary-body-v1";
   topLevelBinaryInitializerSyntax?: "direct-top-level-binary-initializer-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
   elseChildSyntax?: "direct-else-child-v1";
