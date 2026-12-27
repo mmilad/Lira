@@ -2400,8 +2400,25 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     const selected=(n,b)=>!!n&&!!b&&strictIdentifier(n)&&!diagnosedName(n)&&checker.getSymbolAtLocation(n)?.declarations?.length===1&&checker.getSymbolAtLocation(n).declarations[0]===b;
     const dx=n=>diagnostics.some(x=>x.start<n.end&&n.getStart(file)<x.end);
     const visible=(id,owner)=>checker.resolveName(id.text,owner,ts.SymbolFlags.Value,false)===checker.getSymbolAtLocation(id);
+    // A type spelling alone is not binding proof. A recovered duplicate
+    // alias or unresolved dependency can still be selected by the checker
+    // without a diagnostic at the arrow. Keep this lane conservative:
+    // intrinsic types and simple structural combinations of those types,
+    // or a unique genuinely modeled same-source alias with the same proof.
+    function provenType(n,seen=new Set()){
+      if(!n||dx(n))return false;
+      if([K.NumberKeyword,K.StringKeyword,K.BooleanKeyword,K.BigIntKeyword,K.SymbolKeyword,K.UnknownKeyword,K.AnyKeyword,K.NeverKeyword,K.VoidKeyword,K.ObjectKeyword,K.UndefinedKeyword].includes(n.kind))return true;
+      if(ts.isLiteralTypeNode(n))return [K.StringLiteral,K.NumericLiteral,K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.literal.kind);
+      if(ts.isParenthesizedTypeNode(n))return provenType(n.type,seen);
+      if(ts.isArrayTypeNode(n))return provenType(n.elementType,seen);
+      if(ts.isUnionTypeNode(n)||ts.isIntersectionTypeNode(n))return n.types.every(t=>provenType(t,seen));
+      if(!ts.isTypeReferenceNode(n)||n.typeArguments||!strictIdentifier(n.typeName))return false;
+      const symbol=checker.getSymbolAtLocation(n.typeName),b=symbol?.declarations?.[0],prior=ir.body.find(x=>origins.get(x)===b);
+      if(!b||!ts.isTypeAliasDeclaration(b)||b.parent!==file||b.typeParameters||!selected(n.typeName,b)||!selected(b.name,b)||checker.resolveName(n.typeName.text,n,ts.SymbolFlags.Type,false)!==symbol||dx(b)||seen.has(b)||prior?.op!=="ts.type_alias"||prior.name!==b.name.text||containsOpaque(prior))return false;
+      return provenType(b.type,new Set([...seen,b]));
+    }
     function plain(p,m,owner){
-      if(!p||p.parent!==owner||!selected(p.name,p)||p.name.text==="this"||!p.type||p.modifiers?.length||p.questionToken||p.dotDotDotToken||p.initializer||m?.name!==p.name.text||origins.get(m)!==p||m.type==null||containsOpaque(m))return false;
+      if(!p||p.parent!==owner||!selected(p.name,p)||p.name.text==="this"||!p.type||p.modifiers?.length||p.questionToken||p.dotDotDotToken||p.initializer||m?.name!==p.name.text||origins.get(m)!==p||m.type==null||containsOpaque(m)||!provenType(p.type))return false;
       const c=p.getChildren(file);return c.length===3&&c[0]===p.name&&real(c[1],K.ColonToken,":")&&c[2]===p.type&&typeContext.sameTypeSyntax(p.type,emitTsType(m.type));
     }
     function args(c,items){
@@ -2428,12 +2445,12 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(arrow.parameters.includes(b))return true;
       if(ownOnly||!ts.isVariableDeclaration(b)||!ts.isVariableDeclarationList(b.parent)||!(b.parent.flags&ts.NodeFlags.Const)||b.parent.declarations.length!==1||!ts.isVariableStatement(b.parent.parent)||b.parent.parent.parent!==file||b.end>st.getStart(file)||!selected(b.name,b)||!visible(b.name,b))return false;
       const prior=ir.body.find(x=>origins.get(x)===b.parent.parent);
-      return prior?.op==="define"&&prior.kind==="constant"&&prior.name===b.name.text&&!!prior.init&&!containsOpaque(prior)&&!dx(b.parent.parent);
+      return prior?.op==="define"&&prior.kind==="constant"&&prior.name===b.name.text&&!!prior.init&&!containsOpaque(prior)&&!dx(b.parent.parent)&&(!b.type||prior.type!==undefined&&provenType(b.type)&&typeContext.sameTypeSyntax(b.type,emitTsType(prior.type)));
     }
     function call(n,m){
       if(!ts.isCallExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||n.typeArguments||!strictIdentifier(n.expression)||m?.kind!=="call"||origins.get(m)!==n||m.callee?.kind!=="ref"||m.callee.name!==n.expression.text||["print","append"].includes(m.callee.name)||origins.get(m.callee)!==n.expression||m.args?.length!==n.arguments.length||!n.arguments.every((a,i)=>ref(a,m.args[i],true)||literal(a,m.args[i])))return false;
       const b=checker.getSymbolAtLocation(n.expression)?.valueDeclaration,prior=ir.body.find(x=>origins.get(x)===b),cs=checker.getResolvedSignature(n);
-      if(!b||!ts.isFunctionDeclaration(b)||b.parent!==file||b.end>st.getStart(file)||!b.body||!b.name||!selected(n.expression,b)||!selected(b.name,b)||!visible(b.name,b)||file.statements.some(x=>x!==b&&ts.isFunctionDeclaration(x)&&x.name?.text===b.name.text)||b.asteriskToken||b.modifiers?.some(t=>t.kind!==K.ExportKeyword)||b.typeParameters||structurallyDiagnosedHeader(b)||dx(b)||prior?.op!=="define"||prior.kind!=="function"||containsOpaque(prior)||!b.parameters.every((p,i)=>plain(p,prior.params[i],b))||prior.params?.length!==b.parameters.length||cs?.declaration!==b||cs.parameters.length!==b.parameters.length||cs.parameters.some((x,i)=>x.valueDeclaration!==b.parameters[i])||checker.getSignatureFromDeclaration(b)?.declaration!==b)return false;
+      if(!b||!ts.isFunctionDeclaration(b)||b.parent!==file||b.end>st.getStart(file)||!b.body||!b.name||!selected(n.expression,b)||!selected(b.name,b)||!visible(b.name,b)||file.statements.some(x=>x!==b&&ts.isFunctionDeclaration(x)&&x.name?.text===b.name.text)||b.asteriskToken||b.modifiers?.some(t=>t.kind!==K.ExportKeyword)||b.typeParameters||b.type&&!provenType(b.type)||structurallyDiagnosedHeader(b)||dx(b)||prior?.op!=="define"||prior.kind!=="function"||containsOpaque(prior)||!b.parameters.every((p,i)=>plain(p,prior.params[i],b))||prior.params?.length!==b.parameters.length||cs?.declaration!==b||cs.parameters.length!==b.parameters.length||cs.parameters.some((x,i)=>x.valueDeclaration!==b.parameters[i])||checker.getSignatureFromDeclaration(b)?.declaration!==b)return false;
       const c=n.getChildren(file);return c.length===4&&c[0]===n.expression&&real(c[1],K.OpenParenToken,"(")&&c[1].end===n.arguments.pos&&args(c[2],n.arguments)&&real(c[3],K.CloseParenToken,")");
     }
     const body=arrow.body,m=lambda.expression;
