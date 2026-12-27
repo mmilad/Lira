@@ -83,7 +83,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'const ts = result.files[0].code;',
     'const checked = parse({from:"ts", source:ts});',
     'const scoped = createLira({plugins:[typescript,writer]}).convert({from:"ts",source:ts},{target:["mock-text","ts"]});',
-    'if (scoped.ok || scoped.files.length !== 1 || scoped.files[0]?.target !== "ts") throw Error("Native profile was not refused only for external writer");',
+    // LIRA-207: TypeScript inside the contract reaches the external writer; anything else is refused only for it.
+    'if (!scoped.ok || scoped.files.map(f=>f.target).join() !== "mock-text,ts") throw Error("External writer did not accept portable TypeScript");',
+    'const native = createLira({plugins:[typescript,writer]}).convert({from:"ts",source:"function f(x: number): number { return x % 2; }"},{target:["mock-text","ts"]});',
+    'if (native.ok || native.files.length !== 1 || native.files[0]?.target !== "ts") throw Error("Native profile was not refused only for external writer");',
     'if (!checked.ok || !checked.links.length || !roundTrip(ts).ok) throw Error("TS analysis failed");',
   ].join("\n"));
   tsc("example.mts");
