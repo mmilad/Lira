@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
 LOCK_SHA = "f3f42357538a355000994353da8a7bb5ac0236bb0bb11a8525a243ae4cd04eaf"
@@ -26,8 +28,18 @@ def require_digest(data, expected):
 def fetch(item):
     slice_, pin, output = item
     url = f"https://raw.githubusercontent.com/{slice_['repository']}/{slice_['commit']}/{pin['path']}"
-    with urllib.request.urlopen(url, timeout=60) as response:
-        data = response.read(MAX_BYTES + 1)
+    # Retry only temporary upstream capacity errors, never invalid content.
+    for delay in (2, 5, None):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                data = response.read(MAX_BYTES + 1)
+            break
+        except urllib.error.HTTPError as error:
+            if error.code != 503 or delay is None:
+                raise
+            error.close()
+            print(f"HTTP 503 for {slice_['id']}/{pin['path']}; retrying in {delay}s", flush=True)
+            time.sleep(delay)
     if len(data) > MAX_BYTES or ("bytes" in pin and len(data) != pin["bytes"]):
         raise ValueError("Wrong pinned byte count: " + pin["path"])
     git_blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
@@ -64,7 +76,7 @@ def main(root, dest):
                 items.append((slice_, pin, target / path))
     if len(items) != 26:
         raise ValueError("Unexpected corpus inventory")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(fetch, items))
 
 
