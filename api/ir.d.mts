@@ -254,9 +254,11 @@ export type ForStep = { op: "assign"; name: string; value: Expression }
 export type NativeNamespace = {op:"ts.namespace";name:string;modifiers:{export?:true};text:string;body:(ModuleItem|Statement)[]};
 export type NativeVariableGroup = { id?: string; op: "ts.variable_group"; mode: "let"|"const"|"var"; modifiers: {export?:true}; declarations: Binding[]; text: string };
 export type NativeNestedFunction = { id?: string; op: "ts.nested_function"; name: string; params: Parameter[]; returns: TypeRef|null; body: Statement[]; text: string };
+/** LIRA-257: strict-only exact standalone lexical block, with checked ordered children. */
+export type NativeLexicalBlock = {op:"ts.lexical_block";body:Statement[];text:string};
 export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait|NativeYield;text:string};
 export type Statement = { id?: string } & (
-  | NativeVariableGroup | NativeNestedFunction
+  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock
   | Binding | ({ op: "call" } & Call)
   /** Strict-only bare directly returned block arrow, checked compiler context. */
   | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; bareGenericConditionalReturn?: true; bareGenericConditionalComparison?: true; bareGenericConditionalFirstNullish?: true; bareGenericConditionalSecondNullish?: true; text?: string; groupOpen?: "("; groupClose?: ")" }
@@ -349,6 +351,7 @@ export interface NativeSourceTrivia {
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   ordinaryExpressionArrowSyntax?: "direct-ordinary-expression-arrow-v1";
+  lexicalBlockSyntax?: "ordinary-standalone-lexical-block-v1";
   ordinaryBlockArrowSyntax?: "direct-ordinary-block-arrow-v1";
   ordinaryExpressionArrowBodySyntax?: "ordinary-expression-arrow-binary-body-v1";
   topLevelBinaryInitializerSyntax?: "direct-top-level-binary-initializer-v1";

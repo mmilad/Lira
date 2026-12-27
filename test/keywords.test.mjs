@@ -259,6 +259,7 @@ function blockersFor(keyword, target) {
     "ts.operator_statement": () => parse({from:"ts",source:"function f(a:any){delete a.x;}"}).ir,
     "ts.throw": () => parse({from:"ts",source:"function f(a:any){throw a;}"}).ir,
     "ts.variable_group": () => parse({from:"ts",source:"let a=1,b=a+1;"}).ir,
+    "ts.lexical_block": () => parse({from:"ts",source:"export function f(){ { return 1; } }",sourceTrivia:"preserve"}).ir,
     "ts.nested_function": () => parse({from:"ts",source:"function f(){function h(){return 1}return h();}"}).ir,
     "ts.native_callable": () => parse({from:"ts",source:"const f=async()=>1;"}).ir,
     "ts.iife": () => parse({from:"ts",source:"const p=(async()=>1)();"}).ir,
