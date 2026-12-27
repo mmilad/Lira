@@ -327,6 +327,7 @@ export interface NativeSourceTrivia {
   /** Optional checked native syntax profiles; old v3 documents may omit them. */
   typeSyntax?: "function-binders-v1";
   constructorBinderSyntax?: "parameter-property-nested-binders-v1";
+  nestedCallbackBinderSyntax?: "nested-ordinary-callback-binders-v1";
   exprSyntax?: "authored-groups-v1" | "authored-groups-defaults-v2";
   returnArrowSyntax?: "bare-returned-block-arrow-v1";
   returnedArrowConditionalSyntax?: "direct-conditional-sites-v1";
