@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
-import {strictDirectElseChildReadMode} from '../../tools/bidirectional/native-projections.mjs';
+import {strictDirectElseChildReadMode,strictDirectElseChainReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';
@@ -65,9 +65,9 @@ test('STMT-02.if-else: direct compiler child versus authored Block, optional fin
 });
 
 test('STMT-02.if-else: narrow one-level shape, unproved old routes and forged metadata fail closed',()=>{
-  const base=shell(false,true),negatives=[
+  const base=shell(false,true),progressed=base.replace('else{return last();}','else if(a()){return last();}'),negatives=[
     shell(true,true),base.replace('else if','else /* boundary */ if'),base.replace('else if(b()){return no();}','else if(b())return no();'),
-    base.replace('else{return last();}','else if(a()){return last();}'),base.replace('else if(b())','else if((b()))'),
+    progressed,base.replace('else if(b())','else if((b()))'),
     base.replace('b:()=>boolean','a:()=>boolean'),base.replace('b:()=>boolean','b:number'),base.replace('if(b())','if(missing())'),
     base.replace('return yes();','if(b())return yes();'),
     'function choose(a:boolean,b:boolean,run:(n:number)=>number):number; export function choose(a:boolean,b:boolean,run:(n:number)=>number){if(a){return run(1);}else if(b){return run(2);}else{return run(3);}}',
@@ -79,10 +79,18 @@ test('STMT-02.if-else: narrow one-level shape, unproved old routes and forged me
     'export function pick(a:boolean,b:boolean){if(a)if(b){return 1;}else if(a){return 2;}}',
   ];
   for(const s of negatives){
-    const x=importTypeScript(s,undefined,strict),y=importTypeScript(s,undefined,old);
+    // Packet 2 now proves consecutive direct children. Retain the exact
+    // earlier one-edge negative in its original independent profile.
+    const options=s===progressed?{...strict,[strictDirectElseChainReadMode]:false}:strict;
+    const x=importTypeScript(s,undefined,options),y=importTypeScript(s,undefined,old);
     assert.equal(x.ir?.module.tsTrivia.elseChildSyntax,undefined,s);assert.deepEqual(x,y,s);
     for(const target of ['json',['ts','json']]){const req={from:'ts',source:s,...strict};assert.deepEqual(convert(req,{target,sourceMap:true}),registered.convert(req,{target,sourceMap:true}),s);}
   }
+  const newer=roundTrip(progressed,undefined,strict);
+  assert.ok(newer.ok,JSON.stringify(newer.errors));assert.deepEqual(raw(progressed),raw(newer.code));
+  assert.equal(newer.before.ir.module.tsTrivia.elseChainSyntax,'direct-else-chain-v1');
+  assert.equal(site(newer.before.ir).directElseChild,true);assert.equal(site(newer.before.ir).else[0].directElseChild,true);
+  assert.deepEqual(importJSON(serializeIR(newer.before.ir).code).ir,newer.before.ir);
   const doc=JSON.parse(serializeIR(importTypeScript(base,undefined,strict).ir).code);
   for(const change of [
     ir=>delete ir.module.tsTrivia.elseChildSyntax,ir=>ir.module.tsTrivia.elseChildSyntax='wrong',ir=>delete site(ir).directElseChild,

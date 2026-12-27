@@ -349,6 +349,7 @@ export interface NativeSourceTrivia {
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
   elseChildSyntax?: "direct-else-child-v1";
+  elseChainSyntax?: "direct-else-chain-v1";
   genericRestBlockCompoundConditionSyntax?: "direct-generic-rest-block-compound-condition-v1";
   genericRestBlockUnaryOperandSyntax?: "direct-generic-rest-block-unary-operand-v1";
   genericRestBlockArrowSyntax?: "direct-generic-rest-block-arrow-v1";
