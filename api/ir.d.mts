@@ -351,6 +351,7 @@ export interface NativeSourceTrivia {
   ordinaryExpressionArrowSyntax?: "direct-ordinary-expression-arrow-v1";
   ordinaryExpressionArrowBodySyntax?: "ordinary-expression-arrow-binary-body-v1";
   topLevelBinaryInitializerSyntax?: "direct-top-level-binary-initializer-v1";
+  topLevelConditionalInitializerSyntax?: "direct-top-level-conditional-initializer-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
   elseChildSyntax?: "direct-else-child-v1";
   elseChainSyntax?: "direct-else-chain-v1";
