@@ -362,12 +362,19 @@ test("an external writer reproduces the behavior of the built-in TypeScript outp
   const block = body => "{" + body.map(s => s.op === "return" ? `return ${expression(s.value)};`
     : s.op === "define" ? declaration(s) : s.op === "assign" ? `${s.name} = ${expression(s.value)};`
     : `if(${expression(s.condition)})${block(s.then)}${s.else ? "else" + block(s.else) : ""}`).join("") + "}";
-  const javascript = names("script", portableV1R4, { emit: ({ ir }) => ({ files: [{ name: "m.js",
+  const javascript = contract => names("script", contract, { emit: ({ ir }) => ({ files: [{ name: "m.js",
     code: ir.body.map(f => `export function ${f.name}(${f.params.map(p => p.name)})${block(f.body)}`).join("\n") }] }) });
   const load = code => import("data:text/javascript," + encodeURIComponent(code));
-  for (const [input, results] of [[nested, [0, 1, 2, 3, 6, 8]], [locals, [-4, 0, 2, 6, 8, 104]], [calling, [-16, -3, -2, 0, 1, 6, 24]]]) {
-    const external = createLira({ plugins: [javascript] }).convert(input, { target: "script" });
+  // Every revision that admits a program must emit it with the same behavior.
+  const runs = [
+    [nested, [0, 1, 2, 3, 6, 8], [portableV1R2, portableV1R3, portableV1R4]],
+    [locals, [-4, 0, 2, 6, 8, 104], [portableV1R3, portableV1R4]],
+    [calling, [-16, -3, -2, 0, 1, 6, 24], [portableV1R4]],
+  ];
+  for (const [input, results, contracts] of runs) for (const contract of contracts) {
+    const external = createLira({ plugins: [javascript(contract)] }).convert(input, { target: "script" });
     assert.equal(external.ok, true, JSON.stringify(external.issues));
+    assert.equal(external.files[0].contractRevision, contract.revision);
     const mine = await load(external.files[0].code);
     const builtin = await load(ts.transpile(convert(input, { target: "ts" }).files[0].code, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }));
     const seen = new Set();
