@@ -315,6 +315,7 @@ export function keywordsOf(ir) {
         typeKeywords(n.returns, path + "/returns", out);
         return;
       case "ts.expression":
+      case "ts.lexical_block":
       case "ts.native_expression_statement":
       case "ts.operator_statement":
       case "ts.throw":
@@ -478,6 +479,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.generator_expression", description: "Native generator expression" },
   { id: "ts.yield", description: "Native generator suspension and delegation" },
   { id: "ts.await", description: "Native await of a general operand" },
+  { id: "ts.lexical_block", description: "Native standalone lexical block with ordered statements and its own lexical scope" },
   { id: "ts.native_expression_statement", description: "Exact native IIFE or await expression statement" },
   { id: "ts.computed_member", description: "Native class element with a computed key and unknown member identity" },
   { id: "ts.throw", description: "Native TypeScript throw of an actual value" },
@@ -512,6 +514,7 @@ const HINTS = {
   "ts.generator_expression": "Native generator expression has no proven portable lowering (LIRA-149).",
   "ts.yield": "Native generator suspension has no proven portable lowering (LIRA-149).",
   "ts.await": "Await of a general native operand has no proven portable promise or suspension lowering (LIRA-147).",
+  "ts.lexical_block": "Native standalone lexical blocks require checked TypeScript scope and cannot be flattened for portable output.",
   "ts.native_expression_statement": "Exact native invocation or await statement has no proven portable lowering (LIRA-147).",
   "ts.computed_member": "Computed native class keys have class-definition evaluation, receiver and field-initialization semantics with no proven portable lowering (LIRA-145).",
   "ts.interface": "Native TypeScript generic or structural interface syntax has no portable form (LIRA-130).",
