@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b513-4b5e-7bf1-bee4-e277930488c1",
+  "ticketId": "01a2859a-c94a-7ab0-b598-ed740a243656",
+  "body": "Correction to initial planning handoff after independent process review: ordinary claim required for coordinated evidence work. Activate only the reviewed bounded criterion4 with legitimate in_planning→todo transition and ordinary Dot claim; no force, no broader scope/priority/acceptance changes. Initial attempted claim while still in_planning was correctly refused. The broad LIRA30 planning remains outstanding, criteria1–3 false. Once scoped packet assessed and exact hosted gate passed, release ordinary claim and restore in_planning for unresolved broader task. This supersedes the earlier comment-only assignment; no test/product changes until exact reviewed plan published and merged.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T01:17:50.303Z"
+}
