@@ -6,7 +6,7 @@ import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker, compilerComments } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal, overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mjs";
-import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictConstructorBinderProfile, strictConstructorBinderReadMode, strictNestedCallbackBinderProfile, strictNestedCallbackBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, strictBareReturnedArrowProfile, strictBareReturnedArrowReadMode, strictReturnedArrowConditionalProfile, strictReturnedArrowConditionalReadMode, strictUnbracedThenProfile, strictUnbracedThenReadMode, strictOverloadConditionProfile, strictOverloadConditionReadMode, strictOverloadReturnProfile, strictOverloadReturnReadMode, strictOverloadAssignmentProfile, strictOverloadAssignmentReadMode, strictOverloadArrowArgumentProfile, strictOverloadArrowArgumentReadMode, strictOverloadConditionSuffixReadMode, strictOverloadBareCallProfile, strictOverloadBareCallReadMode, strictOverloadBareCallHeadReadMode, strictDirectElseIfProfile, strictDirectElseIfReadMode, strictDirectElseIfArmsProfile, strictDirectElseIfArmsReadMode, strictPredicateInstanceofProfile, strictPredicateInstanceofReadMode, strictOverloadGuardProfile, strictOverloadGuardReadMode, strictEachArrowProfile, strictEachArrowReadMode, strictBooleanGuardProfile, strictBooleanGuardReadMode, strictCompoundBooleanReturnProfile, strictCompoundBooleanReturnReadMode, strictWhileConditionProfile, strictWhileConditionReadMode, strictComparatorArrowProfile, strictComparatorArrowReadMode, strictObjectPredicateArrowProfile, strictObjectPredicateArrowReadMode, strictObjectRecordArrowProfile, strictObjectRecordArrowReadMode, strictGenericConditionalReturnProfile, strictGenericConditionalReturnReadMode, strictRestValidatorArrowProfile, strictRestValidatorArrowReadMode, strictTypedDefaultBlockArrowProfile, strictTypedDefaultBlockArrowReadMode, strictConstructorAssertionArgumentProfile, strictConstructorAssertionArgumentReadMode, strictBlockInstanceofInitializerProfile, strictBlockInstanceofInitializerReadMode, strictBlockCompoundConditionProfile, strictBlockCompoundConditionReadMode, strictGenericRestBlockArrowProfile, strictGenericRestBlockArrowReadMode, strictGenericRestBlockUnaryOperandProfile, strictGenericRestBlockUnaryOperandReadMode, strictGenericRestBlockCompoundConditionProfile, strictGenericRestBlockCompoundConditionReadMode, strictDirectElseChildProfile, strictDirectElseChildReadMode, strictDirectElseChainProfile, strictDirectElseChainReadMode, strictOrdinaryExpressionArrowProfile, strictOrdinaryExpressionArrowReadMode, signedLiteralReadMode, signedClauseReadMode } from "./native-projections.mjs";
+import { hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictConstructorBinderProfile, strictConstructorBinderReadMode, strictNestedCallbackBinderProfile, strictNestedCallbackBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictTopLevelBinaryInitializerProfile, strictTopLevelBinaryInitializerReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, strictBareReturnedArrowProfile, strictBareReturnedArrowReadMode, strictReturnedArrowConditionalProfile, strictReturnedArrowConditionalReadMode, strictUnbracedThenProfile, strictUnbracedThenReadMode, strictOverloadConditionProfile, strictOverloadConditionReadMode, strictOverloadReturnProfile, strictOverloadReturnReadMode, strictOverloadAssignmentProfile, strictOverloadAssignmentReadMode, strictOverloadArrowArgumentProfile, strictOverloadArrowArgumentReadMode, strictOverloadConditionSuffixReadMode, strictOverloadBareCallProfile, strictOverloadBareCallReadMode, strictOverloadBareCallHeadReadMode, strictDirectElseIfProfile, strictDirectElseIfReadMode, strictDirectElseIfArmsProfile, strictDirectElseIfArmsReadMode, strictPredicateInstanceofProfile, strictPredicateInstanceofReadMode, strictOverloadGuardProfile, strictOverloadGuardReadMode, strictEachArrowProfile, strictEachArrowReadMode, strictBooleanGuardProfile, strictBooleanGuardReadMode, strictCompoundBooleanReturnProfile, strictCompoundBooleanReturnReadMode, strictWhileConditionProfile, strictWhileConditionReadMode, strictComparatorArrowProfile, strictComparatorArrowReadMode, strictObjectPredicateArrowProfile, strictObjectPredicateArrowReadMode, strictObjectRecordArrowProfile, strictObjectRecordArrowReadMode, strictGenericConditionalReturnProfile, strictGenericConditionalReturnReadMode, strictRestValidatorArrowProfile, strictRestValidatorArrowReadMode, strictTypedDefaultBlockArrowProfile, strictTypedDefaultBlockArrowReadMode, strictConstructorAssertionArgumentProfile, strictConstructorAssertionArgumentReadMode, strictBlockInstanceofInitializerProfile, strictBlockInstanceofInitializerReadMode, strictBlockCompoundConditionProfile, strictBlockCompoundConditionReadMode, strictGenericRestBlockArrowProfile, strictGenericRestBlockArrowReadMode, strictGenericRestBlockUnaryOperandProfile, strictGenericRestBlockUnaryOperandReadMode, strictGenericRestBlockCompoundConditionProfile, strictGenericRestBlockCompoundConditionReadMode, strictDirectElseChildProfile, strictDirectElseChildReadMode, strictDirectElseChainProfile, strictDirectElseChainReadMode, strictOrdinaryExpressionArrowProfile, strictOrdinaryExpressionArrowReadMode, signedLiteralReadMode, signedClauseReadMode } from "./native-projections.mjs";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
@@ -415,7 +415,7 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictNestedCallbackBinderReadMode]: nestedCallbackBinderMode=sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [strictOverloadConditionReadMode]: overloadConditionMode = sourceTrivia==="preserve", [strictOverloadReturnReadMode]: overloadReturnMode = sourceTrivia==="preserve", [strictOverloadAssignmentReadMode]: overloadAssignmentMode = sourceTrivia==="preserve", [strictOverloadArrowArgumentReadMode]: overloadArrowArgumentMode = sourceTrivia==="preserve", [strictOverloadConditionSuffixReadMode]: overloadConditionSuffixMode = sourceTrivia==="preserve", [strictOverloadBareCallReadMode]: overloadBareCallMode = sourceTrivia==="preserve", [strictOverloadBareCallHeadReadMode]: overloadBareCallHeadMode = sourceTrivia==="preserve", [strictDirectElseIfReadMode]: directElseIfMode = sourceTrivia==="preserve", [strictDirectElseIfArmsReadMode]: directElseIfArmsMode = sourceTrivia==="preserve", [strictPredicateInstanceofReadMode]: predicateInstanceofMode = sourceTrivia==="preserve", [strictOverloadGuardReadMode]: overloadGuardMode = sourceTrivia==="preserve", [strictEachArrowReadMode]: eachArrowMode = sourceTrivia==="preserve", [strictBooleanGuardReadMode]: booleanGuardMode = sourceTrivia==="preserve", [strictCompoundBooleanReturnReadMode]: compoundBooleanReturnMode = sourceTrivia==="preserve", [strictWhileConditionReadMode]: whileConditionMode = sourceTrivia==="preserve", [strictComparatorArrowReadMode]: comparatorArrowMode = sourceTrivia==="preserve", [strictObjectPredicateArrowReadMode]: objectPredicateArrowMode = sourceTrivia==="preserve", [strictObjectRecordArrowReadMode]: objectRecordArrowMode = sourceTrivia==="preserve", [strictGenericConditionalReturnReadMode]: genericConditionalReturnMode = sourceTrivia==="preserve", [strictRestValidatorArrowReadMode]: restValidatorArrowMode = sourceTrivia==="preserve", [strictTypedDefaultBlockArrowReadMode]: typedDefaultBlockArrowMode = sourceTrivia==="preserve", [strictConstructorAssertionArgumentReadMode]: constructorAssertionArgumentMode = sourceTrivia==="preserve", [strictBlockInstanceofInitializerReadMode]: blockInstanceofInitializerMode = sourceTrivia==="preserve", [strictBlockCompoundConditionReadMode]: blockCompoundConditionMode = sourceTrivia==="preserve", [strictGenericRestBlockArrowReadMode]: genericRestBlockArrowMode = sourceTrivia==="preserve", [strictGenericRestBlockUnaryOperandReadMode]: genericRestBlockUnaryOperandMode = sourceTrivia==="preserve", [strictGenericRestBlockCompoundConditionReadMode]: genericRestBlockCompoundConditionMode = sourceTrivia==="preserve", [strictDirectElseChildReadMode]: directElseChildMode=sourceTrivia==="preserve", [strictDirectElseChainReadMode]: directElseChainMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowReadMode]: ordinaryExpressionArrowMode=sourceTrivia==="preserve", [signedLiteralReadMode]: signedMode=true, [signedClauseReadMode]: signedClauseMode=sourceTrivia===undefined } = {}) {
+function analyze(source, moduleName, { externals = false, sourceTrivia, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictNestedCallbackBinderReadMode]: nestedCallbackBinderMode=sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictTopLevelBinaryInitializerReadMode]: topLevelBinaryInitializerMode=sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [strictOverloadConditionReadMode]: overloadConditionMode = sourceTrivia==="preserve", [strictOverloadReturnReadMode]: overloadReturnMode = sourceTrivia==="preserve", [strictOverloadAssignmentReadMode]: overloadAssignmentMode = sourceTrivia==="preserve", [strictOverloadArrowArgumentReadMode]: overloadArrowArgumentMode = sourceTrivia==="preserve", [strictOverloadConditionSuffixReadMode]: overloadConditionSuffixMode = sourceTrivia==="preserve", [strictOverloadBareCallReadMode]: overloadBareCallMode = sourceTrivia==="preserve", [strictOverloadBareCallHeadReadMode]: overloadBareCallHeadMode = sourceTrivia==="preserve", [strictDirectElseIfReadMode]: directElseIfMode = sourceTrivia==="preserve", [strictDirectElseIfArmsReadMode]: directElseIfArmsMode = sourceTrivia==="preserve", [strictPredicateInstanceofReadMode]: predicateInstanceofMode = sourceTrivia==="preserve", [strictOverloadGuardReadMode]: overloadGuardMode = sourceTrivia==="preserve", [strictEachArrowReadMode]: eachArrowMode = sourceTrivia==="preserve", [strictBooleanGuardReadMode]: booleanGuardMode = sourceTrivia==="preserve", [strictCompoundBooleanReturnReadMode]: compoundBooleanReturnMode = sourceTrivia==="preserve", [strictWhileConditionReadMode]: whileConditionMode = sourceTrivia==="preserve", [strictComparatorArrowReadMode]: comparatorArrowMode = sourceTrivia==="preserve", [strictObjectPredicateArrowReadMode]: objectPredicateArrowMode = sourceTrivia==="preserve", [strictObjectRecordArrowReadMode]: objectRecordArrowMode = sourceTrivia==="preserve", [strictGenericConditionalReturnReadMode]: genericConditionalReturnMode = sourceTrivia==="preserve", [strictRestValidatorArrowReadMode]: restValidatorArrowMode = sourceTrivia==="preserve", [strictTypedDefaultBlockArrowReadMode]: typedDefaultBlockArrowMode = sourceTrivia==="preserve", [strictConstructorAssertionArgumentReadMode]: constructorAssertionArgumentMode = sourceTrivia==="preserve", [strictBlockInstanceofInitializerReadMode]: blockInstanceofInitializerMode = sourceTrivia==="preserve", [strictBlockCompoundConditionReadMode]: blockCompoundConditionMode = sourceTrivia==="preserve", [strictGenericRestBlockArrowReadMode]: genericRestBlockArrowMode = sourceTrivia==="preserve", [strictGenericRestBlockUnaryOperandReadMode]: genericRestBlockUnaryOperandMode = sourceTrivia==="preserve", [strictGenericRestBlockCompoundConditionReadMode]: genericRestBlockCompoundConditionMode = sourceTrivia==="preserve", [strictDirectElseChildReadMode]: directElseChildMode=sourceTrivia==="preserve", [strictDirectElseChainReadMode]: directElseChainMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowReadMode]: ordinaryExpressionArrowMode=sourceTrivia==="preserve", [signedLiteralReadMode]: signedMode=true, [signedClauseReadMode]: signedClauseMode=sourceTrivia===undefined } = {}) {
   if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
@@ -2393,6 +2393,105 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // LIRA-196: prove the actual ordinary direct const initializer. A
   // private candidate removes its outer wrapper only; the ordinary body
   // emitter and all existing specialized arrow lanes are unchanged.
+  // LIRA-211: prove the existing shared expression and all earlier immutable
+  // primitive dependencies before constructing the same native grouped nodes
+  // as LIRA-193. Never perturb lexical records during tentative proof.
+  function strictTopLevelBinaryInitializerSites(ir){
+    if(!topLevelBinaryInitializerMode)return [];
+    actualExpressionComments??=compilerComments(file);
+    const dx=n=>diagnostics.some(d=>d.start<n.end&&n.getStart(file)<d.end);
+    // Existing native trivia gates own leading and same-line trailing
+    // comments. This packet is deliberately comment-free at the declaration,
+    // including the historical raw-AST refusal with an actual file head.
+    const reserved=moduleMarker(source)?.[0].length??0;
+    const commented=n=>actualExpressionComments.some(c=>!(c.pos===0&&c.end<=reserved)&&(c.pos<n.end&&n.getFullStart()<c.end||c.pos>=n.end&&file.getLineAndCharacterOfPosition(c.pos).line===file.getLineAndCharacterOfPosition(n.end).line&&/^[^\S\r\n\u2028\u2029]*$/u.test(source.slice(n.end,c.pos))));
+    const real=(n,k,spell)=>n?.kind===k&&n.getText(file)===spell;
+    function selected(id,d){
+      if(!id||!d||!strictIdentifier(id)||diagnosedName(id))return false;
+      const sym=checker.getSymbolAtLocation(id);
+      return sym?.valueDeclaration===d&&sym.declarations?.length===1&&sym.declarations[0]===d&&checker.resolveName(id.text,id,ts.SymbolFlags.Value,false)===sym;
+    }
+    function primitive(n){
+      const f=checker.getTypeAtLocation(n).flags;
+      if(f&ts.TypeFlags.NumberLike)return "number";
+      if(f&ts.TypeFlags.StringLike)return "string";
+      if(f&ts.TypeFlags.BooleanLike)return "boolean";
+      if(f&ts.TypeFlags.Null)return "null";
+      return null;
+    }
+    function declaration(st,m,allowAnnotation){
+      const list=st?.declarationList,d=list?.declarations?.[0];
+      if(!st||!ts.isVariableStatement(st)||st.parent!==file||st.modifiers?.some(t=>t.kind!==K.ExportKeyword)||!list||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||!d||d.parent!==list||!selected(d.name,d)||d.exclamationToken||!d.initializer||d.initializer.parent!==d||m?.op!=="define"||m.kind!=="constant"||m.name!==d.name.text||origins.get(m)!==st||scopeNames.get(d)!==m||!m.init||containsOpaque(m)||dx(st)||commented(st)||!primitive(d.name)||!primitive(d.initializer))return null;
+      const sc=st.getChildren(file),lc=list.getChildren(file),dc=d.getChildren(file),off=st.modifiers?.length?1:0;
+      if(sc.length!==off+2||sc[off]!==list||!real(sc[off+1],K.SemicolonToken,";")||sc[off+1].end!==st.end||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==d||dc[0]!==d.name)return null;
+      if(d.type){
+        const kinds={number:K.NumberKeyword,string:K.StringKeyword,boolean:K.BooleanKeyword};
+        if(!allowAnnotation||!real(d.type,kinds[primitive(d.name)],primitive(d.name))||m.type!==primitive(d.name)||primitive(d.name)!==primitive(d.initializer)||dc.length!==5||!real(dc[1],K.ColonToken,":")||dc[2]!==d.type||!real(dc[3],K.EqualsToken,"=")||dc[4]!==d.initializer)return null;
+      }else if(m.type!==undefined||dc.length!==3||!real(dc[1],K.EqualsToken,"=")||dc[2]!==d.initializer)return null;
+      return d;
+    }
+    const proven=new WeakMap();
+    function dependency(id,seen){
+      const d=checker.getSymbolAtLocation(id)?.valueDeclaration;
+      if(!d||!ts.isVariableDeclaration(d)||!selected(id,d)||!selected(d.name,d)||d.end>=id.getStart(file)||seen.has(d))return false;
+      if(proven.has(d))return proven.get(d);
+      const st=d.parent?.parent,m=scopeNames.get(d);
+      if(!ir.body.includes(m)||declaration(st,m,true)!==d)return false;
+      const verified=!!proof(d.initializer,m.init,new Set([...seen,d]));
+      proven.set(d,verified);return verified;
+    }
+    const sharedOp=op=>({"&&":"and","||":"or","===":"==","!==":"!="})[op]??op;
+    function proof(n,m,seen){
+      if(!n||!m||dx(n)||!primitive(n))return null;
+      if(ts.isParenthesizedExpression(n)){
+        const c=n.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==n.expression||n.expression.parent!==n||!real(c[2],K.CloseParenToken,")"))return null;
+        const inner=proof(n.expression,m,seen);if(!inner)return null;
+        // Every shared binary prints exactly one group. An actual single
+        // group around every binary and none around leaves is the old shape.
+        return {n,m,inner,hasBinary:inner.hasBinary,oldExact:!!inner.left&&inner.left.oldExact&&inner.right.oldExact};
+      }
+      if(origins.get(m)!==n)return null;
+      if(strictOperator(n)){
+        const op=n.operatorToken.getText(file),c=n.getChildren(file);
+        if(m.kind!=="binary"||m.op!==sharedOp(op)||c.length!==3||c[0]!==n.left||c[1]!==n.operatorToken||c[2]!==n.right||n.left.parent!==n||n.right.parent!==n||n.operatorToken.parent!==n)return null;
+        const left=proof(n.left,m.left,seen),right=proof(n.right,m.right,seen);
+        if(!left||!right)return null;
+        // Conservative pure primitive operations, not a new coercion lane.
+        const lt=primitive(n.left),rt=primitive(n.right);
+        if(["-","*","/"].includes(op)&&(lt!=="number"||rt!=="number")||op==="+"&&(lt!==rt||!["number","string"].includes(lt))||["<",">","<=",">="].includes(op)&&(lt!==rt||!["number","string"].includes(lt))||["&&","||"].includes(op)&&(lt!=="boolean"||rt!=="boolean"))return null;
+        return {n,m,left,right,hasBinary:true,oldExact:false};
+      }
+      if(ts.isIdentifier(n)){
+        if(m.kind!=="ref"||m.name!==n.text||!dependency(n,seen))return null;
+      }else if(ts.isNumericLiteral(n)){
+        if(m.kind!=="literal"||m.type!=="number"||!Number.isFinite(m.value)||m.value!==Number(n.text)||String(m.value)!==n.getText(file))return null;
+      }else if(ts.isStringLiteral(n)){
+        if(m.kind!=="literal"||m.type!=="string"||m.value!==n.text||JSON.stringify(m.value)!==n.getText(file))return null;
+      }else if([K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind)){
+        const v=n.kind===K.NullKeyword?null:n.kind===K.TrueKeyword;
+        if(m.kind!=="literal"||m.type!==(v===null?"null":"boolean")||m.value!==v||n.getText(file)!==String(v))return null;
+      }else return null;
+      return {n,m,oldExact:true,hasBinary:false};
+    }
+    const sites=[];
+    // All proofs finish before any original body/dependency is changed.
+    for(const m of ir.body){
+      const d=declaration(origins.get(m),m,false);if(!d)continue;
+      const tree=proof(d.initializer,m.init,new Set([d]));
+      if(tree?.hasBinary&&!tree.oldExact)sites.push({m,d,tree});
+    }
+    function project(t){
+      const {n,m}=t;
+      if(t.inner){const value=mark(n,{kind:"ts.expression_group",open:"(",expr:project(t.inner),close:")",text:n.getText(file)});expressionSyntaxLeaves.set(value,{open:n.getFirstToken(file),close:n.getLastToken(file)});return value;}
+      if(t.left){const value=mark(n,{kind:"ts.grouped_binary",operator:n.operatorToken.getText(file),left:project(t.left),right:project(t.right),text:n.getText(file)});expressionSyntaxLeaves.set(value,{operator:n.operatorToken});return value;}
+      return m;
+    }
+    for(const {m,d,tree}of sites){
+      if(m.init!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict top-level binary initializer requires its exact surviving declaration");
+      m.init=project(tree);
+    }
+    return sites;
+  }
   function strictOrdinaryExpressionArrowSite(ir,model){
     if(!ordinaryExpressionArrowMode||model?.op!=="define"||model.kind!=="constant"||model.type!==undefined)return null;
     const st=origins.get(model),list=st?.declarationList,d=list?.declarations?.[0],arrow=d?.initializer,lambda=model.init;
@@ -3542,6 +3641,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       opaqueNodes.add(n);return mark(n,opaque(n,"op"));
     });
     strictNestedCallbackBinderSites(ir);
+    const usedStrictTopLevelBinaryInitializers=strictTopLevelBinaryInitializerSites(ir).length>0;
     let usedStrictBooleanGuards=false;
     if(booleanGuardMode)for(const model of ir.body)for(const site of strictBooleanGuardSites(model)){
       if(site.bare)site.value.bareBooleanGuardThen=true;
@@ -3800,6 +3900,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(usedStrictConstructorBinders)ir.module.tsTrivia.constructorBinderSyntax=strictConstructorBinderProfile;
       if(usedStrictNestedCallbackBinders)ir.module.tsTrivia.nestedCallbackBinderSyntax=strictNestedCallbackBinderProfile;
       if(usedStrictExpressions)ir.module.tsTrivia.exprSyntax=usedStrictDefaults?strictDefaultExpressionProfile:strictExpressionProfile;
+      if(usedStrictTopLevelBinaryInitializers)ir.module.tsTrivia.topLevelBinaryInitializerSyntax=strictTopLevelBinaryInitializerProfile;
       if(usedStrictOverloadConditions)ir.module.tsTrivia.overloadConditionSyntax=strictOverloadConditionProfile;
       if(usedStrictOverloadReturns)ir.module.tsTrivia.overloadReturnSyntax=strictOverloadReturnProfile;
       Object.assign(spans,trivia.ranges);
