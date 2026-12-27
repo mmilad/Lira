@@ -240,6 +240,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
     options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
     options[strictDirectElseChildReadMode]=ir.module.tsTrivia?.elseChildSyntax===strictDirectElseChildProfile;
+    options[strictArrayLengthElseReadMode]=ir.module.tsTrivia?.arrayLengthElseSyntax===strictArrayLengthElseProfile;
     options[strictGenericForOfComparatorReadMode]=ir.module.tsTrivia?.genericForOfComparatorSyntax===strictGenericForOfComparatorProfile;
     options[strictDirectElseComparatorReadMode]=ir.module.tsTrivia?.elseComparatorSyntax===strictDirectElseComparatorProfile;
     options[strictDirectElseChainReadMode]=ir.module.tsTrivia?.elseChainSyntax===strictDirectElseChainProfile;
@@ -387,6 +388,8 @@ export const strictDirectElseChildProfile="direct-else-child-v1";
 export const strictDirectElseChildReadMode=Symbol("checked direct else child ownership");
 // Consecutive direct edges are a separate profile, not an extension of the
 // historical single-edge reader. Candidates still use the same private brand.
+export const strictArrayLengthElseProfile="direct-else-generic-array-length-v1";
+export const strictArrayLengthElseReadMode=Symbol("checked direct generic array length else");
 export const strictGenericForOfComparatorProfile="direct-else-generic-for-of-comparator-v1";
 export const strictGenericForOfComparatorReadMode=Symbol("checked direct generic for-of comparator");
 export const strictDirectElseComparatorProfile="direct-else-own-numeric-comparator-v1";
