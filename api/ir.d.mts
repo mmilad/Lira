@@ -267,7 +267,7 @@ export type Statement = { id?: string } & (
   /** LIRA-118: a TypeScript target such as `f().x` or `a[i].b` is a NativeChain (optional segments only in invalid code, TS2779). */
   | { op: "set"; target: Reference | Index | NativeChain; value: Expression }
   | { op: "update"; target: Reference; operator: "+" | "-" | "*" | "/"; value: Expression }
-  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true; bareOverloadGuardThen?: true; bareBooleanGuardThen?: true }
+  | { op: "if"; condition: Expression; then: Statement[]; else: Statement[] | null; unbracedThen?: true; directElseIf?: true; directElseChild?: true; bareElseIfThen?: true; bareElseIfFinalElse?: true; bareOverloadGuardThen?: true; bareBooleanGuardThen?: true }
   | { op: "ts.for_of"; mode: "const" | "let"; pattern: BindingPattern; iterable: Expression; body: Statement[] }
   | { op: "ts.expression"; value: Invoke | NativeChain }
   | NativeExpressionStatement
@@ -348,6 +348,7 @@ export interface NativeSourceTrivia {
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
+  elseChildSyntax?: "direct-else-child-v1";
   genericRestBlockCompoundConditionSyntax?: "direct-generic-rest-block-compound-condition-v1";
   genericRestBlockUnaryOperandSyntax?: "direct-generic-rest-block-unary-operand-v1";
   genericRestBlockArrowSyntax?: "direct-generic-rest-block-arrow-v1";
