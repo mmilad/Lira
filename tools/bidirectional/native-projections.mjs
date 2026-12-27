@@ -6,7 +6,7 @@
 const objectNode = n => !!n && typeof n === "object";
 const callableExpressions = ["ts.native_callable", "ts.generator_expression", "ts.yield", "ts.iife", "ts.iife_chain", "ts.await"];
 const groupedDeclarations = ["ts.variable_group", "ts.nested_function"];
-const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace"];
+const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace", "ts.lexical_block"];
 const exactExpressions = ["ts.template", "ts.unary_plus", ...callableExpressions];
 const inferenceStatements = [...exactStatements, "ts.computed_member"];
 const constructorStatements = [...groupedDeclarations, "ts.native_expression_statement"];
@@ -154,7 +154,7 @@ export const hasNativeDeclarationProjection = n => contains(n, checkedProjection
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
-const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
+const asyncProjection = n => n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
 export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
@@ -166,6 +166,7 @@ export function nativeCandidateDescriptor(n) {
     return { form: "op", field: "nativeComputedText", syntax: "ClassDeclaration", error: "Missing native class spelling" };
   if (n.op === "define" && n.kind === "function" && generatorProjection(n))
     return { form: "op", field: "nativeGeneratorText", syntax: "FunctionDeclaration", error: "Missing native generator spelling" };
+  if (n.op === "ts.lexical_block") return { form: "op", field: "text", syntax: "Block", error: "Missing native lexical block spelling" };
   if (n.op === "ts.namespace") return { form: "op", field: "text", syntax: "ModuleDeclaration", error: "Missing native namespace spelling" };
   if (n.op === "ts.native_expression_statement") return { form: "op", field: "text", syntax: "ExpressionStatement", error: "Missing native statement spelling" };
   if (groupedDeclarations.includes(n.op))
@@ -249,6 +250,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     options[strictObjectPredicateArrowReadMode]=ir.module.tsTrivia?.objectPredicateArrowSyntax===strictObjectPredicateArrowProfile;
     options[strictOrdinaryExpressionArrowReadMode]=ir.module.tsTrivia?.ordinaryExpressionArrowSyntax===strictOrdinaryExpressionArrowProfile;
+    options[strictLexicalBlockReadMode]=ir.module.tsTrivia?.lexicalBlockSyntax===strictLexicalBlockProfile;
     options[strictOrdinaryBlockArrowReadMode]=ir.module.tsTrivia?.ordinaryBlockArrowSyntax===strictOrdinaryBlockArrowProfile;
     options[strictOrdinaryExpressionArrowBodyReadMode]=ir.module.tsTrivia?.ordinaryExpressionArrowBodySyntax===strictOrdinaryExpressionArrowBodyProfile;
     options[strictObjectRecordArrowReadMode]=ir.module.tsTrivia?.objectRecordArrowSyntax===strictObjectRecordArrowProfile;
@@ -511,6 +513,9 @@ export function strictOrdinaryExpressionArrowCandidate(value){
 }
 
 // LIRA-256: independently checked ordinary direct lexical block initializer.
+export const strictLexicalBlockProfile="ordinary-standalone-lexical-block-v1";
+export const strictLexicalBlockReadMode=Symbol("checked ordinary standalone lexical block");
+export const hasLexicalBlockMetadata=n=>contains(n,v=>v.op==="ts.lexical_block");
 export const strictOrdinaryBlockArrowProfile="direct-ordinary-block-arrow-v1";
 export const strictOrdinaryBlockArrowReadMode=Symbol("checked direct ordinary block arrow");
 const ordinaryBlockArrowCandidates=new WeakSet();

@@ -237,6 +237,14 @@ export function operations(ir) {
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": case "ts.throw": child("value"); event(n.op === "ts.throw" ? "throw" : n.op, n.value ? value(n.value) : ""); break;
+      case "ts.lexical_block": {
+        event("block", "");
+        scope=at;
+        inputs=new Set(inputs);
+        list("body");
+        inputs=saved;
+        break;
+      }
       case "if": child("condition"); event("branch", value(n.condition)); list("then"); list("else"); break;
       case "ts.expression": case "ts.operator_statement": case "ts.native_expression_statement": child("value"); break;
       case "ts.binding_parameter": child("default"); child("pattern"); break;
@@ -303,6 +311,8 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.lexical_block") {
+      say("Runs a standalone lexical block"); many("body",depth+1);
     } else if(n.op==="ts.namespace") {
       say("Keeps native namespace "+n.name+" with ordered members");many("body",depth+1);
     } else if(n.op==="ts.variable_group") {
