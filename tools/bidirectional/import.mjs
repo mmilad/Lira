@@ -2404,7 +2404,7 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     // comments. This packet is deliberately comment-free at the declaration,
     // including the historical raw-AST refusal with an actual file head.
     const reserved=moduleMarker(source)?.[0].length??0;
-    const commented=n=>actualExpressionComments.some(c=>!(c.pos===0&&c.end<=reserved)&&(c.pos<n.end&&n.getFullStart()<c.end||c.pos>=n.end&&/^[ \t]*$/u.test(source.slice(n.end,c.pos))));
+    const commented=n=>actualExpressionComments.some(c=>!(c.pos===0&&c.end<=reserved)&&(c.pos<n.end&&n.getFullStart()<c.end||c.pos>=n.end&&file.getLineAndCharacterOfPosition(c.pos).line===file.getLineAndCharacterOfPosition(n.end).line&&/^[^\S\r\n\u2028\u2029]*$/u.test(source.slice(n.end,c.pos))));
     const real=(n,k,spell)=>n?.kind===k&&n.getText(file)===spell;
     function selected(id,d){
       if(!id||!d||!strictIdentifier(id)||diagnosedName(id))return false;

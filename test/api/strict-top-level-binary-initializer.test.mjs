@@ -98,10 +98,17 @@ test('ordinary top-level const binary initializers preserve actual precedence, p
   // synthetic call-evaluation/short-circuit runtime mechanism assertion.
   const mixed='export const x=1+2;type Z=Missing;',r=roundTrip(mixed,undefined,strict);
   assert.ok(r.ok);assert.deepEqual(raw(mixed),raw(r.code));assert.equal(r.before.ir.module.tsTrivia.topLevelBinaryInitializerSyntax,profile);assert.deepEqual(fingerprint(r.before.diagnostics),[JSON.stringify([2304,"Cannot find name 'Missing'.","Missing"])]);assert.deepEqual(fingerprint(r.before.diagnostics),fingerprint(r.after.diagnostics));
+  // Actual line breaks separate the later unrelated comment from this
+  // initializer; the reserved first module marker remains writer metadata.
+  for(const newline of ['\r\n','\u2028','\u2029']){
+    const source='// module input\nexport const x=1+2;'+newline+'// unrelated'+newline+'function f(){}',later=roundTrip(source,undefined,strict);
+    assert.ok(later.ok,JSON.stringify(later.errors));assert.equal(later.before.ir.module.tsTrivia.topLevelBinaryInitializerSyntax,profile);assert.deepEqual(raw(source),raw(later.code));assert.deepEqual(later.before.ir,later.after.ir);
+  }
   const oldExact=['export const x=(1+2);','const a=2;export const x=(a+3);','export const x=1+2,y=3;','export const x=(1+(2*3));','export function f(x:number,y:number,z:number){return x+y*z;}','export function f(x:number){const y=x+1;return y;}'];
   const negative=[
     'export const x=1+2','export const x:number=1+2;','export let x=1+2;', 'export const x=1+/* actual */2;',
     '// head\nexport const x=1+2;','export const x=1+2; // tail','const a=1; /* head */ export const x=a+2;',
+    ...["\u00a0","\v","\f","\uFEFF"].map(space=>"export const x=1+2;"+space+"// tail"),
     'let a=1;export const x=a+2;','export const x=a+2;const a=1;','export const x=x+2;','export const x=missing+2;',
     'const a=2;const a=3;export const x=a+2;','const a=2;export const x=a+2;const a=3;',
     'const a:number="bad";export const x=a+2;','type T=Missing;const a:T=1;export const x=a+2;',
