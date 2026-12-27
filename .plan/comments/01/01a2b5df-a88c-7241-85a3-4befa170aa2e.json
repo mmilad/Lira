@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2b5df-a88c-7241-85a3-4befa170aa2e",
+  "ticketId": "01a2af3e-95fe-76bd-9e42-d89161381b0c",
+  "body": "Packet3 planning only from exact merged5a90b2a/treea71d543. Both independent preflights prove actual unary operand/root grouping raw gap; author remeasured 15 zero-diagnostic cases with manual exact initializer replacement and full old IR/raw AST/ordered links/fingerprint/operations parity. Existing raw-exact grouped operands, signed native literals and ordinary function unchanged. No product, test, matrix or immutable pin modifications until independently reviewed merged plan. Scoped criteria11–14 pending, original1–2 false and previous3–10 true preserved. Legitimate temporary activation of prior in_planning/normal for this bounded packet, restore after assessed work, broad ticket open. No unexpired competing ordinary claim observed.",
+  "author": "Dot",
+  "createdAt": "2026-12-27T05:01:03.500Z"
+}
