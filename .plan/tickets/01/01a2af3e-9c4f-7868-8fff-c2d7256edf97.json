@@ -4,8 +4,8 @@
   "number": 214,
   "title": "Preserve native unbraced if and else-if statement structure (GitHub #117)",
   "kind": "feature",
-  "description": "STMT-02.if-else. Reported if(a)return 1 and else if rewritten as explicit blocks. Plan actual compiler IfStatement then/else shape and precise parent/adjacency/ASI, avoid dangling else changes and scoped declarations. Do not blanket remove braces or normalize AST. Actual authored branch condition and receiver/lexical semantics, return/break/diagnostic and nested else association, strict old reader/profile and source spans. Legacy/portable/default paths unchanged, no general control rewrite.\n\nActive first scoped packet following LIRA254 reviewed operational audit (not case-wide catalogue approval), sole Dot claim. Preserve only actual one-level direct ElseKeyword followed by directly parented IfStatement versus genuine authored else Block containing one If, with or without final else, supported braced then and final else arms and already proved structured native statement-list parent/child owners. Match actual compiler parent/token boundaries/real source spans and exact complete surviving mapped singleton else, ordered actual parent statement list and child branches, own lexical binding identities, no opaque/recovered/unmapped/synthetic origin, no comments or malformed/dangling/longer-chain/other owner admission. No new condition syntax, expression regrouping or generic brace unwrapping. Any particular owner must have independent exact proof (e.g. existing proven generic rest arrow body, ordinary supported block owner); do not infer general nested owner support from corpus spellings. Independent private checked strict profile/true-only site marker and branded exact writer candidate only actual direct child if needed, old directElseIf legacy profile and all existing other modes remain independent. Actual authored else Block retains Block/no new marker. Mandatory surviving owner proof, exact generated reimport and checked JSON/source-free compile, no faux maps or invalid marked JSON output, prior actual reader fail closed. Keep existing unbraced/ASI/dangling/chain coverage criteria open, existing two broad acceptance rows NOT to tick for this packet, release lease and return todo for remaining after packet review.\n\nAuthored paired direct versus real Block/one level with and without final else; compare raw native AST/IR/links, sorted raw diagnostic identity/multiplicity and precise ranges where applicable, actual original/generated statement and existing condition source maps, real compiler ancestry/declaration/branch fact event paths and expected lazy/abrupt ordering and throw identity. Keep existing LIRA225/232/233 bare-arm, ASI, dangling-else, receiver and boundary tests, reuse them instead of duplicate quotas. Explicit unsupported/malformed/recovered/comments/forged metadata/owner controls preserve complete legacy Results. No new external portable support or Python. Real Ky merge.ts actual direct else child [2034,2555) currently output Block[2095,2712), full read8/93/10 checked sourcefree, raw root7 refusal; source-only confirm if same owner proof. VS Code arrays.ts five actual conditions mapped to STMT02 with EXPR02 interaction, simple local/zero sites may confirm structural variant only if already supported condition IR/replay; do not fix numeric/arithmetic grouping or longer chains in this packet, nor claim all five or whole-file repair. Other residuals explicit. No arbitrary corpus progression, no new feature IDs. One independent review and existing hosted strict15 actual Chrome/fresh52/full required tests, unchanged matrix/evidence/readiness false/null, historical corpus/manifest14/actual49+6 plus all four SDK Node/Deno digests and denied perms exact, only independently reviewed separate schema successor if actual pinned helper changes genuinely require it. Plan-only now, implementation after published reviewed plan merge.",
-  "status": "in_progress",
+  "description": "STMT-02.if-else. Reported if(a)return 1 and else if rewritten as explicit blocks. Plan actual compiler IfStatement then/else shape and precise parent/adjacency/ASI, avoid dangling else changes and scoped declarations. Do not blanket remove braces or normalize AST. Actual authored branch condition and receiver/lexical semantics, return/break/diagnostic and nested else association, strict old reader/profile and source spans. Legacy/portable/default paths unchanged, no general control rewrite.\n\nActive first scoped packet following LIRA254 reviewed operational audit (not case-wide catalogue approval), sole Dot claim. Preserve only actual one-level direct ElseKeyword followed by directly parented IfStatement versus genuine authored else Block containing one If, with or without final else, supported braced then and final else arms and already proved structured native statement-list parent/child owners. Match actual compiler parent/token boundaries/real source spans and exact complete surviving mapped singleton else, ordered actual parent statement list and child branches, own lexical binding identities, no opaque/recovered/unmapped/synthetic origin, no comments or malformed/dangling/longer-chain/other owner admission. No new condition syntax, expression regrouping or generic brace unwrapping. Any particular owner must have independent exact proof (e.g. existing proven generic rest arrow body, ordinary supported block owner); do not infer general nested owner support from corpus spellings. Independent private checked strict profile/true-only site marker and branded exact writer candidate only actual direct child if needed, old directElseIf legacy profile and all existing other modes remain independent. Actual authored else Block retains Block/no new marker. Mandatory surviving owner proof, exact generated reimport and checked JSON/source-free compile, no faux maps or invalid marked JSON output, prior actual reader fail closed. Keep existing unbraced/ASI/dangling/chain coverage criteria open, existing two broad acceptance rows NOT to tick for this packet, release lease and return todo for remaining after packet review.\n\nAuthored paired direct versus real Block/one level with and without final else; compare raw native AST/IR/links, sorted raw diagnostic identity/multiplicity and precise ranges where applicable, actual original/generated statement and existing condition source maps, real compiler ancestry/declaration/branch fact event paths and expected lazy/abrupt ordering and throw identity. Keep existing LIRA225/232/233 bare-arm, ASI, dangling-else, receiver and boundary tests, reuse them instead of duplicate quotas. Explicit unsupported/malformed/recovered/comments/forged metadata/owner controls preserve complete legacy Results. No new external portable support or Python. Real Ky merge.ts actual direct else child [2034,2555) currently output Block[2095,2712), full read8/93/10 checked sourcefree, raw root7 refusal; source-only confirm if same owner proof. VS Code arrays.ts five actual conditions mapped to STMT02 with EXPR02 interaction, simple local/zero sites may confirm structural variant only if already supported condition IR/replay; do not fix numeric/arithmetic grouping or longer chains in this packet, nor claim all five or whole-file repair. Other residuals explicit. No arbitrary corpus progression, no new feature IDs. One independent review and existing hosted strict15 actual Chrome/fresh52/full required tests, unchanged matrix/evidence/readiness false/null, historical corpus/manifest14/actual49+6 plus all four SDK Node/Deno digests and denied perms exact, only independently reviewed separate schema successor if actual pinned helper changes genuinely require it. Plan-only now, implementation after published reviewed plan merge.\n\nPacket1 VERIFIED at exact hosted 0655a22026b0009e2f95a6cf6ccfabb910ae60f2 (tree6a90a3fc5e68f00625aa2a9729948328220ae4b3), independent review and hosted58 passed. Scoped criteria3–7 met only. Original broader criteria1–2 remain open, no active lease; status todo for remaining direct/unbraced/dangling/longer-chain/other owner and EXPR-02 interactions. This ticket is not done. No whole-case, formal catalogue, portable or readiness certification. See exact packet evidence/commits/paths in closure comment and reviewed matrix.md audit.",
+  "status": "todo",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -22,33 +22,29 @@
     },
     {
       "text": "Packet1 exact direct Else→If versus real Block under already proved structured statement-list owners, bounded single child and braced arms, compiler parent/token/mapped child and complete surviving lexical ownership proof, no new condition grammar or generalized unwrap",
-      "met": false
+      "met": true
     },
     {
       "text": "Packet1 paired authored direct and real Block with or without final else, exact original/generated AST/IR/links/diagnostics/maps/compiler ancestry and expected lazy/abrupt branch event/identity, reuse earlier named ASI/dangling/bare-arm/receiver controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Packet1 checked JSON/source-free proof, old reader refusal and unchanged prior profiles/default/portable complete Results, explicit recovered/opaque/comment/unsupported/forged metadata boundaries",
-      "met": false
+      "met": true
     },
     {
       "text": "Packet1 source-only corpus confirmation where exact same structural proof applies, other grouping/longer chains/unproved roots explicitly remain open, no whole-file guarantee",
-      "met": false
+      "met": true
     },
     {
       "text": "Packet1 independent exact review and existing full strict gate actual Chrome/fresh52, historical corpus/manifest14/49+6 and all four SDK digests/permissions preserved, only genuine independently reviewed evidence successor if required, no case readiness",
-      "met": false
+      "met": true
     }
   ],
   "refs": [
     "https://github.com/mmilad/Lira/issues/117"
   ],
   "createdAt": "2026-12-25T22:07:25.775Z",
-  "updatedAt": "2026-12-27T00:40:53.922Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-27T00:40:53.810Z",
-    "expiresAt": "2026-12-27T01:40:53.810Z"
-  }
+  "updatedAt": "2026-12-27T01:14:12.989Z",
+  "assignee": null
 }
