@@ -74,6 +74,8 @@ export const hasBareAssignmentRhsMetadata=n=>contains(n,isBareAssignmentRhsMetad
 export const isBareArrowArgumentMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareArrowArgument");
 export const hasBareArrowArgumentMetadata=n=>contains(n,isBareArrowArgumentMetadata);
 export const hasBareOverloadCallMetadata=n=>contains(n,v=>isUnbracedThenMetadata(v)&&v.then?.[0]?.op==="ts.expression"&&isBareArrowArgumentMetadata(v.then[0].value?.args?.[0]));
+export const isDirectElseChildMetadata=n=>objectNode(n)&&Object.hasOwn(n,"directElseChild");
+export const hasDirectElseChildMetadata=n=>contains(n,isDirectElseChildMetadata);
 export const isDirectElseIfMetadata=n=>objectNode(n)&&Object.hasOwn(n,"directElseIf");
 export const hasDirectElseIfMetadata=n=>contains(n,isDirectElseIfMetadata);
 export const isDirectElseIfArmsMetadata=n=>objectNode(n)&&(Object.hasOwn(n,"bareElseIfThen")||Object.hasOwn(n,"bareElseIfFinalElse"));
@@ -139,13 +141,13 @@ export const isGenericRestBlockAndConditionMetadata=n=>objectNode(n)&&Object.has
 export const isGenericRestBlockInOperandMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareGenericRestBlockInOperand");
 export const hasGenericRestBlockCompoundConditionMetadata=n=>contains(n,x=>isGenericRestBlockAndConditionMetadata(x)||isGenericRestBlockInOperandMetadata(x));
 const isGenericRestBlockCompoundConditionProjection=n=>isGenericRestBlockAndConditionMetadata(n)&&n.kind==="binary"&&n.bareGenericRestBlockAndCondition===true||isGenericRestBlockInOperandMetadata(n)&&n.kind==="ts.in"&&n.bareGenericRestBlockInOperand===true;
-const checkedProjection = n => isGenericRestBlockCompoundConditionProjection(n) || isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+const checkedProjection = n => isDirectElseChildMetadata(n) || isGenericRestBlockCompoundConditionProjection(n) || isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
+export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -219,6 +221,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadConditionSuffixReadMode]=ir.module.tsTrivia?.overloadConditionSuffixSyntax===strictOverloadConditionSuffixProfile;
     options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
     options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
+    options[strictDirectElseChildReadMode]=ir.module.tsTrivia?.elseChildSyntax===strictDirectElseChildProfile;
     options[strictDirectElseIfReadMode]=ir.module.tsTrivia?.elseIfSyntax===strictDirectElseIfProfile;
     options[strictDirectElseIfArmsReadMode]=ir.module.tsTrivia?.directElseIfArmsSyntax===strictDirectElseIfArmsProfile;
     options[strictPredicateInstanceofReadMode]=ir.module.tsTrivia?.predicateInstanceofSyntax===strictPredicateInstanceofProfile;
@@ -342,6 +345,17 @@ export const strictOverloadBareCallReadMode=Symbol("checked direct overload bare
 // of the exact LIRA-230 bare callback call.
 export const strictOverloadBareCallHeadProfile="direct-overload-bare-call-head-v1";
 export const strictOverloadBareCallHeadReadMode=Symbol("checked direct overload bare call head trivia");
+
+// STMT-02 packet 1: a distinct structure-only candidate. The existing
+// specialized directElseIf lane and all ordinary else Blocks remain untouched.
+export const strictDirectElseChildProfile="direct-else-child-v1";
+export const strictDirectElseChildReadMode=Symbol("checked direct else child ownership");
+export function strictDirectElseChildCandidate(value){
+  const inner=value?.else?.[0];
+  if(!exactFields(value,["op","condition","then","else","directElseChild"])||value.op!=="if"||value.directElseChild!==true||!value.condition||!Array.isArray(value.then)||value.else?.length!==1||!exactFields(inner,["op","condition","then","else"])||inner.op!=="if"||!inner.condition||!Array.isArray(inner.then)||inner.else!==null&&!Array.isArray(inner.else))throw Error("Invalid strict direct else child");
+  const candidate={op:"if",condition:value.condition,then:value.then,else:value.else};
+  directElseIfCandidates.add(candidate);return candidate;
+}
 
 // LIRA-232: checked exact direct else-if ownership, not a generic brace unwrap.
 export const strictDirectElseIfProfile="direct-else-if-v1";
