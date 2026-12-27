@@ -2438,19 +2438,65 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
         n.kind===K.FalseKeyword&&m.type==="boolean"&&m.value===false||
         n.kind===K.NullKeyword&&m.type==="null"&&m.value===null);
     }
+    function modelAt(value,node){
+      if(!value||typeof value!=="object")return undefined;
+      if(origins.get(value)===node&&value.op==="define")return value;
+      for(const v of Object.values(value)){const found=modelAt(v,node);if(found)return found;}
+    }
+    function enclosing(n,owner){for(let p=n;p;p=p.parent)if(p===owner)return true;return false;}
+    // An inferred selected declaration can itself depend on an erroneous
+    // type or assertion without a use-site diagnostic. Follow only the
+    // actual simple immutable initializer graph; never infer arbitrary calls
+    // or assertion-bearing values. The finite path set prevents cycles.
+    function provenConst(b,seen=new Set(),helper=null){
+      if(!b||!ts.isVariableDeclaration(b)||!b.initializer||!selected(b.name,b)||!ts.isVariableDeclarationList(b.parent)||!(b.parent.flags&ts.NodeFlags.Const)||b.parent.declarations.length!==1||!ts.isVariableStatement(b.parent.parent)||seen.has(b))return false;
+      const st=b.parent.parent,global=st.parent===file,prior=global?ir.body.find(x=>origins.get(x)===st):helper&&enclosing(st,helper.body)?modelAt(ir,st):undefined;
+      if(global&&(b.end>arrow.getStart(file)||!visible(b.name,b))||!prior||prior.op!=="define"||prior.kind!=="constant"||prior.name!==b.name.text||!prior.init||containsOpaque(prior)||dx(st)||b.type&&(prior.type===undefined||!provenType(b.type)||!typeContext.sameTypeSyntax(b.type,emitTsType(prior.type))))return false;
+      function init(n){
+        if(!n)return false;
+        if([K.NumericLiteral,K.StringLiteral,K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind))return true;
+        if(ts.isIdentifier(n)){
+          const decl=checker.getSymbolAtLocation(n)?.valueDeclaration;
+          return selected(n,decl)&&((helper?.parameters.includes(decl))||decl?.end<n.getStart(file)&&provenConst(decl,new Set([...seen,b]),helper));
+        }
+        if(ts.isArrayLiteralExpression(n))return n.elements.every(init);
+        if(ts.isObjectLiteralExpression(n))return n.properties.every(p=>ts.isPropertyAssignment(p)&&(strictIdentifier(p.name)||ts.isStringLiteral(p.name)||ts.isNumericLiteral(p.name))&&init(p.initializer));
+        return false;
+      }
+      return init(b.initializer);
+    }
+    function provenHelperBody(fn){
+      let valid=true;
+      function visit(n){
+        if(!valid)return;
+        // These are outside this particular inferred-return proof, even
+        // when they have an independent existing IR representation.
+        if(ts.isAsExpression(n)||ts.isTypeAssertionExpression(n)||ts.isSatisfiesExpression(n)||ts.isNonNullExpression(n)||ts.isFunctionLike(n)||ts.isClassLike(n)){valid=false;return;}
+        if(ts.isReturnStatement(n)&&n.expression&&!ts.isIdentifier(n.expression)&&![K.NumericLiteral,K.StringLiteral,K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.expression.kind)){valid=false;return;}
+        if(ts.isTypeNode(n)){if(!provenType(n))valid=false;return;}
+        if(ts.isVariableDeclaration(n)&&!provenConst(n,new Set(),fn)){valid=false;return;}
+        if(ts.isIdentifier(n)){
+          const parent=n.parent;
+          if(!(ts.isVariableDeclaration(parent)&&parent.name===n)&&!(ts.isPropertyAccessExpression(parent)&&parent.name===n)&&!(ts.isPropertyAssignment(parent)&&parent.name===n)){
+            const d=checker.getSymbolAtLocation(n)?.valueDeclaration;
+            if(!selected(n,d)||!fn.parameters.includes(d)&&!provenConst(d,new Set(),fn)){valid=false;return;}
+          }
+        }
+        ts.forEachChild(n,visit);
+      }
+      visit(fn.body);return valid;
+    }
     function ref(n,m,ownOnly=false){
       if(!n||!strictIdentifier(n)||m?.kind!=="ref"||origins.get(m)!==n||m.name!==n.text)return false;
       const b=checker.getSymbolAtLocation(n)?.valueDeclaration;
       if(!selected(n,b))return false;
       if(arrow.parameters.includes(b))return true;
-      if(ownOnly||!ts.isVariableDeclaration(b)||!ts.isVariableDeclarationList(b.parent)||!(b.parent.flags&ts.NodeFlags.Const)||b.parent.declarations.length!==1||!ts.isVariableStatement(b.parent.parent)||b.parent.parent.parent!==file||b.end>st.getStart(file)||!selected(b.name,b)||!visible(b.name,b))return false;
-      const prior=ir.body.find(x=>origins.get(x)===b.parent.parent);
-      return prior?.op==="define"&&prior.kind==="constant"&&prior.name===b.name.text&&!!prior.init&&!containsOpaque(prior)&&!dx(b.parent.parent)&&(!b.type||prior.type!==undefined&&provenType(b.type)&&typeContext.sameTypeSyntax(b.type,emitTsType(prior.type)));
+      return !ownOnly&&ts.isVariableDeclaration(b)&&!!b.parent?.parent&&b.parent.parent.parent===file&&b.end<st.getStart(file)&&provenConst(b);
     }
     function call(n,m){
       if(!ts.isCallExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||n.typeArguments||!strictIdentifier(n.expression)||m?.kind!=="call"||origins.get(m)!==n||m.callee?.kind!=="ref"||m.callee.name!==n.expression.text||["print","append"].includes(m.callee.name)||origins.get(m.callee)!==n.expression||m.args?.length!==n.arguments.length||!n.arguments.every((a,i)=>ref(a,m.args[i],true)||literal(a,m.args[i])))return false;
       const b=checker.getSymbolAtLocation(n.expression)?.valueDeclaration,prior=ir.body.find(x=>origins.get(x)===b),cs=checker.getResolvedSignature(n);
-      if(!b||!ts.isFunctionDeclaration(b)||b.parent!==file||b.end>st.getStart(file)||!b.body||!b.name||!selected(n.expression,b)||!selected(b.name,b)||!visible(b.name,b)||file.statements.some(x=>x!==b&&ts.isFunctionDeclaration(x)&&x.name?.text===b.name.text)||b.asteriskToken||b.modifiers?.some(t=>t.kind!==K.ExportKeyword)||b.typeParameters||b.type&&!provenType(b.type)||structurallyDiagnosedHeader(b)||dx(b)||prior?.op!=="define"||prior.kind!=="function"||containsOpaque(prior)||!b.parameters.every((p,i)=>plain(p,prior.params[i],b))||prior.params?.length!==b.parameters.length||cs?.declaration!==b||cs.parameters.length!==b.parameters.length||cs.parameters.some((x,i)=>x.valueDeclaration!==b.parameters[i])||checker.getSignatureFromDeclaration(b)?.declaration!==b)return false;
+      if(!b||!ts.isFunctionDeclaration(b)||b.parent!==file||b.end>st.getStart(file)||!b.body||!b.name||!selected(n.expression,b)||!selected(b.name,b)||!visible(b.name,b)||file.statements.some(x=>x!==b&&ts.isFunctionDeclaration(x)&&x.name?.text===b.name.text)||b.asteriskToken||b.modifiers?.some(t=>t.kind!==K.ExportKeyword)||b.typeParameters||b.type&&!provenType(b.type)||structurallyDiagnosedHeader(b)||dx(b)||prior?.op!=="define"||prior.kind!=="function"||containsOpaque(prior)||!b.parameters.every((p,i)=>plain(p,prior.params[i],b))||prior.params?.length!==b.parameters.length||cs?.declaration!==b||cs.parameters.length!==b.parameters.length||cs.parameters.some((x,i)=>x.valueDeclaration!==b.parameters[i])||checker.getSignatureFromDeclaration(b)?.declaration!==b||!provenHelperBody(b))return false;
       const c=n.getChildren(file);return c.length===4&&c[0]===n.expression&&real(c[1],K.OpenParenToken,"(")&&c[1].end===n.arguments.pos&&args(c[2],n.arguments)&&real(c[3],K.CloseParenToken,")");
     }
     const body=arrow.body,m=lambda.expression;

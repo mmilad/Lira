@@ -82,7 +82,7 @@ test('ordinary direct expression-arrow initializer keeps exact inferred callable
     assert.deepEqual(exports.events,[]);assert.equal(exports.via(7),7);assert.throws(()=>exports.via(-1),e=>e===exports.sentinel);assert.equal(exports.via(3),3);assert.deepEqual(exports.events,[7,-1,3]);
   }
   // Unique simple type dependency before/after, genuine unrelated diagnosis.
-  for(const s of ['type T=number;export const f=(x:T)=>x;','export const f=(x:T)=>x;type T=number;','type T=number;type Bad=Missing;export const f=(x:T)=>x;','type T=number;const x:T=1;export const f=()=>x;','type T=number;function h(x:T):T{return x;}export const f=(x:number)=>h(x);']){
+  for(const s of ['type T=number;export const f=(x:T)=>x;','export const f=(x:T)=>x;type T=number;','type T=number;type Bad=Missing;export const f=(x:T)=>x;','type T=number;const x:T=1;export const f=()=>x;','type T=number;function h(x:T):T{return x;}export const f=(x:number)=>h(x);','const c=1;const d=c;export const f=()=>d;','type T=number;const c:T=1;const d=c;export const f=()=>d;','function helper(x:number){const z=x;return z;}export const f=(x:number)=>helper(x);']){
     const r=roundTrip(s,undefined,strict);assert.ok(r.ok,JSON.stringify(r.errors));assert.equal(r.before.ir.module.tsTrivia.ordinaryExpressionArrowSyntax,profile);assert.deepEqual(raw(s),raw(r.code));assert.deepEqual(fingerprint(r.before.diagnostics),fingerprint(r.after.diagnostics));
   }
   const grouped='export const identity=((x:number)=>x);',g=roundTrip(grouped,undefined,strict);assert.ok(g.ok);assert.deepEqual(g.before,importTypeScript(grouped,undefined,old));assert.equal(g.before.ir.module.tsTrivia.ordinaryExpressionArrowSyntax,undefined);
@@ -99,6 +99,17 @@ test('ordinary direct expression-arrow initializer keeps exact inferred callable
     'type T=number;type T=string;export const f=(x:T)=>x;','export const f=(x:T)=>x;type T=number;type T=string;',
     'type T=Missing; export const f=(x:T)=>x;','interface T{x:number;} interface T{x:string;} export const f=(x:T)=>x;',
     'type T=Missing;const x:T=1;export const f=()=>x;','type T=Missing;function h(x:T):T{return x;}export const f=(x:number)=>h(x);',
+    'type T=Missing;const c:T=1;const d=c;export const f=()=>d;',
+    'type T=number;type T=string;const c:T=1;const d=c;export const f=()=>d;',
+    'type T=Missing;const c:T=1;function h(){return c;}export const f=()=>h();',
+    'type T=number;type T=string;const c:T=1;function h(){return c;}export const f=()=>h();',
+    'type T=Missing;function h(){const c:T=1;return c;}export const f=()=>h();',
+    'type T=Missing;const c=1 as T;export const f=()=>c;',
+    'type T=Missing;function h(){return 1 as T;}export const f=()=>h();',
+    'const c=1 as number;export const f=()=>c;',
+    'const c=d;const d=c;export const f=()=>c;',
+    'function helper(x:number){return x+1;}export const f=(x:number)=>helper(x);',
+
   ];
   for(const s of negative){
     // A separate legitimate earlier arrow may still mark independently.
