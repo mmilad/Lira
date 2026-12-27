@@ -5,11 +5,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import { parse, convert } from "../../api/index.mjs";
-import { portableV1, portableV1R2, portableV1R3, preparePortableV1, defineWriter, createLira } from "../../api/plugin.mjs";
+import { portableV1, portableV1R2, portableV1R3, portableV1R4, preparePortableV1, defineWriter, createLira } from "../../api/plugin.mjs";
 import { keywordsOf } from "../../tools/keywords.mjs";
 
 const R2 = { contractRevision: "lira.portable.v1.r2" };
 const R3 = { contractRevision: "lira.portable.v1.r3" };
+const R4 = { contractRevision: "lira.portable.v1.r4" };
 const lira = source => ({ from: "lira", source });
 const json = value => ({ from: "json", source: JSON.stringify(value) });
 const fn = (...lines) => lira(["module m", "define export function f(a: number, b: boolean) -> number", ...lines.map(l => "  " + l)].join("\n"));
@@ -184,6 +185,94 @@ test("older revision hints name only genuinely eligible r3 local contracts", () 
   }
 });
 
+// Calls before and after the declaration, recursion, nesting and every slot.
+const calling = lira(["module m", "define function twice(n: number) -> number", "  return n + n",
+  "define export function f(a: number, b: boolean) -> number", "  if (small(a, b))", "    return a", "  define variable rest = f(a - 1, b)", "  if (a > 100)",
+  "    define constant twice = 0", "    assign rest = twice", "  assign rest = a * rest", "  if (b)", "    return rest", "  return rest - twice(twice(a) - a) + a",
+  "define function small(n: number, b: boolean) -> boolean", "  return n <= 1"].join("\n"));
+
+test("the fourth revision adds calls between functions of the module", () => {
+  assert.equal(createHash("sha256").update(JSON.stringify(portableV1R4)).digest("hex"), "b4c6d709cd5349427bc6400d8c46c9339c70ae7641af91053775fa431cfb4a8d");
+  assert.deepEqual(portableV1R4.features, [...portableV1R3.features, "expr.call"]);
+  const unit = parse(calling);
+  assert.equal(unit.ok, true, JSON.stringify(unit.issues));
+  for (const input of [calling, json({ version: 1, ir: unit.ir }), json(unit.ir)]) {
+    const admitted = preparePortableV1(input, R4);
+    assert.equal(admitted.ok, true, JSON.stringify(admitted.issues));
+    assert.deepEqual(admitted.snapshot.document, { version: 1, ir: unit.ir });
+    assert.deepEqual(admitted.snapshot.features, keywordsOf(unit.ir));
+    assert.equal(admitted.snapshot.features.filter(f => f.keyword === "expr.call").length, 4);
+  }
+  // Older writers refuse it, and every hint names a revision that admits it.
+  for (const [contract, keywords] of [[portableV1, ["decl.constant", "decl.variable", "expr.call", "stmt.assign", "stmt.if"]],
+    [portableV1R2, ["decl.constant", "decl.variable", "expr.call", "stmt.assign"]], [portableV1R3, ["expr.call"]]]) {
+    const { issues } = preparePortableV1(calling, { contractRevision: contract.revision });
+    assert.deepEqual([...new Set(issues.map(i => i.keyword))].sort(), keywords);
+    for (const i of issues) assert.equal(i.message, `Contract ${contract.revision} does not include ${i.keyword}. Contract lira.portable.v1.${i.keyword === "stmt.if" ? "r2" : "r4"} does.`);
+  }
+
+  // Retain the former minimal call-refusal fixture independently of the
+  // larger program: only r4 admits it, and admission does not execute it.
+  const self = fn("return f(a, b)"), selfUnit = parse(self);
+  assert.equal(selfUnit.ok, true, JSON.stringify(selfUnit.issues));
+  for (const input of [self, json({ version: 1, ir: selfUnit.ir }), json(selfUnit.ir)]) {
+    for (const { revision } of [portableV1, portableV1R2, portableV1R3]) {
+      const denied = preparePortableV1(input, { contractRevision: revision });
+      assert.equal(denied.ok, false);
+      assert.equal(denied.snapshot, null);
+      assert.deepEqual(denied.issues, [{ origin: "api", code: "plugin-contract-incompatible", severity: "error", blocking: true,
+        message: `Contract ${revision} does not include expr.call. Contract lira.portable.v1.r4 does.`, path: "/body/0/body/0/value", keyword: "expr.call" }]);
+    }
+    const admitted = preparePortableV1(input, R4);
+    assert.equal(admitted.ok, true, JSON.stringify(admitted.issues));
+    assert.deepEqual(admitted.issues, []);
+    assert.equal(admitted.snapshot.contract.revision, portableV1R4.revision);
+    assert.deepEqual(admitted.snapshot.document, { version: 1, ir: selfUnit.ir });
+    assert.deepEqual(admitted.snapshot.features, keywordsOf(selfUnit.ir));
+    assert.deepEqual(admitted.snapshot.features.filter(f => f.keyword === "expr.call"), [{ keyword: "expr.call", path: "/body/0/body/0/value" }]);
+  }
+});
+
+test("the fourth revision admits a function name only as a checked callee", () => {
+  const prefix = "module m\ndefine function g(n: number) -> number\n  return n\ndefine function yes() -> boolean\n  return true\ndefine function f(a: number, b: boolean) -> number\n  ";
+  for (const [body, message, path, text] of [
+    ["return g", "Value requires a checked primitive binding: g.", "/body/2/body/0/value", "return g"],
+    ["return a + g(a) * g", "Value requires a checked primitive binding: g.", "/body/2/body/0/value/right/right", "return a + g(a) * g"],
+    ["return g(g)", "Value requires a checked primitive binding: g.", "/body/2/body/0/value/args/0", "return g(g)"],
+    ["if (yes)\n    return 1\n  return 2", "Value requires a checked primitive binding: yes.", "/body/2/body/0/condition", "if (yes)"],
+    ["define constant h = g\n  return h(a)", "Value requires a checked primitive binding: g.", "/body/2/body/0/init", "define constant h = g"],
+  ]) {
+    const input = lira(prefix + body), unit = parse(input);
+    assert.equal(unit.ok, true, JSON.stringify(unit.issues));
+    for (const from of [input, json(unit.ir)]) {
+      const [found, ...rest] = preparePortableV1(from, R4).issues;
+      assert.deepEqual([found.code, found.message, found.path, rest.length], ["plugin-contract-incompatible", message, path, 0]);
+      if (from === input) assert.equal(input.source.slice(found.start, found.end), text);
+      else assert.equal(found.start, undefined);
+    }
+  }
+  // Older revisions do not point a call to r4 when r4 would refuse the program.
+  assert.equal(preparePortableV1(lira(prefix + "return g(g)")).issues[0].message, "Contract lira.portable.v1.r1 does not include expr.call.");
+  // Calls keep the checks of authored Lira.
+  for (const [body, code] of [["return g(a, a)", "argument-count-mismatch"], ["return g(b)", "argument-type-mismatch"], ["return h(a)", "unresolved-name"],
+    ["define variable g = 1\n  return g(a)", "invalid-call"], ["return yes()", "return-type-mismatch"]]) assert.equal(preparePortableV1(lira(prefix + body), R4).issues[0].code, code, body);
+  const valid = preparePortableV1(lira(prefix + "return g(a)"), R4).snapshot.document;
+  for (const [change, path] of [
+    [c => { c.ordinary = true; }, "/value"],
+    [c => { delete c.args; }, "/value"],
+    [c => { c.args = {}; }, "/value/args"],
+    [c => { c.args = [null]; }, "/value/args/0"],
+    [c => { c.callee = { kind: "call", callee: { kind: "ref", name: "g" }, args: [] }; }, "/value/callee"],
+    [c => { c.callee.ordinary = true; }, "/value/callee"],
+  ]) {
+    const document = structuredClone(valid);
+    change(document.ir.body[2].body[0].value);
+    const result = preparePortableV1(json(document), R4);
+    assert.equal(result.ok, false, String(change));
+    assert.equal(result.issues[0].path, "/body/2/body/0" + path, String(change) + JSON.stringify(result.issues));
+  }
+});
+
 test("nested branches are admitted with every feature and their source text", () => {
   const admitted = preparePortableV1(nested, R2);
   assert.equal(admitted.ok, true, JSON.stringify(admitted.issues));
@@ -251,14 +340,14 @@ test("constructs outside every revision are named wherever they occur", () => {
   const cases = [
     [fn("while (b)", "  return 1", "return 2"), ["stmt.while"]],
     [fn("return -(a)"), ["expr.unary.-"]],
-    [fn("return f(a, b)"), ["expr.call"]],
+    [fn("call print(a)", "return 1"), ["stmt.call", "builtin.print"]],
     [lira("module m\ndefine function g(xs: list[number]) -> void\n  return"), ["type.list", "type.void"]],
     [lira("module m\ndefine class C\n  define property x: number = 1"), ["decl.class", "decl.property"]],
   ];
   for (const [input, expected] of cases) {
     const unit = parse(input);
     assert.equal(unit.ok, true, JSON.stringify(unit.issues));
-    for (const { revision } of [portableV1, portableV1R2, portableV1R3]) for (const from of [input, json(unit.ir)]) {
+    for (const { revision } of [portableV1, portableV1R2, portableV1R3, portableV1R4]) for (const from of [input, json(unit.ir)]) {
       const result = preparePortableV1(from, { contractRevision: revision });
       assert.equal(result.ok, false);
       assert.deepEqual([...new Set(result.issues.map(i => i.keyword))], expected, JSON.stringify(result.issues));
@@ -283,23 +372,30 @@ test("a requested revision must be the one the writer accepts", () => {
   }
   assert.throws(() => names("claim", portableV1, { supports: ["stmt.if"] }), TypeError);
   assert.throws(() => names("forged", { ...portableV1R2, revision: portableV1.revision }), TypeError);
-  assert.throws(() => names("future", { ...portableV1R2, revision: "lira.portable.v1.r4" }), TypeError);
+  assert.throws(() => names("future", { ...portableV1R2, revision: "lira.portable.v1.r5" }), TypeError);
 });
 
 test("an external writer reproduces the behavior of the built-in TypeScript output", async () => {
   const operators = { and: "&&", or: "||" };
   const declaration = s => `${s.kind === "constant" ? "const" : "let"} ${s.name}${s.init ? " = " + expression(s.init) : ""};`;
   const expression = e => e.kind === "literal" ? JSON.stringify(e.value) : e.kind === "ref" ? e.name
-    : `(${expression(e.left)} ${operators[e.op] ?? e.op} ${expression(e.right)})`;
+    : e.kind === "call" ? `${e.callee.name}(${e.args.map(expression)})` : `(${expression(e.left)} ${operators[e.op] ?? e.op} ${expression(e.right)})`;
   const block = body => "{" + body.map(s => s.op === "return" ? `return ${expression(s.value)};`
     : s.op === "define" ? declaration(s) : s.op === "assign" ? `${s.name} = ${expression(s.value)};`
     : `if(${expression(s.condition)})${block(s.then)}${s.else ? "else" + block(s.else) : ""}`).join("") + "}";
-  const javascript = names("script", portableV1R3, { emit: ({ ir }) => ({ files: [{ name: "m.js",
+  const javascript = contract => names("script", contract, { emit: ({ ir }) => ({ files: [{ name: "m.js",
     code: ir.body.map(f => `export function ${f.name}(${f.params.map(p => p.name)})${block(f.body)}`).join("\n") }] }) });
   const load = code => import("data:text/javascript," + encodeURIComponent(code));
-  for (const [input, results] of [[nested, [0, 1, 2, 3, 6, 8]], [locals, [-4, 0, 2, 6, 8, 104]]]) {
-    const external = createLira({ plugins: [javascript] }).convert(input, { target: "script" });
+  // Every revision that admits a program must emit it with the same behavior.
+  const runs = [
+    [nested, [0, 1, 2, 3, 6, 8], [portableV1R2, portableV1R3, portableV1R4]],
+    [locals, [-4, 0, 2, 6, 8, 104], [portableV1R3, portableV1R4]],
+    [calling, [-16, -3, -2, 0, 1, 6, 24], [portableV1R4]],
+  ];
+  for (const [input, results, contracts] of runs) for (const contract of contracts) {
+    const external = createLira({ plugins: [javascript(contract)] }).convert(input, { target: "script" });
     assert.equal(external.ok, true, JSON.stringify(external.issues));
+    assert.equal(external.files[0].contractRevision, contract.revision);
     const mine = await load(external.files[0].code);
     const builtin = await load(ts.transpile(convert(input, { target: "ts" }).files[0].code, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }));
     const seen = new Set();

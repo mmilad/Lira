@@ -70,8 +70,24 @@ export const portableV1R3 = freeze({
   },
 });
 
+// LIRA-208: r3 plus calls between the functions of the module.
+export const portableV1R4 = freeze({
+  ...portableV1R3,
+  revision: "lira.portable.v1.r4",
+  features: [...portableV1R3.features, "expr.call"],
+  catalog: { ...portableV1R3.catalog,
+    semantics: portableV1R3.catalog.semantics + "; every value has a checked primitive type; a function name occurs only as a callee",
+    call: { required: ["kind", "callee", "args"], optional: [], kind: "call" },
+    slots: { ...portableV1R3.catalog.slots,
+      callee: "ref to a function of this module, declared before or after the call or the calling function itself; never hidden by a parameter or local",
+      args: "one expression for each parameter, in order and of its type",
+      call: "has the result type of the function",
+    },
+  },
+});
+
 /** Every published revision, oldest first. */
-export const contracts = Object.freeze([portableV1, portableV1R2, portableV1R3]);
+export const contracts = Object.freeze([portableV1, portableV1R2, portableV1R3, portableV1R4]);
 const bad = (path, message) => { throw Object.assign(Error(message), { path }); };
 function fields(value, spec, path) {
   if (!value || typeof value !== "object" || Array.isArray(value)) bad(path, "Expected an object");
@@ -113,6 +129,11 @@ function inventory(ir, { catalog }) {
       case "binary":
         fields(value, catalog.binary, path); oneOf(value.op, catalog.binary.operators, path + "/op");
         add("expr.binary." + value.op, path); expr(value.left, path + "/left"); expr(value.right, path + "/right"); break;
+      case "call":
+        if (!catalog.call) bad(path, "Unsupported expression variant");
+        fields(value, catalog.call, path);
+        fields(value.callee, catalog.ref, path + "/callee"); oneOf(value.callee.kind, ["ref"], path + "/callee/kind"); identifier(value.callee.name, path + "/callee/name");
+        add("expr.call", path); list(value.args, path + "/args", expr); break;
       default: bad(path, "Unsupported expression variant");
     }
   }
@@ -172,14 +193,29 @@ function inventory(ir, { catalog }) {
 // conditions. The legacy checker can leave a function reference's value type
 // unknown. Independently prove just the new slots from the checked IR's
 // lexical declarations and primitive expressions before any writer hook.
-function localPrimitiveError(ir) {
+// r4 proves every value, so that a function is only ever called.
+function primitiveError(ir, contract) {
+  if (!contract.features.includes("stmt.assign")) return null;
+  const every = contract.features.includes("expr.call");
+  const functions = new Map(ir.body.map(fn => [fn.name, fn]));
+  const noun = text => every ? text[0].toUpperCase() + text.slice(1) : "Local " + text;
   const primitive = type => catalog.primitiveTypes.includes(type);
   function expr(value, path, scope) {
     if (value.kind === "literal") return value.type;
     if (value.kind === "ref") {
       const binding = scope.get(value.name);
-      if (!binding || !primitive(binding.type)) bad(path, `Local value requires a checked primitive binding: ${value.name}.`);
+      if (!binding || !primitive(binding.type)) bad(path, `${noun("value")} requires a checked primitive binding: ${value.name}.`);
       return binding.type;
+    }
+    if (value.kind === "call") {
+      const { name } = value.callee, fn = scope.has(name) ? undefined : functions.get(name);
+      if (!fn) bad(path + "/callee", `Call requires a function of this module: ${name}.`);
+      if (value.args.length !== fn.params.length) bad(path, `Call of ${name} expected ${fn.params.length} arguments, got ${value.args.length}.`);
+      value.args.forEach((arg, i) => {
+        const actual = expr(arg, `${path}/args/${i}`, scope), expected = fn.params[i].type;
+        if (actual !== expected) bad(`${path}/args/${i}`, `Argument ${fn.params[i].name} of ${name} expected ${expected}, got ${actual}.`);
+      });
+      return fn.returns;
     }
     const left = expr(value.left, path + "/left", scope), right = expr(value.right, path + "/right", scope);
     if (value.op === "+") {
@@ -193,9 +229,9 @@ function localPrimitiveError(ir) {
       // Checked portable and/or return one of their operands, not a coerced bool.
       if (left === right && ["boolean", "string"].includes(left)) return left;
     }
-    bad(path, `Local expression ${value.op} has incompatible primitive operands: ${left} and ${right}.`);
+    bad(path, `${noun("expression")} ${value.op} has incompatible primitive operands: ${left} and ${right}.`);
   }
-  function block(body, path, outer, parameters = false) {
+  function block(body, path, outer, returns, parameters = false) {
     const scope = new Map(outer), declared = new Set(parameters ? outer.keys() : []);
     // The checked DSL's block-local declaration hides its outer namesake
     // throughout the block, before the declaration is reached as well.
@@ -217,13 +253,20 @@ function localPrimitiveError(ir) {
         const actual = expr(node.value, at + "/value", scope);
         if (actual !== binding.type) bad(at + "/value", `Local assignment expected ${binding.type}, got ${actual}.`);
       } else if (node.op === "if") {
-        block(node.then, at + "/then", scope);
-        if (node.else !== null) block(node.else, at + "/else", scope);
+        if (every) {
+          const condition = expr(node.condition, at + "/condition", scope);
+          if (condition !== "boolean") bad(at + "/condition", `Condition expected boolean, got ${condition}.`);
+        }
+        block(node.then, at + "/then", scope, returns);
+        if (node.else !== null) block(node.else, at + "/else", scope, returns);
+      } else if (every) {
+        const actual = expr(node.value, at + "/value", scope);
+        if (actual !== returns) bad(at + "/value", `Return expected ${returns}, got ${actual}.`);
       }
     }
   }
   try {
-    for (const [i, fn] of ir.body.entries()) block(fn.body, `/body/${i}/body`, new Map(fn.params.map(p => [p.name, { kind: "parameter", type: p.type }])), true);
+    for (const [i, fn] of ir.body.entries()) block(fn.body, `/body/${i}/body`, new Map(fn.params.map(p => [p.name, { kind: "parameter", type: p.type }])), fn.returns, true);
     return null;
   } catch (error) { return error; }
 }
@@ -231,7 +274,7 @@ function localPrimitiveError(ir) {
 // The DSL currently records exact statement spans, not every expression
 // token. Report the precise failing IR path and its nearest real source span;
 // do not invent subexpression offsets or source spans for JSON documents.
-function localRefusal(error, unit) {
+function unprovedRefusal(error, unit) {
   let at = error.path;
   while (at && !unit.spans[at]) at = at.slice(0, at.lastIndexOf("/"));
   return freeze({ ok: false, snapshot: null, issues: [issue("api", "plugin-contract-incompatible", error.message, { path: error.path, ...range(unit, at) })] });
@@ -250,18 +293,17 @@ function missingConstructs(unit, contract) {
   const defaults = unit.ir.body.flatMap((n, i) => n.kind === "function" && !Object.hasOwn(n, "returns") ? [{ keyword: "type.void", path: "/body/" + i }] : []);
   const missing = [...keywordsOf(unit.ir), ...defaults].filter(k => !contract.features.includes(k.keyword));
   if (!missing.length) return null;
-  // r3 keywords alone are not proof of admission: module declarations,
+  // Keywords alone are not proof of admission: module declarations,
   // incomplete local shapes and unproved primitive values are out of scope.
-  const r3Fit = missing.some(k => contracts.find(c => c.features.includes(k.keyword)) === portableV1R3)
-    && !unit.issues.some(i => i.blocking) && exchangeVersion(unit.ir) === 1
-    && !fit(unit.ir, portableV1R3).error && !localPrimitiveError(unit.ir);
+  const admitting = !unit.issues.some(i => i.blocking) && exchangeVersion(unit.ir) === 1
+    ? contracts.find(c => !fit(unit.ir, c).error && !primitiveError(unit.ir, c)) : undefined;
   return freeze({ ok: false, snapshot: null, issues: missing.map(({ keyword, path }) => {
     // D054: strict equality is only representable in document version 2.
     const code = ["expr.binary.==", "expr.binary.!="].includes(keyword) ? "ir-version-not-representable" : "plugin-contract-incompatible";
-    const wider = contracts.find(c => c.features.includes(keyword));
-    // Keep established r2 hints, and only recommend r3 for actual r3 fit.
-    const supported = wider && (wider !== portableV1R3 || r3Fit);
-    return issue("api", code, `Contract ${contract.revision} does not include ${keyword}.` + (supported ? ` Contract ${wider.revision} does.` : ""),
+    // Keep established r2 hints. For later constructs, recommend only the
+    // first revision that admits the whole program.
+    const wider = portableV1R2.features.includes(keyword) ? portableV1R2 : admitting;
+    return issue("api", code, `Contract ${contract.revision} does not include ${keyword}.` + (wider ? ` Contract ${wider.revision} does.` : ""),
       { path, keyword, ...range(unit, path) });
   }) });
 }
@@ -321,10 +363,8 @@ export function admit(input, options, contract) {
     if (exchangeVersion(unit.ir) !== 1) return refusal("This contract requires a losslessly representable version 1.", undefined, "ir-version-not-representable");
     const { features, error } = fit(unit.ir, contract);
     if (error) return refusal(error.message, error.path, undefined, unit);
-    if (contract === portableV1R3) {
-      const localError = localPrimitiveError(unit.ir);
-      if (localError) return localRefusal(localError, unit);
-    }
+    const unproved = primitiveError(unit.ir, contract);
+    if (unproved) return unprovedRefusal(unproved, unit);
     // Verify the canonical normalized payload survives its actual versioned
     // decoder unchanged. IDs are reader-derived, not original source facts.
     const document = { version: 1, ir: unit.ir };
