@@ -204,7 +204,7 @@ export type Expression =
   /** LIRA-31: suspends on one direct call inside an async callable. */
   | { kind: "await"; expr: ({ kind: "call" } & Call) | Invoke }
   | Invoke
-  | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string }
+  | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string; rawTokens?: string[] }
   | NativeCallable | NativeIife | NativeIifeChain | NativeAwait | NativeGeneratorExpression | NativeYield
   | NativeSignedLiteral | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
@@ -353,6 +353,7 @@ export interface NativeSourceTrivia {
   topLevelBinaryInitializerSyntax?: "direct-top-level-binary-initializer-v1";
   topLevelConditionalInitializerSyntax?: "direct-top-level-conditional-initializer-v1";
   topLevelUnaryInitializerSyntax?: "direct-top-level-unary-initializer-v1";
+  rawTemplateSyntax?: "direct-top-level-raw-template-v1";
   objectRecordArrowSyntax?: "direct-object-record-arrow-v1";
   elseChildSyntax?: "direct-else-child-v1";
   elseChainSyntax?: "direct-else-chain-v1";
