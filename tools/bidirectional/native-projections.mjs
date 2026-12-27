@@ -241,6 +241,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictComparatorArrowReadMode]=ir.module.tsTrivia?.comparatorArrowSyntax===strictComparatorArrowProfile;
     options[strictObjectPredicateArrowReadMode]=ir.module.tsTrivia?.objectPredicateArrowSyntax===strictObjectPredicateArrowProfile;
     options[strictOrdinaryExpressionArrowReadMode]=ir.module.tsTrivia?.ordinaryExpressionArrowSyntax===strictOrdinaryExpressionArrowProfile;
+    options[strictOrdinaryExpressionArrowBodyReadMode]=ir.module.tsTrivia?.ordinaryExpressionArrowBodySyntax===strictOrdinaryExpressionArrowBodyProfile;
     options[strictObjectRecordArrowReadMode]=ir.module.tsTrivia?.objectRecordArrowSyntax===strictObjectRecordArrowProfile;
     options[strictGenericRestBlockCompoundConditionReadMode]=ir.module.tsTrivia?.genericRestBlockCompoundConditionSyntax===strictGenericRestBlockCompoundConditionProfile;
     options[strictGenericRestBlockUnaryOperandReadMode]=ir.module.tsTrivia?.genericRestBlockUnaryOperandSyntax===strictGenericRestBlockUnaryOperandProfile;
@@ -484,10 +485,12 @@ export function strictObjectPredicateArrowCandidate(value){
 // LIRA-196: direct ordinary expression initializer, independently checked.
 export const strictOrdinaryExpressionArrowProfile="direct-ordinary-expression-arrow-v1";
 export const strictOrdinaryExpressionArrowReadMode=Symbol("checked direct ordinary expression arrow");
+export const strictOrdinaryExpressionArrowBodyProfile="ordinary-expression-arrow-binary-body-v1";
+export const strictOrdinaryExpressionArrowBodyReadMode=Symbol("checked ordinary expression arrow binary body");
 const ordinaryExpressionArrowCandidates=new WeakSet();
 export const isStrictOrdinaryExpressionArrowCandidate=n=>objectNode(n)&&ordinaryExpressionArrowCandidates.has(n);
 export function strictOrdinaryExpressionArrowCandidate(value){
-  if(!exactFields(value,["kind","receiver","params","returns","expression","bareOrdinaryExpressionArrowInitializer"])||value.kind!=="lambda"||value.receiver!=="lexical"||value.returns!==null||value.bareOrdinaryExpressionArrowInitializer!==true||!Array.isArray(value.params)||!value.params.every(p=>exactFields(p,["name","type"])&&typeof p.name==="string"&&p.type!=null)||!["literal","ref","call","binary"].includes(value.expression?.kind))throw Error("Invalid strict ordinary expression arrow");
+  if(!exactFields(value,["kind","receiver","params","returns","expression","bareOrdinaryExpressionArrowInitializer"])||value.kind!=="lambda"||value.receiver!=="lexical"||value.returns!==null||value.bareOrdinaryExpressionArrowInitializer!==true||!Array.isArray(value.params)||!value.params.every(p=>exactFields(p,["name","type"])&&typeof p.name==="string"&&p.type!=null)||(!["literal","ref","call","binary"].includes(value.expression?.kind)&&!isStrictExpressionCandidate(value.expression)))throw Error("Invalid strict ordinary expression arrow");
   const {bareOrdinaryExpressionArrowInitializer,...candidate}=value;
   ordinaryExpressionArrowCandidates.add(candidate);return candidate;
 }
