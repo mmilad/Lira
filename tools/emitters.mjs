@@ -2,7 +2,7 @@ import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/mod
 import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
 export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
-import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
+import { hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictGenericRestBlockAndConditionCandidate, isStrictGenericRestBlockInOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -142,7 +142,7 @@ function emitTsExprRaw(expr) {
       if (expr.op === "not") return isStrictGenericRestBlockUnaryOperandCandidate(expr)?`!${emitTsExpr(expr.expr)}`:`!(${emitTsExpr(expr.expr)})`;
       return `${expr.op}(${emitTsExpr(expr.expr)})`;
     case "binary":
-      return isStrictBlockCompoundConditionCandidate(expr)?`${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)}`:`(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
+      return (isStrictBlockCompoundConditionCandidate(expr)||isStrictGenericRestBlockAndConditionCandidate(expr))?`${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)}`:`(${emitTsExpr(expr.left)} ${emitTsBinaryOp(expr.op)} ${emitTsExpr(expr.right)})`;
     case "conditional":
       return `(${emitTsExpr(expr.condition)} ? ${emitTsExpr(expr.then)} : ${emitTsExpr(expr.else)})`;
     // LIRA-31 (D082): await on one direct call.
@@ -216,7 +216,7 @@ function emitTsExprRaw(expr) {
     case "ts.instanceof": case "ts.in": case "ts.nullish": {
       if (!expr.left || typeof expr.left !== "object" || !expr.right || typeof expr.right !== "object") throw Error("Native binary expression needs two operands");
       const op = expr.kind === "ts.instanceof" ? "instanceof" : expr.kind === "ts.in" ? "in" : "??";
-      return expr.kind==="ts.instanceof"&&isStrictBlockInstanceofInitializerCandidate(expr)?`${emitTsExpr(expr.left)} ${op} ${emitTsExpr(expr.right)}`:`(${emitTsExpr(expr.left)} ${op} ${emitTsExpr(expr.right)})`;
+      return (expr.kind==="ts.instanceof"&&isStrictBlockInstanceofInitializerCandidate(expr)||expr.kind==="ts.in"&&isStrictGenericRestBlockInOperandCandidate(expr))?`${emitTsExpr(expr.left)} ${op} ${emitTsExpr(expr.right)}`:`(${emitTsExpr(expr.left)} ${op} ${emitTsExpr(expr.right)})`;
     }
     case "ts.binary_operator": case "ts.assignment_expression": case "ts.update_expression": case "ts.delete": case "ts.bitwise_not": return `(${nativeOperatorText(expr)})`;
     case "ts.object": return emitNativeObject(expr);
