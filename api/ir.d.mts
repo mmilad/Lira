@@ -348,6 +348,7 @@ export interface NativeSourceTrivia {
   booleanGuardSyntax?: "direct-boolean-guard-v1";
   compoundBooleanReturnSyntax?: "direct-compound-boolean-return-v1";
   whileConditionSyntax?: "direct-while-condition-v1";
+  inclusiveWhileSyntax?: "direct-inclusive-grouped-let-while-v1";
   comparatorArrowSyntax?: "direct-comparator-arrow-v1";
   objectPredicateArrowSyntax?: "direct-object-predicate-arrow-v1";
   ordinaryExpressionArrowSyntax?: "direct-ordinary-expression-arrow-v1";
