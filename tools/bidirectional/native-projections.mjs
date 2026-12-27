@@ -65,6 +65,8 @@ export function lowerNativeSignedNumbers(ir){
 }
 
 export const isStrictGroupedExpression = n => objectNode(n) && ["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group"].includes(n.kind);
+export const isRawTemplateMetadata=n=>objectNode(n)&&n.kind==="ts.template"&&Object.hasOwn(n,"rawTokens");
+export const hasRawTemplateMetadata=n=>contains(n,isRawTemplateMetadata);
 export const isBareReturnedArrowMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareReturnedArrow");
 export const hasBareReturnedArrowMetadata=n=>contains(n,isBareReturnedArrowMetadata);
 export const isUnbracedThenMetadata=n=>objectNode(n)&&Object.hasOwn(n,"unbracedThen");
@@ -219,6 +221,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictTopLevelBinaryInitializerReadMode]=ir.module.tsTrivia?.topLevelBinaryInitializerSyntax===strictTopLevelBinaryInitializerProfile;
     options[strictTopLevelConditionalInitializerReadMode]=ir.module.tsTrivia?.topLevelConditionalInitializerSyntax===strictTopLevelConditionalInitializerProfile;
     options[strictTopLevelUnaryInitializerReadMode]=ir.module.tsTrivia?.topLevelUnaryInitializerSyntax===strictTopLevelUnaryInitializerProfile;
+    options[strictRawTemplateReadMode]=ir.module.tsTrivia?.rawTemplateSyntax===strictRawTemplateProfile;
     options[strictDefaultExpressionReadMode]=ir.module.tsTrivia?.exprSyntax===strictDefaultExpressionProfile;
     options[strictBareReturnedArrowReadMode]=ir.module.tsTrivia?.returnArrowSyntax===strictBareReturnedArrowProfile;
     options[strictReturnedArrowConditionalReadMode]=ir.module.tsTrivia?.returnedArrowConditionalSyntax===strictReturnedArrowConditionalProfile;
@@ -277,6 +280,8 @@ export const strictTopLevelConditionalInitializerProfile="direct-top-level-condi
 export const strictTopLevelConditionalInitializerReadMode=Symbol("checked top-level conditional initializer grouping reader");
 export const strictTopLevelUnaryInitializerProfile="direct-top-level-unary-initializer-v1";
 export const strictTopLevelUnaryInitializerReadMode=Symbol("checked top-level unary initializer grouping reader");
+export const strictRawTemplateProfile="direct-top-level-raw-template-v1";
+export const strictRawTemplateReadMode=Symbol("checked native raw template token reader");
 
 // LIRA-194: prior v1 expression documents must not newly admit defaults.
 export const strictDefaultExpressionProfile="authored-groups-defaults-v2";
