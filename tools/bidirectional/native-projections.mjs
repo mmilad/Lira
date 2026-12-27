@@ -149,9 +149,11 @@ export const isGenericRestBlockAndConditionMetadata=n=>objectNode(n)&&Object.has
 export const isGenericRestBlockInOperandMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareGenericRestBlockInOperand");
 export const hasGenericRestBlockCompoundConditionMetadata=n=>contains(n,x=>isGenericRestBlockAndConditionMetadata(x)||isGenericRestBlockInOperandMetadata(x));
 const isGenericRestBlockCompoundConditionProjection=n=>isGenericRestBlockAndConditionMetadata(n)&&n.kind==="binary"&&n.bareGenericRestBlockAndCondition===true||isGenericRestBlockInOperandMetadata(n)&&n.kind==="ts.in"&&n.bareGenericRestBlockInOperand===true;
+export const isBareBitwiseSelfAssignmentRhsMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareBitwiseSelfAssignmentRhs");
+export const hasBareBitwiseSelfAssignmentRhsMetadata=n=>contains(n,isBareBitwiseSelfAssignmentRhsMetadata);
 export const isBareBitwiseInitializerMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareBitwiseInitializer");
 export const hasBareBitwiseInitializerMetadata=n=>contains(n,isBareBitwiseInitializerMetadata);
-const checkedProjection = n => isBareBitwiseInitializerMetadata(n) || isOrdinaryBlockArrowProjection(n) || isOrdinaryExpressionArrowProjection(n) || isDirectElseChildMetadata(n) || isGenericRestBlockCompoundConditionProjection(n) || isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+const checkedProjection = n => isBareBitwiseSelfAssignmentRhsMetadata(n) || isBareBitwiseInitializerMetadata(n) || isOrdinaryBlockArrowProjection(n) || isOrdinaryExpressionArrowProjection(n) || isDirectElseChildMetadata(n) || isGenericRestBlockCompoundConditionProjection(n) || isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
@@ -251,6 +253,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictEachArrowReadMode]=ir.module.tsTrivia?.eachArrowSyntax===strictEachArrowProfile;
     options[strictBooleanGuardReadMode]=ir.module.tsTrivia?.booleanGuardSyntax===strictBooleanGuardProfile;
     options[strictCompoundBooleanReturnReadMode]=ir.module.tsTrivia?.compoundBooleanReturnSyntax===strictCompoundBooleanReturnProfile;
+    options[strictBareBitwiseSelfAssignmentReadMode]=ir.module.tsTrivia?.bareBitwiseSelfAssignmentSyntax===strictBareBitwiseSelfAssignmentProfile;
     options[strictBareBitwiseInitializerReadMode]=ir.module.tsTrivia?.bareBitwiseInitializerSyntax===strictBareBitwiseInitializerProfile;
     options[strictInclusiveWhileReadMode]=ir.module.tsTrivia?.inclusiveWhileSyntax===strictInclusiveWhileProfile;
     options[strictWhileConditionReadMode]=ir.module.tsTrivia?.whileConditionSyntax===strictWhileConditionProfile;
@@ -491,6 +494,8 @@ export function strictCompoundBooleanReturnCandidate(value){
 // by the independent, compiler-proved direct while condition profile.
 export const strictWhileConditionProfile="direct-while-condition-v1";
 export const strictWhileConditionReadMode=Symbol("checked direct while condition");
+export const strictBareBitwiseSelfAssignmentProfile="direct-scalar-bitwise-self-assignment-v1";
+export const strictBareBitwiseSelfAssignmentReadMode=Symbol("checked direct scalar bitwise self assignment");
 export const strictBareBitwiseInitializerProfile="direct-inclusive-while-midpoint-v1";
 export const strictBareBitwiseInitializerReadMode=Symbol("checked direct inclusive while midpoint initializer");
 export const strictInclusiveWhileProfile="direct-inclusive-grouped-let-while-v1";
