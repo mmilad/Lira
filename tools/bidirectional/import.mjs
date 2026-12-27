@@ -3123,10 +3123,19 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
       if(!fn&&(n.parent!==cls||!cls.members.includes(n)||cls.members.some(x=>x!==n&&ts.isMethodDeclaration(x)&&x.name?.getText(file)===n.name.getText(file))))return;
       for(const [i,p] of n.parameters.entries())site(p,model.params[i],n,cls);
     }
+    function classHeader(n){
+      // A recovered mixed-export class/interface can expose a singleton
+      // value symbol even though the actual class type declaration is not
+      // unique. Prove both visible namespaces and the actual header only.
+      const open=n.getChildren(file).find(t=>t.kind===K.OpenBraceToken);
+      return !!open&&real(open,K.OpenBraceToken,"{")&&unique(n.name,n)&&visible(n.name,n,ts.SymbolFlags.Value)&&visible(n.name,n,ts.SymbolFlags.Type)&&
+        !file.statements.some(x=>x!==n&&(ts.isClassDeclaration(x)||ts.isInterfaceDeclaration(x)||ts.isTypeAliasDeclaration(x)||ts.isModuleDeclaration(x))&&x.name&&ts.isIdentifier(x.name)&&x.name.text===n.name.text)&&
+        !diagnostics.some(d=>d.start<open.end&&n.getStart(file)<d.end);
+    }
     for(const model of ir.body){
       const n=origins.get(model);if(!n)continue;
       if(ts.isFunctionDeclaration(n))owner(model,n,null);
-      else if(ts.isClassDeclaration(n)&&model?.op==="define"&&model.kind==="class"&&model.nativeComputedText===undefined&&n.parent===file&&unique(n.name,n)&&visible(n.name,n,ts.SymbolFlags.Value)&&!n.members.some(m=>m.name&&ts.isComputedPropertyName(m.name))){
+      else if(ts.isClassDeclaration(n)&&model?.op==="define"&&model.kind==="class"&&model.nativeComputedText===undefined&&n.parent===file&&classHeader(n)&&!n.members.some(m=>m.name&&ts.isComputedPropertyName(m.name))){
         for(const member of model.members??[]){const node=origins.get(member);if(node&&ts.isMethodDeclaration(node))owner(member,node,n);}
       }
     }
