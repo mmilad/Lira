@@ -33,12 +33,23 @@ export const signedLiteralReadMode=Symbol("checked native signed literal reader"
 // LIRA-274: a canonical ordinary default clause uses the existing native IR
 // shape without typeOnly. Old checked documents retain their opaque imports.
 export const runtimeDefaultImportReadMode=Symbol("checked native runtime default import reader");
-const hasRuntimeDefaultImport=n=>contains(n,v=>v.op==="import"&&v.style==="default"&&!Object.hasOwn(v,"typeOnly"));
+const runtimeDefaultShape=v=>v.op==="import"&&v.style==="default"&&!Object.hasOwn(v,"typeOnly");
+const hasRuntimeDefaultImport=n=>contains(n,v=>runtimeDefaultShape(v)&&v.items?.length===1);
+// LIRA-276: a separate read lane prevents old opaque mixed clauses from
+// changing merely because their saved document already holds a plain default.
+export const mixedRuntimeDefaultImportReadMode=Symbol("checked native mixed runtime default import reader");
+const identifierToken=name=>typeof name==="string"&&/^[A-Za-z_$][\w$]*$/.test(name);
+export function isMixedRuntimeDefaultImportShape(v){
+  if(!runtimeDefaultShape(v)||!Array.isArray(v.items)||v.items.length!==2)return false;
+  const [a,b]=v.items;
+  return !!a&&!!b&&a.name==="default"&&identifierToken(a.alias)&&!Object.hasOwn(a,"typeOnly")&&
+    identifierToken(b.name)&&b.name!==a.alias&&b.alias===null&&b.typeOnly===true;
+}
 // Shared syntactic profile for the reader and the legacy compiler measurement.
 // This neither resolves the module nor proves its default export.
-export function ordinaryRuntimeDefaultImport(ts,n){
+function canonicalRuntimeDefaultClause(ts,n){
   const c=n.importClause,m=n.moduleSpecifier;
-  if(!c||!c.name||c.isTypeOnly||c.namedBindings||c.phaseModifier||n.attributes||n.assertClause||!ts.isStringLiteral(m)||!ts.isIdentifier(c.name))return false;
+  if(!c||!c.name||c.isTypeOnly||c.phaseModifier||n.attributes||n.assertClause||!ts.isStringLiteral(m)||!ts.isIdentifier(c.name))return false;
   const token=m.getText(),name=c.name.getText();
   if(!(name===c.name.text&&/^[A-Za-z_$][\w$]*$/.test(name)&&/^\.\.?\/[^\\\r\n]+\.m?js$/.test(m.text)&&
     (token==='"'+m.text+'"'||token==="'"+m.text+"'")))return false;
@@ -51,11 +62,34 @@ export function ordinaryRuntimeDefaultImport(ts,n){
     if(k===ts.SyntaxKind.SingleLineCommentTrivia||k===ts.SyntaxKind.MultiLineCommentTrivia)return false;
   return true;
 }
+export function ordinaryRuntimeDefaultImport(ts,n){
+  return !n.importClause?.namedBindings&&canonicalRuntimeDefaultClause(ts,n);
+}
+export function mixedRuntimeDefaultImport(ts,n){
+  if(!canonicalRuntimeDefaultClause(ts,n))return false;
+  const c=n.importClause,b=c.namedBindings;
+  if(!b||!ts.isNamedImports(b)||b.elements.length!==1||b.elements.hasTrailingComma)return false;
+  const e=b.elements[0],name=e.name;
+  return e.isTypeOnly===true&&!e.propertyName&&ts.isIdentifier(name)&&
+    name.getText()===name.text&&identifierToken(name.text)&&name.text!==c.name.text;
+}
+function hasUnexpectedImportDiagnostics(n,diagnostics){
+  const m=n.moduleSpecifier,file=n.getSourceFile();
+  return diagnostics.some(d=>d.start<n.end&&n.getStart(file)<d.end&&!([2307,2792].includes(d.code)&&d.start===m.getStart(file)&&d.end===m.end));
+}
+export function provedMixedRuntimeDefaultImport(ts,n,checker,diagnostics){
+  if(!mixedRuntimeDefaultImport(ts,n))return false;
+  const c=n.importClause,e=c.namedBindings.elements[0];
+  const owns=(name,owner)=>{
+    const local=checker.getSymbolAtLocation(name);
+    return !!(local?.flags&ts.SymbolFlags.Alias)&&local.declarations?.length===1&&local.declarations[0]===owner;
+  };
+  return owns(c.name,c)&&owns(e.name,e)&&!hasUnexpectedImportDiagnostics(n,diagnostics);
+}
 export function provedRuntimeDefaultImport(ts,n,checker,diagnostics){
   if(!ordinaryRuntimeDefaultImport(ts,n))return false;
-  const c=n.importClause,m=n.moduleSpecifier,local=checker.getSymbolAtLocation(c.name),file=n.getSourceFile();
-  return local?.declarations?.length===1&&local.declarations[0]===c&&
-    !diagnostics.some(d=>d.start<n.end&&n.getStart(file)<d.end&&!([2307,2792].includes(d.code)&&d.start===m.getStart(file)&&d.end===m.end));
+  const c=n.importClause,local=checker.getSymbolAtLocation(c.name);
+  return local?.declarations?.length===1&&local.declarations[0]===c&&!hasUnexpectedImportDiagnostics(n,diagnostics);
 }
 
 // A default native reprint writes a signed literal as (-2) in every position.
@@ -248,7 +282,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;

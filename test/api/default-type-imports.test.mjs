@@ -40,11 +40,13 @@ test("import type D from keeps its exact form, name span and JSON, and is erased
 
 test("runtime default imports and type defaults mixed with other bindings stay opaque; the compiler rejects the mixtures", () => {
   // LIRA-274: retain the historical literal name for the existing receipt;
-  // the lone ordinary runtime default is now admitted, not the mixtures.
+  // LIRA-276 also admits one unaliased type-only named item.
   assert.deepEqual(importTypeScript('import D from "./d.js"\n').ir.body[0],
     {op:"import",source:"./d.js",style:"default",items:[{name:"default",alias:"D"}]});
+  assert.deepEqual(importTypeScript('import D, { type A } from "./d.js"\n').ir.body[0],
+    {op:"import",source:"./d.js",style:"default",items:[{name:"default",alias:"D"},{name:"A",alias:null,typeOnly:true}]});
   for (const source of ['import type D, { A } from "./d.js"\n', 'import type D, * as ns from "./d.js"\n',
-    'import D, { type A } from "./d.js"\n', 'import type \\u0044 from "./d.js"\n']) {
+    'import type \\u0044 from "./d.js"\n']) {
     const r = importTypeScript(source);
     assert.ok(!r.ir || (r.ir.body[0].op === "opaque" && r.ir.body[0].syntax === "ImportDeclaration"), source);
   }

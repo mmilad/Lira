@@ -10,7 +10,7 @@ import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-export const MANIFEST_VERSION = 15;
+export const MANIFEST_VERSION = 16;
 const VERSION = MANIFEST_VERSION;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
@@ -158,11 +158,20 @@ export const manifest14=deepFreeze(manifest13.map(m=>m.caseId==='API-04.closed-r
 const DEFAULT_IMPORT_EVIDENCE='ac0aa78dfbcfb86a3515116310722c2e8bfe3297';
 const DEFAULT_IMPORT_FIXTURE='11155745cedba65aa4068318a17e824f955c5453';
 const DEFAULT_IMPORT_GATE='fb7d0d8aca97296814a4cd83e3bc098d12692c94';
-export const manifest=deepFreeze(manifest14.map(m=>{
+export const manifest15=deepFreeze(manifest14.map(m=>{
   if(m.fixture===FIXTURE&&m.fixtureBlob===BLOB)return {...m,fixtureBlob:DEFAULT_IMPORT_FIXTURE,evidenceCommit:DEFAULT_IMPORT_EVIDENCE};
   if(m.cacheMode)return {...m,ancillaryPins:m.ancillaryPins.map(p=>p.path==='tools/ts_project_gate.mjs'&&p.blob==='5e731737c53a01ebc5ccac77959abb1ec9aa5954'?{...p,blob:DEFAULT_IMPORT_GATE,evidenceCommit:DEFAULT_IMPORT_EVIDENCE}:p)};
   return m;
 }));
+// Version 16 renews only the two actually stale cache-gate observations
+// after LIRA-276. All previous fixture and mapping evidence remains exact.
+const MIXED_DEFAULT_IMPORT_EVIDENCE='95825c795344115d104e7d2f787524ef938101d3';
+const MIXED_DEFAULT_IMPORT_GATE='f6ca7ab80e9e1f3b6ae2ffb3d835b6adb90f7c6a';
+export const manifest=deepFreeze(manifest15.map(m=>
+  ['API-04.frozen-slices','API-04.closed-real-maps'].includes(m.caseId)?
+    {...m,ancillaryPins:m.ancillaryPins.map(p=>p.path==='tools/ts_project_gate.mjs'&&p.blob===DEFAULT_IMPORT_GATE&&p.evidenceCommit===DEFAULT_IMPORT_EVIDENCE?
+      {...p,blob:MIXED_DEFAULT_IMPORT_GATE,evidenceCommit:MIXED_DEFAULT_IMPORT_EVIDENCE}:p)}:m
+));
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
 const normalize = x=>x.replace(/\r\n/g,'\n');

@@ -31,7 +31,7 @@ import { pathToFileURL } from "node:url";
 import { resolveProject, compareNativeImports } from "@mmilad/lira/typescript";
 import { ts, readLib } from "./bidirectional/platform.mjs";
 import { compileUnit, diagnostic, diagnosticIdentity } from "./bidirectional/compiler.mjs";
-import { ordinaryRuntimeDefaultImport, provedRuntimeDefaultImport } from "./bidirectional/native-projections.mjs";
+import { mixedRuntimeDefaultImport, provedMixedRuntimeDefaultImport, ordinaryRuntimeDefaultImport, provedRuntimeDefaultImport } from "./bidirectional/native-projections.mjs";
 import { keywordsOf, isOpaqueKeyword } from "./keywords.mjs";
 import { evaluate } from "./ts_directive_gate.mjs";
 
@@ -193,14 +193,14 @@ function nativeGraph(project, files) {
   for (const from of Object.keys(files)) {
     const sf = project.sourceFile(from);
     let localDefaults;
-    function ordinaryClause(statement){
-      if(!ordinaryRuntimeDefaultImport(ts,statement))return false;
+    function runtimeDefaultClause(statement){
+      if(!ordinaryRuntimeDefaultImport(ts,statement)&&!mixedRuntimeDefaultImport(ts,statement))return false;
       // Match the native single-unit admission, not Lira's virtual graph.
       // The target below still comes solely from the actual project checker.
       // Recovered/ambiguous local imports remain outside this legacy list.
       if(!localDefaults){
         const local=compileUnit(sf.text);
-        localDefaults=new Set(local.syntax.length?[]:local.file.statements.filter(n=>ts.isImportDeclaration(n)&&provedRuntimeDefaultImport(ts,n,local.checker,local.diagnostics)).map(n=>n.getStart(local.file)));
+        localDefaults=new Set(local.syntax.length?[]:local.file.statements.filter(n=>ts.isImportDeclaration(n)&&(provedRuntimeDefaultImport(ts,n,local.checker,local.diagnostics)||provedMixedRuntimeDefaultImport(ts,n,local.checker,local.diagnostics))).map(n=>n.getStart(local.file)));
       }
       return localDefaults.has(statement.getStart(sf));
     }
@@ -219,7 +219,7 @@ function nativeGraph(project, files) {
       // LIRA-106 / LIRA-274: existing type-only default and the bounded
       // ordinary runtime default use the compiler's actual alias target.
       const clause = reexport ? null : statement.importClause;
-      if (clause?.name && !clause.namedBindings && (clause.isTypeOnly || ordinaryClause(statement))) {
+      if (clause?.name && ((!clause.namedBindings&&clause.isTypeOnly) || runtimeDefaultClause(statement))) {
         const symbol = checker.getSymbolAtLocation(clause.name);
         const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : null;
         bindings.push({ from, name: clause.name.text, imported: "default", at: { start: clause.name.getStart(), end: clause.name.end },
