@@ -607,6 +607,22 @@ function immutableContext(input) {
   return { files: Object.freeze(files), entry: request.entry, unitPath: request.unitPath,
     accepted: Object.freeze(accepted), kinds, tsFiles: Object.freeze(tsFiles), compiler: freezeData(compiler), libs };
 }
+// Count before allocating UTF-8 bytes for either context frames or a
+// bounded canonical candidate. Strings must be losslessly representable.
+function contextUtf8Length(field) {
+  if(typeof field!=="string"||!field.isWellFormed())contextError("Context requires well-formed Unicode");
+  if(field.length>contextFieldLimit)contextError("Context field too large");
+  let n=0;
+  for(let i=0;i<field.length;i++){
+    const c=field.charCodeAt(i);
+    if(c<=0x7f)n+=1;
+    else if(c<=0x7ff)n+=2;
+    else if(c>=0xd800&&c<=0xdbff){n+=4;i++;}
+    else n+=3;
+    if(n>contextFieldLimit)contextError("Context field too large");
+  }
+  return n;
+}
 function encodeContext(snapshot) {
   const { files, entry, unitPath, accepted, kinds, tsFiles, compiler, libs } = snapshot;
   const {settings:q}=compiler;
@@ -623,17 +639,7 @@ function encodeContext(snapshot) {
   const lengths = [];
   let size = 0;
   for (const field of fields) {
-    if (typeof field !== "string" || !field.isWellFormed()) contextError("Context requires well-formed Unicode");
-    if (field.length > contextFieldLimit) contextError("Context field too large");
-    let n=0;
-    for(let i=0;i<field.length;i++){
-      const c=field.charCodeAt(i);
-      if(c<=0x7f)n+=1;
-      else if(c<=0x7ff)n+=2;
-      else if(c>=0xd800&&c<=0xdbff){n+=4;i++;} // well-formed pair already proved
-      else n+=3;
-      if(n>contextFieldLimit)contextError("Context field too large");
-    }
+    const n=contextUtf8Length(field);
     if(n>contextTotalLimit-size-4)contextError("Context encoding too large");
     lengths.push(n);size+=4+n;
   }
@@ -721,21 +727,108 @@ function finiteRowEvidence(snapshot, program, checker) {
     typeOf(outer.name)===checker.getDeclaredTypeOfSymbol(target)&&number(access)&&number(binary)&&number(call);
   return { observations, proven };
 }
+function validExpectedDigest(expectedDigest){
+  if(expectedDigest!==undefined&&(typeof expectedDigest!=="string"||!(/^[0-9a-f]{64}$/).test(expectedDigest)))contextError("Invalid expected context digest");
+}
+async function contextDigest(bytes){
+  if(typeof globalThis.crypto?.subtle?.digest!=="function")contextError("WebCrypto SHA-256 unavailable");
+  return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function proveRowSnapshot(snapshot,expectedDigest){
+  const digest=await contextDigest(encodeContext(snapshot));
+  if(expectedDigest!==undefined&&expectedDigest!==digest)return freezeData({status:"refused",reason:"context-mismatch",digest});
+  const {program,checker}=projectCompiler(snapshot.accepted,snapshot.kinds,snapshot.files,snapshot.tsFiles,snapshot.compiler,snapshot.libs);
+  const diagnostics=projectDiagnostics(program,snapshot.tsFiles), evidence=finiteRowEvidence(snapshot,program,checker);
+  if(diagnostics.length||!evidence?.proven)return freezeData({status:"refused",reason:diagnostics.length?"diagnosed-context":"unproved-row-shape",digest,diagnostics,observations:evidence?.observations??null});
+  return freezeData({status:"proved",digest,diagnostics,observations:evidence.observations});
+}
 // Internal module export for the bounded precursor test/host only. Not
 // exported by any public package entry, and never an IR or checked token.
-export async function proveInternalRowDependency(input, expectedDigest) {
-  try {
-    if(expectedDigest!==undefined&&(typeof expectedDigest!=="string"||!(/^[0-9a-f]{64}$/).test(expectedDigest))) contextError("Invalid expected context digest");
-    const snapshot=immutableContext(input), encoded=encodeContext(snapshot);
-    if(typeof globalThis.crypto?.subtle?.digest!=="function") contextError("WebCrypto SHA-256 unavailable");
-    const digest=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",encoded)),b=>b.toString(16).padStart(2,"0")).join("");
-    if(expectedDigest!==undefined&&expectedDigest!==digest)return freezeData({ status:"refused", reason:"context-mismatch", digest });
-    const {program,checker}=projectCompiler(snapshot.accepted,snapshot.kinds,snapshot.files,snapshot.tsFiles,snapshot.compiler,snapshot.libs);
-    const diagnostics=projectDiagnostics(program,snapshot.tsFiles), evidence=finiteRowEvidence(snapshot,program,checker);
-    if(diagnostics.length||!evidence?.proven)return freezeData({status:"refused",reason:diagnostics.length?"diagnosed-context":"unproved-row-shape",digest,diagnostics,observations:evidence?.observations??null});
-    return freezeData({status:"proved",digest,diagnostics,observations:evidence.observations});
+export async function proveInternalRowDependency(input,expectedDigest){
+  try{
+    validExpectedDigest(expectedDigest);
+    return await proveRowSnapshot(immutableContext(input),expectedDigest);
   }catch{
     // Do not inspect a thrown hostile object or invoke its message/prototype traps.
     return freezeData({status:"refused",reason:"invalid-context"});
   }
+}
+
+// LIRA-271: the exact canonical unit substitution only. The existing
+// standalone checked writer is the sole source of candidate bytes and maps;
+// it is not promoted to a project-aware reader. No metadata or report replay.
+export async function proveInternalRowCandidate(input,expectedDigest,suppliedCandidate){
+  try{
+    validExpectedDigest(expectedDigest);
+    if(suppliedCandidate!==undefined)contextUtf8Length(suppliedCandidate);
+    const snapshot=Object.freeze(immutableContext(input)); // no caller reads after this
+    const original=await proveRowSnapshot(snapshot,expectedDigest);
+    if(original.status!=="proved")return original;
+    const source=snapshot.files[snapshot.unitPath];
+    // Internal services only; no extra registration of a public lifecycle,
+    // target, profile or writer, no new module loader on the ordinary path.
+    const [analysis,{createDispatcher},{typescriptLanguage},{triviaAstShape},{equalData},{compileUnit,fingerprint}]=await Promise.all([
+      import("./index.mjs"),import("../../api/conversion.mjs"),import("../../api/languages.mjs"),import("./ts-trivia-preserve.mjs"),import("./equal.mjs"),import("./compiler.mjs")]);
+    const refused=reason=>freezeData({status:"refused",reason,originalDigest:original.digest});
+    const {roundTrip,serializeIR,importJSON,emit,operations}=analysis;
+    const strict={sourceTrivia:"preserve"},trip=roundTrip(source,undefined,strict);
+    if(!trip.ok||!trip.before.ir||!trip.after.ir||
+        !equalData(trip.before.ir,trip.after.ir)||!equalData(trip.before.links,trip.after.links)||
+        !equalData(operations(trip.before.ir),operations(trip.after.ir))||
+        !equalData(fingerprint(trip.before.diagnostics),fingerprint(trip.after.diagnostics))||
+        !equalData(triviaAstShape(compileUnit(source).file),triviaAstShape(compileUnit(trip.code).file)))return refused("canonical-unit-refused");
+    const code=trip.code,byteLength=contextUtf8Length(code);
+    if(suppliedCandidate!==undefined&&suppliedCandidate!==code)return refused("candidate-mismatch");
+    const doc=serializeIR(trip.before.ir),replay=doc.code&&importJSON(doc.code);
+    if(!replay?.ir||!equalData(replay.ir,trip.before.ir)||serializeIR(trip.after.ir).code!==doc.code||
+        emit(replay.ir,"ts").code!==code||roundTrip(code,undefined,strict).code!==code)return refused("canonical-unit-refused");
+    const dispatcher=createDispatcher([typescriptLanguage(analysis)],{jsonReader:"ts"});
+    const backed=dispatcher.generate(dispatcher.parse({from:"ts",source,...strict}),{target:"ts",sourceMap:true});
+    const free=dispatcher.generate(dispatcher.validate(trip.before.ir),{target:"ts",sourceMap:true});
+    const mapped=backed.files?.[0],generated=free.files?.[0];
+    if(!backed.ok||!free.ok||backed.files.length!==1||free.files.length!==1||
+        mapped?.target!=="ts"||generated?.target!=="ts"||mapped.code!==code||generated.code!==code||
+        !equalData(backed.ir,trip.before.ir)||!equalData(free.ir,trip.before.ir)||
+        !equalData(backed.links,trip.before.links)||!equalData(free.links,trip.before.links)||
+        !Array.isArray(mapped.map)||!Array.isArray(generated.map)||mapped.map.length!==Object.keys(trip.before.spans).length||
+        mapped.map.length!==Object.keys(trip.after.spans).length||mapped.map.length!==generated.map.length)return refused("canonical-map-refused");
+    const paths=new Map();
+    for(const [i,m]of mapped.map.entries()){
+      const {source:origin,...range}=m,originalSpan=trip.before.spans[m.path],generatedSpan=trip.after.spans[m.path];
+      if(paths.has(m.path)||!originalSpan||!generatedSpan||!equalData(origin,{path:m.path,...originalSpan})||
+        !equalData(range,{path:m.path,...generatedSpan})||!equalData(range,generated.map[i]))return refused("canonical-map-refused");
+      paths.set(m.path,m);
+    }
+    // Derive only the selected unit text; all accepted paths, kinds, options,
+    // entry, roots and actual library bytes are the very same snapshot.
+    const files=Object.assign(Object.create(null),snapshot.files);
+    files[snapshot.unitPath]=code;
+    const derived=Object.freeze({...snapshot,files:Object.freeze(files)});
+    const candidate=await proveRowSnapshot(derived);
+    if(candidate.status!=="proved")return refused("candidate-context-refused");
+    const o=original.observations,c=candidate.observations;
+    // Both programs independently proved actual selected identities. Compare
+    // role facts, not symbol objects or absolute source offsets across them.
+    for(const k of ["selectedModule","importedInterface","selectedMember","memberType","binaryType","helperSignature","interface","member"]){
+      if(!equalData(o[k],c[k]))return refused("candidate-evidence-mismatch");
+    }
+    for(const [role,path]of Object.entries({import:"/body/0",alias:"/body/0/items/0",owner:"/body/1",outerFormal:"/body/1/params/0",
+      helper:"/body/1/body/0",helperFormal:"/body/1/body/0/params/0",memberAccess:"/body/1/body/0/body/0/value/left",call:"/body/1/body/1/value"})){
+      const m=paths.get(path);
+      if(!m||!equalData(o[role],{file:snapshot.unitPath,start:m.source.start,end:m.source.end})||
+         !equalData(c[role],{file:snapshot.unitPath,start:m.start,end:m.end}))return refused("candidate-evidence-mismatch");
+    }
+    // The compiler capture is an observed subrange of member access; no
+    // extra scalar capture map path exists or is invented.
+    const captureInside=(x)=>x.capturedReference.file===snapshot.unitPath&&x.capturedReference.start===x.memberAccess.start&&x.capturedReference.end<=x.memberAccess.end;
+    if(!captureInside(o)||!captureInside(c)||source.slice(o.capturedReference.start,o.capturedReference.end)!==code.slice(c.capturedReference.start,c.capturedReference.end))return refused("candidate-evidence-mismatch");
+    // Encoding allocation only after the byte count and full derived context
+    // preflight succeeded, using the same lossless UTF-8 discipline.
+    const bytes=new Uint8Array(byteLength),written=new TextEncoder().encodeInto(code,bytes);
+    if(written.read!==code.length||written.written!==byteLength)return refused("candidate-evidence-mismatch");
+    const textDigest=await contextDigest(bytes);
+    return freezeData({status:"proved",original,candidate:{...candidate,source:code,textDigest},
+      sourceBackedMap:mapped.map,sourceFreeMap:generated.map,
+      standalone:{links:trip.before.links.length,operations:operations(trip.before.ir).length,diagnosticFingerprint:fingerprint(trip.before.diagnostics)}});
+  }catch{return freezeData({status:"refused",reason:"invalid-context"});}
 }
