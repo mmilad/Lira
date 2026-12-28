@@ -832,3 +832,37 @@ export async function proveInternalRowCandidate(input,expectedDigest,suppliedCan
       standalone:{links:trip.before.links.length,operations:operations(trip.before.ir).length,diagnosticFingerprint:fingerprint(trip.before.diagnostics)}});
   }catch{return freezeData({status:"refused",reason:"invalid-context"});}
 }
+
+// LIRA-272: strict private replay metadata is only an identity assertion,
+// not a saved proof, public exchange document or source-backed provenance.
+const rowReplayVersion = "row-candidate-replay-v1";
+function rowReplayMetadata(metadata){
+  const copy=dataRecord(metadata),fields=["version","originalDigest","candidateDigest","candidateTextDigest"];
+  if(Object.keys(copy).length!==fields.length||!fields.every(f=>Object.hasOwn(copy,f))||copy.version!==rowReplayVersion)
+    contextError("Invalid replay metadata shape");
+  for(const name of fields.slice(1))if(typeof copy[name]!=="string"||!(/^[0-9a-f]{64}$/).test(copy[name]))
+    contextError("Invalid replay metadata digest");
+  return Object.freeze(copy);
+}
+export async function replayInternalRowCandidate(input,metadata){
+  try{
+    if(arguments.length!==2)contextError("Expected input and replay metadata");
+    const copied=rowReplayMetadata(metadata);
+    // The existing private candidate operation synchronously snapshots the
+    // original input before its first await. Starting it here means neither
+    // caller object is read again after asynchronous processing begins.
+    const pending=proveInternalRowCandidate(input,copied.originalDigest);
+    const proof=await pending;
+    if(proof.status!=="proved")return freezeData({status:"refused",reason:proof.reason});
+    if(proof.original.digest!==copied.originalDigest||proof.candidate.digest!==copied.candidateDigest||
+       proof.candidate.textDigest!==copied.candidateTextDigest)return freezeData({status:"refused",reason:"candidate-mismatch"});
+    // Project generated-only ranges from the checked substitution proof.
+    // No original observations, map, source-backed report or checked token
+    // crosses this private replay boundary.
+    const map=proof.sourceFreeMap;
+    if(!Array.isArray(map)||map.some(m=>Object.hasOwn(m,"source")))return freezeData({status:"refused",reason:"canonical-map-refused"});
+    return freezeData({status:"proved",version:rowReplayVersion,originalDigest:proof.original.digest,
+      candidateDigest:proof.candidate.digest,candidateTextDigest:proof.candidate.textDigest,
+      code:proof.candidate.source,sourceFreeMap:map});
+  }catch{return freezeData({status:"refused",reason:"invalid-metadata"});}
+}
