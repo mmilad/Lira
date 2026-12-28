@@ -11,7 +11,14 @@ import {manifest,assertFixture,main} from '../../tools/ts_feature_receipts.mjs';
 import {readHistoricalFacts} from '../../tools/ts_matrix_git_facts.mjs';
 const require=createRequire(import.meta.url),cp=require('node:child_process'),original=cp.spawnSync;
 const root=fileURLToPath(new URL('../..',import.meta.url));
-const first=manifest[0],second=manifest[1]; // same reviewed blob, no ancestral pin
+// Manifest15 renews the native-import fixtures with a real ancestor. This
+// disposable repository deliberately lacks that history; select the existing
+// fixed loop pair with the same reviewed blob and no ancestral requirement.
+const first=manifest.find(m=>m.caseId==='STMT-02.c-style-for'),second=manifest.find(m=>m.caseId==='STMT-02.per-iteration-let');
+assert.ok(first&&second);
+assert.equal(first.fixture,'test/api/for-loops.test.mjs');assert.equal(second.fixture,first.fixture);
+assert.equal(first.fixtureBlob,'95b0d61cc9f0095e171caab641c4b3caa84cb422');assert.equal(second.fixtureBlob,first.fixtureBlob);
+for(const m of [first,second])for(const field of ['evidenceCommit','cacheMode','historyMode'])assert.ok(!Object.hasOwn(m,field));
 const tap=m=>({status:0,stderr:'',stdout:`TAP version 13\n# Subtest: ${m.test}\nok 1 - ${m.test}\n1..1\n# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n`});
 function gitRead(dir,env,args){const r=original('git',args,{cwd:dir,env,encoding:'utf8',windowsHide:true});assert.equal(r.status,0,r.stderr);return r.stdout.trim();}
 function git(dir,...args){return gitRead(dir,process.env,args);}
