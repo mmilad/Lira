@@ -617,17 +617,34 @@ function encodeContext(snapshot) {
     "noEmit=true","skipLibCheck=true","types=[]","allowJs=false","libReplacement=false",String(q.lib.length),...q.lib,
     String(tsFiles.length),...tsFiles,String(accepted.length),...accepted.flatMap(f=>[f,kinds.get(f),files[f]]),
     String(Object.keys(libs).length),...Object.keys(libs).sort().flatMap(k=>[k,libs[k]])];
-  const encoder = new TextEncoder(), chunks = [];
+  // Count exact UTF-8 bytes before allocating any encoded field or
+  // aggregate. A UTF-16 length guard alone would allow an oversized BMP
+  // string to allocate up to three times the allowed bytes.
+  const lengths = [];
   let size = 0;
   for (const field of fields) {
     if (typeof field !== "string" || !field.isWellFormed()) contextError("Context requires well-formed Unicode");
     if (field.length > contextFieldLimit) contextError("Context field too large");
-    const bytes=encoder.encode(field);
-    if(bytes.length>contextFieldLimit||size+4+bytes.length>contextTotalLimit) contextError("Context encoding too large");
-    chunks.push(bytes);size+=4+bytes.length;
+    let n=0;
+    for(let i=0;i<field.length;i++){
+      const c=field.charCodeAt(i);
+      if(c<=0x7f)n+=1;
+      else if(c<=0x7ff)n+=2;
+      else if(c>=0xd800&&c<=0xdbff){n+=4;i++;} // well-formed pair already proved
+      else n+=3;
+      if(n>contextFieldLimit)contextError("Context field too large");
+    }
+    if(n>contextTotalLimit-size-4)contextError("Context encoding too large");
+    lengths.push(n);size+=4+n;
   }
-  const out=new Uint8Array(size), view=new DataView(out.buffer);let offset=0;
-  for(const bytes of chunks){view.setUint32(offset,bytes.length);offset+=4;out.set(bytes,offset);offset+=bytes.length;}
+  const encoder=new TextEncoder(),out=new Uint8Array(size),view=new DataView(out.buffer);let offset=0;
+  for(const [i,field]of fields.entries()){
+    const n=lengths[i];view.setUint32(offset,n);offset+=4;
+    const {read,written}=encoder.encodeInto(field,out.subarray(offset,offset+n));
+    if(read!==field.length||written!==n)contextError("Context encoding length changed");
+    offset+=n;
+  }
+  if(offset!==size)contextError("Context framing length changed");
   return out;
 }
 const rowSpan = n => ({file:key(n.getSourceFile().fileName), start:n.getStart(), end:n.end});

@@ -25,7 +25,7 @@ function independentDigest(input) {
 }
 function project(input){return api.compareNativeImports({files:input.files,entry:input.entry,compiler:input.compiler});}
 function deepFrozen(v){if(v&&typeof v==='object'){assert.ok(Object.isFrozen(v));for(const child of Object.values(v))deepFrozen(child);}}
-test('internal immutable supplied-map identity and same-program finite Row capture evidence fail closed without changing public standalone replay',async()=>{
+test('internal immutable supplied-map identity and same-program finite Row capture evidence fail closed without changing public standalone replay',async t=>{
  const base=make(), wrong=make(bad), missing=make(null), publicBase=project(base), publicBad=project(wrong), publicMissing=project(missing);
  assert.equal(Object.keys(librarySources()).length,57);assert.equal(hash(JSON.stringify(Object.keys(librarySources()).sort().map(k=>[k,hash(librarySources()[k])]))),'d4e36541002745e554cd7906394f1226fa8c48645a0036847120e0a27691afde');
  assert.deepEqual(publicBase.edges,publicBad.edges);assert.deepEqual(publicBase.bindings,publicBad.bindings);assert.deepEqual(publicBase.diagnostics,[]);assert.deepEqual(publicBad.diagnostics.map(({code,file,start,end})=>[code,file,start,end]),[[2322,'app.mts',109,115]]);assert.deepEqual(publicMissing.diagnostics.map(({code,file,start,end})=>[code,file,start,end]),[[2307,'app.mts',25,36]]);assert.equal(publicBase.omissions.length,0);assert.equal(publicBad.omissions.length,0);assert.equal(publicMissing.omissions.length,1);
@@ -71,10 +71,40 @@ test('internal immutable supplied-map identity and same-program finite Row captu
  const nestedGetter=make();Object.defineProperty(nestedGetter.compiler,'strict',{enumerable:true,get(){getterReads++;return true;}});malformed.push(nestedGetter);
  for(const input of malformed){const r=await proveInternalRowDependency(input);assert.equal(r.status,'refused');assert.equal(r.reason,'invalid-context');assert.equal(r.digest,undefined);}
  assert.equal(getterReads,0);assert.equal((await proveInternalRowDependency(base,'bad')).reason,'invalid-context');
+ // A multibyte field can exceed the byte limit even though its UTF-16
+ // length is below it; the aggregate must also be checked before either
+ // encoding or hashing. Observe calls, without replacing the proof logic.
+ const methods=[[TextEncoder.prototype,'encode'],[TextEncoder.prototype,'encodeInto'],[Object.getPrototypeOf(crypto.subtle),'digest']];
+ const saved=methods.map(([obj,key])=>Object.getOwnPropertyDescriptor(obj,key));let encodings=0;
+ try{
+  for(const [obj,key]of methods)Object.defineProperty(obj,key,{...Object.getOwnPropertyDescriptor(obj,key),value(){encodings++;throw Error('oversize must refuse before encoding/digest');}});
+  const bmp='€'.repeat(6*1024*1024),ascii='x'.repeat(16*1024*1024);
+  for(const files of [{...base.files,'dep.mts':bmp},{...base.files,'a.mts':ascii,'b.mts':ascii,'c.mts':ascii,'d.mts':ascii}]){
+   assert.deepEqual(await proveInternalRowDependency({...base,files}),{status:'refused',reason:'invalid-context'});
+  }
+  assert.equal(encodings,0);
+ }finally{for(const [i,[obj,key]]of methods.entries())Object.defineProperty(obj,key,saved[i]);}
+ assert.deepEqual(await proveInternalRowDependency(base),positive);
  const renamed={...make(),files:{'app.mts':app.replaceAll('Row','RecordValue').replaceAll('row','r').replaceAll('start','offset').replaceAll('helper','h'),'dep.mts':good.replaceAll('Row','RecordValue').replaceAll('start','offset')}};
  assert.equal((await proveInternalRowDependency(renamed)).status,'proved');
  for(const [source,dep]of [[app.replace('row.start+x','x+x'),good],[app.replace('helper(1)','helper(2)'),good],[app.replace('row.start+x','row.start-x'),good],[app.replace('row.start+x','row.start+1'),good],[app.replace('function helper(x:number)','function helper(row:number)'),good],[app,good.replace('start:','readonly start:')],[app,good.replace('start:','start?:')],[app,good.replace('number','any')],[app,good.replace('number','unknown')],[app,good.replace('interface Row','interface Row<T>')],[app.replace('import type','import'),good],[app.replace('function helper','async function helper'),good]]){
   const r=await proveInternalRowDependency({...make(),files:{'app.mts':source,'dep.mts':dep}});assert.equal(r.status,'refused',source+' '+dep);
  }
  assert.deepEqual(project(base),publicBase);assert.deepEqual(project(wrong),publicBad);assert.deepEqual(project(missing),publicMissing);
+ // The strict hosted gate supplies its verified executable and Playwright
+ // location. Require actual browser proof in that environment, not a skip
+ // or an assumption from Node/Deno SDK conformance.
+ if(process.env.LIRA_CHROMIUM){
+  const {createRequire}=await import('node:module'),{once}=await import('node:events'),{playgroundServer}=await import('../../tools/serve.mjs');
+  const {chromium}=createRequire(import.meta.url)('playwright');
+  const browser=await chromium.launch({executablePath:process.env.LIRA_CHROMIUM});t.after(()=>browser.close());
+  const server=playgroundServer().listen(0,'127.0.0.1');t.after(()=>server.close());await once(server,'listening');
+  const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);
+  const actual=await page.evaluate(async inputs=>{
+   const {proveInternalRowDependency}=await import('/tools/bidirectional/native-project.mjs');
+   return {secure:isSecureContext,crypto:typeof globalThis.crypto?.subtle?.digest,results:await Promise.all(inputs.map(x=>proveInternalRowDependency(x)))};
+  },[base,wrong,missing]);
+  assert.equal(actual.secure,true);assert.equal(actual.crypto,'function');assert.deepEqual(actual.results,[positive,negative,unresolved]);
+  t.diagnostic('actual Chromium '+browser.version()+' secure-context private Row proof complete GOOD/BAD/missing objects equal Node');
+ }else t.diagnostic('private Chromium probe requires explicit LIRA_CHROMIUM; not run in this environment');
 });
