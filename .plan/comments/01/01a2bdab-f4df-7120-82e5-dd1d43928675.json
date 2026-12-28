@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bdab-f4df-7120-82e5-dd1d43928675",
+  "ticketId": "01a2bda9-05f3-7d02-a0e8-8bb9b15ce6b4",
+  "body": "Team handoff | implementation | Dot | independent reviewer | Dot sole author of the three approved existing FUNC-02 evidence rows after this shared claim is integrated. Base develop2a3a8d00ded30502c204467bcadc0ff14a33ee92/tree d9665a5db69cec22637e14d8f8136038eaf8e19e, reviewed plan PR277 merged, prior ticket todo/lease null and no competing owner. Planned branch dot/lira-275-callable-evidence; no matrix/product edits yet. Optional/rest eight scoped native axes, default adds only scoped facts; no new tests or runtime/project/portable/general signature expansion. Independent exact evidence review and hosted gate required before closure.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T17:21:32.895Z"
+}
