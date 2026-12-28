@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 43,
+  "schemaVersion": 44,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -17,8 +17,8 @@
     },
     {
       "path": "tools/ts_feature_receipts.mjs",
-      "blob": "03a20c52857a545d191e8a9e488bd93211ffdb43",
-      "originCommit": "0642a1c19bc6816d4158a63633143f6e9e975b17"
+      "blob": "2a41c3ff71211a3caf4570e5aa2cd53af6f54327",
+      "originCommit": "64d75176119aebbb566fa6c9ba7b7e841ef178e0"
     },
     {
       "path": "tools/ts_matrix_git_facts.mjs",
@@ -276,8 +276,8 @@
         },
         {
           "path": "tools/emitters.mjs",
-          "blob": "96c1b5d2c06f7c82a54e7153ad18a07c51d85537",
-          "originCommit": "95825c795344115d104e7d2f787524ef938101d3"
+          "blob": "a3079d3c7c65f4f01da7fb975f1861b7e7824bf3",
+          "originCommit": "b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78"
         },
         {
           "path": "tools/bidirectional/ts-type-spelling.mjs",
@@ -1326,6 +1326,28 @@
         "path": "tools/ts_project_gate.mjs",
         "blob": "fb7d0d8aca97296814a4cd83e3bc098d12692c94",
         "originCommit": "ac0aa78dfbcfb86a3515116310722c2e8bfe3297"
+      }
+    ]
+  },
+  "previousSchema43": {
+    "schemaVersion": 43,
+    "registryCommit": "6253deaf89bbbf75b62a99687eb450be59a9f3bb",
+    "registryBlob": "33acb765a278419a1a0c01bd690a8b6d81161632",
+    "policyDigest": "e36ac91fe44bc4b266a76754a3fcc8e07bb5ba9566f0d4fd4f5126144f22cfb1",
+    "manifestVersion": 16,
+    "manifestDigest": "ffb453e264770922a8f7d535ff3fd79bd0979ba9efb09fd679bfaa0d4f6192cd",
+    "supersededPins": [
+      {
+        "scope": "shared",
+        "path": "tools/ts_feature_receipts.mjs",
+        "blob": "03a20c52857a545d191e8a9e488bd93211ffdb43",
+        "originCommit": "0642a1c19bc6816d4158a63633143f6e9e975b17"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/emitters.mjs",
+        "blob": "96c1b5d2c06f7c82a54e7153ad18a07c51d85537",
+        "originCommit": "95825c795344115d104e7d2f787524ef938101d3"
       }
     ]
   }
