@@ -84,11 +84,14 @@ export const hasNativeAnyCatch=n=>contains(n,isNativeAnyCatchShape);
 // LIRA-283: exact retained switch is independent of every older read lane.
 export const nativeSwitchReadMode=Symbol("checked native retained switch reader");
 export const nativeStringSwitchReadMode=Symbol("checked native retained string switch reader");
-function isNativeSwitchShape(v,labelType){
+export const nativeMemberSwitchReadMode=Symbol("checked native retained member switch reader");
+function isNativeSwitchShape(v,labelType,member=false){
   const block=v.caseBlock,selector=v.selector;
   const ref=x=>objectNode(x)&&Object.keys(x).length===2&&x.kind==="ref"&&identifierToken(x.name);
+  const memberSelector=objectNode(selector)&&Object.keys(selector).length===2&&selector.kind==="member"&&Array.isArray(selector.parts)&&selector.parts.length===2&&identifierToken(selector.parts[0])&&typeof selector.parts[1]==="string"&&selector.parts[1].length>0;
+  const directSelector=ref(selector)||objectNode(selector)&&Object.keys(selector).length===3&&selector.kind==="call"&&ref(selector.callee)&&Array.isArray(selector.args)&&selector.args.length===0;
   if(v.op!=="ts.switch"||Object.keys(v).length!==4||typeof v.text!=="string"||!v.text.trim()||
-     !(ref(selector)||objectNode(selector)&&Object.keys(selector).length===3&&selector.kind==="call"&&ref(selector.callee)&&Array.isArray(selector.args)&&selector.args.length===0)||
+     !(member?memberSelector:directSelector)||
      !objectNode(block)||Object.keys(block).length!==1||!Array.isArray(block.clauses)||!block.clauses.length)return false;
   const seen=new Set();let defaultSeen=false;
   return block.clauses.every(c=>{
@@ -103,11 +106,12 @@ function isNativeSwitchShape(v,labelType){
        t.kind!=="literal"||t.type!==labelType||
        (labelType==="number"?(!Number.isSafeInteger(t.value)||t.value<0):typeof t.value!=="string")||seen.has(t.value))return false;
     seen.add(t.value);return true;
-  })&&(labelType==="number"||seen.size>0);
+  })&&(!member&&labelType==="number"||seen.size>0);
 }
 export const hasNativeNumericSwitch=n=>contains(n,v=>isNativeSwitchShape(v,"number"));
 export const hasNativeStringSwitch=n=>contains(n,v=>isNativeSwitchShape(v,"string"));
-export const hasNativeSwitch=n=>hasNativeNumericSwitch(n)||hasNativeStringSwitch(n);
+export const hasNativeMemberSwitch=n=>contains(n,v=>isNativeSwitchShape(v,"number",true)||isNativeSwitchShape(v,"string",true));
+export const hasNativeSwitch=n=>hasNativeNumericSwitch(n)||hasNativeStringSwitch(n)||hasNativeMemberSwitch(n);
 
 
 export function isMixedRuntimeDefaultImportShape(v){
@@ -354,7 +358,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;
