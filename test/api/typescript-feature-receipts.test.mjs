@@ -6,7 +6,7 @@ import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { manifest, manifest11, manifest12, manifest13, manifest14, manifest15, MANIFEST_VERSION, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
+import { manifest, manifest11, manifest12, manifest13, manifest14, manifest15, manifest16, MANIFEST_VERSION, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -71,18 +71,18 @@ test('bounded deterministic batches reject duplicate, empty, nonliteral and unkn
   assert.equal(run(['run-batch',current()]),2);assert.equal(out.length,0);
 });
 test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earlier mappings intact',()=>{
-  const p0=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
+  const p0=manifest16.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
   assert.equal(p0.length,9);const repin=selectMapping('API-04.graph-native-separate');
   assert.equal(repin.evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(repin.fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
   const previous=spawnSync('git',['rev-parse','5dbd27499d7cb4ae83aa12435bc17261672f872a:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(previous.status,0);assert.equal(previous.stdout.trim(),'ed366791f0d64d1995405fbd67ba5785ce183df0');
-  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,16);
+  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,17);
   assert.doesNotThrow(()=>assertFixture(root,current(),repin));const old=spawnSync('git',['rev-parse','1600392e170ba7e01ddbbc424d26e41aaecfe227:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(old.status,0);assert.equal(old.stdout.trim(),'e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c');
-  assert.equal(manifest.slice(12,24).filter(x=>x===repin||p0.includes(x)||["FUNC-01.function","CLASS-01.accessor"].includes(x.caseId)&&x.evidenceCommit==='b772acc2fed0a160d4b9cdefa96e8d42e9782675').length,12);assert.ok(manifest.length>=24);
+  assert.equal(manifest16.slice(12,24).filter(x=>x===repin||p0.includes(x)||["FUNC-01.function","CLASS-01.accessor"].includes(x.caseId)&&x.evidenceCommit==='b772acc2fed0a160d4b9cdefa96e8d42e9782675').length,12);assert.ok(manifest.length>=24);
   assert.deepEqual(manifest.slice(0,12).map(x=>x.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-03.namespace-reexport','MOD-03.star-reexport','FUNC-02.parameter-property','STMT-02.c-style-for','STMT-02.per-iteration-let','TYPE-06.keyof','TYPE-06.indexed-access']);
   const pinned=spawnSync('git',['rev-parse',p0[0].evidenceCommit+'^'],{cwd:root,encoding:'utf8'});
   assert.equal(pinned.status,0,pinned.stderr);
   assert.throws(()=>assertFixture(root,pinned.stdout.trim(),p0[0]),/not an ancestor/);
-  for(const entry of p0)assert.doesNotThrow(()=>assertFixture(root,current(),entry),entry.caseId);
+  for(const entry of p0)assert.doesNotThrow(()=>assertFixture(root,current(),selectMapping(entry.caseId)),entry.caseId);
   assert.throws(()=>assertFixture(root,current(),{...p0[0],evidenceCommit:current()}),/allowlisted object/);
   const head=current(), oldEnv=process.env.GIT_DIR;
   try {process.env.GIT_DIR=join(root,'does-not-exist');assert.doesNotThrow(()=>assertFixture(root,head,p0[0]));}
@@ -108,9 +108,9 @@ test('a stale later fixture prevents all execution, not just partial batch outpu
 
 test('second P0 evidence batch appends exact ancestral cases without duplicating previous mappings',()=>{
   const base='62ab6bd7ddf407093e65f257a0c31112d19235a3', next=manifest.slice(24,36);
-  const old=manifest.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227');
-  assert.equal(old.length,9);assert.equal(next.length,12);assert.equal(next.filter(x=>x.evidenceCommit===base).length,8);assert.deepEqual(next.filter(x=>x.evidenceCommit!==base).map(x=>x.caseId),["FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);assert.equal(manifest[23].caseId,'API-04.graph-native-separate');assert.equal(manifest[23].evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(manifest[23].fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
-  assert.deepEqual(manifest.slice(24,36),next);
+  const old=manifest16.filter(x=>x.evidenceCommit==='1600392e170ba7e01ddbbc424d26e41aaecfe227'), historical=manifest16.slice(24,36);
+  assert.equal(old.length,9);assert.equal(next.length,12);assert.equal(historical.filter(x=>x.evidenceCommit===base).length,8);assert.deepEqual(historical.filter(x=>x.evidenceCommit!==base).map(x=>x.caseId),["FUNC-01.getter","FUNC-01.setter","API-02.lexical-target","API-02.opaque-unverified"]);assert.equal(manifest[23].caseId,'API-04.graph-native-separate');assert.equal(manifest[23].evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(manifest[23].fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
+  assert.deepEqual(historical.map(x=>x.caseId),next.map(x=>x.caseId));
   assert.deepEqual(next.map(x=>x.caseId),['FUNC-01.method','FUNC-01.constructor','FUNC-01.getter','FUNC-01.setter','CLASS-01.instance-field','CLASS-01.method','API-01.versioned-schema','API-01.explicit-migration-refusal','API-02.lexical-target','API-02.lexical-capture','API-02.stable-symbols','API-02.opaque-unverified']);
   const catalog=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));
   for(const entry of next){
@@ -121,7 +121,7 @@ test('second P0 evidence batch appends exact ancestral cases without duplicating
   const parent=spawnSync('git',['rev-parse',base+'^'],{cwd:root,encoding:'utf8'});
   assert.equal(parent.status,0,parent.stderr);
   assert.throws(()=>assertFixture(root,parent.stdout.trim(),next[0]),/not an ancestor/);
-  assert.deepEqual(selectBatch([next[11].caseId,old[0].caseId,next[0].caseId]),[old[0],next[0],next[11]]);
+  assert.deepEqual(selectBatch([next[11].caseId,old[0].caseId,next[0].caseId]),[selectMapping(old[0].caseId),next[0],next[11]]);
 });
 
 test('module P0 receipt batch appends exact ancestral cases and admits only two fixed single-quote declarations',()=>{
@@ -289,7 +289,7 @@ test('module cycle receipt appends one fixed map without changing previous cache
 
 test('manifest 12 changes only the strengthened date-fns receipt and preserves the exact manifest 11 history',()=>{
  const old=manifest11.find(x=>x.caseId==='API-04.closed-real-maps'),now=manifest12.find(x=>x.caseId===old.caseId);
- assert.equal(MANIFEST_VERSION,16);
+ assert.equal(MANIFEST_VERSION,17);
  assert.equal(createHash('sha256').update(JSON.stringify(manifest11)).digest('hex'),'9c36517ffe90b2bb12098135bffa7b8bb5aa0f91b9c960f481951208647b418d');
  assert.equal(createHash('sha256').update(JSON.stringify(manifest12)).digest('hex'),'037e572b240bee39be088be40c36a35091d8ece2c3ec07d41629e16a642ca4bd');
  assert.deepEqual(manifest.map(m=>m.caseId),manifest11.map(m=>m.caseId));
@@ -349,9 +349,9 @@ test('manifest 14 preserves exact manifest 13 while strengthening only computed 
  // Manifest16 changes only two actual cache-gate pins, not any fixture,
  // compiler basis, assertion, axis, ordering or historical execution record.
  const mixedOrigin='95825c795344115d104e7d2f787524ef938101d3',mixedGate='f6ca7ab80e9e1f3b6ae2ffb3d835b6adb90f7c6a';
- assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'2722d4c339f5b1f41f658f71b837c10512094729f928f5c1444a1ac3cb068b5e');
- assert.equal(manifest.length,49);assert.deepEqual(manifest.map(m=>[m.caseId,m.fixture,m.fixtureBlob,m.evidenceCommit]),manifest15.map(m=>[m.caseId,m.fixture,m.fixtureBlob,m.evidenceCommit]));
- const successor=manifest.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest15[i]));
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest16)).digest('hex'),'2722d4c339f5b1f41f658f71b837c10512094729f928f5c1444a1ac3cb068b5e');
+ assert.equal(manifest16.length,49);assert.deepEqual(manifest16.map(m=>[m.caseId,m.fixture,m.fixtureBlob,m.evidenceCommit]),manifest15.map(m=>[m.caseId,m.fixture,m.fixtureBlob,m.evidenceCommit]));
+ const successor=manifest16.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest15[i]));
  assert.deepEqual(successor.map(m=>m.caseId),['API-04.frozen-slices','API-04.closed-real-maps']);
  for(const m of successor){
   const prior=manifest15.find(x=>x.caseId===m.caseId);
@@ -368,4 +368,21 @@ test('manifest 14 preserves exact manifest 13 while strengthening only computed 
   assert.equal(refreshed,1);assert.deepEqual({...m,ancillaryPins:pins},prior);
  }
  const mixedOID=spawnSync('git',['rev-parse',mixedOrigin+':tools/ts_project_gate.mjs'],{cwd:root,encoding:'utf8'});assert.equal(mixedOID.status,0);assert.equal(mixedOID.stdout.trim(),mixedGate);
+ // Manifest17 renews only five class fixture references on the actual reviewed
+ // product ancestor; all earlier mapping records and the other 44 stay exact.
+ const heritageOrigin='b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78',heritageFixture='74ef494bbf5851288ce99f00d4e5a11b1a8364e2',heritagePath='test/api/generic-classes.test.mjs';
+ const oldFixture='e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a';
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'2bb79c98066a211e334c4ce9ececc9c6b3ac68f0c1479543fe951e16a97c65e0');
+ assert.equal(manifest.length,49);const renewed=manifest.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest16[i]));
+ assert.deepEqual(renewed.map(m=>m.caseId),['CLASS-01.static-field','CLASS-01.constructor','FUNC-01.method','CLASS-01.instance-field','CLASS-01.method']);
+ for(const m of renewed){
+  const prior=manifest16.find(x=>x.caseId===m.caseId);assert.equal(prior.fixtureBlob,oldFixture);assert.equal(m.fixture,heritagePath);
+  assert.equal(m.fixtureBlob,heritageFixture);assert.equal(m.evidenceCommit,heritageOrigin);
+  assert.deepEqual({...m,fixtureBlob:prior.fixtureBlob,evidenceCommit:prior.evidenceCommit},prior);
+  assert.throws(()=>assertFixture(root,current(),prior),/allowlisted object/);assert.doesNotThrow(()=>assertFixture(root,current(),m));
+  const ancestor=spawnSync('git',['rev-parse',heritageOrigin+'^'],{cwd:root,encoding:'utf8'});assert.equal(ancestor.status,0);assert.throws(()=>assertFixture(root,ancestor.stdout.trim(),m),/not an ancestor/);
+ }
+ const oid=(rev)=>{const r=spawnSync('git',['rev-parse',rev+':'+heritagePath],{cwd:root,encoding:'utf8'});assert.equal(r.status,0);return r.stdout.trim();};
+ assert.equal(oid(heritageOrigin),heritageFixture);assert.equal(oid('eabcc29bea93738ec4cba22fc425c4031a53fc51'),oldFixture);
+
 });
