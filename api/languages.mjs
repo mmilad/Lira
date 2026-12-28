@@ -4,7 +4,7 @@
 import { defineLanguage } from "./language-registry.mjs";
 import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { checkedTypeScriptReaderOptions, hasNativeClassExtends, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
+import { checkedTypeScriptReaderOptions, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
@@ -75,10 +75,10 @@ const typescriptWriter = { target: "ts", extension: "ts", code: true,
     // exact generated compiler spans are available from the unmarked output,
     // including individual declarators and nested children. Never feed trace
     // marker characters into the TypeScript compiler or invent child offsets.
-    if (hasNativeDeclarationProjection(ir)||hasNativeClassExtends(ir)) {
+    if (hasNativeDeclarationProjection(ir)||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)) {
       const generated = native?.reimport(ir, code);
       if (!generated || !equalData(ir, generated.ir)) return null;
-      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
+      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
       return generatedMap(generated.spans, reconstructed ? {} : spans);
     }
     return tracedMap(context, code, () => profile === "typescript" ? emitTypeScript(ir)
