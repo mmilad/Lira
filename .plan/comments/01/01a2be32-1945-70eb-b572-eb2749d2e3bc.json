@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2be32-1945-70eb-b572-eb2749d2e3bc",
+  "ticketId": "01a2be2e-c605-7a55-bf79-8292aad7908e",
+  "body": "Dot claims the exclusive ordinary implementation lease for exact approved LIRA279 after PR289 merged published develop ebde26a0c04f5bd828ab623b50a6ca209cfc3d84/tree 9aa897c713de453a1685cddff1ee8e035d99e85d. No product/test/matrix/pin changes in this lease handoff; all five criteria remain unmet. Core product/test only after this lease is independently reviewed and actually shared on develop, then separately measured pin successors if needed and scoped matrix evidence after independent review. Exact bounded same-file ordinary generic extends only with real compiler identity and older checked modes preserved; no external project/SDK/DSL or other language authority. No competing live claimant; independent review and exact hosted gate required before closure.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T19:48:04.038Z"
+}
