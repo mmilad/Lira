@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bdfb-9129-7273-b972-86645bf3cf4d",
+  "ticketId": "01a2bdf8-3a46-7a72-a0d0-3b5110a46e1d",
+  "body": "Team handoff | evidence implementation claimed | Dot | independent reviewer after exact matrix-only candidate | Dot to record only four independently reviewed FUNC-04 generic-function/generic-method/constraint/default-type-param rows after this shared claim merges. Actual published develop ce2da29be27ac7bed5a554a44be3c445bc351fb3/tree0a95c7a771ed546802e2fc7bbcc39f53495a4b52; plan PR283 actually merged. All five criteria remain unmet; exact prior Gate93 1379 tests and matrix177 declared-only; no new tests, product, pins, receipt, schema, profile, SDK or CI changes. No competing LIRA-277 owner; LIRA33/27 distinct unassigned research and unrelated Codex164 lease expired. Independent exact named evidence/matrix review and hosted gate required before closure.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T18:48:30.249Z"
+}
