@@ -2068,14 +2068,14 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
   // source-level global declaration competes with it. Require the exact
   // intrinsic declaration set and independently exclude those binders.
   function exactLibrarySymbol(sym,name,expected){const ds=sym?.declarations;return sym?.name===name&&ds?.length===expected.length&&expected.every(([f,k,start,end])=>ds.filter(x=>x.getSourceFile().fileName===f&&x.kind===k&&x.getStart()===start&&x.end===end).length===1);}
-  function competingGlobal(statements,name,global){
+  function competingGlobal(statements,name,global,typeOnly=false){
     const named=id=>!!id&&ts.isIdentifier(id)&&id.text===name;
     return statements.some(st=>{
-      if(ts.isModuleDeclaration(st)&&(st.flags&ts.NodeFlags.GlobalAugmentation)&&st.body&&ts.isModuleBlock(st.body))return competingGlobal(st.body.statements,name,true);
+      if(ts.isModuleDeclaration(st)&&(st.flags&ts.NodeFlags.GlobalAugmentation)&&st.body&&ts.isModuleBlock(st.body))return competingGlobal(st.body.statements,name,true,typeOnly);
       if(!global)return false;
       if(ts.isTypeAliasDeclaration(st)||ts.isInterfaceDeclaration(st)||ts.isClassDeclaration(st)||ts.isEnumDeclaration(st)||ts.isModuleDeclaration(st))return named(st.name);
-      if(ts.isVariableStatement(st))return st.declarationList.declarations.some(d=>bindingNames(d.name).some(named));
-      if(ts.isFunctionDeclaration(st))return named(st.name);
+      if(!typeOnly&&ts.isVariableStatement(st))return st.declarationList.declarations.some(d=>bindingNames(d.name).some(named));
+      if(!typeOnly&&ts.isFunctionDeclaration(st))return named(st.name);
       return false;
     });
   }
@@ -2138,6 +2138,10 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [strictB
     // array throw shape, not an admission of new control or error grammar.
     if(body.statements.length===2){const g=body.statements[0],gm=model.body[0],e=g?.expression,cm=gm?.condition,th=g?.thenStatement?.statements?.[0],tm=gm?.then?.[0],ne=th?.expression,es=ne?.expression,vd=es&&checker.getSymbolAtLocation(es)?.valueDeclaration;
       if(!ts.isIfStatement(g)||g.parent!==body||g.elseStatement||gm.op!=="if"||gm.else!==null||!exactElseChildSite(g,gm)||!e||!ts.isBinaryExpression(e)||!real(e.operatorToken,K.EqualsEqualsEqualsToken,"===")||cm.kind!=="ts.grouped_binary"||cm.operator!=="==="||!length(e.left,cm.left)||!lit(e.right,cm.right,"0",0)||g.thenStatement.statements.length!==1||!th||!ts.isThrowStatement(th)||!mapped(th,tm)||tm.op!=="throw"||!ne||!ts.isNewExpression(ne)||!real(es,K.Identifier,"Error")||ne.typeArguments||ne.arguments?.length!==1||ne.arguments.hasTrailingComma||!ts.isStringLiteral(ne.arguments[0])||!mapped(ne.arguments[0],tm.value)||tm.value.kind!=="literal"||tm.value.type!=="string"||tm.value.value!==ne.arguments[0].text||!vd||vd.getSourceFile().fileName!==L||vd.getStart()!==44357||vd.end!==44380||!exactLibrarySymbol(checker.getSymbolAtLocation(es),"Error",[[L,I,44136,44214],[L,V,44357,44380],["lib.es2022.error.d.ts",I,942,982]])||competingGlobal(file.statements,"Error",!ts.isExternalModule(file)))return null;
+      // An intrinsic Error value alone is not proof of the selected new
+      // signature: recovery/augmentation of ErrorConstructor can alter it.
+      const error=checker.getSymbolAtLocation(es),ct=vd.type,ctor=ct&&ts.isTypeReferenceNode(ct)&&checker.getSymbolAtLocation(ct.typeName),sig=checker.getResolvedSignature(ne),sd=sig?.declaration,returned=sig&&checker.getReturnTypeOfSignature(sig);
+      if(!exactLibrarySymbol(ctor,"ErrorConstructor",[[L,I,44216,44343],["lib.es2022.error.d.ts",I,984,1128]])||competingGlobal(file.statements,"ErrorConstructor",!ts.isExternalModule(file),true)||checker.resolveName("ErrorConstructor",ct,ts.SymbolFlags.Type,false)!==ctor||checker.resolveName("Error",es,ts.SymbolFlags.Value,false)!==error||typeOf(es).symbol!==ctor||!sd||sd.kind!==K.ConstructSignature||sd.getSourceFile().fileName!=="lib.es2022.error.d.ts"||sd.getStart()!==1017||sd.end!==1071||!ctor.declarations.includes(sd.parent)||!sd.type||!ts.isTypeReferenceNode(sd.type)||checker.getSymbolAtLocation(sd.type.typeName)!==error||returned?.flags!==ts.TypeFlags.Object||returned.symbol!==error||typeOf(ne)!==returned)return null;
     }
     if(!ret||!ts.isReturnStatement(ret)||ret.parent!==body||!mapped(ret,rm)||rm.op!=="return"||!list||!ts.isArrayLiteralExpression(list)||list.parent!==ret||list.elements.length!==2||list.elements.hasTrailingComma||!mapped(list,lm)||lm.kind!=="list"||lm.elements?.length!==2)return null;
     const [call,ix]=list.elements,[cm,im]=lm.elements,sc=ret.getChildren(file),lc=list.getChildren(file),ll=lc[1]?.getChildren(file);
