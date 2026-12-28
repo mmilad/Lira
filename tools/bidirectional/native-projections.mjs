@@ -242,6 +242,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
     options[strictOverloadBareCallReadMode]=ir.module.tsTrivia?.overloadBareCallSyntax===strictOverloadBareCallProfile;
     options[strictOverloadBareCallHeadReadMode]=ir.module.tsTrivia?.overloadBareCallHeadSyntax===strictOverloadBareCallHeadProfile;
     options[strictDirectElseChildReadMode]=ir.module.tsTrivia?.elseChildSyntax===strictDirectElseChildProfile;
+    options[strictCleanComparatorChainReadMode]=ir.module.tsTrivia?.cleanComparatorChainSyntax===strictCleanComparatorChainProfile;
     options[strictReturnedListGroupingReadMode]=ir.module.tsTrivia?.returnedListGroupingSyntax===strictReturnedListGroupingProfile;
     options[strictArrayLengthElseReadMode]=ir.module.tsTrivia?.arrayLengthElseSyntax===strictArrayLengthElseProfile;
     options[strictGenericForOfComparatorReadMode]=ir.module.tsTrivia?.genericForOfComparatorSyntax===strictGenericForOfComparatorProfile;
@@ -392,6 +393,8 @@ export const strictDirectElseChildProfile="direct-else-child-v1";
 export const strictDirectElseChildReadMode=Symbol("checked direct else child ownership");
 // Consecutive direct edges are a separate profile, not an extension of the
 // historical single-edge reader. Candidates still use the same private brand.
+export const strictCleanComparatorChainProfile="clean-comparator-chain-v1";
+export const strictCleanComparatorChainReadMode=Symbol("checked clean comparator chain reader");
 export const strictReturnedListGroupingProfile="returned-list-slice-index-groups-v1";
 export const strictReturnedListGroupingReadMode=Symbol("checked returned list grouping family");
 export const strictArrayLengthElseProfile="direct-else-generic-array-length-v1";
