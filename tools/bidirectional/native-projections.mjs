@@ -6,7 +6,7 @@
 const objectNode = n => !!n && typeof n === "object";
 const callableExpressions = ["ts.native_callable", "ts.generator_expression", "ts.yield", "ts.iife", "ts.iife_chain", "ts.await"];
 const groupedDeclarations = ["ts.variable_group", "ts.nested_function"];
-const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace", "ts.lexical_block"];
+const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace", "ts.lexical_block", "ts.switch"];
 const exactExpressions = ["ts.template", "ts.unary_plus", ...callableExpressions];
 const inferenceStatements = [...exactStatements, "ts.computed_member"];
 const constructorStatements = [...groupedDeclarations, "ts.native_expression_statement"];
@@ -80,6 +80,30 @@ export const hasNativeUnknownCatch=n=>contains(n,isNativeUnknownCatchShape);
 export const nativeAnyCatchReadMode=Symbol("checked native any catch reader");
 export const isNativeAnyCatchShape=v=>isNativeTypedCatchShape(v,"ts.any");
 export const hasNativeAnyCatch=n=>contains(n,isNativeAnyCatchShape);
+
+// LIRA-283: exact retained switch is independent of every older read lane.
+export const nativeSwitchReadMode=Symbol("checked native retained switch reader");
+function isNativeSwitchShape(v){
+  const block=v.caseBlock,selector=v.selector;
+  const ref=x=>objectNode(x)&&Object.keys(x).length===2&&x.kind==="ref"&&identifierToken(x.name);
+  if(v.op!=="ts.switch"||Object.keys(v).length!==4||typeof v.text!=="string"||!v.text.trim()||
+     !(ref(selector)||objectNode(selector)&&Object.keys(selector).length===3&&selector.kind==="call"&&ref(selector.callee)&&Array.isArray(selector.args)&&selector.args.length===0)||
+     !objectNode(block)||Object.keys(block).length!==1||!Array.isArray(block.clauses)||!block.clauses.length)return false;
+  const seen=new Set();let defaultSeen=false;
+  return block.clauses.every(c=>{
+    if(!objectNode(c)||!Array.isArray(c.body)||!c.body.every((s,i)=>objectNode(s)&&
+      (s.op==="call"||s.op==="return"&&i===c.body.length-1||s.op==="ts.switch_break"&&Object.keys(s).length===1&&i===c.body.length-1)))return false;
+    if(c.kind==="default"){
+      if(defaultSeen||Object.keys(c).length!==2)return false;
+      defaultSeen=true;return true;
+    }
+    const t=c.test;
+    if(c.kind!=="case"||Object.keys(c).length!==3||!objectNode(t)||Object.keys(t).length!==3||
+       t.kind!=="literal"||t.type!=="number"||!Number.isSafeInteger(t.value)||t.value<0||seen.has(t.value))return false;
+    seen.add(t.value);return true;
+  });
+}
+export const hasNativeSwitch=n=>contains(n,isNativeSwitchShape);
 
 
 export function isMixedRuntimeDefaultImportShape(v){
@@ -263,7 +287,7 @@ export const hasNativeDeclarationProjection = n => contains(n, checkedProjection
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
-const asyncProjection = n => n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
+const asyncProjection = n => n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
 export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
@@ -276,6 +300,7 @@ export function nativeCandidateDescriptor(n) {
   if (n.op === "define" && n.kind === "function" && generatorProjection(n))
     return { form: "op", field: "nativeGeneratorText", syntax: "FunctionDeclaration", error: "Missing native generator spelling" };
   if (n.op === "ts.lexical_block") return { form: "op", field: "text", syntax: "Block", error: "Missing native lexical block spelling" };
+  if (n.op === "ts.switch") return { form: "op", field: "text", syntax: "SwitchStatement", error: "Missing native switch spelling" };
   if (n.op === "ts.namespace") return { form: "op", field: "text", syntax: "ModuleDeclaration", error: "Missing native namespace spelling" };
   if (n.op === "ts.native_expression_statement") return { form: "op", field: "text", syntax: "ExpressionStatement", error: "Missing native statement spelling" };
   if (groupedDeclarations.includes(n.op))
@@ -325,7 +350,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeSwitch(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;
