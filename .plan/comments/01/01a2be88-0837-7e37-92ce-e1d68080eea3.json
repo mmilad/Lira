@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2be88-0837-7e37-92ce-e1d68080eea3",
+  "ticketId": "01a2be84-9042-7fb8-8895-1e5ec78f1da8",
+  "body": "DOT: Sole bounded implementation handoff after independently reviewed actual PR295 plan merged bf6e19999fc6e97fd9b7512ece4825e97cab7ab6/tree eaaf23f03f7bbb257f85eba22f267eca5a125395. LIRA32 remains unassigned broader scope, no competing live owner. Scope only native plain own catch(e:unknown) exact existing catch type child, actual compiler binder/source ranges and existing local call links, preserve previous opaque v2/v3 and untyped modes, no widening. Actual simple run subtree rawAst only with unchanged oracle; full source diagnostics, empty cleanup pre-existing formatting discrepancy; callback runtime only finite authored controls, not full AST. Product/test work starts only after independent exact lease review and shared publication; no matrix/schema/pin change until measured independent core review. All five criteria remain unmet.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T21:21:55.767Z"
+}
