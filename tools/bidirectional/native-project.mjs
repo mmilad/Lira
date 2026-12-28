@@ -107,7 +107,7 @@ function checkFiles(files, issues,declarationMode=false) {
   return accepted;
 }
 
-function checkCompiler(compiler, issues) {
+function checkCompiler(compiler, issues, suppliedLibs) {
   if (!compiler || typeof compiler !== "object" || Array.isArray(compiler)) {
     issues.push(refusal("invalid-compiler-options", "Expected compiler: { module, moduleResolution, ... }; both are required.", { option: "compiler" }));
     return null;
@@ -123,7 +123,7 @@ function checkCompiler(compiler, issues) {
     issues.push(refusal("unsupported-compiler-option", `compiler.target must be one of ${Object.keys(TARGETS).join(", ")}.`, { option: "target" }));
   for (const name of BOOLEAN_OPTIONS) if (Object.hasOwn(compiler, name) && typeof compiler[name] !== "boolean")
     issues.push(refusal("unsupported-compiler-option", `compiler.${name} must be a boolean.`, { option: name }));
-  const libs = librarySources();
+  const libs = suppliedLibs ?? librarySources();
   const lib = compiler.lib ?? ["lib.es2022.d.ts"];
   if (!Array.isArray(lib) || !lib.length || new Set(lib).size !== lib.length || !lib.every(l => typeof l === "string" && Object.hasOwn(libs, l)))
     issues.push(refusal("unsupported-compiler-option", `compiler.lib must list distinct pinned library files: ${Object.keys(libs).sort().join(", ")}.`, { option: "lib" }));
@@ -141,8 +141,7 @@ function checkCompiler(compiler, issues) {
 // answer only for map entries (TypeScript sources and package.json files)
 // and the pinned library files, so module and package lookups never leave
 // the supplied map.
-function virtualHost(texts) {
-  const libs = librarySources();
+function virtualHost(texts, libs = librarySources()) {
   const dirs = new Set(["/", LIB.slice(0, -1)]);
   for (const name of texts.keys()) for (let d = name.slice(0, name.lastIndexOf("/")); d; d = d.slice(0, d.lastIndexOf("/"))) dirs.add(d);
   const read = name => {
@@ -162,6 +161,23 @@ function virtualHost(texts) {
     getNewLine: () => "\n", fileExists: n => read(n) !== undefined, readFile: n => read(n),
     directoryExists: d => dirs.has(d.replace(/\/$/, "") || "/"), getDirectories: () => [], realpath: n => n,
   };
+}
+
+// Both the existing comparator and the private context precursor build the
+// actual compiler program from the same admitted paths, kinds and options.
+function projectCompiler(accepted, kinds, files, tsFiles, compiler, libs) {
+  const texts = new Map(accepted.filter(f => kinds.get(f) !== "lira").map(f => [ROOT + f, files[f]]));
+  const host = virtualHost(texts, libs);
+  const program = ts.createProgram({ rootNames: tsFiles.map(f => ROOT + f), options: compiler.options, host });
+  return { program, checker: program.getTypeChecker() };
+}
+function projectDiagnostics(program, tsFiles) {
+  const diagnostics = [...program.getOptionsDiagnostics(), ...program.getGlobalDiagnostics()].map(nativeDiagnostic);
+  for (const file of tsFiles) {
+    const sf = program.getSourceFile(ROOT + file);
+    diagnostics.push(...program.getSyntacticDiagnostics(sf).map(nativeDiagnostic), ...program.getSemanticDiagnostics(sf).map(nativeDiagnostic));
+  }
+  return diagnostics;
 }
 
 // A bounded bare-package name. No package imports, URL/drive path, relative
@@ -319,17 +335,10 @@ export function compareNativeImports(resolve, input) {
   if (input.entry !== undefined) virtualInput.entry = input.entry;
   const virtual = resolve(virtualInput);
 
-  const texts = new Map(accepted.filter(f => kinds.get(f) !== "lira").map(f => [ROOT + f, input.files[f]]));
-  const host = virtualHost(texts);
-  const program = ts.createProgram({ rootNames: tsFiles.map(f => ROOT + f), options: compiler.options, host });
-  const checker = program.getTypeChecker();
+  const { program, checker } = projectCompiler(accepted, kinds, input.files, tsFiles, compiler);
 
   // Native diagnostics, kept apart from the virtual graph.
-  const diagnostics = [...program.getOptionsDiagnostics(), ...program.getGlobalDiagnostics()].map(nativeDiagnostic);
-  for (const file of tsFiles) {
-    const sf = program.getSourceFile(ROOT + file);
-    diagnostics.push(...program.getSyntacticDiagnostics(sf).map(nativeDiagnostic), ...program.getSemanticDiagnostics(sf).map(nativeDiagnostic));
-  }
+  const diagnostics = projectDiagnostics(program, tsFiles);
   const within = (file, start, end) => diagnostics.filter(d => d.file === file && d.start >= start && d.end <= end).map(d => d.code);
   const span = n => {
     const name = n.getSourceFile().fileName, file = key(name);
@@ -533,4 +542,200 @@ export function compareNativeImports(resolve, input) {
       omissions: omissions.length, diagnostics: diagnostics.length },
     virtual,
   };
+}
+
+// LIRA-270, internal precursor only. No public reader, writer or JSON mode
+// consumes this evidence. A context digest identifies input, not attestation.
+const contextDomain = "lira-native-project-context", contextVersion = "1";
+const contextFieldLimit = 16 * 1024 * 1024, contextTotalLimit = 64 * 1024 * 1024, contextFileLimit = 4096;
+function contextError(message) { throw Error(message); }
+// An own-descriptor snapshot; never invoke an ordinary accessor. Proxies
+// can trap descriptor/prototype operations, so no claim of side-effect-free
+// inspection or universal proxy detection is made. Exceptions refuse.
+function dataRecord(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) contextError("Expected plain data record");
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) contextError("Expected plain data record");
+  const descriptors = Object.getOwnPropertyDescriptors(value), result = Object.create(null);
+  for (const name of Reflect.ownKeys(descriptors)) {
+    const d = descriptors[name];
+    if (typeof name !== "string" || !d.enumerable || !Object.hasOwn(d, "value")) contextError("Expected own enumerable string data fields");
+    result[name] = d.value;
+  }
+  return result;
+}
+function dataLibList(value) {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) contextError("Expected plain library array");
+  const descriptors = Object.getOwnPropertyDescriptors(value), length = descriptors.length?.value;
+  if (!Number.isSafeInteger(length) || length < 1 || length > contextFileLimit || Reflect.ownKeys(descriptors).length !== length + 1) contextError("Invalid library array");
+  const list = [];
+  for (let i=0; i<length; i++) {
+    const d = descriptors[String(i)];
+    if (!d?.enumerable || !Object.hasOwn(d, "value") || typeof d.value !== "string") contextError("Expected own library data items");
+    list.push(d.value);
+  }
+  return Object.freeze(list);
+}
+function freezeData(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    for (const v of Object.values(value)) freezeData(v);
+    Object.freeze(value);
+  }
+  return value;
+}
+function immutableContext(input) {
+  // All caller reads finish before the first await. Both hash and compiler
+  // consume the same copied, frozen primitive text/configuration snapshot.
+  const request = dataRecord(input);
+  for (const name of Object.keys(request)) if (!["files","entry","unitPath","compiler"].includes(name)) contextError("Unsupported private context field");
+  if (typeof request.entry !== "string" || typeof request.unitPath !== "string") contextError("Explicit entry and unitPath required");
+  const files = dataRecord(request.files), rawCompiler = dataRecord(request.compiler);
+  if (Object.keys(files).length > contextFileLimit) contextError("Too many context files");
+  for (const text of Object.values(files)) if (typeof text !== "string") contextError("Expected context source text");
+  for (const [name,value] of Object.entries(rawCompiler)) {
+    if (name === "lib") rawCompiler.lib = dataLibList(value);
+    else if (typeof value !== "string" && typeof value !== "boolean") contextError("Expected scalar compiler field");
+  }
+  const libs = Object.freeze(librarySources());
+  const issues = [], accepted = checkFiles(files, issues), compiler = checkCompiler(rawCompiler, issues, libs);
+  if (issues.length || !compiler) contextError("Invalid supplied project admission: " + issues.map(i => i.code).join(", "));
+  const kinds = new Map(accepted.map(f => [f, kindOf(f)])), tsFiles = accepted.filter(f => kinds.get(f) === "ts");
+  for (const file of [request.entry,request.unitPath]) {
+    if (!tsFiles.includes(file) || /\.d\.m?ts$/.test(file)) contextError("Entry and unit must be admitted non-declaration TypeScript roots");
+  }
+  if (ts.version !== "5.9.3") contextError("Unexpected compiler version");
+  return { files: Object.freeze(files), entry: request.entry, unitPath: request.unitPath,
+    accepted: Object.freeze(accepted), kinds, tsFiles: Object.freeze(tsFiles), compiler: freezeData(compiler), libs };
+}
+function encodeContext(snapshot) {
+  const { files, entry, unitPath, accepted, kinds, tsFiles, compiler, libs } = snapshot;
+  const {settings:q}=compiler;
+  // Fixed version-one length framing, exact UTF-8 of well-formed JS strings.
+  // Selected lib option order stays as normalized by the actual compiler.
+  const fields = [contextDomain,contextVersion,ts.version,"legacy",unitPath,"entry-present",entry,
+    q.module,q.moduleResolution,q.target,String(q.strict),String(q.verbatimModuleSyntax),String(q.allowImportingTsExtensions),
+    "noEmit=true","skipLibCheck=true","types=[]","allowJs=false","libReplacement=false",String(q.lib.length),...q.lib,
+    String(tsFiles.length),...tsFiles,String(accepted.length),...accepted.flatMap(f=>[f,kinds.get(f),files[f]]),
+    String(Object.keys(libs).length),...Object.keys(libs).sort().flatMap(k=>[k,libs[k]])];
+  // Count exact UTF-8 bytes before allocating any encoded field or
+  // aggregate. A UTF-16 length guard alone would allow an oversized BMP
+  // string to allocate up to three times the allowed bytes.
+  const lengths = [];
+  let size = 0;
+  for (const field of fields) {
+    if (typeof field !== "string" || !field.isWellFormed()) contextError("Context requires well-formed Unicode");
+    if (field.length > contextFieldLimit) contextError("Context field too large");
+    let n=0;
+    for(let i=0;i<field.length;i++){
+      const c=field.charCodeAt(i);
+      if(c<=0x7f)n+=1;
+      else if(c<=0x7ff)n+=2;
+      else if(c>=0xd800&&c<=0xdbff){n+=4;i++;} // well-formed pair already proved
+      else n+=3;
+      if(n>contextFieldLimit)contextError("Context field too large");
+    }
+    if(n>contextTotalLimit-size-4)contextError("Context encoding too large");
+    lengths.push(n);size+=4+n;
+  }
+  const encoder=new TextEncoder(),out=new Uint8Array(size),view=new DataView(out.buffer);let offset=0;
+  for(const [i,field]of fields.entries()){
+    const n=lengths[i];view.setUint32(offset,n);offset+=4;
+    const {read,written}=encoder.encodeInto(field,out.subarray(offset,offset+n));
+    if(read!==field.length||written!==n)contextError("Context encoding length changed");
+    offset+=n;
+  }
+  if(offset!==size)contextError("Context framing length changed");
+  return out;
+}
+const rowSpan = n => ({file:key(n.getSourceFile().fileName), start:n.getStart(), end:n.end});
+function finiteRowEvidence(snapshot, program, checker) {
+  // A deliberately finite two-source dependency/capture proof, not a
+  // generalized project checker or closure analysis. Never inspect a name
+  // alone as authority; check actual Selected declarations in this program.
+  const {unitPath,entry,tsFiles,accepted,kinds,compiler} = snapshot;
+  if (unitPath !== entry || tsFiles.length < 1 || tsFiles.length > 2 || accepted.length !== tsFiles.length ||
+      tsFiles.some(f=>/\.d\.m?ts$/.test(f)) || !compiler.settings.strict) return null;
+  const peerPath=tsFiles.find(f=>f!==unitPath), file=program.getSourceFile(ROOT+unitPath),
+    peer=peerPath===undefined?null:program.getSourceFile(ROOT+peerPath);
+  if(!file||file.statements.length!==2||peerPath!==undefined&&(!peer||peer.statements.length!==1)) return null;
+  const [imp,owner]=file.statements,iface=peer?.statements[0];
+  const ident=n=>!!n&&ts.isIdentifier(n), numberType=n=>!!n&&n.kind===ts.SyntaxKind.NumberKeyword,
+    typeOf=n=>checker.getTypeAtLocation(n), number=n=>!!n&&typeOf(n).flags===ts.TypeFlags.Number;
+  const selected=(n,d,flags)=> {
+    if(!ident(n)||!d||!ident(d.name))return false;
+    const s=checker.getSymbolAtLocation(n);
+    return !!s&&s.declarations?.length===1&&s.declarations[0]===d&&checker.getSymbolAtLocation(d.name)===s&&
+      checker.resolveName(n.text,n,flags,false)===s&&(flags!==ts.SymbolFlags.Value||s.valueDeclaration===d);
+  };
+  const onlyExport=n=>n.modifiers?.length===1&&n.modifiers[0].kind===ts.SyntaxKind.ExportKeyword;
+  const required=(p,owner)=>!!p&&p.parent===owner&&ident(p.name)&&!p.dotDotDotToken&&!p.questionToken&&!p.initializer&&!p.modifiers?.length&&selected(p.name,p,ts.SymbolFlags.Value);
+  if(!ts.isImportDeclaration(imp)||!ts.isStringLiteral(imp.moduleSpecifier)||!imp.moduleSpecifier.text.startsWith("./")||
+      imp.attributes||imp.modifiers?.length||!imp.importClause?.isTypeOnly||imp.importClause.name||
+      !imp.importClause.namedBindings||!ts.isNamedImports(imp.importClause.namedBindings)||imp.importClause.namedBindings.elements.length!==1||
+      imp.importClause.namedBindings.elements.hasTrailingComma||
+      (peer&&(!ts.isInterfaceDeclaration(iface)||!onlyExport(iface)||iface.parent!==peer||iface.typeParameters?.length||
+        iface.heritageClauses?.length||iface.members.length!==1||!selected(iface.name,iface,ts.SymbolFlags.Type)))||
+      !ts.isFunctionDeclaration(owner)||owner.parent!==file||!onlyExport(owner)||!owner.name||!selected(owner.name,owner,ts.SymbolFlags.Value)||
+      owner.asteriskToken||owner.typeParameters?.length||owner.parameters.length!==1||owner.parameters.hasTrailingComma||
+      !numberType(owner.type)||!owner.body||owner.body.parent!==owner||owner.body.statements.length!==2) return null;
+  const binding=imp.importClause.namedBindings.elements[0],member=iface?.members[0],outer=owner.parameters[0];
+  if(!ident(binding.name)||binding.propertyName||binding.isTypeOnly||
+      (peer&&(!ts.isPropertySignature(member)||member.parent!==iface||!ident(member.name)||member.questionToken||member.modifiers?.length||!member.type))||
+      !required(outer,owner)||
+      !outer.type||!ts.isTypeReferenceNode(outer.type)||outer.type.typeArguments||!ident(outer.type.typeName))return null;
+  const alias=checker.getSymbolAtLocation(binding.name), moduleSymbol=checker.getSymbolAtLocation(imp.moduleSpecifier);
+  const target=alias&&(alias.flags&ts.SymbolFlags.Alias)?checker.getAliasedSymbol(alias):null;
+  const resolvedModule=!!peer&&moduleSymbol?.declarations?.length===1&&moduleSymbol.declarations[0]===peer;
+  const importedInterface=!!iface&&target===checker.getSymbolAtLocation(iface.name)&&target?.declarations?.length===1&&target.declarations[0]===iface;
+  const ownAlias=!!alias&&alias.declarations?.length===1&&alias.declarations[0]===binding&&checker.getSymbolAtLocation(outer.type.typeName)===alias&&checker.resolveName(outer.type.typeName.text,outer.type,ts.SymbolFlags.Type,false)===alias;
+  if(!ownAlias)return null;
+  const [helper,ret]=owner.body.statements;
+  if(!ts.isFunctionDeclaration(helper)||helper.parent!==owner.body||!helper.name||!selected(helper.name,helper,ts.SymbolFlags.Value)||
+      helper.modifiers?.length||helper.asteriskToken||helper.typeParameters?.length||helper.parameters.length!==1||
+      helper.parameters.hasTrailingComma||!numberType(helper.type)||!helper.body||helper.body.parent!==helper||helper.body.statements.length!==1||
+      !ts.isReturnStatement(ret)||ret.parent!==owner.body||!ret.expression||!ts.isCallExpression(ret.expression))return null;
+  const param=helper.parameters[0], hr=helper.body.statements[0],call=ret.expression, sig=checker.getResolvedSignature(call);
+  if(!required(param,helper)||!numberType(param.type)||!ts.isReturnStatement(hr)||hr.parent!==helper.body||!hr.expression||
+      !ts.isBinaryExpression(hr.expression)||call.parent!==ret||call.questionDotToken||ts.isOptionalChain(call)||call.typeArguments||
+      call.arguments.length!==1||call.arguments.hasTrailingComma||!selected(call.expression,helper,ts.SymbolFlags.Value)||
+      !ts.isNumericLiteral(call.arguments[0])||call.arguments[0].getText(file)!=="1"||sig?.declaration!==helper||
+      sig.parameters.length!==1||sig.parameters[0].valueDeclaration!==param||sig.typeParameters?.length||
+      checker.getTypeOfSymbolAtLocation(sig.parameters[0],call).flags!==ts.TypeFlags.Number||
+      checker.getReturnTypeOfSignature(sig).flags!==ts.TypeFlags.Number) return null;
+  const binary=hr.expression, access=binary.left;
+  if(binary.parent!==hr||binary.operatorToken.kind!==ts.SyntaxKind.PlusToken||!ts.isPropertyAccessExpression(access)||
+      access.parent!==binary||access.questionDotToken||ts.isOptionalChain(access)||!selected(access.expression,outer,ts.SymbolFlags.Value)||
+      !ident(access.name)||member&&access.name.text!==member.name.text||!selected(binary.right,param,ts.SymbolFlags.Value)||
+      !number(param.name)||!number(binary.right))return null;
+  const ms=checker.getSymbolAtLocation(access.name);
+  const selectedMember=!!member&&!!ms&&ms===checker.getSymbolAtLocation(member.name)&&ms.declarations?.length===1&&ms.declarations[0]===member;
+  const observations={ import:rowSpan(imp), alias:rowSpan(binding.name), interface:iface?rowSpan(iface):null, member:member?rowSpan(member):null,
+    owner:rowSpan(owner), outerFormal:rowSpan(outer), capturedReference:rowSpan(access.expression),
+    helper:rowSpan(helper), helperFormal:rowSpan(param), memberAccess:rowSpan(access), call:rowSpan(call),
+    selectedModule:resolvedModule?key(peer.fileName):null, importedInterface:!!importedInterface, selectedMember,
+    memberType:checker.typeToString(typeOf(access)), binaryType:checker.typeToString(typeOf(binary)),
+    helperSignature:checker.signatureToString(sig) };
+  // No body/signature inference or semantic claim on diagnosed/recovered
+  // inputs; the caller checks whole-program diagnostics before granting proof.
+  const proven=!!resolvedModule&&!!importedInterface&&selectedMember&&numberType(member.type)&&
+    typeOf(outer.name)===checker.getDeclaredTypeOfSymbol(target)&&number(access)&&number(binary)&&number(call);
+  return { observations, proven };
+}
+// Internal module export for the bounded precursor test/host only. Not
+// exported by any public package entry, and never an IR or checked token.
+export async function proveInternalRowDependency(input, expectedDigest) {
+  try {
+    if(expectedDigest!==undefined&&(typeof expectedDigest!=="string"||!(/^[0-9a-f]{64}$/).test(expectedDigest))) contextError("Invalid expected context digest");
+    const snapshot=immutableContext(input), encoded=encodeContext(snapshot);
+    if(typeof globalThis.crypto?.subtle?.digest!=="function") contextError("WebCrypto SHA-256 unavailable");
+    const digest=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",encoded)),b=>b.toString(16).padStart(2,"0")).join("");
+    if(expectedDigest!==undefined&&expectedDigest!==digest)return freezeData({ status:"refused", reason:"context-mismatch", digest });
+    const {program,checker}=projectCompiler(snapshot.accepted,snapshot.kinds,snapshot.files,snapshot.tsFiles,snapshot.compiler,snapshot.libs);
+    const diagnostics=projectDiagnostics(program,snapshot.tsFiles), evidence=finiteRowEvidence(snapshot,program,checker);
+    if(diagnostics.length||!evidence?.proven)return freezeData({status:"refused",reason:diagnostics.length?"diagnosed-context":"unproved-row-shape",digest,diagnostics,observations:evidence?.observations??null});
+    return freezeData({status:"proved",digest,diagnostics,observations:evidence.observations});
+  }catch{
+    // Do not inspect a thrown hostile object or invoke its message/prototype traps.
+    return freezeData({status:"refused",reason:"invalid-context"});
+  }
 }
