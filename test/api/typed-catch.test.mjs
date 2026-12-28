@@ -109,7 +109,7 @@ test('one ordinary unknown-typed catch keeps native binding and local links whil
     const written=checked(JSON.stringify(edited));assert.equal(written.ok,true);assert.deepEqual(compileAuthored(codeOf(written,'ts'),CHECK_MODE).semantic,[]);
     if(index===1)assert.equal(emit(edited.ir,'ts',{source}).code,null);
     const bad=[d=>d.version=1,...[
-      c=>c.name=null,c=>c.name='not valid',c=>c.type=null,c=>c.type={kind:'ts.any'},
+      c=>c.name=null,c=>c.name='not valid',c=>c.type=null,c=>c.type='string',
       c=>c.type={kind:'ts.unknown',extra:true},c=>c.type={kind:'ts.unknown',sourceSpan:range(182,189)},
       c=>c.binding='/body/3/params/0',c=>c.sourceSpan=range(180,189),c=>c.body[0].value.args[0].binding='/body/3/params/0'
     ].map(fn=>d=>fn(d.ir.body[3].body[0].catch))];
@@ -146,7 +146,6 @@ test('one ordinary unknown-typed catch keeps native binding and local links whil
   const portable=convert({from:'ts',source},{target:['lira','py','ts']});
   assert.deepEqual(portable.files.map(f=>f.target),['ts']);for(const target of ['lira','py'])assert.ok(portable.issues.some(i=>i.target===target&&i.keyword==='ts.type.unknown'&&i.path===binder+'/type'));
   for(const [text,at,expected] of [
-    [source.replace('catch(e:unknown)','catch(e:any)'),3,[]],
     [source.replace('catch(e:unknown){return recover(e);}','catch({message}:any){return recover(message);}'),3,[]],
     [source.replace('catch(e:unknown)','catch(e:/*comment*/unknown)'),3,[]],
     [source.replace('catch(e:unknown)','catch(/*comment*/e:unknown)'),3,[]],
