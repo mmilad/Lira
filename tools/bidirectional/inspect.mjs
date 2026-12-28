@@ -237,6 +237,21 @@ export function operations(ir) {
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": case "ts.throw": child("value"); event(n.op === "ts.throw" ? "throw" : n.op, n.value ? value(n.value) : ""); break;
+      case "ts.switch": {
+        child("selector");
+        events.push({action:"switch",name:value(n.selector),at,scope,syntactic:true});
+        const caseScope=at+"/caseBlock";
+        for(const [i,c] of n.caseBlock.clauses.entries()){
+          const where=caseScope+"/clauses/"+i,from=events.length;
+          events.push({action:c.kind==="case"?"case":"default",name:c.kind==="case"?value(c.test):"",at:where,scope:caseScope,syntactic:true,conditional:true});
+          if(c.kind==="case")visit(c.test,where+"/test",caseScope);
+          c.body.forEach((s,j)=>visit(s,where+"/body/"+j,caseScope));
+          for(const e of events.slice(from)){e.syntactic=true;e.conditional=true;}
+        }
+        inputs=saved;
+        break;
+      }
+      case "ts.switch_break": events.push({action:"switch-break",name:"",at,scope,syntactic:true,conditional:true});break;
       case "ts.lexical_block": {
         event("block", "");
         scope=at;
@@ -311,6 +326,17 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.switch") {
+      say("Keeps native switch selector and ordered clauses; execution follows matching and fallthrough");
+      nested("selector");
+      n.caseBlock.clauses.forEach((c,i)=>{
+        const where=at+"/caseBlock/clauses/"+i;
+        say(c.kind==="case"?"Case "+value(c.test):"Default clause");
+        if(c.kind==="case")visit(c.test,where+"/test",depth+1);
+        c.body.forEach((s,j)=>visit(s,where+"/body/"+j,depth+1));
+      });
+    } else if(n.op==="ts.switch_break") {
+      say("Leaves the owning switch");
     } else if(n.op==="ts.lexical_block") {
       say("Runs a standalone lexical block"); many("body",depth+1);
     } else if(n.op==="ts.namespace") {

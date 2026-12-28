@@ -316,6 +316,18 @@ export function keywordsOf(ir) {
         n.params.forEach((p, i) => param(p, `${path}/params/${i}`));
         typeKeywords(n.returns, path + "/returns", out);
         return;
+      case "ts.switch":
+        out.push({keyword:n.op,path});
+        expression(n.selector,path+"/selector");
+        n.caseBlock.clauses.forEach((c,i)=>{
+          const at=path+"/caseBlock/clauses/"+i;
+          if(c.kind==="case")expression(c.test,at+"/test");
+          statements(c.body,at+"/body");
+        });
+        return;
+      case "ts.switch_break":
+        out.push({keyword:n.op,path});
+        return;
       case "ts.expression":
       case "ts.lexical_block":
       case "ts.native_expression_statement":
@@ -481,6 +493,8 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.generator_expression", description: "Native generator expression" },
   { id: "ts.yield", description: "Native generator suspension and delegation" },
   { id: "ts.await", description: "Native await of a general operand" },
+  { id: "ts.switch", description: "Native ordered switch clauses with retained checked fallthrough" },
+  { id: "ts.switch_break", description: "Native direct switch-owned break" },
   { id: "ts.lexical_block", description: "Native standalone lexical block with ordered statements and its own lexical scope" },
   { id: "ts.native_expression_statement", description: "Exact native IIFE or await expression statement" },
   { id: "ts.computed_member", description: "Native class element with a computed key and unknown member identity" },
@@ -516,6 +530,8 @@ const HINTS = {
   "ts.generator_expression": "Native generator expression has no proven portable lowering (LIRA-149).",
   "ts.yield": "Native generator suspension has no proven portable lowering (LIRA-149).",
   "ts.await": "Await of a general native operand has no proven portable promise or suspension lowering (LIRA-147).",
+  "ts.switch": "Native ordered switch retains fallthrough and shared case scope; no proven portable lowering.",
+  "ts.switch_break": "Native switch-owned break is not a loop exit; no proven portable lowering.",
   "ts.lexical_block": "Native standalone lexical blocks require checked TypeScript scope and cannot be flattened for portable output.",
   "ts.native_expression_statement": "Exact native invocation or await statement has no proven portable lowering (LIRA-147).",
   "ts.computed_member": "Computed native class keys have class-definition evaluation, receiver and field-initialization semantics with no proven portable lowering (LIRA-145).",

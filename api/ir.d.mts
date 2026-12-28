@@ -256,9 +256,18 @@ export type NativeVariableGroup = { id?: string; op: "ts.variable_group"; mode: 
 export type NativeNestedFunction = { id?: string; op: "ts.nested_function"; name: string; params: Parameter[]; returns: TypeRef|null; body: Statement[]; text: string };
 /** LIRA-257: strict-only exact standalone lexical block, with checked ordered children. */
 export type NativeLexicalBlock = {op:"ts.lexical_block";body:Statement[];text:string};
+/** LIRA-283: checked retained native switch; not a child-only editable writer. */
+export type NativeSwitchBreak = {op:"ts.switch_break"};
+type NativeSwitchRef = {kind:"ref";name:string};
+type NativeSwitchLeaf = NativeSwitchRef | Extract<Expression,{kind:"literal"}>;
+type NativeSwitchCall = {callee:NativeSwitchRef;args:NativeSwitchLeaf[]};
+type NativeSwitchValue = NativeSwitchLeaf | ({kind:"call"} & NativeSwitchCall);
+export type NativeSwitchClause = ({kind:"case";test:{kind:"literal";type:"number";value:number}}|{kind:"default"}) &
+  {body:(({op:"call"} & NativeSwitchCall)|{op:"return";value:NativeSwitchValue|null}|NativeSwitchBreak)[]};
+export type NativeSwitch = {op:"ts.switch";selector:NativeSwitchRef|{kind:"call";callee:NativeSwitchRef;args:[]};caseBlock:{clauses:NativeSwitchClause[]};text:string};
 export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait|NativeYield;text:string};
 export type Statement = { id?: string } & (
-  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock
+  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch
   | Binding | ({ op: "call" } & Call)
   /** Strict-only bare directly returned block arrow, checked compiler context. */
   | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; bareGenericConditionalReturn?: true; bareGenericConditionalComparison?: true; bareGenericConditionalFirstNullish?: true; bareGenericConditionalSecondNullish?: true; text?: string; groupOpen?: "("; groupClose?: ")" }
