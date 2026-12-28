@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2be15-5439-755f-b116-62d914162101",
+  "ticketId": "01a2be12-5cab-7935-aff2-929b1af1d793",
+  "body": "Team handoff | evidence implementation claimed | Dot | independent reviewer after exact matrix-only candidate | Dot to record only four independently reviewed CLASS-02 generic-class/plain-heritage/super-constructor/super-method rows after this shared claim merges. Actual published develop dab8174a8ddd58ef01a859b4cf41f1c963562515/tree44a95fa7fc475c66f54cc80e226a6b94067105d0; plan PR286 actually merged. All five criteria remain unmet; exact prior Gate94 1379 tests and matrix181 declared-only. No new tests, product, pins, receipts, schema, profile, SDK or CI changes. No competing LIRA-278 owner, prior unrelated Codex164 lease expired. Separate actual generic extends gap remains out of scope until later product plan. Independent exact named evidence/matrix review and hosted gate required before closure.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T19:16:38.585Z"
+}
