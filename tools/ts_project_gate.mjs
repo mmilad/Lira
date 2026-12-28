@@ -30,7 +30,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolveProject, compareNativeImports } from "@mmilad/lira/typescript";
 import { ts, readLib } from "./bidirectional/platform.mjs";
-import { diagnostic, diagnosticIdentity } from "./bidirectional/compiler.mjs";
+import { compileUnit, diagnostic, diagnosticIdentity } from "./bidirectional/compiler.mjs";
+import { ordinaryRuntimeDefaultImport, provedRuntimeDefaultImport } from "./bidirectional/native-projections.mjs";
 import { keywordsOf, isOpaqueKeyword } from "./keywords.mjs";
 import { evaluate } from "./ts_directive_gate.mjs";
 
@@ -191,6 +192,18 @@ function nativeGraph(project, files) {
   const span = n => ({ file: key(n.getSourceFile().fileName), start: n.getStart(), end: n.end });
   for (const from of Object.keys(files)) {
     const sf = project.sourceFile(from);
+    let localDefaults;
+    function ordinaryClause(statement){
+      if(!ordinaryRuntimeDefaultImport(ts,statement))return false;
+      // Match the native single-unit admission, not Lira's virtual graph.
+      // The target below still comes solely from the actual project checker.
+      // Recovered/ambiguous local imports remain outside this legacy list.
+      if(!localDefaults){
+        const local=compileUnit(sf.text);
+        localDefaults=new Set(local.syntax.length?[]:local.file.statements.filter(n=>ts.isImportDeclaration(n)&&provedRuntimeDefaultImport(ts,n,local.checker,local.diagnostics)).map(n=>n.getStart(local.file)));
+      }
+      return localDefaults.has(statement.getStart(sf));
+    }
     for (const statement of sf.statements) {
       if (!(ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) || !statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
       const specifier = statement.moduleSpecifier;
@@ -203,14 +216,14 @@ function nativeGraph(project, files) {
       // LIRA-103: named re-export items are bindings too; the compiler
       // resolves their alias chain to the final declarations.
       const reexport = ts.isExportDeclaration(statement);
-      // LIRA-106: the default binding of `import type D from` (the form Lira
-      // models); runtime default imports stay out of the native list.
+      // LIRA-106 / LIRA-274: existing type-only default and the bounded
+      // ordinary runtime default use the compiler's actual alias target.
       const clause = reexport ? null : statement.importClause;
-      if (clause?.name && clause.isTypeOnly && !clause.namedBindings) {
+      if (clause?.name && !clause.namedBindings && (clause.isTypeOnly || ordinaryClause(statement))) {
         const symbol = checker.getSymbolAtLocation(clause.name);
         const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : null;
         bindings.push({ from, name: clause.name.text, imported: "default", at: { start: clause.name.getStart(), end: clause.name.end },
-          typeOnly: true, declarations: (target?.declarations ?? []).map(span) });
+          typeOnly: !!clause.isTypeOnly, declarations: (target?.declarations ?? []).map(span) });
       }
       const named = reexport ? statement.exportClause : statement.importClause?.namedBindings;
       if (!named || !(reexport ? ts.isNamedExports(named) : ts.isNamedImports(named))) continue;

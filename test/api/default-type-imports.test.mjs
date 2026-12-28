@@ -1,7 +1,7 @@
 // LIRA-106: TypeScript type-only default imports `import type D from "./m.js"`.
 // D binds the module's default export for type uses; the whole clause is
-// erased with its module load. Runtime default imports and mixtures with
-// named or namespace bindings stay opaque. Pinned to TypeScript 5.9.3
+// erased with its module load. Mixed named/namespace default clauses stay
+// opaque; LIRA-274 adds the ordinary runtime form. Pinned to TypeScript 5.9.3
 // NodeNext, with and without verbatimModuleSyntax; compiler output is
 // transpiled or type checked as a whole map, never run.
 import test from "node:test";
@@ -39,7 +39,11 @@ test("import type D from keeps its exact form, name span and JSON, and is erased
 });
 
 test("runtime default imports and type defaults mixed with other bindings stay opaque; the compiler rejects the mixtures", () => {
-  for (const source of ['import D from "./d.js"\n', 'import type D, { A } from "./d.js"\n', 'import type D, * as ns from "./d.js"\n',
+  // LIRA-274: retain the historical literal name for the existing receipt;
+  // the lone ordinary runtime default is now admitted, not the mixtures.
+  assert.deepEqual(importTypeScript('import D from "./d.js"\n').ir.body[0],
+    {op:"import",source:"./d.js",style:"default",items:[{name:"default",alias:"D"}]});
+  for (const source of ['import type D, { A } from "./d.js"\n', 'import type D, * as ns from "./d.js"\n',
     'import D, { type A } from "./d.js"\n', 'import type \\u0044 from "./d.js"\n']) {
     const r = importTypeScript(source);
     assert.ok(!r.ir || (r.ir.body[0].op === "opaque" && r.ir.body[0].syntax === "ImportDeclaration"), source);
