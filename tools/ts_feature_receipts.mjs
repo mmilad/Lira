@@ -10,7 +10,7 @@ import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-export const MANIFEST_VERSION = 14;
+export const MANIFEST_VERSION = 15;
 const VERSION = MANIFEST_VERSION;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
@@ -146,11 +146,23 @@ export const manifest13=deepFreeze(manifest12.map(m=>m.caseId==='API-04.closed-r
 }:m));
 // Version 14 strengthens only the exact date-fns native type-property control.
 // Manifest13 and earlier records remain immutable.
-export const manifest=deepFreeze(manifest13.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
+export const manifest14=deepFreeze(manifest13.map(m=>m.caseId==='API-04.closed-real-maps'?{...m,
   fixtureBlob:'44ecd307f4d73c77b759b2f9b657a4c79d5a572d',
   evidenceCommit:'b25370efc9f3d58d5832a40f3bea292625c558d6',
   compilerBasis:m.compilerBasis.replace('Only src/types.ts still has one opaque PropertySignature; zero opaque expressions; modeled expressions 178 and types 757.','Zero opaque occurrences in the eight pinned date-fns files; modeled expressions 178 and types 771. The computed identifier PropertySignature in src/types.ts has exact native AST parity, original member [598,700), name [598,619), key [599,618), type [621,699), and reprint member [336,438), name [336,357), key [337,356), type [359,437). No inferred key type, runtime binding or general portability is asserted.')
 }:m));
+// Version 15 renews exactly the measured stale current native-import fixture
+// and common cache gate pins after LIRA-274. The exact manifest14 objects
+// (including original fixture and ancillary ancestry) remain immutable.
+// This is a new execution policy, not a transfer of an earlier receipt.
+const DEFAULT_IMPORT_EVIDENCE='ac0aa78dfbcfb86a3515116310722c2e8bfe3297';
+const DEFAULT_IMPORT_FIXTURE='11155745cedba65aa4068318a17e824f955c5453';
+const DEFAULT_IMPORT_GATE='fb7d0d8aca97296814a4cd83e3bc098d12692c94';
+export const manifest=deepFreeze(manifest14.map(m=>{
+  if(m.fixture===FIXTURE&&m.fixtureBlob===BLOB)return {...m,fixtureBlob:DEFAULT_IMPORT_FIXTURE,evidenceCommit:DEFAULT_IMPORT_EVIDENCE};
+  if(m.cacheMode)return {...m,ancillaryPins:m.ancillaryPins.map(p=>p.path==='tools/ts_project_gate.mjs'&&p.blob==='5e731737c53a01ebc5ccac77959abb1ec9aa5954'?{...p,blob:DEFAULT_IMPORT_GATE,evidenceCommit:DEFAULT_IMPORT_EVIDENCE}:p)};
+  return m;
+}));
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
 const normalize = x=>x.replace(/\r\n/g,'\n');

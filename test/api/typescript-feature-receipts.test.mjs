@@ -6,7 +6,7 @@ import { join, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { manifest, manifest11, manifest12, manifest13, MANIFEST_VERSION, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
+import { manifest, manifest11, manifest12, manifest13, manifest14, MANIFEST_VERSION, selectMapping, selectBatch, assertFixture, assertCacheAncillary, assertHistoryAncillary, parseRun, receipt, receiptBatch, main } from '../../tools/ts_feature_receipts.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const m=manifest[0];
 const current=()=>spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout.trim();
@@ -25,14 +25,19 @@ test('manifest matches real canonical cases and is immutable, only exact reviewe
 test('actual historical fixture blob is checked; unrelated commit or modified blob refused',()=>{
   const head=current();
   for(const entry of manifest) assert.doesNotThrow(()=>assertFixture(root,head,entry),entry.caseId);
-  assert.throws(()=>assertFixture(root,'0'.repeat(40),m),/Git read failed/);
+  assert.throws(()=>assertFixture(root,'0'.repeat(40),m),/not an ancestor/);
   // Temporary local repo with the same path but a different blob; no remote.
   const dir=mkdtempSync(join(tmpdir(),'lira-receipt-test-'));
   try {
-    mkdirSync(join(dir,'test/api'),{recursive:true});writeFileSync(join(dir,m.fixture),'// stale test\n');
+    // The renewed native-import fixture now requires its actual ancestor.
+    // Keep an unchanged fixed fixture without that ancestor for the isolated
+    // byte-mismatch control; both independent rejection paths still run.
+    const stale=selectMapping('MOD-03.namespace-reexport');
+    mkdirSync(join(dir,'test/api'),{recursive:true});writeFileSync(join(dir,m.fixture),'// stale test\n');writeFileSync(join(dir,stale.fixture),'// stale test\n');
     const git=(...args)=>{const r=spawnSync('git',args,{cwd:dir,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
-    git('init','-q');git('add','test/api/native-imports.test.mjs');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','stale');
-    assert.throws(()=>assertFixture(dir,git('rev-parse','HEAD'),m),/Stale fixture blob/);
+    git('init','-q');git('add',m.fixture,stale.fixture);git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','stale');
+    assert.throws(()=>assertFixture(dir,git('rev-parse','HEAD'),m),/not an ancestor/);
+    assert.throws(()=>assertFixture(dir,git('rev-parse','HEAD'),stale),/Stale fixture blob/);
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
 test('strict TAP parser refuses zero matched, wrong test, skipped, failed or duplicate results',()=>{
@@ -70,7 +75,7 @@ test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earl
   assert.equal(p0.length,9);const repin=selectMapping('API-04.graph-native-separate');
   assert.equal(repin.evidenceCommit,'8a972aaf8b37e17874fd48e4d7f8f5f2fabf5a62');assert.equal(repin.fixtureBlob,'799f7c0d7acb71ab851ac04ca385f1ab18b9f902');
   const previous=spawnSync('git',['rev-parse','5dbd27499d7cb4ae83aa12435bc17261672f872a:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(previous.status,0);assert.equal(previous.stdout.trim(),'ed366791f0d64d1995405fbd67ba5785ce183df0');
-  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,14);
+  const listing=[];assert.equal(main(['list'],{root,out:x=>listing.push(x),err:()=>{}}),0);assert.equal(JSON.parse(listing[0]).manifestVersion,15);
   assert.doesNotThrow(()=>assertFixture(root,current(),repin));const old=spawnSync('git',['rev-parse','1600392e170ba7e01ddbbc424d26e41aaecfe227:'+repin.fixture],{cwd:root,encoding:'utf8'});assert.equal(old.status,0);assert.equal(old.stdout.trim(),'e576dccd11435f3e5a3986d9d4f2ae1fba73bc3c');
   assert.equal(manifest.slice(12,24).filter(x=>x===repin||p0.includes(x)||["FUNC-01.function","CLASS-01.accessor"].includes(x.caseId)&&x.evidenceCommit==='b772acc2fed0a160d4b9cdefa96e8d42e9782675').length,12);assert.ok(manifest.length>=24);
   assert.deepEqual(manifest.slice(0,12).map(x=>x.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-03.namespace-reexport','MOD-03.star-reexport','FUNC-02.parameter-property','STMT-02.c-style-for','STMT-02.per-iteration-let','TYPE-06.keyof','TYPE-06.indexed-access']);
@@ -84,7 +89,7 @@ test('P0 receipt evidence is bound to an exact ancestral fixture and leaves earl
   finally {if(oldEnv===undefined)delete process.env.GIT_DIR;else process.env.GIT_DIR=oldEnv;}
 });
 test('a stale later fixture prevents all execution, not just partial batch output',()=>{
-  const first=manifest[0], second=selectMapping('MOD-03.namespace-reexport');
+  const first=selectMapping('MOD-03.namespace-reexport'), second=selectMapping('MOD-03.star-reexport');
   const dir=mkdtempSync(join(tmpdir(),'lira-receipt-batch-test-'));
   try {
     const git=(...args)=>{const r=spawnSync('git',args,{cwd:dir,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
@@ -120,8 +125,8 @@ test('second P0 evidence batch appends exact ancestral cases without duplicating
 });
 
 test('module P0 receipt batch appends exact ancestral cases and admits only two fixed single-quote declarations',()=>{
-  const base='bd9672b33d1e61225b8c4c94ff8612338e51ed93', next=manifest.filter(x=>x.evidenceCommit===base);
-  assert.equal(next.length,9);assert.deepEqual(manifest.slice(36,45),next);
+  const base='bd9672b33d1e61225b8c4c94ff8612338e51ed93', next=manifest.slice(36,45);
+  assert.equal(next.length,9);assert.deepEqual(manifest14.filter(x=>x.evidenceCommit===base),manifest14.slice(36,45));
   assert.deepEqual(next.map(x=>x.caseId),['MOD-01.named-import-alias','MOD-01.namespace-import','MOD-01.emitted-js-mjs','MOD-03.local-export-alias','MOD-03.ambiguity','API-03.contains-native-declaration','API-03.missing-decoy-case-ambiguity','API-03.type-value-lanes','API-04.compiler-config-variants']);
   assert.deepEqual(manifest.filter(x=>x.literalQuote!==undefined).map(x=>[x.caseId,x.literalQuote]),[['MOD-01.emitted-js-mjs','single'],['API-03.type-value-lanes','single']]);
   const catalog=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));
@@ -284,7 +289,7 @@ test('module cycle receipt appends one fixed map without changing previous cache
 
 test('manifest 12 changes only the strengthened date-fns receipt and preserves the exact manifest 11 history',()=>{
  const old=manifest11.find(x=>x.caseId==='API-04.closed-real-maps'),now=manifest12.find(x=>x.caseId===old.caseId);
- assert.equal(MANIFEST_VERSION,14);
+ assert.equal(MANIFEST_VERSION,15);
  assert.equal(createHash('sha256').update(JSON.stringify(manifest11)).digest('hex'),'9c36517ffe90b2bb12098135bffa7b8bb5aa0f91b9c960f481951208647b418d');
  assert.equal(createHash('sha256').update(JSON.stringify(manifest12)).digest('hex'),'037e572b240bee39be088be40c36a35091d8ece2c3ec07d41629e16a642ca4bd');
  assert.deepEqual(manifest.map(m=>m.caseId),manifest11.map(m=>m.caseId));
@@ -315,12 +320,29 @@ test('manifest 13 changes only exact construction coverage while preserving both
 });
 
 test('manifest 14 preserves exact manifest 13 while strengthening only computed property coverage',()=>{
- const old=manifest13.find(x=>x.caseId==='API-04.closed-real-maps'),now=selectMapping(old.caseId);
- assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'b3efc8edbe415278ddc210707b7ad920743e33f9edebe2bcc0934cf6f93b2710');
- assert.deepEqual(manifest.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest13[i])).map(m=>m.caseId),[old.caseId]);
+ const old=manifest13.find(x=>x.caseId==='API-04.closed-real-maps'),now=manifest14.find(x=>x.caseId===old.caseId);
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest14)).digest('hex'),'b3efc8edbe415278ddc210707b7ad920743e33f9edebe2bcc0934cf6f93b2710');
+ assert.deepEqual(manifest14.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest13[i])).map(m=>m.caseId),[old.caseId]);
  assert.deepEqual({...now,fixtureBlob:old.fixtureBlob,evidenceCommit:old.evidenceCommit,compilerBasis:old.compilerBasis},old);
  assert.equal(now.fixtureBlob,'44ecd307f4d73c77b759b2f9b657a4c79d5a572d');assert.equal(now.evidenceCommit,'b25370efc9f3d58d5832a40f3bea292625c558d6');
  assert.match(now.compilerBasis,/Zero opaque occurrences/); assert.match(now.compilerBasis,/member \[598,700\)/);
  const blob=spawnSync('git',['rev-parse',now.evidenceCommit+':'+now.fixture],{cwd:root,encoding:'utf8'});assert.equal(blob.status,0);assert.equal(blob.stdout.trim(),now.fixtureBlob);
- assert.throws(()=>assertFixture(root,current(),old),/allowlisted object/);assert.doesNotThrow(()=>assertFixture(root,current(),now));
+ assert.throws(()=>assertFixture(root,current(),old),/allowlisted object/);assert.throws(()=>assertFixture(root,current(),now),/allowlisted object/);
+ // Manifest15 changes precisely the renewed current fixture and two cache
+ // ancillary references; no old evidence or receipt is transferred.
+ const origin='ac0aa78dfbcfb86a3515116310722c2e8bfe3297',fixture='11155745cedba65aa4068318a17e824f955c5453',gate='fb7d0d8aca97296814a4cd83e3bc098d12692c94';
+ const changed=manifest.filter((m,i)=>JSON.stringify(m)!==JSON.stringify(manifest14[i]));
+ assert.equal(createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'a2bfee9be1161311eeea777500250316ab444dcc8fc0599dab57a2b75f096136');
+ assert.deepEqual(changed.map(m=>m.caseId),['API-03.exact-native-declaration','API-03.nodenext-extensionless','API-03.namespace-module','API-03.host-isolation','MOD-03.named-reexport','MOD-01.named-import-alias','MOD-01.namespace-import','MOD-03.ambiguity','API-03.contains-native-declaration','API-03.missing-decoy-case-ambiguity','API-04.compiler-config-variants','API-04.frozen-slices','API-04.closed-real-maps']);
+ for(const m of changed){
+  const previous=manifest14.find(x=>x.caseId===m.caseId);assert.throws(()=>assertFixture(root,current(),previous),/allowlisted object/);assert.doesNotThrow(()=>assertFixture(root,current(),m));
+  if(m.fixture==='test/api/native-imports.test.mjs'){
+   assert.equal(m.fixtureBlob,fixture);assert.equal(m.evidenceCommit,origin);const reverted={...m,fixtureBlob:previous.fixtureBlob};if(previous.evidenceCommit===undefined)delete reverted.evidenceCommit;else reverted.evidenceCommit=previous.evidenceCommit;assert.deepEqual(reverted,previous);
+  }else{
+   assert.equal(m.ancillaryPins.length,previous.ancillaryPins.length);const pins=m.ancillaryPins.map((p,i)=>{if(p.path!=='tools/ts_project_gate.mjs')return p;assert.deepEqual(p,{path:p.path,blob:gate,evidenceCommit:origin});return previous.ancillaryPins[i];});assert.deepEqual({...m,ancillaryPins:pins},previous);assert.doesNotThrow(()=>assertCacheAncillary(root,current(),m));
+  }
+ }
+ for(const [path,expected] of [['test/api/native-imports.test.mjs',fixture],['tools/ts_project_gate.mjs',gate]]){
+  const oid=spawnSync('git',['rev-parse',origin+':'+path],{cwd:root,encoding:'utf8'});assert.equal(oid.status,0);assert.equal(oid.stdout.trim(),expected);
+ }
 });
