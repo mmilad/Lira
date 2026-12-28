@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bdc9-0d68-7dd4-8bc2-b610c2e4c922",
+  "ticketId": "01a2bdc2-f4d5-7e80-b8d7-d371fe7c42c0",
+  "body": "Team handoff | implementation claimed | Dot | independent reviewer after exact core | Dot to implement only the independently reviewed LIRA-276 bounded mixed-default/type-only native import scope after this shared claim merges. Branch develop 4d84e4e4a57dfea629c1dadeda9a516a3d213e95/tree1ef5a8c732f868e57cda1fec4c4b6d86770ee930; exact plan PR280 verified merged. All five criteria remain unmet; no product, test, matrix, pin, schema, receipt or SDK changes. No competing LIRA-276 claim; prior unrelated Codex164 lease expired. Independent core review before measured pin successors; exact hosted gate before closure.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T17:53:19.720Z"
+}
