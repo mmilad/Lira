@@ -39,6 +39,19 @@ const hasRuntimeDefaultImport=n=>contains(n,v=>runtimeDefaultShape(v)&&v.items?.
 // changing merely because their saved document already holds a plain default.
 export const mixedRuntimeDefaultImportReadMode=Symbol("checked native mixed runtime default import reader");
 const identifierToken=name=>typeof name==="string"&&/^[A-Za-z_$][\w$]*$/.test(name);
+// The class retains its runtime base name; only this exact native type argument
+// shape enables the independent checked reader lane. Old opaque classes stay opaque.
+export const nativeClassExtendsReadMode=Symbol("checked native generic class extends reader");
+export function isNativeClassExtendsShape(v){
+  const h=v.nativeExtends;
+  return v.op==="define"&&v.kind==="class"&&identifierToken(v.name)&&identifierToken(v.extends)&&
+    v.name!==v.extends&&Array.isArray(v.typeParams)&&v.typeParams.length===1&&identifierToken(v.typeParams[0])&&
+    ![v.name,v.extends].includes(v.typeParams[0])&&!Object.hasOwn(v,"typeBounds")&&
+    Array.isArray(v.implements)&&v.implements.length===0&&objectNode(h)&&Object.keys(h).length===3&&
+    h.kind==="ts.generic"&&h.name===v.extends&&Array.isArray(h.args)&&h.args.length===1&&h.args[0]===v.typeParams[0];
+}
+export const hasNativeClassExtends=n=>contains(n,isNativeClassExtendsShape);
+
 export function isMixedRuntimeDefaultImportShape(v){
   if(!runtimeDefaultShape(v)||!Array.isArray(v.items)||v.items.length!==2)return false;
   const [a,b]=v.items;
@@ -282,7 +295,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;

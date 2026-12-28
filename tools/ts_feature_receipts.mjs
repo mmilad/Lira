@@ -10,7 +10,7 @@ import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-export const MANIFEST_VERSION = 16;
+export const MANIFEST_VERSION = 17;
 const VERSION = MANIFEST_VERSION;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
@@ -167,10 +167,19 @@ export const manifest15=deepFreeze(manifest14.map(m=>{
 // after LIRA-276. All previous fixture and mapping evidence remains exact.
 const MIXED_DEFAULT_IMPORT_EVIDENCE='95825c795344115d104e7d2f787524ef938101d3';
 const MIXED_DEFAULT_IMPORT_GATE='f6ca7ab80e9e1f3b6ae2ffb3d835b6adb90f7c6a';
-export const manifest=deepFreeze(manifest15.map(m=>
+export const manifest16=deepFreeze(manifest15.map(m=>
   ['API-04.frozen-slices','API-04.closed-real-maps'].includes(m.caseId)?
     {...m,ancillaryPins:m.ancillaryPins.map(p=>p.path==='tools/ts_project_gate.mjs'&&p.blob===DEFAULT_IMPORT_GATE&&p.evidenceCommit===DEFAULT_IMPORT_EVIDENCE?
       {...p,blob:MIXED_DEFAULT_IMPORT_GATE,evidenceCommit:MIXED_DEFAULT_IMPORT_EVIDENCE}:p)}:m
+));
+// Version 17 renews only the five measured stale generic-class fixture
+// references. Their named assertions, prior mappings and receipts are unchanged.
+const GENERIC_HERITAGE_EVIDENCE='b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78';
+const GENERIC_HERITAGE_FIXTURE='74ef494bbf5851288ce99f00d4e5a11b1a8364e2';
+export const manifest=deepFreeze(manifest16.map(m=>
+  m.fixture==='test/api/generic-classes.test.mjs'&&m.fixtureBlob==='e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a'&&
+    ['CLASS-01.static-field','CLASS-01.constructor','FUNC-01.method','CLASS-01.instance-field','CLASS-01.method'].includes(m.caseId)?
+    {...m,fixtureBlob:GENERIC_HERITAGE_FIXTURE,evidenceCommit:GENERIC_HERITAGE_EVIDENCE}:m
 ));
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
