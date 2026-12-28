@@ -340,7 +340,7 @@ export function keywordsOf(ir) {
     for (const key of ["value", "condition", "iterable"]) expression(n[key], path + "/" + key);
     (n.args ?? []).forEach((x, i) => expression(x, `${path}/args/${i}`));
     for (const key of ["then", "else", "body", "finally"]) statements(n[key], path + "/" + key);
-    if (n.catch) statements(n.catch.body, path + "/catch/body");
+    if (n.catch) { typeKeywords(n.catch.type,path + "/catch/type",out); statements(n.catch.body, path + "/catch/body"); }
   }
   if (ir.module.sourceKind === "python") {
     ir.body.forEach((n, i) => {

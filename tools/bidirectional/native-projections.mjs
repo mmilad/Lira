@@ -65,6 +65,17 @@ export function isNativeClassImplementsShape(v){
 }
 export const hasNativeClassImplements=n=>contains(n,isNativeClassImplementsShape);
 
+// LIRA-281: an explicit unknown annotation is native-only. Its read lane
+// must not upgrade previously opaque catches merely because other types exist.
+export const nativeUnknownCatchReadMode=Symbol("checked native unknown catch reader");
+export function isNativeUnknownCatchShape(v){
+  const c=v.catch,t=c?.type;
+  return v.op==="try"&&objectNode(c)&&Object.keys(c).length===3&&
+    identifierToken(c.name)&&Array.isArray(c.body)&&objectNode(t)&&
+    Object.keys(t).length===1&&t.kind==="ts.unknown";
+}
+export const hasNativeUnknownCatch=n=>contains(n,isNativeUnknownCatchShape);
+
 
 export function isMixedRuntimeDefaultImportShape(v){
   if(!runtimeDefaultShape(v)||!Array.isArray(v.items)||v.items.length!==2)return false;
@@ -309,7 +320,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;
