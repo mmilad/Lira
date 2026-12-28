@@ -223,6 +223,9 @@ export function hasEquality(value) {
 export function hasTsTypes(value) {
   if (!value || typeof value !== "object") return false;
   if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;
+  // LIRA-274: an ordinary runtime default import used to be opaque (v2).
+  // The earlier type-only default shape remains a valid v1 representation.
+  if (value.op === "import" && value.style === "default" && value.typeOnly !== true) return true;
   if (typeof value.name === "string" && (value.rest === true || value.optional === true || Object.hasOwn(value, "default"))) return true;
   // LIRA-115: so do type parameters of classes, which kept the class opaque before.
   if (value.typeParams && (value.kind === "lambda" || value.kind === "method" || value.kind === "class")) return true;

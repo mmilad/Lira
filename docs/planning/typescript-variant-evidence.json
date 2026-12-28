@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 41,
+  "schemaVersion": 42,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -17,8 +17,8 @@
     },
     {
       "path": "tools/ts_feature_receipts.mjs",
-      "blob": "e55c0eb9f861f4464e7b78d79b29643c64bcf83f",
-      "originCommit": "df444c79829428ddac0792f85b552a57feda2512"
+      "blob": "fad3017104de389b79ad47b99aa1aaeaf7da853d",
+      "originCommit": "d0faca6f0bc2e5ec4f2a7d3a8464b4aa6b755e8f"
     },
     {
       "path": "tools/ts_matrix_git_facts.mjs",
@@ -286,11 +286,13 @@
         },
         {
           "path": "tools/bidirectional/dsl.mjs",
-          "blob": "6415ff5a903b7ada96c4d42a706e8a7468291c82"
+          "blob": "e4c87cff9bfb86e42a3ad207daaca35ab4e2b7b6",
+          "originCommit": "ac0aa78dfbcfb86a3515116310722c2e8bfe3297"
         },
         {
           "path": "tools/ts_project_gate.mjs",
-          "blob": "5e731737c53a01ebc5ccac77959abb1ec9aa5954"
+          "blob": "fb7d0d8aca97296814a4cd83e3bc098d12692c94",
+          "originCommit": "ac0aa78dfbcfb86a3515116310722c2e8bfe3297"
         },
         {
           "path": "tools/bidirectional/platform.mjs",
@@ -1270,6 +1272,32 @@
         "path": "tools/bidirectional/index.mjs",
         "blob": "70f602f66e6e2620a34d5b40a1a10e534f94f0de",
         "originCommit": "23d44c6b43c2b01378e588281fd4cfce2060ddc7"
+      }
+    ]
+  },
+  "previousSchema41": {
+    "schemaVersion": 41,
+    "registryCommit": "29f99a4def6a3dcc6ada54706d8e4ac6f7ea28c1",
+    "registryBlob": "33fc714d87a710811bdd8cf4598e57bbd8d69d11",
+    "policyDigest": "26d4d27f5fb2151a513c23299881625220e5f7b471c3b79cc2047f2b6d24502d",
+    "manifestVersion": 14,
+    "manifestDigest": "2ff7c8c8897f27bbdafff2653e95d0f13ef4845907647ec1b16ded3ffd990803",
+    "supersededPins": [
+      {
+        "scope": "shared",
+        "path": "tools/ts_feature_receipts.mjs",
+        "blob": "e55c0eb9f861f4464e7b78d79b29643c64bcf83f",
+        "originCommit": "df444c79829428ddac0792f85b552a57feda2512"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/bidirectional/dsl.mjs",
+        "blob": "6415ff5a903b7ada96c4d42a706e8a7468291c82"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/ts_project_gate.mjs",
+        "blob": "5e731737c53a01ebc5ccac77959abb1ec9aa5954"
       }
     ]
   }

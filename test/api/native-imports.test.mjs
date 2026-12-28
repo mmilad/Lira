@@ -193,12 +193,15 @@ test("aliases, re-exports, stars, namespaces and omissions keep native and virtu
   assert.deepEqual([of("id").native.state, of("id").native.diagnostics, of("id").virtual.state, of("id").status, of("id").reason],
     ["export-missing", [2305], "opaque", "unverified", "virtual-opaque"]);
   assert.ok(!r.bindings.some(b => b.virtual.state !== "linked" && b.virtual.declaration), "no declaration without a virtual link");
-  // A runtime default import is opaque for the virtual map: native only.
-  const main = only(r.nativeOnly);
+  // LIRA-274: the ordinary clause is modeled but the opaque default
+  // declaration still cannot prove a runtime target. No link is guessed.
+  assert.deepEqual(r.nativeOnly, []);
+  const main = of("main");
   assert.deepEqual([main.from, main.name, main.binding, main.at, main.native.state, main.native.declarations, main.virtual.state, main.status, main.reason],
-    ["app.mts", "main", "default", at(text, "main"), "resolved", [decl("export default function main(): number {\n  return 1\n}")], "unsupported", "unverified", "virtual-unsupported"]);
+    ["app.mts", "main", "default", at(text, "main"), "resolved", [decl("export default function main(): number {\n  return 1\n}")], "opaque", "unverified", "virtual-opaque"]);
+  assert.ok(!main.virtual.declaration && !r.virtual.links.some(l=>l.from==="app.mts"&&l.name==="main"));
   const defaultEdge = r.edges.find(e => e.from === "app.mts" && e.start === text.indexOf("import main"));
-  assert.deepEqual([defaultEdge.virtual.status, defaultEdge.native.status, defaultEdge.status, defaultEdge.reason], ["opaque", "resolved", "unverified", "virtual-unsupported"]);
+  assert.deepEqual([defaultEdge.virtual.status, defaultEdge.native.status, defaultEdge.status, defaultEdge.reason], ["resolved", "resolved", "verified", null]);
   // Re-export items in the barrel are bindings too.
   const barrel = r.bindings.filter(b => b.from === "barrel.ts").map(b => [b.name, b.binding, b.native.state, b.virtual.state, b.status, b.reason]);
   assert.deepEqual(barrel, [["renamed", "reexport", "resolved", "linked", "verified", null], ["gone", "reexport", "module-missing", "edge-unresolved", "missing", "native-module-missing"]]);
@@ -208,7 +211,7 @@ test("aliases, re-exports, stars, namespaces and omissions keep native and virtu
   assert.deepEqual(r.virtualOnly, []);
   // Every edge of the barrel and the app has a native answer.
   assert.deepEqual(r.edges.filter(e => e.from === "app.mts").map(e => [e.specifier, e.status]), [
-    ["./dep.js", "verified"], ["./dep.js", "verified"], ["./dep.js", "verified"], ["./dep.js", "unverified"],
+    ["./dep.js", "verified"], ["./dep.js", "verified"], ["./dep.js", "verified"], ["./dep.js", "verified"],
     ["./barrel.js", "verified"], ["./both.js", "verified"], ["./hidden.js", "verified"]]);
   assert.deepEqual(r.virtual, resolveProject({ files: Object.fromEntries(Object.entries(SHAPES).filter(([k]) => k !== "package.json")) }));
 });

@@ -30,6 +30,34 @@ const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText");
 export const isNativeSignedLiteral=n=>objectNode(n)&&["ts.signed_number_literal","ts.signed_bigint_literal"].includes(n.kind);
 export const hasNativeSignedLiteral=n=>contains(n,isNativeSignedLiteral);
 export const signedLiteralReadMode=Symbol("checked native signed literal reader");
+// LIRA-274: a canonical ordinary default clause uses the existing native IR
+// shape without typeOnly. Old checked documents retain their opaque imports.
+export const runtimeDefaultImportReadMode=Symbol("checked native runtime default import reader");
+const hasRuntimeDefaultImport=n=>contains(n,v=>v.op==="import"&&v.style==="default"&&!Object.hasOwn(v,"typeOnly"));
+// Shared syntactic profile for the reader and the legacy compiler measurement.
+// This neither resolves the module nor proves its default export.
+export function ordinaryRuntimeDefaultImport(ts,n){
+  const c=n.importClause,m=n.moduleSpecifier;
+  if(!c||!c.name||c.isTypeOnly||c.namedBindings||c.phaseModifier||n.attributes||n.assertClause||!ts.isStringLiteral(m)||!ts.isIdentifier(c.name))return false;
+  const token=m.getText(),name=c.name.getText();
+  if(!(name===c.name.text&&/^[A-Za-z_$][\w$]*$/.test(name)&&/^\.\.?\/[^\\\r\n]+\.m?js$/.test(m.text)&&
+    (token==='"'+m.text+'"'||token==="'"+m.text+"'")))return false;
+  // The ordinary emitter owns no interior trivia slots in an import. Keep
+  // those clauses opaque rather than dropping a comment or refusing a prior
+  // strict roundTrip. Scan only the actual declaration; trailing comments
+  // are outside its span, and comment-looking string contents are tokens.
+  const scanner=ts.createScanner(ts.ScriptTarget.Latest,false,ts.LanguageVariant.Standard,n.getText());
+  for(let k=scanner.scan();k!==ts.SyntaxKind.EndOfFileToken;k=scanner.scan())
+    if(k===ts.SyntaxKind.SingleLineCommentTrivia||k===ts.SyntaxKind.MultiLineCommentTrivia)return false;
+  return true;
+}
+export function provedRuntimeDefaultImport(ts,n,checker,diagnostics){
+  if(!ordinaryRuntimeDefaultImport(ts,n))return false;
+  const c=n.importClause,m=n.moduleSpecifier,local=checker.getSymbolAtLocation(c.name),file=n.getSourceFile();
+  return local?.declarations?.length===1&&local.declarations[0]===c&&
+    !diagnostics.some(d=>d.start<n.end&&n.getStart(file)<d.end&&!([2307,2792].includes(d.code)&&d.start===m.getStart(file)&&d.end===m.end));
+}
+
 // A default native reprint writes a signed literal as (-2) in every position.
 // Reading that group back at the root of a for clause is enabled for new
 // source and for documents that hold such a clause. Earlier documents keep an
@@ -220,7 +248,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;
