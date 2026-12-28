@@ -59,5 +59,5 @@ test("try misuse is refused with a precise message", () => {
   refuse("function f(xs: number[]) { for (const x of xs) { try { console.log(x) } finally { continue } } }\n", /continue cannot leave a finally block/);
   refuse("function f() { try { throw new Error(\"x\") } catch (e) { console.log(e) } }\n", /caught error e cannot be read/);
   const typed = convert({ from: "ts", source: "function f() { try { } catch (e: unknown) { } }\n" }, { target: ["lira"] });
-  assert.ok(blocking(typed).some(i => i.keyword === "ts.syntax.TryStatement"));
+  assert.ok(blocking(typed).some(i => i.keyword === "ts.type.unknown"));
 });

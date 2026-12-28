@@ -2,7 +2,7 @@ import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/mod
 import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
 export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
-import { isNativeClassImplementsShape, isNativeClassExtendsShape, isMixedRuntimeDefaultImportShape, hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictOrdinaryExpressionArrowCandidate, isStrictOrdinaryBlockArrowCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictGenericRestBlockAndConditionCandidate, isStrictGenericRestBlockInOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
+import { isNativeUnknownCatchShape, isNativeClassImplementsShape, isNativeClassExtendsShape, isMixedRuntimeDefaultImportShape, hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictOrdinaryExpressionArrowCandidate, isStrictOrdinaryBlockArrowCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictGenericRestBlockAndConditionCandidate, isStrictGenericRestBlockInOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -926,7 +926,11 @@ function emitTsStmtRaw(stmt, indent) {
   // D090: try, catch and finally.
   if (stmt.op === "try") {
     let out = `${pad}try {\n${emitTsBody(stmt.body, indent + 1)}${pad}}`;
-    if (stmt.catch) out += ` catch${stmt.catch.name ? ` (${stmt.catch.name})` : ""} {\n${emitTsBody(stmt.catch.body, indent + 1)}${pad}}`;
+    if (stmt.catch) {
+      if(Object.hasOwn(stmt.catch,"type")&&!isNativeUnknownCatchShape(stmt))throw Error("Unsupported native typed catch shape");
+      const annotation=stmt.catch.type===undefined?"":`: ${emitTsType(stmt.catch.type)}`;
+      out += ` catch${stmt.catch.name ? ` (${stmt.catch.name}${annotation})` : ""} {\n${emitTsBody(stmt.catch.body, indent + 1)}${pad}}`;
+    }
     if (stmt.finally) out += ` finally {\n${emitTsBody(stmt.finally, indent + 1)}${pad}}`;
     return out;
   }

@@ -272,7 +272,7 @@ export function operations(ir) {
         list("body");
         if (n.catch) {
           if (n.catch.name) event("catch", n.catch.name);
-          const beforeCatch=inputs,shadow=inNativeScope(scope)&&!!n.catch.name;
+          const beforeCatch=inputs,shadow=(inNativeScope(scope)||n.catch.type?.kind==="ts.unknown")&&!!n.catch.name;
           if(shadow){inputs=new Set(inputs);inputs.delete(n.catch.name);}
           n.catch.body.forEach((item, i) => visit(item, at + "/catch/body/" + i, scope));
           if(shadow)inputs=beforeCatch;
