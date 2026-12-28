@@ -496,7 +496,12 @@ export function compareNativeImports(resolve, input) {
         if (clause.name) items.push({ node: clause.name, imported: "default", index: 0, binding: "default" });
         const named = clause.namedBindings;
         if (named && ts.isNamespaceImport(named)) items.push({ node: named.name, imported: null, namespace: true, binding: "namespace" });
-        if (named && ts.isNamedImports(named)) named.elements.forEach((e, k) => items.push({ node: e.name, imported: (e.propertyName ?? e.name).text, index: k, at: e, binding: "import", typeOnly: e.isTypeOnly }));
+        // Offset only the genuinely modeled mixed clause; unsupported
+        // mixed syntax retains its old native-only measurement.
+        const mixed=clause.name&&named&&ts.isNamedImports(named)&&named.elements.length===1&&
+          vEdge.path&&spanOf(from,vEdge.path+"/items/0")?.start===clause.name.getStart()&&
+          spanOf(from,vEdge.path+"/items/1")?.start===named.elements[0].getStart();
+        if (named && ts.isNamedImports(named)) named.elements.forEach((e, k) => items.push({ node: e.name, imported: (e.propertyName ?? e.name).text, index: k+(mixed?1:0), at: e, binding: "import", typeOnly: e.isTypeOnly }));
       } else if (ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamedExports(statement.exportClause)) {
         statement.exportClause.elements.forEach((e, k) => items.push({ node: e.name, imported: (e.propertyName ?? e.name).text, index: k, at: e, binding: "reexport", typeOnly: e.isTypeOnly }));
       } else if (ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamespaceExport(statement.exportClause)) {

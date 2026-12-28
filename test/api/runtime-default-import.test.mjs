@@ -85,7 +85,7 @@ test('ordinary runtime default imports preserve local alias identity and only pr
     }
   }
 
-  for(const line of ['import run, { type Input } from "./dep.mjs";','import run, * as ns from "./dep.mjs";','import type run, { Input } from "./dep.mjs";','import type run, * as ns from "./dep.mjs";','import \\u0072un from "./dep.mjs";','import run from "./dep.mjs" with { type: "json" };','import run from "pkg";','import run from "./dep";','import run from "./dep.ts";','import run from "./dep.mjs"; const run=1;']){
+  for(const line of ['import run, * as ns from "./dep.mjs";','import type run, { Input } from "./dep.mjs";','import type run, * as ns from "./dep.mjs";','import \\u0072un from "./dep.mjs";','import run from "./dep.mjs" with { type: "json" };','import run from "pkg";','import run from "./dep";','import run from "./dep.ts";','import run from "./dep.mjs"; const run=1;']){
     const u=importTypeScript(line);assert.ok(!u.ir||u.ir.body[0].op==='opaque',line);
   }
   for(const [target,kind] of [[dep,'good'],['export function sum(x: number): number { return x + 1; }\n','no-default'],[null,'missing'],['export default function sum(x: number): number { return x + 1; }\n','opaque']]){
@@ -107,7 +107,7 @@ test('ordinary runtime default imports preserve local alias identity and only pr
       }
     }
   }
-  for(const rejected of ['import run from "./dep.mjs"; const run=1;', 'import run from "./dep.mjs"; import run from "./dep.mjs";', 'import run, { type Input } from "./dep.mjs";']){
+  for(const rejected of ['import run from "./dep.mjs"; const run=1;', 'import run from "./dep.mjs"; import run from "./dep.mjs";', 'import run, { type Input as I } from "./dep.mjs";']){
     const graph=measureProject({'app.mts':rejected,'dep.mts':dep},{compiler:{verbatimModuleSyntax:true}}).graph;
     assert.ok(![...graph.bindings,...graph.nativeOnly].some(b=>b.name==='run'&&b.imported==='default'));
   }

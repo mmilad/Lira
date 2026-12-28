@@ -307,6 +307,8 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
   // LIRA-106 / LIRA-274 (TypeScript only): default export bound as D,
   // whole-clause typeOnly if present. The item's span is the local name.
   | { id?: string; op: "import"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "default"; typeOnly?: true; items: [{ name: "default"; alias: string }] }
+  // LIRA-276: one runtime default plus one unaliased type-only named item.
+  | { id?: string; op: "import"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "default"; typeOnly?: never; items: [{ name: "default"; alias: string }, { name: string; alias: null; typeOnly: true }] }
   // LIRA-103 (TypeScript only): source makes a static named re-export
   // (`export { a as b } from "./m.js"`); typeOnly is `export type { }`, and
   // typeOnly on an item is `export { type A }`.
