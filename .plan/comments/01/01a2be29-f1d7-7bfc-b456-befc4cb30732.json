@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2be29-f1d7-7bfc-b456-befc4cb30732",
+  "ticketId": "01a2be12-5cab-7935-aff2-929b1af1d793",
+  "body": "Exact scoped CLASS-02 evidence reuse complete and independently reviewed on published PR288 candidate 2e9a401f224e9fb7cfeb707a0f159ffddcd30aee/tree fc754ef456c6f3e2ce8ea7b9aafb3b29844de8ab, parent shared lease 44bcd8d10969ca64d72ecba3a6ca9a7fac25eafe. Existing 13/13 focused tests from five unchanged fixtures; twelve literal references (5 generic-class,3 plain heritage,3 super-constructor,1 super-method), scoped 9/6/6/2 axes only, other294/outer bytes exact and MD append-only. Generic-class facts only absence of synthesized parameter-property non-read operations in ArrayQueue/Box; actual authored class-mode runtime controls, CallbackIterable ES2022 default define only. Plain heritage runtime extends only, explicit implements parse/IR; super-constructor local argument links and authored ordered runtime, not super token span or target identity; super-method parse/IR only, portable negative controls not native refusal. Existing opaque/uncertain generic heritage/constructors preserved; generic extends Base<T> separate product pilot; no native project resolution, portable conversion, generalized runtime or attestation claim. Matrix 185/298 declared only, caseEvidenceReady false/releaseReady null. Shared PR288 integration pending; no main promotion.",
+  "author": "Dot",
+  "createdAt": "2026-12-28T19:39:09.655Z"
+}
