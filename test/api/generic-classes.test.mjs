@@ -1,7 +1,7 @@
 // LIRA-115 (D113): a class may declare plain, constrained and defaulted type
 // parameters (TypeScript only), with the exact type nodes of D105-D110.
-// Class heritage clauses with type arguments and class type parameter
-// modifiers remain opaque; LIRA-130 now models native generic interfaces.
+// Class heritage with type arguments outside the checked local generic-extends
+// pilot and class type parameter modifiers remain opaque; LIRA-130 models native generic interfaces.
 // In a generic class a constructor
 // with parameter properties kept its exact text (D113, and since LIRA-116,
 // D114, in every class). D115 models it as written, with ts.parameter_property
@@ -17,6 +17,7 @@ import ts from "typescript";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
 import { importJSON, importTypeScript, serializeIR, operations } from "../../tools/bidirectional/index.mjs";
 import { keywordsOf } from "../../tools/keywords.mjs";
+import { nativeClassExtendsReadMode } from "../../tools/bidirectional/native-projections.mjs";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 import { compileProject } from "../../tools/ts_project_gate.mjs";
 
@@ -252,7 +253,6 @@ test("constrained and defaulted class type parameters keep their exact bounds; a
 
 test("class generic heritage and class type parameter modifiers keep the declaration opaque", () => {
   for (const [label, source, at] of [
-    ["generic extends", "export class Base<T> {\n}\nexport class Derived<T> extends Base<T> {\n}\n", 1],
     ["generic implements", "export interface Face<T> {\n  v: T\n}\nexport class Impl<T> implements Face<T> {\n  v!: T\n}\n", 1],
     ["const type parameter", "export class C<const T> {\n}\n", 0],
     ["variance modifier", "export class V<out T> {\n}\n", 0],
@@ -262,6 +262,14 @@ test("class generic heritage and class type parameter modifiers keep the declara
     exact(source);
     nodeNext(source);
   }
+  // LIRA-279: this former opaque empty generic-extends case is eligible now;
+  // the previous checked reader still preserves its exact old declaration.
+  const genericBase="export class Base<T> {\n}\nexport class Derived<T> extends Base<T> {\n}\n";
+  assert.deepEqual(read(genericBase).ir.body[1].nativeExtends,{kind:"ts.generic",name:"Base",args:["T"]});
+  exact(genericBase);assert.deepEqual(nodeNext(genericBase),[]);
+  const previous=roundTrip(genericBase,undefined,{[nativeClassExtendsReadMode]:false});
+  assert.equal(previous.ok,true);assert.equal(previous.before.ir.body[1].op,"opaque");
+  assert.equal(previous.before.ir.body[1].text,"export class Derived<T> extends Base<T> {\n}");
   // A generic class may extend a plain base; its runtime base is the named class.
   const plainBase = "export class Base {\n}\nexport class Derived<T> extends Base {\n  keep(x: T): T {\n    return x\n  }\n}\n";
   const r = read(plainBase);

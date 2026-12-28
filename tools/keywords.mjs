@@ -230,6 +230,7 @@ export function keywordsOf(ir) {
     out.push({ keyword: "decl." + n.kind, path });
     for (const m of Object.keys(n.modifiers ?? {}).sort()) out.push({ keyword: "mod." + m, path });
     if (n.extends) out.push({ keyword: "rel.extends", path });
+    if(n.nativeExtends)typeKeywords(n.nativeExtends,path+"/nativeExtends",out);
     if (n.implements?.length) out.push({ keyword: "rel.implements", path });
     // D091: type parameters of generic functions.
     // LIRA-108 (D106): type parameters of a method are TypeScript only.

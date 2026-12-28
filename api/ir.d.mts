@@ -297,6 +297,8 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
   | (Declaration & { kind: "class"; extends: string | null; implements: string[]; members: Member[];
       /** Exact checked native source when computed members are present. */
       nativeComputedText?:string;
+      /** Checked same-file generic class base; extends retains the runtime name. */
+      nativeExtends?: {kind:"ts.generic"; name:string; args:[string]};
       /** LIRA-115 (D113): type parameters of a TypeScript class, with their bounds (TypeScript only). */
       typeParams?: string[]; typeBounds?: TypeBound[] })
   | (Declaration & { kind: "interface"; extends: string | null; implements: string[]; members: Member[] })
