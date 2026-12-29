@@ -314,6 +314,8 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
   | (Declaration & { kind: "class"; extends: string | null; implements: string[]; members: Member[];
       /** Exact checked native source when computed members are present. */
       nativeComputedText?:string;
+      /** Exact retained spelling of a finite named native default class. */
+      nativeDefaultClassText?:string;
       /** Checked same-file generic class base; extends retains the runtime name. */
       nativeExtends?: {kind:"ts.generic"; name:string; args:[string]};
       /** Checked same-file generic interface; no runtime base is introduced. */

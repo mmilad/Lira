@@ -3,7 +3,7 @@
 // is reported, never looked up. Each file is parsed on its own by the
 // caller's single-file parsers, so the isolated compiler host is unchanged.
 
-import { isNativeDefaultFunctionShape } from "./bidirectional/native-projections.mjs";
+import { isNativeDefaultFunctionShape, isNativeDefaultClassShape } from "./bidirectional/native-projections.mjs";
 import { isPackagePath as packageFile, suppliedPathProblem, directoryPrefixes, foldedFileGroups, packageObject, supportedPackageType } from "./bidirectional/project-map-admission.mjs";
 
 const EXTENSIONS = { ".lira": "lira", ".ts": "ts", ".mts": "ts", ".py": "py" };
@@ -164,6 +164,7 @@ function exportsOf(ir, includeDeclarationSignatures=false, implicit=false) {
   const out = [];
   ir.body.forEach((n, i) => {
     if (isNativeDefaultFunctionShape(n)) out.push({name:"default",local:n.name,path:"/body/"+i,meaning:"value"});
+    else if (isNativeDefaultClassShape(n)) out.push({name:"default",local:n.name,path:"/body/"+i,meaning:"both"});
     else if (declaredShape(n) && (n.modifiers?.export || implicit)) out.push({ name: n.name, local: n.name, path: "/body/" + i, meaning: meaningOf(n) });
     if(n.op==="ts.variable_group"&&(n.modifiers.export||implicit)) n.declarations.forEach((d,j)=>out.push({name:d.name,local:d.name,path:`/body/${i}/declarations/${j}`,meaning:"value"}));
     // LIRA-106: `export default class|interface|function` kept as opaque
