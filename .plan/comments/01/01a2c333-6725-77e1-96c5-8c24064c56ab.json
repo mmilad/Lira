@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c333-6725-77e1-96c5-8c24064c56ab",
+  "ticketId": "01a2c31a-1fe5-76b6-8191-1e3c79464590",
+  "body": "DOT: LIRA304 independently FINAL APPROVED for separate plan-only closure and reviewed integration. Plan PR365 merged develop 40334d8ebab7031557d2ec144a68d6f95886c3c9/tree74728b4a7b979678b9716854dcfb8cb37f805af1; exclusive lease PR366 merged develop4a06dc49d5ff4d257b958e897311133c940367f4/tree99234a52e01346799afaf68cb05025ec8c48aedc. Exact draft PR367 tested head 714ef42ca954b5fd9c14fbe7c64fa97a5cb8bf02/tree45654532731ea26572f8a7798f617ffcbd6c5fd8 independently approved. Only five P1 TYPE-01.any/unknown/union/readonly-array/generic-reference inventory_pending→structured_subset, +5 each parseValidation/structuredIr/sourceSpans/nativeReprintIr/nativeAst from exact existing named witness; original slices and structural compiler AST only, supplementary original compiler range equality, no generated spans/raw token/trivia/new diagnostics/type-symbol/lexical/facts/runtime/project/portable/neighbor/variant/readiness claims. Prior notes, other293/outer catalogue and MD prefix exact. P0 bytes exactly G120 309/437 declared missing128 allRequired17 declaration-only unchanged, variants assessed/complete/independentlyAttested0, matrix196→201/298 declared only false/null. No product/tests/corpora/schema/manifest/obligations/policy changes. All five criteria verified; close local ticket and release sole Dot assignment. PR367 integration remains pending independently reviewed shared closure; main separate unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T19:07:35.589Z"
+}
