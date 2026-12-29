@@ -142,7 +142,8 @@ test("modifiers stay opaque; generic classes are modeled (LIRA-115); Immer-shape
     "export function each(obj: any, iter: any): void {\n}\n";
   const r = read(source);
   // LIRA-113 (D111): the overloads are non-executable signatures, never merged.
-  assert.deepEqual(r.ir.body.map(n => n.op), ["opaque", "define", "ts.signature", "ts.signature", "define"]);
+  assert.deepEqual(r.ir.body.map(n => n.op), ["define", "define", "ts.signature", "ts.signature", "define"]);
+  assert.equal(r.ir.body[0].nativeConstGenericText, "export function c<const T>(x: T): T {\n  return x\n}");
   // LIRA-115 (D113): a constrained class type parameter is a bound.
   assert.deepEqual([r.ir.body[1].typeParams, r.ir.body[1].typeBounds], [["T"], [{ constraint: "string" }]]);
   assert.deepEqual([r.ir.body[2].typeParams, r.ir.body[2].typeBounds[0].constraint], [["T"], {kind:"ts.object"}]);

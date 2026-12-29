@@ -271,6 +271,7 @@ function blockersFor(keyword, target) {
     "ts.iife_chain": () => parse({from:"ts",source:"const p=(async()=>1)().then(f);"}).ir,
     "ts.source_trivia": () => parse({from:"ts",source:"// head\nconst x=1;",sourceTrivia:"preserve"}).ir,
     "ts.namespace": () => parse({from:"ts",source:"namespace N {export const x=1;}"}).ir,
+    "ts.type.const_parameter": () => parse({from:"ts",source:"export function keep<const T>(x:T):T{return x;}"}).ir,
     "ts.export.default": () => parse({from:"ts",source:"export default function identity(x:number):number{return x;}"}).ir,
     "ts.generator": () => parse({from:"ts",source:"function* g(){}"}).ir,
     "ts.generator_expression": () => parse({from:"ts",source:"const g=function*(){};"}).ir,

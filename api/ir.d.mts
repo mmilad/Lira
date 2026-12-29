@@ -232,6 +232,8 @@ export type Callable = Declaration & {
   nativeGeneratorText?: string;
   /** Exact retained spelling of a finite named native default function. */
   nativeDefaultFunctionText?: string;
+  /** Exact retained spelling of a finite native const generic function. */
+  nativeConstGenericText?: string;
   /**
    * D091: type parameters of a generic function, inferred at each call.
    * LIRA-108: also plain type parameters of a TypeScript method (TypeScript only).
