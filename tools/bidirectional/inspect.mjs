@@ -238,6 +238,18 @@ export function operations(ir) {
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": case "ts.throw": child("value"); event(n.op === "ts.throw" ? "throw" : n.op, n.value ? value(n.value) : ""); break;
+      case "ts.destructuring_assign": {
+        const from=events.length;child("value");
+        const targets=n.pattern.kind==="array"?n.pattern.targets:n.pattern.fields.map(f=>f.target);
+        inputs=new Set(inputs);
+        targets.forEach((t,i)=>{
+          const path=n.pattern.kind==="array"?at+"/pattern/targets/"+i:at+"/pattern/fields/"+i+"/target";
+          events.push({action:"write",name:t.name,at:path,scope,syntactic:true});
+          inputs.delete(t.name);
+        });
+        for(const e of events.slice(from))e.syntactic=true;
+        break;
+      }
       case "ts.do_while": {
         events.push({action:"do-while",name:value(n.condition),at,scope,syntactic:true});
         inputs=new Set(inputs);
@@ -356,6 +368,8 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.destructuring_assign") {
+      say("Keeps native destructuring assignment to existing locals in source order"); nested("value");
     } else if(n.op==="ts.do_while") {
       say("Keeps native do-while body before its condition"); many("body",depth+1); nested("condition");
     } else if(n.op==="ts.for_await_of") {

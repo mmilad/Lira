@@ -276,9 +276,13 @@ export type NativeForIn = {op:"ts.for_in";mode:"const";binding:{name:string};obj
 export type NativeForAwait = {op:"ts.for_await_of";mode:"const";binding:{name:string};iterable:NativeSwitchRef;body:[{op:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]}|{op:"await";value:{kind:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]}}];text:string};
 /** LIRA-287: checked retained finite native do-while, not a child-only writer. */
 export type NativeDoWhile = {op:"ts.do_while";text:string}&({body:[{op:"call";callee:NativeSwitchRef;args:[]}];condition:NativeSwitchRef|{kind:"call";callee:NativeSwitchRef;args:[]}}|{body:[{op:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]},{op:"update";target:NativeSwitchRef;operator:"-";value:{kind:"literal";type:"number";value:1}}];condition:{kind:"binary";op:">";left:NativeSwitchRef;right:{kind:"literal";type:"number";value:0}}});
+/** LIRA-296: checked retained own-local assignment, not a binding declaration or child-only writer. */
+export type NativeDestructuringAssign = {op:"ts.destructuring_assign";text:string}&(
+  {pattern:{kind:"array";targets:[NativeSwitchRef,NativeSwitchRef]};value:{kind:"list";elements:[NativeSwitchRef,NativeSwitchRef]}}|
+  {pattern:{kind:"object";fields:[{key:string;target:NativeSwitchRef;shorthand:boolean},{key:string;target:NativeSwitchRef;shorthand:boolean}]};value:NativeSwitchRef});
 export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait|NativeYield;text:string};
 export type Statement = { id?: string } & (
-  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch | NativeForIn | NativeDoWhile | NativeForAwait
+  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch | NativeForIn | NativeDoWhile | NativeForAwait | NativeDestructuringAssign
   | Binding | ({ op: "call" } & Call)
   /** Strict-only bare directly returned block arrow, checked compiler context. */
   | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; bareGenericConditionalReturn?: true; bareGenericConditionalComparison?: true; bareGenericConditionalFirstNullish?: true; bareGenericConditionalSecondNullish?: true; text?: string; groupOpen?: "("; groupClose?: ")" }

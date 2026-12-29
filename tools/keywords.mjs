@@ -316,6 +316,11 @@ export function keywordsOf(ir) {
         n.params.forEach((p, i) => param(p, `${path}/params/${i}`));
         typeKeywords(n.returns, path + "/returns", out);
         return;
+      case "ts.destructuring_assign":
+        out.push({keyword:n.op,path});expression(n.value,path+"/value");
+        if(n.pattern.kind==="array")n.pattern.targets.forEach((t,i)=>expression(t,path+"/pattern/targets/"+i));
+        else n.pattern.fields.forEach((f,i)=>expression(f.target,path+"/pattern/fields/"+i+"/target"));
+        return;
       case "ts.do_while":
         out.push({keyword:n.op,path});statements(n.body,path+"/body");expression(n.condition,path+"/condition");return;
       case "ts.for_await_of":
@@ -502,6 +507,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.yield", description: "Native generator suspension and delegation" },
   { id: "ts.instantiation", description: "Native bare generic value specialization without invocation" },
   { id: "ts.await", description: "Native await of a general operand" },
+  { id: "ts.destructuring_assign", description: "Native destructuring assignment to existing mutable local bindings" },
   { id: "ts.do_while", description: "Native body-first do-while with retained checked syntax" },
   { id: "ts.for_await_of", description: "Native const for-await-of sequential async iteration with retained checked syntax" },
   { id: "ts.for_in", description: "Native const for-in enumeration with retained checked syntax" },
@@ -544,6 +550,7 @@ const HINTS = {
   "ts.yield": "Native generator suspension has no proven portable lowering (LIRA-149).",
   "ts.instantiation": "Native generic function value specialization has no proven portable lowering.",
   "ts.await": "Await of a general native operand has no proven portable promise or suspension lowering (LIRA-147).",
+  "ts.destructuring_assign": "Native destructuring assignment preserves evaluation order; no proven portable lowering.",
   "ts.do_while": "Native do-while runs its body before the condition; no proven portable lowering.",
   "ts.for_await_of": "Native for-await-of preserves async iteration and lexical binding; no proven portable lowering.",
   "ts.for_in": "Native for-in preserves enumeration and lexical key scope; no proven portable lowering.",
