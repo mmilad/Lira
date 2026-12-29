@@ -45,7 +45,7 @@ export function value(e) {
     case "template": return "template(" + args(e.parts) + ")";
     case "conditional": return "(if " + value(e.condition) + " then " + value(e.then) + " else " + value(e.else) + ")";
     case "lambda": return "a function " + params(e);
-    case "opaque": return e.text;
+    case "opaque": case "ts.instantiation": return e.text;
     // LIRA-118: the chain as written; a group keeps its parentheses.
     case "ts.chain": return (e.base.kind === "ts.chain" ? "(" + value(e.base) + ")" : value(e.base)) + e.segments.map(segment).join("");
     // LIRA-119: native type tests.

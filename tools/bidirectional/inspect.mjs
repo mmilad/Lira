@@ -172,6 +172,7 @@ export function operations(ir) {
       case "construct": args("args"); event("construct", n.type); break;
       case "index": child("target"); child("index"); event("read", value(n)); break;
       case "ts.chain": chain(n, at, scope); break;
+      case "ts.instantiation": child("target"); break;
       // LIRA-119 (D118): the operand, then the test. typeof of an undeclared
       // name reads nothing at runtime; the read event is syntactic, as
       // everywhere. instanceof may run a custom Symbol.hasInstance; facts do

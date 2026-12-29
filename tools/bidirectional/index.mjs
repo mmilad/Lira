@@ -141,6 +141,9 @@ function nativeDeclarationCandidate(value,strict=false) {
     if(!strict||value.bareBitwiseInitializer!==true||value.kind!=="ts.binary_operator"||value.operator!=="|"||Object.keys(value).length!==6||!Object.hasOwn(value,"left")||!Object.hasOwn(value,"right")||value.left?.kind!=="binary"||value.left.op!=="/"||value.left.left?.kind!=="binary"||value.left.left.op!=="+"||value.right?.kind!=="literal"||value.right.type!=="number"||value.right.value!==0)throw Error("Invalid strict bare bitwise initializer");
     return strictExpressionCandidate(value.text);
   }
+  // The checked full-file reimport validates this bare candidate in its true
+  // initializer context, for both ordinary and strict source modes.
+  if(value.kind==="ts.instantiation")return strictExpressionCandidate(value.text);
   if(isStrictGroupedExpression(value))return strictExpressionCandidate(value.text);
   if(isNativeSignedLiteral(value)){
     if(typeof value.text!=="string"||!value.text.trim())throw Error("Missing native signed literal spelling");

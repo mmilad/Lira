@@ -276,6 +276,7 @@ function blockersFor(keyword, target) {
     "ts.generator": () => parse({from:"ts",source:"function* g(){}"}).ir,
     "ts.generator_expression": () => parse({from:"ts",source:"const g=function*(){};"}).ir,
     "ts.yield": () => parse({from:"ts",source:"function* g(){yield 1;}"}).ir,
+    "ts.instantiation": () => parse({from:"ts",source:"function id<T>(x:T):T{return x;} const f=id<number>;"}).ir,
     "ts.await": () => parse({from:"ts",source:"async function f(){return await 1;}"}).ir,
     "ts.native_expression_statement": () => parse({from:"ts",source:"async function f(){await 1;}"}).ir,
     "ts.computed_member": () => parse({from:"ts",source:"const key='m';class C{[key](){return 1;}}"}).ir,
