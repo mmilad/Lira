@@ -116,11 +116,14 @@ export function operations(ir) {
         if (!n.params && inputs.has(n.name)) { inputs = new Set(inputs); inputs.delete(n.name); }
         if (n.params) {
           scope = at;
-          if(n.nativeGeneratorText)nativeScopes.add(scope);
+          if(n.nativeGeneratorText||n.nativeAsyncGeneratorText)nativeScopes.add(scope);
           inputs = withoutNativeShadows(inputNames(n),n,inNativeScope(scope));
           bindings();
         }
+        const start=events.length;
         child("init"); list("members"); list("body");
+        // Async-generator body events describe syntax, not eager execution.
+        if(n.nativeAsyncGeneratorText)for(const e of events.slice(start))if(e.scope===scope)e.syntactic=true;
         if (n.params) inputs = saved;
         break;
       case "ts.generator_expression":
@@ -403,6 +406,7 @@ export function describe(ir, links = []) {
       if(n.nativeDefaultFunctionText)say("Defines native default function "+n.name+params(n)+" with its local name distinct from the default export");
       else if(n.nativeDefaultClassText)say("Defines native default class "+n.name+" with its local name distinct from the default export");
       else if(n.nativeConstGenericText)say("Defines native const generic function "+n.name+params(n));
+      else if(n.nativeAsyncGeneratorText)say("Defines native async generator "+n.name+params(n));
       else say("Defines " + subject + (n.init ? " as " + value(n.init) : ""));
       nested("init"); many("members", depth + 1); many("body", depth + 1);
     } else if(n.kind==="ts.generator_expression") {

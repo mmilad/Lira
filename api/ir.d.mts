@@ -231,6 +231,8 @@ export type Callable = Declaration & {
   body: Statement[] | null;
   /** Exact native spelling of a generator declaration, checked before emission. */
   nativeGeneratorText?: string;
+  /** Exact native spelling of a finite async generator declaration, checked before emission. */
+  nativeAsyncGeneratorText?: string;
   /** Exact retained spelling of a finite named native default function. */
   nativeDefaultFunctionText?: string;
   /** Exact retained spelling of a finite native const generic function. */

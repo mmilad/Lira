@@ -252,7 +252,7 @@ export function keywordsOf(ir) {
   function statement(n, path) {
     switch (n.op) {
       case "opaque": return out.push({ keyword: opaqueKeyword(n), path });
-      case "define": if(n.nativeGeneratorText)out.push({keyword:"ts.generator",path}); if((Object.hasOwn(n,"nativeDefaultFunctionText")||Object.hasOwn(n,"nativeDefaultClassText")))out.push({keyword:"ts.export.default",path}); if(Object.hasOwn(n,"nativeConstGenericText"))out.push({keyword:"ts.type.const_parameter",path}); return define(n, path);
+      case "define": if(n.nativeGeneratorText||n.nativeAsyncGeneratorText)out.push({keyword:"ts.generator",path}); if((Object.hasOwn(n,"nativeDefaultFunctionText")||Object.hasOwn(n,"nativeDefaultClassText")))out.push({keyword:"ts.export.default",path}); if(Object.hasOwn(n,"nativeConstGenericText"))out.push({keyword:"ts.type.const_parameter",path}); return define(n, path);
       case "ts.namespace":
         out.push({keyword:n.op,path});
         if(n.modifiers.export) out.push({keyword:"mod.export",path});

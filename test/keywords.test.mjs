@@ -291,6 +291,11 @@ function blockersFor(keyword, target) {
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);
   const found = blockers(ir(), target).filter(b => b.keyword === keyword);
+  if(keyword==="ts.generator"){
+    const async=parse({from:"ts",source:"export async function* values(n:number):AsyncGenerator<number,void,unknown>{yield n;}"}).ir;
+    assert.ok(async.body[0].nativeAsyncGeneratorText);
+    assert.ok(blockers(async,target).some(b=>b.keyword===keyword));
+  }
   if(keyword==="ts.export.default"){
     const cls=parse({from:"ts",source:"export default class Service {value:number;constructor(x:number){this.value=x;}read():number{return this.value;}}"}).ir;
     assert.ok(blockers(cls,target).some(b=>b.keyword===keyword));
