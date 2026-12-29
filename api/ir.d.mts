@@ -264,7 +264,7 @@ type NativeSwitchCall = {callee:NativeSwitchRef;args:NativeSwitchLeaf[]};
 type NativeSwitchValue = NativeSwitchLeaf | ({kind:"call"} & NativeSwitchCall);
 export type NativeSwitchClause = ({kind:"case";test:({kind:"literal";type:"number";value:number}|{kind:"literal";type:"string";value:string})}|{kind:"default"}) &
   {body:(({op:"call"} & NativeSwitchCall)|{op:"return";value:NativeSwitchValue|null}|NativeSwitchBreak)[]};
-export type NativeSwitch = {op:"ts.switch";selector:NativeSwitchRef|{kind:"call";callee:NativeSwitchRef;args:[]};caseBlock:{clauses:NativeSwitchClause[]};text:string};
+export type NativeSwitch = {op:"ts.switch";selector:NativeSwitchRef|{kind:"call";callee:NativeSwitchRef;args:[]}|{kind:"member";parts:[string,string]};caseBlock:{clauses:NativeSwitchClause[]};text:string};
 export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait|NativeYield;text:string};
 export type Statement = { id?: string } & (
   | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch
