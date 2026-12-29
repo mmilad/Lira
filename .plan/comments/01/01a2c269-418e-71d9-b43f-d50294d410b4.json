@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c269-418e-71d9-b43f-d50294d410b4",
+  "ticketId": "01a2c266-4f68-7599-859e-005e4445a246",
+  "body": "DOT: Exclusive two-hour local evidence-only implementation handoff to Dot from exact actual merged develop 8ef14cdde4eb04270bd0c16e969732d18f91618a (tree 98e732be61e95049e55c2711b78f29c0c67846c7; independently reviewed plan PR347). Sole owner; all five acceptance criteria remain unmet. After independent lease review and published exact develop lease, append only the approved 19 scoped axes across the five existing P0 rows, preserving all old evidence and classifications. Reuse the exact historical G114 named test and fixture; withhold all four missing runtime axes. Matrix-only change, no new tests or product/code/P0 obligations/policy/schema/manifest/corpora/SDK/CI/other language/Recognizer/Pointer scope. No broad readiness or external SDK claims. Independent exact matrix review and manual hosted gate before integration; main unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T15:26:47.694Z"
+}
