@@ -252,7 +252,7 @@ export function keywordsOf(ir) {
   function statement(n, path) {
     switch (n.op) {
       case "opaque": return out.push({ keyword: opaqueKeyword(n), path });
-      case "define": if(n.nativeGeneratorText)out.push({keyword:"ts.generator",path}); return define(n, path);
+      case "define": if(n.nativeGeneratorText)out.push({keyword:"ts.generator",path}); if(Object.hasOwn(n,"nativeDefaultFunctionText"))out.push({keyword:"ts.export.default",path}); return define(n, path);
       case "ts.namespace":
         out.push({keyword:n.op,path});
         if(n.modifiers.export) out.push({keyword:"mod.export",path});
@@ -495,6 +495,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.iife_chain", description: "Native access chain of immediately invoked callable" },
   { id: "ts.source_trivia", description: "Strict native TypeScript source trivia" },
   { id: "ts.namespace", description: "Native instantiated namespace with ordered members" },
+  { id: "ts.export.default", description: "Native named default function preserving local identity and default export" },
   { id: "ts.generator", description: "Native generator declaration" },
   { id: "ts.generator_expression", description: "Native generator expression" },
   { id: "ts.yield", description: "Native generator suspension and delegation" },
@@ -535,6 +536,7 @@ const HINTS = {
   "ts.iife_chain": "Native immediate invocation access chain has no proven portable lowering (LIRA-147).",
   "ts.source_trivia": "Strict native source trivia has no proven portable lowering; comments may not be silently dropped (LIRA-155).",
   "ts.namespace": "Native namespace object creation and lexical member scope have no proven portable lowering (LIRA-152).",
+  "ts.export.default": "Native default function preserves distinct default export and local name; no proven portable lowering.",
   "ts.generator": "Native generator execution and iterator protocol have no proven portable lowering (LIRA-149).",
   "ts.generator_expression": "Native generator expression has no proven portable lowering (LIRA-149).",
   "ts.yield": "Native generator suspension has no proven portable lowering (LIRA-149).",
