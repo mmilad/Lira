@@ -223,7 +223,7 @@ export function hasEquality(value) {
 export function hasTsTypes(value) {
   if (!value || typeof value !== "object") return false;
   if (typeof value.kind === "string" && value.kind.startsWith("ts.")) return true;
-  if (Object.hasOwn(value,"nativeDefaultFunctionText")||Object.hasOwn(value,"nativeDefaultClassText")) return true;
+  if (Object.hasOwn(value,"nativeDefaultFunctionText")||Object.hasOwn(value,"nativeDefaultClassText")||Object.hasOwn(value,"nativeConstGenericText")) return true;
   // LIRA-274: an ordinary runtime default import used to be opaque (v2).
   // The earlier type-only default shape remains a valid v1 representation.
   if (value.op === "import" && value.style === "default" && value.typeOnly !== true) return true;
