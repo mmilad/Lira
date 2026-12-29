@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c287-9b26-794f-9112-5c8c0dddb242",
+  "ticketId": "01a2c284-a23e-7e1f-aaa4-12cc7296009d",
+  "body": "DOT: Exclusive two-hour local evidence-only implementation handoff to Dot from exact actual merged develop abbc23941493d72cd00937a53bc9e31b66b661ca (tree 55311a0b1a6f8d2bd2aa69faed8b7fdc7ce573dd; independently reviewed plan PR350). Sole owner; all five acceptance criteria remain unmet. After independent lease review and published exact develop lease, append only the approved nine scoped axes across three existing P0 rows: FUNC-01.function 5, FUNC-01.plain-parameter 1, FUNC-01.return-inference 3. Preserve all prior evidence and classifications. Reuse the two exact historical G115 named literals and fixtures; all three missing runtime axes withheld. Matrix-only change, no new tests or product/code/P0 obligations/policy/schema/manifest/corpora/SDK/CI/other language/Recognizer/Pointer scope. No guessed type, dynamic invocation or return facts, broader owner, sourceMap API, variant or readiness claim. Independent exact matrix review and manual hosted gate before integration; main unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T15:59:56.710Z"
+}
