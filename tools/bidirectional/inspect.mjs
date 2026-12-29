@@ -386,6 +386,7 @@ export function describe(ir, links = []) {
       const flags = Object.keys(n.modifiers).sort().join(" ");
       const subject = [flags, n.kind, n.name + (n.params ? params(n) : "")].filter(Boolean).join(" ");
       if(n.nativeDefaultFunctionText)say("Defines native default function "+n.name+params(n)+" with its local name distinct from the default export");
+      else if(n.nativeDefaultClassText)say("Defines native default class "+n.name+" with its local name distinct from the default export");
       else say("Defines " + subject + (n.init ? " as " + value(n.init) : ""));
       nested("init"); many("members", depth + 1); many("body", depth + 1);
     } else if(n.kind==="ts.generator_expression") {

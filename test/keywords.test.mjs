@@ -288,6 +288,10 @@ function blockersFor(keyword, target) {
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);
   const found = blockers(ir(), target).filter(b => b.keyword === keyword);
+  if(keyword==="ts.export.default"){
+    const cls=parse({from:"ts",source:"export default class Service {value:number;constructor(x:number){this.value=x;}read():number{return this.value;}}"}).ir;
+    assert.ok(blockers(cls,target).some(b=>b.keyword===keyword));
+  }
   assert.ok(found.length, `${keyword} is blocked for ${target}`);
   return found;
 }

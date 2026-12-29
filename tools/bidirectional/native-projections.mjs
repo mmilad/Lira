@@ -60,6 +60,29 @@ export function isNativeDefaultFunctionShape(n){
 }
 export const hasNativeDefaultFunction=n=>contains(n,isNativeDefaultFunctionShape);
 
+// LIRA-290: a separate default class lane retains the real native declaration.
+export const nativeDefaultClassReadMode=Symbol("checked native default class reader");
+const defaultClassProjection=n=>Object.hasOwn(n,"nativeDefaultClassText");
+export function isNativeDefaultClassShape(n){
+  const exact=(v,k)=>objectNode(v)&&Object.keys(v).length===k;
+  const empty=v=>exact(v,0);
+  const own=(v,name)=>exact(v,2)&&v.kind==="ref"&&v.name===name;
+  if(!exact(n,8)||n.op!=="define"||n.kind!=="class"||!identifierToken(n.name)||
+    !exact(n.modifiers,1)||n.modifiers.export!==true||n.extends!==null||!Array.isArray(n.implements)||n.implements.length||
+    typeof n.nativeDefaultClassText!=="string"||!n.nativeDefaultClassText.trim()||!Array.isArray(n.members)||n.members.length!==3)return false;
+  const [f,c,m]=n.members,p=c?.params?.[0],w=c?.body?.[0],r=m?.body?.[0];
+  const member=v=>exact(v,2)&&v.kind==="member"&&Array.isArray(v.parts)&&v.parts.length===2&&v.parts[0]==="this"&&v.parts[1]===f.name;
+  if(!exact(f,5)||f.op!=="define"||f.kind!=="property"||!identifierToken(f.name)||!empty(f.modifiers)||f.type!=="number"||
+    !exact(c,6)||c.op!=="define"||c.kind!=="constructor"||c.name!=="constructor"||!empty(c.modifiers)||!Array.isArray(c.params)||c.params.length!==1||
+    !exact(p,2)||!identifierToken(p.name)||p.type!=="number"||!Array.isArray(c.body)||c.body.length!==1||!exact(w,3)||w.op!=="set"||!member(w.target)||
+    !exact(m,7)||m.op!=="define"||m.kind!=="method"||!identifierToken(m.name)||m.name===f.name||!empty(m.modifiers)||!Array.isArray(m.params)||m.params.length||
+    m.returns!=="number"||!Array.isArray(m.body)||m.body.length!==1||!exact(r,2)||r.op!=="return"||!member(r.value))return false;
+  const v=w.value;
+  return own(v,p.name)||exact(v,3)&&v.kind==="call"&&exact(v.callee,2)&&v.callee.kind==="ref"&&identifierToken(v.callee.name)&&
+    v.callee.name!==p.name&&v.callee.name!==n.name&&Array.isArray(v.args)&&v.args.length===1&&own(v.args[0],p.name);
+}
+export const hasNativeDefaultClass=n=>contains(n,isNativeDefaultClassShape);
+
 // The class retains its runtime base name; only this exact native type argument
 // shape enables the independent checked reader lane. Old opaque classes stay opaque.
 export const nativeClassExtendsReadMode=Symbol("checked native generic class extends reader");
@@ -358,12 +381,12 @@ export const isBareBitwiseSelfAssignmentRhsMetadata=n=>objectNode(n)&&Object.has
 export const hasBareBitwiseSelfAssignmentRhsMetadata=n=>contains(n,isBareBitwiseSelfAssignmentRhsMetadata);
 export const isBareBitwiseInitializerMetadata=n=>objectNode(n)&&Object.hasOwn(n,"bareBitwiseInitializer");
 export const hasBareBitwiseInitializerMetadata=n=>contains(n,isBareBitwiseInitializerMetadata);
-const checkedProjection = n => isBareBitwiseSelfAssignmentRhsMetadata(n) || isBareBitwiseInitializerMetadata(n) || isOrdinaryBlockArrowProjection(n) || isOrdinaryExpressionArrowProjection(n) || isDirectElseChildMetadata(n) || isGenericRestBlockCompoundConditionProjection(n) || isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || defaultFunctionProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
+const checkedProjection = n => isBareBitwiseSelfAssignmentRhsMetadata(n) || isBareBitwiseInitializerMetadata(n) || isOrdinaryBlockArrowProjection(n) || isOrdinaryExpressionArrowProjection(n) || isDirectElseChildMetadata(n) || isGenericRestBlockCompoundConditionProjection(n) || isGenericRestBlockUnaryOperandProjection(n) || isGenericRestBlockArrowProjection(n) || isBlockCompoundConditionProjection(n) || isBlockInstanceofInitializerProjection(n) || isConstructorAssertionArgumentProjection(n) || isTypedDefaultBlockArrowProjection(n) || isRestValidatorArrowProjection(n) || isGenericConditionalReturnProjection(n) || isObjectRecordArrowProjection(n) || isObjectPredicateArrowProjection(n) || isComparatorArrowProjection(n) || isCompoundBooleanReturnProjection(n) || isBooleanGuardProjection(n) || isEachArrowProjection(n) || isOverloadGuardProjection(n) || isBarePredicateInstanceofProjection(n) || isDirectElseIfArmsMetadata(n) || isDirectElseIfMetadata(n) || isBareArrowArgumentMetadata(n) || isBareReturnedArrowMetadata(n) || isUnbracedThenMetadata(n) || isBareAssignmentRhsMetadata(n) || exactStatements.includes(n.op) || generatorProjection(n) || defaultFunctionProjection(n) || defaultClassProjection(n) || Object.hasOwn(n, "tsTrivia") || computedProjection(n) || computedTypeProjection(n) || isNativeExpressionProjection(n) || isStrictGroupedExpression(n) || isNativeSignedLiteral(n);
 export const hasNativeDeclarationProjection = n => contains(n, checkedProjection);
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
-const asyncProjection = n => n.op === "ts.for_await_of" || n.op === "ts.do_while" || n.op === "ts.for_in" || n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || defaultFunctionProjection(n) || callableExpressions.includes(n.kind);
+const asyncProjection = n => n.op === "ts.for_await_of" || n.op === "ts.do_while" || n.op === "ts.for_in" || n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || defaultFunctionProjection(n) || defaultClassProjection(n) || callableExpressions.includes(n.kind);
 export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
@@ -371,6 +394,8 @@ export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "t
 // A computed member has no independent candidate: its containing class does.
 export function nativeCandidateDescriptor(n) {
   if (!objectNode(n)) return undefined;
+  if (n.op === "define" && n.kind === "class" && defaultClassProjection(n))
+    return { form: "op", field: "nativeDefaultClassText", syntax: "ClassDeclaration", error: "Missing native default class spelling" };
   if (n.op === "define" && n.kind === "class" && Object.hasOwn(n, "nativeComputedText"))
     return { form: "op", field: "nativeComputedText", syntax: "ClassDeclaration", error: "Missing native class spelling" };
   if (n.op === "define" && n.kind === "function" && defaultFunctionProjection(n))
@@ -403,7 +428,7 @@ export function nativeCandidateDescriptor(n) {
 export function retainedNativeText(n) {
   if (!objectNode(n)) return undefined;
   if ((n.op === "opaque" || n.kind === "opaque") && n.language === "ts") return n.text;
-  if (n.op === "define" && n.kind === "class") return n.nativeComputedText;
+  if (n.op === "define" && n.kind === "class") return defaultClassProjection(n)?n.nativeDefaultClassText:n.nativeComputedText;
   if (n.op === "define" && n.kind === "function") return defaultFunctionProjection(n)?n.nativeDefaultFunctionText:n.nativeGeneratorText;
   if (exactStatements.includes(n.op) || computedTypeProjection(n) || isNativeExpressionProjection(n)) return n.text;
   return undefined;
@@ -431,7 +456,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[nativeForInReadMode]:hasNativeForIn(ir),[nativeDoWhileReadMode]:hasNativeDoWhile(ir),[nativeForAwaitReadMode]:hasNativeForAwait(ir),[nativeDefaultFunctionReadMode]:hasNativeDefaultFunction(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[nativeForInReadMode]:hasNativeForIn(ir),[nativeDoWhileReadMode]:hasNativeDoWhile(ir),[nativeForAwaitReadMode]:hasNativeForAwait(ir),[nativeDefaultFunctionReadMode]:hasNativeDefaultFunction(ir),[nativeDefaultClassReadMode]:hasNativeDefaultClass(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;
