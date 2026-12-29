@@ -267,11 +267,13 @@ export type NativeSwitchClause = ({kind:"case";test:({kind:"literal";type:"numbe
 export type NativeSwitch = {op:"ts.switch";selector:NativeSwitchRef|{kind:"call";callee:NativeSwitchRef;args:[]}|{kind:"member";parts:[string,string]};caseBlock:{clauses:NativeSwitchClause[]};text:string};
 /** LIRA-286: checked retained finite native const for-in; not a child-only writer. */
 export type NativeForIn = {op:"ts.for_in";mode:"const";binding:{name:string};object:NativeSwitchRef;body:[{op:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]|[NativeSwitchRef,{kind:"index";target:NativeSwitchRef;index:NativeSwitchRef}]}];text:string};
+/** LIRA-288: checked retained finite native for-await-of, not a child-only writer. */
+export type NativeForAwait = {op:"ts.for_await_of";mode:"const";binding:{name:string};iterable:NativeSwitchRef;body:[{op:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]}|{op:"await";value:{kind:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]}}];text:string};
 /** LIRA-287: checked retained finite native do-while, not a child-only writer. */
 export type NativeDoWhile = {op:"ts.do_while";text:string}&({body:[{op:"call";callee:NativeSwitchRef;args:[]}];condition:NativeSwitchRef|{kind:"call";callee:NativeSwitchRef;args:[]}}|{body:[{op:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]},{op:"update";target:NativeSwitchRef;operator:"-";value:{kind:"literal";type:"number";value:1}}];condition:{kind:"binary";op:">";left:NativeSwitchRef;right:{kind:"literal";type:"number";value:0}}});
 export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait|NativeYield;text:string};
 export type Statement = { id?: string } & (
-  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch | NativeForIn | NativeDoWhile
+  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch | NativeForIn | NativeDoWhile | NativeForAwait
   | Binding | ({ op: "call" } & Call)
   /** Strict-only bare directly returned block arrow, checked compiler context. */
   | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; bareGenericConditionalReturn?: true; bareGenericConditionalComparison?: true; bareGenericConditionalFirstNullish?: true; bareGenericConditionalSecondNullish?: true; text?: string; groupOpen?: "("; groupClose?: ")" }
