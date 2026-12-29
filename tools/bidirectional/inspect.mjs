@@ -237,6 +237,17 @@ export function operations(ir) {
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": case "ts.throw": child("value"); event(n.op === "ts.throw" ? "throw" : n.op, n.value ? value(n.value) : ""); break;
+      case "ts.for_in": {
+        child("object");
+        events.push({action:"for-in",name:value(n.object),at,scope,syntactic:true});
+        inputs=new Set(inputs);inputs.delete(n.binding.name);
+        const loopScope=at,from=events.length;
+        events.push({action:"bind",name:n.binding.name,at:at+"/binding",scope:loopScope,syntactic:true,conditional:true});
+        n.body.forEach((s,i)=>visit(s,at+"/body/"+i,loopScope));
+        for(const e of events.slice(from)){e.syntactic=true;e.conditional=true;}
+        inputs=saved;
+        break;
+      }
       case "ts.switch": {
         child("selector");
         events.push({action:"switch",name:value(n.selector),at,scope,syntactic:true});
@@ -326,6 +337,8 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.for_in") {
+      say("Keeps native for-in enumeration with a local const key"); nested("object"); many("body",depth+1);
     } else if(n.op==="ts.switch") {
       say("Keeps native switch selector and ordered clauses; execution follows matching and fallthrough");
       nested("selector");
