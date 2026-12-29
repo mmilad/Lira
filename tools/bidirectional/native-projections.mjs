@@ -6,7 +6,7 @@
 const objectNode = n => !!n && typeof n === "object";
 const callableExpressions = ["ts.native_callable", "ts.generator_expression", "ts.yield", "ts.iife", "ts.iife_chain", "ts.await"];
 const groupedDeclarations = ["ts.variable_group", "ts.nested_function"];
-const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace", "ts.lexical_block", "ts.switch", "ts.for_in"];
+const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace", "ts.lexical_block", "ts.switch", "ts.for_in", "ts.do_while"];
 const exactExpressions = ["ts.template", "ts.unary_plus", ...callableExpressions];
 const inferenceStatements = [...exactStatements, "ts.computed_member"];
 const constructorStatements = [...groupedDeclarations, "ts.native_expression_statement"];
@@ -128,6 +128,22 @@ function isNativeForInShape(n){
   return objectNode(idx)&&Object.keys(idx).length===3&&idx.kind==="index"&&ref(idx.target)&&idx.target.name===object.name&&ref(idx.index)&&idx.index.name===binding.name;
 }
 export const hasNativeForIn=n=>contains(n,isNativeForInShape);
+// LIRA-287: exact body-first retained loop, independent of all older modes.
+export const nativeDoWhileReadMode=Symbol("checked native retained do-while reader");
+function isNativeDoWhileShape(n){
+  const ref=x=>objectNode(x)&&Object.keys(x).length===2&&x.kind==="ref"&&identifierToken(x.name);
+  const number=(x,v)=>objectNode(x)&&Object.keys(x).length===3&&x.kind==="literal"&&x.type==="number"&&x.value===v;
+  const call=(x,args)=>objectNode(x)&&Object.keys(x).length===3&&x.op==="call"&&ref(x.callee)&&Array.isArray(x.args)&&x.args.length===args;
+  if(n.op!=="ts.do_while"||Object.keys(n).length!==4||typeof n.text!=="string"||!n.text.trim()||!Array.isArray(n.body))return false;
+  const c=n.condition,a=n.body[0],u=n.body[1];
+  if(n.body.length===1)return call(a,0)&&
+    (ref(c)&&c.name!==a.callee.name||objectNode(c)&&Object.keys(c).length===3&&c.kind==="call"&&ref(c.callee)&&c.callee.name!==a.callee.name&&Array.isArray(c.args)&&!c.args.length);
+  return n.body.length===2&&call(a,1)&&ref(a.args[0])&&a.callee.name!==a.args[0].name&&
+    objectNode(u)&&Object.keys(u).length===4&&u.op==="update"&&u.operator==="-"&&ref(u.target)&&u.target.name===a.args[0].name&&number(u.value,1)&&
+    objectNode(c)&&Object.keys(c).length===4&&c.kind==="binary"&&c.op===">"&&ref(c.left)&&c.left.name===u.target.name&&number(c.right,0);
+}
+export const hasNativeDoWhile=n=>contains(n,isNativeDoWhileShape);
+
 
 
 
@@ -312,7 +328,7 @@ export const hasNativeDeclarationProjection = n => contains(n, checkedProjection
 
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
-const asyncProjection = n => n.op === "ts.for_in" || n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
+const asyncProjection = n => n.op === "ts.do_while" || n.op === "ts.for_in" || n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || callableExpressions.includes(n.kind);
 export const hasNativePythonProjection = ir => Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
@@ -327,6 +343,7 @@ export function nativeCandidateDescriptor(n) {
   if (n.op === "ts.lexical_block") return { form: "op", field: "text", syntax: "Block", error: "Missing native lexical block spelling" };
   if (n.op === "ts.switch") return { form: "op", field: "text", syntax: "SwitchStatement", error: "Missing native switch spelling" };
   if (n.op === "ts.for_in") return { form: "op", field: "text", syntax: "ForInStatement", error: "Missing native for-in spelling" };
+  if (n.op === "ts.do_while") return { form: "op", field: "text", syntax: "DoStatement", error: "Missing native do-while spelling" };
   if (n.op === "ts.namespace") return { form: "op", field: "text", syntax: "ModuleDeclaration", error: "Missing native namespace spelling" };
   if (n.op === "ts.native_expression_statement") return { form: "op", field: "text", syntax: "ExpressionStatement", error: "Missing native statement spelling" };
   if (groupedDeclarations.includes(n.op))
@@ -376,7 +393,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[nativeForInReadMode]:hasNativeForIn(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[nativeForInReadMode]:hasNativeForIn(ir),[nativeDoWhileReadMode]:hasNativeDoWhile(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;

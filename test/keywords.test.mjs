@@ -259,6 +259,7 @@ function blockersFor(keyword, target) {
     "ts.operator_statement": () => parse({from:"ts",source:"function f(a:any){delete a.x;}"}).ir,
     "ts.throw": () => parse({from:"ts",source:"function f(a:any){throw a;}"}).ir,
     "ts.variable_group": () => parse({from:"ts",source:"let a=1,b=a+1;"}).ir,
+    "ts.do_while": () => parse({from:"ts",source:"function f(work:()=>void,again:()=>boolean){do{work();}while(again());}"}).ir,
     "ts.for_in": () => parse({from:"ts",source:"function f(obj:object,hit:(key:string)=>void){for(const key in obj){hit(key);}}"}).ir,
     "ts.switch": () => parse({from:"ts",source:"function f(x:number){switch(x){case 0:case 1:break;default:return;}}"}).ir,
     "ts.switch_break": () => parse({from:"ts",source:"function f(x:number){switch(x){case 0:case 1:break;default:return;}}"}).ir,
