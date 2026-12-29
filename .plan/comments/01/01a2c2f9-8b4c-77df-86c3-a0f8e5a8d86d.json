@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c2f9-8b4c-77df-86c3-a0f8e5a8d86d",
+  "ticketId": "01a2c2e1-4b3c-7b16-85ca-66f075c4c629",
+  "body": "DOT: LIRA302 independently FINAL APPROVED for separate plan-only closure and reviewed integration. Plan PR359 merged develop 5e6de1ed759e0fb06541d16f2a60691b9a9a341b/treef5fb3298e28c9133f536e178f89d2fd9b52e69ce; exclusive lease PR360 merged develop3e877685faee1df4ba457442687e91336d206b23/tree244eabdc841ec19e7badf560652bd88a60392556. Exact draft PR361 tested head de89ac3cd46fb9f9e3346f5bc819033b33f8ae01/tree1c2076cf2d710c90667e8ba38fd306513cb95102 independently approved. Only API-02.authentic-facts row inventory_pending +4 parseValidation/sourceSpans/lexicalLinks/nativeReprintIr, existing public facts forward receipt and all other297 rows/outer catalogue/MD prefix exact. First two direct internal operations arrays original+reprint; conditional third original only with separate IR/link/diagnostic reprint; no public JSON facts equality, exact reopened metadata, dynamic execution, project/portable/new SDK or readiness claims. P0 301→305 declared/437 missing136→132, allRequired16→17 declaration-only, variants assessed/complete/independentlyAttested0, matrix196/298 false/null unchanged. No product/tests/corpora/schema/manifest/obligations/policy changes. All five criteria verified; close local ticket and release sole Dot assignment. PR361 integration remains pending independently reviewed shared closure; main separate unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T18:04:23.756Z"
+}
