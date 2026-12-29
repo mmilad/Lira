@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c2a8-db5e-7e23-8f80-960fea961329",
+  "ticketId": "01a2c2a3-5465-7a41-aa12-45fd4ca54274",
+  "body": "DOT: Exclusive two-hour local evidence-only implementation handoff to Dot from exact actual merged develop b0f29953b23e4870b43dda6c6dd755443b4f9c04 (tree ff88c4aa4cefc448cc3e6da45c1d4c63056bbbf2; independently reviewed plan PR353). Sole owner; all five acceptance criteria remain unmet. After independent lease review and published exact develop lease, append only the approved eleven scoped axes across five existing P0 rows: MOD-01.named-import-alias 2, MOD-01.emitted-js-mjs 3, MOD-03.cycles 2, API-03.exact-native-declaration 2, API-03.contains-native-declaration 2. Preserve all prior evidence and classifications. Reuse four exact historical G116 named literals and two fixtures. Explicitly withhold emitted-js-mjs nativeAst due .js triviaAstShape raw leaf spelling limitation; no new structuredIr, runtime, lexicalLinks, facts, nativeProjectResolution, suffix/owner breadth or variant/readiness claims. Matrix-only change, no new tests or product/code/P0 obligations/policy/schema/manifest/corpora/SDK/CI/other language/Recognizer/Pointer scope. Independent exact matrix review and manual hosted gate before integration; main unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T16:36:15.838Z"
+}
