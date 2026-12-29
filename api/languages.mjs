@@ -4,7 +4,7 @@
 import { defineLanguage } from "./language-registry.mjs";
 import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { checkedTypeScriptReaderOptions, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
+import { checkedTypeScriptReaderOptions, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
@@ -78,7 +78,7 @@ const typescriptWriter = { target: "ts", extension: "ts", code: true,
     if (hasNativeDeclarationProjection(ir)||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)) {
       const generated = native?.reimport(ir, code);
       if (!generated || !equalData(ir, generated.ir)) return null;
-      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)||hasNativeSwitch(ir)||hasNativeForIn(ir)||hasNativeDoWhile(ir)||hasNativeForAwait(ir)||hasNativeDefaultFunction(ir)||hasNativeDefaultClass(ir)||hasNativeConstGeneric(ir)||hasNativeInstantiation(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
+      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)||hasNativeSwitch(ir)||hasNativeForIn(ir)||hasNativeDoWhile(ir)||hasNativeForAwait(ir)||hasNativeDefaultFunction(ir)||hasNativeDefaultClass(ir)||hasNativeConstGeneric(ir)||hasNativeInstantiation(ir)||hasNativeDestructuringAssign(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
       return generatedMap(generated.spans, reconstructed ? {} : spans);
     }
     return tracedMap(context, code, () => profile === "typescript" ? emitTypeScript(ir)
