@@ -88,7 +88,7 @@ test('ordinary runtime default imports preserve local alias identity and only pr
   for(const line of ['import run, * as ns from "./dep.mjs";','import type run, { Input } from "./dep.mjs";','import type run, * as ns from "./dep.mjs";','import \\u0072un from "./dep.mjs";','import run from "./dep.mjs" with { type: "json" };','import run from "pkg";','import run from "./dep";','import run from "./dep.ts";','import run from "./dep.mjs"; const run=1;']){
     const u=importTypeScript(line);assert.ok(!u.ir||u.ir.body[0].op==='opaque',line);
   }
-  for(const [target,kind] of [[dep,'good'],['export function sum(x: number): number { return x + 1; }\n','no-default'],[null,'missing'],['export default function sum(x: number): number { return x + 1; }\n','opaque']]){
+  for(const [target,kind] of [[dep,'good'],['export function sum(x: number): number { return x + 1; }\n','no-default'],[null,'missing'],['export default function sum(x: number): number { return x + 1; }\n','native-default'],['export default function sum<T>(x:T):T{return x;}\n','opaque']]){
     const files={'app.mts':source,...(target?{'dep.mts':target}:{})};
     const generated=Object.fromEntries(Object.entries(files).map(([k,v])=>[k,roundTrip(v).code]));
     for(const [i,map] of [files,generated].entries()){
@@ -99,8 +99,8 @@ test('ordinary runtime default imports preserve local alias identity and only pr
       assert.deepEqual(p.reachable,kind==='missing'?['app.mts']:['app.mts','dep.mts']);
       const dx=r.diagnostics.map(({code,start,end,text,file})=>[code,start,end,text,file]);
       const expected=kind==='no-default'?[[1192,7+16*i,10+16*i,'run','app.mts']]:kind==='missing'?[[2307,16+16*i,27+16*i,'"./dep.mjs"','app.mts']]:[];assert.deepEqual(dx,expected);
-      if(kind==='good'){
-        const decl={file:'dep.mts',start:i?16:0,end:i?69:49};assert.deepEqual(b.native.declarations,[decl]);assert.deepEqual(b.virtual.declaration,{...decl,path:'/body/0'});assert.deepEqual([b.status,b.relation,b.matched],['verified','exact',decl]);
+      if(kind==='good'||kind==='native-default'){
+        const decl={file:'dep.mts',start:i?16:0,end:kind==='native-default'?(i?80:64):(i?69:49)};assert.deepEqual(b.native.declarations,[decl]);assert.deepEqual(b.virtual.declaration,{...decl,path:'/body/0'});assert.deepEqual([b.status,b.relation,b.matched],['verified','exact',decl]);
         assert.deepEqual(p.issues,[]);assert.deepEqual(p.links,[{from:'app.mts',at:'/body/0/items/0',name:'run',to:'dep.mts',binding:'export',imported:'default',declaration:'/body/0'}]);
       }else{
         assert.deepEqual(p.links,[]);assert.ok(!b.virtual.declaration&&!b.matched);assert.equal(b.status,kind==='opaque'?'unverified':'missing');assert.equal(b.virtual.state,kind==='opaque'?'opaque':kind==='missing'?'edge-unresolved':'not-exported');
