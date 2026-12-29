@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 49,
+  "schemaVersion": 50,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -286,8 +286,8 @@
         },
         {
           "path": "tools/bidirectional/dsl.mjs",
-          "blob": "855a751f315d4291d27554a3dee915b740c25edb",
-          "originCommit": "48a31a67c3a910b393b30791b684becde5791106"
+          "blob": "e091044fdf6a347e8315a73801eb23739e8ec58f",
+          "originCommit": "97a55aae3ec6003645e5e7c58bed5c5e625b9cf8"
         },
         {
           "path": "tools/ts_project_gate.mjs",
@@ -1428,6 +1428,22 @@
         "path": "tools/bidirectional/dsl.mjs",
         "blob": "124eb878ca060e9529953ece00d74f4a74d09771",
         "originCommit": "db157b2f4f68e5fcb120f04691c982d6d703a517"
+      }
+    ]
+  },
+  "previousSchema49": {
+    "schemaVersion": 49,
+    "registryCommit": "da143bbbf6718b391cbd584336783bdf81e6c09c",
+    "registryBlob": "4a07f0ff71a9e2d3ff1745a27e91a64143c39f8c",
+    "policyDigest": "6ac767b2eeb813e8f1eac68c4418e47d48df7d2aa66c748df5188b0ec71a000d",
+    "manifestVersion": 17,
+    "manifestDigest": "024b66910d21daaf289116ee41694c0ef97333556609c617b1a178e518201057",
+    "supersededPins": [
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/bidirectional/dsl.mjs",
+        "blob": "855a751f315d4291d27554a3dee915b740c25edb",
+        "originCommit": "48a31a67c3a910b393b30791b684becde5791106"
       }
     ]
   }
