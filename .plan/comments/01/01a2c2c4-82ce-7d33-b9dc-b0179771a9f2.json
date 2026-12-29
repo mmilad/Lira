@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c2c4-82ce-7d33-b9dc-b0179771a9f2",
+  "ticketId": "01a2c2c1-bf23-7676-8fee-aecea449c885",
+  "body": "DOT: Exclusive two-hour local evidence-only implementation handoff to Dot from exact actual merged develop c0605e011df0e87e9b3bcde263af90d684b6b6fb (tree 50f9e2cf0cfb272238756f1ad27cbb6f27ff861e; independently reviewed plan PR356). Sole owner; all five acceptance criteria remain unmet. After independent lease review and published exact develop lease, append only the approved six scoped axes across three existing inventory_pending API-02 P0 rows: utf16-spans parseValidation/nativeReprintIr; lexical-target and lexical-capture each parseValidation/sourceSpans. Preserve all prior evidence and classifications. Reuse three exact historical G117 named literals and fixtures; explicitly withhold lexical-target/capture.nativeReprintIr because JSON reopening exact links/captures not directly asserted. No new lexicalLinks, runtime, facts, nativeProjectResolution, structuredIr, broader source/owner or variant/readiness claims. Matrix-only change, no new tests or product/code/P0 obligations/policy/schema/manifest/corpora/SDK/CI/other language/Recognizer/Pointer scope. Independent exact matrix review and manual hosted gate before integration; main unchanged.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T17:06:28.174Z"
+}
