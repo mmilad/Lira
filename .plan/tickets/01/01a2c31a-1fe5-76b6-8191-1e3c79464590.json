@@ -5,7 +5,7 @@
   "title": "Reuse existing native P1 structural annotation evidence for five TYPE-01 cases",
   "kind": "task",
   "description": "Evidence-only P1 TYPE-01 cohort on exact merged develop 6097d6e6b98d5a31906673bf2a54d6b64ebb5b36/tree9f7e05d023f9e1368d0f9980e651441c0640d6a4, prior independently FINAL APPROVED G120 tested ca03e23f4bb723d90dd3134421a6182a2f7f60af/tree3f03060b885eeb5dd2364259f2c53cae3372d4c0, run52584482096 job162709684107 artifact18173385043 ZIP SHA14e33c88e1ddb366fffd9cec5084952180013a486a9bffbc47fb6b059124f812, actual1395/1395 SAME exact prior title multiset zero fail/skip/todo/cancel, strict15/30 streams, real Chrome/package/SDK, actual49/6 exact G119 except commit. Matrix47/298/196 false/null. Exactly five existing TYPE-01.any, TYPE-01.unknown, TYPE-01.union, TYPE-01.readonly-array, TYPE-01.generic-reference cases all inventory_pending/no evidence verified on actual base. Promote ONLY these five to structured_subset with precisely parseValidation/structuredIr/sourceSpans/nativeReprintIr/nativeAst declared per case (+25 axes, five cases196→201/298 declared only). Preserve other293 rows/outer catalogue raw and prior MD prefix, retain prior notes as historical inventory statement plus appended scoped evidence. All five absent from P0 obligations, P0 report bytes exact prior:309/437 declared missing128, some61/61 allRequired17 declaration-only, variants199 proposed/0 assessed complete/attested0. No new test, product/code/schema51/manifest17/history164/P0 obligations/policy/concept/corpora/SDK/CI/upstream/Recognizer/Pointer/other language edits, no trusted new receipt/attestation or variant completion/readiness claim. No new nativeDiagnostics, lexicalLinks, facts, nativeProjectResolution/runtime/portable axes, type-symbol resolution, nullable/named-type promotion or broader type grammar coverage. Parent LIRA99 and related completed LIRA107 structural annotation implementation. Prior303 done/null, no competing owner, unrelated Codex164 expired. Independent reviewed plan and sole shared lease before matrix edits.\n\nExact historical codeSha ca03e23f4bb723d90dd3134421a6182a2f7f60af and current merged fixture test/api/structural-annotations.test.mjs blob5aef2b786b658460143cf78f3daac6623bb3ed56 literal explicit any, unknown and omitted, references with recursive arguments, unions and readonly arrays. Gate tools/ts_directive_gate.mjs blob8ab266afb01d3770d4643a883f27a2842f1922b4 historical/current exact. Fresh exact named1/1 from actual merged checkout Node24.24.0 TS5.9.3 zero fail/skip/todo/cancel. Exact actual source: export function f(a: any, b: unknown, c, d: Map<string, Array<number>>, e: string | number | null, g: readonly string[]): void {\\n}\\n. read() successful import and test deep-equals full params type list, directly slices source using original Lira IR span paths, omitted type span absent. All five explicitly structured nonopaque, supported declaration context only. Read-only actual gate accepted coverage modeledOps1 opaqueOps0 opaqueExpressions0 roundTrip/nativeAst equal, supplementary preflight only. No new tests; existing named literal directly verifies each row. Source-spans credit exact original source slices only; no generated source-map/numeric generated span or every nested leaf claim. Independently measured UTF16 half-open spans as scope context below, not an assertion that the existing test compares numerical values.\n\nTYPE-01.any: param 0/type structural {kind:\"ts.any\"}, slice \"any\" at measured [21,24); distinct from omitted param 2 type null and no span, explicit reprint a: any. TYPE-01.unknown: param 1/type structural {kind:\"ts.unknown\"}, slice \"unknown\" [29,36); distinct any and omitted, explicit reprint b: unknown. TYPE-01.generic-reference: param 3/type {kind:\"ts.generic\",name:\"Map\",args:[\"string\",{kind:\"ts.generic\",name:\"Array\",args:[\"number\"]}]}, source slice \"Map<string, Array<number>>\" measured [44,70), nested 3/type/args/1 source slice \"Array<number>\" [56,69), exact ordered recursive args and explicit reprint d: Map<string, Array<number>>; names are structural, no declaration/type-symbol binding or generic instantiation/runtime guarantee. TYPE-01.union: param 4/type {kind:\"ts.union\",types:[\"string\",\"number\",\"null\"]}, source slice \"string | number | null\" [75,97), exact ordered three members and emitted e: string | number | null, no separate two-arm nullable/named-type or arbitrary grouping claim. TYPE-01.readonly-array: param 5/type {kind:\"ts.readonly\",element:\"string\"}, source slice \"readonly string[]\" [102,119), explicit reprint g: readonly string[], no readonly tuple/other forms. Common prefix /body/0/params/. No separate omitted case promotion.\n\nFor all five the same exact(source) helper directly asserts gate.roundTrip==\"equal\" and gate.nativeAst==\"equal\", actual checked roundTrip ok, reread full IR body equality original/reprint, native TS→JSON→TS code equals checked native output, explicit spelling presence for each selected annotation. Gate independently uses actual compiler createSourceFile ES2022 on original and checked generated source, recursive astShape child kinds, node.text when present, raw template text and variable flags, retains ParenthesizedExpression nodes; ignores source positions, optional punctuation and ordinary trivia, not full raw leaf token text equality. NativeAst credit is this precise compiler structural parity only. Actual TS5.9.3 native compile virtual file ES2022/ESNext strict/noEmit/noResolve, not a proof of semantic equivalence or successful runtime. Gate calculates separate raw/canonical diagnostics, but this named test does not assert those directly, and the source includes omitted param c; withhold nativeDiagnostics rather than imply diagnostic-free or exact raw diagnostic parity. No inferred-any resolution, lexical/facts, compiler symbol or runtime evidence, no portable outputs/negative controls from other literals, no new SDK. Exact five row-only review and manual G121 after published lease; actual prior full1395 title multiset expected unchanged. Closure only pending independently reviewed shared integration; main unchanged.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,39 @@
   "acceptance": [
     {
       "text": "Exact fresh published merged base and historical G120 tested commit, fixture and gate blob identities, one existing named1/1 and direct per-row structural IR/original source slices/native replay and structural AST verified with no competing owner",
-      "met": false
+      "met": true
     },
     {
       "text": "Exactly five named TYPE-01 cases promoted inventory_pending to structured_subset with only parseValidation structuredIr sourceSpans nativeReprintIr nativeAst per row, hold diagnostics and lexical/facts/portable/runtime/type-symbol/other coverage, no raw token or generated span claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Only five canonical rows plus explanatory matrix MD, other293 and outer data and prior MD prefix unchanged, evidenceCases196→201 and P0 actual required axes309/437 missing128 report exact false/null no new tests or scope or variant/readiness claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact matrix-only review and fresh package tests, product/tests/corpora/P0 obligations/schema51/manifest17/history164/concept and fixed evidence unchanged, actual pinned observations",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact independently verified hosted strict/full/browser/package/corpora/Node-Deno/receipt gate1395 with same title multiset, Plantool valid/check0 and closure only pending reviewed integration no main promotion",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T18:39:58.947Z",
-  "updatedAt": "2026-12-29T18:42:32.395Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-29T18:42:32.189Z",
-    "expiresAt": "2026-12-29T20:42:32.189Z"
-  }
+  "updatedAt": "2026-12-29T19:07:35.481Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: LIRA304 independently FINAL APPROVED for separate plan-only closure and reviewed integration. Plan PR365 merged develop 40334d8ebab7031557d2ec144a68d6f95886c3c9/tree74728b4a7b979678b9716854dcfb8cb37f805af1; exclusive lease PR366 merged develop4a06dc49d5ff4d257b958e897311133c940367f4/tree99234a52e01346799afaf68cb05025ec8c48aedc. Exact draft PR367 tested head 714ef42ca954b5fd9c14fbe7c64fa97a5cb8bf02/tree45654532731ea26572f8a7798f617ffcbd6c5fd8 independently approved. Only five P1 TYPE-01.any/unknown/union/readonly-array/generic-reference inventory_pending→structured_subset, +5 each parseValidation/structuredIr/sourceSpans/nativeReprintIr/nativeAst from exact existing named witness; original slices and structural compiler AST only, supplementary original compiler range equality, no generated spans/raw token/trivia/new diagnostics/type-symbol/lexical/facts/runtime/project/portable/neighbor/variant/readiness claims. Prior notes, other293/outer catalogue and MD prefix exact. P0 bytes exactly G120 309/437 declared missing128 allRequired17 declaration-only unchanged, variants assessed/complete/independentlyAttested0, matrix196→201/298 declared only false/null. No product/tests/corpora/schema/manifest/obligations/policy changes. All five criteria verified; close local ticket and release sole Dot assignment. PR367 integration remains pending independently reviewed shared closure; main separate unchanged.",
+    "verifiedBy": "Exact trusted main manual G121 run52589778914 job162727985217 artifact18175601193 ZIP186525 SHA256 1d1bedc27d45a35871335ad85da72e81bfd364af3d5d3c9632fa889f6f9b63cb independently verified all15 stages/30 stream digests, 1395/1395 SAME exact G120 title multiset fail/skip/todo/cancel0, exact named witness passed, actual Chrome. Actual49 and fresh actual6 full objects exact G120 except commit, 24 current/164 history/49 cases+12 ancillary physical origin/ancestry stale0 schema51 manifest17 unchanged; exact physical snapshot matched hosted. Fresh package52 tar f3a2fec2adba53b7043ead6e17f0d0826884680c4f3fee421e3e39bdf41b8b7e byte-identical isolated strict consumer passed; hosted full package1/1; SDK five output lanes exact except commit/tree all7 denied, no new SDK claim. Matrix/P0 report hashes f2dea7fe1e7cda66550f9088265064cd4e231a17f092ecd85b1569e4ef5280dd and f3ee0101d3b91cc35016228e13619aded8b6471acec67af4d268e0a15ed542fd; P0 byte exact G120 and ready exit1 expected. Independent plan/matrix/G121 approval and guarded Plantool valid/check0; exact closure review pending.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md"
+    ],
+    "commits": [
+      "714ef42ca954b5fd9c14fbe7c64fa97a5cb8bf02"
+    ]
+  },
+  "completedAt": "2026-12-29T19:07:35.481Z"
 }
