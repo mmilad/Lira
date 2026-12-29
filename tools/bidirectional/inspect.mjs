@@ -237,6 +237,22 @@ export function operations(ir) {
       case "list": list("elements"); break;
       case "map": if (n.entries.length) throw Error("Unsupported map entries"); break;
       case "return": case "throw": case "ts.throw": child("value"); event(n.op === "ts.throw" ? "throw" : n.op, n.value ? value(n.value) : ""); break;
+      case "ts.do_while": {
+        events.push({action:"do-while",name:value(n.condition),at,scope,syntactic:true});
+        inputs=new Set(inputs);
+        // The numeric parameter can have changed on a later iteration.
+        // Do not infer input forwarding from the schematic body visit.
+        for(const s of n.body)if(s.op==="update"&&s.target.kind==="ref")inputs.delete(s.target.name);
+        n.body.forEach((s,i)=>{
+          const from=events.length;visit(s,at+"/body/"+i,at);
+          for(const e of events.slice(from)){e.syntactic=true;if(i>0)e.conditional=true;}
+        });
+        // The mandatory body may have changed a formal; keep the filtered
+        // inputs for the condition and subsequent statements in this callable.
+        const from=events.length;child("condition");
+        for(const e of events.slice(from)){e.syntactic=true;e.conditional=true;}
+        break;
+      }
       case "ts.for_in": {
         child("object");
         events.push({action:"for-in",name:value(n.object),at,scope,syntactic:true});
@@ -337,6 +353,8 @@ export function describe(ir, links = []) {
     const nested = (k, d = depth + 1) => visit(n[k], at + "/" + k, d);
     if (n.op === "opaque" || n.kind === "opaque") {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
+    } else if(n.op==="ts.do_while") {
+      say("Keeps native do-while body before its condition"); many("body",depth+1); nested("condition");
     } else if(n.op==="ts.for_in") {
       say("Keeps native for-in enumeration with a local const key"); nested("object"); many("body",depth+1);
     } else if(n.op==="ts.switch") {

@@ -316,6 +316,8 @@ export function keywordsOf(ir) {
         n.params.forEach((p, i) => param(p, `${path}/params/${i}`));
         typeKeywords(n.returns, path + "/returns", out);
         return;
+      case "ts.do_while":
+        out.push({keyword:n.op,path});statements(n.body,path+"/body");expression(n.condition,path+"/condition");return;
       case "ts.for_in":
         out.push({keyword:n.op,path});expression(n.object,path+"/object");statements(n.body,path+"/body");return;
       case "ts.switch":
@@ -495,6 +497,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.generator_expression", description: "Native generator expression" },
   { id: "ts.yield", description: "Native generator suspension and delegation" },
   { id: "ts.await", description: "Native await of a general operand" },
+  { id: "ts.do_while", description: "Native body-first do-while with retained checked syntax" },
   { id: "ts.for_in", description: "Native const for-in enumeration with retained checked syntax" },
   { id: "ts.switch", description: "Native ordered switch clauses with retained checked fallthrough" },
   { id: "ts.switch_break", description: "Native direct switch-owned break" },
@@ -533,6 +536,7 @@ const HINTS = {
   "ts.generator_expression": "Native generator expression has no proven portable lowering (LIRA-149).",
   "ts.yield": "Native generator suspension has no proven portable lowering (LIRA-149).",
   "ts.await": "Await of a general native operand has no proven portable promise or suspension lowering (LIRA-147).",
+  "ts.do_while": "Native do-while runs its body before the condition; no proven portable lowering.",
   "ts.for_in": "Native for-in preserves enumeration and lexical key scope; no proven portable lowering.",
   "ts.switch": "Native ordered switch retains fallthrough and shared case scope; no proven portable lowering.",
   "ts.switch_break": "Native switch-owned break is not a loop exit; no proven portable lowering.",

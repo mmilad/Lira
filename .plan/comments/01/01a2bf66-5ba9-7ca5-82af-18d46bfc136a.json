@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf66-5ba9-7ca5-82af-18d46bfc136a",
+  "ticketId": "01a2bf48-8f52-7e92-adbb-e95fe0dd0f59",
+  "body": "Scoped independently verified native do-while complete on actual tested candidate c3cb433a; PR315 integration pending, closure effective only after independently reviewed shared integration. Main/preview remain separate. Exact two substantive commits 8dcb3089+c3cb433a and ten distinct paths; no schema/manifest successor, only STMT-03.do-while 189 to 190/298 declared-only, caseEvidenceReady false/releaseReady null. Four admitted CALLBACK/BOOL/COUNTER/NOSEMI, actual compiler declared AND flow typed own formal/callback roles, real spans and source-free maps, mandatory body then conditional outer-scope condition, paired authored ES2015/22 repeated and abrupt runtime; actual loop subtree AST both source modes, whole strict only/full dx. Corrected counter mutated n stays true lexical binding through condition/post-loop but no false input-forward, unrelated unmutated input still forwarded; no facts-axis credit. Eighteen actual old docs and mixed while/for-in/member-switch order modes byte exact; preceding installed reader refused twelve new docs, v1/hybrid/malformed and stale child/text/metadata refused seven checked paths, coordinated finite checked reparse only. Valid nonboolean truthiness, guarded unsupported declared types and other updates/grouping/unbraced/comment/owner/control forms deferred prior opaque or measured strict refusal; diagnosed TS2554/2322/2304 original spans and regenerated code/message/token identity. No arbitrary editor, public/project/SDK/DSL/portable/attestation or broader loop claims.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T01:24:46.121Z"
+}
