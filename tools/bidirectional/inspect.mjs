@@ -253,9 +253,11 @@ export function operations(ir) {
         for(const e of events.slice(from)){e.syntactic=true;e.conditional=true;}
         break;
       }
-      case "ts.for_in": {
-        child("object");
-        events.push({action:"for-in",name:value(n.object),at,scope,syntactic:true});
+      case "ts.for_await_of": case "ts.for_in": {
+        const field=n.op==="ts.for_await_of"?"iterable":"object";
+        const fromIterable=events.length;child(field);
+        if(n.op==="ts.for_await_of")for(const e of events.slice(fromIterable))e.syntactic=true;
+        events.push({action:n.op==="ts.for_await_of"?"for-await-of":"for-in",name:value(n[field]),at,scope,syntactic:true});
         inputs=new Set(inputs);inputs.delete(n.binding.name);
         const loopScope=at,from=events.length;
         events.push({action:"bind",name:n.binding.name,at:at+"/binding",scope:loopScope,syntactic:true,conditional:true});
@@ -355,6 +357,8 @@ export function describe(ir, links = []) {
       if (n.op) say(`Keeps unmodeled ${n.language === "ts" ? "TypeScript" : n.language} ${n.syntax} verbatim`);
     } else if(n.op==="ts.do_while") {
       say("Keeps native do-while body before its condition"); many("body",depth+1); nested("condition");
+    } else if(n.op==="ts.for_await_of") {
+      say("Keeps native for-await-of sequential async iteration with a local const binding"); nested("iterable"); many("body",depth+1);
     } else if(n.op==="ts.for_in") {
       say("Keeps native for-in enumeration with a local const key"); nested("object"); many("body",depth+1);
     } else if(n.op==="ts.switch") {
