@@ -23,7 +23,8 @@ export const isNativeExpressionProjection = n => objectNode(n) &&
   (exactExpressions.includes(n.kind) || (n.kind === "ts.binary_operator" && ["%", "**"].includes(n.operator)));
 const computedProjection = n => n.op === "ts.computed_member" || Object.hasOwn(n, "nativeComputedText");
 const computedTypeProjection = n => n.kind === "ts.computed_property_signature";
-const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText");
+const asyncGeneratorProjection = n => Object.hasOwn(n, "nativeAsyncGeneratorText");
+const generatorProjection = n => Object.hasOwn(n, "nativeGeneratorText") || asyncGeneratorProjection(n);
 // A direct compiler minus applied to a numeric token differs from the
 // shared unary operation on a parenthesized operand. Keep the token spelling
 // as data; do not encode a negative JS number (negative zero is not JSON).
@@ -230,6 +231,32 @@ function isNativeDoWhileShape(n){
     objectNode(c)&&Object.keys(c).length===4&&c.kind==="binary"&&c.op===">"&&ref(c.left)&&c.left.name===u.target.name&&number(c.right,0);
 }
 export const hasNativeDoWhile=n=>contains(n,isNativeDoWhileShape);
+// LIRA-297: explicitly retained async generator shape; historical opaque
+// generators do not acquire this reader merely because a sync one is present.
+export const nativeAsyncGeneratorReadMode=Symbol("checked native retained async generator reader");
+export function isNativeAsyncGeneratorShape(n){
+  const exact=(v,k)=>objectNode(v)&&Object.keys(v).length===k;
+  const ref=x=>exact(x,2)&&x.kind==="ref"&&identifierToken(x.name);
+  const p=n.params?.[0],r=n.returns,stmt=n.body?.[0],y=stmt?.value,e=y?.expr;
+  if(!exact(n,8)||n.op!=="define"||n.kind!=="function"||!identifierToken(n.name)||
+    !exact(n.modifiers,2)||n.modifiers.export!==true||n.modifiers.async!==true||
+    typeof n.nativeAsyncGeneratorText!=="string"||!n.nativeAsyncGeneratorText.trim()||
+    !Array.isArray(n.params)||n.params.length!==1||!exact(p,2)||!identifierToken(p.name)||p.name===n.name||p.type!=="number"||
+    !exact(r,3)||r.kind!=="ts.generic"||r.name!=="AsyncGenerator"||
+    !Array.isArray(r.args)||r.args.length!==3||r.args[0]!=="number"||r.args[1]!=="void"||
+    !exact(r.args[2],1)||r.args[2].kind!=="ts.unknown"||
+    !Array.isArray(n.body)||n.body.length!==1||!exact(stmt,3)||stmt.op!=="ts.native_expression_statement"||
+    typeof stmt.text!=="string"||!stmt.text.trim()||!exact(y,4)||y.kind!=="ts.yield"||y.delegate!==false||
+    typeof y.text!=="string"||!y.text.trim())return false;
+  const own=x=>ref(x)&&x.name===p.name;
+  if(own(e))return true;
+  const c=e?.expr;
+  return exact(e,3)&&e.kind==="ts.await"&&typeof e.text==="string"&&!!e.text.trim()&&
+    exact(c,3)&&c.kind==="call"&&ref(c.callee)&&![n.name,p.name].includes(c.callee.name)&&
+    Array.isArray(c.args)&&c.args.length===1&&own(c.args[0]);
+}
+export const hasNativeAsyncGenerator=n=>contains(n,isNativeAsyncGeneratorShape);
+
 // LIRA-296: exact checked assignment-pattern lane, never a declaration.
 export const nativeDestructuringAssignReadMode=Symbol("checked native retained destructuring assignment reader");
 function isNativeDestructuringAssignShape(n){
@@ -453,6 +480,8 @@ export function nativeCandidateDescriptor(n) {
     return { form: "op", field: "nativeConstGenericText", syntax: "FunctionDeclaration", error: "Missing native const generic spelling" };
   if (n.op === "define" && n.kind === "function" && defaultFunctionProjection(n))
     return { form: "op", field: "nativeDefaultFunctionText", syntax: "FunctionDeclaration", error: "Missing native default function spelling" };
+  if (n.op === "define" && n.kind === "function" && asyncGeneratorProjection(n))
+    return { form: "op", field: "nativeAsyncGeneratorText", syntax: "FunctionDeclaration", error: "Missing native async generator spelling" };
   if (n.op === "define" && n.kind === "function" && generatorProjection(n))
     return { form: "op", field: "nativeGeneratorText", syntax: "FunctionDeclaration", error: "Missing native generator spelling" };
   if (n.op === "ts.lexical_block") return { form: "op", field: "text", syntax: "Block", error: "Missing native lexical block spelling" };
@@ -483,7 +512,7 @@ export function retainedNativeText(n) {
   if (!objectNode(n)) return undefined;
   if ((n.op === "opaque" || n.kind === "opaque") && n.language === "ts") return n.text;
   if (n.op === "define" && n.kind === "class") return defaultClassProjection(n)?n.nativeDefaultClassText:n.nativeComputedText;
-  if (n.op === "define" && n.kind === "function") return constGenericProjection(n)?n.nativeConstGenericText:defaultFunctionProjection(n)?n.nativeDefaultFunctionText:n.nativeGeneratorText;
+  if (n.op === "define" && n.kind === "function") return constGenericProjection(n)?n.nativeConstGenericText:defaultFunctionProjection(n)?n.nativeDefaultFunctionText:asyncGeneratorProjection(n)?n.nativeAsyncGeneratorText:n.nativeGeneratorText;
   if (exactStatements.includes(n.op) || computedTypeProjection(n) || isNativeExpressionProjection(n)) return n.text;
   return undefined;
 }
@@ -510,7 +539,7 @@ export const strictConstructorBinderReadMode = Symbol("checked native constructo
 export const strictNestedCallbackBinderProfile = "nested-ordinary-callback-binders-v1";
 export const strictNestedCallbackBinderReadMode = Symbol("checked native nested ordinary callback binder reader");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
-  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[nativeForInReadMode]:hasNativeForIn(ir),[nativeDoWhileReadMode]:hasNativeDoWhile(ir),[nativeForAwaitReadMode]:hasNativeForAwait(ir),[nativeDefaultFunctionReadMode]:hasNativeDefaultFunction(ir),[nativeDefaultClassReadMode]:hasNativeDefaultClass(ir),[nativeConstGenericReadMode]:hasNativeConstGeneric(ir),[nativeInstantiationReadMode]:hasNativeInstantiation(ir),[nativeDestructuringAssignReadMode]:hasNativeDestructuringAssign(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
+  const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[nativeForInReadMode]:hasNativeForIn(ir),[nativeDoWhileReadMode]:hasNativeDoWhile(ir),[nativeForAwaitReadMode]:hasNativeForAwait(ir),[nativeDefaultFunctionReadMode]:hasNativeDefaultFunction(ir),[nativeDefaultClassReadMode]:hasNativeDefaultClass(ir),[nativeConstGenericReadMode]:hasNativeConstGeneric(ir),[nativeInstantiationReadMode]:hasNativeInstantiation(ir),[nativeDestructuringAssignReadMode]:hasNativeDestructuringAssign(ir),[nativeAsyncGeneratorReadMode]:hasNativeAsyncGenerator(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;

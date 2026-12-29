@@ -4,7 +4,7 @@
 import { defineLanguage } from "./language-registry.mjs";
 import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { checkedTypeScriptReaderOptions, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
+import { checkedTypeScriptReaderOptions, hasNativeAsyncGenerator, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
@@ -62,6 +62,27 @@ const generatedMap = (generated, spans) => Object.entries(generated).map(([path,
   ({ path, ...range, ...(spans[path] ? { source: { path, ...spans[path] } } : {}) }))
   .sort((a, b) => a.start - b.start || b.end - a.end);
 
+// Preserve the earlier ordinary trace for unrelated declarations. A newly
+// retained async-generator root needs compiler child spans, not a global map
+// upgrade for every sibling. Existing checked-projection/trivia documents
+// already used generated compiler spans and retain that behavior.
+const checkedMapProfile = ir => hasNativeDeclarationProjection(ir)||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir);
+function asyncGeneratorMap(context, code, generated, reconstructed) {
+  const {ir,spans}=context;
+  if(Object.hasOwn(ir.module,"tsTrivia")||!hasNativeAsyncGenerator(ir))return undefined;
+  const roots=new Set(),prior={...ir,body:ir.body.map((n,i)=>{
+    if(!Object.hasOwn(n,"nativeAsyncGeneratorText"))return n;
+    roots.add("/body/"+i);
+    return {op:"opaque",language:"ts",syntax:"FunctionDeclaration",text:n.nativeAsyncGeneratorText};
+  })};
+  if(checkedMapProfile(prior))return undefined;
+  const priorMap=tracedMap({...context,ir:prior,spans:reconstructed?{}:spans},code,()=>emitTypeScript(prior));
+  if(!priorMap)return null;
+  const own=path=>[...roots].some(root=>path===root||path.startsWith(root+"/"));
+  const retained=generatedMap(generated.spans,reconstructed?{}:spans).filter(m=>own(m.path));
+  return [...priorMap.filter(m=>!own(m.path)),...retained].sort((a,b)=>a.start-b.start||b.end-a.end);
+}
+
 const typescriptWriter = { target: "ts", extension: "ts", code: true,
   write(context) {
     const { ir, entry, profile, native } = context;
@@ -75,11 +96,12 @@ const typescriptWriter = { target: "ts", extension: "ts", code: true,
     // exact generated compiler spans are available from the unmarked output,
     // including individual declarators and nested children. Never feed trace
     // marker characters into the TypeScript compiler or invent child offsets.
-    if (hasNativeDeclarationProjection(ir)||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)) {
+    if (checkedMapProfile(ir)) {
       const generated = native?.reimport(ir, code);
       if (!generated || !equalData(ir, generated.ir)) return null;
-      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)||hasNativeSwitch(ir)||hasNativeForIn(ir)||hasNativeDoWhile(ir)||hasNativeForAwait(ir)||hasNativeDefaultFunction(ir)||hasNativeDefaultClass(ir)||hasNativeConstGeneric(ir)||hasNativeInstantiation(ir)||hasNativeDestructuringAssign(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
-      return generatedMap(generated.spans, reconstructed ? {} : spans);
+      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)||hasNativeSwitch(ir)||hasNativeForIn(ir)||hasNativeDoWhile(ir)||hasNativeForAwait(ir)||hasNativeDefaultFunction(ir)||hasNativeDefaultClass(ir)||hasNativeConstGeneric(ir)||hasNativeInstantiation(ir)||hasNativeDestructuringAssign(ir)||hasNativeAsyncGenerator(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
+      const scoped=asyncGeneratorMap(context,code,generated,reconstructed);
+      return scoped===undefined?generatedMap(generated.spans, reconstructed ? {} : spans):scoped;
     }
     return tracedMap(context, code, () => profile === "typescript" ? emitTypeScript(ir)
       : emitDSL(profile === "python" ? withoutPythonProfile(ir) : ir, "ts", { entry }));
