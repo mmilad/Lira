@@ -265,9 +265,11 @@ type NativeSwitchValue = NativeSwitchLeaf | ({kind:"call"} & NativeSwitchCall);
 export type NativeSwitchClause = ({kind:"case";test:({kind:"literal";type:"number";value:number}|{kind:"literal";type:"string";value:string})}|{kind:"default"}) &
   {body:(({op:"call"} & NativeSwitchCall)|{op:"return";value:NativeSwitchValue|null}|NativeSwitchBreak)[]};
 export type NativeSwitch = {op:"ts.switch";selector:NativeSwitchRef|{kind:"call";callee:NativeSwitchRef;args:[]}|{kind:"member";parts:[string,string]};caseBlock:{clauses:NativeSwitchClause[]};text:string};
+/** LIRA-286: checked retained finite native const for-in; not a child-only writer. */
+export type NativeForIn = {op:"ts.for_in";mode:"const";binding:{name:string};object:NativeSwitchRef;body:[{op:"call";callee:NativeSwitchRef;args:[NativeSwitchRef]|[NativeSwitchRef,{kind:"index";target:NativeSwitchRef;index:NativeSwitchRef}]}];text:string};
 export type NativeExpressionStatement = {op:"ts.native_expression_statement";value:NativeIife|NativeIifeChain|NativeAwait|NativeYield;text:string};
 export type Statement = { id?: string } & (
-  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch
+  | NativeVariableGroup | NativeNestedFunction | NativeLexicalBlock | NativeSwitch | NativeForIn
   | Binding | ({ op: "call" } & Call)
   /** Strict-only bare directly returned block arrow, checked compiler context. */
   | { op: "return"; value: Expression | null; bareReturnedArrow?: true; compoundBooleanReturn?: true; bareGenericConditionalReturn?: true; bareGenericConditionalComparison?: true; bareGenericConditionalFirstNullish?: true; bareGenericConditionalSecondNullish?: true; text?: string; groupOpen?: "("; groupClose?: ")" }

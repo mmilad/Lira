@@ -316,6 +316,8 @@ export function keywordsOf(ir) {
         n.params.forEach((p, i) => param(p, `${path}/params/${i}`));
         typeKeywords(n.returns, path + "/returns", out);
         return;
+      case "ts.for_in":
+        out.push({keyword:n.op,path});expression(n.object,path+"/object");statements(n.body,path+"/body");return;
       case "ts.switch":
         out.push({keyword:n.op,path});
         expression(n.selector,path+"/selector");
@@ -493,6 +495,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.generator_expression", description: "Native generator expression" },
   { id: "ts.yield", description: "Native generator suspension and delegation" },
   { id: "ts.await", description: "Native await of a general operand" },
+  { id: "ts.for_in", description: "Native const for-in enumeration with retained checked syntax" },
   { id: "ts.switch", description: "Native ordered switch clauses with retained checked fallthrough" },
   { id: "ts.switch_break", description: "Native direct switch-owned break" },
   { id: "ts.lexical_block", description: "Native standalone lexical block with ordered statements and its own lexical scope" },
@@ -530,6 +533,7 @@ const HINTS = {
   "ts.generator_expression": "Native generator expression has no proven portable lowering (LIRA-149).",
   "ts.yield": "Native generator suspension has no proven portable lowering (LIRA-149).",
   "ts.await": "Await of a general native operand has no proven portable promise or suspension lowering (LIRA-147).",
+  "ts.for_in": "Native for-in preserves enumeration and lexical key scope; no proven portable lowering.",
   "ts.switch": "Native ordered switch retains fallthrough and shared case scope; no proven portable lowering.",
   "ts.switch_break": "Native switch-owned break is not a loop exit; no proven portable lowering.",
   "ts.lexical_block": "Native standalone lexical blocks require checked TypeScript scope and cannot be flattened for portable output.",
