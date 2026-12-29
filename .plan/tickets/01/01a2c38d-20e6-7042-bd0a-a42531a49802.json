@@ -5,7 +5,7 @@
   "title": "Reuse existing native P1 standalone call, update and set statement evidence",
   "kind": "task",
   "description": "Evidence-only P1 STMT-01 cohort, exact actual merged develop 1205795b045da1ed8c984c4a16e44e9ccd660bd5/tree f4e26932ab02fc9bbd75a0a6b67417a2bfe0ee0e, historical independently approved G124 actual tested 702a1e6f69ea7a3c0c49961b0a1ccc06353a0f4d. Actual matrix blob6ef08cbbf96c50f8a8c674cead517d583fed9e11. Three exact inventory_pending rows empty; call-statement +8, update +9, set +9, each structured_subset, total +26 finite declared axes. Projected 210→213/298 across47 families, P0 report bytes exact G124309/437 missing128 allRequired17 declaration-only, variants assessed/complete/attested0, caseEvidenceReady false/releaseReady null. Only matrix JSON and MD; preserve prior notes as historical inventory statement superseded solely for scoped axes, other295/outer raw and MD prefix exact. No format change even if >1MiB. No new tests, code, schema, manifest, P0 obligation/policy, concept, corpora or readiness changes. No competing owner; previous307 done.\n\nExact actual historical/current fixture blobs and fresh named existing 1/1 each Node24.24.0 pinned TS5.9.3:\ntest/api/native-do-while.test.mjs 562298944cd15a85a7767d8949d3a144a66028ee literal native do-while preserves mandatory body-first execution and finite checked retained replay; test/api/conditional-update.test.mjs 8e484c84973f3db0756f9561554bbf1ae1a4031e literal facts read then write an updated target and see both conditional branches; test/bidirectional/core.test.mjs c7b9a29e9248abf2292dc519c2956eead99f1858 literal classes, interface signatures, constructor writes, indexing and local rebinding; test/api/p0-authored-callable-proof.test.mjs 8078d7a010b2a81557818e6cc5d2efe11f870891 literal authored class method and accessor contexts retain distinct receiver and read/write facts; test/api/native-default-class.test.mjs 0a22650f5acb88498394d46d291305f5c0aa0130 literal native named default class preserves local identity and exact default export through retained checked replay. Shared actual compiler helper test/helpers/ts-authored-oracle.mjs 09a07a1b5804b2025018b3cb90fbf8f044b811e0 exact historical/current.\n\nCall-statement parseValidation/structuredIr/sourceSpans/lexicalLinks/nativeReprintIr/nativeAst/nativeDiagnostics/runtimeSemantics only. Do-loop four admitted authored shapes callback/bool/counter/nosemi, exact op call callee ref work args[] or hit ref with args[ref n] at q=/body/0/body/0/body/0. Original numerical whole call spans callback [64,71), counter [62,69). Actual compiler Parameter symbol for work/hit and n, exact links q/callee to formal0 or formal1, q/args/0 to formal0, no invocation count or dynamic target claim. Both ordinary/sourceTrivia preserve actual checked native roundTrip full IR/links exact, JSON v2/v3 reopen exact, direct public maps matched whole statement, callee and counter argument to original/generated compiler nodes, source-free compile/checked JSON generated-only maps no original provenance. Raw loop AST equal both; whole raw AST equal preserve only, ordinary whole intentionally differs. Actual isolated compiler syntax/semantic zero, original/generated raw diagnostic identity. Authored source/reprint ES2015 CommonJS assign and ES2022 CommonJS define traces, counter callbacks 0/1/4 -> [-1,[0]],[0,[1]],[0,[4,3,2,1]], bool false once, callback/nosemi body-before-condition and sentinel identity abrupt body/condition. Hold call facts: existing converted facts body scope/syntactic and order checks not direct call action/name, separate call expressions elsewhere not this statement row. No generic calls/member/optional/dynamic resolution, broader mode/runtime or portable claims.\n\nUpdate same eight axes from same do-loop counter plus facts. q=/body/0/body/0/body/1 exact op update target ref n operator \"-\" value literal number1, original whole [69,74), target [69,70), value [72,73), actual compiler MinusEqualsToken and Parameter n symbol, exact link target to /body/0/params/0; exact original/generated compiler maps whole statement/target/value and generated-only source-free maps as above. Same checked IR/links/JSON and finite loop raw AST/diagnostic parity, counter traces across two authored runtime modes. Complementary direct public facts source class C n initialized, go(k:number){this.n+=k;log(...)} scope /body/1/members/1 exact filtered action/name prefix [read this,read this.n,read k,write this.n]. No full facts after/reprint equivalence or generalized side effect/write targets; no additional structure/runtime/lexical claims from this facts-only literal.\n\nSet +9 all eight above plus facts. Core exact authored class constructor this.name=name: roundTrip ok empty diagnostics, ctor member1 body0 op set; not full target/value direct shape in this older literal, no raw AST/explicit map claims from it. Complementary authored setter source C value=2 read arrow/get item/set item(v:number){this.value=v;} direct both original and checked reprint compiler diagnostic empty, exact Lira/actual semantic dx and raw complete AST leaf equality, full IR/link equality; q=/body/0/members/3/body/0/target actual PropertyAccessExpression with ThisKeyword and link binding setter /body/0/members/3 (receiver owner not a property identity), value exact compiler noderange/spelling v and Parameter declaration span and binding to /body/0/members/3/params/0. Original and generated import actual source spans for target and value only, not public map in this witness. Original/reprint internal operations(r.ir) direct scoped write this.value at q statement with setter scope, not public JSON facts equality. Authored ES2022 CommonJS runtime c.item2, set7 and c.read/c.value/c.item7 each, no generalized setter/receiver guarantees. Third named default class admitted C/E/S explicit constructor this.value=normalize(x) or this.value=x; exact constructor statement/target/value and callee/args compiler original/generated public maps and source-free compile/checked JSON map without original provenance; actual PropertyDeclaration compiler symbol on target property name and actual FunctionDeclaration helper/Parameter x symbols, exact Lira receiver and formal/callee links, independently separate property symbol vs lexical receiver target (no Lira property link claim). Native checked reprint JSON reopen exact IR/links and ordinary/preserve raw class AST + whole raw AST only admitted C/E/S, actual raw diagnostic identity dx0 and authored source/reprint runtime ES2015 CJS assign and ES2022 CJS define, instance own value/read=7 and make8; no broader project/negative or default export credit. Direct setter internal write and update public facts separate, no generalized write target, expression-level dynamic call, portability or readiness claims.\n\nShared compiler helper actual isolated ES2022 ESNext moduleDetection Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; actual raw compiler AST helper recursively visits all child kinds and leaf source text, no full token/trivia promise. Runtime modes as named, no multi-target. Throw-error held because old throw test normalizes Error(m) to new Error(m), no direct raw-tree or explicit native throw-op evidence. Independent review before lease, publish docs-only candidate after separate review, actual exact hosted G125 mandatory 1395 SAME exact title multiset with preserved packages/receipts/pins/corpora/SDK; closure only pending reviewed integration; main unchanged.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,39 @@
   "acceptance": [
     {
       "text": "Exact fresh merged actual base and G124 historical actual commit, exact five fixture identities/shared helper and five fresh named1/1 direct bounded assertions, no competing owner",
-      "met": false
+      "met": true
     },
     {
       "text": "Exactly three named STMT-01 cases promoted inventory_pending to structured_subset with call8 update9 set9 scoped axes, call facts held, update direct public prefix and set direct internal write only, finite exact compiler spans/symbols and native AST/dx/runtime scopes preserved, throw-error held",
-      "met": false
+      "met": true
     },
     {
       "text": "Only three canonical rows plus explanatory matrix MD, other295/outer raw prior notes and MD prefix unchanged, evidenceCases210→213 and P0 actual required axes309/437 missing128 exact false/null no new tests/scope/readiness/variant claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact docs-only review and fresh package tests, product/tests/corpora/P0 obligations/schema51/manifest17/history164/concept and fixed evidence unchanged, actual pinned observations",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact independently verified hosted strict/full/browser/package/corpora/Node-Deno/receipt gate1395 with same title multiset, Plantool valid/check0 and closure only pending reviewed integration no main promotion",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T20:45:35.845Z",
-  "updatedAt": "2026-12-29T20:49:44.525Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-29T20:49:44.336Z",
-    "expiresAt": "2026-12-29T22:49:44.336Z"
-  }
+  "updatedAt": "2026-12-29T21:10:44.969Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: G125 independently FINAL APPROVED exact actual tested PR379 headcb31ed71041d2384c2f8545ef1cd87cbafe3328b/tree3b794627a82b428406af9fa2ae0f6af96bd0473e, actual reviewed plan PR377 18cdc0acc7fc504645f37a4cc9f0ec897d77f593 and exclusive lease PR378 86b984219857a43814fd27af141237eb181ca177. Exactly three P1 STMT-01 rows +26 scope axes (call8/update9/set9) from five existing named witnesses, call facts held, update original public prefix, set direct original/reprint internal write only; setter imported-node target/value spans not public maps, finite compiler maps and receiver vs compiler property identity, raw AST/diagnostic/runtime modes as scoped. Throw-error held. Matrix213/298 declared only, P0 byte exact309/437 missing128 allRequired17 declaration-only, readiness false/null; no new tests or scope, product, public SDK, runtime expansion, assessment or attestation. PR379 integration remains pending independently reviewed closure and actual shared merge; no main promotion.",
+    "verifiedBy": "G125 run52612249028 job162805238159 artifact18184555415 ZIP186200 SHA256704f0eefcb53a8eac238f4c573832b09e1cf094f900112d42c1990cb0e1fd52b. Independent exact 2228 tracked snapshot and 15 strict/30 streams, 1395 SAME exact title multiset all pass, zero skip/cancel/todo/fail, actual Chromium; full package1/1 52 files tar f3a2fec2adba53b7043ead6e17f0d0826884680c4f3fee421e3e39bdf41b8b7e and fresh isolated strict consumer. Actual49/6 exact except commit; current24/history164/49+12 physical origin/ancestry stale0 schema51 manifest17 unchanged; frozen/closed/date-fns/type-fest/concept/P0 exact prior; all five Node/Deno SDK objects exact except commit/tree, all7 denied preserved. Matrix report/ready SHA b92748c62083dd14c669f172f25274619ea6c41c1a05d68cdfe4a80fa9324a02 false/null, P0 report SHAf3ee0101d3b91cc35016228e13619aded8b6471acec67af4d268e0a15ed542fd exact. Plantool valid/check0 and separate review before integration.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md"
+    ],
+    "commits": [
+      "cb31ed71041d2384c2f8545ef1cd87cbafe3328b"
+    ]
+  },
+  "completedAt": "2026-12-29T21:10:44.969Z"
 }
