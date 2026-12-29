@@ -138,6 +138,7 @@ export type ChainSegment =
  */
 export interface NativeTypeUse { type: TypeRef }
 export interface NativeAssertion { kind: "ts.as" | "ts.satisfies" | "ts.angle"; expr: Expression; annotation: NativeTypeUse; bareConstructorAssertionArgument?: true }
+export interface NativeInstantiation { kind: "ts.instantiation"; target: { kind:"ref"; name:string }; typeArg:"number"|"string"; text:string }
 export interface NativeNonNull { kind: "ts.non_null"; expr: Expression }
 /** An asserted direct target requires parens=true and no outer typeArgs. Checked native emission/reader enforce this relation. */
 export interface NativeNew { kind: "ts.new"; target: Reference | (NativeAssertion & { kind: "ts.as"; expr: Reference }); typeArgs?: NativeTypeUse[]; args: Argument[]; parens: boolean }
@@ -206,7 +207,7 @@ export type Expression =
   | Invoke
   | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string; rawTokens?: string[] }
   | NativeCallable | NativeIife | NativeIifeChain | NativeAwait | NativeGeneratorExpression | NativeYield
-  | NativeSignedLiteral | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
+  | NativeInstantiation | NativeSignedLiteral | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: ArrayElement[] }
