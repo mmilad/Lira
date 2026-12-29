@@ -5,7 +5,7 @@
   "title": "Reuse existing native P1 try/catch/finally and abrupt completion evidence",
   "kind": "task",
   "description": "Evidence-only P1 STMT-04 finite try/catch/finally and abrupt completion cohort, exact actual merged develop87c5dbe90b238df2191ca9e985cf5aecc160ad1a/tree233936cc08956150d98319f707034a526b80a48b; historical independently approved G125 actual tested cb31ed71041d2384c2f8545ef1cd87cbafe3328b. Actual matrix blob227560da0adaad2dfb19e14aa2cd7f33141f40f4, two empty inventory_pending rows. Promote both structured_subset only for scoped evidence: STMT-04.try-catch-finally +8 parseValidation/structuredIr/sourceSpans/lexicalLinks/nativeReprintIr/nativeAst/nativeDiagnostics/runtimeSemantics; STMT-04.abrupt-completion +4 parseValidation/nativeReprintIr/nativeDiagnostics/runtimeSemantics only. +12 finite declared axes projected 213→215/298, 47 families, P0 report bytes exact G125309/437 missing128 allRequired17 declaration-only, variants assessed/complete/attested0, caseEvidenceReady false/releaseReady null. Only matrix JSON and MD; prior notes retained historical inventory statement superseded solely finite axes, other296/outer raw and MD prefix exact. No format change despite matrix >1MiB; no product/tests, schema, manifest, P0 obligations/policy, concept, corpora or readiness change. Previous308 done, no active competing owner.\n\nExact current/historical fixture identities and fresh three existing named1/1 Node24.24.0 pinned TS5.9.3: test/api/typed-catch.test.mjs blob2bed977a76bd5f8110c5b71b84e79c5970af9786 literal one ordinary unknown-typed catch keeps native binding and local links while historical checked catches replay; test/api/any-catch.test.mjs blobde1c5b08699452b0fba6b4f95e7dbd3eca3dc643 literal one ordinary any-typed catch preserves native binding and independent historical catch modes; test/api/try-catch.test.mjs blob9f9dff5173411684fde2422692b3b3af6b5a99cb literal Recognizer deliver and silent-failure reach Lira and Python and round-trip. Shared concrete compiler helper test/helpers/ts-authored-oracle.mjs blob09a07a1b5804b2025018b3cb90fbf8f044b811e0 exact current/history.\n\nTry-catch-finally direct typed unknown/any main source /body/3/body/0 root op try, exact catch {name:e,type:{kind:ts.unknown|ts.any},body:[return call ref recover args[ref e]]}. Actual compiler TryStatement and CatchClause parent relationship, VariableDeclaration name and UnknownKeyword/AnyKeyword type, exact symbol declaration and use e. Direct exact whole parsed link list includes five root-specific links: try fetch -> /body/0, try arg x -> /body/3/params/0, catch recover -> /body/1, catch arg e -> root/catch, finally cleanup -> /body/2, capture false; sixth unrelated helper x not counted. Ordinary/preserve checked successful native reprint, exact complete before/after IR/links, diagnostics empty, actual JSON v2/v3 reopen same, checked replay code exact. Original/generated Lira ranges for paths root, catch binder, catch/type, try return VALUE, catch return VALUE, catch arg e, finally cleanup STATEMENT; unknown respectively [153,229)→[200,307), [180,189)→[238,248), [182,189)→[241,248), [164,172)→[217,225), [198,208)→[263,273), [206,207)→[271,272), [218,228)→[293,303); any [153,225)→[200,303), [180,185)→[238,244), [182,185)→[241,244), [164,172)→[217,225), [194,204)→[259,269), [202,203)→[267,268), [214,224)→[289,299). Exact actual compiler primary TryStatement/binder/annotation and e use and explicit Lira numerical spans; public original/generated maps and source-free compile/checked JSON generated-only no original provenance ONLY first three paths root/binder/type, no separate binder name span or public return value/finally map claim. Raw nativeAst actual run function only explicitly equal, complete unit inequality explicitly retained because childless cleanup Block leaf spelling differs; no raw whole-unit/trivia identity, no AST credit for separate abrupt specimen. Actual compiler syntax/semantic zero for main positives and raw diagnostic identity ordinary/preserve. Exact source/reprint runtime sample separate, described below. Complementary shared try-catch direct structural no-binding case deliver: op try, catch.name null, finally null; named catch e in silentFailure and Lira output regex includes finally cleanup print, native TS output catch(e) spelling; Lira-mediated replay not native raw AST/diagnostic/runtime proof; no broader portable, async or project credit.\n\nAbrupt-completion only parseValidation/nativeReprintIr/nativeDiagnostics/runtimeSemantics; authored separate unknown/any runtimeSource export run(work,recover,cleanup){try{return work();}catch(e:unknown|any){return recover(e);}finally{cleanup();}}. Both ordinary/preserve checked roundTrip ok, exact generated SHA pinned, actual isolated compiler original/generated diagnostic identity; no separate runtime dx0 claim unless directly asserted (emission helper verifies no transpile diagnostics). Authored source and checked reprint ES2015 CommonJS assign and ES2022 CommonJS define execute exact trace [7,[work,finally],8,[work,same,finally],true,[work,same,finally],true,[work,finally]], normal return, caught same sentinel then recover8, rethrow same sentinel from recover and cleanup, cleanup exception overrides return same sentinel. No finally return override, break/continue across finally, general completion token, structuredIr of abrupt specimen, sourceSpans/lexicalLinks/facts/nativeAst of abrupt specimen, generalized exception/async/runtime modes or portability. Try row runtime from same authored finite trace. Actual isolated compiler helper ES2022 ESNext moduleDetection Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; raw recursive child kinds and leaf source text, no full token/trivia promise. Hold facts both rows: shadow forward/no-forward checks not direct try completion facts. No debugger/empty row promotion absent exact independent evidence; no new tests/scope. Independent review before lease, docs-only candidate separately reviewed, exact hosted G126 mandatory1395 SAME exact title multiset and all packages/receipts/pins/corpora/SDK conserved; closure pending reviewed integration; main unchanged.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,39 @@
   "acceptance": [
     {
       "text": "Exact fresh merged actual base and G125 historical actual commit, exact three fixture/helper identities and three fresh named1/1 direct bounded assertions, no competing owner",
-      "met": false
+      "met": true
     },
     {
       "text": "Exactly two named STMT-04 cases promoted inventory_pending to structured_subset with try8 abrupt4 scoped axes, raw AST run only and full unit inequality retained, abrupt only four direct axes and two authored runtime modes, no structured completion token/abrupt spans or lexical facts/break-continue or finally return override",
-      "met": false
+      "met": true
     },
     {
       "text": "Only two canonical rows and explanatory matrix MD, other296/outer raw prior notes and MD prefix unchanged, evidenceCases213→215 P0 actual required axes309/437 missing128 byte exact false/null no new tests/scope/readiness/variant claim, debugger/empty held",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact docs-only review and fresh package tests, product/tests/corpora/P0 obligations/schema51/manifest17/history164/concept and fixed evidence unchanged, actual pinned observations",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact independently verified hosted strict/full/browser/package/corpora/Node-Deno/receipt gate1395 with same title multiset, Plantool valid/check0 and closure only pending reviewed integration no main promotion",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T21:15:36.087Z",
-  "updatedAt": "2026-12-29T21:17:40.036Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-29T21:17:39.804Z",
-    "expiresAt": "2026-12-29T23:17:39.804Z"
-  }
+  "updatedAt": "2026-12-29T21:36:19.203Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: G126 independently FINAL APPROVED exact actual tested PR382 head9c861d8f1bad39b443d25504e63d577453b904d7/tree2ec58788be5fcc3fe48e76f2f622daf8f5ddf1c7, actual reviewed plan PR380 1dfebd47aff0f751483348f25628ff7719069cbe and exclusive lease PR381 1f1b506b9b91a628ddfc90050ba187f0962a8521. Exactly two P1 STMT-04 rows +12 scope axes (try8/abrupt4) from three existing named witnesses, raw AST run function only complete unit inequality retained, original/generated numeric Lira spans return values/finally statement, public maps only root/binder/type, abrupt four axes only separate two-mode trace with no runtime dx0 or abrupt IR/token/maps/links/facts/AST claim, debugger/empty held. Matrix215/298 declared only, P0 byte exact309/437 missing128 allRequired17 declaration-only, readiness false/null; no new tests or scope, product, public SDK, runtime expansion, assessment or attestation. PR382 integration remains pending independently reviewed closure and actual shared merge; no main promotion.",
+    "verifiedBy": "G126 run52616697798 job162820471395 artifact18184893422 ZIP186375 SHA25699f66c3c5e49dfe23ccc15bed3432118f4e09330d4897dba70e3899562299597. Independent exact 2233 tracked snapshot and 15 strict/30 streams, 1395 SAME exact title multiset all pass, zero skip/cancel/todo/fail, actual Chromium; full package1/1 52 files tar f3a2fec2adba53b7043ead6e17f0d0826884680c4f3fee421e3e39bdf41b8b7e and fresh isolated strict consumer. Actual49/6 exact except commit; current24/history164/49+12 physical origin/ancestry stale0 schema51 manifest17 unchanged; frozen/closed/date-fns/type-fest/concept/P0 exact prior; all five Node/Deno SDK objects exact except commit/tree, all7 denied preserved. Matrix report/ready SHA fbec005716f9a78c1109ad54cf4611d3e248b5b807684a02c8939432aa81b4ad false/null, P0 report SHAf3ee0101d3b91cc35016228e13619aded8b6471acec67af4d268e0a15ed542fd exact. Plantool valid/check0 and separate review before integration.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md"
+    ],
+    "commits": [
+      "9c861d8f1bad39b443d25504e63d577453b904d7"
+    ]
+  },
+  "completedAt": "2026-12-29T21:36:19.203Z"
 }
