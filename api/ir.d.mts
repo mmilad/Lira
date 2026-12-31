@@ -91,7 +91,10 @@ export interface BindingParameter {
  * (default, read after the parameter name; never evaluated by facts).
  */
 export type Parameter = { kind?: never; name: string; type: TypeRef | null; rest?: true; optional?: true; default?: Expression }
-  | BindingParameter | ParameterProperty | (Opaque & { kind: "opaque" });
+  | BindingParameter | ParameterProperty
+  // Erased native receiver annotation. Occupies a source slot, not a binding.
+  | { kind: "ts.this_parameter"; type: string; text: string }
+  | (Opaque & { kind: "opaque" });
 /**
  * D115 (TypeScript only): a constructor parameter property as written,
  * `private readonly x?: T` or `public x: T = value`, with its modifiers in
