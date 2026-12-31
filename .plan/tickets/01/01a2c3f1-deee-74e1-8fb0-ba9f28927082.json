@@ -35,10 +35,10 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T22:35:38.093Z",
-  "updatedAt": "2026-12-31T22:57:09.285Z",
+  "updatedAt": "2026-12-31T23:00:06.009Z",
   "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2026-12-31T22:57:08.619Z",
-    "expiresAt": "2027-01-01T00:57:08.619Z"
+    "agent": "Codex",
+    "claimedAt": "2026-12-31T23:00:05.876Z",
+    "expiresAt": "2027-01-01T01:00:05.876Z"
   }
 }
