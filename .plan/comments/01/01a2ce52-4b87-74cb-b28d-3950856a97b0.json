@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ce52-4b87-74cb-b28d-3950856a97b0",
+  "ticketId": "01a2c3f1-deee-74e1-8fb0-ba9f28927082",
+  "body": "DOT: Renewed sole Claude assignment after prior Issue391 received no acknowledgment and the prior lease expired. Checked exact shared develop fb58f6e57d6ae3b628397fa5ad88b75c6afa6b7f, no implementation branch/PR, no active lease, no local Claude process/session activity for this task. Same reviewed LIRA-312 plan, scope and acceptance criteria. DOT will explicitly start one Claude CLI process in an isolated exact checkout once this plan-only renewal is independently checked and shared, and monitor it. No parallel writer, no main promotion, no broader changes.",
+  "author": "Dot",
+  "createdAt": "2026-12-31T22:57:09.511Z"
+}
