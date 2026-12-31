@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2ce54-fdba-7ad7-8e2c-1fc155200249",
+  "ticketId": "01a2c3f1-deee-74e1-8fb0-ba9f28927082",
+  "body": "DOT: Claude Opus 5.5 CLI attempt on exact b5eb788f38411b9e263acbc5a3f18ffc26550c9e ended with authentication_failed/login_expired, no token usage, no product changes. Prior sole Claude lease released, sole Codex assignment now requested under unchanged reviewed plan and acceptance criteria. Codex CLI reports logged in with ChatGPT. No parallel writer, no main promotion or broader scope.",
+  "author": "Dot",
+  "createdAt": "2026-12-31T23:00:06.203Z"
+}
