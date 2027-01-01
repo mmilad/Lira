@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2de-5625-7c04-a555-ac334fe01180",
+  "ticketId": "01a2d1b2-f27a-7801-ae9d-36d354480a35",
+  "body": "Merged in PR #500 at 9f95d02ca033620512df4580eb56f4328146e47a. Statement and control-flow walkers live in reader-statements.mts. Goldens byte-identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:08:36.134Z"
+}
