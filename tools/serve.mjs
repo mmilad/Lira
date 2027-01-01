@@ -1,9 +1,9 @@
 import http from "node:http";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
-import { relativeMtsSpecifier, rewriteDeclarationSpecifiers } from "./emit-mts.mjs";
+import { relativeMtsSpecifier, rewriteMtsSpecifiers } from "./emit-mts.mjs";
 
 if (ts.version !== "5.9.3") throw Error("Lira serve requires TypeScript 5.9.3");
 
@@ -48,16 +48,22 @@ const paths = new Set([
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css", "/playground/favicon.svg",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
   "/playground/worker.mjs", "/playground/typescript.mjs", "/playground/typescript.mts", "/playground/mts-probe.mjs",
-  ...["index", "compiler", "platform", "equal", "import", "inspect", "value", "binding-leaves", "issues", "dsl", "python", "native-project", "native-type-literals", "module-spelling", "ts-syntax-kind", "ts-source-trivia", "ts-trivia-preserve", "native-projections", "ts-lexical-evidence", "ts-type-spelling", "ts-type-read-context", "project-map-admission", "reader-helpers", "reader-types"]
-    .map(name => "/tools/bidirectional/" + name + ".mjs"),
   "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs", "/tools/project.mjs", "/tools/symbols.mjs",
   "/tools/lira_registry.mjs", "/tools/lira_registry_runtime.mjs",
 ]);
+const bidirectional = fileURLToPath(new URL("./bidirectional/", import.meta.url));
+function allowed(file) {
+  if (paths.has(file)) return true;
+  const match = /^\/tools\/bidirectional\/([A-Za-z0-9_-]+)\.mjs$/.exec(file);
+  if (!match) return false;
+  const stem = match[1];
+  return readdirSync(bidirectional).some(name => name === stem + ".mjs" || name === stem + ".mts");
+}
 const types = { html: "text/html", css: "text/css", mjs: "text/javascript", svg: "image/svg+xml" };
 
 async function servedJavaScript(url) {
   const text = await readFile(url, "utf8");
-  return relativeMtsSpecifier(text) ? rewriteDeclarationSpecifiers(text) : text;
+  return relativeMtsSpecifier(text) ? rewriteMtsSpecifiers(text) : text;
 }
 
 // Wrap the installed compiler as an ES module for the browser worker.
@@ -74,7 +80,7 @@ export function playgroundServer() {
   return http.createServer(async (req, res) => {
     const route = req.url.split("?")[0];
     const file = route === "/" ? "/playground/index.html" : route;
-    if (!paths.has(file) || !["GET", "HEAD"].includes(req.method)) {
+    if (!allowed(file) || !["GET", "HEAD"].includes(req.method)) {
       res.writeHead(404).end("Not found");
       return;
     }

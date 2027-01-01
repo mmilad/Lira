@@ -15,12 +15,14 @@ export function transpileMts(file, source) {
   }).outputText;
 }
 
-export function rewriteDeclarationSpecifiers(text) {
+export function rewriteMtsSpecifiers(text) {
   return text.replace(/(['"])(\.\.?\/[^'"]+)\1/g, (match, quote, spec) => {
     if (spec.endsWith(".d.mts") || !spec.endsWith(".mts")) return match;
     return quote + spec.slice(0, -4) + ".mjs" + quote;
   });
 }
+
+export const rewriteDeclarationSpecifiers = rewriteMtsSpecifiers;
 
 export function relativeMtsSpecifier(text) {
   return [...text.matchAll(/(?:from\s+|import\s+)(['"])(\.\.?\/[^'"]+)\1/g)].some(([, , spec]) => spec.endsWith(".mts") && !spec.endsWith(".d.mts"));

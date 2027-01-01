@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2b6-06b9-7bf1-9fa1-410835d75841",
+  "ticketId": "01a2d1b2-dde4-7f53-828f-ec1bb7200cde",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-347 phase A.\nMerged PR #495 into ts-source at 4f0259984d2edf8aebe19121676ac5a17fb37e55. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:24:34.361Z"
+}

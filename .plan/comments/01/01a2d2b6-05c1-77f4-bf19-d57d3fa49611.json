@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2b6-05c1-77f4-bf19-d57d3fa49611",
+  "ticketId": "01a2d1b2-dde4-7f53-828f-ec1bb7200cde",
+  "body": "Merged PR #495 into ts-source at 4f02599. modeledType and native type kinds live in reader-types.mts. Type-only tests passed. Goldens byte-identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:24:34.113Z"
+}

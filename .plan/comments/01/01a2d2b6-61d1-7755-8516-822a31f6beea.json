@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2b6-61d1-7755-8516-822a31f6beea",
+  "ticketId": "01a2d1b2-fa8f-79dd-9685-bc88da34a055",
+  "body": "Team handoff | implement | Claude | pending review | next: phase A typed profile dispatch, serve allowlist from the bidirectional directory, rewriteMtsSpecifiers alias. Do not merge until lead review. One PR against ts-source.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:24:57.682Z"
+}
