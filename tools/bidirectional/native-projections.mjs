@@ -7,7 +7,7 @@ const objectNode = n => !!n && typeof n === "object";
 const callableExpressions = ["ts.native_callable", "ts.generator_expression", "ts.yield", "ts.iife", "ts.iife_chain", "ts.await"];
 const groupedDeclarations = ["ts.variable_group", "ts.nested_function"];
 const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace", "ts.lexical_block", "ts.switch", "ts.for_in", "ts.do_while", "ts.for_await_of", "ts.destructuring_assign"];
-const exactExpressions = ["ts.bigint_literal", "ts.instantiation", "ts.template", "ts.unary_plus", "ts.void", "ts.comma", ...callableExpressions];
+const exactExpressions = ["ts.regex_literal", "ts.bigint_literal", "ts.instantiation", "ts.template", "ts.unary_plus", "ts.void", "ts.comma", ...callableExpressions];
 const inferenceStatements = [...exactStatements, "ts.computed_member"];
 const constructorStatements = [...groupedDeclarations, "ts.native_expression_statement"];
 const nativeOperatorDefaults = ["ts.binary_operator", "ts.bitwise_not", "ts.unary_plus", "ts.template", "ts.assignment_expression", "ts.update_expression", "ts.delete"];
@@ -488,7 +488,7 @@ export const hasNativeDeclarationProjection = n => contains(n, checkedProjection
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.destructuring_assign" || n.op === "ts.for_await_of" || n.op === "ts.do_while" || n.op === "ts.for_in" || n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || defaultFunctionProjection(n) || defaultClassProjection(n) || constGenericProjection(n) || n.kind==="ts.instantiation" || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => hasNativeBigint(ir) || hasNativeCatchPattern(ir) || hasSideEffectImport(ir) || hasNativeComma(ir) || hasNativeVoid(ir) || hasTypedReceiver(ir) || Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
+export const hasNativePythonProjection = ir => hasNativeRegex(ir) || hasNativeBigint(ir) || hasNativeCatchPattern(ir) || hasSideEffectImport(ir) || hasNativeComma(ir) || hasNativeVoid(ir) || hasTypedReceiver(ir) || Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -573,6 +573,27 @@ export const typedReceiverReadMode = Symbol("checked typed receiver reader");
 export const nativeBigintReadMode = Symbol("checked native positive bigint reader");
 export const hasNativeBigint = ir => contains(ir, n => n.kind === "ts.bigint_literal");
 export const bigintToken = text => typeof text === "string" && text.trim() === text && /^(?:0|[1-9](?:_?[0-9])*|0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*)n$/.test(text);
+// The regex lane is independently selected for checked historical replay.
+// This dependency-free guard only frames the token; the actual TypeScript
+// compiler validates the regex grammar and flag semantics on full reimport.
+export const nativeRegexReadMode = Symbol("checked native regex literal reader");
+export const hasNativeRegex = ir => contains(ir, n => n.kind === "ts.regex_literal");
+export function regexToken(text) {
+  if(typeof text!=="string"||text[0]!=="/"||/[\r\n\u2028\u2029]/.test(text))return null;
+  let inClass=false;
+  for(let i=1;i<text.length;i++){
+    const c=text[i];
+    if(c==="\\"){if(++i===text.length)return null;continue;}
+    if(c==="["&&!inClass){inClass=true;continue;}
+    if(c==="]"&&inClass){inClass=false;continue;}
+    if(c==="/"&&!inClass){
+      const pattern=text.slice(1,i),flags=text.slice(i+1);
+      if(!pattern||pattern[0]==="*"||!/^[dgimsuy]*$/.test(flags)||new Set(flags).size!==flags.length)return null;
+      return {pattern,flags};
+    }
+  }
+  return null;
+}
 // Old v2/v3 units kept void opaque, even at otherwise eligible sites.
 // Replay one projection mode for the entire unit, never per edited child.
 export const nativeCommaReadMode = Symbol("checked native comma reader");
@@ -585,6 +606,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
   options[nativeVoidReadMode] = hasNativeVoid(ir);
   options[nativeCommaReadMode] = hasNativeComma(ir);
   options[nativeBigintReadMode] = hasNativeBigint(ir);
+  options[nativeRegexReadMode] = hasNativeRegex(ir);
   options[nativeCatchPatternReadMode] = hasNativeCatchPattern(ir);
   // Earlier checked documents retained bare imports as opaque statements.
   options[sideEffectImportReadMode] = hasSideEffectImport(ir);
