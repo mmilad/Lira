@@ -1012,3 +1012,15 @@ Actual independently approved product `13352f8afa0fc6896eb7ae00d3db4e823b646b1b`
 - **positive bigint preserves historical opaque replay and refuses hostile or unsupported forms**: Exact old v2/v3 JSON and emitted TS digest, old v2 source entry distinction, old strict bare refusal; hostile malformed/forged/wrong-owner/v1/mixed refuse, excluded owners and signed-minus behavior unchanged. Native only; mixed async/catch/diagnosed sibling maps preserve old outside-owner paths and emitted excerpts. No broad grammar, negative diagnostic/rawAST, portable/project or SDK claim.
 
 Actual independently approved product `c7bf5ed494c41d558b9a076914aefde836bce5d6`, fixture blob `a96511055ee6c67379af8084fd932949cf92fba5`. Declared cases 225→226/298, P0 unchanged 318/437 missing119. Other297 rows and Markdown history unchanged. Exact hosted G136 pending; caseEvidenceReady=false, releaseReady=null.
+
+
+## LIRA-209: finite native regex literals in const and return
+
+| Case | Classification | Declared evidence axes |
+| --- | --- | --- |
+| LEX-02.regex | structured_subset | parseValidation, structuredIr, sourceSpans, nativeReprintIr, nativeAst, nativeDiagnostics, runtimeSemantics |
+
+- **native regex const and return retain exact token, pattern, flags and fresh state**: Exact authored direct exported unannotated singleton const or ordinary top-level named synchronous nongeneric no-param/no return annotation function, one direct regex return. Eight fixed patterns including escaped slash, character class, digit quantifier, distinct d/g/i/m/s/u/y flags and unsorted flags. Bare or one explicit group, ordinary v2 and strict v3; genuine compiler RegExp type and AST, exact UTF16 token/root/return ranges and public source maps, checked JSON regenerated code and generated-only maps. Authored ES2022 CommonJS strict runtime RegExp source/flags, match/nonmatch, stable const identity versus fresh returned objects and global/sticky lastIndex.
+- **native regex preserves historical opaque replay, division, mixed maps and hostile refusals**: Exact historical v2/v3 checked opaque JSON and emitted TS hashes/maps, old strict bare refusal, hostile/unsupported/wrong-owner forms refuse or stay opaque. Division remains division; strict raw AST same and ordinary prior parenthesization retained. Mixed async/catch/bigint/diagnosed siblings keep old outside-owner maps and emitted excerpts. No broader diagnostic, AST or runtime evidence from this test.
+
+Actual independently approved product `faef795728c446ab1c8448b950c819b6185bbc8e`, fixture blob `1bfe8e6032a1267a55b4d2becbbe82cd3601a63d`. Declared cases 226→227/298; P0 unchanged 318/437 missing119. Other297 rows and Markdown history unchanged. Exact hosted G137 pending; no lexical, facts, project, portable, SDK or readiness/attestation expansion. caseEvidenceReady=false, releaseReady=null.
