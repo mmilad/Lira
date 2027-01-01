@@ -5,7 +5,7 @@
   "title": "Consolidate native P0 ordinary class field evidence (CLASS-01)",
   "kind": "task",
   "description": "Evidence-only P0 cohort on exact merged develop 83c9b2c9cf4061d4ea9454be810854227a0367b3 after G137, 227/298 declared and 318/437 P0 axes. Independent read-only preflight approves four missing required axes: CLASS-01.instance-field sourceSpans and lexicalLinks from existing exact literal portable: the explicit form links its receiver and value with real spans, test/api/parameter-property-links.test.mjs historical d46b9cc452289571453707a4bb1fa30310031bb7 blob f262d37a8e4c598733cfe7a37046df73d34577a6. Exact ordinary private xs: number property at /body/0/members/0 and authored this.xs assignment target spans, constructor receiver and parameter links only, no member target. Instance facts from literal symbols, facts and the description: the real parameter only, no field, write or fact, test/api/parameter-property-structured.test.mjs historical 50434edf2657ca2f70cf41ca893f981c6f0f155f blob 0dc8361e4308184ddd96fe562c8d0883eb78574f. Ordinary total: number property symbol input:P.total and sole property operation total, only authored this.total write and no synthetic parameter-property facts. CLASS-01.static-field lexicalLinks only from literal MonotonousArray<T>: a static read binds to the class, instance writes to the method's receiver, test/api/generic-classes.test.mjs historical b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78 blob 74ef494bbf5851288ce99f00d4e5a11b1a8364e2; ordinary public static assertInvariants boolean, exact class receiver name MonotonousArray binding /body/0 and method this receiver, no field target. All exact named selectors independently pass 1/1 no skip and fixture hashes match current. TS5.9.3 authored compiler ES2022 ESNext noEmit/noResolve strict and generic NodeNext strict verbatim control; no new tests or runtime assertion. Withhold static sourceSpans/facts/nativeAst: no existing literal ordinary static field declaration exact assertion or static-specific operation/raw AST check; separate authored probe strict passes but does not replace committed fixtures. Existing class tickets done, private fields #213 and class-field trivia LIRA-204 distinct. Preserve all prior evidence and other296 rows, only matrix JSON and MD. P0 318→322/437, missing119→115, declared227/298 unchanged. No product, tests, receipts, pins, readiness/attestation, runtime, AST, portable, SDK or generalized project claim. Independent exact review and trusted manual G138 full1410 no skipped, same package/pins/actual49/6, one plan-only closure and expected-head develop merge; main/preview untouched.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -35,5 +35,10 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T06:25:56.493Z",
-  "updatedAt": "2027-01-01T06:25:56.493Z"
+  "updatedAt": "2027-01-01T06:26:46.714Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2027-01-01T06:26:46.514Z",
+    "expiresAt": "2027-01-01T08:26:46.514Z"
+  }
 }
