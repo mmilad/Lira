@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d365-13b0-7ec1-b79a-2449d671c540",
+  "ticketId": "01a2d314-35bc-7304-97d9-101ae5b05935",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-380 pull request. Do not merge until the branch check is green.\nBranch lira-380/strict-nested-binders at 14f467cfe908e3d2dc5af73d3faaf2f710f72530. Nested callback and constructor binder proofs live in reader-strict-nested-binders.mts (165 lines). The proof orchestrator lives in reader-strict.mts (189 lines). Post-model site application lives in reader-strict-finish.mts (397 lines). reader-strict-proofs.mjs is deleted. Goldens byte-identical. npm run typecheck exit 0. npm test exit 0 on 14f467c.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:35:46.480Z"
+}
