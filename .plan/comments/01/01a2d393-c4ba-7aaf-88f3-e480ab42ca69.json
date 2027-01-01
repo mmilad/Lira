@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d393-c4ba-7aaf-88f3-e480ab42ca69",
+  "ticketId": "01a2d1d5-3cec-71b1-86e6-c31be1575569",
+  "body": "LIRA-356 implementation on lira-356/dsl-split. dsl-printer.mts, dsl-import.mts and dsl-exchange.mts are strict modules under 400 lines. dsl.mts re-exports the existing entrypoints. dsl.mjs remains a logic-free re-export because the pinned return-inference fixture test/bidirectional/returns.test.mjs must stay byte-identical and still imports that historical path. No allowlist entry. The re-export must not grow. npm run typecheck and npm test passed on e7f6fe6.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:26:46.458Z"
+}

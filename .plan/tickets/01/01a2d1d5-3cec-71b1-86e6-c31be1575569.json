@@ -5,40 +5,42 @@
   "title": "Split DSL printer, import/validation and exchange",
   "kind": "task",
   "description": "# Before\ntools/bidirectional/dsl.mjs owns printDSL, importDSL/validate, emitDSL target dispatch, and readJSON/version/opaque/equality helpers used across frontends.\n\n# After\nKeep the SPLIT. printDSL, importDSL with validation, and readJSON with exchangeVersion are separate public owners with different callers. Convert to TypeScript, then extract printer, import/validation, and exchange modules. Re-export existing names. No grammar or version change.\n\n# Why\nLead review of #513: keep the DSL split only if the three responsibilities are separate owners. They are: languages and tests call printDSL; the API calls importDSL; conversion and the plugin contract call readJSON and exchangeVersion.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "dsl.mjs mixes textual rendering, DSL roundtrip/validation, emitter dispatch and JSON exchange that is not DSL-only.",
   "acceptance": [
     {
       "text": "index.mts re-exports existing entrypoints",
-      "met": false
+      "met": true
     },
     {
       "text": "internals do not import through the barrel",
-      "met": false
+      "met": true
     },
     {
       "text": "Printer (types/expressions/headers/statements/indent), import/validation, and exchange (version/readJSON) are separate modules",
-      "met": false
+      "met": true
     },
     {
       "text": "No change to output grammar, refusal behavior, v1/v2/v3 and unversioned compatibility, IDs, errors, paths, trivia, sourceKind routing or binding checks",
-      "met": false
+      "met": true
     },
     {
       "text": "First commit converts dsl.mjs to TypeScript",
-      "met": false
+      "met": true
     },
     {
       "text": "extraction commits follow",
-      "met": false
+      "met": true
     },
     {
       "text": "do not wait on LIRA-348",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -46,10 +48,18 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:02.636Z",
-  "updatedAt": "2027-01-01T23:08:15.770Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T23:08:15.574Z",
-    "expiresAt": "2027-01-02T00:08:15.574Z"
-  }
+  "updatedAt": "2027-01-01T23:26:52.053Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Split DSL into strict dsl-printer.mts, dsl-import.mts and dsl-exchange.mts. dsl.mts re-exports existing entrypoints. dsl.mjs remains a logic-free re-export for the pinned returns fixture. Goldens byte-identical.",
+    "verifiedBy": "npm run typecheck exit 0; npm test exit 0 on e7f6fe6",
+    "changedFiles": [
+      "test/bidirectional/returns.test.mjs",
+      "tools/bidirectional/dsl.mjs"
+    ],
+    "commits": [
+      "e7f6fe6"
+    ]
+  },
+  "completedAt": "2027-01-01T23:26:51.676Z"
 }

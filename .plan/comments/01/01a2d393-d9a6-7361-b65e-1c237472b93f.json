@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d393-d9a6-7361-b65e-1c237472b93f",
+  "ticketId": "01a2d1d5-3cec-71b1-86e6-c31be1575569",
+  "body": "Split DSL into strict dsl-printer.mts, dsl-import.mts and dsl-exchange.mts. dsl.mts re-exports existing entrypoints. dsl.mjs remains a logic-free re-export for the pinned returns fixture. Goldens byte-identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:26:51.814Z"
+}

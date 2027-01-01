@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d393-c59b-7aa3-bc57-45f5e109ed8d",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-356 left tools/bidirectional/dsl.mjs as a logic-free re-export of dsl.mts. The pinned receipt fixture test/bidirectional/returns.test.mjs must stay byte-identical and still imports dsl.mjs. Same rule as import.mjs: no allowlist entry, do not let it grow, resolve the pinned fixture before the .mjs ban.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:26:46.683Z"
+}
