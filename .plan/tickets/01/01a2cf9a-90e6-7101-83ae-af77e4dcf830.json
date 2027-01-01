@@ -5,7 +5,7 @@
   "title": "Model bounded native object catch binding (BIND-03.catch-pattern)",
   "kind": "task",
   "description": "Genuine P1 BIND-03.catch-pattern gap independently measured exact merged develop a2fa2ae5c0bfd75cfcbb2196ecfbd0969d4f96e8/tree69bd04ae2a56eff0961d26e92b580f70d13c80ca after G134: authored export function run(value:any){try{throw value;}catch({message}:any){return message;}} whole try opaque [31,85), dx[], no nested links; strict v2/v3 native reprint try [52,106), same raw body text/dx. Original compiler actual try [31,85), catch [48,85), decl [54,67), pattern [54,63), element/id [55,62), any [64,67), returned ref [76,83), throw ref [41,46). Reprint corresponding [52,106),[69,106),[75,88),[75,84),[76,83),[76,83),[85,88),[97,104),[62,67). Actual BindingElement ownership and ref identity, thrown own formal; no fake property target. Checked old JSON v2 SHA bd8c069b862023c5977fa7296675ba877875fab6fa4d0ff59f9dfc4b9ddd9451, v3 dba968d77372a25710935290923f7d86d8ec378b9a0166d427fd4567f47420d9, TS af1220cb37dfd84e2867ae5e31e9937b194285e1580857cd774223f2a26b7ea1 exact reopens/replays; old v2 source map 2/2 with source and old v3 4/0 no source. ES2015/ES2022 CommonJS authored getter once yields7, distinct text, missing property undefined, thrown null/undefined cause TypeError before return. Untyped/unknown dx2339, number1196, alias/default/array/rest clean but opaque, wrong ref TS2304. Scope exact ordinary top-level named synchronous nongeneric function one unique explicitly any-typed own formal, one try single throw of formal, one catch single shorthand object name with explicit any annotation and single return of same local, no finally/comments/trailing comma/shadow/nested/other owner/diagnosed. Distinct checked native read mode independent of unknown and any identifier lanes; reuse actual bindingPattern/emitTsBindingPattern, catch pattern + type + body with no fabricated catch.name or initializer; true binding target /catch/pattern/elements/0/target maps compiler BindingElement, throw and return references, actual source spans and ordered catch bind/reads; do not claim getter-call identity or static property member target. Native checked v2/v3 JSON, exact strict raw AST if proven, hostile mixed/name-pattern/v1/wrong-owner refusal and historical opaque mixed replay. Direct portable/DSL writer and public portable conversion refuse pattern, preserve old identifier catch and other pattern lanes. No SDK redesign or public plugin expansion. One bounded authored test cohort, real runtime original/reprint including throws. Separate measured schema repin only if stale and single row matrix, expected224→225 if verified, P0 unchanged318/437; strict G135 full zero skip/fail and real Chrome package SDK actual49+6 independent, exact closure and develop merge. Main/preview untouched.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -35,5 +35,10 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T04:55:43.077Z",
-  "updatedAt": "2027-01-01T04:55:43.077Z"
+  "updatedAt": "2027-01-01T04:56:40.158Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2027-01-01T04:56:39.955Z",
+    "expiresAt": "2027-01-01T06:56:39.955Z"
+  }
 }
