@@ -15,6 +15,18 @@ export const PACK_FILES = [
   "tools/lira.mjs",
   "tools/emitters.mjs",
   "tools/lira_parser.mjs",
+  "tools/parser-helpers.mjs",
+  "tools/parser-types.mjs",
+  "tools/parser-params.mjs",
+  "tools/parser-tokens.mjs",
+  "tools/parser-expressions.mjs",
+  "tools/parser-declarations.mjs",
+  "tools/parser-attach.mjs",
+  "tools/parser-flow-lines.mjs",
+  "tools/parser-stmt-lines.mjs",
+  "tools/parser-decl-lines.mjs",
+  "tools/parser-spans.mjs",
+  "tools/parser-review.mjs",
   "tools/lira_semantics.mjs",
   "tools/semantics/*.mjs",
   "tools/keywords.mjs",
@@ -80,6 +92,13 @@ function stageListed(root, stage, pattern) {
       else if (existsSync(mjs)) copyFile(mjs, join(stage, dir, stem + ".mjs"));
     }
     return;
+  }
+  if (pattern.endsWith(".mjs")) {
+    const mts = join(root, pattern.replace(/\.mjs$/, ".mts"));
+    if (existsSync(mts)) {
+      writeTranspiled(mts, join(stage, pattern));
+      return;
+    }
   }
   copyFile(join(root, pattern), join(stage, pattern));
 }

@@ -3,7 +3,7 @@ import { portableModuleSources } from "./module-spelling.mjs";
 import { liraIssues } from "./issues.mjs";
 import { TARGETS } from "../emitters.mjs";
 import { equalData } from "./equal.mjs";
-import { normalizeIr, reviewSource } from "../lira_parser.mjs";
+import { normalizeIr, reviewSource } from "../lira_parser.mts";
 import { statement } from "./dsl-printer.mts";
 
 function stripIds(value: any, parsed: any): any {

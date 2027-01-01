@@ -5,7 +5,7 @@
   "title": "Split or KEEP the Lira parser by tokenizer, types and declarations",
   "kind": "task",
   "description": "# Before\nOne parser file owns tokens, expression precedence, types, define headers, body attachment and span/normalize.\n\n# After\nResponsibility split along those seams, or KEEP if the audit shows they are one closed algorithm. No new language features.\n\n# Why\nDot domain audit candidate.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -26,5 +26,10 @@
   ],
   "size": "l",
   "createdAt": "2027-01-01T15:19:06.964Z",
-  "updatedAt": "2027-01-01T15:19:06.964Z"
+  "updatedAt": "2027-01-01T23:30:42.324Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T23:30:42.127Z",
+    "expiresAt": "2027-01-02T00:30:42.127Z"
+  }
 }

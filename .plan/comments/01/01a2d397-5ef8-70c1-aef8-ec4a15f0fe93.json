@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d397-5ef8-70c1-aef8-ec4a15f0fe93",
+  "ticketId": "01a2d1d5-3cec-71b1-86e6-c31be1575569",
+  "body": "Merged to ts-source as c9226b8 via PR #514. LIRA-356 stays done and labeled batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:30:42.552Z"
+}

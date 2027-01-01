@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d397-5fab-75fb-885b-62b319653093",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Lead 2027-01-01 after #514: keep one list of every compatibility shim. LIRA-353 will get one general solution for all of them, not a separate fix per file. No allowlist entries. Shims must not grow.\n\n1. tools/bidirectional/import.mjs — logic-free re-export of import.mts. Pinning gates: tools/ts_directive_gate.mjs blob 8ab266afb01d3770d4643a883f27a2842f1922b4 and tools/ts_real_closed_gate.mjs blob 6bbd4bb3dddb663abe6865ff0f3ecc9f50c4da29 at evidence commit 2d4e053aa255b5f4f1aac359e351890ffc56b740; also tools/ts_closed_project_gate.mjs and tools/ts_type_fest_gate.mjs still import this historical path. Historical reader pin: tools/ts_receipt_history.mjs records import.mjs blob c40ce8f318e821ac2f87b451849ee26b404b299d at bd9672b33d1e61225b8c4c94ff8612338e51ed93. Created in cbb3536 (LIRA-381 / PR #512).\n\n2. tools/bidirectional/dsl.mjs — logic-free re-export of dsl.mts. Pinning fixture: test/bidirectional/returns.test.mjs blob fa223f8ae3dc2b1c59af1c58c973b4a42c7ef91f for receipt FUNC-01.return-inference. Created in e7f6fe6 (LIRA-356 / PR #514), merged as c9226b8.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:30:42.731Z"
+}
