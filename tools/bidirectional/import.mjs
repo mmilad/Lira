@@ -5,6 +5,7 @@ import { ts } from "./platform.mjs";
 import { typedReceiverReadMode, nativeVoidReadMode, sideEffectImportReadMode, nativeCommaReadMode, nativeCatchPatternReadMode, nativeBigintReadMode, bigintToken, nativeRegexReadMode, regexToken } from "./native-projections.mjs";
 import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
+import { opaque, range, reject, Unsupported } from "./reader-helpers.mts";
 import { directivePlan, moduleMarker, compilerComments } from "./ts-source-trivia.mjs";
 import { collectSourceTrivia, TriviaRefusal, overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mjs";
 import { nativeAsyncGeneratorReadMode, isNativeAsyncGeneratorShape, nativeDestructuringAssignReadMode, nativeInstantiationReadMode, isNativeInstantiationShape, nativeConstGenericReadMode, isNativeConstGenericShape, nativeDefaultClassReadMode, isNativeDefaultClassShape, nativeDefaultFunctionReadMode, nativeForAwaitReadMode, nativeDoWhileReadMode, nativeForInReadMode, nativeMemberSwitchReadMode, nativeStringSwitchReadMode, nativeSwitchReadMode, nativeAnyCatchReadMode, nativeUnknownCatchReadMode, nativeClassImplementsReadMode, nativeClassExtendsReadMode, provedMixedRuntimeDefaultImport, mixedRuntimeDefaultImportReadMode, provedRuntimeDefaultImport, runtimeDefaultImportReadMode, strictCleanComparatorChainProfile, strictCleanComparatorChainReadMode, strictReturnedListGroupingProfile, strictReturnedListGroupingReadMode, strictBareBitwiseSelfAssignmentProfile, strictBareBitwiseSelfAssignmentReadMode, strictArrayLengthElseProfile, strictArrayLengthElseReadMode, strictGenericForOfComparatorProfile, strictGenericForOfComparatorReadMode, strictBareBitwiseInitializerProfile, strictBareBitwiseInitializerReadMode, strictInclusiveWhileProfile, strictInclusiveWhileReadMode, strictDirectElseComparatorProfile, strictDirectElseComparatorReadMode, strictLexicalBlockReadMode, hasNativeConstructorProjection, hasNativeConstructorOperatorDefault, strictBinderProfile, strictBinderReadMode, strictConstructorBinderProfile, strictConstructorBinderReadMode, strictNestedCallbackBinderProfile, strictNestedCallbackBinderReadMode, strictExpressionProfile, strictExpressionReadMode, strictTopLevelBinaryInitializerProfile, strictTopLevelBinaryInitializerReadMode, strictTopLevelConditionalInitializerProfile, strictTopLevelConditionalInitializerReadMode, strictTopLevelUnaryInitializerProfile, strictTopLevelUnaryInitializerReadMode, strictRawTemplateProfile, strictRawTemplateReadMode, strictDefaultExpressionProfile, strictDefaultExpressionReadMode, strictBareReturnedArrowProfile, strictBareReturnedArrowReadMode, strictReturnedArrowConditionalProfile, strictReturnedArrowConditionalReadMode, strictUnbracedThenProfile, strictUnbracedThenReadMode, strictOverloadConditionProfile, strictOverloadConditionReadMode, strictOverloadReturnProfile, strictOverloadReturnReadMode, strictOverloadAssignmentProfile, strictOverloadAssignmentReadMode, strictOverloadArrowArgumentProfile, strictOverloadArrowArgumentReadMode, strictOverloadConditionSuffixReadMode, strictOverloadBareCallProfile, strictOverloadBareCallReadMode, strictOverloadBareCallHeadReadMode, strictDirectElseIfProfile, strictDirectElseIfReadMode, strictDirectElseIfArmsProfile, strictDirectElseIfArmsReadMode, strictPredicateInstanceofProfile, strictPredicateInstanceofReadMode, strictOverloadGuardProfile, strictOverloadGuardReadMode, strictEachArrowProfile, strictEachArrowReadMode, strictBooleanGuardProfile, strictBooleanGuardReadMode, strictCompoundBooleanReturnProfile, strictCompoundBooleanReturnReadMode, strictWhileConditionProfile, strictWhileConditionReadMode, strictComparatorArrowProfile, strictComparatorArrowReadMode, strictObjectPredicateArrowProfile, strictObjectPredicateArrowReadMode, strictObjectRecordArrowProfile, strictObjectRecordArrowReadMode, strictGenericConditionalReturnProfile, strictGenericConditionalReturnReadMode, strictRestValidatorArrowProfile, strictRestValidatorArrowReadMode, strictTypedDefaultBlockArrowProfile, strictTypedDefaultBlockArrowReadMode, strictConstructorAssertionArgumentProfile, strictConstructorAssertionArgumentReadMode, strictBlockInstanceofInitializerProfile, strictBlockInstanceofInitializerReadMode, strictBlockCompoundConditionProfile, strictBlockCompoundConditionReadMode, strictGenericRestBlockArrowProfile, strictGenericRestBlockArrowReadMode, strictGenericRestBlockUnaryOperandProfile, strictGenericRestBlockUnaryOperandReadMode, strictGenericRestBlockCompoundConditionProfile, strictGenericRestBlockCompoundConditionReadMode, strictDirectElseChildProfile, strictDirectElseChildReadMode, strictDirectElseChainProfile, strictDirectElseChainReadMode, strictOrdinaryExpressionArrowProfile, strictOrdinaryExpressionArrowReadMode, strictOrdinaryBlockArrowProfile, strictOrdinaryBlockArrowReadMode, strictOrdinaryExpressionArrowBodyProfile, strictOrdinaryExpressionArrowBodyReadMode, signedLiteralReadMode, signedClauseReadMode } from "./native-projections.mjs";
@@ -15,33 +16,10 @@ import { TS_HELPERS, nativeSpreadSpelling } from "../emitters.mjs";
 import { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./ts-type-spelling.mjs";
 
 const K = ts.SyntaxKind;
-// D059: the syntax of an opaque node names its kind, refined by the operator
-// where one kind covers many constructs, so refusal reports stay precise.
-function syntaxOf(n) {
-  if (ts.isBinaryExpression(n)) return `BinaryExpression.${kindName(n.operatorToken.kind)}`;
-  if (ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) return `${kindName(n.kind)}.${kindName(n.operator)}`;
-  if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isCallExpression(n)) && n.questionDotToken)
-    return `${kindName(n.kind)}.QuestionDotToken`;
-  return kindName(n.kind);
-}
-const opaque = (n, key) => ({ [key]: "opaque", language: "ts", syntax: syntaxOf(n), text: n.getText() });
-const range = n => ({ start: n.getStart(), end: n.end });
 const primitive = new Map([
   [K.NumberKeyword, "number"], [K.StringKeyword, "string"],
   [K.BooleanKeyword, "boolean"], [K.VoidKeyword, "void"],
 ]);
-
-class Unsupported extends Error {
-  constructor(node, message) {
-    super(message);
-    this.diagnostic = { code: "unsupported", kind: kindName(node.kind), message, ...range(node) };
-  }
-}
-
-// Name the construct so a reader need not look up the kind field.
-function reject(node, reason) {
-  throw new Unsupported(node, reason ?? `${kindName(node.kind)} is outside the supported TypeScript subset`);
-}
 
 function identifier(n) {
   if (!ts.isIdentifier(n) || n.getText() !== n.text) reject(n, "Expected identifier");

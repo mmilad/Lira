@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d299-c08e-73d3-8497-c5595e792108",
+  "ticketId": "01a2d28e-8821-7ac0-9eb1-e1a5bb4282ac",
+  "body": "Merged PR #493 into ts-source at 5ff31ca. Checkout pack ships PACK.md. npm still adds the declared bin tools/lira.mjs. emit-package writes the real allowlist into .pack/package.json. npm run pack:package packs the staged tree. No lifecycle hook. Pinned npm test scripts unchanged.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:53:41.390Z"
+}

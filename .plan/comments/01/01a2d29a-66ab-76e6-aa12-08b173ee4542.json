@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d29a-66ab-76e6-aa12-08b173ee4542",
+  "ticketId": "01a2d1b2-f7e4-7412-a7f7-d5d029cd801a",
+  "body": "Team handoff | implement | Claude | pending review | next: extract syntaxOf, reject, Unsupported and opaque into reader-helpers.mts; prove a copied .mjs can import an .mts sibling through serve, Node, typecheck and pack emit.\nLead decision 2027-01-01 option 2. Goldens must stay byte-identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:54:23.915Z"
+}

@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
+import { relativeMtsSpecifier, rewriteDeclarationSpecifiers } from "./emit-mts.mjs";
 
 if (ts.version !== "5.9.3") throw Error("Lira serve requires TypeScript 5.9.3");
 
@@ -47,12 +48,17 @@ const paths = new Set([
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css", "/playground/favicon.svg",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
   "/playground/worker.mjs", "/playground/typescript.mjs", "/playground/typescript.mts", "/playground/mts-probe.mjs",
-  ...["index", "compiler", "platform", "equal", "import", "inspect", "value", "binding-leaves", "issues", "dsl", "python", "native-project", "native-type-literals", "module-spelling", "ts-syntax-kind", "ts-source-trivia", "ts-trivia-preserve", "native-projections", "ts-lexical-evidence", "ts-type-spelling", "ts-type-read-context", "project-map-admission"]
+  ...["index", "compiler", "platform", "equal", "import", "inspect", "value", "binding-leaves", "issues", "dsl", "python", "native-project", "native-type-literals", "module-spelling", "ts-syntax-kind", "ts-source-trivia", "ts-trivia-preserve", "native-projections", "ts-lexical-evidence", "ts-type-spelling", "ts-type-read-context", "project-map-admission", "reader-helpers"]
     .map(name => "/tools/bidirectional/" + name + ".mjs"),
   "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs", "/tools/project.mjs", "/tools/symbols.mjs",
   "/tools/lira_registry.mjs", "/tools/lira_registry_runtime.mjs",
 ]);
 const types = { html: "text/html", css: "text/css", mjs: "text/javascript", svg: "image/svg+xml" };
+
+async function servedJavaScript(url) {
+  const text = await readFile(url, "utf8");
+  return relativeMtsSpecifier(text) ? rewriteDeclarationSpecifiers(text) : text;
+}
 
 // Wrap the installed compiler as an ES module for the browser worker.
 // Only the same transitive ES2022 library files as the CLI are available.
@@ -78,7 +84,8 @@ export function playgroundServer() {
         ? await (platform ??= browserPlatform())
         : lezer.has(file) || file === "/tools/bidirectional/python.mjs" ? await pythonModule(file)
         : authored.transpile ? transpileMts(authored.name, await readFile(authored.url, "utf8"))
-        : await readFile(authored.url);
+        : await servedJavaScript(authored.url);
+
       const ext = authored.transpile ? "mjs" : file.split(".").pop();
       res.writeHead(200, {
         "Content-Type": types[ext] + "; charset=utf-8",

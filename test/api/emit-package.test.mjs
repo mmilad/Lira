@@ -60,6 +60,27 @@ test("broken converted .mts fails pack emit instead of staging silent declaratio
   assert.throws(() => emitPackage({ root, stage: join(root, ".pack") }), /not assignable|Declaration emit failed|TS2322/);
 });
 
+test("copied .mjs that imports an .mts sibling packs only .mjs specifiers", t => {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeFileSync(join(root, "tools/helper.mts"), "export function n(): number { return 1; }\n");
+  writeFileSync(join(root, "tools/reader.mjs"), 'import { n } from "./helper.mts";\nexport const value = n();\n');
+  writeFileSync(join(root, "package.json"), JSON.stringify({
+    name: "lira-pack-fixture",
+    type: "module",
+    files: ["api/*.mjs", "api/*.d.mts", "tools/*.mjs"],
+  }));
+  const stage = join(root, ".pack");
+  emitPackage({ root, stage });
+  const reader = readFileSync(join(stage, "tools/reader.mjs"), "utf8");
+  const helper = readFileSync(join(stage, "tools/helper.mjs"), "utf8");
+  assert.match(reader, /from ["']\.\/helper\.mjs["']/);
+  assert.doesNotMatch(reader, /from ["']\.\/helper\.mts["']/);
+  assert.match(helper, /export function n\(\)/);
+  assert.equal(existsSync(join(stage, "tools/helper.mts")), false);
+  assert.equal(existsSync(join(stage, "tools/reader.mts")), false);
+});
+
 test("repository pack emit stages public declarations and no authored .mts", () => {
   assert.deepEqual(readdirSync(join(repo, "api")).filter(name => name.endsWith(".d.mts")), []);
   const stage = emitPackage();
@@ -69,5 +90,10 @@ test("repository pack emit stages public declarations and no authored .mts", () 
   }
   const packed = readFileSync(join(stage, "api/index.mjs"), "utf8");
   assert.doesNotMatch(packed, /from ["']\.\/[^"']+\.mts["']/);
+  const reader = readFileSync(join(stage, "tools/bidirectional/import.mjs"), "utf8");
+  assert.match(reader, /from ["']\.\/reader-helpers\.mjs["']/);
+  assert.doesNotMatch(reader, /\.mts["']/);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-helpers.mjs")), true);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-helpers.mts")), false);
   assert.equal(stage, join(repo, ".pack"));
 });
