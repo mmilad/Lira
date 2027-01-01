@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, ex
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { emitDeclarations } from "./emit-declarations.mjs";
-import { relativeMtsSpecifier, transpileMts } from "./emit-mts.mjs";
+import { relativeMtsSpecifier, rewriteDeclarationSpecifiers, transpileMts } from "./emit-mts.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const STAGE = join(ROOT, ".pack");
@@ -27,6 +27,13 @@ export const PACK_FILES = [
 
 function copyFile(from, to) {
   mkdirSync(dirname(to), { recursive: true });
+  if (from.endsWith(".mjs")) {
+    const text = readFileSync(from, "utf8");
+    if (relativeMtsSpecifier(text)) {
+      writeFileSync(to, rewriteDeclarationSpecifiers(text));
+      return;
+    }
+  }
   cpSync(from, to);
 }
 

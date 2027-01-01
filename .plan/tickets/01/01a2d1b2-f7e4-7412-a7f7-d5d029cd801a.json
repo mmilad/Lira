@@ -5,13 +5,13 @@
   "title": "Extract opaque and unsupported helpers from the reader",
   "kind": "task",
   "description": "# Before\nsyntaxOf, reject, Unsupported and opaque() are at the top of import.mjs and used everywhere.\n\n# After\nA small helper module imported by type, expression, statement and declaration walkers.\n\n# Why\nKeeps fail-closed policy consistent after the split.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:36.740Z",
-  "updatedAt": "2027-01-01T14:42:43.199Z",
+  "updatedAt": "2027-01-01T18:54:23.716Z",
   "why": "Fail-closed opaque nodes and syntax naming are shared policy, not walker logic.",
   "acceptance": [
     {
@@ -24,7 +24,18 @@
     }
   ],
   "files": [
-    "tools/bidirectional/import.mjs"
+    "tools/bidirectional/import.mjs",
+    "tools/bidirectional/reader-helpers.mts",
+    "tools/emit-package.mjs",
+    "tools/serve.mjs",
+    "tools/emit-mts.mjs",
+    "test/api/emit-package.test.mjs",
+    "test/playground.test.mjs"
   ],
-  "size": "s"
+  "size": "s",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T18:54:23.371Z",
+    "expiresAt": "2027-01-01T19:54:23.371Z"
+  }
 }

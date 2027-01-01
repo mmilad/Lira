@@ -121,6 +121,13 @@ test("loopback server serves the application and only its static dependencies", 
   for (const [, ref] of markup.matchAll(/(?:href|src)="(\/playground\/[^"]+)"/g)) await check(base + ref);
   await check(base + "/playground/worker.mjs");
   assert.ok(seen.has(base + "/tools/lira_parser.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-helpers.mjs"));
+  const servedImport = await (await fetch(base + "/tools/bidirectional/import.mjs")).text();
+  assert.match(servedImport, /from ["']\.\/reader-helpers\.mjs["']/);
+  assert.doesNotMatch(servedImport, /reader-helpers\.mts/);
+  const servedHelpers = await (await fetch(base + "/tools/bidirectional/reader-helpers.mjs")).text();
+  assert.match(servedHelpers, /export function syntaxOf/);
+  assert.equal(servedHelpers.includes(": Node"), false);
   // Execute the actual served modules in isolation from node_modules.
   const served = path => import(pathToFileURL(join(dir, path)));
   const { convert: readPython } = await served("api/python.mts");
