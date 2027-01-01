@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cf11-cbeb-73aa-84b3-770c73c02919",
+  "number": 315,
+  "title": "Model bounded native side-effect import dependency edges (MOD-04)",
+  "kind": "task",
+  "description": "Bounded P1 product gap MOD-04.side-effect-import on actual merged develop fb73fc0de7ce9559b9931a7be967f39ae3b4a5b2/tree0352220b4304661f4f38b42b8173714fbf00381b after independent G131. Row inventory_pending, 222/298 declared, P0 315/437 missing122. Fresh actual Node24.22.3 TS5.9.3 authored supplied files app.mts: import \"./init.mjs\";\\nexport function read(){return 1;} and init.mts: export const ready=1;. Existing compareNativeImports NodeNext/moduleResolution NodeNext strict ES2022 yields exact ImportDeclaration [0,20), typeOnly:false, native resolved init.mts format/mode esm dx[], virtual opaque/to:null path /body/0, unverified virtual-unsupported, bindings [], reachable only app.mts. Existing native v2/v3 roundTrip true, opaque ImportDeclaration text exact, span [0,20), portable Lira/Python both block ts.syntax.ImportDeclaration at /body/0. Real project dependency missing for Recognizer. Missing init.mts baseline: native missing mode esm diagnostics[], omission exact [0,20) diagnostics[], virtual opaque; supported compiler options exclude noUncheckedSideEffectImports, so deliberately do NOT claim TS2307 or add compiler options. Bare non-relative import \"init\" also opaque, import with attribute clause (even if native resolves) opaque; strict module header JSDoc controls intentionally refuse annotated side-effect roots. Product goal: model only clean top-level native side-effect import with no importClause, no attributes/assertions, simple plain relative same-directory specifier ./name.mjs backed by existing native TS module resolution (no new grammar, package maps, host filesystem or public SDK/graph API). Standalone parsing need not prove target, keep syntax distinct from import {} / namespace/default/named/type-only forms; no synthetic names/links or invented binding/namespace. Preserve exact source/native replay and order. Through existing supplied-map NodeNext .mts input, compiler-resolved actual runtime edge to init.mts, exact source span, verified virtual/native target, correct reachable closure and zero bindings; missing target stays explicitly unresolved with no fabricated link/reachable or diagnostics, retain measured native omission and diagnostics. Do not equate no diagnostic with resolution. Keep historical checked original opaque JSON v2/v3 exact IR, links and emitted code, preserve prior project comparison on historical opaque documents as applicable; checked new native JSON v2/v3 regenerates/reparses, reject hostile shape/extra fields/mismatched unsupported marker, v1 native marker refusal, sourcefree no originating map. No weakening strict source trivia/annotated side-effect refusal; attributes, dynamic/CJS, package specifiers and more complex paths stay opaque/refused. Use a single bounded table-driven authored original/reprint positive/missing/attribute/package/annotated control, existing graph/exchange helpers and only a small companion if needed. If directly proven, authored isolated ES module runtime original/reprint same actual init-before-app trace and once-only side effects (no external source exec), no broad evaluation or graph-cycle claim. No portable lowering to other languages, explicit refusal; native TypeScript only. No public new parser/map/SDK architecture, no broad parser refactor. Measure actual package and unchanged old proof corpus, 49 receipts, schema53 current24/history170, separate minimal pin successor only if actual stale immutable pins measured; keep previous byte-exact and fixed proof digests. Independently review product first, then single matrix MOD-04.side-effect-import measured finite axes 222→223 only if actual evidence, P0 unchanged, no readiness/case-wide claim. Full exact G132 strict actual browser, installed package, Node/Deno, corpus, manifest17 and receipts, same sole lease/independent reviews and plan-only closure expected-head develop merge. Main stable.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizer must see a real module dependency even when importing a module solely for its side effects; no binding is declared.",
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T02:26:19.753Z",
+  "updatedAt": "2027-01-01T02:26:30.251Z",
+  "acceptance": [
+    {
+      "text": "Measure exact pre-edit native/virtual side-effect import positive+missing and exclusions",
+      "met": false
+    },
+    {
+      "text": "Model only bounded clean native side-effect import without guessed bindings or targets, preserve legacy opaque replay and diagnostics",
+      "met": false
+    },
+    {
+      "text": "Verify original/reprint actual compiler and supplied-map graph, exact spans and reachability, zero bindings, missing target and finite authored runtime proof if admitted",
+      "met": false
+    },
+    {
+      "text": "Independent exact product, any measured pin successor, single matrix row, no unrelated behavior/readiness",
+      "met": false
+    },
+    {
+      "text": "Exact strict G132 hosted gate and independent review, Plantool valid/check0 and separate closure/expected-head develop merge",
+      "met": false
+    }
+  ]
+}
