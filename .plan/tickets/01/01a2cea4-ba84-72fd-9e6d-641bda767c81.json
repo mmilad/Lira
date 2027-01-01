@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cea4-ba84-72fd-9e6d-641bda767c81",
+  "number": 313,
+  "title": "Record finite P0 authored callable and accessor runtime evidence",
+  "kind": "task",
+  "description": "Evidence-only finite P0 cohort from exact merged develop 1cf233b949af93944c9a3af9a6de2ff8a0208192/tree 306321795040dec9bf7a871ce73003731291877e, G129 actual tested acee9c549122cc74caf38ed1accef62dce9f30e6, matrix blob d99bc7024c40cbcef6564ea9478bb10f585e2655. Existing exact fixture test/api/p0-authored-callable-proof.test.mjs blob8078d7a010b2a81557818e6cc5d2efe11f870891; fresh exact Windows Node24.22.3 TS5.9.3 two named tests passed 2/2. All six rows already structured_subset; append ONLY runtimeSemantics verified from actual existing authored source/reprint assertions, no new tests or product. FUNC-01.function and FUNC-01.plain-parameter: literal authored module and nested declaration hoist but function expression TDZ throws with native diagnostics. Actual source and checked reprint each execute ES2022 CommonJS, early=f(3) returns early3 and nested local(4) called before its declaration returns4; both use ordinary explicit numeric identifier formals that return n. Actual module/nested function declarations & calls, exact binding compiler owner in both phases, genuine diagnosed g expression TDZ preserved (TS2448/2454 ranges, ReferenceError message); TDZ is contextual control only, no broad runtime/hoisting/inference or function expression claim. FUNC-01.method/getter/setter and CLASS-01.accessor: literal authored class method and accessor contexts retain distinct receiver and read/write facts. Both original/reprint execute authored ES2022 CommonJS C instance: item initially2, item=7 invokes setter, read() 7, value7, item7; detached read throws TypeError, detached.call({value:11}) 11. Actual scoped method and paired accessors (ordinary instance, receiver/captured nested arrow and setter actual v link), not static/multi accessor/constructor, arbitrary call, full scope or generalized runtime claim. Keep old evidence and notes exact, supersede prior broader runtime hold only finite verified control, no runtime credit for return-inference, overloads, constructor or other rows. Compiler mode TS5.9.3 ES2022 ESNext Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; execute() actual separate ES2022 CJS strict with diagnostics0. No user or corpus execution. No new trusted receipt/variant completion/attestation/readiness. P0 declared 309→315/437, missing128→122, allRequired17→23 expected verify actual counts, declared cases221/298 unchanged. Only matrix JSON six compact rows and MD append, other292 and prior raw unchanged. Preserve exact package, all corpora, manifest17/history167/schema52/current24, all fixed evidence, concept, P0 obligations/policy and same test title multiset1397. Independent plan, exclusive lease, matrix-only review then exact hosted G130 once, strict real Chrome/installed package/Node+Deno/receipts, plan-only closure and expected-head merge to develop. Main unchanged. No SDK or other-language scope.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Close concrete P0 runtime proof gaps using the existing exact authored tests, without additional tests or broader feature claims.",
+  "acceptance": [
+    {
+      "text": "Measure exact historical witness blob plus fresh two direct named tests, correct actual base and no competing owner",
+      "met": false
+    },
+    {
+      "text": "Exactly six existing structured rows add only finite runtimeSemantics directly observed original/reprint, hold other axes and contexts, old evidence intact",
+      "met": false
+    },
+    {
+      "text": "Other292 rows and outer raw/Markdown prefix unchanged, count221/298 and P0 315/437 verified, no readiness claim",
+      "met": false
+    },
+    {
+      "text": "Independent matrix-only exact review, package/manifest17/schema52/history167/corpora/concept and fixed evidence unchanged, no new test ballast",
+      "met": false
+    },
+    {
+      "text": "Exact hosted G130 all1397 same title multiset strict Chrome package Node/Deno and receipts independently approved, Plantool valid/check0 and separate closure/expected-head develop merge no main promotion",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T00:27:11.874Z",
+  "updatedAt": "2027-01-01T00:27:11.874Z"
+}
