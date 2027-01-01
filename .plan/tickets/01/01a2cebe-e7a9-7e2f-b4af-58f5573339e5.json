@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cebe-e7a9-7e2f-b4af-58f5573339e5",
+  "number": 314,
+  "title": "Model bounded native void expressions with operand evaluation (EXPR-05)",
+  "kind": "task",
+  "description": "Bounded P1 product gap EXPR-05.void on exact merged develop83b65e1e9753c913d723800a45865918054129aa/tree1f52790c90f2ddd0b1b4f8ce2eb8a46c8085a39d after G130, 221/298 declared and P0 315/437 missing122. Current row inventory_pending no evidence. Actual fresh Node24.22.3 TS5.9.3 repro: export let hits=0;function bump(n:number){hits+=n;return n;}export function read(n:number){return void bump(n);}. Native compiler VoidExpression [98,110), dx[], Lira opaque VoidExpression text void bump(n) at /body/2/body/0/value, no call or n reference link/fact inside operand; existing links for bump body intact. TS native roundTrip true, original/reprint authored ES2015/ES2022 CommonJS each hits0, read(3) undefined hits3, read(4) undefined hits7, transpile dx0. Portable Lira/Python both block ts.syntax.VoidExpression at exact path. Simple return void n and return void (n+1) similarly opaque [35,41)/[35,45), no links and dx0. Missing operand call return void missing(n) opaque dx2304 missing [40,47), comment void /* note */ n opaque [35,52), preserve their existing exclusions/diagnostics and historical byte/IR/link replay. Product goal: preserve actual operand information to Recognizer without erasing runtime evaluation or incorrectly using undefined literal. Model a checked native-only expression in existing expression reader/emitter/inspection/keyword/validation infrastructure (e.g. distinct ts.void operand, not change unrelated parser architecture, generic template or SDK). Initially admit only ordinary clean top-level named synchronous function return of void over own identifier formal or single direct same-file ordinary known helper call with own identifier argument, and explicit grouping if safely preserved by current architecture. Compiler selected operand actual symbol/owner and complete child IR required; whole owner clean, no unsupported nested operand/comments/trivia or diagnosed sites. Where generalized existing machinery safely supports admitted expression in other positions, do not claim or widen without exact proof; prefer bounded pilot first. Native TS only; do not lower to undefined or fake operation, no execution of external source, no new public maps, no broad portable/API/SDK. Keep actual original/reprint semantic output including operand once, evaluation order, result undefined and thrown error from already-authored helper if admitted. Preserve existing compiler diagnostic identity and legacy v2/v3 opaque JSON (exact checked IR/links/native emitted spelling where historically required); new explicit checked native JSON v2/v3 reparse/fail closed hostile fields/operand mismatch/non-admitted context, v1 reject native marker, sourcefree no originating spans. Negative missing/comment/other unmodeled contexts remain exact opaque/refused. Use a single table-driven positive/compiler/runtime/exchange fixture plus small negative as necessary, not duplicated tests. Original and generated imported-node spans and actual compiler operand callee/parameter identity (no public map expansion). Raw AST equality only if directly proven with explicitly parenthesized controls; no broad trivia claim. Reuse existing named operator/strict/history/refusal tests; measure before/after actual package, all corpora, manifest17/schema52/history167/current24 and pinned fixtures. New marker may change keyword/emitters/index pins: separate measured immutable successor only if actual stale pin validation, retain prior schema exact and all other pins/digests, no weakening. Matrix-only after independent product review: only EXPR-05.void finite structured subset and measured axes, count221→222 only if actual evidence; P0 315/437 unchanged. Independent plan, exclusive lease, bounded exact product, any pin successor, matrix, full exact hosted G131 real Chrome installed Node/Deno package and receipts, closure expected-head develop merge. Main unchanged. No general expression grammar change, other-language or Recognizer integration, or release claim.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizer must see an actual evaluated operand call of void rather than treating it as opaque source or discarding its side effects.",
+  "acceptance": [
+    {
+      "text": "Measure exact existing repro and actual compiler runtime/refusal/diagnostics/legacy baseline before editing",
+      "met": false
+    },
+    {
+      "text": "Model only admitted native void expressions with checked operand and existing owner identity, no lost evaluation or guessed binding, preserve prior opaque reader and negative cases",
+      "met": false
+    },
+    {
+      "text": "Finite original/reprint actual native compiler spans and links, ES2015/ES2022 authored execution result undefined and operand effect once, checked v2/v3 and negative controls as appropriate",
+      "met": false
+    },
+    {
+      "text": "Independent exact product review and separately justified pin successor/matrix only, no unrelated grammar or SDK, no P0 or readiness inflation",
+      "met": false
+    },
+    {
+      "text": "Full exact G131 strict browser package Node/Deno and receipts independent review, Plantool valid/check0 and separate closure/expected-head develop merge",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T00:55:47.368Z",
+  "updatedAt": "2027-01-01T00:55:47.368Z"
+}
