@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2fe-c695-734c-985b-26251a976682",
+  "ticketId": "01a2d1bd-d079-7350-a2bf-64ca20f3de8f",
+  "body": "Merged in PR #502 at 2bf17ddbebcffb57267d9e24b794c5cdff042ff7. Strict-profile proofs live in reader-strict.mts and reader-strict-proofs.mjs. Goldens byte-identical. npm test exit 0 on 0273871.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:44:02.069Z"
+}

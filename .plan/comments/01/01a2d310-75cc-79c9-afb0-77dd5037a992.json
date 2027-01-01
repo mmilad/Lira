@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d310-75cc-79c9-afb0-77dd5037a992",
+  "ticketId": "01a2d1b2-fa8f-79dd-9685-bc88da34a055",
+  "body": "Team handoff | review | Claude | pending lead review | next: lead reviews phase B PR; do not merge from this agent.\nBranch lira-347/orchestrator-phase-b at e136b4335a144b6ba6923792adc24a0aab3316c7. analyze() takes a resolved profile and no longer enumerates read-modes. native-projections stays behind reader-profile. Post-model projections and strict site application moved out of the orchestrator. Goldens byte-identical. npm test exit 0. Remaining JavaScript residue: import.mjs 498 lines, reader-strict-proofs.mjs 2503 lines.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:03:21.036Z"
+}

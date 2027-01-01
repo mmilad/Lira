@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2fe-cbd2-7ae2-a327-e4778431272c",
+  "ticketId": "01a2d1b2-fa8f-79dd-9685-bc88da34a055",
+  "body": "Team handoff | implement | Claude | pending review | next: phase B narrow analyze() so it no longer enumerates read-modes, hide native-projections behind the profile/context API, keep conversion state per call. Branch lira-347/orchestrator-phase-b from ts-source 2bf17dd. Do not merge until lead review.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:44:03.410Z"
+}

@@ -1,5 +1,6 @@
 import type { Node, SourceFile, TypeChecker } from "typescript";
 import type { TypeReadContext } from "./reader-types.mts";
+import type { ReaderProfile } from "./reader-profile.mts";
 import { ts } from "./platform.mjs";
 import { identifier, opaque, reject, Unsupported } from "./reader-helpers.mts";
 import { flags, modeledType, nativeInterfaceHeritage, nativeTypeMember, nativeTypeParameters, needsNativeInterface, plainRecord, returnType, simpleTypeParameters, type } from "./reader-types.mts";
@@ -52,19 +53,7 @@ export interface DeclarationWalkerContext {
   typeSyntaxLeaves: WeakMap<object, unknown>;
   priorClassRoots: Map<Node, Modeled>;
   priorInterfaceRoots: Map<Node, Modeled>;
-  sideEffectImports: boolean;
-  mixedRuntimeDefaultImportMode: boolean;
-  runtimeDefaultImportMode: boolean;
-  nativeAsyncGeneratorMode: boolean;
-  nativeClassExtendsMode: boolean;
-  nativeClassImplementsMode: boolean;
-  nativeConstGenericMode: boolean;
-  nativeDefaultClassMode: boolean;
-  nativeDefaultFunctionMode: boolean;
-  overloadConditionMode: boolean;
-  directElseIfMode: boolean;
-  predicateInstanceofMode: boolean;
-  overloadGuardMode: boolean;
+  profile: ReaderProfile;
   actualExpressionComments: readonly { pos: number; end: number }[] | undefined;
 }
 
@@ -77,12 +66,14 @@ export function bindDeclarationWalkers(ctx: DeclarationWalkerContext) {
     uniqueBinding, strictIdentifier, containsOpaque, strictConstructorBinderType,
     recoveredAmbiguousReference, duplicateDiagnostics, exactParameter, signatureNodes,
     overloadHeaderModels, nativeCallableNodes, nativeTypeDeclarationNodes, computedNativeNodes,
-    typeSyntaxLeaves, priorClassRoots, priorInterfaceRoots,
+    typeSyntaxLeaves, priorClassRoots, priorInterfaceRoots, profile,
+  } = ctx;
+  const {
     sideEffectImports, mixedRuntimeDefaultImportMode, runtimeDefaultImportMode,
     nativeAsyncGeneratorMode, nativeClassExtendsMode, nativeClassImplementsMode, nativeConstGenericMode,
     nativeDefaultClassMode, nativeDefaultFunctionMode, overloadConditionMode, directElseIfMode,
     predicateInstanceofMode, overloadGuardMode,
-  } = ctx;
+  } = profile;
   function callable(n: any, kind: any, allowed: any, readParameter: any = parameter, constGeneric: any=false) {
     const modifiers = flags(n, allowed);
     const signature = ts.isMethodSignature(n) || (modifiers.abstract && !n.body);

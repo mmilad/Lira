@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2fe-c9f4-76da-aa47-3ae403aa57ca",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Lead decision 2027-01-01: LIRA-353 gets no allowlist entry for reader-strict-proofs.mjs. That file is temporary reader residue and must be converted to strict .mts, split by proof family, before allowJs can be removed. The remaining import.mjs residue is the same conversion.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:44:02.932Z"
+}

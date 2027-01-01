@@ -11,7 +11,7 @@
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:37.422Z",
-  "updatedAt": "2027-01-01T19:24:57.474Z",
+  "updatedAt": "2027-01-01T20:44:03.205Z",
   "why": "The analyze() options bag already lists dozens of read-modes; splitting files without shrinking that bag leaves a virtual god function.",
   "acceptance": [
     {
@@ -34,7 +34,7 @@
   "size": "m",
   "assignee": {
     "agent": "Claude",
-    "claimedAt": "2027-01-01T19:24:57.309Z",
-    "expiresAt": "2027-01-01T20:24:57.309Z"
+    "claimedAt": "2027-01-01T20:44:03.029Z",
+    "expiresAt": "2027-01-01T21:44:03.029Z"
   }
 }
