@@ -253,6 +253,7 @@ function blockersFor(keyword, target) {
     "ts.expression_group": () => parse({from:"ts",source:"function f(a:number){return (a)}",sourceTrivia:"preserve"}).ir,
     "ts.binary_operator": () => parse({from:"ts",source:"function f(a:number,b:number){return a==b}"}).ir,
     "ts.bitwise_not": () => parse({from:"ts",source:"function f(a:number){return ~a}"}).ir,
+    "ts.comma": () => parse({from:"ts",source:"function bump(n:number){return 0;}function f(n:number){return (bump(n),n);}"}).ir,
     "ts.void": () => parse({from:"ts",source:"function f(n:number){return void n;}"}).ir,
     "ts.unary_plus": () => parse({from:"ts",source:"function f(a:number){return +a}"}).ir,
     "ts.template": () => parse({from:"ts",source:'function f(){return `a${"x"}b`}'}).ir,
