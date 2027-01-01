@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2a3-144e-7330-822e-3b98e402d456",
+  "ticketId": "01a2d1b2-f7e4-7412-a7f7-d5d029cd801a",
+  "body": "Team handoff | review | Claude | pending lead review | next: lead reviews PR #494; do not merge.\nBranch lira-346/reader-helpers at c9446cc0f81771f492cb28c13be9d2e5f99e05b7. syntaxOf, opaque, range, Unsupported and reject moved to reader-helpers.mts. Pack emit and serve rewrite a copied .mjs that imports an .mts sibling. Goldens byte-identical. npm test exit 0. PR https://github.com/mmilad/Lira/pull/494",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:03:52.654Z"
+}
