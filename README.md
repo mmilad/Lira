@@ -18,7 +18,7 @@ TypeScript   Python     PHP   ...custom
 
 The [typed API and CLI](docs/conversion-api.md) expose parse, validate, compile and convert. Use the root entry for portable conversions and the optional TypeScript and Python entries for source analysis. The package is private during local alpha testing.
 
-Use Node 24, run `npm run emit:package`, then `npm pack --ignore-scripts` in the generated `.pack` directory to build the private tarball. Do not pack the checkout: authored `api/*.mts` is not the installed package. In a separate ESM project install the file and run the CLI.
+Use Node 24 and run `npm run pack:package` to build the private tarball from the staged `.pack` tree. A checkout `npm pack` ships only `PACK.md`. In a separate ESM project install the file and run the CLI.
 
 ```sh
 npm install ./mmilad-lira-0.1.0-alpha.0.tgz

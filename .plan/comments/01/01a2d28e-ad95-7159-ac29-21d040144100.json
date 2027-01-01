@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d28e-ad95-7159-ac29-21d040144100",
+  "ticketId": "01a2d28e-8821-7ac0-9eb1-e1a5bb4282ac",
+  "body": "Team handoff | implement | Claude | pending review | next: checkout pack ships only PACK.md; emit-package writes the real allowlist into .pack; npm run pack:package. Lead decision 2027-01-01. No prepack.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:41:35.637Z"
+}

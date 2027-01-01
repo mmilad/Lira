@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Explicit staging emit for pack. No prepack hook. Generated JS is not committed.
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -8,6 +9,21 @@ import { relativeMtsSpecifier, transpileMts } from "./emit-mts.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const STAGE = join(ROOT, ".pack");
+export const PACK_FILES = [
+  "api/*.mjs",
+  "api/*.d.mts",
+  "tools/lira.mjs",
+  "tools/emitters.mjs",
+  "tools/lira_parser.mjs",
+  "tools/lira_semantics.mjs",
+  "tools/semantics/*.mjs",
+  "tools/keywords.mjs",
+  "tools/project.mjs",
+  "tools/symbols.mjs",
+  "tools/bidirectional/*.mjs",
+  "docs/conversion-api.md",
+  "docs/ir-contract.md",
+];
 
 function copyFile(from, to) {
   mkdirSync(dirname(to), { recursive: true });
@@ -81,12 +97,14 @@ export function emitPackage(options = {}) {
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const packFiles = options.root ? pkg.files : PACK_FILES;
   stageApi(root, stage);
-  for (const pattern of pkg.files) {
+  for (const pattern of packFiles) {
     if (pattern.startsWith("api/")) continue;
     stageListed(root, stage, pattern);
   }
   const stagedPkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  stagedPkg.files = packFiles;
   for (const entry of Object.values(stagedPkg.exports ?? {})) {
     if (entry && typeof entry === "object") {
       if (typeof entry.import === "string") entry.import = entry.import.replace(/\.mts$/, ".mjs");
@@ -101,5 +119,16 @@ export function emitPackage(options = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(emitPackage());
+  const stage = emitPackage();
+  if (!process.argv.includes("--pack")) {
+    console.log(stage);
+  } else {
+    const npm = process.env.npm_execpath;
+    if (!npm) throw Error("Use npm run pack:package");
+    const packed = spawnSync(process.execPath, [npm, "pack", "--ignore-scripts", "--pack-destination", ROOT], {
+      cwd: stage, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"],
+    });
+    if (packed.status !== 0) throw Error("npm pack of the staged tree failed");
+    process.stdout.write(packed.stdout);
+  }
 }

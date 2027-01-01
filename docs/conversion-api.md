@@ -421,13 +421,12 @@ optional language parsers are omitted. An external consumer can use an
 does not publish it to npm. From a checked Lira commit:
 
 ```sh
-npm run emit:package
-(cd .pack && npm pack --ignore-scripts --pack-destination ..)
+npm run pack:package
 # In an independent consumer folder with package.json:
 npm install --ignore-scripts --omit=optional /absolute/path/mmilad-lira-0.1.0-alpha.0.tgz
 ```
 
-Pack the staged `.pack` tree. A checkout `npm pack` does not emit `.mjs` or generated `.d.mts`, and there is no prepack hook.
+`npm run pack:package` emits `.pack` and packs that tree. A checkout `npm pack` ships only `PACK.md`. There is no prepack hook.
 
 Use ordinary package imports from `@mmilad/lira/plugin` (see the writer sample
 above), not files inside a vendored Lira checkout. A Deno consumer can use

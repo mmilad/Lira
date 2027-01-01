@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d28e-631d-7cc0-9031-3fd8ddb21f84",
+  "ticketId": "01a2d1b2-a87f-783a-a1e3-30b408c83ece",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: pack guard then reader split.\nMerged PR #492 into ts-source at 8ab1d2931319ffb9e4f57b7babaf91ee7d3c968c. Acceptance met. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:41:16.573Z"
+}
