@@ -5,22 +5,24 @@
   "title": "Extract opaque and unsupported helpers from the reader",
   "kind": "task",
   "description": "# Before\nsyntaxOf, reject, Unsupported and opaque() are at the top of import.mjs and used everywhere.\n\n# After\nA small helper module imported by type, expression, statement and declaration walkers.\n\n# Why\nKeeps fail-closed policy consistent after the split.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:36.740Z",
-  "updatedAt": "2027-01-01T18:54:23.716Z",
+  "updatedAt": "2027-01-01T19:24:32.495Z",
   "why": "Fail-closed opaque nodes and syntax naming are shared policy, not walker logic.",
   "acceptance": [
     {
       "text": "syntaxOf, reject, Unsupported and opaque constructors are a shared helper module",
-      "met": false
+      "met": true
     },
     {
       "text": "Refusal issue shapes stay identical",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -33,9 +35,12 @@
     "test/playground.test.mjs"
   ],
   "size": "s",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T18:54:23.371Z",
-    "expiresAt": "2027-01-01T19:54:23.371Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged PR #494 into ts-source at 34f021e. syntaxOf, reject, Unsupported and opaque live in reader-helpers.mts. Refusal issue shapes unchanged. npm test passed on the reviewed tree.",
+    "commits": [
+      "34f021ea3ff4b4b7e359ecbca75e64f35c7f55fa"
+    ]
+  },
+  "completedAt": "2027-01-01T19:24:32.495Z"
 }

@@ -5,22 +5,24 @@
   "title": "Extract TypeScript type modeling from the reader",
   "kind": "task",
   "description": "# Before\nmodeledType, native type literals, signatures, predicates and TS_TYPE_KINDS live at the top of import.mjs (about lines 51-396).\n\n# After\nA dedicated type-modeling module. analyze() and declaration walkers call it. Exact versus portable type policy stays in one place.\n\n# Why\nTypes change independently of control flow; keeping them in analyze() made the file grow with every TYPE-* ticket.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:30.083Z",
-  "updatedAt": "2027-01-01T19:05:45.300Z",
+  "updatedAt": "2027-01-01T19:24:33.984Z",
   "why": "Type AST walking is a separate concern from statement/expression IR and is already a large contiguous block.",
   "acceptance": [
     {
       "text": "modeledType and native type-kinds live outside the analyze() nest",
-      "met": false
+      "met": true
     },
     {
       "text": "Type-only tests still pass",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -32,9 +34,12 @@
     "test/playground.test.mjs"
   ],
   "size": "m",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T19:04:18.979Z",
-    "expiresAt": "2027-01-01T20:04:18.979Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged PR #495 into ts-source at 4f02599. modeledType and native type kinds live in reader-types.mts. Type-only tests passed. Goldens byte-identical.",
+    "commits": [
+      "4f0259984d2edf8aebe19121676ac5a17fb37e55"
+    ]
+  },
+  "completedAt": "2027-01-01T19:24:33.984Z"
 }
