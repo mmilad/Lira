@@ -5,13 +5,13 @@
   "title": "Extract expression and call walking from the reader",
   "kind": "task",
   "description": "# Before\nNested functions such as call, chain, argument, arrayLiteral, nativeOperator, and many strict expression sites sit inside analyze().\n\n# After\nAn expressions module (possibly with a small calls submodule if size still blows up). Profile flags arrive as a context object, not as an ever-growing analyze() parameter list.\n\n# Why\nThis is where Codex added most lines. A named module makes the next construct a local edit.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:34.634Z",
-  "updatedAt": "2027-01-01T14:53:26.429Z",
+  "updatedAt": "2027-01-01T19:34:34.478Z",
   "why": "Calls, chains, literals and operators are most of the nested analyze() surface and the source of grouping tickets.",
   "acceptance": [
     {
@@ -26,5 +26,10 @@
   "files": [
     "tools/bidirectional/import.mjs"
   ],
-  "size": "l"
+  "size": "l",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T19:34:34.282Z",
+    "expiresAt": "2027-01-01T20:34:34.282Z"
+  }
 }
