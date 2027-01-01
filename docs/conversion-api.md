@@ -353,11 +353,26 @@ The root and existing optional parser APIs remain unchanged. The SDK imports
 no optional parser. To compose the actual built-in readers, import
 `typescript` from `@mmilad/lira/typescript` or `python` from
 `@mmilad/lira/python` and include it in `plugins`. Existing built-in targets
-then work through the corresponding entry point. The external
-writer contracts are still exclusively portable Lira-v1: native TypeScript
-and Python profiles, strict trivia, opaque and v2 equality are refused for
-external targets even if a built-in can convert them. No native external
-translation or external reader API is claimed.
+then work through the corresponding entry point.
+
+External writers also accept TypeScript input when `typescript` is in
+`plugins` (LIRA-207). The host turns the checked unit into portable Lira with
+the built-in `lira` writer, admits that program against the contract the
+writer accepts, and requires both programs to have the same nodes at the same
+paths. Only derived IDs, the source profile and the spelling of a signed number
+literal may differ. The writer receives the same portable data as for Lira
+input, never native TypeScript IR. In `provenance`, `language` is
+`"typescript"`, and `text`, `spans` and `links` refer to the original source.
+Saved JSON of a TypeScript unit works too, but has no source ranges.
+
+The contract does not grow. A construct outside it is refused for that writer
+with its keyword, path and original range, and so is every program with a
+TypeScript error. Every function needs written parameter and result types.
+Comments are not part of the portable program; they remain only in
+`provenance.text`. `sourceTrivia: "preserve"`, opaque code and `===` are
+refused. Python input is still refused for external writers, and
+`preparePortableV1` still accepts only `lira` and `json`. There is no external
+reader API.
 
 The built-in scoped path reads once through its registered internal
 adapter and passes an adapter-owned checked admission to built-in writers.
@@ -367,8 +382,8 @@ still runs its existing keyword checks, checked compiler reimports and
 source-map verification. Mixed requests retain their original per-target
 and blocking-parse policy, while built-in-only requests retain legacy
 diagnostics and filenames. External portable admission still verifies
-the original text under the separate frozen contract; no native input
-is passed to external hooks.
+the program under the separate frozen contract; no native IR is passed to
+external hooks.
 
 Writer registration validates exact contract data, known unique supported
 features, API version 1 (default), a concrete plugin SemVer or local-only

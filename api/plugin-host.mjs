@@ -1,10 +1,10 @@
 // LIRA-178/179: explicit trusted module writers. No private compiler import,
 // runtime discovery, implicit I/O, generated execution or isolation claim.
 import * as rootAPI from "./index.mjs";
-import { contracts, admit } from "./plugin-contract.mjs";
+import { contracts, admit, admitTypeScript } from "./plugin-contract.mjs";
 import { builtinLanguage } from "./builtin-adapter.mjs";
 import { createDispatcher } from "./conversion.mjs";
-import { liraLanguage, typescriptLanguage, pythonLanguage } from "./languages.mjs";
+import { liraLanguage, typescriptLanguage, pythonLanguage, profileOf } from "./languages.mjs";
 import { record, dense, jsonData, freeze, position, text, pathKey, atPath } from "./plugin-data.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { issue } from "../tools/bidirectional/issues.mjs";
@@ -195,6 +195,7 @@ export function createLira(config = {}) {
     const unit=dispatcher.unit(admissionToken);
     if (!unit.ok || unit.issues.some(i=>i.blocking)) return {...unit,ok:false,files:[]};
     const files=[], issues=[...unit.issues], occupied=new Set(), admissions=new Map();
+    let portable;
     for (const target of targets) {
       if (dispatcher.targets.includes(target)) {
         const r=dispatcher.write(admissionToken,{target,
@@ -212,9 +213,13 @@ export function createLira(config = {}) {
       if (!writer) { issues.push(problem(target,"unsupported-output","No writer registered for target.")); continue; }
       // Each writer sees the program only through the contract it accepts.
       if (!admissions.has(writer.accepts)) {
-        admissions.set(writer.accepts,admit({from:input.from,source:input.source},{
+        const requested={
           ...(Object.hasOwn(options,"documentVersion")?{documentVersion:options.documentVersion}:{}),
-          ...(Object.hasOwn(options,"contractRevision")?{contractRevision:options.contractRevision}:{})},writer.accepts));
+          ...(Object.hasOwn(options,"contractRevision")?{contractRevision:options.contractRevision}:{})};
+        // LIRA-207: a TypeScript unit goes through the built-in Lira writer.
+        admissions.set(writer.accepts,profileOf(unit.ir)==="typescript"
+          ? admitTypeScript(unit,portable??=dispatcher.write(admissionToken,{target:"lira"}),requested,writer.accepts)
+          : admit({from:input.from,source:input.source},requested,writer.accepts));
       }
       const r=writerResult(writer,admissions.get(writer.accepts),options,occupied);
       issues.push(...r.issues);files.push(...r.files);
