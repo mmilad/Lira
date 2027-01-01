@@ -5,7 +5,7 @@
   "title": "Consolidate native P0 overload and return inference evidence (FUNC-01)",
   "kind": "task",
   "description": "Evidence-only P0 cohort on merged develop f336c3cb576896832613a359a126eee77516ed44 after G138; 227/298 declared, P0 322/437. Independent preflight approves three finite axes. FUNC-01.overload facts: exact existing literal exact contiguous overload signature group and direct implementation conditions preserve compiler AST, source maps, checked JSON and typed consumer (strict checked exported pick two signatures and one body, operations array preserved, not explicit individual action paths), and several bodies bind to 'signature' in every declaration order; one body is the implementation; plain functions are unchanged (zero operations on signature root for three diagnosed duplicate body orders, no synthesized callable; do not credit clean-group individual action paths or runtime for invalid inputs). Overload runtimeSemantics only literal direct overload condition grouping preserves short-circuit receiver and evaluation order, including nested proved operands, one f(x:O):number signature/body; five authored calls [1,1,1,2,3], exact ordered receiver-is-object call trace a/b/c/d and short circuit original/reprint. First and runtime fixture test/api/strict-overload-condition.test.mjs historical143998166473bc07ad3c493f3cd9642a9cff4793 blob a30c8b4e5349648b2ef0a96ea76ba97f68697bd4; negative literal test/api/overload-signatures.test.mjs historical b6b3bec27c6ad255aeabe987e71b2aa3b42f3bdf blob cdbe385a60aea76bd683e65ba1edb834f039efff. FUNC-01.return-inference runtimeSemantics only literal bare return preserves authored lexical capture, deferred invocation, inferred compiler type and diagnostics, test/api/strict-bare-returned-arrow.test.mjs historical588010b5dd204cc5723c70a08322d8c71baed4d8 blob4ef9e2b96e4027d8a2f9cb8a8c0787f459a98591. Four authored unannotated outer f with returned typed arrow, lexical capture x/arguments/this and explicit arrow annotation control result 17/17/17/2; deferred callback before/value/seen [0,2,[2]] original/reprint; compiler arrow expression type parity and parameter types, no broader inferred signature guarantee. All three current blobs exactly historical; 4 selected exact tests no skips. TS5.9.3 ES2022 ESNext noEmit/noResolve strict/moduleDetection Legacy/skipLibCheck/types[]/lib.es2022.d.ts; authored runtime transpileModule ES2022/CommonJS strict omitted/default. First named overload test typed consumer virtual CommonJS/Node10 strict with declaration+emitDeclarationOnly and diagnostic check. L113/L215/L222 done; L196 ordinary initializer and L214 unbraced if structural todo separate, no overlap. Preserve all earlier evidence; only matrix JSON and MD, other296 rows unchanged. P0 322→325/437 missing115→112, declared227/298 unchanged. No product, tests, receipts, pins, readiness/attestation, SDK or generalized project claim. Independent exact review and trusted manual G139 full1410 no skipped, same package/pins/actual49/6, one plan-only closure and expected-head develop merge; main/preview untouched.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -35,5 +35,10 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T06:55:39.195Z",
-  "updatedAt": "2027-01-01T06:55:39.195Z"
+  "updatedAt": "2027-01-01T06:56:23.114Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2027-01-01T06:56:22.898Z",
+    "expiresAt": "2027-01-01T08:56:22.898Z"
+  }
 }
