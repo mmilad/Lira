@@ -5,7 +5,7 @@
   "title": "Extract nested binder proofs and delete reader-strict-proofs.mjs",
   "kind": "task",
   "description": "# Before\nNested callback binder and constructor binder proofs remain in reader-strict-proofs.mjs, and that JavaScript module still exists.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs is deleted. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: the last proof-family PR deletes the JavaScript proof residue.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -27,5 +27,10 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:07:26.780Z",
-  "updatedAt": "2027-01-01T21:07:40.841Z"
+  "updatedAt": "2027-01-01T22:26:26.068Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T22:26:25.924Z",
+    "expiresAt": "2027-01-01T23:26:25.924Z"
+  }
 }

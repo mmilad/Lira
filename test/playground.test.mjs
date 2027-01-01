@@ -128,7 +128,8 @@ test("loopback server serves the application and only its static dependencies", 
   assert.ok(seen.has(base + "/tools/bidirectional/reader-statements.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-declarations.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-strict.mjs"));
-  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-proofs.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-finish.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-nested-binders.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-helpers.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-expressions.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-primitive-sites.mjs"));

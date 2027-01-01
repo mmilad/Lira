@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d35c-8586-7d75-9690-7d87f9768f88",
+  "ticketId": "01a2d314-1d37-7dd9-ba5f-ce778fc605d0",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-380 nested binders and delete reader-strict-proofs.mjs.\nMerged PR #510 into ts-source at 72e26de1831826621367285b26aa6ab98dc8a1e6. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:26:25.798Z"
+}
