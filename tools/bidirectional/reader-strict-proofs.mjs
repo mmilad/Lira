@@ -15,7 +15,9 @@ export function bindStrictProofs(ctx) {
     strictBareReturns, strictReturnedConditionals, strictUnbracedThens, strictOverloadConditions,
     strictOverloadReturns, strictOverloadAssignments, strictOverloadArrowArguments, strictDirectElseIfConditions,
     directElseIfPriorRoots, predicateInstanceofSites, predicatePriorRoots, guardPriorRoots, strictOverloadGuards,
-    typeSyntaxLeaves, expressionSyntaxLeaves, overloadHeaderModels,
+    typeSyntaxLeaves, expressionSyntaxLeaves, overloadHeaderModels, profile,
+  } = ctx;
+  const {
     expressionMode, returnedConditionalMode, overloadConditionMode, defaultMode, bareReturnMode,
     unbracedThenMode, overloadReturnMode, overloadAssignmentMode, overloadArrowArgumentMode,
     overloadConditionSuffixMode, overloadBareCallMode, overloadBareCallHeadMode, directElseIfMode,
@@ -30,7 +32,7 @@ export function bindStrictProofs(ctx) {
     ordinaryBlockArrowMode, ordinaryExpressionArrowBodyMode, topLevelBinaryInitializerMode,
     topLevelConditionalInitializerMode, topLevelUnaryInitializerMode, rawTemplateMode,
     constructorBinderMode, nestedCallbackBinderMode,
-  } = ctx;
+  } = profile;
   const expr = n => ctx.expr(n);
   // Strict native expression islands: only the regular operands of proven
   // ordinary expression sites participate. A receiver, assignment target,

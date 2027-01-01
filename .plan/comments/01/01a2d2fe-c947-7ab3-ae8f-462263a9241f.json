@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2fe-c947-7ab3-ae8f-462263a9241f",
+  "ticketId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "body": "Lead decision 2027-01-01 on reader residue: reader-strict-proofs.mjs is reader residue, the same as the remaining import.mjs under option 2. Convert it to strict .mts as part of the residue conversion. Do not leave it as a permanent JavaScript exception. At conversion, split it by proof family into several small strict .mts modules.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:44:02.759Z"
+}

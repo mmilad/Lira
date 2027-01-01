@@ -1,5 +1,6 @@
 import type { Node, CallExpression, Expression, SourceFile, TypeChecker, Diagnostic, TypeNode, Identifier, PropertyAssignment, ShorthandPropertyAssignment, ObjectLiteralElementLike, ArrayLiteralExpression, FunctionDeclaration, FunctionExpression, ArrowFunction, YieldExpression, AwaitExpression, PrefixUnaryExpression, PostfixUnaryExpression, BinaryExpression, ParameterDeclaration, TypeReferenceNode, Symbol as TsSymbol, Type } from "typescript";
 import type { TypeReadContext } from "./reader-types.mts";
+import type { ReaderProfile } from "./reader-profile.mts";
 import { ts } from "./platform.mjs";
 import { identifier, reject, Unsupported } from "./reader-helpers.mts";
 import { returnType, simpleTypeParameters, type, flags } from "./reader-types.mts";
@@ -15,7 +16,7 @@ export interface ExpressionWalkerContext {
   checker: TypeChecker;
   diagnostics: readonly { code: number; start: number; end: number; text?: string }[];
   typeContext: TypeReadContext;
-  signedMode: boolean;
+  profile: ReaderProfile;
   mark(n: Node, value: Modeled): Modeled;
   declare(n: Node, value: Modeled): Modeled;
   ref(n: Node, value: Modeled, symbol?: TsSymbol | null): Modeled;
@@ -43,12 +44,13 @@ export interface ExpressionWalkerContext {
 
 export function bindExpressionWalkers(ctx: ExpressionWalkerContext) {
   const {
-    K, file, checker, diagnostics, typeContext, signedMode,
+    K, file, checker, diagnostics, typeContext, profile,
     mark, declare, ref, checkpoint, rollback, guard, isGlobal, liraHelpers,
     inputParameter, typeParameters, strictExpression, predicateInstanceofSite,
     expressionSyntaxLeaves, predicateInstanceofSites, nativeCallableNodes, scopeNames,
     uniqueBinding, recoveredAmbiguousReference, duplicateDiagnostics, containsOpaque,
   } = ctx;
+  const { signedMode } = profile;
   function access(n: Node) {
     const parts = [];
     let root = n;

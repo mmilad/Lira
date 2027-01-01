@@ -13,6 +13,60 @@ import {
   strictReturnedListGroupingReadMode, strictTopLevelBinaryInitializerReadMode, strictTopLevelConditionalInitializerReadMode, strictTopLevelUnaryInitializerReadMode, strictTypedDefaultBlockArrowReadMode, strictUnbracedThenReadMode, strictWhileConditionReadMode, typedReceiverReadMode
 } from "./native-projections.mjs";
 
+export {
+  strictCleanComparatorChainProfile,
+  strictReturnedListGroupingProfile,
+  strictBareBitwiseSelfAssignmentProfile,
+  strictArrayLengthElseProfile,
+  strictGenericForOfComparatorProfile,
+  strictBareBitwiseInitializerProfile,
+  strictInclusiveWhileProfile,
+  strictDirectElseComparatorProfile,
+  strictBinderProfile,
+  strictConstructorBinderProfile,
+  strictNestedCallbackBinderProfile,
+  strictExpressionProfile,
+  strictTopLevelBinaryInitializerProfile,
+  strictTopLevelConditionalInitializerProfile,
+  strictTopLevelUnaryInitializerProfile,
+  strictRawTemplateProfile,
+  strictDefaultExpressionProfile,
+  strictBareReturnedArrowProfile,
+  strictReturnedArrowConditionalProfile,
+  strictUnbracedThenProfile,
+  strictOverloadConditionProfile,
+  strictOverloadReturnProfile,
+  strictOverloadAssignmentProfile,
+  strictOverloadArrowArgumentProfile,
+  strictOverloadBareCallProfile,
+  strictDirectElseIfProfile,
+  strictDirectElseIfArmsProfile,
+  strictPredicateInstanceofProfile,
+  strictOverloadGuardProfile,
+  strictEachArrowProfile,
+  strictBooleanGuardProfile,
+  strictCompoundBooleanReturnProfile,
+  strictWhileConditionProfile,
+  strictComparatorArrowProfile,
+  strictObjectPredicateArrowProfile,
+  strictObjectRecordArrowProfile,
+  strictGenericConditionalReturnProfile,
+  strictRestValidatorArrowProfile,
+  strictTypedDefaultBlockArrowProfile,
+  strictConstructorAssertionArgumentProfile,
+  strictBlockInstanceofInitializerProfile,
+  strictBlockCompoundConditionProfile,
+  strictGenericRestBlockArrowProfile,
+  strictGenericRestBlockUnaryOperandProfile,
+  strictGenericRestBlockCompoundConditionProfile,
+  strictDirectElseChildProfile,
+  strictDirectElseChainProfile,
+  strictOrdinaryExpressionArrowProfile,
+  strictOrdinaryBlockArrowProfile,
+  strictOrdinaryExpressionArrowBodyProfile
+} from "./native-projections.mjs";
+
+
 export interface ReaderProfile {
   externals: boolean;
   sourceTrivia: "preserve" | undefined;

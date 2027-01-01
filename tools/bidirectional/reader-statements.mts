@@ -1,5 +1,6 @@
 import type { Node, SourceFile, TypeChecker } from "typescript";
 import type { TypeReadContext } from "./reader-types.mts";
+import type { ReaderProfile } from "./reader-profile.mts";
 import { ts } from "./platform.mjs";
 import { identifier, reject, Unsupported } from "./reader-helpers.mts";
 import { flags, returnType, type } from "./reader-types.mts";
@@ -61,19 +62,7 @@ export interface StatementWalkerContext {
   nestedNativeNodes: Set<Node>;
   actualExpressionComments: readonly { pos: number; end: number }[] | undefined;
   forClauseDepth: number;
-  lexicalBlockMode: boolean;
-  nativeAnyCatchMode: boolean;
-  nativeCatchPatternMode: boolean;
-  nativeDestructuringAssignMode: boolean;
-  nativeDoWhileMode: boolean;
-  nativeForAwaitMode: boolean;
-  nativeForInMode: boolean;
-  nativeMemberSwitchMode: boolean;
-  nativeStringSwitchMode: boolean;
-  nativeSwitchMode: boolean;
-  nativeUnknownCatchMode: boolean;
-  signedClauseMode: boolean;
-  signedMode: boolean;
+  profile: ReaderProfile;
 }
 
 export function bindStatementWalkers(ctx: StatementWalkerContext) {
@@ -90,11 +79,13 @@ export function bindStatementWalkers(ctx: StatementWalkerContext) {
     strictOverloadAssignmentSite, strictOverloadAssignments,
     strictOverloadArrowArgumentSite, strictOverloadArrowArguments,
     strictOverloadGuardSite, strictOverloadGuards,
-    expressionSyntaxLeaves, containsOpaque, nestedNativeNodes,
+    expressionSyntaxLeaves, containsOpaque, nestedNativeNodes, profile,
+  } = ctx;
+  const {
     lexicalBlockMode, nativeAnyCatchMode, nativeCatchPatternMode, nativeDestructuringAssignMode,
     nativeDoWhileMode, nativeForAwaitMode, nativeForInMode, nativeMemberSwitchMode,
     nativeStringSwitchMode, nativeSwitchMode, nativeUnknownCatchMode, signedClauseMode, signedMode,
-  } = ctx;
+  } = profile;
   function variable(n: any) {
     const list = n.declarationList;
     const token = list.getFirstToken();

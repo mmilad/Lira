@@ -446,6 +446,15 @@ Extend checking in order to the operations visitor, statement emitters, source a
 - **Rationale**: milad accepted LIRA-333 on 2027-01-01. D050 deferred a TypeScript source migration because emit, pack and a second authoring path looked more expensive than hand-written declarations. Those declarations can drift from runtime, and the repository now needs one typed source of truth. On-the-fly serve emit and staged pack emit replace D050's no-emit constraint without changing how foreign TypeScript is parsed.
 - **Follow-up**: LIRA-336 still records the written `.mts` specifier policy and `@types/node` verification-gate succession. LIRA-337 owns serve transpile. LIRA-338 owns pack emit. LIRA-340 is the first public `.mts` conversion. LIRA-352 updates architecture and conversion docs. Keep `compiler.mjs` input-host options unchanged.
 
+## D131 — Reader residue stays temporary and blocks allowJs removal
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-01
+- **Decision**: `tools/bidirectional/import.mjs` and `tools/bidirectional/reader-strict-proofs.mjs` are temporary reader residue under LIRA-341 option 2. `reader-strict-proofs.mjs` is not a permanent JavaScript exception. LIRA-353 gets no allowlist entry for it. When the residue is converted, `reader-strict-proofs.mjs` becomes several strict `.mts` modules split by proof family, not one large file.
+- **Rationale**: Lead decision 2027-01-01 after LIRA-354. Keeping the 2500-line proof module as JavaScript unblocked the extract, but a permanent exception would leave authored JavaScript in the reader and break the small-files rule.
+- **Follow-up**: Convert the remaining `import.mjs` residue and split `reader-strict-proofs.mjs` by proof family before LIRA-353 removes `allowJs`. LIRA-348 remains the mechanical tools conversion and does not absorb this split.
+
 ## D051 — Validate data at the public boundary
 
 Accepted 2026-12-18 for LIRA-19. Use one synchronous conversion implementation with an optional checked source adapter. TypeScript 5.9.3 is an exact optional package dependency. The source entry checks its version so an unrelated compiler cannot silently change the baseline. The portable entry accepts only authored Lira and portable JSON.
