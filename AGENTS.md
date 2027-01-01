@@ -45,6 +45,15 @@ Reply to the user in their language.
   healthy and complete: acceptance criteria met, regression tests for every
   fix, `npm test` passing and the browser checked for playground changes.
   Never merge a feature branch into `main`.
+- Name feature branches `lira-<ticket>/<short-kebab-case-description>`,
+  always lowercase and always with a description, for example
+  `lira-336/typecheck-coverage`. A bare `lira-336` is not allowed.
+  Long-lived branches `main` and `develop` are exempt. The campaign
+  branch `ts-source` is also exempt while draft PR #480 is open. The
+  pull-request check in `.github/workflows/branch-name.yml` enforces
+  this with `tools/branch-name.mjs`. Optionally run
+  `git config core.hooksPath .githooks` so `pre-push` catches a bad
+  name before it is pushed.
 - Keep `main` stable. Promote `develop` to `main` only periodically, as a
   verified batch: `npm test` passing on the exact `develop` commit and any
   requested Codex batch review completed.
