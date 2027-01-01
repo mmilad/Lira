@@ -1,6 +1,31 @@
 import http from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
+
+if (ts.version !== "5.9.3") throw Error("Lira serve requires TypeScript 5.9.3");
+
+function authoredUrl(file) {
+  if (file.endsWith(".mjs") || file.endsWith(".mts")) {
+    const mts = file.replace(/\.m[jt]s$/, ".mts");
+    const mtsUrl = new URL(".." + mts, import.meta.url);
+    if (existsSync(fileURLToPath(mtsUrl))) return { url: mtsUrl, transpile: true, name: mts };
+  }
+  return { url: new URL(".." + file, import.meta.url), transpile: false, name: file };
+}
+
+function transpileMts(file, source) {
+  return ts.transpileModule(source, {
+    fileName: file,
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      rewriteRelativeImportExtensions: true,
+      verbatimModuleSyntax: true,
+    },
+  }).outputText;
+}
 
 // Serve only the four installed ESM entry points needed by the Python worker.
 const lezer = new Map(["python", "common", "lr", "highlight"].map(name =>
@@ -19,7 +44,7 @@ const paths = new Set([
   "/api/plugin.mjs", "/api/plugin-host.mjs", "/api/plugin-contract.mjs", "/api/plugin-data.mjs",
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css", "/playground/favicon.svg",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
-  "/playground/worker.mjs", "/playground/typescript.mjs",
+  "/playground/worker.mjs", "/playground/typescript.mjs", "/playground/mts-probe.mjs",
   ...["index", "compiler", "platform", "equal", "import", "inspect", "value", "binding-leaves", "issues", "dsl", "python", "native-project", "native-type-literals", "module-spelling", "ts-syntax-kind", "ts-source-trivia", "ts-trivia-preserve", "native-projections", "ts-lexical-evidence", "ts-type-spelling", "ts-type-read-context", "project-map-admission"]
     .map(name => "/tools/bidirectional/" + name + ".mjs"),
   "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs", "/tools/project.mjs", "/tools/symbols.mjs",
@@ -46,12 +71,15 @@ export function playgroundServer() {
       return;
     }
     try {
+      const authored = authoredUrl(file);
       const body = file === "/tools/bidirectional/platform.mjs"
         ? await (platform ??= browserPlatform())
         : lezer.has(file) || file === "/tools/bidirectional/python.mjs" ? await pythonModule(file)
-        : await readFile(new URL(".." + file, import.meta.url));
+        : authored.transpile ? transpileMts(authored.name, await readFile(authored.url, "utf8"))
+        : await readFile(authored.url);
+      const ext = authored.transpile ? "mjs" : file.split(".").pop();
       res.writeHead(200, {
-        "Content-Type": types[file.split(".").pop()] + "; charset=utf-8",
+        "Content-Type": types[ext] + "; charset=utf-8",
         "Content-Security-Policy": "default-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "no-store",

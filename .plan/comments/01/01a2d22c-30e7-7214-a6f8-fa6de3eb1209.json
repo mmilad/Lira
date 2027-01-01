@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d22c-30e7-7214-a6f8-fa6de3eb1209",
+  "ticketId": "01a2d1b2-8449-7a13-9640-6843e3773fc9",
+  "body": "serve transpiles .mts with pinned TypeScript 5.9.3 and keeps the existing playground .mjs path, CSP, allowlist, platform substitution and Lezer rewrites. Playground node tests 10/10.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:54:01.191Z"
+}
