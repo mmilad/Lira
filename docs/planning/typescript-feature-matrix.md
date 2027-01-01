@@ -1024,3 +1024,17 @@ Actual independently approved product `c7bf5ed494c41d558b9a076914aefde836bce5d6`
 - **native regex preserves historical opaque replay, division, mixed maps and hostile refusals**: Exact historical v2/v3 checked opaque JSON and emitted TS hashes/maps, old strict bare refusal, hostile/unsupported/wrong-owner forms refuse or stay opaque. Division remains division; strict raw AST same and ordinary prior parenthesization retained. Mixed async/catch/bigint/diagnosed siblings keep old outside-owner maps and emitted excerpts. No broader diagnostic, AST or runtime evidence from this test.
 
 Actual independently approved product `faef795728c446ab1c8448b950c819b6185bbc8e`, fixture blob `1bfe8e6032a1267a55b4d2becbbe82cd3601a63d`. Declared cases 226→227/298; P0 unchanged 318/437 missing119. Other297 rows and Markdown history unchanged. Exact hosted G137 pending; no lexical, facts, project, portable, SDK or readiness/attestation expansion. caseEvidenceReady=false, releaseReady=null.
+
+
+## LIRA-320: finite native P0 ordinary class-field evidence
+
+| Case | Additional required axes |
+| --- | --- |
+| CLASS-01.instance-field | sourceSpans, lexicalLinks, facts |
+| CLASS-01.static-field | lexicalLinks |
+
+- **portable: the explicit form links its receiver and value with real spans**: Ordinary private xs: number declaration at /body/0/members/0, exact original this.xs assignment target span; constructor receiver and parameter bindings, with derived readonly tag control. No guessed field target or generated range.
+- **symbols, facts and the description: the real parameter only, no field, write or fact**: Ordinary total property symbol at /body/0/members/1, sole property operation total, only authored this.total write, no synthetic parameter-property field or write.
+- **MonotonousArray<T>: a static read binds to the class, instance writes to the method's receiver**: Ordinary public static assertInvariants boolean field in modeled ordered members, class receiver lexical binding to /body/0 and method this receiver binding. No guessed member identity; no field declaration span, facts or raw AST assertion for static field.
+
+Existing exact fixture origins/unchanged blobs: parameter-property-links d46b9cc452289571453707a4bb1fa30310031bb7 / f262d37a8e4c598733cfe7a37046df73d34577a6; parameter-property-structured 50434edf2657ca2f70cf41ca893f981c6f0f155f / 0dc8361e4308184ddd96fe562c8d0883eb78574f; generic-classes b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78 / 74ef494bbf5851288ce99f00d4e5a11b1a8364e2. Independently exact three literal selectors passed, root 3/3; TS5.9.3 ES2022/ESNext strict/noEmit/noResolve compiler with generic NodeNext strict verbatim control. Static sourceSpans, facts and nativeAst remain uncredited. P0 declared 318→322/437, missing119→115; declared cases 227/298 unchanged. No new tests, product, receipts, pins, runtime, general field/member resolution, portable, SDK or readiness/attestation claim; other296 rows and earlier records unchanged. Exact hosted G138 pending; caseEvidenceReady=false, releaseReady=null.
