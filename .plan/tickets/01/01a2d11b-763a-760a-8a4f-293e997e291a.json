@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d11b-763a-760a-8a4f-293e997e291a",
+  "number": 331,
+  "title": "Prove finite local, named, namespace and star export chains with authored ESM evidence (MOD-03)",
+  "kind": "task",
+  "description": "Actual integrated develop f3a7fb9b5662fd1c5289e89058c162b9c9b04f87, P0 396/437 missing41 declared227. Root and independent probes both confirm a single five-file authored ESM map: dep.mts let count=1; function bump(){count++;} interface T {n:number} export {count as current,bump as advance,count as default}; export type {T as Shape}; mid.mts export {current as value,advance as bump} from \"./dep.mjs\"; export {type Shape as Item} from \"./dep.mjs\"; ns.mts export * as ns from \"./mid.mjs\"; export type * as types from \"./mid.mjs\"; star.mts export * from \"./mid.mjs\"; export * from \"./ns.mjs\"; export type * from \"./dep.mjs\"; app.mts import {value,bump,ns} from \"./star.mjs\"; import type {Item,Shape,types} from \"./star.mjs\"; export function step(){bump(); return [value,ns.value];} export function typeOnly(a:Item,b:Shape){return [a.n,b.n];}. No opaque roots or children for this bounded map; qualified namespace type reference excluded. Two literal top-level named tests in one new unanchored test/api/p0-authored-reexports.test.mjs. First: for actual original and checked roundTrip reprint, exact exporter roots/lanes and item ranges compared to actual TS AST; recursively raw kinds + leaf spellings including explicit grouping via TS5.9.3 createSourceFile ES2022 ScriptKind.TS, empty parseDiagnostics, same checked IR/links. Actual compiler local ExportSpecifier target in dep can be checked but Lira has no export-item lexical link, withhold MOD-03.local-export-alias lexicalLinks. Other alias-chain lexical evidence only actual consumer-local ImportSpecifier: bump /body/2/body/0/callee to /body/0/items/1; value /body/2/body/1/value/elements/0 to items/0; ns.value receiver /body/2/body/1/value/elements/1 to items/2; exact spans/real compiler symbols/call/read facts. Verify exact export syntax operations in source order at module scope: dep count, bump, count and T; mid ./dep.mjs twice, ns ./mid.mjs twice, star ./mid.mjs ./ns.mjs ./dep.mjs; no invented lexical/call/read/write events at export clauses. Compiler per unit compileUnit ES2022/ESNext Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; actual project compareNativeImports NodeNext-declarations explicit NodeNext/NodeNext strict ES2022 verbatimModuleSyntax true: 9 edges and 11 bindings verified zero diagnostics/omissions/nativeOnly/virtualOnly; separately prove terminal exact function/interface and containing variable spans, lanes, namespace module identity with no declaration/matched, exact virtual origin/via separately and no invented member target. Negative omit mid in original/generated: three missing edges, six app bindings not verified, even compiler-resolved Shape not falsely linked across uncertain star; no virtual terminal or false declaration; TS2305/2307 exact excerpts; local consumer aliases still lexical, not project terminal. Wrong-lane import types as value yields TS1485/1362 exact types token and no verified value target, not executed. Second test: ONLY original and checked-reprint five authored files execute in unique isolated temp dir using explicit TS NodeNext/NodeNext ES2022 strict verbatim true transpile and fresh Node child; exact trace [[2,2],[3,3],[4,8],[\"bump\",\"ns\",\"value\"],[\"ns\"],[\"advance\",\"current\",\"default\"],3] for two step calls, typeOnly sample, star/namespace/dep keys and live dep count; assert type-only export and namespace/star lanes erased, per-item-only emits empty export from dep, type-only names and default absent on star, no execute upstream/negative. A separate minimal type-only declaration route may be added inside same second test if needed for actual absence of emitted dependency, no extra test or product changes. Finite maximum 13 P0 axes: local-export-alias facts/nativeAst/runtimeSemantics (no local export lexical); named and namespace reexports each lexicalLinks/facts/nativeAst/runtimeSemantics; star lexicalLinks/facts. Consumer-local lexical plus separately measured terminal/module only, syntax export facts not runtime reads/calls, no general member target claims. Historical independently verified strict-module-header-jsdoc top-level named remote AST evidence c1b57a51d0f52201eacf95a5ddb567882c0713aa blob79ff702d6ed99ad985c8710276cda02ec3b0fb15 may supplement named nativeAst, not necessary if new exact proof. Withhold ambiguity/cycles and unsupported axes; no mandatory variant or readiness credit. Exact new fixture independently reviewed; publish actual test-only commit then matrix-only commit references real fixture commit/hash, no product/pin/receipt/package updates, all earlier evidence intact, expected full1415 with prior1413 exact title multiset plus two new. Target P0 409/437 missing28 if all finite axes independently accepted; no broad claim, declared227 unchanged false/null. G149 exact manual hosted proof and separately reviewed plan-only closure expected-head develop merge; main/preview untouched.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizer needs genuine cross-file alias chains and consumer-local reads/calls without guessed remote lexical links; reuse one coherent authored map to fill the missing checklist axes, not a random test collection.",
+  "acceptance": [
+    {
+      "text": "Independent bounded plan and exclusive lease",
+      "met": false
+    },
+    {
+      "text": "Two authored tests prove precise original/generated module shape identity facts and actual live ESM plus negative lanes",
+      "met": false
+    },
+    {
+      "text": "Independent exact test commit and actual fixture origin then matrix-only finite criteria with no previous changes",
+      "met": false
+    },
+    {
+      "text": "Independent G149 exact 1415 previous1413 names intact actual Chrome SDK package receipts",
+      "met": false
+    },
+    {
+      "text": "Reviewed plan-only closure Plantool valid/check0 and exact develop integration",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T11:56:07.610Z",
+  "updatedAt": "2027-01-01T11:56:07.610Z"
+}
