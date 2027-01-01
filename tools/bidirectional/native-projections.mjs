@@ -155,6 +155,24 @@ export const nativeAnyCatchReadMode=Symbol("checked native any catch reader");
 export const isNativeAnyCatchShape=v=>isNativeTypedCatchShape(v,"ts.any");
 export const hasNativeAnyCatch=n=>contains(n,isNativeAnyCatchShape);
 
+// LIRA-318: independent native catch pattern lane. Keep historical checked
+// opaque catch documents in their original mode, never synthesize a name.
+export const nativeCatchPatternReadMode=Symbol("checked native catch pattern reader");
+const catchPattern=v=>v.op==="try"&&objectNode(v.catch)&&Object.hasOwn(v.catch,"pattern");
+export const hasNativeCatchPattern=ir=>contains(ir,catchPattern);
+export function isNativeCatchPatternShape(v) {
+  const c=v.catch,p=c?.pattern,e=p?.elements?.[0],t=e?.target,s=v.body?.[0],r=c?.body?.[0];
+  const exact=(x,keys)=>objectNode(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+  return catchPattern(v)&&exact(v,["op","body","catch","finally"])&&v.finally===null&&
+    exact(c,["pattern","type","body"])&&exact(c.type,["kind"])&&c.type.kind==="ts.any"&&
+    exact(p,["kind","elements"])&&p.kind==="ts.object_pattern"&&Array.isArray(p.elements)&&p.elements.length===1&&
+    exact(e,["kind","target"])&&e.kind==="ts.binding_element"&&exact(t,["kind","name"])&&t.kind==="ts.binding_name"&&identifierToken(t.name)&&
+    Array.isArray(v.body)&&v.body.length===1&&exact(s,["op","value","text"])&&s.op==="ts.throw"&&
+    exact(s.value,["kind","name"])&&s.value.kind==="ref"&&identifierToken(s.value.name)&&s.text===s.value.name&&s.value.name!==t.name&&
+    Array.isArray(c.body)&&c.body.length===1&&exact(r,["op","value"])&&r.op==="return"&&
+    exact(r.value,["kind","name"])&&r.value.kind==="ref"&&r.value.name===t.name;
+}
+
 // LIRA-283: exact retained switch is independent of every older read lane.
 export const nativeSwitchReadMode=Symbol("checked native retained switch reader");
 export const nativeStringSwitchReadMode=Symbol("checked native retained string switch reader");
@@ -470,7 +488,7 @@ export const hasNativeDeclarationProjection = n => contains(n, checkedProjection
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.destructuring_assign" || n.op === "ts.for_await_of" || n.op === "ts.do_while" || n.op === "ts.for_in" || n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || defaultFunctionProjection(n) || defaultClassProjection(n) || constGenericProjection(n) || n.kind==="ts.instantiation" || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => hasSideEffectImport(ir) || hasNativeComma(ir) || hasNativeVoid(ir) || hasTypedReceiver(ir) || Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
+export const hasNativePythonProjection = ir => hasNativeCatchPattern(ir) || hasSideEffectImport(ir) || hasNativeComma(ir) || hasNativeVoid(ir) || hasTypedReceiver(ir) || Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -561,6 +579,7 @@ export function checkedTypeScriptReaderOptions(ir,base=false) {
   options[typedReceiverReadMode] = hasTypedReceiver(ir);
   options[nativeVoidReadMode] = hasNativeVoid(ir);
   options[nativeCommaReadMode] = hasNativeComma(ir);
+  options[nativeCatchPatternReadMode] = hasNativeCatchPattern(ir);
   // Earlier checked documents retained bare imports as opaque statements.
   options[sideEffectImportReadMode] = hasSideEffectImport(ir);
   if(Object.hasOwn(ir.module,"tsTrivia")){

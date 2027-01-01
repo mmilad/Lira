@@ -365,7 +365,7 @@ export function keywordsOf(ir) {
     for (const key of ["value", "condition", "iterable"]) expression(n[key], path + "/" + key);
     (n.args ?? []).forEach((x, i) => expression(x, `${path}/args/${i}`));
     for (const key of ["then", "else", "body", "finally"]) statements(n[key], path + "/" + key);
-    if (n.catch) { typeKeywords(n.catch.type,path + "/catch/type",out); statements(n.catch.body, path + "/catch/body"); }
+    if (n.catch) { if(n.catch.pattern){out.push({keyword:"ts.catch_pattern",path:path+"/catch/pattern"});pattern(n.catch.pattern,path+"/catch/pattern");} typeKeywords(n.catch.type,path + "/catch/type",out); statements(n.catch.body, path + "/catch/body"); }
   }
   if (ir.module.sourceKind === "python") {
     ir.body.forEach((n, i) => {
@@ -465,6 +465,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type_parameter", description: "A TypeScript type parameter of a class, a method or an arrow function" },
   { id: "ts.type_parameter.constraint", description: "A TypeScript type parameter constraint (T extends C)" },
   { id: "ts.type_parameter.default", description: "A TypeScript type parameter default (T = D)" },
+  { id: "ts.catch_pattern", description: "A native TypeScript catch binding pattern" },
   { id: "ts.binding_parameter", description: "A destructured TypeScript parameter" },
   { id: "ts.expression", description: "A TypeScript call statement on a computed receiver or chain" },
   { id: "ts.for_of", description: "A TypeScript for-of loop with a binding pattern" },
@@ -611,6 +612,7 @@ const HINTS = {
   "ts.type.indexed": "Lira types cannot look up a property type by key yet; write the property's type instead (LIRA-112).",
   "ts.type.predicate": "Lira functions return values and have no type predicates; a boolean result would drop the narrowing callers rely on (LIRA-114).",
   "ts.type.asserts": "Lira has no assertion functions; a void result would drop the narrowing after the call (LIRA-114).",
+  "ts.catch_pattern": "Native catch binding patterns have no proven portable lowering (LIRA-318).",
   "ts.binding_parameter": "A destructured parameter requires TypeScript binding semantics (LIRA-120).",
   "ts.expression": "This call statement requires TypeScript receiver semantics (LIRA-120).",
   "ts.signed_number_literal": "This signed number cannot be represented by an exact checked portable negative literal (negative zero, nonfinite/unsafe integer or unsupported token spelling; LIRA-197).",
