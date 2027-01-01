@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d229-67e5-7d8d-b11e-278fd036553c",
+  "ticketId": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "body": "Team handoff | implement | Cursor | pending review | next: review PR into ts-source. Branch lira-336/mts-policy-types-node. Wrote .mts specifier policy in compiler-environment.md. Pinned @types/node 24.19.5 and undici-types 7.24.6. Authoring tsconfig types is [node]; compileUnit still uses types []. Verification-gate historical lock stays 5 packages; candidate lock is the 7 named packages. Checks: npm run typecheck exit 0; verification-gate 8/8; isolation 2/2; check:baseline exit 0; compileUnit still TS2591 on process. LIRA-336 stays open until allowJs is removed before LIRA-353. LIRA-335 close is PR 484.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:50:58.661Z"
+}

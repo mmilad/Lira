@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d228-b658-73c8-bfae-6ecd58db47fa",
+  "number": 370,
+  "title": "Succeed trusted-main CI LOCK_SHA for the new candidate lock",
+  "kind": "task",
+  "description": "# Before\nTrusted main .github/lira-ci/prepare-corpora.py requires the exact same LOCK_SHA for both the candidate and historical package-lock.json. Adding @types/node changes candidate lock bytes.\n\n# After\nThe trusted-main exact gate accepts the reviewed new candidate lock digest while keeping the historical lock digest separate. Verification stays independent of the candidate, pin checks stay strict, and the workflow stays workflow_dispatch.\n\n# Why\nDot 2027-01-01: adding @types/node necessarily changes candidate lock bytes. This succession must be independently reviewed before dispatching a migrated exact gate. It does not block ts-source.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "why": "Campaign merge needs exact-HEAD integration after the lock changes.",
+  "acceptance": [
+    {
+      "text": "Candidate and historical lock digests are pinned separately",
+      "met": false
+    },
+    {
+      "text": "Historical lock digest stays unchanged",
+      "met": false
+    },
+    {
+      "text": "Pin checks are not candidate-controlled",
+      "met": false
+    },
+    {
+      "text": "Exact integration remains workflow_dispatch",
+      "met": false
+    }
+  ],
+  "files": [
+    ".github/lira-ci/prepare-corpora.py"
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T16:50:13.208Z",
+  "updatedAt": "2027-01-01T16:50:13.208Z"
+}

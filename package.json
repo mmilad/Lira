@@ -76,5 +76,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mmilad/Lira.git"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5"
   }
 }
