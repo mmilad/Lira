@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d0ae-d802-7775-9a2c-6df34187fa20",
+  "number": 327,
+  "title": "Declare finite existing symbol, lexical reprint and opaque controls (API-02)",
+  "kind": "task",
+  "description": "Evidence-only seven finite required axes on merged develop553b3862c19638cee97007eda8b7b8405b2e862f, P0 369→376/437 missing61, declared227 unchanged, no readiness/variant credit. Exact five historical named fixtures independently preflighted and root replay5/5 no skip, fixture bytes match current/historical ancestors. API-02.lexical-target and lexical-capture nativeReprintIr: test/bidirectional/version.test.mjs literal \"source IR restores type omission, module kind, lexical links and captures\" origin8a7c8ef9a6d6d4c57dbdaa7d5912f9d5100530b9 blobce11327be558b5f3f7803878bd377b66f480265f, helper corpus cases.json exact fda6aa2c6dfea92bee53a196210738581bd7836a: accepted checked serializeIR/importJSON reopens source IR, exact semanticView restored/original IR and complete links incl capture bool, exact serialized bytes; corpus lexical arrow this vs own nested receiver. Internal checked JSON only not public reopen variant. API-02.stable-symbols parseValidation/nativeReprintIr: test/api/plugin-lifecycle-matrix.test.mjs \"registered and legacy TS matrix results match exact frozen pre-change receipts\" origin5a27b13856d2214b5565c7bcf7cd05c84e456000 blob52be2f37beeaa32f6042b114412c7350b1b3c41b, fixture ec85d92efec93e4907f02e80e1f13b6f4b0371c3 helper e2876780f17e2674550eb618ca5df74f037ffc09 exact historical/current; finite stable-symbols and edited only: native/legacy and JSON native/legacy exact; native.ok/json.ok, emitted real TS ES2022 parseDiagnostics empty and arrow/function kinds, stable outer/x/value IDs and kinds, exact moved value IR path /body/0/body/0→/body/1/body/1, new helper/pad, symbolsOf native IR equals reopened JSON IR explicitly. No sourceSpans credit. API-02.opaque-unverified parseValidation: test/bidirectional/core.test.mjs \"a reference into opaque text is bound as opaque, never as external\" originb772acc2fed0a160d4b9cdefa96e8d42e9782675 blobc7b9a29e9248abf2292dc519c2956eead99f1858, checked authored destructuring roundTrip ok, sole opaque VariableStatement later links opaque, portable refusal. nativeDiagnostics: test/api/native-declaration-groups.test.mjs \"duplicate exported group cannot certify the recovered first module declaration\" origind3dd35527d0638b0ea273c26949420bd1b934896 blobdae11ff4e15ccbbfb323af7eca933e9c430607d0, actual NodeNext duplicate-let supplied map exactly two TS2451 and two opaque/unverified bindings; same(source) helper checked before/after diagnostic fingerprint, local a opaque vs safe /body/2; no project reprint assertion. nativeAst: test/api/strict-parameter-default-grouping.test.mjs \"nonadmitted defaults and parent contexts preserve old read mode/refusal, including parameter properties and internal comments\" origincd668a469ab779f73e889d80f71232c8e77b19b4 blobb287090621372a166e77f3a5515815d2d68feca6, only ambient declare const external:number;function f(a=external+1){return a;} root opaque and later external lexical binding opaque, strict roundTrip before/after IR/links, real compileUnit triviaAstShape full recursive node kinds/text and variable flags/JSDoc etc, not full raw token spelling. Per-unit TS5.9.3 ES2022/ESNext Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; NodeNext comparator explicit for duplicate map default verbatim=false. Withhold opaque sourceSpans/facts (no verified later-reference declaration range/facts), stable sourceSpans (no moved symbol-associated spans), all mandatory variant/public JSON/attestation claims. Only four matrix rows with six new evidence records across five distinct named tests; preserve old evidence, 294 other rows, existing test/receipt/pin/product/API/package untouched. Independent plan, sole lease, matrix-only review, exact manual G145 1411 identical test titles and protected Chrome SDK package receipts, checked closure expected-head develop merge; main/preview untouched. No new tests.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizer depends on true scope and stable identity, including unknown/opaque cases. Reuse explicitly asserted historical evidence before authoring targeted new tests.",
+  "acceptance": [
+    {
+      "text": "Independent bounded existing-evidence plan and exclusive lease",
+      "met": false
+    },
+    {
+      "text": "Root and independent focused exact historical tests pass and verify fixture origins",
+      "met": false
+    },
+    {
+      "text": "Matrix-only seven axes with scope and previous evidence unchanged",
+      "met": false
+    },
+    {
+      "text": "Independent exact hosted G145 1411 unchanged titles actual Chrome SDK package and receipts",
+      "met": false
+    },
+    {
+      "text": "Reviewed plan-only closure Plantool valid/check0 and exact develop integration",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T09:57:29.218Z",
+  "updatedAt": "2027-01-01T09:57:29.218Z"
+}
