@@ -5,7 +5,7 @@
   "title": "Consolidate native P0 named and namespace re-export project evidence (MOD-03)",
   "kind": "task",
   "description": "Evidence-only P0 cohort on exact merged develop a2a9cdb3887ef6dd70de843525438e35071f0b05 after G133, 224/298 declared and 315/437 P0 axes. Independent preflight approved three missing mandatory axes: MOD-03.namespace-reexport nativeDiagnostics/nativeProjectResolution from existing literal the compiler resolves each namespace binding to the same module, before and after reprinting (test/api/namespace-reexports.test.mjs blob 89bebdfaeaa1e9a02ba2edc9f7d525092b029c37). Exact supplied four-file MAP value core and type-only types module identities, two exact binding comparisons and four equal edges, zero original diagnostics and canonical equal, graphRoundTrip equal no substituted files; use.ts retains three opaque qualified types. MOD-03.named-reexport nativeDiagnostics only from the compiler resolves every modeled binding to the same declaration and native reprints keep project diagnostics, including wrong-lane controls (test/api/named-reexports.test.mjs blob 51b558cf6c3d6b6342f269d2897b471fbc4d4b29). CHAIN four files, nine exact bindings, seven equal edges, original0 raw/canonical diagnostic equality; fifth wrong.ts file nonempty canonical dx equal after checked JSON/native replay and explicit no wrong value link, measured TS1484 Outline original [9,16) generated [25,32) separately. Actual helper TS5.9.3 ES2022 NodeNext/moduleResolution NodeNext strict/noEmit/skipLibCheck/types[]/lib.es2022.d.ts/allowJs false/libReplacement false/packageType module/verbatimModuleSyntax true. Both historical exact blobs match 978f1ccb68c9e524f13a67ec01b6d2b92a351c7f and G133 tested candidate. Root full cohort, independent full paired 30/30 and named selectors namespace1/1 named2/2. Keep existing prior evidence byte exact; only matrix JSON and MD; P0 315→318/437, missing122→119, declared 224/298 unchanged. No new test, product, receipt, pin, readiness/attestation, runtime, lexicalLinks, facts, raw AST, portable, SDK or generalized project claim; named existing nativeProjectResolution unchanged. Exact independent review and trusted manual G134 full 1404 no skipped, same package/pins/actual49/6, one plan-only closure and expected-head develop merge; main/preview untouched.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -35,5 +35,10 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T04:25:23.616Z",
-  "updatedAt": "2027-01-01T04:25:23.616Z"
+  "updatedAt": "2027-01-01T04:26:41.769Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2027-01-01T04:26:41.562Z",
+    "expiresAt": "2027-01-01T06:26:41.562Z"
+  }
 }
