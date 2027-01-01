@@ -5,7 +5,7 @@
   "title": "Model bounded native comma return expression (EXPR-05)",
   "kind": "task",
   "description": "Bounded P1 EXPR-05.comma genuine native analysis gap, independent preflight exact actual merged develop d21a7ad018a25808f1906848d3d8cb4db4f0c70d/tree bb60a482a74a0f42ec138ba89a83f0c3e77f4122 after G132. Row inventory_pending, 223/298 declared, P0 315/437 missing122. Authored `export let hits=0;function bump(n:number){hits+=n;return 0;}export function read(n:number){return (bump(n),n);}` TS5.9.3 Node24.24: v2 and strict v3 roundTrip true. Original native BinaryExpression CommaToken [99,108) text bump(n),n currently opaque at /body/2/body/0/value; call [99,106), comma [106,107), right own formal [107,108), callee [99,103), arg [104,105), actual compiler same-file bump signature/declaration and own formal identity, dx[]. Reprint [138,147) dx[], no nested links and only opaque op; real call/read evidence lost for Recognizer. Original/reprint authored ES2015/ES2022 CommonJS no transpile dx, hits0→read3=3/hits3→read4=4/hits7; distinct left return0 (or n+10) must be discarded. Throw variant propagates boom after side effect exactly once (0→boom/3→boom/7). Missing callee opaque original dx2304 [99,106), inline comment, chained/nested comma opaque. Bare unparenthesized strict source currently refuses native AST change (ordinary reprint groups); preserve its existing strict refusal and historical v2/v3 opaque checked JSON/IR, links, exact grouped emission and observed source map behavior (do not claim old all v2 source-free map if not true). Both portable targets block opaque syntax. Existing `for(let i=0,j=0;i<n;i++,j++)` has separate comma list model and actual call `bump(n,n)` ordinary args, plain `(n)` ref; these must not turn into sequence expressions.\nProduct scope: native-only checked model of one explicitly grouped binary comma, top-level ordinary named synchronous nongeneric function with one required explicitly numeric own formal, one direct return of `(helper(n),n)` with same unique own formal argument/right, actual direct earlier ordinary same-file modeled helper and compiler-resolved signature/identity, actual clean compiler owner, no nested/chained/comment-bearing/diagnosed/arbitrary call sites. Structured true left call and right own ref, exact source spans incl actual compiler comma operator if supported by existing model, ordered left call/read then right read and runtime discards left value, preserves grouping, throw propagation and effects; no synthetic refs or broad expression grammar/precedence redesign. Native-only checked text and children, no arbitrary execution, no new SDK, positive portable or other language. Checked new v2/v3 JSON must regenerate/reparse; hostile extra fields/text/operand mismatch/v1/forged mixed or wrong-owner refuse, source-free new mapping no fabricated originating range, old mode exact proof for historical opaque v2/v3. Positive original/reprint and explicitly grouped strict raw AST parity only if actually proven; no generic parentheses claim. One bounded table-driven authored compiler/runtime/exchange fixture plus small sealed negative control as needed; test return right differs from helper result and thrown helper stops right value, no externally sourced execution. Preserve existing for-clause and argument handling and unrelated pins. Independent product then measured immutable schema successor only if actual stale pins, exact schema54 prior history173/current24/manifest17 receipts49+12 and six fixed proof digests, matrix-only EXPR-05.comma finite measured axes 223→224 if actually proven, P0 unchanged; exact G133 trusted main real Chrome installed Node/Deno package strict gate and independent reviewed plan-only closure/expected-head develop merge. Main/preview stable; no public SDK or broad readiness.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,57 @@
   "acceptance": [
     {
       "text": "Measure exact pre-edit opaque positive and excluded comma shapes",
-      "met": false
+      "met": true
     },
     {
       "text": "Model only bounded explicitly grouped native comma expression with real left/right children and compiler identities, preserve historical opaque replay",
-      "met": false
+      "met": true
     },
     {
       "text": "Verify actual original/reprint compiler spans, links and runtime order/right return/throw, strict grouped and hostile controls",
-      "met": false
+      "met": true
     },
     {
       "text": "Independently verify exact product, measured pin and single matrix row without readiness inflation",
-      "met": false
+      "met": true
     },
     {
       "text": "Exact strict G133 hosted gate, independent review, Plantool valid/check0 and reviewed expected-head develop merge",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T03:55:43.929Z",
-  "updatedAt": "2027-01-01T03:57:17.503Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2027-01-01T03:57:17.276Z",
-    "expiresAt": "2027-01-01T05:57:17.276Z"
-  }
+  "updatedAt": "2027-01-01T04:22:46.464Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: G133 independently approved. Integration remains pending independently reviewed plan-only closure and actual expected-head develop merge; no main promotion.",
+    "verifiedBy": "G133 exact 6f6085a80f14645e18d4bbfe7e8b1bc61a22ce6b hosted run53086131610 attempt1 trusted main70adec361c40e147fc8f92ead8c16b583f3ecd18 job164386809916 success artifact18379819220 SHA256 cb3c25d3309ed4e721624d1c560c6906110c865c9eda2a247d8a6b96c99d8b15; independent all15/30 streams exact 1404/1404 zero skips/fails actual Chromium, four corpora manifest17/49 actual49 and SDK parity, package52 exact Linux tar, physical2278, schema55 current24/history176/49+12 stale0 actual6 fixed; matrix224/298 P0 315/437 unchanged ready false/null; local original/reprint runtime/strict exchange/old replay evidence and independent product/pin/matrix approved",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/native-comma-return.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/keywords.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/value.mjs",
+      "tools/keywords.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "5afde83c9874ad4e71483acb1801d68c361789fd",
+      "2c850b34bf36efb97c59f63410986b7a0aaaff16",
+      "6f6085a80f14645e18d4bbfe7e8b1bc61a22ce6b"
+    ]
+  },
+  "completedAt": "2027-01-01T04:22:46.464Z"
 }

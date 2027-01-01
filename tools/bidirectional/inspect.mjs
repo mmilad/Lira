@@ -194,7 +194,7 @@ export function operations(ir) {
         if (p.property === "computed") visit(p.key,where+"/key",scope);
         visit(p.value,where+"/value",scope);
       }); break;
-      case "ts.binary_operator": child("left"); child("right"); break;
+      case "ts.comma": case "ts.binary_operator": child("left"); child("right"); break;
       case "ts.void": case "ts.bitwise_not": case "ts.unary_plus": child("expr"); break;
       // Resolve only the syntax of an lvalue, not its getters, setter or
       // actual storage identity. An ordinary assignment does not read it.

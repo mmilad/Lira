@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,assertVariantSchema2History,assertVariantSchema3History,assertVariantSchema4History,assertVariantSchema5History,assertVariantSchema6History,assertVariantSchema7History,assertVariantSchema8History,assertVariantSchema9History,assertVariantSchema10History,assertVariantSchema11History,assertVariantSchema12History,assertVariantSchema13History,assertVariantSchema14History,assertVariantSchema15History,assertVariantSchema16History,assertVariantSchema17History,assertVariantSchema18History,assertVariantSchema19History,assertVariantSchema20History,assertVariantSchema21History,assertVariantSchema22History,assertVariantSchema23History,assertVariantSchema24History,assertVariantSchema25History,assertVariantSchema26History,assertVariantSchema27History,assertVariantSchema28History,assertVariantSchema29History,assertVariantSchema30History,assertVariantSchema31History,assertVariantSchema32History,assertVariantSchema33History,assertVariantSchema34History,assertVariantSchema35History,assertVariantSchema36History,assertVariantSchema37History,assertVariantSchema38History,assertVariantSchema39History,assertVariantSchema40History,assertVariantSchema41History,assertVariantSchema42History,assertVariantSchema43History,assertVariantSchema44History,assertVariantSchema45History,assertVariantSchema46History,assertVariantSchema47History,assertVariantSchema48History,assertVariantSchema49History,assertVariantSchema50History,assertVariantSchema51History,assertVariantSchema52History,assertVariantSchema53History,variantDigest,variantHistoricalPins,main} from '../../tools/ts_variant_evidence.mjs';
+import {readVariantRegistry,validateVariantRegistry,reportVariantRegistry,checkedVariantRun,assertVariantSuccessorHistory,assertVariantSchema2History,assertVariantSchema3History,assertVariantSchema4History,assertVariantSchema5History,assertVariantSchema6History,assertVariantSchema7History,assertVariantSchema8History,assertVariantSchema9History,assertVariantSchema10History,assertVariantSchema11History,assertVariantSchema12History,assertVariantSchema13History,assertVariantSchema14History,assertVariantSchema15History,assertVariantSchema16History,assertVariantSchema17History,assertVariantSchema18History,assertVariantSchema19History,assertVariantSchema20History,assertVariantSchema21History,assertVariantSchema22History,assertVariantSchema23History,assertVariantSchema24History,assertVariantSchema25History,assertVariantSchema26History,assertVariantSchema27History,assertVariantSchema28History,assertVariantSchema29History,assertVariantSchema30History,assertVariantSchema31History,assertVariantSchema32History,assertVariantSchema33History,assertVariantSchema34History,assertVariantSchema35History,assertVariantSchema36History,assertVariantSchema37History,assertVariantSchema38History,assertVariantSchema39History,assertVariantSchema40History,assertVariantSchema41History,assertVariantSchema42History,assertVariantSchema43History,assertVariantSchema44History,assertVariantSchema45History,assertVariantSchema46History,assertVariantSchema47History,assertVariantSchema48History,assertVariantSchema49History,assertVariantSchema50History,assertVariantSchema51History,assertVariantSchema52History,assertVariantSchema53History,assertVariantSchema54History,variantDigest,variantHistoricalPins,main} from '../../tools/ts_variant_evidence.mjs';
 import {manifest} from '../../tools/ts_feature_receipts.mjs';
 const input=readVariantRegistry();
 const mutate=fn=>{const x=structuredClone(input);fn(x);assert.ok(validateVariantRegistry(x).length);};
@@ -10,7 +10,7 @@ test('atomic registry declares exactly six scoped proofs but all 243 required va
   assert.deepEqual([report.p0.length,report.concepts.length,report.mappedAssertions],[199,44,6]);
   assert.ok([...report.p0,...report.concepts].every(v=>v.assessment==='unassessed'));
   assert.equal(report.p0.find(v=>v.id==='MOD-03.cycles#runtime').declaredProofIds.length,2);
-  assert.equal(report.registrySchemaVersion,54);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
+  assert.equal(report.registrySchemaVersion,55);assert.equal(report.previousPolicy.registryCommit,'e8b8686fee540ceba2aad64cf7087d963bec4119');assert.equal(report.caseEvidenceReady,false);assert.equal(report.releaseReady,null);assert.equal(report.independentReview,null);
   assert.equal(manifest.length,49);assert.equal(input.registry.mappings.filter(m=>m.oldReceiptCaseId!==null).length,1);
 });
 test('registry rejects unknown, dropped, duplicate, widened or forged assertion and pin data',()=>{
@@ -25,8 +25,21 @@ test('registry rejects unknown, dropped, duplicate, widened or forged assertion 
 });
 test('reviewed schema-41 successor retains exact schema-1 through schema-40 policies and rejects mismatched history',()=>{
   // The original historical test title is retained; reconstruct the new
-  // schema-53 predecessor before running all unchanged older assertions.
-  const current=input.registry,v53=structuredClone(current);v53.schemaVersion=53;delete v53.previousSchema53;
+  // schema-54 predecessor before running all unchanged older assertions.
+  const current=input.registry,v54=structuredClone(current);v54.schemaVersion=54;delete v54.previousSchema54;
+  assert.deepEqual(current.previousSchema54,{"schemaVersion":54,"registryCommit":"791fe367d424e54a8dc636d05987d53f10617cb5","registryBlob":"b0954dab2650a950c42e8ca8ef2c5f2d0719860b","policyDigest":"2a6a66302444a6bd852a270a2c33abc36ba5b7d728b958bc72866b56dba64e2b","manifestVersion":17,"manifestDigest":"024b66910d21daaf289116ee41694c0ef97333556609c617b1a178e518201057","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"d67524441d242f67cd2e8a4160f95b4d4ad8f509","originCommit":"cf966100907b258e9645d4c2ffba4c1eee8f3dba"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"d67524441d242f67cd2e8a4160f95b4d4ad8f509","originCommit":"cf966100907b258e9645d4c2ffba4c1eee8f3dba"}]});
+  for(const {proofId,...p} of current.previousSchema54.supersededPins){
+    const pins=v54.mappings.find(m=>m.id===proofId).helperPins;
+    assert.deepEqual(pins.find(x=>x.path===p.path),{"path":"tools/bidirectional/index.mjs","blob":"3990a9c921e56d13a43fde04a877d7bbccb32adc","originCommit":"5afde83c9874ad4e71483acb1801d68c361789fd"});
+    pins[pins.findIndex(x=>x.path===p.path)]=p;
+  }
+  assert.equal(variantDigest(v54),'2a6a66302444a6bd852a270a2c33abc36ba5b7d728b958bc72866b56dba64e2b');
+  assert.doesNotThrow(()=>assertVariantSchema54History(v54,current));assert.throws(()=>assertVariantSchema54History(current,current),/Historical schema-54/);
+  for(const fn of [x=>delete x.previousSchema54,x=>x.previousSchema54.registryCommit='0'.repeat(40),x=>x.previousSchema54.registryBlob='0'.repeat(40),x=>x.previousSchema54.policyDigest='0'.repeat(64),x=>x.previousSchema54.manifestDigest='0'.repeat(64),x=>x.previousSchema54.supersededPins.pop(),x=>x.previousSchema54.supersededPins[0].blob='0'.repeat(40)])mutate(data=>fn(data.registry));
+  for(const {proofId,path} of current.previousSchema54.supersededPins)for(const field of ['blob','originCommit'])mutate(data=>{
+    const pins=data.registry.mappings.find(m=>m.id===proofId).helperPins;pins.find(p=>p.path===path)[field]='0'.repeat(40);
+  });
+  const v53=structuredClone(v54);v53.schemaVersion=53;delete v53.previousSchema53;
   assert.deepEqual(current.previousSchema53,{"schemaVersion":53,"registryCommit":"c840bd2d50068b8ea64372518c0ec8e3aa5169b9","registryBlob":"2c61442dca7643a65487e5533275c24526950f2b","policyDigest":"d6a8b000d6a482359a94b1219aa6d9e44187e83a3185910912dd9a8ae0da8da0","manifestVersion":17,"manifestDigest":"024b66910d21daaf289116ee41694c0ef97333556609c617b1a178e518201057","supersededPins":[{"proofId":"callable-self","path":"tools/bidirectional/index.mjs","blob":"c109e6126be86e45484d8652fa497e6a35627dd8","originCommit":"39146d7a27fa4380c23063c2cffa95b86d8645d0"},{"proofId":"trivia-line-gap","path":"tools/bidirectional/index.mjs","blob":"c109e6126be86e45484d8652fa497e6a35627dd8","originCommit":"39146d7a27fa4380c23063c2cffa95b86d8645d0"}]});
   for(const {proofId,...p} of current.previousSchema53.supersededPins){
     const pins=v53.mappings.find(m=>m.id===proofId).helperPins;
@@ -624,7 +637,7 @@ test('reviewed schema-41 successor retains exact schema-1 through schema-40 poli
   const runner=r.sharedPins.find(x=>x.path==='tools/ts_feature_receipts.mjs');
   assert.deepEqual(runner,{path:'tools/ts_feature_receipts.mjs',blob:'29b32532db253401bf475b52a09a070935c241e6',originCommit:'03da9254f7cb2231ccfb886dc58f5144bb60264e'});
   const h=r.previousSchema2;assert.equal(h.registryCommit,'5f1cada57b7b0f75a64ede00e1d23b7de8944e01');assert.equal(h.registryBlob,'80e8321b9f5e9b5e9819b6e1e78ef1c8ffc83b0a');assert.equal(h.policyDigest,'9bca51ee9fa53a71fc9d2ec9a687de0d6e9f3b21000a178727322cf4b9d24d7e');
-  assert.equal(variantHistoricalPins().length,173);assert.ok(variantHistoricalPins().every(Object.isFrozen));
+  assert.equal(variantHistoricalPins().length,176);assert.ok(variantHistoricalPins().every(Object.isFrozen));
   const v4=structuredClone(r);v4.schemaVersion=4;delete v4.previousSchema4;
   v4.sharedPins[v4.sharedPins.findIndex(p=>p.path===runner.path)]={path:runner.path,blob:'90a3378daa045e52d6a2b5dfe86cf6deb23c2c7c',originCommit:'bb7b9268132c248590a096328b4f418701f3f26e'};
   const v4m=v4.mappings.find(m=>m.id==='trivia-line-gap');v4m.helperPins[v4m.helperPins.findIndex(p=>p.path===emitter.path)]={path:emitter.path,blob:'d18b576845b659618f16a69d2ef8a72f0dbc453a',originCommit:'63dd5d7a87182cf2dd9bc5a60b6d72ad4212f549'};

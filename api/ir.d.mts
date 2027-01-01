@@ -169,6 +169,7 @@ export type Argument = Expression | NativeSpread;
 export type ArrayElement = Argument | NativeArrayHole;
 /** Checked exact native operator spelling plus modeled operands. */
 export type NativeOperator =
+  | { kind: "ts.comma"; operator: ","; left: Expression; right: Expression; text: string }
   | { kind: "ts.binary_operator"; operator: "==" | "!=" | "&" | "|" | "^" | "<<" | ">>" | ">>>" | "%" | "**"; left: Expression; right: Expression; text: string; bareBitwiseInitializer?: true; bareBitwiseSelfAssignmentRhs?: true }
   | { kind: "ts.assignment_expression"; operator: "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "&&=" | "||=" | "??="; target: Expression; right: Expression; text: string; bareAssignmentRhs?: true }
   | { kind: "ts.update_expression"; operator: "++" | "--"; prefix: boolean; target: Expression; text: string }
