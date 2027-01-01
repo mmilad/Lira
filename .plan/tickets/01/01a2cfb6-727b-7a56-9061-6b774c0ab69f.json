@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cfb6-727b-7a56-9061-6b774c0ab69f",
+  "number": 319,
+  "title": "Model bounded native positive bigint return literal (LEX-02.bigint)",
+  "kind": "task",
+  "description": "Genuine P1 LEX-02.bigint inventory_pending gap independently measured exact merged develop8caad985deb63c73f4b08f146693f801c736d7a6/tree8a0c28ea07f1a91bfd3e52d97b22c143e85813b7 after G135. Authored export function read(){return 9007199254740993n;} compiler genuine BigIntLiteral [30,47), literal type exact 9007199254740993n, inferred callable return bigint (not literal return), dx[], opaque and function/opaque/return operations. Ordinary reprints return (9007199254740993n); strict bare refusal; grouped strict opaque passes, double group strict refuses. All measured direct valid 0n, 1_000n compiler text1000n, 0xFFn/0Xffn text0xffn type255n, 0b101n/0B1_01n text/type5n, 0o777n511n and 0O7_7n63n now opaque and strict refuses bare. Original/ordinary reprint authored ES2020/ES2022 CommonJS strict runtime exact typeof bigint and decimal string values, no transpile dx. Invalid lexical 01n dx1121/1005, 1.2n1353, 1e2n1352, 1__0n6189, 1_n/0x_FFn6188, 1N1351 refuse; unary plus dx2736 and other owners stay old. Signed-minus LIRA197 existing native. Historical ordinary bare/grouped same v2 SHA74e5143d8b4d8cc07f69e300569e9c22aff10971a96b2b4c77b673e67b3e508e, old strict grouped and privately serialized bare-before refusal same v3 SHA e1c85a9b24c70e8f8a1299f24cde0f71df9708ea8e87aa31f5474a39a5937a48; replay both TS SHA58f9cb689999d5f76467bef0c84bba7b6a400e6657b0cf972719eff05d7b6e00, old v2 all3 source map entries (outer grouped output span50-69 source51-68), v3 generated-only3 with literal51-68. New independent native positive mode only exact top-level ordinary named nongeneric sync no params/no explicit return type one ReturnStatement, actual compiler literal ownership and clean owner. Finite token grammar validated exact decimal/radix/separators measured, never Number or JS bigint serialized as value; structured dedicated native literal with exact token text and exactly one optional explicit group marker only when proven by actual compiler token shape, no nested/comments/injected/signed/other owner/diagnosed. Exact raw literal and one explicit grouping emission, v2/v3 native checked replay and strict AST, old checked mode keyed to actual new IR preserves old opaque groups/strict bare refusal and mixed eligible old/new rejection. Exact compiler inner source spans and inferred callable return bigint, no fabricated links/facts beyond return; runtime ES2020/22 authored only including >MAX_SAFE_INTEGER. Native raw/portable keyword guard and v1/wrong-owner refusal. If new checked map profile activates, preserve unrelated old maps via existing scoped root union for async/catch, test mixed/diagnosed siblings. Existing signed-minus lane and all previous receipts unchanged. Separate measured schema repin only actual stale, matrix one row expected225→226 if proven, P0 318/437 unchanged. G136 hosted strict exact CI and independent core/pin/matrix/closure; no SDK expansion, no main promotion.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Preserve arbitrary precision and exact source syntax as structured native data instead of opaque BigInt text; strict reprints should not add an unintended group.",
+  "acceptance": [
+    {
+      "text": "Measure exact pre-edit opaque behavior, precision/type and invalid/grouped controls",
+      "met": false
+    },
+    {
+      "text": "Implement only bounded checked positive token return and historical replay",
+      "met": false
+    },
+    {
+      "text": "Verify compiler spans/AST/type and exact authored runtime, old/new mixed source maps",
+      "met": false
+    },
+    {
+      "text": "Independent exact product and measured pin/matrix scope review",
+      "met": false
+    },
+    {
+      "text": "Exact G136 hosted independent review then reviewed closure and develop merge",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T05:26:10.299Z",
+  "updatedAt": "2027-01-01T05:26:10.299Z"
+}
