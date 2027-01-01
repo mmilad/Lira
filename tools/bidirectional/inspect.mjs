@@ -351,6 +351,7 @@ export function operations(ir) {
       case "update":
         if (n.target.kind === "member") event("read", n.target.parts.slice(0, -1).join("."));
         event("read", value(n.target)); child("value"); event("write", value(n.target)); break;
+      case "ts.side_effect_import": event("import", n.source); break;
       case "import": case "export": event(n.op, n.source ?? n.items.map(i => i.name).join(", ")); break;
       // LIRA-113 (D111): a bodyless signature runs nothing and declares no binding.
       case "ts.signature": case "ts.type_alias": case "ts.interface": break;
@@ -474,6 +475,8 @@ export function describe(ir, links = []) {
     } else if (n.op === "for") {
       say("Iterates over " + value(n.iterable) + " as " + n.name);
       nested("iterable"); many("body", depth + 1);
+    } else if (n.op === "ts.side_effect_import") {
+      say("Imports " + n.source + " for side effects");
     } else if (n.op === "import" || n.op === "export") {
       say(n.op === "import" ? "Imports from " + n.source : "Exports " + (n.style === "star" ? "everything" : n.style === "namespace" ? "the namespace " + n.namespace.name : n.items.map(i => i.name).join(", ")) + (typeof n.source === "string" ? " from " + n.source : ""));
     } else {

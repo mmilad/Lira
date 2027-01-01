@@ -199,6 +199,7 @@ function blockersFor(keyword, target) {
     "ts.type.union": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.union", types: ["string", "number"] } }], "void")] }),
     "ts.type.readonly": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.readonly", element: "number" } }], "void")] }),
     "ts.type.paren": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.paren", type: "number" } }], "void")] }),
+    "ts.side_effect_import": () => parse({from:"ts", source:'import "./init.mjs";'}).ir,
     "ts.import.default": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "import", source: "./a.js", style: "default", typeOnly: true, items: [{ name: "default", alias: "D" }] }] }),
     "ts.export.namespace": () => ({ module: { op: "module", name: "m", sourceKind: "module" }, body: [{ op: "export", source: "./a.js", style: "namespace", namespace: { name: "ns" }, items: [] }] }),
     "ts.type.undefined": () => ({ module: { op: "module", name: "m", sourceKind: "script" }, body: [fn([{ name: "x", type: { kind: "ts.undefined" } }], "void")] }),

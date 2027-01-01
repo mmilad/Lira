@@ -336,6 +336,7 @@ export type ModuleItem = NativeNamespace | NativeVariableGroup | NativeExpressio
       typeParams?: string[]; typeBounds?: TypeBound[] })
   | (Declaration & { kind: "interface"; extends: string | null; implements: string[]; members: Member[] })
   | (Declaration & { kind: "type"; type: { kind: "record"; fields: { name: string; type: TypeRef }[] } })
+  | { id?: string; op: "ts.side_effect_import"; source: string; text: string }
   // LIRA-102: typeOnly marks a whole-clause `import type` (TypeScript only).
   | { id?: string; op: "import"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "namespace"; typeOnly?: true; alias: string }
   | { id?: string; op: "import"; source: string; sourceSpelling?: {kind:"ts.module_spelling";text:string}; style: "named"; typeOnly?: true; items: NamedImportItem[] }
