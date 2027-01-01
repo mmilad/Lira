@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d26f-cb38-7859-9a66-6c0916d0cabc",
+  "ticketId": "01a2d1b2-baf2-73a3-bc76-a9ff5d2f04f0",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-371 browser CSP wait.\nMerged PR #489 into ts-source at 4fd582b1385431db1564be0c39df827407c0f011. Acceptance: api/ is authored .mts only; public export names unchanged; typecheck 0; test:api 995 = 982 pass + 13 skip. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:07:51.608Z"
+}

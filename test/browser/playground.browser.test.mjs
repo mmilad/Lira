@@ -27,9 +27,17 @@ test("the playground converts, reports diagnostics and loads TypeScript in Chrom
   await page.goto("http://127.0.0.1:" + server.address().port);
 
   // Wait for a condition on the page; on timeout, say what the page shows.
+  // Poll with page.evaluate. Playwright's string-eval waiter is blocked by the
+  // playground CSP, which does not allow unsafe-eval.
   const until = async (fn, arg) => {
-    try { await page.waitForFunction(fn, arg, { timeout: 15000 }); }
-    catch (e) {
+    const deadline = Date.now() + 15000;
+    try {
+      while (Date.now() < deadline) {
+        if (await page.evaluate(fn, arg)) return;
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      throw Error("timed out waiting for playground state");
+    } catch (e) {
       const state = await page.evaluate(() => [document.querySelector("#generated").textContent, document.querySelector("#validation").textContent]);
       throw Error(e.message.split("\n")[0] + "\npreview: " + state[0] + "\nstatus: " + state[1] + "\nproblems: " + problems.join("; "));
     }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d25d-9409-7334-b8ed-91c4e753b2cd",
+  "ticketId": "01a2d1b2-baf2-73a3-bc76-a9ff5d2f04f0",
+  "body": "Team handoff | implement | Claude | pending review | next: Lead review LIRA-340 PR into ts-source. Branch cursor/lira-340-convert-api-e53f at 1ca7568. Converted api/ to .mts, updated live imports, concepts-1.6, manifest 18 and variant schema 59. Checks: typecheck 0; test:package pass; verification-gate 8/8; isolation 2/2; playground 10/10; npm test api 982/0 fail and review 21/21. Browser CSP failure remains LIRA-371. LIRA-338 stays open for SDK conformance.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T17:47:57.834Z"
+}
