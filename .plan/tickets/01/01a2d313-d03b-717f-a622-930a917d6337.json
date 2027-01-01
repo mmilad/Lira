@@ -5,9 +5,11 @@
   "title": "Extract call-site arrow proofs",
   "kind": "task",
   "description": "# Before\nOrdinary expression arrows, object record and predicate arrows, comparator arrows and each arrows remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "why": "Ordinary, object, comparator and each arrows are call-site or initializer arrow proofs.",
@@ -27,10 +29,14 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:07:00.795Z",
-  "updatedAt": "2027-01-01T21:50:58.822Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T21:41:38.828Z",
-    "expiresAt": "2027-01-01T22:41:38.828Z"
-  }
+  "updatedAt": "2027-01-01T21:51:58.710Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #507 at e2405ae09534a8ba7bb7ad62b4ede2e7ca86b52f. Call-site arrow proofs live in reader-strict-call-arrows.mts and reader-strict-callback-arrows.mts. reader-strict-proofs.mjs shrunk to 1415 lines. Goldens byte-identical. npm test exit 0 on cdb9471.",
+    "verifiedBy": "npm test exit 0 on cdb9471; GitHub branch-name check passed on lira-376/strict-call-site-arrows at f417e4d; lead merged #507 at e2405ae",
+    "commits": [
+      "e2405ae09534a8ba7bb7ad62b4ede2e7ca86b52f"
+    ]
+  },
+  "completedAt": "2027-01-01T21:51:58.261Z"
 }
