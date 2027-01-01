@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1ff-362c-77bc-8d21-474f7b0d9b01",
+  "ticketId": "01a2d1fe-fe23-7f30-b9d4-a14bc82849b9",
+  "body": "Team handoff | implementation | Claude | batch review later | Claude: implement branch naming check on lira-366/branch-naming-check from develop.\nExempt ts-source so draft PR #480 stays valid. No npm script or lockfile changes.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T16:04:53.420Z"
+}

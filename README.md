@@ -65,6 +65,8 @@ npm test
 
 Use Node 24 and Python 3. See the [usage guide](docs/bidirectional.md), [fixture results](docs/planning/lira-001-results.md) and [compiler settings](docs/planning/compiler-environment.md). The DSL is the structured text input. TypeScript, Python and DSL outputs have independent support limits.
 
+Feature branches are named `lira-<ticket>/<short-kebab-case-description>` (see [AGENTS.md](AGENTS.md)). `main`, `develop` and the campaign branch `ts-source` are exempt.
+
 ## Why Lira?
 
 Direct AI code generation mixes two different jobs:

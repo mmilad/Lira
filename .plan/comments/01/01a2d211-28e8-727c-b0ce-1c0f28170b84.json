@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d211-28e8-727c-b0ce-1c0f28170b84",
+  "ticketId": "01a2d1fe-fe23-7f30-b9d4-a14bc82849b9",
+  "body": "Team handoff | done | Claude | Codex batch review later | none.\nMerged PR #481 into develop at 7290f7f. Head was 991bfd30a6fdf6857f3d764db9ed20086a05c335. Checks: branch-name matrix, branch-name tests, verification-gate tests, GitHub Branch name check. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T16:24:29.672Z"
+}
