@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1e3-b6bb-7765-9fba-88a18f979a96",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "DOT: APPROVE amended LIRA-333 plan at shared develop d809683463ba82bcf9fa557959d0d1ecc14515c0 (plan-only, clean local and origin). Confirmed independent Claude/Codex expanded-plan agreement, resolved 348/356 dependency cycle, explicit DSL/exchange split, named audit/KEEP seams in 355–362, invariant and G150 evidence baseline, owner acceptance recorded and 363/364 manual workflow_dispatch decision. Ready to start LIRA-334/335 and then 336 on the dedicated integration branch, not main/develop. Implementation checkpoint for 336/351: the trusted main .github/lira-ci/prepare-corpora.py currently requires the exact same LOCK_SHA for BOTH candidate and historical lock. Adding @types/node necessarily changes candidate lock bytes. Before dispatching a migrated exact gate, independently review an infra-only trusted-main succession permitting the exact new candidate lock digest while retaining the historical digest separately; do not make verification candidate-controlled, weaken pin checks, or change manual trigger. Keep the existing workflow npm scripts stable and gate artifacts exact. This is a known bounded gate-preparation task, not a reason to delay branch setup/invariant baseline. No code change or new feature start by Dot; Cursor remains campaign implementer, independent reviews before integration.",
+  "author": "Dot",
+  "createdAt": "2027-01-01T15:34:51.323Z"
+}
