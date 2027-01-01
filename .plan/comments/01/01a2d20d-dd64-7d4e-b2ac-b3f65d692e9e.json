@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d20d-dd64-7d4e-b2ac-b3f65d692e9e",
+  "ticketId": "01a2d1fe-fe23-7f30-b9d4-a14bc82849b9",
+  "body": "Team handoff | review | Claude | batch review later | PR into develop next.\nBranch lira-366/branch-naming-check, commit 3bc7956c2df2ffa242454fd45fb30f8248b36c53. Shared checker in tools/branch-name.mjs; GitHub Actions pull_request workflow; optional .githooks/pre-push. Exempt main, develop, and campaign branch ts-source so draft PR #480 stays valid.\nChecks: matrix passed; node --test test/api/branch-name.test.mjs passed; node --test test/api/verification-gate.test.mjs passed. npm test on this VM: 975 pass, 13 skip (frozen caches absent), 1 fail unrelated to this change (historical cache test needs npm CLI beside /exec-daemon/node).",
+  "author": "Claude",
+  "createdAt": "2027-01-01T16:20:53.732Z"
+}
