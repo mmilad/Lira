@@ -36,6 +36,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     assert.match(path, /^(LICENSE|README\.md|package\.json|api\/[\w-]+\.(mjs|d\.mts)|tools\/(bidirectional\/[\w-]+|semantics\/[\w-]+|emitters|keywords|lira|lira_parser|lira_semantics|project|symbols)\.mjs|docs\/(ir-contract|conversion-api)\.md)$/);
   }
   t.diagnostic([process.version, actual.filename, actual.entryCount, actual.integrity].join(" "));
+  assert.ok(actual.files.some(file => file.path === "api/plugin.mjs"));
+  assert.ok(actual.files.some(file => file.path === "api/plugin.d.mts"));
+  const checkout = JSON.parse(node(root, npm, "pack", "--json", "--ignore-scripts", "--dry-run", "--pack-destination", out))[0];
+  assert.equal(checkout.files.some(file => file.path === "api/plugin.mjs" || file.path === "api/plugin.d.mts" || file.path.endsWith(".mts")), false);
 
   const portable = temp();
   install(portable, tarball, "--omit=optional");

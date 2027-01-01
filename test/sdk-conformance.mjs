@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, basename, join, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { emitPackage } from "../tools/emit-package.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
@@ -52,12 +53,16 @@ try {
   const version=denoRun("--version");
   assert.match(version,new RegExp("^deno "+exactDeno.replaceAll(".","\\.")+"(?: |$)","m"));
   assert.match(version,/^typescript 6\.0\.3$/m);
-  const pkg=JSON.parse(npmRun(root,"pack","--json","--ignore-scripts","--pack-destination",work))[0];
+  const stage=emitPackage();
+  const pkg=JSON.parse(npmRun(stage,"pack","--json","--ignore-scripts","--pack-destination",work))[0];
   const tarball=join(work,pkg.filename);
   assert.equal(dirname(tarball),work);
   const bytes=readFileSync(tarball);
   const integrity="sha512-"+createHash("sha512").update(bytes).digest("base64");
   assert.equal(integrity,pkg.integrity);
+  assert.ok(pkg.files.some(file=>file.path==="api/plugin.mjs"),"Staged pack omitted api/plugin.mjs");
+  assert.ok(pkg.files.some(file=>file.path==="api/plugin.d.mts"),"Staged pack omitted generated api/plugin.d.mts");
+  assert.equal(pkg.files.some(file=>file.path.endsWith(".mts")&&!file.path.endsWith(".d.mts")),false,"Staged pack included authored .mts");
   writeFileSync(join(consumer,"package.json"),JSON.stringify({name:"independent-sdk-consumer",private:true,type:"module"}));
   writeFileSync(join(compiler,"package.json"),JSON.stringify({name:"independent-sdk-compiler",private:true,type:"module"}));
   npmRun(consumer,"install","--offline","--ignore-scripts","--no-audit","--no-fund","--omit=optional",tarball);

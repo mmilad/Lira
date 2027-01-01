@@ -13,7 +13,7 @@
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:11.792Z",
-  "updatedAt": "2027-01-01T17:09:40.919Z",
+  "updatedAt": "2027-01-01T18:18:54.854Z",
   "why": "The installed tarball must remain a working ESM package while the git source becomes TypeScript.",
   "acceptance": [
     {
@@ -60,8 +60,8 @@
   "size": "m",
   "assignee": {
     "agent": "Claude",
-    "claimedAt": "2027-01-01T16:59:26.942Z",
-    "expiresAt": "2027-01-01T17:59:26.942Z"
+    "claimedAt": "2027-01-01T18:18:54.711Z",
+    "expiresAt": "2027-01-01T19:18:54.711Z"
   },
   "outcome": {
     "summary": "Explicit emit:package stages .mjs plus .d.mts into gitignored .pack and test:package packs that tree. No prepack. SDK conformance remains pending on the pinned Node/Deno pair."
