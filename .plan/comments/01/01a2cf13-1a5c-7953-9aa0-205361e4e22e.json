@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cf13-1a5c-7953-9aa0-205361e4e22e",
+  "ticketId": "01a2cf11-cbeb-73aa-84b3-770c73c02919",
+  "body": "DOT: Sole exclusive Codex implementation for approved LIRA-315 plan. Publish one bounded native side-effect import product commit on codex/lira-315-side-effect-import against exact merged lease base; draft PR into develop. No matrix, pin successor, Plantool closure, merge or CI until independently reviewed. If executor unavailable use independently verifiable connector fallback, state limits. No duplicate author, no other project or SDK scope.",
+  "author": "Dot",
+  "createdAt": "2027-01-01T02:27:45.373Z"
+}
