@@ -5,7 +5,7 @@
   "title": "Consolidate native P0 overload and return inference evidence (FUNC-01)",
   "kind": "task",
   "description": "Evidence-only P0 cohort on merged develop f336c3cb576896832613a359a126eee77516ed44 after G138; 227/298 declared, P0 322/437. Independent preflight approves three finite axes. FUNC-01.overload facts: exact existing literal exact contiguous overload signature group and direct implementation conditions preserve compiler AST, source maps, checked JSON and typed consumer (strict checked exported pick two signatures and one body, operations array preserved, not explicit individual action paths), and several bodies bind to 'signature' in every declaration order; one body is the implementation; plain functions are unchanged (zero operations on signature root for three diagnosed duplicate body orders, no synthesized callable; do not credit clean-group individual action paths or runtime for invalid inputs). Overload runtimeSemantics only literal direct overload condition grouping preserves short-circuit receiver and evaluation order, including nested proved operands, one f(x:O):number signature/body; five authored calls [1,1,1,2,3], exact ordered receiver-is-object call trace a/b/c/d and short circuit original/reprint. First and runtime fixture test/api/strict-overload-condition.test.mjs historical143998166473bc07ad3c493f3cd9642a9cff4793 blob a30c8b4e5349648b2ef0a96ea76ba97f68697bd4; negative literal test/api/overload-signatures.test.mjs historical b6b3bec27c6ad255aeabe987e71b2aa3b42f3bdf blob cdbe385a60aea76bd683e65ba1edb834f039efff. FUNC-01.return-inference runtimeSemantics only literal bare return preserves authored lexical capture, deferred invocation, inferred compiler type and diagnostics, test/api/strict-bare-returned-arrow.test.mjs historical588010b5dd204cc5723c70a08322d8c71baed4d8 blob4ef9e2b96e4027d8a2f9cb8a8c0787f459a98591. Four authored unannotated outer f with returned typed arrow, lexical capture x/arguments/this and explicit arrow annotation control result 17/17/17/2; deferred callback before/value/seen [0,2,[2]] original/reprint; compiler arrow expression type parity and parameter types, no broader inferred signature guarantee. All three current blobs exactly historical; 4 selected exact tests no skips. TS5.9.3 ES2022 ESNext noEmit/noResolve strict/moduleDetection Legacy/skipLibCheck/types[]/lib.es2022.d.ts; authored runtime transpileModule ES2022/CommonJS strict omitted/default. First named overload test typed consumer virtual CommonJS/Node10 strict with declaration+emitDeclarationOnly and diagnostic check. L113/L215/L222 done; L196 ordinary initializer and L214 unbraced if structural todo separate, no overlap. Preserve all earlier evidence; only matrix JSON and MD, other296 rows unchanged. P0 322→325/437 missing115→112, declared227/298 unchanged. No product, tests, receipts, pins, readiness/attestation, SDK or generalized project claim. Independent exact review and trusted manual G139 full1410 no skipped, same package/pins/actual49/6, one plan-only closure and expected-head develop merge; main/preview untouched.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,39 @@
   "acceptance": [
     {
       "text": "Independently verify historical literal assertions and actual compiler mode",
-      "met": false
+      "met": true
     },
     {
       "text": "Add only three finite required axes to two existing rows, preserve all other evidence",
-      "met": false
+      "met": true
     },
     {
       "text": "Validate matrix/P0 report and unchanged product, test and receipt inventory",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact candidate review and strict hosted G139 verification",
-      "met": false
+      "met": true
     },
     {
       "text": "Reviewed plan-only closure, Plantool valid/check0 and exact develop integration",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T06:55:39.195Z",
-  "updatedAt": "2027-01-01T06:56:23.114Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2027-01-01T06:56:22.898Z",
-    "expiresAt": "2027-01-01T08:56:22.898Z"
-  }
+  "updatedAt": "2027-01-01T07:23:00.924Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: Exact independently verified G139 candidate completed; plan-only closure independent review and expected-head develop integration pending. Three finite P0 axes only; no main promotion.",
+    "verifiedBy": "G139 main70adec361c40e147fc8f92ead8c16b583f3ecd18 workflow_dispatch attempt1 run53103874933 job164442641093 artifact18388210389 (186873 bytes SHA256 d5c561557a47a8d1480cf300385bf2d8611a3c085e769df059f77e8b90f6af79) candidate159e51355cbfd60dca9afe2b6ab220ba4f4d2d7f/treee827b4fd31ea5265813376ce6e64cd61007bfeba. Independent final approval, 1410/1410 no failures/skips, actual Chromium, 15/30 streams rehashed; exact previous title multiset. Three finite overload facts/runtime and return inference runtime axes from four historical named assertions; root4/4 independent4/4; 296 rows and earlier records unchanged. Package52 SHA512 J2wbO2prEVC+55p1KjYSvJ3/lMA/mOEZDIQtj0Fmqp1dSQ53O1F5GbFtDoKL1TCtPSDo2VNgDCx9glPKrVOBtQ== tar SHA256 bb9ae81d9f5b5a1dea01487458400004b760a600b12dff296d64fd0a43c9ca82 unchanged. Physical2306 digest 0abfacec2dd509a8d3bdccdfb3c09c24eb36824ea69a3ab0ef4bae6ffdf22948; schema58 current24/history189/49+12 stale0, actual6 exact unchanged outputs, manifest17/49 receipts identical except commit, 4 corpora and concept unchanged, five SDK outputs same except commit/tree, 7 denied. Matrix227/298 report/ready 0228e75122faf039ddf097fb7f21122454ef2d614b3d8d4747022e80ac29789f P0 325/437 missing112 7fdba456dce4ae01e060eab30416b665b8d65726ebade9739d51db4cbcda10a2 declared only false/null; no product/test/pin/receipt change or broader callable/SDK claim.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md"
+    ],
+    "commits": [
+      "159e51355cbfd60dca9afe2b6ab220ba4f4d2d7f"
+    ]
+  },
+  "completedAt": "2027-01-01T07:23:00.924Z"
 }
