@@ -2,7 +2,7 @@ import { checkedModuleSpelling, checkModuleSpellings } from "./bidirectional/mod
 import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
 export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
 import { checkBindings } from "./lira_semantics.mjs";
-import { isNativeAnyCatchShape, isNativeUnknownCatchShape, isNativeClassImplementsShape, isNativeClassExtendsShape, isMixedRuntimeDefaultImportShape, hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictOrdinaryExpressionArrowCandidate, isStrictOrdinaryBlockArrowCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictGenericRestBlockAndConditionCandidate, isStrictGenericRestBlockInOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
+import { isNativeCatchPatternShape, hasNativeCatchPattern, isNativeAnyCatchShape, isNativeUnknownCatchShape, isNativeClassImplementsShape, isNativeClassExtendsShape, isMixedRuntimeDefaultImportShape, hasNativeDeclarationProjection, hasNativePythonProjection, isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate, isStrictOrdinaryExpressionArrowCandidate, isStrictOrdinaryBlockArrowCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictGenericRestBlockAndConditionCandidate, isStrictGenericRestBlockInOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 /**
  * Deterministic IR → source emitters for the test pipeline.
@@ -927,9 +927,10 @@ function emitTsStmtRaw(stmt, indent) {
   if (stmt.op === "try") {
     let out = `${pad}try {\n${emitTsBody(stmt.body, indent + 1)}${pad}}`;
     if (stmt.catch) {
-      if(Object.hasOwn(stmt.catch,"type")&&!isNativeUnknownCatchShape(stmt)&&!isNativeAnyCatchShape(stmt))throw Error("Unsupported native typed catch shape");
+      if(Object.hasOwn(stmt.catch,"pattern")&&!isNativeCatchPatternShape(stmt))throw Error("Unsupported native catch pattern");
+      if(Object.hasOwn(stmt.catch,"type")&&!isNativeUnknownCatchShape(stmt)&&!isNativeAnyCatchShape(stmt)&&!isNativeCatchPatternShape(stmt))throw Error("Unsupported native typed catch shape");
       const annotation=stmt.catch.type===undefined?"":`: ${emitTsType(stmt.catch.type)}`;
-      out += ` catch${stmt.catch.name ? ` (${stmt.catch.name}${annotation})` : ""} {\n${emitTsBody(stmt.catch.body, indent + 1)}${pad}}`;
+      out += ` catch${stmt.catch.pattern ? ` (${emitTsPattern(stmt.catch.pattern)}${annotation})` : stmt.catch.name ? ` (${stmt.catch.name}${annotation})` : ""} {\n${emitTsBody(stmt.catch.body, indent + 1)}${pad}}`;
     }
     if (stmt.finally) out += ` finally {\n${emitTsBody(stmt.finally, indent + 1)}${pad}}`;
     return out;
@@ -1203,6 +1204,7 @@ function hasExportedMain(ir) {
 // The dependency-free raw writer cannot validate exact native projections.
 // They can only be emitted by the compiler-backed checked conversion path.
 export function emitTypeScript(ir, options = {}) {
+  if(!ir.module?.sourceKind&&hasNativeCatchPattern(ir))throw Error("Native catch pattern requires TypeScript source profile");
   if(hasNativeDeclarationProjection(ir)) throw Error("Native projection requires compiler validation");
   checkModuleSpellings(ir,true);
   if (trace) trace.paths = indexPaths(ir);

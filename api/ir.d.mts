@@ -317,7 +317,7 @@ export type Statement = { id?: string } & (
   | { op: "ts.for"; init: Binding[] | ForStep[];
       condition: Expression | null; update: ForStep[]; body: Statement[] }
   // D090: try with a catch (optional plain binding that cannot be read yet) and/or finally.
-  | { op: "try"; body: Statement[]; catch: { name: string | null; body: Statement[]; type?: never } | { name: string; type: { kind: "ts.unknown" } | { kind: "ts.any" }; body: Statement[] } | null; finally: Statement[] | null }
+  | { op: "try"; body: Statement[]; catch: { name: string | null; body: Statement[]; type?: never } | { name: string; type: { kind: "ts.unknown" } | { kind: "ts.any" }; body: Statement[] } | { pattern: BindingPattern; type: { kind: "ts.any" }; body: Statement[]; name?: never } | null; finally: Statement[] | null }
   | { op: "break" } | { op: "continue" }
 ) | OpaqueStatement;
 /** LIRA-102: typeOnly marks `type` on one imported name (TypeScript only). */

@@ -1516,6 +1516,7 @@ function checkPass(body, report, { python = false, printTypes = null, indexTypes
         let after = afterTry ?? before;
         if (node.catch) {
           const caught = new Map();
+          if(Object.hasOwn(node.catch,"pattern"))error("unsupported-catch-pattern","Native catch patterns require checked TypeScript source.");
           const name = node.catch.name;
           if (name) {
             reserved(name, node, path);
