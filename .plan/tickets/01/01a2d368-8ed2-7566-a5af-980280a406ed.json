@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d368-8ed2-7566-a5af-980280a406ed",
+  "number": 381,
+  "title": "Convert the import.mjs residue to strict TypeScript",
+  "kind": "task",
+  "description": "# Before\ntools/bidirectional/import.mjs is the remaining 498-line JavaScript reader residue. It orchestrates importTypeScript and analyze(), and still owns binding, parameter, and duplicate-symbol helpers.\n\n# After\nThe residue is strict .mts. import.mts stays an orchestrator. Binding and parameter helpers live in a named module. No module is over about 400 lines. import.mjs is deleted. Serve and pack still expose the staged import.mjs sibling. Goldens stay byte-identical. LIRA-341 closes with this conversion.\n\n# Why\nLead decision 2027-01-01: convert the import.mjs residue as the last LIRA-341 child after reader-strict-proofs.mjs is gone.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [
+    "implement"
+  ],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "The reader split is unfinished while the orchestrator remains authored JavaScript, and LIRA-353 cannot remove allowJs while that residue exists.",
+  "acceptance": [
+    {
+      "text": "import.mjs is deleted and the orchestrator is strict import.mts",
+      "met": false
+    },
+    {
+      "text": "Binding and parameter helpers live in a named strict .mts module",
+      "met": false
+    },
+    {
+      "text": "No converted reader module is over about 400 lines",
+      "met": false
+    },
+    {
+      "text": "existing reader tests pass and goldens stay byte-identical",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/import.mjs",
+    "tools/bidirectional/import.mts"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T22:39:34.610Z",
+  "updatedAt": "2027-01-01T22:39:45.141Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T22:39:44.758Z",
+    "expiresAt": "2027-01-01T23:39:44.758Z"
+  }
+}

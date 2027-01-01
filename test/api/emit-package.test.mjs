@@ -92,10 +92,15 @@ test("repository pack emit stages public declarations and no authored .mts", () 
   assert.doesNotMatch(packed, /from ["']\.\/[^"']+\.mts["']/);
   const reader = readFileSync(join(stage, "tools/bidirectional/import.mjs"), "utf8");
   assert.match(reader, /from ["']\.\/reader-helpers\.mjs["']/);
+  assert.match(reader, /from ["']\.\/reader-bindings\.mjs["']/);
   assert.doesNotMatch(reader, /\.mts["']/);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/import.mts")), false);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-bindings.mjs")), true);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-bindings.mts")), false);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-helpers.mjs")), true);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-helpers.mts")), false);
-  assert.match(reader, /from ["']\.\/reader-types\.mjs["']/);
+  const bindings = readFileSync(join(stage, "tools/bidirectional/reader-bindings.mjs"), "utf8");
+  assert.match(bindings, /from ["']\.\/reader-types\.mjs["']/);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-types.mjs")), true);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-types.mts")), false);
   assert.match(reader, /from ["']\.\/reader-expressions\.mjs["']/);
