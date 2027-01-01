@@ -39,7 +39,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   assert.ok(actual.files.some(file => file.path === "api/plugin.mjs"));
   assert.ok(actual.files.some(file => file.path === "api/plugin.d.mts"));
   const checkout = JSON.parse(node(root, npm, "pack", "--json", "--ignore-scripts", "--dry-run", "--pack-destination", out))[0];
-  assert.equal(checkout.files.some(file => file.path === "api/plugin.mjs" || file.path === "api/plugin.d.mts" || file.path.endsWith(".mts")), false);
+  assert.equal(checkout.files.some(file => file.path === "PACK.md"), true);
+  // npm pack always includes the declared bin. Other tools/*.mjs must stay out.
+  assert.deepEqual(checkout.files.map(file => file.path).filter(path => path.startsWith("tools/") && path.endsWith(".mjs")), ["tools/lira.mjs"]);
+  assert.equal(checkout.files.some(file => file.path.startsWith("api/") || file.path.endsWith(".mts")), false);
 
   const portable = temp();
   install(portable, tarball, "--omit=optional");

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d28e-6564-7361-aa73-1648365c5b41",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Lead decision 2027-01-01: (1) Close LIRA-336 on met tsconfig acceptance; allowJs removal moves to LIRA-353; replace LIRA-336 blocks on 341/348/355 so the reader split is unblocked. (2) Checkout pack guard: root files so a checkout pack contains only PACK.md pointing to npm run emit:package; emit-package writes the real allowlist into .pack/package.json; add npm run pack:package; test:package fails if checkout pack contains tools/*.mjs. No pre/post hooks. Track as a small ticket under LIRA-333.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:41:17.156Z"
+}

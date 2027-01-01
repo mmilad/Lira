@@ -5,26 +5,28 @@
   "title": "Replace hand-written public declarations with generated types",
   "kind": "task",
   "description": "# Before\napi/*.d.mts are authored next to api/*.mjs. A negative exhaustiveness test extends the IR union in memory.\n\n# After\nPublic types are generated from TypeScript source in the staging emit (LIRA-338). Convert ir.d.mts with api source (LIRA-340), then generate declarations. Keep the D050 missing-variant compile-error control against the new source.\n\n# Why\nDeclarations must not drift. Generation cannot precede the TypeScript source.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:16.415Z",
-  "updatedAt": "2027-01-01T18:30:46.790Z",
+  "updatedAt": "2027-01-01T18:41:16.275Z",
   "why": "D050 already warned that declaration files can drift from runtime; that is the bug this campaign exists to close.",
   "acceptance": [
     {
       "text": "No hand-maintained public .d.mts beside TypeScript source",
-      "met": false
+      "met": true
     },
     {
       "text": "Installed consumers still typecheck against the public exports",
-      "met": false
+      "met": true
     },
     {
       "text": "IR discriminated unions remain exhaustive at the public boundary",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -42,24 +44,27 @@
   "todos": [
     {
       "text": "Confirm no authored api/*.d.mts remain",
-      "met": false
+      "met": true
     },
     {
       "text": "Confirm staged pack emits generated public .d.mts",
-      "met": false
+      "met": true
     },
     {
       "text": "Confirm installed consumer typecheck",
-      "met": false
+      "met": true
     },
     {
       "text": "Confirm IR exhaustiveness against api/ir.mts",
-      "met": false
+      "met": true
     }
   ],
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T18:30:46.588Z",
-    "expiresAt": "2027-01-01T19:30:46.588Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged PR #492 into ts-source at 8ab1d29. No authored api/*.d.mts. Staged pack emits generated public .d.mts. Installed consumers typecheck in test:package. IR exhaustiveness reads api/ir.mts.",
+    "commits": [
+      "8ab1d2931319ffb9e4f57b7babaf91ee7d3c968c"
+    ]
+  },
+  "completedAt": "2027-01-01T18:41:16.275Z"
 }
