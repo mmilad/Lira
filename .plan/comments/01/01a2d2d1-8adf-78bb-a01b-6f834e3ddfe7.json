@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2d1-8adf-78bb-a01b-6f834e3ddfe7",
+  "ticketId": "01a2d1b2-efaa-792d-ace2-4bc65e13fbec",
+  "body": "Team handoff | review | Claude | lead | next: review PR #498. Branch cursor/lira-343-reader-expressions-e53f at a57edef83f4ce5742fdfd31c82a285c2ed8b61c6. Extracted expression and call walkers into reader-expressions.mts. Goldens byte-identical. npm test exit 0. Do not merge from this checkout.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:54:37.663Z"
+}

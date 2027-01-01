@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2bf-6c0e-7057-8a62-299a07beacdd",
+  "ticketId": "01a2d1b2-efaa-792d-ace2-4bc65e13fbec",
+  "body": "Team handoff | implement | Claude | pending review | next: extract expression and call walkers into reader-expressions.mts. Goldens must stay byte-identical. One unstacked PR against ts-source.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:34:50.126Z"
+}
