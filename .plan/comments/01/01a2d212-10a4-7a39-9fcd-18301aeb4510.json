@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d212-10a4-7a39-9fcd-18301aeb4510",
+  "ticketId": "01a2d1b2-4d32-7929-b758-f12b9a8f748e",
+  "body": "Team handoff | implement | Cursor | pending review | next: record D050 successor on lira-334/supersede-d050 from ts-source 75e3763. Owner accepted LIRA-333 on 2027-01-01. This slice writes the decision-log successor only; campaign-end criteria stay open.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:25:28.996Z"
+}

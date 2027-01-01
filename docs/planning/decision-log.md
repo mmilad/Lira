@@ -426,11 +426,25 @@ Accepted 2026-12-18 for LIRA-17. Use the [conversion contract](../conversion-api
 
 ## D050 — Check the runtime incrementally
 
-Accepted 2026-12-18 for LIRA-18. Maintain discriminated IR unions in api/ir.d.mts. Use strict TypeScript checking on selected JavaScript modules. The expression renderer uses an exhaustive switch. A test extends the union in memory and requires a compile error at the missing branch. No fixture output changes.
+- **Status**: superseded
+- **Scope**: project
+- **Date**: 2026-12-18
+- **Decision**: Accepted 2026-12-18 for LIRA-18. Maintain discriminated IR unions in api/ir.d.mts. Use strict TypeScript checking on selected JavaScript modules. The expression renderer uses an exhaustive switch. A test extends the union in memory and requires a compile error at the missing branch. No fixture output changes.
 
 Declaration files alone can drift away from runtime behavior. The pilot checks the real visitor while preserving direct ESM execution in Node and the browser worker. A full TypeScript source migration would require JS emission for browsers, generated package assets and either a build or a second authoring path. These costs can wait. Ship declarations next to the JS modules and verify the installed consumer.
 
 Extend checking in order to the operations visitor, statement emitters, source adapter and parser. Keep negative type controls alongside runtime goldens. Revisit emitting JS from TypeScript when several modules need the same annotations or the package needs a build for another reason.
+- **Rationale**: The incremental declaration-file path kept Node and the playground worker on authored ESM with no emit, at the cost of a second hand-written type surface.
+- **Follow-up**: Superseded by **D130** after milad accepted LIRA-333 on 2027-01-01. Keep the missing-variant compile-error control. Authoring, pack emit and playground serve now follow D130.
+
+## D130 — Author Lira in TypeScript and emit for pack and serve
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-01
+- **Decision**: Lira is authored as TypeScript. Source modules use `.mts` with explicit `.mts` specifiers. The repository `tsconfig.json` typechecks Lira and never feeds `compileUnit` or `resolveProject`. Packed artifacts are staged emit of `.mjs` plus generated `.d.mts` through an explicit pack script, with no prepack hook and no committed generated JavaScript. Local playground serve transpiles TypeScript in memory so a manual build is unnecessary. The isolated input compiler host stays frozen: user TypeScript is still compiled as virtual `input.ts` with the pinned ES2022 library only. Campaign work lands on `ts-source`; `develop` receives one campaign pull request after `npm test`, package, playground and typecheck pass. GitHub exact integration stays `workflow_dispatch` (LIRA-364). No npm publish during the campaign.
+- **Rationale**: milad accepted LIRA-333 on 2027-01-01. D050 deferred a TypeScript source migration because emit, pack and a second authoring path looked more expensive than hand-written declarations. Those declarations can drift from runtime, and the repository now needs one typed source of truth. On-the-fly serve emit and staged pack emit replace D050's no-emit constraint without changing how foreign TypeScript is parsed.
+- **Follow-up**: LIRA-336 still records the written `.mts` specifier policy and `@types/node` verification-gate succession. LIRA-337 owns serve transpile. LIRA-338 owns pack emit. LIRA-340 is the first public `.mts` conversion. LIRA-352 updates architecture and conversion docs. Keep `compiler.mjs` input-host options unchanged.
 
 ## D051 — Validate data at the public boundary
 
