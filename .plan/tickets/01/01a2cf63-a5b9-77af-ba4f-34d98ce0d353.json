@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cf63-a5b9-77af-ba4f-34d98ce0d353",
+  "number": 316,
+  "title": "Model bounded native comma return expression (EXPR-05)",
+  "kind": "task",
+  "description": "Bounded P1 EXPR-05.comma genuine native analysis gap, independent preflight exact actual merged develop d21a7ad018a25808f1906848d3d8cb4db4f0c70d/tree bb60a482a74a0f42ec138ba89a83f0c3e77f4122 after G132. Row inventory_pending, 223/298 declared, P0 315/437 missing122. Authored `export let hits=0;function bump(n:number){hits+=n;return 0;}export function read(n:number){return (bump(n),n);}` TS5.9.3 Node24.24: v2 and strict v3 roundTrip true. Original native BinaryExpression CommaToken [99,108) text bump(n),n currently opaque at /body/2/body/0/value; call [99,106), comma [106,107), right own formal [107,108), callee [99,103), arg [104,105), actual compiler same-file bump signature/declaration and own formal identity, dx[]. Reprint [138,147) dx[], no nested links and only opaque op; real call/read evidence lost for Recognizer. Original/reprint authored ES2015/ES2022 CommonJS no transpile dx, hits0→read3=3/hits3→read4=4/hits7; distinct left return0 (or n+10) must be discarded. Throw variant propagates boom after side effect exactly once (0→boom/3→boom/7). Missing callee opaque original dx2304 [99,106), inline comment, chained/nested comma opaque. Bare unparenthesized strict source currently refuses native AST change (ordinary reprint groups); preserve its existing strict refusal and historical v2/v3 opaque checked JSON/IR, links, exact grouped emission and observed source map behavior (do not claim old all v2 source-free map if not true). Both portable targets block opaque syntax. Existing `for(let i=0,j=0;i<n;i++,j++)` has separate comma list model and actual call `bump(n,n)` ordinary args, plain `(n)` ref; these must not turn into sequence expressions.\nProduct scope: native-only checked model of one explicitly grouped binary comma, top-level ordinary named synchronous nongeneric function with one required explicitly numeric own formal, one direct return of `(helper(n),n)` with same unique own formal argument/right, actual direct earlier ordinary same-file modeled helper and compiler-resolved signature/identity, actual clean compiler owner, no nested/chained/comment-bearing/diagnosed/arbitrary call sites. Structured true left call and right own ref, exact source spans incl actual compiler comma operator if supported by existing model, ordered left call/read then right read and runtime discards left value, preserves grouping, throw propagation and effects; no synthetic refs or broad expression grammar/precedence redesign. Native-only checked text and children, no arbitrary execution, no new SDK, positive portable or other language. Checked new v2/v3 JSON must regenerate/reparse; hostile extra fields/text/operand mismatch/v1/forged mixed or wrong-owner refuse, source-free new mapping no fabricated originating range, old mode exact proof for historical opaque v2/v3. Positive original/reprint and explicitly grouped strict raw AST parity only if actually proven; no generic parentheses claim. One bounded table-driven authored compiler/runtime/exchange fixture plus small sealed negative control as needed; test return right differs from helper result and thrown helper stops right value, no externally sourced execution. Preserve existing for-clause and argument handling and unrelated pins. Independent product then measured immutable schema successor only if actual stale pins, exact schema54 prior history173/current24/manifest17 receipts49+12 and six fixed proof digests, matrix-only EXPR-05.comma finite measured axes 223→224 if actually proven, P0 unchanged; exact G133 trusted main real Chrome installed Node/Deno package strict gate and independent reviewed plan-only closure/expected-head develop merge. Main/preview stable; no public SDK or broad readiness.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizer should see the actual evaluated left call and right value instead of opaque code without discarding effects.",
+  "acceptance": [
+    {
+      "text": "Measure exact pre-edit opaque positive and excluded comma shapes",
+      "met": false
+    },
+    {
+      "text": "Model only bounded explicitly grouped native comma expression with real left/right children and compiler identities, preserve historical opaque replay",
+      "met": false
+    },
+    {
+      "text": "Verify actual original/reprint compiler spans, links and runtime order/right return/throw, strict grouped and hostile controls",
+      "met": false
+    },
+    {
+      "text": "Independently verify exact product, measured pin and single matrix row without readiness inflation",
+      "met": false
+    },
+    {
+      "text": "Exact strict G133 hosted gate, independent review, Plantool valid/check0 and reviewed expected-head develop merge",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T03:55:43.929Z",
+  "updatedAt": "2027-01-01T03:55:43.929Z"
+}
