@@ -5,7 +5,7 @@
   "title": "Extract returned and block arrow proofs",
   "kind": "task",
   "description": "# Before\nBare returned arrows, returned-arrow conditionals, block/rest arrows and generic conditional returns remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -27,5 +27,10 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:06:53.872Z",
-  "updatedAt": "2027-01-01T21:07:39.293Z"
+  "updatedAt": "2027-01-01T21:29:06.405Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T21:29:06.238Z",
+    "expiresAt": "2027-01-01T22:29:06.238Z"
+  }
 }

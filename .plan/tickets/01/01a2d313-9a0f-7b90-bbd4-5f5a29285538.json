@@ -5,32 +5,38 @@
   "title": "Extract strict expression and primitive-site proofs",
   "kind": "task",
   "description": "# Before\nStrict expression, default, and primitive expression-site proofs remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order after shared helpers.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "why": "Expression grouping and primitive initializer sites are one proof family.",
   "acceptance": [
     {
       "text": "Expression and primitive-site proofs live outside reader-strict-proofs.mjs",
-      "met": false
+      "met": true
     },
     {
       "text": "no new module exceeds about 400 lines",
-      "met": false
+      "met": true
     },
     {
       "text": "existing strict tests pass and goldens stay byte-identical",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:06:46.927Z",
-  "updatedAt": "2027-01-01T21:17:30.300Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T21:17:30.146Z",
-    "expiresAt": "2027-01-01T22:17:30.146Z"
-  }
+  "updatedAt": "2027-01-01T21:29:05.845Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #505 at 40c0fbb3eab3c0ecda837f5d2d59db73c04deba6. Expression proofs live in reader-strict-expressions.mts. Primitive-site proofs live in reader-strict-primitive-sites.mts. reader-strict-proofs.mjs shrunk to 2093 lines. Goldens byte-identical. npm test exit 0 on 8501f95.",
+    "verifiedBy": "npm test exit 0 on 8501f95; GitHub branch-name check passed on lira-374/strict-expression-proofs at 8d5525f; lead merged #505 at 40c0fbb",
+    "commits": [
+      "40c0fbb3eab3c0ecda837f5d2d59db73c04deba6"
+    ]
+  },
+  "completedAt": "2027-01-01T21:29:05.512Z"
 }
