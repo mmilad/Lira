@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d231-2ae1-77e2-a2b2-dec3a9f37646",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Lead review 2027-01-01 on PR #487: generate .d.mts for converted .mts (D130), add specifier-rewrite test, keep emit small. Reopened until those land. SDK conformance remains a campaign-end check (Node 24.22.3 + Deno 2.9.10).",
+  "author": "Claude",
+  "createdAt": "2027-01-01T16:59:27.329Z"
+}

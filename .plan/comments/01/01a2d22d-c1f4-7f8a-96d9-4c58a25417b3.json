@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d22d-c1f4-7f8a-96d9-4c58a25417b3",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Team handoff | implement | Cursor | pending review | Explicit emit:package writes gitignored .pack with staged .mjs and copied .d.mts, then test:package packs that tree. No prepack hook. Generated JS is not committed. Checks: npm run test:package pass after priming the offline npm cache; typecheck exit 0; verification-gate 8/8. SDK conformance not run: this VM is Node 24.24.0 and has no Deno binary; the suite pins Node 24.22.3 and Deno 2.9.10.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:55:43.860Z"
+}

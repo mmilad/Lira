@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d23a-86f2-7217-ad6a-81a7118ad2a2",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Team handoff | implement | Claude | pending review | next: Lead review PR #487. Merged ts-source 6039dd7. Pack emit now generates .d.mts for converted api/*.mts, rewrites .mts specifiers, and fails if declarations are missing or types are broken. Checks: emit-package 4/4; typecheck 0; verification-gate 8/8; isolation 2/2; branch-name 3/3; playground 10/10; test:package pass. SDK conformance remains a campaign-end check.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T17:09:40.722Z"
+}

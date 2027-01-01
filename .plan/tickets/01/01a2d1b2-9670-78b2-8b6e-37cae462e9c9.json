@@ -5,22 +5,24 @@
   "title": "Emit package artifacts with an explicit pack script",
   "kind": "task",
   "description": "# Before\npackage.json exports point at authored api/*.mjs and api/*.d.mts. Exact integration is workflow_dispatch. Pack tests use npm pack --ignore-scripts.\n\n# After\nGit source is .mts. An explicit emit script writes staged .mjs plus generated .d.mts, then pack uses that tree. No prepack hook. No push-to-main or merge-to-main auto-build (LIRA-363 / LIRA-364). Exact integration stays workflow_dispatch. Generated JS is not committed. No npm publish.\n\n# Why\nOwner 2027-01-01: manual GitHub trigger. Emit still exists for pack and tests.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:11.792Z",
-  "updatedAt": "2027-01-01T16:53:26.383Z",
+  "updatedAt": "2027-01-01T17:09:40.919Z",
   "why": "The installed tarball must remain a working ESM package while the git source becomes TypeScript.",
   "acceptance": [
     {
       "text": "Staging emit then pack of the staged tree",
-      "met": false
+      "met": true
     },
     {
       "text": "no reliance on prepack",
-      "met": false
+      "met": true
     },
     {
       "text": "Packed exports remain ESM .mjs plus generated .d.mts",
@@ -28,7 +30,7 @@
     },
     {
       "text": "no npm registry publish",
-      "met": false
+      "met": true
     },
     {
       "text": "test:package and SDK conformance pass including --omit=optional, CLI, strict TS consumer, Node and Deno",
@@ -36,21 +38,32 @@
     },
     {
       "text": "generated JS is not committed to git",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing lira-exact-integration.yml stays manual workflow_dispatch",
-      "met": false
+      "met": true
     },
     {
       "text": "pack emit is an explicit script, not a push-to-main trigger",
-      "met": false
+      "met": true
     }
   ],
   "files": [
-    ".github",
-    "package.json",
-    "test/package.test.mjs"
+    "tools/emit-package.mjs",
+    "tools/emit-mts.mjs",
+    "tools/emit-declarations.mjs",
+    "test/api/emit-package.test.mjs",
+    "test/package.test.mjs",
+    "package.json"
   ],
-  "size": "m"
+  "size": "m",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T16:59:26.942Z",
+    "expiresAt": "2027-01-01T17:59:26.942Z"
+  },
+  "outcome": {
+    "summary": "Explicit emit:package stages .mjs plus .d.mts into gitignored .pack and test:package packs that tree. No prepack. SDK conformance remains pending on the pinned Node/Deno pair."
+  }
 }

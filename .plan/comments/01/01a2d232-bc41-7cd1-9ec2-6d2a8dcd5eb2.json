@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d232-bc41-7cd1-9ec2-6d2a8dcd5eb2",
+  "ticketId": "01a2d232-9213-7c40-9acb-8673c7faafa7",
+  "body": "Lead 2027-01-01: this pre-existing waitForFunction vs CSP unsafe-eval failure must be green before the LIRA-333 campaign merges. Tracked here under LIRA-333.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T17:01:10.081Z"
+}
