@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d075-d14e-7cd8-9d8b-1d45cd8bb48a",
+  "number": 325,
+  "title": "Consolidate native P0 import alias and namespace evidence (MOD-01)",
+  "kind": "task",
+  "description": "Evidence-only coherent P0 MOD-01 cohort on actual develop 53aa595cfc358a056beab18078958182c4582e0c after G142; P0 357/437, declared227/298. Independent preflight approves 8 finite missing axes across three existing rows from seven named assertions, independent six non-runtime selectors6/6 and root exact all seven7/7 no skips incl authored runtime. (1) MOD-01.emitted-js-mjs structuredIr via `whole-clause, per-item, aliased and namespace type imports keep their exact form`, test/api/type-imports.test.mjs historical b6b3bec27c6ad255aeabe987e71b2aa3b42f3bdf/blobc45ba6b81ec9da6170e506ae8d27dad7553d7f30 exact import op/body/style/named/type-only .js source strings, not generalized declaration resolution. lexicalLinks via `a .js specifier links to its explicit .ts source and exported declaration`, test/api/project-esm.test.mjs historical f2e8d49b3f044a406517a1d9a57a8cb8d339ef17/blobd629ca9ebdd580c6c07007be94987fb47e0f1ab8, linked checks actual modules.main.links id to /body/0/items/0, exact target function op/kind/name/export and distinct project edge .js→.ts. Also `.mjs` missing-provider per-unit lexicalLinks/facts/nativeAst via `missing shorthand is unresolved with native TS18004, explicit alias and real external stay distinct`, test/api/shared-shorthand-bindings.test.mjs historical 80a7e1ba233ad95d7da6ea89222fcc79c7541f35/blob3b840704bff5a7f930a28ccad58044975fe6ce7f, actual import {x as imported} from ./dep.mjs, original/reprint complete raw child kinds and leaf canonical text equal, genuine checker ImportSpecifier and IR span /body/0/items/0, shorthand read at /body/1/body/0/value/fields/1/value, operations read asserted, TS2792 exact missing module, not executed/not resolved, shadowed x parameter distinct and no forward. Same exact literal supports MOD-01.named-import-alias lexicalLinks/facts. For emitted-js-mjs nativeAst additionally `P0 authored safe ESM cycle preserves live aliases, execution order and exact versus containing checker targets`, test/api/p0-authored-module-proof.test.mjs historical ccf185bf0764d1af48117780e8e2dee4c05d1d0a/blobabb2a4eb299ecf7ddc55a2bb9881e52c4485cd9b, actual rawTree equality in .mts source with .mjs imports before authored ESM execution, prior G142 verified. (3) MOD-01.namespace-import sourceSpans via `noncanonical module token retains exact source span and value, canonical path unchanged`, test/api/module-spelling.test.mjs historical abb67775dc22cd1693501e955c3ab5bb4f506702/blobb98260229fbd0ac944504359ed76c14fb6909a83 exact import * as ns from './dep'; /body/0/sourceSpelling original and generated quoted specifier not namespace alias token. nativeDiagnostics via same fixture `extensionless module specifiers preserve raw project diagnostic excerpts in both resolution modes` for same namespace exact 2834/2835 raw/canonical diagnostic equal both modes, no asserted namespace binding validity; plus `native compiler terminal origins and conservative cycle outcomes match on original and checked reprint maps`, test/api/native-module-cycles.test.mjs historical c9ecd00d4dfdf4561737c8035ef8d67a064bf534/blob1f52c223fc945b4d93618e1df0ea74b356f1fb36 namespace cycle use.ts actual ordinary namespace import zero diagnostics original/reprint, module relation no fabricated declarations. Withhold namespace lexical/facts/nativeAst/runtime, project namespace links and transpile not proof. Compiler modes per-unit compileUnit ES2022/ESNext Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; module spelling measureProject NodeNext default packageType module verbatim false both legacy and explicit NodeNext-declarations; cycles actual NodeNext/NodeNext ES2022 strict/noEmit/skipLibCheck/types[]/lib.es2022.d.ts allowJs=false/libReplacement=false/allowImportingTsExtensions=false legacy resolution supplied package.json module verbatim default false. project-esm virtual-only, no native checker proof for that literal; shared shorthand actual compiler identity/operations no execution unresolved. P0 safe cycle compiler NodeNext-declarations NodeNext/NodeNext ES2022 strict etc, verbatim default false; rawTree actual TS createSourceFile ES2022 ScriptKind.TS, authored runtime transpile explicit NodeNext ES2022 strict verbatim true. No overlapping ticket. Preserve prior evidence and other295 rows, only matrix JSON and MD. P0 357→365/437 missing80→72, declared227/298 unchanged. No product, tests, receipts, pins, readiness/attestation, SDK or generalized project claim. Independent exact review and trusted manual G143 full1410 no skipped, same package/pins/actual49/6, one reviewed plan-only closure and expected-head develop merge; main/preview untouched. Follow-up after closure: one targeted authored combined import fixture for namespace 4 still-missing axes with actual compiler token/receiver, lexical/facts, rawTree and isolated actual runtime (load-once, live alias and receiver behavior); missing/opaque controls and shadowing. No new tests in this ticket.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizer needs correct local alias and import identity versus separate project resolution, plus exact compiler diagnostics. Reuse existing named assertions systematically.",
+  "acceptance": [
+    {
+      "text": "Independently verify seven historical literal assertions and actual compiler mode",
+      "met": false
+    },
+    {
+      "text": "Add only eight finite required axes to three existing rows preserve all other evidence",
+      "met": false
+    },
+    {
+      "text": "Validate matrix/P0 report and unchanged product test and receipt inventory",
+      "met": false
+    },
+    {
+      "text": "Independent exact candidate review and strict hosted G143 verification",
+      "met": false
+    },
+    {
+      "text": "Reviewed plan-only closure Plantool valid/check0 and exact develop integration",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T08:55:11.949Z",
+  "updatedAt": "2027-01-01T08:55:11.949Z"
+}
