@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d348-1332-7337-b720-fe787b858464",
+  "ticketId": "01a2d313-ebb1-7037-91dc-31b10073bef0",
+  "body": "Merged in PR #508 at f51f1032f202ffda5f9ac2867e42bec1394854de. Control-flow guard and loop proofs live in reader-strict-guards.mts and reader-strict-loops.mts. reader-strict-proofs.mjs shrunk to 1067 lines. Goldens byte-identical. npm test exit 0 on 8bb289a.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:04:05.810Z"
+}
