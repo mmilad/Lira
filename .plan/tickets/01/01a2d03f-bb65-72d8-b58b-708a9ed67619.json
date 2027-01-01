@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d03f-bb65-72d8-b58b-708a9ed67619",
+  "number": 323,
+  "title": "Consolidate native P0 alias, ambiguity and type-star evidence (MOD-03)",
+  "kind": "task",
+  "description": "Evidence-only coherent P0 MOD-03 cohort on merged develop c8eb0c0c93f5e46f0c1ecebf3328e62118eddbcb after G140; declared227/298 P0 336/437. Independent preflight approves 7 finite axes across three existing rows from three literal named assertions. MOD-03.ambiguity parseValidation/sourceSpans: native compiler terminal origins and conservative cycle outcomes match on original and checked reprint maps, test/api/native-module-cycles.test.mjs historical c9ecd00d4dfdf4561737c8035ef8d67a064bf534/blob1f52c223fc945b4d93618e1df0ea74b356f1fb36. phases checked roundTrip.ok on every original file; only ambiguity submaps two competing star routes TS2308, recovered y.ts native declaration span and no verified selection; duplicate terminal TS2323/2393 two native a.ts declaration spans, no virtual link. MOD-03.local-export-alias sourceSpans/nativeProjectResolution/nativeDiagnostics: ordinary runtime default imports preserve local alias identity and only proven default targets while old checked documents replay, test/api/runtime-default-import.test.mjs historical db157b2f4f68e5fcb120f04691c982d6d703a517/blobab480d3390d88de745e42d881a041b643876c148. Authored function sum plus export {sum as default}, app ordinary default import run, exact native sum declaration /body/0 and importer run range original/generated, own checker comparison, zero diagnostics both phases; controls no-default/missing/opaque; no local export specifier own range or generalized alias span/lexical identity claim. MOD-03.star-reexport nativeAst/runtimeSemantics: P0 declaration-only type star cycle keeps genuine terminal spans and emits no runtime dependency, test/api/p0-authored-module-proof.test.mjs historical ccf185bf0764d1af48117780e8e2dee4c05d1d0a/blobabb2a4eb299ecf7ddc55a2bb9881e52c4485cd9b. Exact declaration-only export type * two-file cycle, no runtime dependency, app actual ESM result7; raw AST tree every source/reprint using real TS createSourceFile ES2022 ScriptKind.TS, no ambiguity runtime or value-star claim. Root selected3/3 no skips (independent read-only executor EROFS only temp runtime; historical artifact and root fresh authored runtime1/1, independent gate required). Historical fixture blobs match actual merged HEAD. Mode all per-unit roundTrip compileUnit ES2022/ESNext moduleDetection Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; actual compareNativeImports NodeNext/NodeNext ES2022 strict/noEmit/skipLibCheck/types[]/lib.es2022.d.ts allowJs=false/libReplacement=false/allowImportingTsExtensions=false; ambiguity legacy resolution supplied package.json type module verbatimModuleSyntax default false; local default alias legacy .mts explicit verbatimModuleSyntax=true; type-star NodeNext-declarations verbatimModuleSyntax default false, authored runtime transpile NodeNext/NodeNext ES2022 strict verbatimModuleSyntax=true, no emission/provision of .d.mts. Withhold broader named/namespace raw AST, ambiguity structuredIr/nativeAst, cycles structuredIr, all unresolved lexical/facts unless direct assertions; no virtual graph ↔ lexical or transpile ↔ runtime conflation. No overlapping active ticket. Preserve all earlier evidence and other295 rows, only matrix JSON and MD. P0 336→343/437 missing101→94, declared227/298 unchanged. No product, tests, receipts, pins, readiness/attestation, SDK or generalized project claim. Independent exact review and trusted manual G141 full1410 no skipped, same package/pins/actual49/6, one reviewed plan-only closure and expected-head develop merge; main/preview untouched.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizers cross-file analysis needs conservative ambiguity and exact alias targets; reuse existing tests and separate declaration-only runtime behavior.",
+  "acceptance": [
+    {
+      "text": "Independently verify historical literal assertions and actual compiler mode",
+      "met": false
+    },
+    {
+      "text": "Add only seven finite required axes to three existing rows, preserve all other evidence",
+      "met": false
+    },
+    {
+      "text": "Validate matrix/P0 report and unchanged product, test and receipt inventory",
+      "met": false
+    },
+    {
+      "text": "Independent exact candidate review and strict hosted G141 verification",
+      "met": false
+    },
+    {
+      "text": "Reviewed plan-only closure, Plantool valid/check0 and exact develop integration",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T07:56:07.396Z",
+  "updatedAt": "2027-01-01T07:56:07.396Z"
+}
