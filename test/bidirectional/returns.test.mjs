@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { preview, previewJSON } from "../../playground/preview.mjs";
 import { emit, importDSL, importTypeScript, roundTrip } from "../../tools/bidirectional/index.mjs";
-import { printDSL } from "../../tools/bidirectional/dsl.mts";
+import { printDSL } from "../../tools/bidirectional/dsl.mjs";
 
 const unit = expression => 'module math\n\ndefine function f(x: number) -> number\n  return ' + expression;
 
