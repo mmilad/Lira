@@ -212,7 +212,7 @@ export function computationType(context: TypeReadContext, n: import("typescript"
         reject(token,"Unknown mapped modifier");
       };
       const readonly=modifier(n.readonlyToken,K.ReadonlyKeyword),optional=modifier(n.questionToken,K.QuestionToken);
-      value={kind:"ts.mapped",binder:{name:binder.name,constraint:binder.constraint!},...(readonly?{readonly}:{}),...(n.nameType?{nameType:part(n.nameType)}:{}),...(optional?{optional}:{}),value:part(n.type!)};
+      value={kind:"ts.mapped",binder:binder as { name: string; constraint: TypeRef },...(readonly?{readonly}:{}),...(n.nameType?{nameType:part(n.nameType)}:{}),...(optional?{optional}:{}),value:part(n.type!)};
     }
   }
   const spelling=emitTsType(value);
