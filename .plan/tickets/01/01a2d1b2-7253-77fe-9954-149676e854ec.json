@@ -11,28 +11,28 @@
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:02.547Z",
-  "updatedAt": "2027-01-01T15:37:20.499Z",
+  "updatedAt": "2027-01-01T16:50:58.477Z",
   "why": "Without a repo typecheck, converting files to TypeScript cannot be proven and agents will keep untyped JavaScript.",
   "acceptance": [
     {
       "text": "Committed tsconfig(s) target NodeNext, strict, ES2022 for authored Lira",
-      "met": false
+      "met": true
     },
     {
       "text": "npm script typecheck runs tsc --noEmit with lockfile TypeScript 5.9.3",
-      "met": false
+      "met": true
     },
     {
       "text": "Source extension policy is .mts with explicit specifiers",
-      "met": false
+      "met": true
     },
     {
       "text": "Node 24 can run tests without a prior emit",
-      "met": false
+      "met": true
     },
     {
       "text": "The config does not alter compileUnit / project-gate options for user input",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -43,7 +43,7 @@
   "todos": [
     {
       "text": "Start allowJs only as a bridge",
-      "met": false
+      "met": true
     },
     {
       "text": "remove it before LIRA-353",

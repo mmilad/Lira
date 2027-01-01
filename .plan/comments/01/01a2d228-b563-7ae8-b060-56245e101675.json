@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d228-b563-7ae8-b060-56245e101675",
+  "ticketId": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "body": "Lead decision 2027-01-01: option A. Add @types/node in this remaining LIRA-336 slice with verification-gate succession before LIRA-340. Decision LIRA-367. Trusted-main CI LOCK_SHA succession is follow-up LIRA-370 and does not block ts-source.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:50:12.963Z"
+}

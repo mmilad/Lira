@@ -13,7 +13,7 @@
     "rewriteRelativeImportExtensions": true,
     "allowJs": true,
     "checkJs": false,
-    "types": [],
+    "types": ["node"],
     "noUncheckedSideEffectImports": true
   },
   "include": ["api/**/*.mjs", "api/**/*.d.mts", "api/**/*.mts", "tools/**/*.mjs", "tools/**/*.mts", "playground/**/*.mjs", "playground/**/*.mts"],

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d228-a0c8-7c99-af0a-12c1826401d2",
+  "number": 367,
+  "title": "When should @types/node be added for LIRA-336 authoring typecheck?",
+  "kind": "decision",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "why": "Lead decision 2027-01-01: option A. Trusted-main LOCK_SHA succession is a follow-up and does not block ts-source.",
+  "decision": {
+    "owner": "agent",
+    "criteria": [],
+    "chosen": "01a2d228-a0e5-768c-8270-f0ed6edf60eb",
+    "rationale": "Lead decision 2027-01-01: add @types/node in the remaining LIRA-336 slice with verification-gate succession from five packages to the new lock, before LIRA-340. Trusted-main CI LOCK_SHA succession does not block ts-source.",
+    "decidedBy": "Cursor",
+    "decidedAt": "2027-01-01T16:50:12.708Z",
+    "cancelled": [
+      "01a2d228-a100-73c4-b4ee-b954fbaedec1"
+    ]
+  },
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T16:50:07.688Z",
+  "updatedAt": "2027-01-01T16:50:12.709Z",
+  "completedAt": "2027-01-01T16:50:12.709Z"
+}
