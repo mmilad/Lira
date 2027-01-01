@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d31c-8b8a-7b82-88f2-3aaf6ed5b9e1",
+  "ticketId": "01a2d313-7d6c-7490-b966-0630e9129145",
+  "body": "Team handoff | review | Claude | pending lead review | next: lead reviews the LIRA-373 pull request. Do not merge from this agent.\nBranch lira-373/strict-shared-helpers at 1ce136147cbf23e62edf93415e952ff13f49d959. Shared strict helpers live in reader-strict-helpers.mts (83 lines). reader-strict-proofs.mjs is 2448 lines. Goldens byte-identical. npm test exit 0. This PR also publishes the LIRA-347 close and LIRA-373 through LIRA-380.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:16:33.034Z"
+}

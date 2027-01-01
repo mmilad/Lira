@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d311-e3a2-764b-adc7-7c268aed3d41",
+  "ticketId": "01a2d1b2-fa8f-79dd-9685-bc88da34a055",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: lead decides the residue conversion cut. Do not start the next ticket yet.\nMerged PR #503 into ts-source at 000f9a6cfa16eaad4925035e7c508d687a1afbf5. Label batch-review-pending.\nResidue on 000f9a6: import.mjs 498 lines, reader-strict-proofs.mjs 2503 lines.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:04:54.690Z"
+}

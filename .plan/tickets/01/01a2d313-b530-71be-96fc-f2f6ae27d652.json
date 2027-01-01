@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d313-b530-71be-96fc-f2f6ae27d652",
+  "number": 375,
+  "title": "Extract returned and block arrow proofs",
+  "kind": "task",
+  "description": "# Before\nBare returned arrows, returned-arrow conditionals, block/rest arrows and generic conditional returns remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "Returned arrows, block arrows and generic conditional returns share one owner-proof family.",
+  "acceptance": [
+    {
+      "text": "Returned and block arrow proofs live outside reader-strict-proofs.mjs",
+      "met": false
+    },
+    {
+      "text": "no new module exceeds about 400 lines",
+      "met": false
+    },
+    {
+      "text": "existing strict tests pass and goldens stay byte-identical",
+      "met": false
+    }
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T21:06:53.872Z",
+  "updatedAt": "2027-01-01T21:07:39.293Z"
+}

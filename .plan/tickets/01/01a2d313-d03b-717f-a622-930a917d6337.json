@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d313-d03b-717f-a622-930a917d6337",
+  "number": 376,
+  "title": "Extract call-site arrow proofs",
+  "kind": "task",
+  "description": "# Before\nOrdinary expression arrows, object record and predicate arrows, comparator arrows and each arrows remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "Ordinary, object, comparator and each arrows are call-site or initializer arrow proofs.",
+  "acceptance": [
+    {
+      "text": "Call-site arrow proofs live outside reader-strict-proofs.mjs",
+      "met": false
+    },
+    {
+      "text": "no new module exceeds about 400 lines",
+      "met": false
+    },
+    {
+      "text": "existing strict tests pass and goldens stay byte-identical",
+      "met": false
+    }
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T21:07:00.795Z",
+  "updatedAt": "2027-01-01T21:07:39.587Z"
+}

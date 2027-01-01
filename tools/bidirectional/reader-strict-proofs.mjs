@@ -4,6 +4,7 @@ import { primitive, simpleTypeParameters, type } from "./reader-types.mts";
 import { compilerComments, moduleMarker } from "./ts-source-trivia.mjs";
 import { TriviaRefusal, overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mjs";
 import { emitTsType } from "./ts-type-spelling.mjs";
+import { bindStrictHelpers } from "./reader-strict-helpers.mts";
 
 // Strict-profile proofs. Shared conversion state arrives on ctx.
 export function bindStrictProofs(ctx) {
@@ -34,48 +35,13 @@ export function bindStrictProofs(ctx) {
     constructorBinderMode, nestedCallbackBinderMode,
   } = profile;
   const expr = n => ctx.expr(n);
+  const {
+    strictIdentifier, strictOperator, strictPrefix, strictRootKind, strictSimpleReceiver, strictSyntax,
+    strictDefaultReferences, inDeclarationHeader, structurallyDiagnosedHeader, exactLibrarySymbol, competingGlobal,
+  } = bindStrictHelpers({ K, file, checker, diagnostics, bindingNames });
   // Strict native expression islands: only the regular operands of proven
   // ordinary expression sites participate. A receiver, assignment target,
   // default parameter, unsupported operator or nested callable is not a site.
-  const strictBinaryTokens=new Set(["+","-","*","/","<",">","<=",">=","===","!==","&&","||"]);
-  const strictIdentifier=(n) =>ts.isIdentifier(n)&&n.getText(file)===n.text;
-  const strictOperator=(n) =>ts.isBinaryExpression(n)&&strictBinaryTokens.has(n.operatorToken.getText(file));
-  const strictPrefix=(n) =>ts.isPrefixUnaryExpression(n)&&[K.ExclamationToken,K.MinusToken].includes(n.operator);
-  const strictRootKind=(n) =>strictOperator(n)||strictPrefix(n)||ts.isConditionalExpression(n)||ts.isParenthesizedExpression(n);
-  function strictSimpleReceiver(n){
-    return strictIdentifier(n)||n.kind===K.ThisKeyword||ts.isPropertyAccessExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&strictIdentifier(n.name)&&strictSimpleReceiver(n.expression);
-  }
-  function strictSyntax(n) {
-    if(strictOperator(n))return strictSyntax(n.left)&&strictSyntax(n.right);
-    if(strictPrefix(n))return strictSyntax(n.operand);
-    if(ts.isConditionalExpression(n))return strictSyntax(n.condition)&&strictSyntax(n.whenTrue)&&strictSyntax(n.whenFalse);
-    if(ts.isParenthesizedExpression(n))return strictSyntax(n.expression);
-    if(strictSimpleReceiver(n))return true;
-    if(ts.isCallExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&!n.typeArguments&&strictSimpleReceiver(n.expression))return n.arguments.every(strictSyntax);
-    if(ts.isElementAccessExpression(n)&&!n.questionDotToken&&!ts.isOptionalChain(n)&&strictSimpleReceiver(n.expression))return strictSyntax(n.argumentExpression);
-    return ts.isStringLiteral(n)||ts.isNumericLiteral(n)&&Number.isFinite(Number(n.text))||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind);
-  }
-  // A default parameter has its own temporal environment. Admission uses
-  // the compiler's real symbol and declaration rather than name matching in
-  // the function body. Later/self parameter references may be diagnosed by
-  // the compiler and are kept as-is; recovered body-only locals are not.
-  function strictDefaultReferences(root,owner) {
-    let ok=true;
-    function walk(n){
-      if(!ok)return;
-      if(n.kind===K.ThisKeyword){ok=false;return;}
-      if(ts.isIdentifier(n)&&!(ts.isPropertyAccessExpression(n.parent)&&n.parent.name===n)){
-        if(n.text==="arguments"){ok=false;return;}
-        const symbol=checker.getSymbolAtLocation(n),ds=symbol?.declarations??[];
-        if(n.text==="undefined"&&symbol?.name==="undefined"&&!symbol.valueDeclaration&&!ds.length)return;
-        if(!symbol||!(symbol.flags&ts.SymbolFlags.Value)||ds.length!==1||ds[0].getSourceFile()!==file||symbol.flags&ts.SymbolFlags.Alias){ok=false;return;}
-        if(ts.findAncestor(ds[0],(x) =>x===owner.body)){ok=false;return;}
-        if(ts.isParameter(ds[0])&&ds[0].parent!==owner){ok=false;return;}
-      }
-      ts.forEachChild(n,walk);
-    }
-    walk(root);return ok;
-  }
   const strictExpressionSites=new WeakMap();
   // Only a direct single const initializer or direct explicit-semicolon
   // return conditional in the exact LIRA-222 returned block-arrow owner.
@@ -101,12 +67,6 @@ export function bindStrictProofs(ctx) {
   // overload declaration group. A function symbol's valueDeclaration may
   // be its first signature; the sole compiler body proves implementation.
   const overloadGroups=new WeakMap();
-  // Structural header diagnostics are shared by the overload group and
-  // a selected ordinary same-source function value binder. Do not treat
-  // unrelated body/use-site diagnostics or missing type names as recovery.
-  const strictStructuralHeaderCodes=new Set([1014,1015,1016,1047,1048,1090,1098,1138,1139,1225,1229,1273,1274,1277,1346,1390,2313,2368,2369,2370,2371,2372,2373,2396,2463,2523,2524,2677,2680,2706,2744]);
-  const inDeclarationHeader=(diag,d) =>diag.start<(d.body?.getStart(file)??d.end)&&d.getStart(file)<diag.end;
-  const structurallyDiagnosedHeader=(d) =>diagnostics.some((diag) =>strictStructuralHeaderCodes.has(diag.code)&&inDeclarationHeader(diag,d));
 
   function overloadGroup(owner){
     if(overloadGroups.has(owner))return overloadGroups.get(owner);
@@ -997,21 +957,6 @@ export function bindStrictProofs(ctx) {
   // unchanged structured models, rendered by the existing writer.
   // LIRA-251: the outer initializer only. This finite owner proof does not
   // select any of the inner expression or else-if grouping decisions.
-  // Compiler recovery can expose the original library symbol even when a
-  // source-level global declaration competes with it. Require the exact
-  // intrinsic declaration set and independently exclude those binders.
-  function exactLibrarySymbol(sym,name,expected){const ds=sym?.declarations;return sym?.name===name&&ds?.length===expected.length&&expected.every(([f,k,start,end]) =>ds.filter((x) =>x.getSourceFile().fileName===f&&x.kind===k&&x.getStart()===start&&x.end===end).length===1);}
-  function competingGlobal(statements,name,global,typeOnly=false){
-    const named=(id) =>!!id&&ts.isIdentifier(id)&&id.text===name;
-    return statements.some((st) =>{
-      if(ts.isModuleDeclaration(st)&&(st.flags&ts.NodeFlags.GlobalAugmentation)&&st.body&&ts.isModuleBlock(st.body))return competingGlobal(st.body.statements,name,true,typeOnly);
-      if(!global)return false;
-      if(ts.isTypeAliasDeclaration(st)||ts.isInterfaceDeclaration(st)||ts.isClassDeclaration(st)||ts.isEnumDeclaration(st)||ts.isModuleDeclaration(st))return named(st.name);
-      if(!typeOnly&&ts.isVariableStatement(st))return st.declarationList.declarations.some((d) =>bindingNames(d.name).some(named));
-      if(!typeOnly&&ts.isFunctionDeclaration(st))return named(st.name);
-      return false;
-    });
-  }
   const L="lib.es5.d.ts",I=K.InterfaceDeclaration,V=K.VariableDeclaration,arrayDs=[[L,I,57628,70549],[L,V,70873,70896],["lib.es2015.core.d.ts",I,853,3518],["lib.es2015.iterable.d.ts",I,2710,3130],["lib.es2015.symbol.wellknown.d.ts",I,3117,3361],["lib.es2016.array.include.d.ts",I,853,1208],["lib.es2019.array.d.ts",I,2152,3162],["lib.es2022.array.d.ts",I,853,1105]];
   // STMT-02 packet 1: preserve a direct compiler Else→If, not an
   // authored Block containing an If. Work only on surviving modeled lists.

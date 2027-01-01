@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d313-7d6c-7490-b966-0630e9129145",
+  "number": 373,
+  "title": "Extract shared strict-proof helpers",
+  "kind": "task",
+  "description": "# Before\nreader-strict-proofs.mjs still owns the shared strict helpers used by every proof family: identifier and operator checks, strict syntax, default-reference admission, structural header diagnostics, and exact library-symbol / competing-global checks.\n\n# After\nThose helpers live in a strict reader-strict-helpers.mts module under about 400 lines. reader-strict-proofs.mjs imports them and shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert reader-strict-proofs.mjs by proof family, starting with shared helpers.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "Later proof-family extracts need one typed helper module instead of copying identifier, syntax and library-symbol checks.",
+  "acceptance": [
+    {
+      "text": "Shared strict helpers live in a named strict .mts module",
+      "met": false
+    },
+    {
+      "text": "reader-strict-proofs.mjs no longer defines those helpers",
+      "met": false
+    },
+    {
+      "text": "existing strict tests pass and goldens stay byte-identical",
+      "met": false
+    }
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T21:06:39.596Z",
+  "updatedAt": "2027-01-01T21:07:41.328Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T21:07:41.186Z",
+    "expiresAt": "2027-01-01T22:07:41.186Z"
+  }
+}

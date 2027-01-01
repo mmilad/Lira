@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d314-6da7-7d4d-af7d-04c48396e13e",
+  "ticketId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "body": "Lead decision 2027-01-01: convert reader residue in this order, one unstacked PR each. LIRA-373 shared helpers; LIRA-374 expressions and primitive sites; LIRA-375 returned and block arrows; LIRA-376 call-site arrows; LIRA-377 control-flow guards and loops; LIRA-378 else children and list grouping; LIRA-379 overloads and predicates; LIRA-380 nested binders, deleting reader-strict-proofs.mjs. Then convert the import.mjs residue as the last LIRA-341 child and close LIRA-341. After that: 355, 356-362, 348, 349, 350, 351, 352, 353 with no allowlist entries, then 370. No module over about 400 lines.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:07:41.095Z"
+}
