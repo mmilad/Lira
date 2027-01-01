@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-796f-7088-ac55-ce370fae8b3f",
+  "ticketId": "01a2d1d5-a063-768b-91ca-e18040f0dffb",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Owner: tools/ts_variant_evidence.mjs (1388 lines).\nDependency arrows: ts_variant_evidence.mjs -> ts_feature_receipts.mjs, language-feature-inventory.mjs, ts_p0_obligations.mjs, ts_matrix_git_facts.mjs. Callers: ts_variant_review.mjs, ts_concept_navigation.mjs.\nDecision: KEEP. This is verification infrastructure: schema-history reconstruction, registry validation and fixed proof runs. The repeated assertVariantSchema* functions are historical pins, not a product domain to rewrite. No narrow extract is justified, because the git/clean/physical helpers exist only to serve those pins. Historical pins remain valid. Successor path mapping stays in LIRA-351.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:25.391Z"
+}

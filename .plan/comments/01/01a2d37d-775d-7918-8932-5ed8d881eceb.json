@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-775d-7918-8932-5ed8d881eceb",
+  "ticketId": "01a2d1d5-6f06-7d12-910e-7958fc648377",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Owner: tools/lira_semantics.mjs (1578 lines), plus tools/semantics/flow.mjs (36) and tools/semantics/init_order.mjs (104).\nDependency arrows: lira_semantics.mjs -> semantics/flow.mjs, semantics/init_order.mjs. Callers: lira_parser.mjs, emitters.mjs, dsl.mjs, inspect.mjs, api/languages.mts.\nDecision: KEEP the current semantics/ layout. Flow and init order are already separate. checkBindings/checkPass is one shared checker: type algebra, binding checks and dialect reserved-name policy used to refuse non-portable programs. Reserved-word tables are checker policy, not emitter code. Do not fold this checker into emitters or the DSL printer. No further split unless a later ticket names a type, binding or flow seam that is actually mixed.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:24.861Z"
+}

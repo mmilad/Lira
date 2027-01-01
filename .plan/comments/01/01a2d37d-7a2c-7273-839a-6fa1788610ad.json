@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-7a2c-7273-839a-6fa1788610ad",
+  "ticketId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Named candidates and decisions:\n- LIRA-356 dsl.mjs: SPLIT printer, import/validation, and exchange.\n- LIRA-357 lira_parser.mjs: SPLIT tokenizer/expressions, types, declarations, and line/span orchestration.\n- LIRA-358 emitters.mjs: SPLIT TypeScript emission, Python emission, and shared helpers/tracing.\n- LIRA-359 lira_semantics.mjs and tools/semantics/: KEEP the current semantics package.\n- LIRA-360 project.mjs and native-project.mjs: KEEP the pair and KEEP internals.\n- LIRA-361 keywords.mjs: SPLIT traversal from registry and target blockers.\n- LIRA-362 ts_variant_evidence.mjs: KEEP verification history and gate checks.\nnative-projections.mjs and ts-trivia-preserve.mjs stay outside this audit. They were LIRA-341 reader files, not god-module audit candidates. No global utils barrel and no new plugin or feature design. Child tickets carry owners and dependency arrows. Splits themselves stay on LIRA-356 through LIRA-362.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:25.580Z"
+}

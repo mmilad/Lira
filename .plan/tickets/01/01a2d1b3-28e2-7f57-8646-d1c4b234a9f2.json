@@ -11,7 +11,7 @@
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:49.282Z",
-  "updatedAt": "2027-01-01T18:41:18.436Z",
+  "updatedAt": "2027-01-01T23:01:35.676Z",
   "why": "A campaign that leaves stray .mjs will be copied from immediately.",
   "acceptance": [
     {

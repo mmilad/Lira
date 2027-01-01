@@ -455,6 +455,15 @@ Extend checking in order to the operations visitor, statement emitters, source a
 - **Rationale**: Lead decision 2027-01-01 after LIRA-354. Keeping the 2500-line proof module as JavaScript unblocked the extract, but a permanent exception would leave authored JavaScript in the reader and break the small-files rule.
 - **Follow-up**: Convert the remaining `import.mjs` residue and split `reader-strict-proofs.mjs` by proof family before LIRA-353 removes `allowJs`. LIRA-348 remains the mechanical tools conversion and does not absorb this split.
 
+## D132 — The import.mjs re-export is temporary and blocks the authored-mjs ban
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-01
+- **Decision**: `tools/bidirectional/import.mjs` may remain for now as a compatibility re-export of `import.mts`. It contains no logic. Pinned receipt gates still import that historical path and must keep working. Like `reader-strict-proofs.mjs`, it is not a permanent exception. LIRA-353 gets no allowlist entry for it, and the re-export must not grow.
+- **Rationale**: Lead decision 2027-01-01 after #512. Deleting the historical path would break pinned gate blobs. Keeping logic in that file would recreate the reader residue.
+- **Follow-up**: Before the `.mjs` ban, the gates have to be resolved. Either they import the staged sibling or the generated output, or they get re-pinned with their own decision entry.
+
 ## D051 — Validate data at the public boundary
 
 Accepted 2026-12-18 for LIRA-19. Use one synchronous conversion implementation with an optional checked source adapter. TypeScript 5.9.3 is an exact optional package dependency. The source entry checks its version so an unrelated compiler cannot silently change the baseline. The portable entry accepts only authored Lira and portable JSON.

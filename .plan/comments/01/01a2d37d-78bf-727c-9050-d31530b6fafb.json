@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-78bf-727c-9050-d31530b6fafb",
+  "ticketId": "01a2d1d5-8fe5-7a83-949b-7dc52a749c03",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Owner: tools/keywords.mjs (701 lines).\nDependency arrows: keywords.mjs -> native-projections.mjs portableSignedNumber. Callers: api/languages.mts, api/conversion.mts, api/plugin-contract.mts, bidirectional/index.mjs, keyword_report.mjs, corpus_report.mjs.\nDecision: SPLIT. keywordsOf and the expression/type walkers are IR traversal. SHARED, LANGUAGE_KEYWORDS, WRITERS, PLUGINS, blockers, blockerIssues and keywordReport are registry and target-blocker policy. blockers already calls keywordsOf, so the dependency is one way. Keep keyword report and blocker issue shapes identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:25.215Z"
+}
