@@ -6,7 +6,7 @@ Compile each input in isolation as virtual `input.ts`, target ES2022, ESNext mod
 
 The repository `tsconfig.json` typechecks Lira itself (LIRA-336). It does not feed `compileUnit` or `resolveProject`. A `tsconfig.json` next to user input, including DOM or Node `types`, is ignored. `resolveProject` reads only the caller-supplied file map. The playground substitutes `tools/bidirectional/platform.mjs` with a browser compiler bundle; that seam stays.
 
-Authored Lira modules use the `.mts` extension. Relative import specifiers in authored source are explicit `.mts` paths, matching D130. `rewriteRelativeImportExtensions` rewrites those specifiers to `.mjs` on emit. Packed public entry points stay `.mjs` plus generated `.d.mts`. Until a file is converted, its existing `.mjs` source remains and `allowJs` is only a bridge. Node 24 runs the current tests without a prior emit. Authoring typecheck loads pinned `@types/node` 24.19.5; the input compiler host still uses `types: []`.
+Authored Lira modules use the `.mts` extension. Relative import specifiers in authored source are explicit `.mts` paths, matching D130. `rewriteRelativeImportExtensions` rewrites those specifiers to `.mjs` on emit. Packed public entry points stay `.mjs` plus generated `.d.mts`. Converted `.mts` files emit those declarations in the pack stage; remaining `.mjs` sources still copy the hand-written `.d.mts` until conversion. Until a file is converted, its existing `.mjs` source remains and `allowJs` is only a bridge. Node 24 runs the current tests without a prior emit. Authoring typecheck loads pinned `@types/node` 24.19.5; the input compiler host still uses `types: []`.
 
 ## Baselines
 

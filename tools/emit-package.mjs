@@ -3,9 +3,8 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
-
-if (ts.version !== "5.9.3") throw Error("Lira pack emit requires TypeScript 5.9.3");
+import { emitDeclarations } from "./emit-declarations.mjs";
+import { relativeMtsSpecifier, transpileMts } from "./emit-mts.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const STAGE = join(ROOT, ".pack");
@@ -15,65 +14,83 @@ function copyFile(from, to) {
   cpSync(from, to);
 }
 
-function transpileMts(from, to) {
-  const source = readFileSync(from, "utf8");
-  const out = ts.transpileModule(source, {
-    fileName: from,
-    compilerOptions: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.ESNext,
-      rewriteRelativeImportExtensions: true,
-      verbatimModuleSyntax: true,
-    },
-  }).outputText;
+function writeTranspiled(from, to) {
   mkdirSync(dirname(to), { recursive: true });
-  writeFileSync(to, out);
+  writeFileSync(to, transpileMts(from, readFileSync(from, "utf8")));
 }
 
-function stageApi() {
-  const api = join(ROOT, "api");
+function authoredMts(dir, name) {
+  return name.endsWith(".mts") && !name.endsWith(".d.mts") ? join(dir, name) : null;
+}
+
+function stageApi(root, stage) {
+  const api = join(root, "api");
+  const converted = [];
   for (const name of readdirSync(api)) {
     const from = join(api, name);
-    if (name.endsWith(".mts") && !name.endsWith(".d.mts")) {
-      transpileMts(from, join(STAGE, "api", name.replace(/\.mts$/, ".mjs")));
+    const mts = authoredMts(api, name);
+    if (mts) {
+      converted.push(mts);
+      writeTranspiled(mts, join(stage, "api", name.replace(/\.mts$/, ".mjs")));
     } else if (name.endsWith(".mjs") && !existsSync(join(api, name.replace(/\.mjs$/, ".mts")))) {
-      copyFile(from, join(STAGE, "api", name));
-    } else if (name.endsWith(".d.mts")) {
-      copyFile(from, join(STAGE, "api", name));
+      copyFile(from, join(stage, "api", name));
+    } else if (name.endsWith(".d.mts") && !existsSync(join(api, name.replace(/\.d\.mts$/, ".mts")))) {
+      copyFile(from, join(stage, "api", name));
     }
+  }
+  emitDeclarations(root, stage, converted);
+  for (const from of converted) {
+    const dts = join(stage, "api", from.slice(api.length + 1).replace(/\.mts$/, ".d.mts"));
+    if (!existsSync(dts)) throw Error("Converted " + from + " packed without generated declarations");
   }
 }
 
-function stageListed(pattern) {
+function stageListed(root, stage, pattern) {
   if (pattern.endsWith("/*.mjs")) {
     const dir = pattern.slice(0, -6);
-    for (const name of readdirSync(join(ROOT, dir))) {
+    for (const name of readdirSync(join(root, dir))) {
       if (!name.endsWith(".mjs") && !name.endsWith(".mts")) continue;
       const stem = name.replace(/\.m[jt]s$/, "");
-      const mts = join(ROOT, dir, stem + ".mts");
-      const mjs = join(ROOT, dir, stem + ".mjs");
-      if (existsSync(mts)) transpileMts(mts, join(STAGE, dir, stem + ".mjs"));
-      else if (existsSync(mjs)) copyFile(mjs, join(STAGE, dir, stem + ".mjs"));
+      const mts = join(root, dir, stem + ".mts");
+      const mjs = join(root, dir, stem + ".mjs");
+      if (existsSync(mts)) writeTranspiled(mts, join(stage, dir, stem + ".mjs"));
+      else if (existsSync(mjs)) copyFile(mjs, join(stage, dir, stem + ".mjs"));
     }
     return;
   }
-  copyFile(join(ROOT, pattern), join(STAGE, pattern));
+  copyFile(join(root, pattern), join(stage, pattern));
 }
 
-export function emitPackage(stage = STAGE) {
-  if (stage !== STAGE) throw Error("emitPackage writes only the gitignored .pack tree");
-  rmSync(STAGE, { recursive: true, force: true });
-  mkdirSync(STAGE, { recursive: true });
-  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-  stageApi();
+function assertPackedSpecifiers(stage) {
+  const walk = dir => {
+    for (const name of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, name.name);
+      if (name.isDirectory()) walk(path);
+      else if (/\.(mjs|d\.mts)$/.test(name.name) && relativeMtsSpecifier(readFileSync(path, "utf8"))) {
+        throw Error("Packed " + path + " still imports a .mts specifier");
+      }
+    }
+  };
+  walk(stage);
+}
+
+export function emitPackage(options = {}) {
+  const root = options.root ?? ROOT;
+  const stage = options.stage ?? STAGE;
+  if (!options.root && stage !== STAGE) throw Error("emitPackage writes only the gitignored .pack tree");
+  rmSync(stage, { recursive: true, force: true });
+  mkdirSync(stage, { recursive: true });
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  stageApi(root, stage);
   for (const pattern of pkg.files) {
     if (pattern.startsWith("api/")) continue;
-    stageListed(pattern);
+    stageListed(root, stage, pattern);
   }
-  copyFile(join(ROOT, "package.json"), join(STAGE, "package.json"));
-  copyFile(join(ROOT, "LICENSE"), join(STAGE, "LICENSE"));
-  if (existsSync(join(ROOT, "README.md"))) copyFile(join(ROOT, "README.md"), join(STAGE, "README.md"));
-  return STAGE;
+  copyFile(join(root, "package.json"), join(stage, "package.json"));
+  copyFile(join(root, "LICENSE"), join(stage, "LICENSE"));
+  if (existsSync(join(root, "README.md"))) copyFile(join(root, "README.md"), join(stage, "README.md"));
+  assertPackedSpecifiers(stage);
+  return stage;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
