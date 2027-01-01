@@ -5,7 +5,7 @@ import ts from 'typescript';
 import {convert,roundTrip} from '@mmilad/lira/typescript';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
 import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
-import {printDSL} from '../../tools/bidirectional/dsl.mjs';
+import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
