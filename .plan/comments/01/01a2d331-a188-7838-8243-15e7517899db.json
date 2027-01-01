@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d331-a188-7838-8243-15e7517899db",
+  "ticketId": "01a2d313-b530-71be-96fc-f2f6ae27d652",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-375 pull request. Do not merge until the branch check is green.\nBranch lira-375/strict-arrow-proofs at 441abbc244d46f06136c9eecf659b27e02034076. Returned-arrow proofs live in reader-strict-returned-arrows.mts (71 lines). Block, rest, and generic conditional arrow proofs live in reader-strict-block-arrows.mts (347 lines). reader-strict-proofs.mjs shrunk from 2093 to 1770 lines. Goldens byte-identical. npm run typecheck exit 0. npm test exit 0 on 441abbc.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:39:34.920Z"
+}
