@@ -254,6 +254,7 @@ function blockersFor(keyword, target) {
     "ts.binary_operator": () => parse({from:"ts",source:"function f(a:number,b:number){return a==b}"}).ir,
     "ts.bitwise_not": () => parse({from:"ts",source:"function f(a:number){return ~a}"}).ir,
     "ts.catch_pattern": () => parse({from:"ts",source:"function f(value:any){try{throw value;}catch({message}:any){return message;}}"}).ir,
+    "ts.bigint_literal": () => parse({from:"ts",source:"function f(){return 1n;}"}).ir,
     "ts.comma": () => parse({from:"ts",source:"function bump(n:number){return 0;}function f(n:number){return (bump(n),n);}"}).ir,
     "ts.void": () => parse({from:"ts",source:"function f(n:number){return void n;}"}).ir,
     "ts.unary_plus": () => parse({from:"ts",source:"function f(a:number){return +a}"}).ir,
