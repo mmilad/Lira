@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cebc-7a17-7b9a-a7c5-9f1072c2e40c",
+  "ticketId": "01a2cea4-ba84-72fd-9e6d-641bda767c81",
+  "body": "DOT: G130 independently FINAL APPROVED exact reviewed matrix-only PR397 head 9b7bb150e96dbc7afdf69481b86cd6d9c171f647/tree558b6bc85328e7f3b2a2764e3fdd9918b41984f0, plan PR395 and sole Dot lease PR396. Six existing structured P0 rows FUNC-01.function/plain-parameter/method/getter/setter and CLASS-01.accessor add only finite runtimeSemantics from two already-existing authored tests, exact original/reprint ES2022 CJS plain hoisted f(3)/nested local(4) and paired instance accessor/method with detached receiver controls. Prior records/other292 rows and MD history intact. 221/298 declared cases unchanged; P0 309→315/437 declared, missing128→122, allRequired17→23, assessed/complete/attested0; no broader variant/runtime/readiness claim, no new tests or product. Integration remains pending independently reviewed closure and actual shared merge; no main promotion.",
+  "author": "Dot",
+  "createdAt": "2027-01-01T00:53:08.247Z"
+}
