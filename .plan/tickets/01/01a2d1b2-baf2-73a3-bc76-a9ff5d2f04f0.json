@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-baf2-73a3-bc76-a9ff5d2f04f0",
+  "number": 340,
+  "title": "Convert the public api/ tree to TypeScript",
+  "kind": "task",
+  "description": "# Before\napi has about 11 .mjs modules and 5 hand-written .d.mts files. conversion.mjs, languages.mjs, plugin-host.mjs and friends are JavaScript.\n\n# After\nThose modules are TypeScript. Import specifiers follow the chosen extension policy. No authored .mjs remains under api/.\n\n# Why\nStart the conversion at the published contract so the rest of the tree has a typed target to import.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:21.138Z",
+  "updatedAt": "2027-01-01T14:42:44.809Z",
+  "why": "The public boundary is small and is where .mjs and .d.mts currently disagree by construction.",
+  "acceptance": [
+    {
+      "text": "Every authored module under api/ is TypeScript",
+      "met": false
+    },
+    {
+      "text": "Root, plugin, python and typescript exports keep the same public names",
+      "met": false
+    },
+    {
+      "text": "Focused API tests plus typecheck pass",
+      "met": false
+    }
+  ],
+  "files": [
+    "api"
+  ],
+  "size": "m"
+}

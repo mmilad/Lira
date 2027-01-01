@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-f7e4-7412-a7f7-d5d029cd801a",
+  "number": 346,
+  "title": "Extract opaque and unsupported helpers from the reader",
+  "kind": "task",
+  "description": "# Before\nsyntaxOf, reject, Unsupported and opaque() are at the top of import.mjs and used everywhere.\n\n# After\nA small helper module imported by type, expression, statement and declaration walkers.\n\n# Why\nKeeps fail-closed policy consistent after the split.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "createdAt": "2027-01-01T14:41:36.740Z",
+  "updatedAt": "2027-01-01T14:42:43.199Z",
+  "why": "Fail-closed opaque nodes and syntax naming are shared policy, not walker logic.",
+  "acceptance": [
+    {
+      "text": "syntaxOf, reject, Unsupported and opaque constructors are a shared helper module",
+      "met": false
+    },
+    {
+      "text": "Refusal issue shapes stay identical",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/import.mjs"
+  ],
+  "size": "s"
+}

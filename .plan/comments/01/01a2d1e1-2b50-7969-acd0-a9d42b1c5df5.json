@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1e1-2b50-7969-acd0-a9d42b1c5df5",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Owner accepted LIRA-333. Only this campaign is active; no npm publish during it. LIRA-363 is workflow_dispatch only. Plan-only commit on develop; implementation waits for the integration branch.",
+  "author": "milad",
+  "createdAt": "2027-01-01T15:32:04.560Z"
+}

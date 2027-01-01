@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d5-3cec-71b1-86e6-c31be1575569",
+  "number": 356,
+  "title": "Split DSL printer, import/validation and exchange",
+  "kind": "task",
+  "description": "# Before\ntools/bidirectional/dsl.mjs owns printDSL, importDSL/validate, emitDSL target dispatch, and readJSON/version/opaque/equality helpers used across frontends.\n\n# After\nTyped modules under a DSL directory: index.mts with explicit exports; printer pieces as cohesive modules; import/validation; exchange/ for version and readJSON. Re-export existing names. After the file is TypeScript, not as a JavaScript rewrite.\n\n# Why\nDot named this as the missing DSL split. Independent of the native reader.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "why": "dsl.mjs mixes textual rendering, DSL roundtrip/validation, emitter dispatch and JSON exchange that is not DSL-only.",
+  "acceptance": [
+    {
+      "text": "index.mts re-exports existing entrypoints",
+      "met": false
+    },
+    {
+      "text": "internals do not import through the barrel",
+      "met": false
+    },
+    {
+      "text": "Printer (types/expressions/headers/statements/indent), import/validation, and exchange (version/readJSON) are separate modules",
+      "met": false
+    },
+    {
+      "text": "No change to output grammar, refusal behavior, v1/v2/v3 and unversioned compatibility, IDs, errors, paths, trivia, sourceKind routing or binding checks",
+      "met": false
+    },
+    {
+      "text": "First commit converts dsl.mjs to TypeScript",
+      "met": false
+    },
+    {
+      "text": "extraction commits follow",
+      "met": false
+    },
+    {
+      "text": "do not wait on LIRA-348",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/dsl.mjs"
+  ],
+  "size": "m",
+  "createdAt": "2027-01-01T15:19:02.636Z",
+  "updatedAt": "2027-01-01T15:20:32.751Z"
+}

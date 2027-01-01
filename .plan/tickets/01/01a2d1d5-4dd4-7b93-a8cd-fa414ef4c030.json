@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d5-4dd4-7b93-a8cd-fa414ef4c030",
+  "number": 357,
+  "title": "Split or KEEP the Lira parser by tokenizer, types and declarations",
+  "kind": "task",
+  "description": "# Before\nOne parser file owns tokens, expression precedence, types, define headers, body attachment and span/normalize.\n\n# After\nResponsibility split along those seams, or KEEP if the audit shows they are one closed algorithm. No new language features.\n\n# Why\nDot domain audit candidate.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "why": "lira_parser.mjs (~1716 lines) mixes tokenize/precedence expressions, type parsing, declaration parsing, line orchestration and spans.",
+  "acceptance": [
+    {
+      "text": "Audit records split seams or KEEP with rationale before the file is left as a TypeScript monolith",
+      "met": false
+    },
+    {
+      "text": "If split: tokenizer/expressions, types, declarations, and line/span orchestration are named modules with no grammar change",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/lira_parser.mjs"
+  ],
+  "size": "l",
+  "createdAt": "2027-01-01T15:19:06.964Z",
+  "updatedAt": "2027-01-01T15:19:06.964Z"
+}

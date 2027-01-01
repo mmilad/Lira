@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "number": 338,
+  "title": "Emit package artifacts with an explicit pack script",
+  "kind": "task",
+  "description": "# Before\npackage.json exports point at authored api/*.mjs and api/*.d.mts. Exact integration is workflow_dispatch. Pack tests use npm pack --ignore-scripts.\n\n# After\nGit source is .mts. An explicit emit script writes staged .mjs plus generated .d.mts, then pack uses that tree. No prepack hook. No push-to-main or merge-to-main auto-build (LIRA-363 / LIRA-364). Exact integration stays workflow_dispatch. Generated JS is not committed. No npm publish.\n\n# Why\nOwner 2027-01-01: manual GitHub trigger. Emit still exists for pack and tests.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:11.792Z",
+  "updatedAt": "2027-01-01T15:30:28.230Z",
+  "why": "The installed tarball must remain a working ESM package while the git source becomes TypeScript.",
+  "acceptance": [
+    {
+      "text": "Staging emit then pack of the staged tree",
+      "met": false
+    },
+    {
+      "text": "no reliance on prepack",
+      "met": false
+    },
+    {
+      "text": "Packed exports remain ESM .mjs plus generated .d.mts",
+      "met": false
+    },
+    {
+      "text": "no npm registry publish",
+      "met": false
+    },
+    {
+      "text": "test:package and SDK conformance pass including --omit=optional, CLI, strict TS consumer, Node and Deno",
+      "met": false
+    },
+    {
+      "text": "generated JS is not committed to git",
+      "met": false
+    },
+    {
+      "text": "Existing lira-exact-integration.yml stays manual workflow_dispatch",
+      "met": false
+    },
+    {
+      "text": "pack emit is an explicit script, not a push-to-main trigger",
+      "met": false
+    }
+  ],
+  "files": [
+    ".github",
+    "package.json",
+    "test/package.test.mjs"
+  ],
+  "size": "m"
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b3-2614-7299-9355-880dd94526ed",
+  "number": 352,
+  "title": "Update architecture and conversion docs for TypeScript source",
+  "kind": "task",
+  "description": "# Before\narchitecture.md still describes an early tools/ pipeline and a future packaged API. D050 documents JS plus declarations. README shows JS consumer samples, which may stay valid for the packed API.\n\n# After\nAuthoring, emit, and the input-compiler distinction are documented. Consumer samples match the packed package.\n\n# Why\nStale docs are how the next agent reintroduces .mjs.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:48.564Z",
+  "updatedAt": "2027-01-01T14:42:44.188Z",
+  "why": "architecture.md already lags the real API; a source migration without docs will re-teach D050.",
+  "acceptance": [
+    {
+      "text": "Docs say Lira is authored in TypeScript and how serve/pack emit",
+      "met": false
+    },
+    {
+      "text": "Docs say user TypeScript is still parsed with the isolated host",
+      "met": false
+    },
+    {
+      "text": "D050 is superseded only after owner acceptance of this campaign",
+      "met": false
+    }
+  ],
+  "files": [
+    "docs/architecture.md",
+    "docs/conversion-api.md",
+    "docs/planning/decision-log.md",
+    "README.md",
+    "AGENTS.md"
+  ],
+  "size": "s"
+}

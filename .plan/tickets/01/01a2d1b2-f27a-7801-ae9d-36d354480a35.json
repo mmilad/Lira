@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-f27a-7801-ae9d-36d354480a35",
+  "number": 344,
+  "title": "Extract statement and control-flow walking from the reader",
+  "kind": "task",
+  "description": "# Before\nDirect else-if, unbraced then, while, for, switch and related strict sites are inlined in analyze().\n\n# After\nA statements module. Ownership and ASI/trivia rules stay with the walkers that need them, not in the import TypeScript entry.\n\n# Why\nSTMT-* work repeatedly extended the same nest.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "createdAt": "2027-01-01T14:41:35.354Z",
+  "updatedAt": "2027-01-01T14:53:26.680Z",
+  "why": "if/else, loops, return and similar owners should not share a file with type literals.",
+  "acceptance": [
+    {
+      "text": "Statement walkers are imported by the orchestrator",
+      "met": false
+    },
+    {
+      "text": "Existing statement and strict-control tests pass",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/import.mjs"
+  ],
+  "size": "m"
+}

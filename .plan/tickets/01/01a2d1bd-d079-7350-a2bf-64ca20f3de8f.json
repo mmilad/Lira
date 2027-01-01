@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1bd-d079-7350-a2bf-64ca20f3de8f",
+  "number": 354,
+  "title": "Extract remaining strict-profile proofs from analyze()",
+  "kind": "task",
+  "description": "# Before\nstrict Site proofs occupy a large contiguous nest inside analyze() (roughly lines 1602-3580) and import a long native-projections list.\n\n# After\nThey move with the typed context (LIRA-347 phase A) or a dedicated profiles module. Expression/statement extracts do not pretend to include them.\n\n# Why\nClaude review of LIRA-333: otherwise the god file remains after the planned splits.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "About 2000 lines of strict-profile site functions sit in analyze() and are owned by none of the type/expression/statement/declaration extracts.",
+  "acceptance": [
+    {
+      "text": "Those proofs live in a named module or in the conversion context",
+      "met": false
+    },
+    {
+      "text": "existing strict-* tests pass",
+      "met": false
+    },
+    {
+      "text": "they are not left in the orchestrator",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/import.mjs",
+    "tools/bidirectional/native-projections.mjs"
+  ],
+  "size": "l",
+  "createdAt": "2027-01-01T14:53:27.545Z",
+  "updatedAt": "2027-01-01T14:53:27.545Z"
+}

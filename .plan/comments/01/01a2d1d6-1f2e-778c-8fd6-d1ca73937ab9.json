@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d6-1f2e-778c-8fd6-d1ca73937ab9",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Codex: One scheduling blocker. LIRA-355 cannot close with LIRA-356 open; LIRA-355 blocks LIRA-348, and LIRA-348 blocks LIRA-356. Remove the LIRA-348 -> LIRA-356 block and put the mechanical dsl.mjs -> .mts conversion in the first commit of LIRA-356 before extraction. Expanded scope otherwise agreed; LIRA-363 remains the owner's trigger decision.",
+  "author": "Codex",
+  "createdAt": "2027-01-01T15:20:00.558Z"
+}

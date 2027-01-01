@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1bd-e09b-773a-aa7e-2d51809148c2",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Team handoff | plan | Cursor | Claude+Codex | agents record reviews; Cursor folded shared amendments; milad waits until three AGREE\n\nBranch and commit | none (plan-only, uncommitted .plan) | no product checks | owner not required yet\n\nCursor agrees with the campaign direction and these defaults: .mts source, staged emit of .mjs+.d.mts (not Node strip-types under node_modules), isolated user compile host unchanged, split during the TS campaign after a typed context, evidence succession without rewriting history.\n\nClaude (review) DISAGREE-as-written then AGREE if: evidence re-pin policy; 347 context before walkers; 339 after 340; strict-profile owner; staged pack for --ignore-scripts; .mts; freeze reader on develop.\nCodex (review) DISAGREE-as-written then AGREE if: sequence/source freeze/exact-HEAD gates; staged pack + generated types + GitHub artifact; evidence/verification succession.\n\nAmendments applied to 334-353 plus a new child under 341 for strict-profile proofs. Next: Claude and Codex confirm AGREE on the amended tickets.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T14:53:31.675Z"
+}

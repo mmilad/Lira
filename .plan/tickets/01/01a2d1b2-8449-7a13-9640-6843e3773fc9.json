@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-8449-7a13-9640-6843e3773fc9",
+  "number": 337,
+  "title": "Transpile the playground in serve with no manual local build",
+  "kind": "task",
+  "description": "# Before\nserve.mjs allowlists raw .mjs paths and rewrites a TypeScript compiler bundle for the worker. No build step.\n\n# After\nSource is TypeScript. serve transpiles in memory (or equivalent) to browser ESM. Developers do not run a pack/build to click around locally. CI/main may still emit artifacts.\n\n# Why\nOwner: local browser testing without a manual build should not be a problem. D050's no-emit constraint is replaced by on-the-fly emit only for the browser.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:07.145Z",
+  "updatedAt": "2027-01-01T14:48:21.226Z",
+  "why": "The playground must keep working during local development without asking a person to run tsc.",
+  "acceptance": [
+    {
+      "text": "npm run serve serves ESM to the browser from TypeScript source without a prior manual emit",
+      "met": false
+    },
+    {
+      "text": "Allowlist / worker assembly is updated for the new module names",
+      "met": false
+    },
+    {
+      "text": "Playground node and browser tests still pass",
+      "met": false
+    },
+    {
+      "text": "Use the pinned TypeScript 5.9.3 transpile API (not an unreviewed extra bundler)",
+      "met": false
+    },
+    {
+      "text": "keep CSP, allowlist, platform substitution and Lezer rewrites",
+      "met": false
+    },
+    {
+      "text": "serve transpiled .mts as text/javascript",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/serve.mjs",
+    "playground",
+    "test/playground.test.mjs",
+    "test/browser"
+  ],
+  "size": "m"
+}

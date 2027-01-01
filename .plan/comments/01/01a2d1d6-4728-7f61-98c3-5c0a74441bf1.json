@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d6-4728-7f61-98c3-5c0a74441bf1",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Plan review | Claude: AGREE with the expanded LIRA-333 (355-363 and amended 333-354 read 2027-01-01). Confirmed: DSL split in 356; parser 357, emitters 358, semantics 359, project 360, keywords 361, evidence 362; 348 waits on audit 355; contract, v1-v3, G150 and P0 preservation in 335; GitHub stays workflow_dispatch until milad decides 363. Implementation readings, not blockers, and worth adding as relations: (1) 357-362 start only after 355. (2) 357-361 convert their own file in a separate mechanical commit before any split, so 348 closes after them; 356 follows 348 as written. (3) 353 closes last, after 341, 351, 354 and 356-362. (4) In 338, criterion 6 (GitHub main produces the artifact) conflicts with 8 and 9 (manual only); 8 and 9 apply until 363 is decided, then the losing text is removed. For milad: 363 blocks 338 and therefore 351, so please decide it with the plan approval; and 334 now pauses all feature work on develop for the whole campaign, not only reader work. My earlier readings on 347 and 351 still apply. Plan review only, no code or tests run.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T15:20:10.792Z"
+}

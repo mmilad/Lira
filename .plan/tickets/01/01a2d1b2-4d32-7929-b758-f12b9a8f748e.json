@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-4d32-7929-b758-f12b9a8f748e",
+  "number": 334,
+  "title": "Campaign process, three-agent review and integration branch",
+  "kind": "task",
+  "description": "# Before\nActive work merges to develop. D050 is accepted: keep JavaScript runtime plus hand-written declarations. There is no integration branch and no three-agent plan gate for this rewrite.\n\n# After\nPlanning lives under LIRA-333. Implementation waits for milad. Then one branch (proposed name: ts-source) is cut from develop. Subtask PRs merge into that branch. develop gets a single campaign PR when npm test, package, playground and typecheck pass. D050 is superseded by a new decision that records TypeScript source, emit for pack and serve, and the isolated input compiler host.\n\n# Why\nOwner asked for a planned big-bang that is not immediately merged to develop, and for Cursor, Claude and Codex to agree before he reviews.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:40:53.042Z",
+  "updatedAt": "2027-01-01T15:18:57.381Z",
+  "why": "Without an explicit process the campaign will leak onto develop or start coding before the owner sees the plan.",
+  "acceptance": [
+    {
+      "text": "Work stays on an integration branch created from develop after owner acceptance",
+      "met": false
+    },
+    {
+      "text": "Child PRs merge only to that branch until the campaign is complete",
+      "met": false
+    },
+    {
+      "text": "D050 is superseded in the decision log only after owner acceptance",
+      "met": false
+    },
+    {
+      "text": "Plantool comments record Cursor, Claude and Codex agreement or named disagreements",
+      "met": false
+    },
+    {
+      "text": "During the reader split, freeze import.mjs, native-projections.mjs and ts-trivia-preserve.mjs on develop except emergency fixes",
+      "met": false
+    },
+    {
+      "text": "Campaign merges use merge commits so evidence SHAs remain ancestors",
+      "met": false
+    },
+    {
+      "text": "Campaign PR to develop runs exact-HEAD integration, SDK conformance and playground browser checks",
+      "met": false
+    },
+    {
+      "text": "No feature work on develop while the migration branch is active (reader freeze already named",
+      "met": false
+    },
+    {
+      "text": "applies to the whole campaign)",
+      "met": false
+    },
+    {
+      "text": "GitHub exact-integration remains workflow_dispatch",
+      "met": false
+    },
+    {
+      "text": "do not add push-to-main emit without milad",
+      "met": false
+    },
+    {
+      "text": "Plan-only PR to develop after amended three-agent consensus and owner approval",
+      "met": false
+    },
+    {
+      "text": "integration branch is not the shared plan source of truth",
+      "met": false
+    }
+  ],
+  "files": [
+    ".plan",
+    "docs/planning/decision-log.md"
+  ],
+  "size": "s"
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d5-5e83-7c3e-8f0f-2cfc5382d2dc",
+  "number": 358,
+  "title": "Split TypeScript and Python emitters from shared helpers",
+  "kind": "task",
+  "description": "# Before\nOne file emits both backends and shared expression/helper machinery.\n\n# After\nKeep shared semantics out of dialect files. Split TS vs Python vs helpers, or KEEP with rationale.\n\n# Why\nDot domain audit candidate.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "why": "emitters.mjs (~1591 lines) mixes TS emit, Python emit, context/tracing and shared helpers.",
+  "acceptance": [
+    {
+      "text": "TS dialect, Python dialect, and shared helpers/tracing are separate or KEEP is written",
+      "met": false
+    },
+    {
+      "text": "Public emitTypeScript/emitPython/TARGETS/traceEmission names stay",
+      "met": false
+    },
+    {
+      "text": "No target-mapping invention",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/emitters.mjs"
+  ],
+  "size": "l",
+  "createdAt": "2027-01-01T15:19:11.235Z",
+  "updatedAt": "2027-01-01T15:19:11.235Z"
+}

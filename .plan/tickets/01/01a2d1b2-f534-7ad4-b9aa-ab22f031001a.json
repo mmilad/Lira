@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-f534-7ad4-b9aa-ab22f031001a",
+  "number": 345,
+  "title": "Extract declaration, import and export walking from the reader",
+  "kind": "task",
+  "description": "# Before\nDeclarations and module specifiers are mixed into analyze() with expression helpers.\n\n# After\nA declarations/modules module. importTypeScript still returns the same IR, links and issues.\n\n# Why\nMOD-* tickets should not require reading expression grouping code.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "createdAt": "2027-01-01T14:41:36.052Z",
+  "updatedAt": "2027-01-01T14:53:26.938Z",
+  "why": "Module shape is a different axis from intra-function IR.",
+  "acceptance": [
+    {
+      "text": "Function, class, interface, import and export modeling is outside analyze() nest",
+      "met": false
+    },
+    {
+      "text": "Module and re-export tests pass",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/import.mjs"
+  ],
+  "size": "m"
+}

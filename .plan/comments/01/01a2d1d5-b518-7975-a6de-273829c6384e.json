@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d5-b518-7975-a6de-273829c6384e",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Team handoff | plan amendment | Cursor | Claude+Codex | confirm expanded responsibility scope then milad\n\nDot AGREE on migration mechanics, REQUEST AMENDMENT: repo-wide responsibility cleanup. Added LIRA-355 audit plus DSL/parser/emitters/semantics/project/keywords/evidence children; 348 no longer in-place monolith convert; 334/338 GitHub stays workflow_dispatch pending owner ask; 335 exact contract/G150/P0 preservation.\n\nnative-projections and trivia KEEP under LIRA-341.\nOwner question opened: GitHub trigger policy.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T15:19:33.400Z"
+}

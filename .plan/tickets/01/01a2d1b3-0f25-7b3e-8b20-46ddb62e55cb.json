@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b3-0f25-7b3e-8b20-46ddb62e55cb",
+  "number": 349,
+  "title": "Convert playground modules to TypeScript",
+  "kind": "task",
+  "description": "# Before\nplayground/*.mjs (app, editor, preview, worker, examples, typescript).\n\n# After\nTypeScript sources consumed via serve transpile.\n\n# Why\nComplete the user-visible authoring surface.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:42.693Z",
+  "updatedAt": "2027-01-01T14:42:45.623Z",
+  "why": "The playground is user-facing ESM loaded by serve; it must follow the same authoring rule.",
+  "acceptance": [
+    {
+      "text": "No authored .mjs remains under playground/",
+      "met": false
+    },
+    {
+      "text": "Playground tests pass through the new serve transpile path",
+      "met": false
+    }
+  ],
+  "files": [
+    "playground"
+  ],
+  "size": "s"
+}

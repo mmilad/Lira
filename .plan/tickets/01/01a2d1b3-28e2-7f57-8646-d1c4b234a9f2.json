@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "number": 353,
+  "title": "Ban leftover authored .mjs and sweep the tree",
+  "kind": "task",
+  "description": "# Before\n.js/.mjs is the only runtime form.\n\n# After\nA leftover sweep and an enforceable check. Exceptions: packed emit output if generated, and user-program fixture strings.\n\n# Why\nOwner: do not carry old patterns forward.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:49.282Z",
+  "updatedAt": "2027-01-01T14:53:27.361Z",
+  "why": "A campaign that leaves stray .mjs will be copied from immediately.",
+  "acceptance": [
+    {
+      "text": "A check fails if authored Lira runtime/tests introduce new .mjs (fixtures that are sample programs excepted)",
+      "met": false
+    },
+    {
+      "text": "The integration PR lists remaining data files that are allowed to stay JavaScript",
+      "met": false
+    },
+    {
+      "text": "No new authored .mjs/.js/.cjs from the first implementation slice",
+      "met": false
+    },
+    {
+      "text": "@ts-nocheck is forbidden on the final tree",
+      "met": false
+    },
+    {
+      "text": "historical evidence paths may still mention .mjs",
+      "met": false
+    }
+  ],
+  "files": [
+    "api",
+    "tools",
+    "playground",
+    "test",
+    "package.json"
+  ],
+  "size": "s"
+}

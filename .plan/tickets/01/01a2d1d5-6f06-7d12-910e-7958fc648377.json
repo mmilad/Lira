@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d5-6f06-7d12-910e-7958fc648377",
+  "number": 359,
+  "title": "Keep shared Lira semantics separate from dialect code",
+  "kind": "task",
+  "description": "# Before\nCore checker in lira_semantics.mjs plus tools/semantics/flow.mjs and init_order.mjs.\n\n# After\nDo not fold semantics into emitters. Optional further split if the audit finds mixed dialects inside the checker; default KEEP of the existing semantics package if already bounded.\n\n# Why\nDot: keep shared semantics separate from dialect code.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "why": "lira_semantics.mjs (~1578 lines) is type algebra, bindings and flow with an already explicit semantics/ split.",
+  "acceptance": [
+    {
+      "text": "Shared checker stays out of TS/Python emitters and DSL printer",
+      "met": false
+    },
+    {
+      "text": "Further split only along existing type/bindings/flow seams, or KEEP the current semantics/ layout",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/lira_semantics.mjs",
+    "tools/semantics"
+  ],
+  "size": "m",
+  "createdAt": "2027-01-01T15:19:15.462Z",
+  "updatedAt": "2027-01-01T15:19:15.462Z"
+}

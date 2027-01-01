@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-a87f-783a-a1e3-30b408c83ece",
+  "number": 339,
+  "title": "Replace hand-written public declarations with generated types",
+  "kind": "task",
+  "description": "# Before\napi/*.d.mts are authored next to api/*.mjs. A negative exhaustiveness test extends the IR union in memory.\n\n# After\nPublic types are generated from TypeScript source in the staging emit (LIRA-338). Convert ir.d.mts with api source (LIRA-340), then generate declarations. Keep the D050 missing-variant compile-error control against the new source.\n\n# Why\nDeclarations must not drift. Generation cannot precede the TypeScript source.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:16.415Z",
+  "updatedAt": "2027-01-01T14:53:25.665Z",
+  "why": "D050 already warned that declaration files can drift from runtime; that is the bug this campaign exists to close.",
+  "acceptance": [
+    {
+      "text": "No hand-maintained public .d.mts beside TypeScript source",
+      "met": false
+    },
+    {
+      "text": "Installed consumers still typecheck against the public exports",
+      "met": false
+    },
+    {
+      "text": "IR discriminated unions remain exhaustive at the public boundary",
+      "met": false
+    }
+  ],
+  "files": [
+    "api/index.d.mts",
+    "api/ir.d.mts",
+    "api/plugin.d.mts",
+    "api/typescript.d.mts",
+    "api/python.d.mts"
+  ],
+  "size": "m"
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "number": 336,
+  "title": "Add a strict tsconfig for authoring Lira",
+  "kind": "task",
+  "description": "# Before\nNo tsconfig.json. Types exist only as hand-written api/*.d.mts. Runtime is untyped .mjs.\n\n# After\nAuthored modules use .mts with explicit .mts specifiers. tsconfig is NodeNext, strict, ES2022, erasableSyntaxOnly, verbatimModuleSyntax, rewriteRelativeImportExtensions. First slice may use allowJs while files still exist; the campaign does not finish with allowJs or @ts-nocheck. Separate configs if playground DOM and Node tests conflict. Pin @types/node as a development dependency with verification-gate succession. This config never feeds compileUnit.\n\n# Why\nNative TypeScript authoring needs a single check. .mts source emits the current .mjs/.d.mts pack names. Mixing allowJs forever would preserve the old pattern.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:02.547Z",
+  "updatedAt": "2027-01-01T14:48:21.037Z",
+  "why": "Without a repo typecheck, converting files to TypeScript cannot be proven and agents will keep untyped JavaScript.",
+  "acceptance": [
+    {
+      "text": "Committed tsconfig(s) target NodeNext, strict, ES2022 for authored Lira",
+      "met": false
+    },
+    {
+      "text": "npm script typecheck runs tsc --noEmit with lockfile TypeScript 5.9.3",
+      "met": false
+    },
+    {
+      "text": "Source extension policy is .mts with explicit specifiers",
+      "met": false
+    },
+    {
+      "text": "Node 24 can run tests without a prior emit",
+      "met": false
+    },
+    {
+      "text": "The config does not alter compileUnit / project-gate options for user input",
+      "met": false
+    }
+  ],
+  "files": [
+    "tsconfig.json",
+    "package.json"
+  ],
+  "size": "m",
+  "todos": [
+    {
+      "text": "Start allowJs only as a bridge",
+      "met": false
+    },
+    {
+      "text": "remove it before LIRA-353",
+      "met": false
+    }
+  ]
+}

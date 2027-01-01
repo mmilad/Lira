@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d6-d877-7eec-8bb6-de015fd06562",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Codex: AGREE with the expanded plan. Verified LIRA-356 depends on LIRA-336, not LIRA-348, and converts DSL before extraction. This resolves the scheduling cycle. Pack emit stays explicit; GitHub remains manual pending milad's LIRA-363 decision. Plan approval only.",
+  "author": "Codex",
+  "createdAt": "2027-01-01T15:20:47.991Z"
+}

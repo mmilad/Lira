@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d5-b413-75f2-b32f-b8a7cd5b3b0d",
+  "number": 363,
+  "title": "Should GitHub exact integration stay workflow_dispatch only, or emit on merge to main?",
+  "kind": "decision",
+  "description": "",
+  "status": "done",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "why": "Dot: existing gate is manual by design. LIRA-338 currently mentions GitHub main artifacts. milad must choose the trigger. Pack emit script can exist without changing GitHub on-push policy.",
+  "decision": {
+    "owner": "human",
+    "criteria": [],
+    "chosen": "01a2d1d5-b42f-7a1f-88ba-034b6ffddb98",
+    "reversible": true,
+    "rationale": "Owner 2027-01-01: GitHub exact integration and any main package artifact stay manual workflow_dispatch. Pack emit remains an explicit script for tests and local pack. Do not add push-to-main auto-build. This is trigger policy, not whether emit exists.",
+    "decidedBy": "human",
+    "decidedAt": "2027-01-01T15:30:14.913Z",
+    "cancelled": [
+      "01a2d1d5-b445-75a5-9ae0-a098db67e32f"
+    ]
+  },
+  "createdAt": "2027-01-01T15:19:33.139Z",
+  "updatedAt": "2027-01-01T15:30:14.914Z",
+  "completedAt": "2027-01-01T15:30:14.914Z"
+}

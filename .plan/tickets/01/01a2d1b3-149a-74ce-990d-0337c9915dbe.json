@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b3-149a-74ce-990d-0337c9915dbe",
+  "number": 351,
+  "title": "Update scripts, allowlists, SDK conformance and path pins",
+  "kind": "task",
+  "description": "# Before\nnpm scripts run node on .mjs paths. exports and files[] name .mjs and .d.mts. serve allowlists those paths. package.test.mjs regex-locks pack contents. Feature receipts, variant evidence, concept navigation and verification-gate-policy pin exact .mjs paths, git blobs and npm scripts. Historical identities must remain valid.\n\n# After\nScripts typecheck and test TypeScript. Pack layout is the staged emit. Path pins of Lira source move via a reviewed successor mapping: historical blobs stay; new manifest/registry versions pin the renamed sources; checks are not weakened. verification-gate-policy, lockfile digest succession, ts_concept_navigation discovery, language-feature-concepts and receipt tools are updated in the same slices as the renames, not only at the end. Fixture program strings that contain .mjs as user-module specifiers are not rewritten.\n\n# Why\nMechanical breakage and silent evidence rewrite are the usual failures of this campaign.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "createdAt": "2027-01-01T14:41:44.090Z",
+  "updatedAt": "2027-01-01T14:53:27.175Z",
+  "why": "A rename without script and pack-layout updates will look like a passing tree that cannot be installed.",
+  "acceptance": [
+    {
+      "text": "package.json scripts, exports, bin and files match source plus staged pack layout",
+      "met": false
+    },
+    {
+      "text": "package and SDK tests pack the staged emit under --ignore-scripts",
+      "met": false
+    },
+    {
+      "text": "Reviewed evidence succession preserves historical identities and pins current sources without weakening gates",
+      "met": false
+    },
+    {
+      "text": "Serve allowlists and verification-gate-policy update with each rename slice",
+      "met": false
+    }
+  ],
+  "files": [
+    "package.json",
+    "test/package.test.mjs",
+    "test/sdk-conformance.mjs",
+    "tools/serve.mjs"
+  ],
+  "size": "m"
+}

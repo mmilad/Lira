@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1d5-a063-768b-91ca-e18040f0dffb",
+  "number": 362,
+  "title": "KEEP or extract variant-evidence history and gate verification",
+  "kind": "task",
+  "description": "# Before\nLarge evidence/history module used by gates.\n\n# After\nKEEP as verification infrastructure unless a small extract of non-history helpers is justified. Not a domain rewrite.\n\n# Why\nDot: keep-or-extract, not a rewrite.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "why": "ts_variant_evidence.mjs (~1364) is history and gate verification, not product conversion. Rewriting it is out of scope.",
+  "acceptance": [
+    {
+      "text": "Written KEEP, or a narrow extract of gate helpers, with no evidence-history rewrite",
+      "met": false
+    },
+    {
+      "text": "Historical pins remain valid",
+      "met": false
+    },
+    {
+      "text": "successor mapping lives in LIRA-351",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/ts_variant_evidence.mjs"
+  ],
+  "size": "s",
+  "createdAt": "2027-01-01T15:19:28.099Z",
+  "updatedAt": "2027-01-01T15:19:28.099Z"
+}

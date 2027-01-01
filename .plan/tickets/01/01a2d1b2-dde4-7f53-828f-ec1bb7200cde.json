@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1b2-dde4-7f53-828f-ec1bb7200cde",
+  "number": 342,
+  "title": "Extract TypeScript type modeling from the reader",
+  "kind": "task",
+  "description": "# Before\nmodeledType, native type literals, signatures, predicates and TS_TYPE_KINDS live at the top of import.mjs (about lines 51-396).\n\n# After\nA dedicated type-modeling module. analyze() and declaration walkers call it. Exact versus portable type policy stays in one place.\n\n# Why\nTypes change independently of control flow; keeping them in analyze() made the file grow with every TYPE-* ticket.",
+  "status": "in_planning",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "createdAt": "2027-01-01T14:41:30.083Z",
+  "updatedAt": "2027-01-01T14:42:42.516Z",
+  "why": "Type AST walking is a separate concern from statement/expression IR and is already a large contiguous block.",
+  "acceptance": [
+    {
+      "text": "modeledType and native type-kinds live outside the analyze() nest",
+      "met": false
+    },
+    {
+      "text": "Type-only tests still pass",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/import.mjs"
+  ],
+  "size": "m"
+}
