@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37b-44a5-7633-9f01-15412e0737c6",
+  "ticketId": "01a2d368-8ed2-7566-a5af-980280a406ed",
+  "body": "Converted the reader orchestrator to import.mts (294 lines) and moved binding helpers to reader-bindings.mts (197 lines). import.mjs remains only as a compatibility re-export because pinned receipt gates still import that historical path. Goldens stayed byte-identical. concepts-1.7 records the ownership rename.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:00:00.805Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d368-7b5e-752d-a1a6-64324a2ff8ec",
+  "ticketId": "01a2d314-35bc-7304-97d9-101ae5b05935",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: convert the import.mjs residue, the last LIRA-341 child, and close LIRA-341.\nMerged PR #511 into ts-source at 6d86ac82147dc569320224aaf016145521a0efa4. Label batch-review-pending.\nreader-strict-proofs.mjs is gone. Remaining JavaScript reader residue: import.mjs 498 lines.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:39:29.630Z"
+}

@@ -1,7 +1,7 @@
 // LIRA-154: compatibility of the extracted TypeScript source-trivia owner.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as importer from '../../tools/bidirectional/import.mjs';
+import * as importer from '../../tools/bidirectional/import.mts';
 import { sourceDirectives, directivePlan } from '../../tools/bidirectional/ts-source-trivia.mjs';
 import { compileUnit } from '../../tools/bidirectional/compiler.mjs';
 import { kindName } from '../../tools/bidirectional/ts-syntax-kind.mjs';

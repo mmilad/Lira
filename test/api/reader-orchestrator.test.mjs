@@ -4,25 +4,26 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { importTypeScript } from "../../tools/bidirectional/import.mjs";
+import { importTypeScript } from "../../tools/bidirectional/import.mts";
 import { resolveReaderProfile } from "../../tools/bidirectional/reader-profile.mts";
 import { strictExpressionReadMode } from "../../tools/bidirectional/native-projections.mjs";
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), "../../tools/bidirectional");
-const readerFiles = readdirSync(dir).filter(name => /^reader-.*\.(mjs|mts)$/.test(name) || name === "import.mjs");
+const readerFiles = readdirSync(dir).filter(name => /^reader-.*\.(mjs|mts)$/.test(name) || name === "import.mts");
 
 function specifiers(file) {
   const text = readFileSync(join(dir, file), "utf8");
   return [...text.matchAll(/from ["'](\.\/[^"']+)["']/g)].map(match => match[1].replace(/^\.\//, "").replace(/\.mts$/, ".mjs"));
 }
 
-test("import.mjs does not import native-projections or enumerate read-mode flags", () => {
-  const source = readFileSync(join(dir, "import.mjs"), "utf8");
+test("import.mts does not import native-projections or enumerate read-mode flags", () => {
+  const source = readFileSync(join(dir, "import.mts"), "utf8");
   assert.doesNotMatch(source, /native-projections/);
   assert.doesNotMatch(source, /ReadMode/);
-  assert.match(source, /function analyze\(source, moduleName, profile\)/);
+  assert.match(source, /function analyze\(source: string, moduleName: string \| undefined, profile: any\)/);
   assert.match(source, /resolveReaderProfile\(options\)/);
   assert.doesNotMatch(source, /booleanGuardMode|strictBinderReadMode|nativeVoidReadMode/);
+  assert.equal(readFileSync(join(dir, "reader-bindings.mts"), "utf8").includes("export function bindReaderBindings"), true);
 });
 
 test("reader modules have no circular runtime imports", () => {

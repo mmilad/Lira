@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.6",
+  "version": "concepts-1.7",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -168,7 +168,7 @@
       "description": "tokens and ranges",
       "currentOwners": [
         "tools/bidirectional/ts-syntax-kind.mjs",
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/bidirectional/python.mjs",
         "test/api/directives.test.mjs",
         "test/api/sourcemap.test.mjs"
@@ -191,7 +191,7 @@
       "currentOwners": [
         "tools/bidirectional/ts-source-trivia.mjs",
         "tools/bidirectional/ts-syntax-kind.mjs",
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/bidirectional/python.mjs",
         "test/api/directives.test.mjs",
         "test/api/sourcemap.test.mjs",
@@ -287,7 +287,8 @@
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
         "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/reader-bindings.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
@@ -298,7 +299,8 @@
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
         "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/reader-bindings.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
@@ -309,7 +311,8 @@
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
         "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/reader-bindings.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
@@ -318,7 +321,7 @@
       "domain": "CALLABLE",
       "description": "definition and signature",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
@@ -338,7 +341,7 @@
       "domain": "CALLABLE",
       "description": "parameter forms",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
@@ -358,7 +361,7 @@
       "domain": "CALLABLE",
       "description": "expression and capture",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
@@ -376,7 +379,7 @@
       "domain": "CALLABLE",
       "description": "generic parameters",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
@@ -394,7 +397,7 @@
       "domain": "CALLABLE",
       "description": "async execution",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
@@ -412,7 +415,7 @@
       "domain": "CALLABLE",
       "description": "generator execution",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
@@ -430,7 +433,7 @@
       "domain": "OBJECT",
       "description": "class members",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/lira_semantics.mjs",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs",
@@ -442,7 +445,7 @@
       "domain": "OBJECT",
       "description": "inheritance and generics",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/lira_semantics.mjs",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/ts-type-spelling.mjs"
@@ -453,7 +456,7 @@
       "domain": "OBJECT",
       "description": "declaration forms",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/lira_semantics.mjs",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs"
@@ -464,7 +467,7 @@
       "domain": "OBJECT",
       "description": "decorators and initialization",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/lira_semantics.mjs",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs"
@@ -559,7 +562,7 @@
       "domain": "EXPRESSION",
       "description": "basic operations",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs",
         "tools/bidirectional/native-projections.mjs"
@@ -570,7 +573,7 @@
       "domain": "EXPRESSION",
       "description": "access and call",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs",
         "tools/bidirectional/native-projections.mjs",
@@ -582,7 +585,7 @@
       "domain": "EXPRESSION",
       "description": "runtime type tests",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs"
       ]
@@ -592,7 +595,7 @@
       "domain": "EXPRESSION",
       "description": "arguments and composition",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs",
         "tools/bidirectional/native-projections.mjs",
@@ -604,7 +607,7 @@
       "domain": "EXPRESSION",
       "description": "advanced operations",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs",
         "tools/bidirectional/native-projections.mjs"
@@ -615,7 +618,7 @@
       "domain": "EXPRESSION",
       "description": "special context",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/emitters.mjs",
         "tools/bidirectional/value.mjs",
         "tools/bidirectional/native-projections.mjs"
@@ -676,7 +679,7 @@
       "domain": "DECLARATION",
       "description": "named containers",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/project.mjs",
         "tools/bidirectional/native-projections.mjs"
       ]
@@ -686,7 +689,7 @@
       "domain": "SYNTAX",
       "description": "embedded markup",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/bidirectional/compiler.mjs"
       ]
     },
@@ -764,7 +767,8 @@
       "tools/bidirectional/project-map-admission.mjs"
     ],
     "typescript": [
-      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/import.mts",
+      "tools/bidirectional/reader-bindings.mts",
       "tools/bidirectional/compiler.mjs",
       "tools/bidirectional/native-project.mjs",
       "tools/bidirectional/native-type-literals.mjs",
@@ -804,10 +808,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.5",
-    "digest": "be4489fa6a8c9f874bc15b53924106b7c605625f233457eb24beff61f0054c4e",
-    "commit": "4fc1d1b8252a53095ad68e0365846ab3a5f83062",
-    "change": "ownership-only; public api modules renamed from .mjs/.d.mts to .mts, no variant or profile changes",
+    "version": "concepts-1.6",
+    "digest": "9129c187b99f0aa561b1a421a8ba90a430fecb26a7bd13eb1da6300b413a77e3",
+    "commit": "3915ac7a6086117ea345a023da8b8868a8766156",
+    "change": "ownership-only; native reader orchestrator renamed from import.mjs to import.mts and binding helpers moved to reader-bindings.mts, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }
