@@ -39,3 +39,8 @@ export class Unsupported extends Error {
 export function reject(node: Node, reason?: string): never {
   throw new Unsupported(node, reason ?? `${kindName(node.kind)} is outside the supported TypeScript subset`);
 }
+
+export function identifier(n: Node): string {
+  if (!ts.isIdentifier(n) || n.getText() !== n.text) reject(n, "Expected identifier");
+  return n.text;
+}

@@ -122,9 +122,11 @@ test("loopback server serves the application and only its static dependencies", 
   await check(base + "/playground/worker.mjs");
   assert.ok(seen.has(base + "/tools/lira_parser.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-helpers.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-types.mjs"));
   const servedImport = await (await fetch(base + "/tools/bidirectional/import.mjs")).text();
   assert.match(servedImport, /from ["']\.\/reader-helpers\.mjs["']/);
-  assert.doesNotMatch(servedImport, /reader-helpers\.mts/);
+  assert.match(servedImport, /from ["']\.\/reader-types\.mjs["']/);
+  assert.doesNotMatch(servedImport, /reader-(helpers|types)\.mts/);
   const servedHelpers = await (await fetch(base + "/tools/bidirectional/reader-helpers.mjs")).text();
   assert.match(servedHelpers, /export function syntaxOf/);
   assert.equal(servedHelpers.includes(": Node"), false);
