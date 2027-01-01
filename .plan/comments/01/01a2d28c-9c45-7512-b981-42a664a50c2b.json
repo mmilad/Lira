@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d28c-9c45-7512-b981-42a664a50c2b",
+  "ticketId": "01a2d1b2-a87f-783a-a1e3-30b408c83ece",
+  "body": "Team handoff | implement | Claude | pending review | next: Lead review LIRA-339 PR into ts-source. Branch lira-339/generated-types at c9fc389. Checkout has no authored api/*.d.mts; pack emit stages generated public declarations; installed consumers typecheck; exhaustive IR control passes. npm test exit 0.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:39:20.133Z"
+}
