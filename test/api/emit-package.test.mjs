@@ -113,6 +113,10 @@ test("repository pack emit stages public declarations and no authored .mts", () 
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-proofs.mjs")), true);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-helpers.mjs")), true);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-helpers.mts")), false);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-expressions.mjs")), true);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-expressions.mts")), false);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-primitive-sites.mjs")), true);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-primitive-sites.mts")), false);
   assert.match(reader, /from ["']\.\/reader-projections\.mjs["']/);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-projections.mjs")), true);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-projections.mts")), false);
