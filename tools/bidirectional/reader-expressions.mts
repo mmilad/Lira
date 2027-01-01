@@ -45,7 +45,7 @@ export function bindExpressionWalkers(ctx: ExpressionWalkerContext) {
   const {
     K, file, checker, diagnostics, typeContext, signedMode,
     mark, declare, ref, checkpoint, rollback, guard, isGlobal, liraHelpers,
-    inputParameter, typeParameters, statement, strictExpression, predicateInstanceofSite,
+    inputParameter, typeParameters, strictExpression, predicateInstanceofSite,
     expressionSyntaxLeaves, predicateInstanceofSites, nativeCallableNodes, scopeNames,
     uniqueBinding, recoveredAmbiguousReference, duplicateDiagnostics, containsOpaque,
   } = ctx;
@@ -334,7 +334,7 @@ export function bindExpressionWalkers(ctx: ExpressionWalkerContext) {
       ...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(typeContext, n,n.type,true)});
     nativeCallableNodes.add(n);
     if(n.typeParameters)typeParameters(n,value);
-    value.body=n.body.statements.map(statement);
+    value.body=n.body.statements.map(ctx.statement);
     return value;
   }
   function nativeYield(n: YieldExpression) {
@@ -353,7 +353,7 @@ export function bindExpressionWalkers(ctx: ExpressionWalkerContext) {
     const value=declare(n,{kind:"ts.native_callable",form:arrow?"arrow":"function",receiver:arrow?"lexical":"dynamic",
       async:!!modifiers.async,...(named?{name:identifier(n.name)}:{}),params:n.parameters.map(inputParameter),returns:returnType(typeContext, n,n.type,true),text:n.getText()});
     nativeCallableNodes.add(n);
-    if(ts.isBlock(n.body))value.body=n.body.statements.map(statement);
+    if(ts.isBlock(n.body))value.body=n.body.statements.map(ctx.statement);
     else value.expression=expr(n.body);
     return value;
   }
@@ -399,7 +399,7 @@ export function bindExpressionWalkers(ctx: ExpressionWalkerContext) {
         kind: "lambda", receiver: "lexical", params: n.parameters.map(inputParameter), returns: returnType(typeContext, n, n.type),
       });
       if (n.typeParameters) typeParameters(n, lambda);
-      if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(statement);
+      if (ts.isBlock(n.body)) lambda.body = n.body.statements.map(ctx.statement);
       else lambda.expression = expr(n.body);
       return lambda;
     }

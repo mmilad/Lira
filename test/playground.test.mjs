@@ -125,12 +125,14 @@ test("loopback server serves the application and only its static dependencies", 
   assert.ok(seen.has(base + "/tools/bidirectional/reader-types.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-profile.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-expressions.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-statements.mjs"));
   assert.equal((await fetch(base + "/tools/bidirectional/missing-reader.mjs")).status, 404);
   const servedImport = await (await fetch(base + "/tools/bidirectional/import.mjs")).text();
   assert.match(servedImport, /from ["']\.\/reader-helpers\.mjs["']/);
   assert.match(servedImport, /from ["']\.\/reader-types\.mjs["']/);
   assert.match(servedImport, /from ["']\.\/reader-expressions\.mjs["']/);
-  assert.doesNotMatch(servedImport, /reader-(helpers|types|expressions)\.mts/);
+  assert.match(servedImport, /from ["']\.\/reader-statements\.mjs["']/);
+  assert.doesNotMatch(servedImport, /reader-(helpers|types|expressions|statements)\.mts/);
   const servedHelpers = await (await fetch(base + "/tools/bidirectional/reader-helpers.mjs")).text();
   assert.match(servedHelpers, /export function syntaxOf/);
   assert.equal(servedHelpers.includes(": Node"), false);

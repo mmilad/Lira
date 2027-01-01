@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2d3-ab25-7162-886b-fc9435dd94dd",
+  "ticketId": "01a2d1b2-f27a-7801-ae9d-36d354480a35",
+  "body": "Lead order after LIRA-343 merge: start LIRA-344 while LIRA-347 stays open for phase B. The LIRA-347 block on this ticket is removed so the statement extract can proceed.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:56:56.997Z"
+}
