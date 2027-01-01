@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d227-fc7a-7536-8d7a-e381d68cb9c5",
+  "ticketId": "01a2d1b2-5f54-75d4-951b-f8753ee07e79",
+  "body": "Evidence | Cursor | conversion goldens on ts-source 3814cbd. compileUnit options remain TS 5.9.3 ES2022 strict noResolve lib.es2022 types []. Isolation tests 2/2: foreign DOM/Node tsconfig does not leak window/process/TS7006. resolveProject reports import-missing for on-disk secret.lira omitted from the map. compiler-environment.md states repo tsconfig does not feed compileUnit. serve still substitutes tools/bidirectional/platform.mjs. npm run check:baseline exit 0. npm test exit 0 on Node 24.24.0: outputs 4/4, soundness 181/181, keywords 9/9, source 154/154, playground 10/10, api 975 pass / 13 skip (frozen caches absent), review 21/21. Browser suite skipped: playwright package not installed. package.json exports unchanged. No golden/frozen fixture edits on this branch.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:49:25.626Z"
+}

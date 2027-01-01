@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d227-fdee-75bd-b05d-a9f6eca6b77f",
+  "ticketId": "01a2d1b2-5f54-75d4-951b-f8753ee07e79",
+  "body": "Isolation holds and conversion goldens passed on ts-source 3814cbd. compileUnit stays frozen; resolveProject uses the supplied map only; foreign tsconfig is ignored. npm test exit 0 with 13 frozen-cache skips and 1 browser skip (playwright absent). Later campaign PRs must keep goldens, exports and receipts unchanged unless a ticket proves an exception.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:49:25.998Z"
+}
