@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,9 +61,12 @@ test("broken converted .mts fails pack emit instead of staging silent declaratio
 });
 
 test("repository pack emit stages public declarations and no authored .mts", () => {
+  assert.deepEqual(readdirSync(join(repo, "api")).filter(name => name.endsWith(".d.mts")), []);
   const stage = emitPackage();
-  assert.equal(existsSync(join(stage, "api/index.d.mts")), true);
-  assert.equal(existsSync(join(stage, "api/index.mjs")), true);
+  for (const name of ["index", "plugin", "python", "typescript"]) {
+    assert.equal(existsSync(join(stage, "api/" + name + ".d.mts")), true, name);
+    assert.equal(existsSync(join(stage, "api/" + name + ".mjs")), true, name);
+  }
   const packed = readFileSync(join(stage, "api/index.mjs"), "utf8");
   assert.doesNotMatch(packed, /from ["']\.\/[^"']+\.mts["']/);
   assert.equal(stage, join(repo, ".pack"));

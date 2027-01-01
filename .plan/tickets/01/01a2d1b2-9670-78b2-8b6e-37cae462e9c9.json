@@ -5,7 +5,7 @@
   "title": "Emit package artifacts with an explicit pack script",
   "kind": "task",
   "description": "# Before\npackage.json exports point at authored api/*.mjs and api/*.d.mts. Exact integration is workflow_dispatch. Pack tests use npm pack --ignore-scripts.\n\n# After\nGit source is .mts. An explicit emit script writes staged .mjs plus generated .d.mts, then pack uses that tree. No prepack hook. No push-to-main or merge-to-main auto-build (LIRA-363 / LIRA-364). Exact integration stays workflow_dispatch. Generated JS is not committed. No npm publish.\n\n# Why\nOwner 2027-01-01: manual GitHub trigger. Emit still exists for pack and tests.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [
     "batch-review-pending"
@@ -13,7 +13,7 @@
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:11.792Z",
-  "updatedAt": "2027-01-01T18:18:54.854Z",
+  "updatedAt": "2027-01-01T18:30:24.905Z",
   "why": "The installed tarball must remain a working ESM package while the git source becomes TypeScript.",
   "acceptance": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "text": "Packed exports remain ESM .mjs plus generated .d.mts",
-      "met": false
+      "met": true
     },
     {
       "text": "no npm registry publish",
@@ -34,7 +34,7 @@
     },
     {
       "text": "test:package and SDK conformance pass including --omit=optional, CLI, strict TS consumer, Node and Deno",
-      "met": false
+      "met": true
     },
     {
       "text": "generated JS is not committed to git",
@@ -58,12 +58,12 @@
     "package.json"
   ],
   "size": "m",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T18:18:54.711Z",
-    "expiresAt": "2027-01-01T19:18:54.711Z"
-  },
+  "assignee": null,
   "outcome": {
-    "summary": "Explicit emit:package stages .mjs plus .d.mts into gitignored .pack and test:package packs that tree. No prepack. SDK conformance remains pending on the pinned Node/Deno pair."
-  }
+    "summary": "Merged PR #491 into ts-source at 636d3c0. Staged pack exports are .mjs plus generated .d.mts. test:package passed. SDK conformance passed on Node 24.22.3 and Deno 2.9.10 including --omit=optional, CLI path via installed package, strict TS consumer, Node and Deno. No prepack. Generated JS uncommitted.",
+    "commits": [
+      "636d3c08430087dcf016da22153a6692c9fceed3"
+    ]
+  },
+  "completedAt": "2027-01-01T18:30:24.905Z"
 }

@@ -5,13 +5,13 @@
   "title": "Replace hand-written public declarations with generated types",
   "kind": "task",
   "description": "# Before\napi/*.d.mts are authored next to api/*.mjs. A negative exhaustiveness test extends the IR union in memory.\n\n# After\nPublic types are generated from TypeScript source in the staging emit (LIRA-338). Convert ir.d.mts with api source (LIRA-340), then generate declarations. Keep the D050 missing-variant compile-error control against the new source.\n\n# Why\nDeclarations must not drift. Generation cannot precede the TypeScript source.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:16.415Z",
-  "updatedAt": "2027-01-01T14:53:25.665Z",
+  "updatedAt": "2027-01-01T18:30:46.790Z",
   "why": "D050 already warned that declaration files can drift from runtime; that is the bug this campaign exists to close.",
   "acceptance": [
     {
@@ -28,11 +28,38 @@
     }
   ],
   "files": [
-    "api/index.d.mts",
-    "api/ir.d.mts",
-    "api/plugin.d.mts",
-    "api/typescript.d.mts",
-    "api/python.d.mts"
+    "api/index.mts",
+    "api/ir.mts",
+    "api/plugin.mts",
+    "api/typescript.mts",
+    "api/python.mts",
+    "tools/emit-declarations.mjs",
+    "tools/emit-package.mjs",
+    "test/api/exhaustive.test.mjs",
+    "test/package.test.mjs"
   ],
-  "size": "m"
+  "size": "m",
+  "todos": [
+    {
+      "text": "Confirm no authored api/*.d.mts remain",
+      "met": false
+    },
+    {
+      "text": "Confirm staged pack emits generated public .d.mts",
+      "met": false
+    },
+    {
+      "text": "Confirm installed consumer typecheck",
+      "met": false
+    },
+    {
+      "text": "Confirm IR exhaustiveness against api/ir.mts",
+      "met": false
+    }
+  ],
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T18:30:46.588Z",
+    "expiresAt": "2027-01-01T19:30:46.588Z"
+  }
 }
