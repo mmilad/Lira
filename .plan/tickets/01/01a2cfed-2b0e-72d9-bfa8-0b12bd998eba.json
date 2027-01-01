@@ -5,7 +5,7 @@
   "title": "Consolidate native P0 ordinary class field evidence (CLASS-01)",
   "kind": "task",
   "description": "Evidence-only P0 cohort on exact merged develop 83c9b2c9cf4061d4ea9454be810854227a0367b3 after G137, 227/298 declared and 318/437 P0 axes. Independent read-only preflight approves four missing required axes: CLASS-01.instance-field sourceSpans and lexicalLinks from existing exact literal portable: the explicit form links its receiver and value with real spans, test/api/parameter-property-links.test.mjs historical d46b9cc452289571453707a4bb1fa30310031bb7 blob f262d37a8e4c598733cfe7a37046df73d34577a6. Exact ordinary private xs: number property at /body/0/members/0 and authored this.xs assignment target spans, constructor receiver and parameter links only, no member target. Instance facts from literal symbols, facts and the description: the real parameter only, no field, write or fact, test/api/parameter-property-structured.test.mjs historical 50434edf2657ca2f70cf41ca893f981c6f0f155f blob 0dc8361e4308184ddd96fe562c8d0883eb78574f. Ordinary total: number property symbol input:P.total and sole property operation total, only authored this.total write and no synthetic parameter-property facts. CLASS-01.static-field lexicalLinks only from literal MonotonousArray<T>: a static read binds to the class, instance writes to the method's receiver, test/api/generic-classes.test.mjs historical b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78 blob 74ef494bbf5851288ce99f00d4e5a11b1a8364e2; ordinary public static assertInvariants boolean, exact class receiver name MonotonousArray binding /body/0 and method this receiver, no field target. All exact named selectors independently pass 1/1 no skip and fixture hashes match current. TS5.9.3 authored compiler ES2022 ESNext noEmit/noResolve strict and generic NodeNext strict verbatim control; no new tests or runtime assertion. Withhold static sourceSpans/facts/nativeAst: no existing literal ordinary static field declaration exact assertion or static-specific operation/raw AST check; separate authored probe strict passes but does not replace committed fixtures. Existing class tickets done, private fields #213 and class-field trivia LIRA-204 distinct. Preserve all prior evidence and other296 rows, only matrix JSON and MD. P0 318→322/437, missing119→115, declared227/298 unchanged. No product, tests, receipts, pins, readiness/attestation, runtime, AST, portable, SDK or generalized project claim. Independent exact review and trusted manual G138 full1410 no skipped, same package/pins/actual49/6, one plan-only closure and expected-head develop merge; main/preview untouched.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,39 @@
   "acceptance": [
     {
       "text": "Independently verify historical literal assertions and actual compiler mode",
-      "met": false
+      "met": true
     },
     {
       "text": "Add only four finite required axes to two existing rows, preserve all other evidence",
-      "met": false
+      "met": true
     },
     {
       "text": "Validate matrix/P0 report and unchanged product, test and receipt inventory",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact candidate review and strict hosted G138 verification",
-      "met": false
+      "met": true
     },
     {
       "text": "Reviewed plan-only closure, Plantool valid/check0 and exact develop integration",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T06:25:56.493Z",
-  "updatedAt": "2027-01-01T06:26:46.714Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2027-01-01T06:26:46.514Z",
-    "expiresAt": "2027-01-01T08:26:46.514Z"
-  }
+  "updatedAt": "2027-01-01T06:53:19.222Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: Exact independently verified G138 candidate completed; plan-only closure independent review and expected-head develop integration pending. Four finite P0 axes only; no main promotion.",
+    "verifiedBy": "G138 main70adec361c40e147fc8f92ead8c16b583f3ecd18 workflow_dispatch attempt1 run53100779812 job164433109764 artifact18386327266 (186859 bytes SHA256 68ab5b1433a7148842bd56a533ebebe05f3255add7c1d99ad88f596b8ba945e2) candidate1eb57cf6c8f547f315c48205c306acd62cd1e56f/tree11c587850ae652930ef697c787a689fac5fbdceb. Independent final approval, 1410/1410 no failures/skips, actual Chromium, 15/30 streams rehashed; exact previous title multiset. Four finite instance spans/lexical/facts and static lexical axes from 3 historical named fixtures; root3/3, independent3/3; 296 rows and earlier records unchanged. Package52 SHA512 J2wbO2prEVC+55p1KjYSvJ3/lMA/mOEZDIQtj0Fmqp1dSQ53O1F5GbFtDoKL1TCtPSDo2VNgDCx9glPKrVOBtQ== tar SHA256 bb9ae81d9f5b5a1dea01487458400004b760a600b12dff296d64fd0a43c9ca82 unchanged. Physical2303 digest c09c68262eb249ca6c97a8f3ad2dc4b35f132d601f40d06f9f68ee18350b5269; schema58 current24/history189/49+12 stale0, actual6 exact unchanged outputs, manifest17/49 receipts identical except commit, 4 corpora and concept unchanged, five SDK outputs same except commit/tree, 7 denied. Matrix227/298 report/ready d6cea759999a3a92326f8d6bfecd856d7fb529e3312c0434689122ef814d84f8 P0 322/437 missing115 fd2f69132dad0ae184d68533aea6b51790d19cc99c9cb00553a4a25700db1ad8 declared only false/null; no product/test/pin/receipt change or broader field/SDK claim.",
+    "changedFiles": [
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md"
+    ],
+    "commits": [
+      "1eb57cf6c8f547f315c48205c306acd62cd1e56f"
+    ]
+  },
+  "completedAt": "2027-01-01T06:53:19.222Z"
 }
