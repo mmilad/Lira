@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1e7-4928-785e-9660-52f4895f08d1",
+  "ticketId": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "body": "Team handoff | implement | Claude | pending Codex batch | next: leave allowJs until .mts conversion; do not add @types/node in this slice (verification-gate lock is five packages). Branch and commit | ts-source 95c145e | tsconfig.json NodeNext strict ES2022 allowJs checkJs false types [] skipLibCheck; npm script typecheck runs lockfile typescript/lib/tsc.js. Checks | npm run typecheck pass; isolation tests pass. Blockers | @types/node still deferred so Node globals stay absent in authoring check.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T15:38:45.416Z"
+}

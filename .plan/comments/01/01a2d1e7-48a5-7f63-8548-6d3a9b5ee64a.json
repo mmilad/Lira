@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1e7-48a5-7f63-8548-6d3a9b5ee64a",
+  "ticketId": "01a2d1b2-5f54-75d4-951b-f8753ee07e79",
+  "body": "Team handoff | implement | Claude | pending Codex batch | next: keep LIRA-335 claimed until conversion goldens run on this branch; isolation regression is in. Branch and commit | ts-source 95c145e | compileUnit still 2304 on window / 2591 on process after chdir to a DOM+Node tsconfig decoy; resolveProject reports import-missing for on-disk secret.lira omitted from the map; compiler-environment.md states repo tsconfig does not feed compileUnit. Checks | node --test test/api/authoring-host-isolation.test.mjs pass; npm run typecheck pass; node --test test/api/verification-gate.test.mjs pass. Blockers | none.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T15:38:45.285Z"
+}
