@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d284-72ed-7ad2-a725-2dc8cf173023",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: ready LIRA-339.\nMerged PR #491 into ts-source at 636d3c08430087dcf016da22153a6692c9fceed3. Acceptance: staged emit pack; no prepack; packed plugin exports .mjs/.d.mts; test:package pass; SDK conformance pass on Node 24.22.3 + Deno 2.9.10. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:30:25.261Z"
+}
