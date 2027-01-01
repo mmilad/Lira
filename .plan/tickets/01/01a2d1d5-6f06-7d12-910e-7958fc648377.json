@@ -4,7 +4,7 @@
   "number": 359,
   "title": "Keep shared Lira semantics separate from dialect code",
   "kind": "task",
-  "description": "# Before\nCore checker in lira_semantics.mjs plus tools/semantics/flow.mjs and init_order.mjs.\n\n# After\nDo not fold semantics into emitters. Optional further split if the audit finds mixed dialects inside the checker; default KEEP of the existing semantics package if already bounded.\n\n# Why\nDot: keep shared semantics separate from dialect code.",
+  "description": "# Before\nCore checker in lira_semantics.mjs (1578 lines) plus tools/semantics/flow.mjs (36) and init_order.mjs (104).\n\n# After\nKEEP tools/semantics/: both helpers are under about 400 lines and each owns one helper. SPLIT lira_semantics.mjs by responsibility: type algebra, binding and scope checks, expression typing, and statement checking. Do not fold the checker into emitters or the DSL printer.\n\n# Why\nLead review of #513: KEEP applies to tools/semantics/, not to the 1578-line checker.",
   "status": "in_planning",
   "priority": "high",
   "labels": [],
@@ -27,5 +27,5 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:15.462Z",
-  "updatedAt": "2027-01-01T15:19:15.462Z"
+  "updatedAt": "2027-01-01T23:05:58.068Z"
 }

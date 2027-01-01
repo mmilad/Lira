@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d4c6-73aa-93eb-ba3f4ae108ff",
+  "ticketId": "01a2d380-288d-776c-92fa-029128183194",
+  "body": "Audit 2027-01-01 after lead review of #513. Owner: tools/bidirectional/native-projections.mjs (1069 lines). SPLIT. Seams: read-mode symbols and shape predicates; metadata predicates; strict candidate admission (strictExpressionCandidate and the other strict*Candidate functions). The module is dependency-free today. Keep that boundary. No projection behavior change.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:05.382Z"
+}

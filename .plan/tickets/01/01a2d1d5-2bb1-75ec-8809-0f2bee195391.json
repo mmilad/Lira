@@ -31,13 +31,18 @@
     "tools/lira_parser.mjs",
     "tools/emitters.mjs",
     "tools/lira_semantics.mjs",
+    "tools/semantics",
     "tools/project.mjs",
     "tools/bidirectional/native-project.mjs",
     "tools/keywords.mjs",
     "tools/ts_variant_evidence.mjs",
-    "tools/bidirectional/dsl.mjs"
+    "tools/bidirectional/dsl.mjs",
+    "tools/bidirectional/native-projections.mjs",
+    "tools/bidirectional/ts-trivia-preserve.mjs",
+    "tools/bidirectional/reader-statements.mts",
+    "tools/bidirectional/reader-declarations.mts"
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:18:58.225Z",
-  "updatedAt": "2027-01-01T23:02:31.941Z"
+  "updatedAt": "2027-01-01T23:05:57.622Z"
 }

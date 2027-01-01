@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d56f-7b45-8baf-1bf6e2a525b3",
+  "ticketId": "01a2d380-4569-75d6-af24-8d34ad8ec2b0",
+  "body": "Audit 2027-01-01 after lead review of #513. Owner: tools/bidirectional/ts-trivia-preserve.mjs (875 lines). SPLIT. Seams: trivia owner and path lookup; collectSourceTrivia gap collection; validateSourceTrivia; insertSourceTrivia and AST shape helpers. Existing exports and TriviaRefusal stay. No trivia behavior change.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:05.551Z"
+}

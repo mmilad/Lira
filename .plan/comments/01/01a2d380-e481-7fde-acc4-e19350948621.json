@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-e481-7fde-acc4-e19350948621",
+  "ticketId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "body": "Team handoff | review | Claude | lead | next: review the revised LIRA-355 audit. Do not merge until the branch check is green.\nBranch lira-355/god-module-audit. D133 records the small-file rule. Oversized modules are SPLIT. KEEP remains only for tools/semantics/flow.mjs and init_order.mjs. New tickets LIRA-382 through LIRA-385 cover native-projections, trivia preserve, reader statements and reader declarations.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:09.409Z"
+}

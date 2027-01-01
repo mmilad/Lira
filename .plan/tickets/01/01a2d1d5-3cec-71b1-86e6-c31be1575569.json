@@ -4,7 +4,7 @@
   "number": 356,
   "title": "Split DSL printer, import/validation and exchange",
   "kind": "task",
-  "description": "# Before\ntools/bidirectional/dsl.mjs owns printDSL, importDSL/validate, emitDSL target dispatch, and readJSON/version/opaque/equality helpers used across frontends.\n\n# After\nTyped modules under a DSL directory: index.mts with explicit exports; printer pieces as cohesive modules; import/validation; exchange/ for version and readJSON. Re-export existing names. After the file is TypeScript, not as a JavaScript rewrite.\n\n# Why\nDot named this as the missing DSL split. Independent of the native reader.",
+  "description": "# Before\ntools/bidirectional/dsl.mjs owns printDSL, importDSL/validate, emitDSL target dispatch, and readJSON/version/opaque/equality helpers used across frontends.\n\n# After\nKeep the SPLIT. printDSL, importDSL with validation, and readJSON with exchangeVersion are separate public owners with different callers. Convert to TypeScript, then extract printer, import/validation, and exchange modules. Re-export existing names. No grammar or version change.\n\n# Why\nLead review of #513: keep the DSL split only if the three responsibilities are separate owners. They are: languages and tests call printDSL; the API calls importDSL; conversion and the plugin contract call readJSON and exchangeVersion.",
   "status": "in_planning",
   "priority": "high",
   "labels": [],
@@ -46,5 +46,5 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:02.636Z",
-  "updatedAt": "2027-01-01T15:20:32.751Z"
+  "updatedAt": "2027-01-01T23:05:57.843Z"
 }

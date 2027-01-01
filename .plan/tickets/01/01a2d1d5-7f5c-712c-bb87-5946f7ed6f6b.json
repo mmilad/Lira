@@ -4,7 +4,7 @@
   "number": 360,
   "title": "Keep virtual project resolution separate from native compiler comparison",
   "kind": "task",
-  "description": "# Before\nTwo files already separate virtual graph from native compiler evidence.\n\n# After\nKEEP the pair as the domain boundary. Internal splits only if the audit finds mixed ownership inside one file.\n\n# Why\nDot listed both; they are already a seam to preserve, not merge.",
+  "description": "# Before\nproject.mjs (803) is virtual resolution. native-project.mjs (873) is compiler comparison and proof replay.\n\n# After\nKEEP the pair as separate owners. SPLIT each file internally. project.mjs: declaration resolution, export scanning including the opaque tokenizer, and resolveProject orchestration. native-project.mjs: virtual compiler host and input checks, compareNativeImports, and internal row proof/replay. Each resulting module is about 400 lines or less.\n\n# Why\nLead review of #513: separate owners can still be split internally. Neither file is a frozen gate blob.",
   "status": "in_planning",
   "priority": "high",
   "labels": [],
@@ -27,5 +27,5 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:19.644Z",
-  "updatedAt": "2027-01-01T15:19:19.644Z"
+  "updatedAt": "2027-01-01T23:05:58.288Z"
 }
