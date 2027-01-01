@@ -14,20 +14,20 @@
   "acceptance": [
     {
       "text": "Nested binder proofs live outside reader-strict-proofs.mjs",
-      "met": false
+      "met": true
     },
     {
       "text": "reader-strict-proofs.mjs is deleted",
-      "met": false
+      "met": true
     },
     {
       "text": "existing strict tests pass and goldens stay byte-identical",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:07:26.780Z",
-  "updatedAt": "2027-01-01T22:26:26.068Z",
+  "updatedAt": "2027-01-01T22:35:46.268Z",
   "assignee": {
     "agent": "Claude",
     "claimedAt": "2027-01-01T22:26:25.924Z",
