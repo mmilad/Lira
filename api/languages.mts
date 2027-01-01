@@ -2,7 +2,7 @@
 // registered. A reader needs its parser, which only the optional entries load
 // and pass in, so this module has no import edge to a compiler or parser.
 import { defineLanguage } from "./language-registry.mts";
-import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
+import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mts";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { strictExpressionCandidate, hasNativeRegex, hasNativeBigint, hasNativeCatchPattern, checkedTypeScriptReaderOptions, hasNativeAsyncGenerator, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";

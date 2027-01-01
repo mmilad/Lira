@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d393-dbaf-7aec-878e-0fb913b7a338",
+  "ticketId": "01a2d1d5-3cec-71b1-86e6-c31be1575569",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-356 pull request. Do not merge until the branch check is green.\nCode HEAD e7f6fe6. Printer, import/validation and exchange are separate strict .mts modules. dsl.mjs is a logic-free re-export for the pinned returns fixture.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:26:52.335Z"
+}

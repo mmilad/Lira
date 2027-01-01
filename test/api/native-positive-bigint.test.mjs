@@ -6,7 +6,7 @@ import {convert} from '@mmilad/lira/typescript';
 import {importTypeScript,roundTrip,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mjs';
 import {nativeBigintReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {emitPython,emitTypeScript} from '../../tools/emitters.mjs';
-import {printDSL} from '../../tools/bidirectional/dsl.mjs';
+import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {compileUnit} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';

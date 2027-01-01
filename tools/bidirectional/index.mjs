@@ -9,10 +9,10 @@ import { canonicalFingerprint, fingerprint, compileUnit, equivalentRoundTripDiag
 import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
 import { blockerIssues } from "../keywords.mjs";
 
-import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mjs";
+import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mts";
 export { describe, operations } from "./inspect.mjs";
 export { importTypeScript, IR_VERSION };
-export { importDSL } from "./dsl.mjs";
+export { importDSL } from "./dsl.mts";
 
 export function semanticView(result) {
   if (!result.ir) throw new Error("Cannot compare an incomplete unit");

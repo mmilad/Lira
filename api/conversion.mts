@@ -1,7 +1,7 @@
 import { registerLifecycle } from "./builtin-adapter.mts";
 import { createRegistry } from "./language-registry.mts";
 import { liraLanguage, typescriptLanguage, pythonLanguage, profileOf } from "./languages.mts";
-import { readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
+import { readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mts";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { blockerIssues } from "../tools/keywords.mjs";

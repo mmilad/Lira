@@ -4,7 +4,7 @@
 import { parse } from "./index.mts";
 import type { PortableAdmissionV1, PortableContractV1, PortableRevisionV1 } from "./plugin.mts";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { exchangeVersion } from "../tools/bidirectional/dsl.mjs";
+import { exchangeVersion } from "../tools/bidirectional/dsl.mts";
 import { issue } from "../tools/bidirectional/issues.mjs";
 import { keywordsOf } from "../tools/keywords.mjs";
 import { freeze, position } from "./plugin-data.mts";
