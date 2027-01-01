@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d201-759c-8acc-2c9fbf2ff0af",
+  "ticketId": "01a2d1d5-3cec-71b1-86e6-c31be1575569",
+  "body": "Revised audit 2027-01-01 after lead review of #513. dsl.mjs is 296 lines. SPLIT stays. printDSL, importDSL/validateDSL/emitDSL, and readJSON/exchangeVersion are separate public owners. Callers differ: printDSL is used by language tests and api/languages.mts; importDSL is used by bidirectional/index.mjs and api/languages.mts; readJSON and exchangeVersion are used by api/conversion.mts and api/plugin-contract.mts. This is not a plain LIRA-348 conversion.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:04.673Z"
+}

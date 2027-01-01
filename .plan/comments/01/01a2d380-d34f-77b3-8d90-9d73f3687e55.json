@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d34f-77b3-8d90-9d73f3687e55",
+  "ticketId": "01a2d1d5-7f5c-712c-bb87-5946f7ed6f6b",
+  "body": "Revised audit 2027-01-01 after lead review of #513. KEEP the pair as separate owners: project.mjs remains virtual resolution, native-project.mjs remains native compiler comparison. SPLIT internals. project.mjs (803): declaration resolution, export scanning and the opaque export tokenizer, resolveProject orchestration. native-project.mjs (873): input checks and virtual compiler host, compareNativeImports, internal row context and proof/replay. Neither current file is a frozen gate blob. Historical receipt pins do not freeze the current tree.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:05.007Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d6d7-7128-b3c2-63bdc60481c4",
+  "ticketId": "01a2d380-85c8-7de3-91f2-c35e6527fbcd",
+  "body": "Audit 2027-01-01 after lead review of #513. Owner: tools/bidirectional/reader-declarations.mts (709 lines). SPLIT. Seams: ordinary declaration walking (callable, member, signature, modelDeclaration) and native declaration projections (nativeNamespace, nativeDefaultFunction, nativeDefaultClass, nativeConstGeneric, generic heritage). bindDeclarationWalkers stays the entry. No reader behavior change.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:05.911Z"
+}

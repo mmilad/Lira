@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-288d-776c-92fa-029128183194",
+  "number": 382,
+  "title": "Split native projection shapes, metadata and strict candidates",
+  "kind": "task",
+  "description": "# Before\ntools/bidirectional/native-projections.mjs is 1069 lines. It owns read-mode symbols and shape predicates, metadata predicates, and strict candidate admission.\n\n# After\nSplit those three responsibilities into named modules under about 400 lines. Keep existing export names through the current module until callers move. No projection behavior change.\n\n# Why\nLead review of #513: every module over about 400 lines is split by responsibility. This file was omitted from the first audit.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "why": "native-projections.mjs mixes shape catalogs, metadata checks and strict candidate admission in one oversized module.",
+  "acceptance": [
+    {
+      "text": "Read-mode and shape predicates live apart from metadata predicates and strict candidate admission",
+      "met": false
+    },
+    {
+      "text": "Existing projection export names and refusal behavior stay the same",
+      "met": false
+    },
+    {
+      "text": "Each resulting module is about 400 lines or less",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/native-projections.mjs"
+  ],
+  "size": "l",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T23:05:21.292Z",
+  "updatedAt": "2027-01-01T23:05:21.292Z"
+}

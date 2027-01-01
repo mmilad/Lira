@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37c-b670-7185-8307-3c6be3fc1619",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Lead decision 2027-01-01 after #512: tools/bidirectional/import.mjs is accepted for now as a compatibility re-export of import.mts. It contains no logic. Pinned receipt gates still import that historical path and must keep working. Like reader-strict-proofs.mjs, it is not a permanent exception. Before the .mjs ban, the gates have to be resolved: either they import the staged sibling or the generated output, or they get re-pinned with their own decision entry. Do not add an allowlist entry for import.mjs, and do not let the re-export grow.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:01:35.472Z"
+}

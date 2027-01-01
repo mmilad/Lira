@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-780a-761c-983b-0991181c8cd6",
+  "ticketId": "01a2d1d5-7f5c-712c-bb87-5946f7ed6f6b",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Owners: tools/project.mjs (803 lines) owns virtual resolveProject. tools/bidirectional/native-project.mjs (873 lines) owns compiler comparison and internal row proof replay.\nDependency arrows: project.mjs -> native-projections.mjs, project-map-admission.mjs. native-project.mjs -> project.mjs DECLARATION_RESOLUTION, compiler.mjs, project-map-admission.mjs, platform.mjs. Callers: api/index.mts and api/typescript.mts.\nDecision: KEEP the pair as the domain boundary. Virtual resolution and native compiler comparison stay different modules. KEEP internals: project.mjs declaration lookup, export scanning and resolveProject are one virtual graph algorithm. native-project.mjs proof replay reuses the same virtual compiler host, diagnostics and digest path as compareNativeImports, so it stays with that owner. Do not merge the two files.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:25.034Z"
+}

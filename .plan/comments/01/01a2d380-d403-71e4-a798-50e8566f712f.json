@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d403-71e4-a798-50e8566f712f",
+  "ticketId": "01a2d1d5-a063-768b-91ca-e18040f0dffb",
+  "body": "Revised audit 2027-01-01 after lead review of #513. ts_variant_evidence.mjs (1388) is SPLIT, not KEEP. Seams: schema-history reconstruction (assertVariantSchema* and reconstructedSchema*), registry validation and reporting, and the proof runner (runVariantProofs, checkedVariantRun, main). ts_variant_review.mjs pins the blob of the commit under review, so a split can be re-pinned. Historical pins remain valid. Successor mapping lives in LIRA-351. No evidence-history rewrite.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:05.187Z"
+}

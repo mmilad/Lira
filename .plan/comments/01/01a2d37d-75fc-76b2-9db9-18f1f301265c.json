@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-75fc-76b2-9db9-18f1f301265c",
+  "ticketId": "01a2d1d5-4dd4-7b93-a8cd-fa414ef4c030",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Owner: tools/lira_parser.mjs (1716 lines).\nDependency arrows: lira_parser.mjs -> lira_semantics.mjs checkBindings. Callers: lira_keyword_dsl.mjs, dsl.mjs, serve, pipeline.\nDecision: SPLIT. These are separate algorithms, not one closed parser: tokenizeExpr and precedence parsers (parseExpression through parsePrimaryAtom); parseType/parseReturnType; parseDefineHeader, parseParams, modifiers and import items; reviewSource line orchestration, attachNode/attachStatement, lineSpans and normalizeIr. Named modules, no grammar change. Size is not the reason; the seams are.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:24.508Z"
+}

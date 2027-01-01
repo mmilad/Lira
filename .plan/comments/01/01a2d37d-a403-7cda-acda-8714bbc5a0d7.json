@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-a403-7cda-acda-8714bbc5a0d7",
+  "ticketId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-355 audit pull request. Do not merge until the branch check is green. After merge, start LIRA-356.\nBranch lira-355/god-module-audit. Audit decisions are on the child tickets. LIRA-355 stays open because LIRA-356 through LIRA-362 are still open. No product code change. LIRA-353 records the temporary import.mjs re-export blocker and gets no allowlist entry.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:36.291Z"
+}

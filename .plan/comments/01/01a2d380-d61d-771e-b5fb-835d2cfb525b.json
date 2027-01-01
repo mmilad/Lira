@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d61d-771e-b5fb-835d2cfb525b",
+  "ticketId": "01a2d380-6539-7c79-b6b8-7c446a5e956f",
+  "body": "Audit 2027-01-01 after lead review of #513. Owner: tools/bidirectional/reader-statements.mts (802 lines). SPLIT. Seams: ordinary statement walking (variable, branch, modelStatement, for clauses, nested functions) and native control-flow forms (nativeSwitch, nativeForIn, nativeDoWhile, nativeForAwait, nativeDestructuringAssign, standaloneLexicalBlock). bindStatementWalkers stays the entry. No reader behavior change.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:05.725Z"
+}
