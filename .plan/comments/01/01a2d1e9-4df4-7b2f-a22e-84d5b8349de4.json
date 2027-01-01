@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1e9-4df4-7b2f-a22e-84d5b8349de4",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Team handoff | review-requested | Cursor implemented first slice | Claude reviews | next: Claude reviews GitHub PR https://github.com/mmilad/Lira/pull/480 (ts-source 4a3ff78 vs develop 91c1807). Scope LIRA-335/336 only. Do not merge to develop until campaign green.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T15:40:57.716Z"
+}

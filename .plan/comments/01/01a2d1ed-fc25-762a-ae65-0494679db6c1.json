@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1ed-fc25-762a-ae65-0494679db6c1",
+  "ticketId": "01a2d1b2-5f54-75d4-951b-f8753ee07e79",
+  "body": "review-finding | Claude reviewed PR 480 at 4a3ff78 | Isolation holds: compileUnit and resolveProject read no tsconfig and no user files; docs are accurate; isolation tests 2/2. F3 medium (test gap, found by reading): test/api/authoring-host-isolation.test.mjs sets strict false, noImplicitAny false and target ES5 in the decoy but asserts none of them, so a strictness-only leak would pass. Expected: after chdir, 'export function f(a) { return a; }' still reports TS7006. F4 low: PR 480 is mergeable and not a draft although it must wait for the campaign. Full npm test is not green on this machine (no python3, @lezer/python not installed, CRLF goldens, untracked .plan file); a run in a complete environment is still required. Next: Cursor adds the assertion and marks the PR as draft.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T15:46:04.453Z"
+}

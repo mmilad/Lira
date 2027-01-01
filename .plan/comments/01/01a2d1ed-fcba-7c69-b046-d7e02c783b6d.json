@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1ed-fcba-7c69-b046-d7e02c783b6d",
+  "ticketId": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "body": "review-finding | Claude reviewed PR 480 at 4a3ff78 | Changes requested. F1 high: npm run typecheck checks no Lira types, because checkJs false skips .mjs and skipLibCheck true skips .d.mts. Repro: append 'export type ReviewBroken = DoesNotExist480;' to api/ir.d.mts; expected TS2304, actual exit 0; with --skipLibCheck false exit 2. Fix: skipLibCheck false in the repo tsconfig only; the clean tree already passes. F2 high: include has no authored .mts. Repro: api/review480.mts with 'export const n: number = <string literal>;'; expected TS2322, actual exit 0 and the file is not listed. Fix: include **/*.mts under api, tools and playground before LIRA-340. Lockfile unchanged, tsc 5.9.3, script policy accepts typecheck; verification-gate tests 8/8. Still open: @types/node succession and the written .mts policy. Next: Cursor fixes F1 and F2, then Claude re-reviews.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T15:46:04.602Z"
+}
