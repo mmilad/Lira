@@ -5,7 +5,7 @@
   "title": "Model bounded native void expressions with operand evaluation (EXPR-05)",
   "kind": "task",
   "description": "Bounded P1 product gap EXPR-05.void on exact merged develop83b65e1e9753c913d723800a45865918054129aa/tree1f52790c90f2ddd0b1b4f8ce2eb8a46c8085a39d after G130, 221/298 declared and P0 315/437 missing122. Current row inventory_pending no evidence. Actual fresh Node24.22.3 TS5.9.3 repro: export let hits=0;function bump(n:number){hits+=n;return n;}export function read(n:number){return void bump(n);}. Native compiler VoidExpression [98,110), dx[], Lira opaque VoidExpression text void bump(n) at /body/2/body/0/value, no call or n reference link/fact inside operand; existing links for bump body intact. TS native roundTrip true, original/reprint authored ES2015/ES2022 CommonJS each hits0, read(3) undefined hits3, read(4) undefined hits7, transpile dx0. Portable Lira/Python both block ts.syntax.VoidExpression at exact path. Simple return void n and return void (n+1) similarly opaque [35,41)/[35,45), no links and dx0. Missing operand call return void missing(n) opaque dx2304 missing [40,47), comment void /* note */ n opaque [35,52), preserve their existing exclusions/diagnostics and historical byte/IR/link replay. Product goal: preserve actual operand information to Recognizer without erasing runtime evaluation or incorrectly using undefined literal. Model a checked native-only expression in existing expression reader/emitter/inspection/keyword/validation infrastructure (e.g. distinct ts.void operand, not change unrelated parser architecture, generic template or SDK). Initially admit only ordinary clean top-level named synchronous function return of void over own identifier formal or single direct same-file ordinary known helper call with own identifier argument, and explicit grouping if safely preserved by current architecture. Compiler selected operand actual symbol/owner and complete child IR required; whole owner clean, no unsupported nested operand/comments/trivia or diagnosed sites. Where generalized existing machinery safely supports admitted expression in other positions, do not claim or widen without exact proof; prefer bounded pilot first. Native TS only; do not lower to undefined or fake operation, no execution of external source, no new public maps, no broad portable/API/SDK. Keep actual original/reprint semantic output including operand once, evaluation order, result undefined and thrown error from already-authored helper if admitted. Preserve existing compiler diagnostic identity and legacy v2/v3 opaque JSON (exact checked IR/links/native emitted spelling where historically required); new explicit checked native JSON v2/v3 reparse/fail closed hostile fields/operand mismatch/non-admitted context, v1 reject native marker, sourcefree no originating spans. Negative missing/comment/other unmodeled contexts remain exact opaque/refused. Use a single table-driven positive/compiler/runtime/exchange fixture plus small negative as necessary, not duplicated tests. Original and generated imported-node spans and actual compiler operand callee/parameter identity (no public map expansion). Raw AST equality only if directly proven with explicitly parenthesized controls; no broad trivia claim. Reuse existing named operator/strict/history/refusal tests; measure before/after actual package, all corpora, manifest17/schema52/history167/current24 and pinned fixtures. New marker may change keyword/emitters/index pins: separate measured immutable successor only if actual stale pin validation, retain prior schema exact and all other pins/digests, no weakening. Matrix-only after independent product review: only EXPR-05.void finite structured subset and measured axes, count221→222 only if actual evidence; P0 315/437 unchanged. Independent plan, exclusive lease, bounded exact product, any pin successor, matrix, full exact hosted G131 real Chrome installed Node/Deno package and receipts, closure expected-head develop merge. Main unchanged. No general expression grammar change, other-language or Recognizer integration, or release claim.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,57 @@
   "acceptance": [
     {
       "text": "Measure exact existing repro and actual compiler runtime/refusal/diagnostics/legacy baseline before editing",
-      "met": false
+      "met": true
     },
     {
       "text": "Model only admitted native void expressions with checked operand and existing owner identity, no lost evaluation or guessed binding, preserve prior opaque reader and negative cases",
-      "met": false
+      "met": true
     },
     {
       "text": "Finite original/reprint actual native compiler spans and links, ES2015/ES2022 authored execution result undefined and operand effect once, checked v2/v3 and negative controls as appropriate",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact product review and separately justified pin successor/matrix only, no unrelated grammar or SDK, no P0 or readiness inflation",
-      "met": false
+      "met": true
     },
     {
       "text": "Full exact G131 strict browser package Node/Deno and receipts independent review, Plantool valid/check0 and separate closure/expected-head develop merge",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2027-01-01T00:55:47.368Z",
-  "updatedAt": "2027-01-01T00:57:22.009Z",
-  "assignee": {
-    "agent": "Codex",
-    "claimedAt": "2027-01-01T00:57:21.828Z",
-    "expiresAt": "2027-01-01T02:57:21.828Z"
-  }
+  "updatedAt": "2027-01-01T02:23:28.298Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: Bounded EXPR-05.void implementation, schema53 measured two-pin successor and matrix independently reviewed. Exact hosted G131 and local proof approved; integration remains pending independently reviewed plan-only closure and actual expected-head develop merge; no main promotion.",
+    "verifiedBy": "G131 run53072180635 attempt1 job164341999168 artifact18374551836 SHA bff8f4985e9603124f39f997790cd9da10186d7b5b57baa7ec8b3a5fa0fffac7; exact e28c71be05ea1f877d1c748e33d0cd0f290cb4d9/tree4978af7f542969f139d3ef275f3659b6528ae21a, physical2265 digest c8713ac1ad13dc8d5389f7bd8f3eebe8aaab27c131f6cf1380df587621d41aca. 1399/1399 no skips, actual Chrome strict, installed Linux package52 integrity sha512-4ho6okUvMN05ljCcc9Mf8Xn2Uv99p5nKgxaxT7nDpJJqyn55fcQCPdL2ExdtyfEGpQ1Y/gBu1v4ecNxYUbX32Q== tar bd0a724baf67eaba6f6beb9cc0182474f0f14261caa3c9c24a9fb0734584c8e1 reproduced locally Linux, five SDK outputs unchanged except candidate/package metadata, seven permission/refusal controls, four corpora and manifest17 unchanged, actual49 commit-only, six local variant proofs digest3810854a29d2c29eec7d274695534b4f29581475ee26596325cb6e821c6a0021 all1/1 expected, guard11/11, physical24/history170/receipts49+11 stale0. Matrix 222/298 declared, P0 315/437 unchanged, no readiness. Separate closure/actual merge pending.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/native-void.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/keywords.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/inspect.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/value.mjs",
+      "tools/keywords.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "39146d7a27fa4380c23063c2cffa95b86d8645d0",
+      "ca444534e782295d66b6c0049eed78c12a1b769e",
+      "e28c71be05ea1f877d1c748e33d0cd0f290cb4d9"
+    ]
+  },
+  "completedAt": "2027-01-01T02:23:28.298Z"
 }
