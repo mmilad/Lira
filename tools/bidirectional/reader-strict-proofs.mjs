@@ -5,6 +5,8 @@ import { compilerComments, moduleMarker } from "./ts-source-trivia.mjs";
 import { TriviaRefusal, overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mjs";
 import { emitTsType } from "./ts-type-spelling.mjs";
 import { bindStrictHelpers } from "./reader-strict-helpers.mts";
+import { bindStrictExpressions } from "./reader-strict-expressions.mts";
+import { bindStrictPrimitiveSites } from "./reader-strict-primitive-sites.mts";
 
 // Strict-profile proofs. Shared conversion state arrives on ctx.
 export function bindStrictProofs(ctx) {
@@ -42,7 +44,6 @@ export function bindStrictProofs(ctx) {
   // Strict native expression islands: only the regular operands of proven
   // ordinary expression sites participate. A receiver, assignment target,
   // default parameter, unsupported operator or nested callable is not a site.
-  const strictExpressionSites=new WeakMap();
   // Only a direct single const initializer or direct explicit-semicolon
   // return conditional in the exact LIRA-222 returned block-arrow owner.
   function returnedArrowConditionalSite(root,p){
@@ -208,76 +209,19 @@ export function bindStrictProofs(ctx) {
     if(inner.elseStatement===c&&c.parent===inner&&innerTokens.length===7&&real(innerTokens[5],K.ElseKeyword,"else")&&innerTokens[6]===c&&c.end===inner.end&&inner.end===outer.end&&outer.parent===block&&block.statements.at(-1)===outer&&block.statements.end===outer.end&&bodyTokens.length===3&&real(bodyTokens[0],K.OpenBraceToken,"{")&&bodyTokens[1].kind===K.SyntaxList&&bodyTokens[1].getChildren(file).at(-1)===outer&&real(bodyClose,K.CloseBraceToken,"}")&&bodyClose.end===block.end&&ts.isElementAccessExpression(target)&&parts.length===4&&parts[0]===target.expression&&real(parts[1],K.OpenBracketToken,"[")&&parts[2]===target.argumentExpression&&real(parts[3],K.CloseBracketToken,"]")&&real(set.operatorToken,K.EqualsToken,"=")&&strictIdentifier(rhs)&&rhs.end===set.end&&boundary(c,rhs,bodyClose))flags.bareElseIfFinalElse=true;
     return flags;
   }
-  function strictExpressionSite(n) {
-    let root=n,p=n.parent;
-    for(;p;root=p,p=p.parent){
-      if(strictOperator(p)&&(root===p.left||root===p.right)||strictPrefix(p)&&root===p.operand||ts.isConditionalExpression(p)&&[p.condition,p.whenTrue,p.whenFalse].includes(root)||ts.isParenthesizedExpression(p)&&root===p.expression)continue;
-      if(ts.isCallExpression(p)&&p.arguments.includes(root)&&strictSimpleReceiver(p.expression)&&!p.typeArguments&&!ts.isOptionalChain(p)||ts.isElementAccessExpression(p)&&root===p.argumentExpression&&strictSimpleReceiver(p.expression)&&!ts.isOptionalChain(p))continue;
-      break;
-    }
-    if(!p)return false;
-    if(strictExpressionSites.has(root))return strictExpressionSites.get(root);
-    const safe=() =>{
-      if(returnedArrowConditionalSite(root,p))return "returned-conditional";
-      const overload=overloadConditionSite(root,p);if(overload)return overload;
-      const directElseIf=directElseIfSite(root,p);if(directElseIf)return directElseIf;
-      if(!expressionMode)return false;
-      const parameterDefault=ts.isParameter(p)&&p.initializer===root;
-      if(parameterDefault){
-        if(!defaultMode||!strictRootKind(root)||p.modifiers||p.questionToken||p.dotDotDotToken||!strictIdentifier(p.name)||(p.name).text==="this")return false;
-        if(!ts.isFunctionDeclaration(p.parent)||p.parent.parent!==file||!p.parent.parameters.includes(p))return false;
-        const binder=checker.getSymbolAtLocation(p.name);
-        if(!binder||binder.declarations?.length!==1||binder.declarations[0]!==p)return false;
-      }else{
-        if(!(ts.isReturnStatement(p)&&p.expression===root||ts.isIfStatement(p)&&p.expression===root||ts.isVariableDeclaration(p)&&p.initializer===root&&ts.isVariableDeclarationList(p.parent)&&ts.isVariableStatement(p.parent.parent)||ts.isBinaryExpression(p)&&p.operatorToken.kind===K.EqualsToken&&root===p.right&&ts.isExpressionStatement(p.parent)&&strictSimpleReceiver(p.left)))return false;
-        const statement=ts.isVariableDeclaration(p)?p.parent.parent:ts.isBinaryExpression(p)?p.parent:p;
-        if(!ts.isBlock(statement.parent))return false;
-      }
-      let owner=p;
-      while(owner&&!ts.isFunctionLike(owner))owner=owner.parent;
-      if(!owner||!owner.body||!ts.isBlock(owner.body)||!owner.name||!strictIdentifier(owner.name)||owner.asteriskToken||owner.modifiers?.some((m) =>[K.AsyncKeyword,K.Decorator].includes(m.kind)))return false;
-      if(!(ts.isFunctionDeclaration(owner)&&owner.parent===file||ts.isMethodDeclaration(owner)&&ts.isClassDeclaration(owner.parent)&&owner.parent.parent===file))return false;
-      const symbol=checker.getSymbolAtLocation(owner.name);
-      if(!symbol||symbol.declarations?.length!==1||symbol.declarations[0]!==owner)return false;
-      if(duplicateDiagnostics.some((d) =>d.start<owner.end&&owner.getStart(file)<d.end))return false;
-      ctx.actualExpressionComments??=compilerComments(file);
-      if(ctx.actualExpressionComments.some((c) =>c.pos<root.end&&root.getStart(file)<c.end))return false;
-      if(!strictSyntax(root)||parameterDefault&&!strictDefaultReferences(root,owner))return false;
-      return parameterDefault?"default":"body";
-    };
-    const accepted=safe();strictExpressionSites.set(root,accepted);return accepted;
-  }
-  const strictExpressionKinds=new Set(["ts.grouped_binary","ts.grouped_unary","ts.grouped_conditional","ts.expression_group","ref","member","literal","call","index"]);
-  function strictExpression(n) {
-    if(!expressionMode&&!returnedConditionalMode&&!overloadConditionMode||!strictRootKind(n))return null;
-    const site=strictExpressionSite(n);if(!site)return null;
-    const before=checkpoint();
-    const child=(node) =>{
-      const v=expr(node);
-      if(!strictExpressionKinds.has(v.kind)||containsOpaque(v))reject(node,"Unproved native grouped operand");
-      return v;
-    };
-    try{
-      let v, leaves;
-      if(strictOperator(n)){
-        v={kind:"ts.grouped_binary",operator:n.operatorToken.getText(file),left:child(n.left),right:child(n.right),text:n.getText(file)};
-        leaves={operator:n.operatorToken};
-      }else if(strictPrefix(n)){
-        const token=n.getFirstToken(file);
-        v={kind:"ts.grouped_unary",operator:token.getText(file),expr:child(n.operand),text:n.getText(file)};
-        leaves={operator:token};
-      }else if(ts.isConditionalExpression(n)){
-        v={kind:"ts.grouped_conditional",condition:child(n.condition),question:"?",then:child(n.whenTrue),colon:":",else:child(n.whenFalse),text:n.getText(file)};
-        leaves={question:n.questionToken,colon:n.colonToken};
-      }else{
-        v={kind:"ts.expression_group",open:"(",expr:child(n.expression),close:")",text:n.getText(file)};
-        leaves={open:n.getFirstToken(file),close:n.getLastToken(file)};
-      }
-      if(site?.directElseIf)strictDirectElseIfConditions.set(v,site);else if(typeof site==="object")strictOverloadConditions.set(v,site);else if(site==="returned-conditional")strictReturnedConditionals.add(v);else strictExpressions.add(v);if(site==="default")strictDefaults.add(v);expressionSyntaxLeaves.set(v,leaves);return mark(n,v);
-    }catch(error){if(!(error instanceof Unsupported))throw error;rollback(before);return null;}
-  }
   // LIRA-234: actual bare Map/Set type test returned by its own named
   // type-predicate formal, no arbitrary type test or grouping normalization.
+  const { strictExpression } = bindStrictExpressions({
+    K, file, checker, duplicateDiagnostics, mark, checkpoint, rollback, containsOpaque,
+    strictIdentifier, strictOperator, strictPrefix, strictRootKind, strictSimpleReceiver, strictSyntax,
+    strictDefaultReferences, returnedArrowConditionalSite, overloadConditionSite, directElseIfSite,
+    expressionMode, returnedConditionalMode, overloadConditionMode, defaultMode,
+    strictExpressions, strictDefaults, strictReturnedConditionals, strictOverloadConditions,
+    strictDirectElseIfConditions, expressionSyntaxLeaves,
+    get expr() { return expr; },
+    get actualExpressionComments() { return ctx.actualExpressionComments; },
+    set actualExpressionComments(value) { ctx.actualExpressionComments = value; },
+  });
   function predicateInstanceofSite(n,value){
     if(!predicateInstanceofMode||!ts.isBinaryExpression(n)||n.operatorToken.kind!==K.InstanceOfKeyword||n.operatorToken.getText(file)!=="instanceof"||!strictIdentifier(n.left)||!strictIdentifier(n.right)||!["Map","Set"].includes(n.right.text)||n.left.parent!==n||n.right.parent!==n)return null;
     const ret=n.parent,block=ret?.parent,owner=block?.parent;
@@ -1626,313 +1570,14 @@ export function bindStrictProofs(ctx) {
   // LIRA-211: prove the existing shared expression and all earlier immutable
   // primitive dependencies before constructing the same native grouped nodes
   // as LIRA-193. Never perturb lexical records during tentative proof.
-  function strictPrimitiveExpressionSites(ir){
-    if(!topLevelBinaryInitializerMode&&!topLevelConditionalInitializerMode&&!topLevelUnaryInitializerMode&&!rawTemplateMode&&!ordinaryBlockArrowMode&&!ordinaryExpressionArrowBodyMode)return {initializers:false,conditionalInitializers:false,unaryInitializers:false,rawTemplates:false,blockArrows:false,arrowBodies:false,bareArrows:false};
-    ctx.actualExpressionComments??=compilerComments(file);
-    const dx=(n) =>diagnostics.some((d) =>d.start<n.end&&n.getStart(file)<d.end);
-    // Existing native trivia gates own leading and same-line trailing
-    // comments. This packet is deliberately comment-free at the declaration,
-    // including the historical raw-AST refusal with an actual file head.
-    const reserved=moduleMarker(source)?.[0].length??0;
-    const commented=(n) =>ctx.actualExpressionComments.some((c) =>!(c.pos===0&&c.end<=reserved)&&(c.pos<n.end&&n.getFullStart()<c.end||c.pos>=n.end&&file.getLineAndCharacterOfPosition(c.pos).line===file.getLineAndCharacterOfPosition(n.end).line&&/^[^\S\r\n\u2028\u2029]*$/u.test(source.slice(n.end,c.pos))));
-    const real=(n,k,spell) =>n?.kind===k&&n.getText(file)===spell;
-    function selected(id,d){
-      if(!id||!d||!strictIdentifier(id)||diagnosedName(id))return false;
-      const sym=checker.getSymbolAtLocation(id);
-      return sym?.valueDeclaration===d&&sym.declarations?.length===1&&sym.declarations[0]===d&&checker.resolveName(id.text,id,ts.SymbolFlags.Value,false)===sym;
-    }
-    function primitive(n){
-      const f=checker.getTypeAtLocation(n).flags;
-      if(f&ts.TypeFlags.NumberLike)return "number";
-      if(f&ts.TypeFlags.StringLike)return "string";
-      if(f&ts.TypeFlags.BooleanLike)return "boolean";
-      if(f&ts.TypeFlags.Null)return "null";
-      return null;
-    }
-    function declaration(st,m,allowAnnotation,arrowOwner=false,conditionalOwner=false){
-      const list=st?.declarationList,d=list?.declarations?.[0];
-      if(!st||!ts.isVariableStatement(st)||st.parent!==file||st.modifiers?.some((t) =>t.kind!==K.ExportKeyword)||!list||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||!d||d.parent!==list||!selected(d.name,d)||d.exclamationToken||!d.initializer||d.initializer.parent!==d||m?.op!=="define"||m.kind!=="constant"||m.name!==(d.name).text||origins.get(m)!==st||scopeNames.get(d)!==m||!m.init||containsOpaque(m)||dx(st)||commented(st)||!arrowOwner&&!conditionalOwner&&(!primitive(d.name)||!primitive(d.initializer)))return null;
-      const sc=st.getChildren(file),lc=list.getChildren(file),dc=d.getChildren(file),off=st.modifiers?.length?1:0;
-      if(sc.length!==off+2||sc[off]!==list||!real(sc[off+1],K.SemicolonToken,";")||sc[off+1].end!==st.end||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==d||dc[0]!==d.name)return null;
-      if(d.type){
-        const kinds={number:K.NumberKeyword,string:K.StringKeyword,boolean:K.BooleanKeyword};
-        if(!allowAnnotation||!real(d.type,kinds[primitive(d.name)],primitive(d.name))||m.type!==primitive(d.name)||primitive(d.name)!==primitive(d.initializer)||dc.length!==5||!real(dc[1],K.ColonToken,":")||dc[2]!==d.type||!real(dc[3],K.EqualsToken,"=")||dc[4]!==d.initializer)return null;
-      }else if(m.type!==undefined||dc.length!==3||!real(dc[1],K.EqualsToken,"=")||dc[2]!==d.initializer)return null;
-      return d;
-    }
-    const proven=new WeakMap();
-    function dependency(id,seen){
-      const d=checker.getSymbolAtLocation(id)?.valueDeclaration;
-      if(!d||!ts.isVariableDeclaration(d)||!selected(id,d)||!selected(d.name,d)||d.end>=id.getStart(file)||seen.has(d))return false;
-      if(proven.has(d))return proven.get(d);
-      const st=d.parent?.parent,m=scopeNames.get(d);
-      if(!ir.body.includes(m)||declaration(st,m,true)!==d)return false;
-      const verified=!!proof(d.initializer,m.init,new Set([...seen,d]));
-      proven.set(d,verified);return verified;
-    }
-    const sharedOp=(op) =>({"&&":"and","||":"or","===":"==","!==":"!="})[op]??op;
-    function proof(n,m,seen,formals=null){
-      if(!n||!m||dx(n)||!primitive(n))return null;
-      if(ts.isParenthesizedExpression(n)){
-        const c=n.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==n.expression||n.expression.parent!==n||!real(c[2],K.CloseParenToken,")"))return null;
-        const inner=proof(n.expression,m,seen,formals);if(!inner)return null;
-        // Every shared binary prints exactly one group. An actual single
-        // group around every binary and none around leaves is the old shape.
-        return {n,m,inner,hasBinary:inner.hasBinary,oldExact:!!inner.left&&inner.left.oldExact&&inner.right.oldExact};
-      }
-      if(origins.get(m)!==n)return null;
-      if(strictOperator(n)){
-        const op=n.operatorToken.getText(file),c=n.getChildren(file);
-        if(formals&&["===","!=="].includes(op)||m.kind!=="binary"||m.op!==sharedOp(op)||c.length!==3||c[0]!==n.left||c[1]!==n.operatorToken||c[2]!==n.right||n.left.parent!==n||n.right.parent!==n||n.operatorToken.parent!==n)return null;
-        const left=proof(n.left,m.left,seen,formals),right=proof(n.right,m.right,seen,formals);
-        if(!left||!right)return null;
-        // Conservative pure primitive operations, not a new coercion lane.
-        const lt=primitive(n.left),rt=primitive(n.right);
-        if(["-","*","/"].includes(op)&&(lt!=="number"||rt!=="number")||op==="+"&&(lt!==rt||!["number","string"].includes(lt))||["<",">","<=",">="].includes(op)&&(lt!==rt||!["number","string"].includes(lt))||["&&","||"].includes(op)&&(lt!=="boolean"||rt!=="boolean"))return null;
-        return {n,m,left,right,hasBinary:true,oldExact:false};
-      }
-      if(ts.isIdentifier(n)){
-        const actual=checker.getSymbolAtLocation(n)?.valueDeclaration;
-        if(m.kind!=="ref"||m.name!==n.text||!(formals?.has(actual)?selected(n,actual):dependency(n,seen)))return null;
-      }else if(ts.isNumericLiteral(n)){
-        if(m.kind!=="literal"||m.type!=="number"||!Number.isFinite(m.value)||m.value!==Number(n.text)||String(m.value)!==n.getText(file))return null;
-      }else if(ts.isStringLiteral(n)){
-        if(m.kind!=="literal"||m.type!=="string"||m.value!==n.text||JSON.stringify(m.value)!==n.getText(file))return null;
-      }else if([K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind)){
-        const v=n.kind===K.NullKeyword?null:n.kind===K.TrueKeyword;
-        if(m.kind!=="literal"||m.type!==(v===null?"null":"boolean")||m.value!==v||n.getText(file)!==String(v))return null;
-      }else return null;
-      return {n,m,oldExact:true,hasBinary:false};
-    }
-    // LIRA-196 packet2: the ordinary arrow owner is separate, but the
-    // exact recursive primitive binary proof above is shared. Inferred type
-    // predicates and the earlier fully legacy-exact bodies are not this lane.
-    function arrowSite(m){
-      const st=origins.get(m),d=declaration(st,m,false,true),root=d?.initializer,lambda=m.init;
-      if(!root||lambda?.kind!=="lambda"||lambda.receiver!=="lexical"||lambda.returns!==null||!lambda.expression||containsOpaque(lambda))return null;
-      const bare=ts.isArrowFunction(root),arrow=bare?root:ts.isParenthesizedExpression(root)?root.expression:null;
-      if(!arrow||!ts.isArrowFunction(arrow)||bare&&!ordinaryExpressionArrowMode||arrow.modifiers?.length||arrow.typeParameters||arrow.type||ts.isBlock(arrow.body)||arrow.body.parent!==arrow||origins.get(lambda)!==arrow||lambda.params?.length!==arrow.parameters.length||arrow.parameters.hasTrailingComma||checker.getContextualType(arrow)!==undefined)return null;
-      if(!bare){const c=root.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==arrow||arrow.parent!==root||!real(c[2],K.CloseParenToken,")"))return null;}
-      const ac=arrow.getChildren(file),params=arrow.parameters,parts=ac[1]?.getChildren(file);
-      if(ac.length!==5||!real(ac[0],K.OpenParenToken,"(")||ac[0].end!==params.pos||ac[1].kind!==K.SyntaxList||ac[1].pos!==params.pos||ac[1].end!==params.end||parts.length!==Math.max(0,params.length*2-1)||!parts.every((x,i) =>i%2?real(x,K.CommaToken,","):x===params[i/2])||!real(ac[2],K.CloseParenToken,")")||ac[3]!==arrow.equalsGreaterThanToken||!real(ac[3],K.EqualsGreaterThanToken,"=>")||ac[4]!==arrow.body)return null;
-      const kinds={number:K.NumberKeyword,string:K.StringKeyword,boolean:K.BooleanKeyword};
-      for(const [i,p]of params.entries()){
-        const mp=lambda.params[i],c=p.getChildren(file),type=primitive(p.name);
-        if(p.parent!==arrow||!selected(p.name,p)||(p.name).text==="this"||p.modifiers?.length||p.questionToken||p.dotDotDotToken||p.initializer||!p.type||!type||!real(p.type,kinds[type],type)||mp?.name!==(p.name).text||mp.type!==type||origins.get(mp)!==p||c.length!==3||c[0]!==p.name||!real(c[1],K.ColonToken,":")||c[2]!==p.type)return null;
-      }
-      if(new Set(params.map((p) =>(p.name).text)).size!==params.length)return null;
-      const sig=checker.getSignatureFromDeclaration(arrow);
-      if(sig?.declaration!==arrow||sig.parameters.length!==params.length||sig.parameters.some((p,i) =>p.valueDeclaration!==params[i])||checker.getTypePredicateOfSignature(sig)!==undefined)return null;
-      const tree=proof(arrow.body,lambda.expression,new Set([d]),new Set(params));
-      return tree?.hasBinary&&!tree.oldExact?{m,d,tree,lambda,arrow,bare}:null;
-    }
-    // LIRA-211 packet2: a conditional result may be a genuine homogeneous
-    // compiler literal union. This separate domain proof never broadens the
-    // existing binary/arrow primitive classifier or dependency grammar.
-    function homogeneous(n){
-      const type=checker.getTypeAtLocation(n);
-      function domain(t){
-        if(t.isUnion()){
-          const parts=t.types.map(domain),first=parts[0];
-          return first&&parts.every((x) =>x===first)?first:null;
-        }
-        if(t.flags&(ts.TypeFlags.Number|ts.TypeFlags.NumberLiteral))return "number";
-        if(t.flags&(ts.TypeFlags.String|ts.TypeFlags.StringLiteral))return "string";
-        if(t.flags&(ts.TypeFlags.Boolean|ts.TypeFlags.BooleanLiteral))return "boolean";
-        return null;
-      }
-      return domain(type);
-    }
-    function conditionalProof(n,m,seen){
-      if(!n||!m||dx(n))return null;
-      const result=homogeneous(n);if(!result)return null;
-      if(ts.isParenthesizedExpression(n)){
-        const c=n.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==n.expression||n.expression.parent!==n||!real(c[2],K.CloseParenToken,")"))return null;
-        const inner=conditionalProof(n.expression,m,seen);if(!inner||homogeneous(n.expression)!==result)return null;
-        // The shared writer synthesizes exactly one outer group for every
-        // binary or conditional. Do not mark the fully authored old shape.
-        const oldExact=inner.condition?inner.condition.oldExact&&inner.yes.oldExact&&inner.no.oldExact:!!inner.left&&inner.left.oldExact&&inner.right.oldExact;
-        return {n,m,inner,oldExact};
-      }
-      if(ts.isConditionalExpression(n)){
-        const c=n.getChildren(file);
-        if(origins.get(m)!==n||m.kind!=="conditional"||c.length!==5||c[0]!==n.condition||c[1]!==n.questionToken||!real(c[1],K.QuestionToken,"?")||c[2]!==n.whenTrue||c[3]!==n.colonToken||!real(c[3],K.ColonToken,":")||c[4]!==n.whenFalse||[n.condition,n.questionToken,n.whenTrue,n.colonToken,n.whenFalse].some((x) =>x.parent!==n)||homogeneous(n.condition)!=="boolean"||homogeneous(n.whenTrue)!==result||homogeneous(n.whenFalse)!==result)return null;
-        const condition=conditionalProof(n.condition,m.condition,seen),yes=conditionalProof(n.whenTrue,m.then,seen),no=conditionalProof(n.whenFalse,m.else,seen);
-        return condition&&yes&&no?{n,m,condition,yes,no,oldExact:false}:null;
-      }
-      // Condition/branch binary islands must pass the unchanged finite
-      // primitive proof (including its original dependency and operator
-      // checks), never a conditional-as-binary operand or a null operand.
-      const tree=proof(n,m,seen);
-      const nonNull=(t) =>!!t&&!!homogeneous(t.n)&&(!t.inner||nonNull(t.inner))&&(!t.left||nonNull(t.left)&&nonNull(t.right));
-      return nonNull(tree)?tree:null;
-    }
-    function conditionalSite(m){
-      const d=declaration(origins.get(m),m,false,false,true);if(!d)return null;
-      let root=d.initializer;while(ts.isParenthesizedExpression(root))root=root.expression;
-      if(!ts.isConditionalExpression(root)||!homogeneous(d.name)||homogeneous(d.name)!==homogeneous(d.initializer))return null;
-      const tree=conditionalProof(d.initializer,m.init,new Set([d]));
-      return tree&&!tree.oldExact?{m,d,tree}:null;
-    }
-    // LIRA-211 packet3: a shared unary writer wraps its operand, not
-    // the entire expression. Keep exact authored legacy operand groups
-    // unmarked, and prove only this ordinary root family before projection.
-    function unaryProof(n,m,seen){
-      if(!n||!m||dx(n)||!homogeneous(n))return null;
-      if(ts.isParenthesizedExpression(n)){
-        const c=n.getChildren(file);if(c.length!==3||!real(c[0],K.OpenParenToken,"(")||c[1]!==n.expression||n.expression.parent!==n||!real(c[2],K.CloseParenToken,")"))return null;
-        const inner=unaryProof(n.expression,m,seen);if(!inner||homogeneous(n.expression)!==homogeneous(n))return null;
-        return {n,m,inner,oldExact:!!inner.left&&inner.left.oldExact&&inner.right.oldExact};
-      }
-      if(strictPrefix(n)){
-        const c=n.getChildren(file),token=n.getFirstToken(file),minus=n.operator===K.MinusToken,domain=minus?"number":"boolean";
-        if(minus&&(ts.isNumericLiteral(n.operand)||ts.isBigIntLiteral(n.operand))||origins.get(m)!==n||m.kind!=="unary"||m.op!==(minus?"-":"not")||c.length!==2||c[0]!==token||!real(token,n.operator,minus?"-":"!")||c[1]!==n.operand||n.operand.parent!==n||homogeneous(n.operand)!==domain||homogeneous(n)!==domain)return null;
-        const operand=unaryProof(n.operand,m.expr,seen);
-        if(!operand)return null;
-        // The extra operand group is legacy-exact only when its child
-        // itself has exactly the old emitted form (including inner groups).
-        return {n,m,operand,oldExact:!!operand.inner&&operand.inner.oldExact};
-      }
-      const tree=proof(n,m,seen);
-      const nonNull=(t) =>!!t&&!!homogeneous(t.n)&&(!t.inner||nonNull(t.inner))&&(!t.left||nonNull(t.left)&&nonNull(t.right));
-      return nonNull(tree)?tree:null;
-    }
-    function unarySite(m){
-      const d=declaration(origins.get(m),m,false);if(!d)return null;
-      let root=d.initializer;while(ts.isParenthesizedExpression(root))root=root.expression;
-      if(!strictPrefix(root)||!homogeneous(d.name)||homogeneous(d.name)!==homogeneous(d.initializer))return null;
-      const tree=unaryProof(d.initializer,m.init,new Set([d]));
-      return tree&&!tree.oldExact?{m,d,tree}:null;
-    }
-    // LIRA-212: only the old shared template's raw lexical token mismatch.
-    // No new template/dependency grammar or arbitrary native text lane.
-    function templateSite(m){
-      const d=declaration(origins.get(m),m,false),n=d?.initializer,v=m.init;
-      if(!n||v?.kind!=="template"||origins.get(v)!==n||!Array.isArray(v.parts)||primitive(d.name)!=="string"||primitive(n)!=="string")return null;
-      const noSub=ts.isNoSubstitutionTemplateLiteral(n);
-      if(!noSub&&!ts.isTemplateExpression(n))return null;
-      const spansList=noSub?[]:n.templateSpans,tokens=noSub?[n]:[n.head,...spansList.map((s) =>s.literal)],chunks=[],rawTokens=[],parts=[],leaves={};
-      if(!noSub&&(!spansList.length||n.head.parent!==n||n.getChildren(file).length!==2||n.getChildren(file)[0]!==n.head||n.getChildren(file)[1].kind!==K.SyntaxList||!n.getChildren(file)[1].getChildren(file).every((s,i) =>s===spansList[i])||n.getChildren(file)[1].getChildren(file).length!==spansList.length))return null;
-      const tick=String.fromCharCode(96),interpolation="$"+"{";
-      let mismatch=false,at=0;
-      for(const [i,t]of tokens.entries()){
-        const first=i===0,last=i===tokens.length-1,open=first?tick:"}",close=last?tick:interpolation,kind=noSub?K.NoSubstitutionTemplateLiteral:first?K.TemplateHead:last?K.TemplateTail:K.TemplateMiddle;
-        if(t.kind!==kind||typeof t.rawText!=="string"||typeof t.text!=="string"||t.getText(file)!==open+t.rawText+close||t.templateFlags&ts.TokenFlags.ContainsInvalidEscape||dx(t))return null;
-        if(i>0){
-          const s=spansList[i-1],e=s.expression,c=s.getChildren(file),part=v.parts[at++];
-          if(s.parent!==n||t.parent!==s||e.parent!==s||c.length!==2||c[0]!==e||c[1]!==t||!(ts.isIdentifier(e)||ts.isNumericLiteral(e)||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(e.kind))||!proof(e,part,new Set([d])))return null;
-          parts.push(part);
-        }
-        if(t.text){
-          const chunk=v.parts[at++];if(chunk?.kind!=="literal"||chunk.type!=="string"||chunk.value!==t.text)return null;
-        }
-        chunks.push(t.text);rawTokens.push(t.getText(file));leaves["rawTokens/"+i]=t;
-        // Exact unchanged old shared template escaping, only compare actual
-        // raw chunk spelling (substitution leaves are canonical by proof).
-        const legacy=t.text.replace(/[\\`]|\$\{|\r/g,(m) =>m==="\r"?"\\r":"\\"+m);
-        mismatch||=legacy!==t.rawText;
-      }
-      if(at!==v.parts.length||!mismatch)return null;
-      return {m,d,n,v,chunks,parts,rawTokens,leaves};
-    }
-    // LIRA-256: prove an ordinary direct lexical block arrow only when
-    // all existing statement and expression spellings already survive.
-    // The independently branded writer removes only the outer wrapper.
-    function blockArrowSite(m){
-      const d=declaration(origins.get(m),m,false,true),arrow=d?.initializer,lambda=m.init;
-      if(!arrow||!ts.isArrowFunction(arrow)||arrow.modifiers?.length||arrow.typeParameters||arrow.parameters.hasTrailingComma||!ts.isBlock(arrow.body)||arrow.body.parent!==arrow||file.parseDiagnostics?.length||lambda?.kind!=="lambda"||lambda.receiver!=="lexical"||origins.get(lambda)!==arrow||lambda.expression||!Array.isArray(lambda.body)||lambda.body.length!==arrow.body.statements.length||lambda.params?.length!==arrow.parameters.length||checker.getContextualType(arrow)!==undefined||containsOpaque(lambda))return null;
-      const c=arrow.getChildren(file),params=arrow.parameters,parts=c[1]?.getChildren(file),off=arrow.type?2:0,kinds={number:K.NumberKeyword,string:K.StringKeyword,boolean:K.BooleanKeyword,void:K.VoidKeyword};
-      if(c.length!==5+off||!real(c[0],K.OpenParenToken,"(")||c[0].end!==params.pos||c[1].kind!==K.SyntaxList||c[1].pos!==params.pos||c[1].end!==params.end||parts.length!==Math.max(0,params.length*2-1)||!parts.every((x,i) =>i%2?real(x,K.CommaToken,","):x===params[i/2])||!real(c[2],K.CloseParenToken,")")||c[3+off]!==arrow.equalsGreaterThanToken||!real(c[3+off],K.EqualsGreaterThanToken,"=>")||c[4+off]!==arrow.body)return null;
-      const own=new Set();
-      for(const [i,p]of params.entries()){
-        const mp=lambda.params[i],pc=p.getChildren(file),type=primitive(p.name);
-        if(p.parent!==arrow||!selected(p.name,p)||(p.name).text==="this"||p.modifiers?.length||p.questionToken||p.dotDotDotToken||p.initializer||!p.type||!["number","string","boolean"].includes(type)||!real(p.type,kinds[type],type)||mp?.name!==(p.name).text||mp.type!==type||origins.get(mp)!==p||pc.length!==3||pc[0]!==p.name||!real(pc[1],K.ColonToken,":")||pc[2]!==p.type)return null;
-        own.add(p);
-      }
-      if(new Set(params.map((p) =>(p.name).text)).size!==params.length)return null;
-      if(arrow.type){const type=lambda.returns;if(!Object.hasOwn(kinds,type)||!real(c[3],K.ColonToken,":")||c[4]!==arrow.type||!real(arrow.type,kinds[type],type))return null;}
-      else if(lambda.returns!==null)return null;
-      const sig=checker.getSignatureFromDeclaration(arrow);
-      if(sig?.declaration!==arrow||sig.parameters.length!==params.length||sig.parameters.some((p,i) =>p.valueDeclaration!==params[i])||checker.getTypePredicateOfSignature(sig)!==undefined)return null;
-      const retType=checker.getReturnTypeOfSignature(sig);
-      if(!(retType.flags&(ts.TypeFlags.NumberLike|ts.TypeFlags.StringLike|ts.TypeFlags.BooleanLike|ts.TypeFlags.Null|ts.TypeFlags.Void)))return null;
-      const body=arrow.body,bc=body.getChildren(file),items=body.statements;
-      if(bc.length!==3||!real(bc[0],K.OpenBraceToken,"{")||bc[1].kind!==K.SyntaxList||bc[1].getChildren(file).length!==items.length||!bc[1].getChildren(file).every((x,i) =>x===items[i])||!real(bc[2],K.CloseBraceToken,"}")||bc[2].end!==body.end)return null;
-      const seen=new Set([d]);
-      function simple(n,v){return !!n&&(strictIdentifier(n)||ts.isNumericLiteral(n)||ts.isStringLiteral(n)||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(n.kind))&&!!proof(n,v,seen,own);}
-      for(const [i,st]of items.entries()){
-        const v=lambda.body[i],sc=st.getChildren(file),last=st.getLastToken(file);
-        if(st.parent!==body||origins.get(v)!==st||!real(last,K.SemicolonToken,";")||last.end!==st.end)return null;
-        if(ts.isVariableStatement(st)){
-          const list=st.declarationList,local=list.declarations[0],lc=list.getChildren(file),dc=local?.getChildren(file);
-          if(st.modifiers?.length||sc.length!==2||sc[0]!==list||sc[1]!==last||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||list.declarations.hasTrailingComma||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==local||!local||local.parent!==list||!selected(local.name,local)||local.exclamationToken||!local.initializer||local.initializer.parent!==local||v.op!=="define"||v.kind!=="constant"||v.name!==(local.name).text||scopeNames.get(local)!==v||!simple(local.initializer,v.init)||dc[0]!==local.name)return null;
-          if(local.type){
-            const type=primitive(local.name);if(!["number","string","boolean"].includes(type)||!real(local.type,kinds[type],type)||v.type!==type||primitive(local.initializer)!==type||dc.length!==5||!real(dc[1],K.ColonToken,":")||dc[2]!==local.type||!real(dc[3],K.EqualsToken,"=")||dc[4]!==local.initializer)return null;
-          }else if(v.type!==undefined||dc.length!==3||!real(dc[1],K.EqualsToken,"=")||dc[2]!==local.initializer)return null;
-          own.add(local);
-        }else if(ts.isReturnStatement(st)){
-          if(i!==items.length-1||v.op!=="return"||!real(sc[0],K.ReturnKeyword,"return")||sc.at(-1)!==last)return null;
-          if(st.expression){
-            const e=st.expression;
-            if(sc.length!==3||sc[1]!==e||e.parent!==st)return null;
-            if(!simple(e,v.value)){
-              const tree=proof(e,v.value,seen,own);
-              if(!ts.isParenthesizedExpression(e)||!tree?.hasBinary||!tree.oldExact)return null;
-            }
-          }else if(sc.length!==2||v.value!==null)return null;
-        }else return null;
-      }
-      return {m,d,arrow,lambda};
-    }
-    const sites=[],conditionals=[],unaries=[],templates=[],blockArrows=[],arrows=[];
-    // All proofs finish before any original body/dependency is changed.
-    for(const m of ir.body){
-      if(topLevelBinaryInitializerMode){
-        const d=declaration(origins.get(m),m,false);
-        if(d){const tree=proof(d.initializer,m.init,new Set([d]));if(tree?.hasBinary&&!tree.oldExact)sites.push({m,d,tree});}
-      }
-      if(topLevelConditionalInitializerMode){const site=conditionalSite(m);if(site)conditionals.push(site);}
-      if(topLevelUnaryInitializerMode){const site=unarySite(m);if(site)unaries.push(site);}
-      if(rawTemplateMode){const site=templateSite(m);if(site)templates.push(site);}
-      if(ordinaryBlockArrowMode){const site=blockArrowSite(m);if(site)blockArrows.push(site);}
-      if(ordinaryExpressionArrowBodyMode){const site=arrowSite(m);if(site)arrows.push(site);}
-    }
-    function project(t){
-      const {n,m}=t;
-      if(t.inner){const value=mark(n,{kind:"ts.expression_group",open:"(",expr:project(t.inner),close:")",text:n.getText(file)});expressionSyntaxLeaves.set(value,{open:n.getFirstToken(file),close:n.getLastToken(file)});return value;}
-      if(t.left){const value=mark(n,{kind:"ts.grouped_binary",operator:n.operatorToken.getText(file),left:project(t.left),right:project(t.right),text:n.getText(file)});expressionSyntaxLeaves.set(value,{operator:n.operatorToken});return value;}
-      if(t.operand){const token=n.getFirstToken(file),value=mark(n,{kind:"ts.grouped_unary",operator:token.getText(file),expr:project(t.operand),text:n.getText(file)});expressionSyntaxLeaves.set(value,{operator:token});return value;}
-      if(t.condition){const value=mark(n,{kind:"ts.grouped_conditional",condition:project(t.condition),question:"?",then:project(t.yes),colon:":",else:project(t.no),text:n.getText(file)});expressionSyntaxLeaves.set(value,{question:n.questionToken,colon:n.colonToken});return value;}
-      return m;
-    }
-    for(const {m,d,tree}of sites){
-      if(m.init!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict top-level binary initializer requires its exact surviving declaration");
-      m.init=project(tree);
-    }
-    for(const {m,d,tree}of conditionals){
-      if(m.init!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict top-level conditional initializer requires its exact surviving declaration");
-      m.init=project(tree);
-    }
-    for(const {m,d,tree}of unaries){
-      if(m.init!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict top-level unary initializer requires its exact surviving declaration");
-      m.init=project(tree);
-    }
-    for(const {m,d,n,v,chunks,parts,rawTokens,leaves}of templates){
-      if(m.init!==v||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m||origins.get(v)!==n)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict raw template requires its exact surviving declaration");
-      const value=mark(n,{kind:"ts.template",chunks,parts,text:n.getText(file),rawTokens});expressionSyntaxLeaves.set(value,leaves);m.init=value;
-    }
-    for(const {m,d,arrow,lambda}of blockArrows){
-      if(m.init!==lambda||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m||origins.get(lambda)!==arrow)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict ordinary block arrow requires its exact surviving declaration");
-      lambda.bareOrdinaryBlockArrowInitializer=true;
-    }
-    let bareArrows=false;
-    for(const {m,d,tree,lambda,arrow,bare}of arrows){
-      if(m.init!==lambda||lambda.expression!==tree.m||origins.get(m)!==d.parent.parent||scopeNames.get(d)!==m||origins.get(lambda)!==arrow)throw new TriviaRefusal({pos:d.getStart(file),end:d.end},"Strict ordinary binary arrow body requires its exact surviving declaration");
-      lambda.expression=project(tree);
-      if(bare){lambda.bareOrdinaryExpressionArrowInitializer=true;bareArrows=true;}
-    }
-    return {initializers:sites.length>0,conditionalInitializers:conditionals.length>0,unaryInitializers:unaries.length>0,rawTemplates:templates.length>0,blockArrows:blockArrows.length>0,arrowBodies:arrows.length>0,bareArrows};
-  }
+  const { strictPrimitiveExpressionSites } = bindStrictPrimitiveSites({
+    K, file, checker, diagnostics, source, origins, scopeNames, mark, containsOpaque, diagnosedName,
+    strictIdentifier, strictOperator, strictPrefix, expressionSyntaxLeaves,
+    topLevelBinaryInitializerMode, topLevelConditionalInitializerMode, topLevelUnaryInitializerMode,
+    rawTemplateMode, ordinaryBlockArrowMode, ordinaryExpressionArrowBodyMode, ordinaryExpressionArrowMode,
+    get actualExpressionComments() { return ctx.actualExpressionComments; },
+    set actualExpressionComments(value) { ctx.actualExpressionComments = value; },
+  });
   function strictOrdinaryExpressionArrowSite(ir,model){
     if(!ordinaryExpressionArrowMode||model?.op!=="define"||model.kind!=="constant"||model.type!==undefined)return null;
     const st=origins.get(model),list=st?.declarationList,d=list?.declarations?.[0],arrow=d?.initializer,lambda=model.init;

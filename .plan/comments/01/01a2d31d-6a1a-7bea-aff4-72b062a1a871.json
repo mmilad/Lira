@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d31d-6a1a-7bea-aff4-72b062a1a871",
+  "ticketId": "01a2d313-7d6c-7490-b966-0630e9129145",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-374 expressions and primitive sites.\nMerged PR #504 into ts-source at f37aa288b02bc05ef071c76af751873699e344b1. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:17:30.010Z"
+}

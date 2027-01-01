@@ -5,7 +5,7 @@
   "title": "Extract strict expression and primitive-site proofs",
   "kind": "task",
   "description": "# Before\nStrict expression, default, and primitive expression-site proofs remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order after shared helpers.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -27,5 +27,10 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:06:46.927Z",
-  "updatedAt": "2027-01-01T21:07:39.005Z"
+  "updatedAt": "2027-01-01T21:17:30.300Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T21:17:30.146Z",
+    "expiresAt": "2027-01-01T22:17:30.146Z"
+  }
 }
