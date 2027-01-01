@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d243-73be-7f93-abf1-d3a8da077e84",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "PR #487 merged to ts-source 4fc1d1b. Staging emit, no prepack, generated JS uncommitted, and explicit pack script are in. Packed generated .d.mts is proven on the converted api tree in LIRA-340. SDK conformance remains a campaign-end check (Node 24.22.3 + Deno 2.9.10), so LIRA-338 stays open.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T17:19:25.630Z"
+}

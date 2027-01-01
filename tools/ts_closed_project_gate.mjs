@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { roundTrip, compareNativeImports } from '../api/typescript.mjs';
+import { roundTrip, compareNativeImports } from '../api/typescript.mts';
 import { importTypeScript } from './bidirectional/import.mjs';
 import { measureProject } from './ts_project_gate.mjs';
 import { closedProjects, negativeProjects } from '../test/fixtures/typescript-closed-projects.mjs';

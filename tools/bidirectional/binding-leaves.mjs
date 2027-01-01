@@ -1,5 +1,5 @@
 // @ts-check
-/** @param {import("../../api/ir.mjs").BindingPattern | import("../../api/ir.mjs").BindingName} node
+/** @param {import("../../api/ir.mts").BindingPattern | import("../../api/ir.mts").BindingName} node
  * @param {string} path
  * @returns {{name: string, path: string}[]} */
 export function bindingLeaves(node, path) {

@@ -11,7 +11,7 @@ function check(mutate) {
   const read = host.readFile.bind(host);
   host.readFile = file => {
     const source = read(file);
-    return mutate && file.endsWith("ir.d.mts")
+    return mutate && file.endsWith("ir.mts")
       ? source.replace("type Expression =", 'type Expression = { kind: "future" }')
       : source;
   };

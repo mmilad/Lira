@@ -86,7 +86,14 @@ export function emitPackage(options = {}) {
     if (pattern.startsWith("api/")) continue;
     stageListed(root, stage, pattern);
   }
-  copyFile(join(root, "package.json"), join(stage, "package.json"));
+  const stagedPkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  for (const entry of Object.values(stagedPkg.exports ?? {})) {
+    if (entry && typeof entry === "object") {
+      if (typeof entry.import === "string") entry.import = entry.import.replace(/\.mts$/, ".mjs");
+      if (typeof entry.types === "string") entry.types = entry.types.replace(/\.mts$/, ".d.mts");
+    }
+  }
+  writeFileSync(join(stage, "package.json"), JSON.stringify(stagedPkg, null, 2) + "\n");
   copyFile(join(root, "LICENSE"), join(stage, "LICENSE"));
   if (existsSync(join(root, "README.md"))) copyFile(join(root, "README.md"), join(stage, "README.md"));
   assertPackedSpecifiers(stage);

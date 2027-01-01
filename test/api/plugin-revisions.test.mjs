@@ -4,8 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import ts from "typescript";
-import { parse, convert } from "../../api/index.mjs";
-import { portableV1, portableV1R2, portableV1R3, portableV1R4, preparePortableV1, defineWriter, createLira } from "../../api/plugin.mjs";
+import { parse, convert } from "../../api/index.mts";
+import { portableV1, portableV1R2, portableV1R3, portableV1R4, preparePortableV1, defineWriter, createLira } from "../../api/plugin.mts";
 import { keywordsOf } from "../../tools/keywords.mjs";
 
 const R2 = { contractRevision: "lira.portable.v1.r2" };

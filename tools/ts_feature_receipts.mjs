@@ -10,7 +10,7 @@ import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIXTURE = 'test/api/native-imports.test.mjs';
 const BLOB = '548591d07557357a53b76d50ba1f37d6568ad827';
-export const MANIFEST_VERSION = 17;
+export const MANIFEST_VERSION = 18;
 const VERSION = MANIFEST_VERSION;
 const COMPILER = Object.freeze({ typescript:'5.9.3', module:'NodeNext', moduleResolution:'NodeNext', target:'ES2022', strict:true });
 const mappings = [
@@ -176,11 +176,21 @@ export const manifest16=deepFreeze(manifest15.map(m=>
 // references. Their named assertions, prior mappings and receipts are unchanged.
 const GENERIC_HERITAGE_EVIDENCE='b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78';
 const GENERIC_HERITAGE_FIXTURE='74ef494bbf5851288ce99f00d4e5a11b1a8364e2';
-export const manifest=deepFreeze(manifest16.map(m=>
+export const manifest17=deepFreeze(manifest16.map(m=>
   m.fixture==='test/api/generic-classes.test.mjs'&&m.fixtureBlob==='e2dccb4d1f0e41a7d2f5a27eed0a3efadaefbe0a'&&
     ['CLASS-01.static-field','CLASS-01.constructor','FUNC-01.method','CLASS-01.instance-field','CLASS-01.method'].includes(m.caseId)?
     {...m,fixtureBlob:GENERIC_HERITAGE_FIXTURE,evidenceCommit:GENERIC_HERITAGE_EVIDENCE}:m
 ));
+// Version 18 renews the conversion fixture and real-closed gate after the
+// public api tree moved to .mts. Manifest17 and earlier records stay exact.
+const API_TREE_EVIDENCE='3915ac7a6086117ea345a023da8b8868a8766156';
+const API_TREE_FIXTURE='4812d8773b96d996a453ec31dd92582a0059e3e3';
+const API_TREE_GATE='fe32a296acd061516ed3f775652435fe8c60828c';
+export const manifest=deepFreeze(manifest17.map(m=>{
+  if(m.caseId==='API-01.malformed-json')return {...m,fixtureBlob:API_TREE_FIXTURE,evidenceCommit:API_TREE_EVIDENCE};
+  if(m.cacheMode)return {...m,ancillaryPins:m.ancillaryPins.map(p=>p.path==='tools/ts_real_closed_gate.mjs'?{...p,blob:API_TREE_GATE,evidenceCommit:API_TREE_EVIDENCE}:p)};
+  return m;
+}));
 const digest = value=>createHash('sha256').update(value).digest('hex');
 const escapeRegex = s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
 const normalize = x=>x.replace(/\r\n/g,'\n');

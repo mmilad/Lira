@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { parse, convert, compile } from "../../api/index.mjs";
-import { convert as ts, parse as parseTs } from "../../api/typescript.mjs";
-import { convert as py } from "../../api/python.mjs";
-import { portableV1, preparePortableV1 } from "../../api/plugin.mjs";
+import { parse, convert, compile } from "../../api/index.mts";
+import { convert as ts, parse as parseTs } from "../../api/typescript.mts";
+import { convert as py } from "../../api/python.mts";
+import { portableV1, preparePortableV1 } from "../../api/plugin.mts";
 import { keywordsOf } from "../../tools/keywords.mjs";
 
 const source = "module math\ndefine export function twice(x: number) -> number\n  return x * 2";

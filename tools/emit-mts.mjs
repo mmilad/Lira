@@ -23,5 +23,5 @@ export function rewriteDeclarationSpecifiers(text) {
 }
 
 export function relativeMtsSpecifier(text) {
-  return [...text.matchAll(/(['"])(\.\.?\/[^'"]+)\1/g)].some(([, , spec]) => spec.endsWith(".mts") && !spec.endsWith(".d.mts"));
+  return [...text.matchAll(/(?:from\s+|import\s+)(['"])(\.\.?\/[^'"]+)\1/g)].some(([, , spec]) => spec.endsWith(".mts") && !spec.endsWith(".d.mts"));
 }

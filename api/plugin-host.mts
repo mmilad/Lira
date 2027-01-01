@@ -1,39 +1,40 @@
 // LIRA-178/179: explicit trusted module writers. No private compiler import,
 // runtime discovery, implicit I/O, generated execution or isolation claim.
-import * as rootAPI from "./index.mjs";
-import { contracts, admit } from "./plugin-contract.mjs";
-import { builtinLanguage } from "./builtin-adapter.mjs";
-import { createDispatcher } from "./conversion.mjs";
-import { liraLanguage, typescriptLanguage, pythonLanguage } from "./languages.mjs";
-import { record, dense, jsonData, freeze, position, text, pathKey, atPath } from "./plugin-data.mjs";
+import * as rootAPI from "./index.mts";
+import { contracts, admit } from "./plugin-contract.mts";
+import { builtinLanguage } from "./builtin-adapter.mts";
+import { createDispatcher } from "./conversion.mts";
+import { liraLanguage, typescriptLanguage, pythonLanguage } from "./languages.mts";
+import { record, dense, jsonData, freeze, position, text, pathKey, atPath } from "./plugin-data.mts";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { issue } from "../tools/bidirectional/issues.mjs";
+import type { AnyWriterPlugin, BuiltinReader, PortableRevisionV1, ScopedInput, ScopedOptions, ScopedResult, WriterDefinition, WriterPlugin } from "./plugin.mts";
 
 export const PLUGIN_API_VERSION = 1;
 // Every scope has the built-in writers. Readers without their optional parser
 // stay registered as unavailable and refuse with the entry to import.
 const builtins = [liraLanguage, typescriptLanguage(), pythonLanguage()];
-const reserved = new Set([...createDispatcher(builtins).targets, "typescript", "python", "constructor", "prototype"]);
+const reserved = new Set([...createDispatcher(builtins as never).targets, "typescript", "python", "constructor", "prototype"]);
 const writerFields = ["id", "accepts", "supports", "emit", "check", "apiVersion", "version", "role"];
-const validId = id => text(id) && id.length <= 48 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id);
-const validVersion = v => text(v) && v.length <= 128 && /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(v);
-const syncHook = value => typeof value === "function" && [Function.prototype].includes(Object.getPrototypeOf(value));
-function definition(input, allowRole) {
+const validId = (id: any) => text(id) && id.length <= 48 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id);
+const validVersion = (v: any) => text(v) && v.length <= 128 && /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(v);
+const syncHook = (value: any) => typeof value === "function" && [Function.prototype].includes(Object.getPrototypeOf(value));
+function definition(input: any, allowRole: any) {
   let d;
   try { d = record(input, allowRole ? writerFields : writerFields.filter(k => k !== "role"), ["id", "accepts", "supports", "emit"]); }
   catch { throw TypeError("Invalid writer definition"); }
-  if (!validId(d.id) || reserved.has(d.id)) throw TypeError("Invalid or reserved plugin ID");
+  if (!validId(d.id) || reserved.has(String(d.id))) throw TypeError("Invalid or reserved plugin ID");
   if (Object.hasOwn(d, "role") && d.role !== "writer") throw TypeError("Invalid plugin role");
   if (Object.hasOwn(d, "apiVersion") && d.apiVersion !== PLUGIN_API_VERSION) throw TypeError("Incompatible plugin API version");
   const version = Object.hasOwn(d, "version") ? d.version : "0.0.0";
   if (!validVersion(version)) throw TypeError("Invalid plugin version");
-  let supports, accepts;
+  let supports: any, accepts: any;
   try {
     const claimed = jsonData(d.accepts);
     accepts = contracts.find(contract => equalData(claimed, contract));
     if (!accepts) throw TypeError();
     supports = dense(d.supports);
-    if (new Set(supports).size !== supports.length || supports.some(k => !accepts.features.includes(k))) throw TypeError();
+    if (new Set(supports).size !== supports.length || supports.some((k: any) => !accepts.features.includes(k))) throw TypeError();
   } catch { throw TypeError("Incompatible plugin contract or feature catalog"); }
   if (!syncHook(d.emit) || Object.hasOwn(d, "check") && !syncHook(d.check)) throw TypeError("Expected synchronous writer hooks");
   return Object.freeze({ role: "writer", id: d.id, apiVersion: PLUGIN_API_VERSION, version, accepts,
@@ -41,12 +42,14 @@ function definition(input, allowRole) {
 }
 
 /** Explicit local writer definition, using conservative module-only defaults. */
-export function defineWriter(input) { return definition(input, false); }
+export function defineWriter<const Id extends string, R extends PortableRevisionV1 = "lira.portable.v1.r1">(input: WriterDefinition<Id, R>): WriterPlugin<Id, R> {
+  return definition(input, false) as WriterPlugin<Id, R>;
+}
 
-const problem = (target, code, message, details = {}) => issue("emitter", code, message, { target, ...details });
+const problem = (target: any, code: any, message: any, details: any = {}) => issue("emitter", code, message, { target, ...details });
 const invalidRequest = () => ({ ok: false, ir: null, files: [], links: [], spans: {}, issues: [issue("api", "invalid-request", "Invalid scoped converter input or options.")] });
 
-function irIssue(target, code, message, snapshot, path, details = {}) {
+function irIssue(target: any, code: any, message: any, snapshot: any, path: any, details: any = {}) {
   const found = path !== undefined && atPath(snapshot.document.ir, path) !== undefined;
   const span = found && snapshot.provenance.input === "source" && snapshot.provenance.spans[path];
   return problem(target, code, message, { plugin: target, ...(found ? {path} : {}),
@@ -59,7 +62,7 @@ function irIssue(target, code, message, snapshot, path, details = {}) {
 // ordinary promise do not become an unhandled rejection. A malicious
 // Promise species, Proxy, or ambient async work is outside this trusted
 // in-process protocol, not a sandbox.
-function rejectPromise(value) {
+function rejectPromise(value: any) {
   const pending = [value], seen = new Set();
   let asynchronous = false;
   while (pending.length) {
@@ -78,7 +81,7 @@ function rejectPromise(value) {
   if (asynchronous) throw TypeError("Asynchronous hook result");
   return value;
 }
-function pluginIssues(raw, target, snapshot) {
+function pluginIssues(raw: any, target: any, snapshot: any) {
   const out = [];
   for (const i of dense(rejectPromise(raw))) {
     const d = record(i, ["code", "message", "blocking", "path"], ["code", "message"]);
@@ -90,7 +93,7 @@ function pluginIssues(raw, target, snapshot) {
   return out;
 }
 
-function outputKeys(files, occupied) {
+function outputKeys(files: any, occupied: any) {
   const keys = new Set();
   for (const file of files) {
     const key = pathKey(file.name);
@@ -99,7 +102,7 @@ function outputKeys(files, occupied) {
   }
   return keys;
 }
-function output(raw, target, snapshot, occupied) {
+function output(raw: any, target: any, snapshot: any, occupied: any) {
   const result = record(rejectPromise(raw), ["files", "issues"]);
   const issues = Object.hasOwn(result, "issues") ? pluginIssues(result.issues,target,snapshot) : [];
   const files = Object.hasOwn(result,"files") ? dense(result.files).map(f => {
@@ -115,21 +118,21 @@ function output(raw, target, snapshot, occupied) {
   return {files,issues,keys};
 }
 
-function writerResult(writer, admission, options, occupied) {
+function writerResult(writer: any, admission: any, options: any, occupied: any) {
   const target = writer.id;
-  const failed = (code,message) => ({files:[],issues:[problem(target,code,message,{plugin:target})],keys:new Set()});
-  if (!admission.ok) return {files:[],issues:admission.issues.map(i=>({...i,target,plugin:target})),keys:new Set()};
+  const failed = (code: any,message: any) => ({files:[],issues:[problem(target,code,message,{plugin:target})],keys:new Set()});
+  if (!admission.ok) return {files:[],issues:admission.issues.map((i: any)=>({...i,target,plugin:target})),keys:new Set()};
   const snapshot = admission.snapshot;
   if (options.entry === true || options.sourceMap === true)
     return failed("plugin-context-unsupported","Module writer does not support entry calls or source maps.");
-  const blocked = snapshot.features.filter(f=>!writer.supports.includes(f.keyword)).map(f=>irIssue(target,"unsupported-output",
+  const blocked = snapshot.features.filter((f: any)=>!writer.supports.includes(f.keyword)).map((f: any)=>irIssue(target,"unsupported-output",
     "Writer does not support " + f.keyword + ".",snapshot,f.path,{keyword:f.keyword}));
   if (blocked.length) return {files:[],issues:blocked,keys:new Set()};
   const ir = snapshot.document.ir;
   const symbols = freeze(rootAPI.symbolsOf(ir));
   const context = freeze({ ...snapshot, ir, symbols, issues:admission.issues,
     options: options.pluginOptions && Object.hasOwn(options.pluginOptions,target) ? options.pluginOptions[target] : {},
-    at: path=>atPath(ir,path), symbolAt:path=>symbols.find(s=>s.path===path) });
+    at: (path: any)=>atPath(ir,path), symbolAt:(path: any)=>symbols.find((s: any)=>s.path===path) });
   const resultIssues = [];
   if (writer.check) {
     let checked;
@@ -150,7 +153,7 @@ function writerResult(writer, admission, options, occupied) {
   }
 }
 
-function request(input,options) {
+function request(input: any,options: any) {
   // Snapshot plain data before a writer can observe or mutate caller input.
   input = jsonData(record(input,["from","source","moduleName","externals","sourceTrivia"],["from","source"]));
   options = jsonData(record(options,["target","entry","sourceMap","documentVersion","contractRevision","pluginOptions"],["target"]));
@@ -165,20 +168,22 @@ function request(input,options) {
 
 /** Scoped registry. Only explicit built-in reader adapters and validated local
  * writer definitions are accepted. No optional parser import occurs here. */
-export function createLira(config = {}) {
+export function createLira(config: { readonly plugins?: readonly (AnyWriterPlugin | BuiltinReader)[] } = {}): {
+  convert(input: ScopedInput, options: ScopedOptions): ScopedResult;
+} {
   const c = record(config,["plugins"]);
   const plugins = Object.hasOwn(c,"plugins") ? dense(c.plugins) : [];
   const seen = new Set(), writers = new Map(), loaded = new Map();
   for (const p of plugins) {
-    const language = builtinLanguage(p);
-    const plugin = language ? p : definition(p,true);
+    const language = builtinLanguage(p as object) as { id: string } | undefined;
+    const plugin = (language ? p : definition(p,true)) as { id: string };
     if (seen.has(plugin.id)) throw TypeError("Duplicate plugin ID");
     seen.add(plugin.id);
     if (language) loaded.set(language.id,language);
     else writers.set(plugin.id,plugin);
   }
   const dispatcher = createDispatcher(builtins.map(language => loaded.get(language.id) ?? language));
-  function convert(input,options) {
+  function convert(input: any,options: any) {
     let req;
     try { req=request(input,options); }
     catch { return invalidRequest(); }
@@ -193,7 +198,7 @@ export function createLira(config = {}) {
     // The writer consumes a validated admission, not original source.
     if (!external) return dispatcher.write(admissionToken,options);
     const unit=dispatcher.unit(admissionToken);
-    if (!unit.ok || unit.issues.some(i=>i.blocking)) return {...unit,ok:false,files:[]};
+    if (!unit.ok || unit.issues.some((i: any)=>i.blocking)) return {...unit,ok:false,files:[]};
     const files=[], issues=[...unit.issues], occupied=new Set(), admissions=new Map();
     for (const target of targets) {
       if (dispatcher.targets.includes(target)) {
@@ -222,5 +227,5 @@ export function createLira(config = {}) {
     }
     return {...unit,ok:!issues.some(i=>i.blocking),files,issues};
   }
-  return Object.freeze({convert});
+  return Object.freeze({ convert: convert as (input: ScopedInput, options: ScopedOptions) => ScopedResult });
 }

@@ -1,4 +1,4 @@
-import { createLira } from "../api/plugin.mjs";
+import { createLira } from "../api/plugin.mts";
 import { wordIssues } from "./editor.mjs";
 
 export function failure(message) {

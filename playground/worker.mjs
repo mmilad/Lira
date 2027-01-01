@@ -4,7 +4,7 @@ self.onmessage = async ({ data: { id, input } }) => {
   let result;
   try {
     if (input?.from === "py" || input?.reader === "py") {
-      const { python } = await import("../api/python.mjs");
+      const { python } = await import("../api/python.mts");
       result = input.from === "py" && input.source.length > 20000
         ? failure("Python exceeds 20,000 characters.") : render(converter(python)({ from: input.from, source: input.source }));
     } else {

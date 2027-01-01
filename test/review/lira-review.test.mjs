@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const url = file => pathToFileURL(resolve(file)).href;
-const { convert, roundTrip } = await import(url("api/typescript.mjs"));
+const { convert, roundTrip } = await import(url("api/typescript.mts"));
 const { compileUnit } = await import(url("tools/bidirectional/compiler.mjs"));
 const ts = createRequire(url("package.json"))("typescript");
 

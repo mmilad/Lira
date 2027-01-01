@@ -8,8 +8,8 @@ const nativeOptions={target:["ts","json","facts","keywords"],sourceMap:true};
 const mixedOptions={target:["ts","matrix-probe","json","facts","keywords"],sourceMap:true};
 export async function collectMatrix(root) {
   const load=path=>import(pathToFileURL(join(root,path)));
-  const {createLira,defineWriter,portableV1}=await load("api/plugin.mjs");
-  const {typescript,convert,compareNativeImports,resolveProject}=await load("api/typescript.mjs");
+  const {createLira,defineWriter,portableV1}=await load("api/plugin.mts");
+  const {typescript,convert,compareNativeImports,resolveProject}=await load("api/typescript.mts");
   let calls=0;
   const probe=defineWriter({id:"matrix-probe",accepts:portableV1,supports:portableV1.features,
     emit(){calls++;return {files:[{name:"never.txt",code:"unexpected"}]};}});

@@ -9,8 +9,8 @@ const options=[{target:["ts","json","facts","keywords"],sourceMap:true},
 const readJson=file=>JSON.parse(readFileSync(file,"utf8"));
 export async function collectCorpus(root,caches={}) {
   const load=path=>import(pathToFileURL(join(root,path)));
-  const {createLira,defineWriter,portableV1}=await load("api/plugin.mjs");
-  const {typescript}=await load("api/typescript.mjs");
+  const {createLira,defineWriter,portableV1}=await load("api/plugin.mts");
+  const {typescript}=await load("api/typescript.mts");
   const probe=defineWriter({id:"probe",accepts:portableV1,supports:portableV1.features,
     emit:()=>({files:[{name:"report.txt",code:"report"}]})});
   const host=createLira({plugins:[typescript,probe]});

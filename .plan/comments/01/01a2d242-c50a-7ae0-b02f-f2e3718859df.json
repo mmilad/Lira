@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d242-c50a-7ae0-b02f-f2e3718859df",
+  "ticketId": "01a2d1b2-baf2-73a3-bc76-a9ff5d2f04f0",
+  "body": "Team handoff | implement | Claude | pending review | next: convert api/ to .mts in one PR into ts-source after LIRA-338 merge 4fc1d1b. Decision A 2027-01-01.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T17:18:40.906Z"
+}
