@@ -2,19 +2,31 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as api from "@mmilad/lira";
 import * as full from "@mmilad/lira/typescript";
 import cases from "../bidirectional/cases.json" with { type: "json" };
 import baseline from "../bidirectional/diagnostics.json" with { type: "json" };
+import { emitPackage } from "../../tools/emit-package.mjs";
 
 test("published usage example type-checks in strict mode and executes as ESM", () => {
   const doc = readFileSync(new URL("../../docs/conversion-api.md", import.meta.url), "utf8");
   const source = doc.split("\x60\x60\x60ts\n")[1].split("\n\x60\x60\x60")[0];
-  const options = { strict: true, module: ts.ModuleKind.NodeNext, noEmit: true, types: [] };
+  const pack = emitPackage();
+  const options = { strict: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, noEmit: true, types: [] };
   const host = ts.createCompilerHost(options);
   const read = host.readFile.bind(host);
   host.readFile = file => file.endsWith("usage.mts") ? source : read(file);
+  const resolve = host.resolveModuleNames?.bind(host);
+  host.resolveModuleNames = (names, containingFile, reused, redirected, opts) => names.map(name => {
+    if (name === "@mmilad/lira" || name.startsWith("@mmilad/lira/")) {
+      const sub = name === "@mmilad/lira" ? "index" : name.slice("@mmilad/lira/".length);
+      return { resolvedFileName: join(pack, "api", sub + ".d.mts"), extension: ts.Extension.Dmts };
+    }
+    return resolve ? resolve([name], containingFile, reused, redirected, opts)[0] : ts.resolveModuleName(name, containingFile, opts, host).resolvedModule;
+  });
   const program = ts.createProgram(["usage.mts"], options, host);
   assert.deepEqual(ts.getPreEmitDiagnostics(program).map(d => d.messageText), []);
   const run = spawnSync(process.execPath, ["--input-type=module-typescript"], { input: source, encoding: "utf8" });

@@ -2,7 +2,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import ts from 'typescript';
-import {compareNativeImports,roundTrip} from '../api/typescript.mjs';
+import {compareNativeImports,roundTrip} from '../api/typescript.mts';
 import {importTypeScript} from './bidirectional/import.mjs';
 import {checkManifest,gitBlobSha,sha256,rawUrl,measureProject} from './ts_project_gate.mjs';
 import {cacheFile} from './ts_real_closed_gate.mjs';

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { defineWriter, createLira, portableV1, PLUGIN_API_VERSION } from "../../api/plugin.mjs";
-import { convert as root } from "../../api/index.mjs";
-import { convert as ts, typescript } from "../../api/typescript.mjs";
-import { convert as py, python } from "../../api/python.mjs";
+import { defineWriter, createLira, portableV1, PLUGIN_API_VERSION } from "../../api/plugin.mts";
+import { convert as root } from "../../api/index.mts";
+import { convert as ts, typescript } from "../../api/typescript.mts";
+import { convert as py, python } from "../../api/python.mts";
 
 const input={from:"lira",source:"module math\ndefine export function twice(x: number) -> number\n  return x * 2"};
 const definition=(id="mock",extra={})=>({id,accepts:portableV1,supports:portableV1.features,emit:ctx=>({files:[{name:ctx.ir.module.name+".txt",code:ctx.ir.body[0].name}]}),...extra});

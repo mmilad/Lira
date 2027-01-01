@@ -110,7 +110,7 @@ test("loopback server serves the application and only its static dependencies", 
     const file = join(dir, new URL(url).pathname);
     fs.mkdirSync(dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
-    for (const [, ref] of text.matchAll(/(?:from |await import\()"([^"]+\.mjs)"/g)) {
+    for (const [, ref] of text.matchAll(/(?:from |await import\()"([^"]+\.m[jt]s)"/g)) {
       await check(new URL(ref, url).href);
     }
   }
@@ -119,7 +119,7 @@ test("loopback server serves the application and only its static dependencies", 
   assert.ok(seen.has(base + "/tools/lira_parser.mjs"));
   // Execute the actual served modules in isolation from node_modules.
   const served = path => import(pathToFileURL(join(dir, path)));
-  const { convert: readPython } = await served("api/python.mjs");
+  const { convert: readPython } = await served("api/python.mts");
   const converted = readPython({ from: "py", source: "def ok(x: bool) -> bool: return x" }, { target: "ts" });
   assert.match(converted.files[0].code, /function ok/);
   const { compileUnit } = await served("tools/bidirectional/compiler.mjs");
@@ -243,6 +243,6 @@ test("the page itself never loads an optional parser", () => {
     }
   })(new URL("../playground/app.mjs", import.meta.url));
   const loaded = name => [...seen].some(path => path.endsWith(name));
-  assert.ok(loaded("/api/plugin-host.mjs"));
+  assert.ok(loaded("/api/plugin-host.mts") || loaded("/api/plugin-host.mjs"));
   for (const name of ["/api/typescript.mjs", "/api/python.mjs", "/bidirectional/import.mjs", "/bidirectional/python.mjs", "/bidirectional/platform.mjs"]) assert.equal(loaded(name), false, name);
 });

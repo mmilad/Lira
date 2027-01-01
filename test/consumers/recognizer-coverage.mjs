@@ -2,7 +2,7 @@
 // portable Lira without blocking issues. Reads only; never runs the snippets.
 // Usage: node test/consumers/recognizer-coverage.mjs [--cases]
 import { readFileSync } from "node:fs";
-import { convert } from "../../api/typescript.mjs";
+import { convert } from "../../api/typescript.mts";
 
 const { cases } = JSON.parse(readFileSync(new URL("./recognizer-catalog.json", import.meta.url), "utf8"));
 const blockers = (source, externals = false) => {

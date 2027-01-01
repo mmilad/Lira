@@ -36,20 +36,20 @@
   },
   "exports": {
     ".": {
-      "types": "./api/index.d.mts",
-      "import": "./api/index.mjs"
+      "types": "./api/index.mts",
+      "import": "./api/index.mts"
     },
     "./plugin": {
-      "types": "./api/plugin.d.mts",
-      "import": "./api/plugin.mjs"
+      "types": "./api/plugin.mts",
+      "import": "./api/plugin.mts"
     },
     "./python": {
-      "types": "./api/python.d.mts",
-      "import": "./api/python.mjs"
+      "types": "./api/python.mts",
+      "import": "./api/python.mts"
     },
     "./typescript": {
-      "types": "./api/typescript.d.mts",
-      "import": "./api/typescript.mjs"
+      "types": "./api/typescript.mts",
+      "import": "./api/typescript.mts"
     }
   },
   "bin": {

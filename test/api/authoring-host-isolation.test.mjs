@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { compileUnit } from "../../tools/bidirectional/compiler.mjs";
-import { resolveProject } from "../../api/index.mjs";
+import { resolveProject } from "../../api/index.mts";
 
 const FOREIGN = JSON.stringify({
   compilerOptions: {

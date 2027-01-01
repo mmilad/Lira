@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const url = file => pathToFileURL(resolve(file)).href;
-const { convert } = await import(url("api/typescript.mjs"));
+const { convert } = await import(url("api/typescript.mts"));
 const ts = createRequire(url("package.json"))("typescript");
 
 function file(from, source, target, entry = false) {

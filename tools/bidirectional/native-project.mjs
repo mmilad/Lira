@@ -773,7 +773,7 @@ export async function proveInternalRowCandidate(input,expectedDigest,suppliedCan
     // Internal services only; no extra registration of a public lifecycle,
     // target, profile or writer, no new module loader on the ordinary path.
     const [analysis,{createDispatcher},{typescriptLanguage},{triviaAstShape},{equalData},{compileUnit,fingerprint}]=await Promise.all([
-      import("./index.mjs"),import("../../api/conversion.mjs"),import("../../api/languages.mjs"),import("./ts-trivia-preserve.mjs"),import("./equal.mjs"),import("./compiler.mjs")]);
+      import("./index.mts"),import("../../api/conversion.mts"),import("../../api/languages.mts"),import("./ts-trivia-preserve.mjs"),import("./equal.mjs"),import("./compiler.mjs")]);
     const refused=reason=>freezeData({status:"refused",reason,originalDigest:original.digest});
     const {roundTrip,serializeIR,importJSON,emit,operations}=analysis;
     const strict={sourceTrivia:"preserve"},trip=roundTrip(source,undefined,strict);

@@ -38,13 +38,15 @@ async function pythonModule(file) {
 }
 
 const paths = new Set([
-  ...lezer.keys(), "/api/python.mjs",
-  "/api/index.mjs", "/api/typescript.mjs", "/api/conversion.mjs", "/api/builtin-adapter.mjs",
-  "/api/language-registry.mjs", "/api/languages.mjs",
-  "/api/plugin.mjs", "/api/plugin-host.mjs", "/api/plugin-contract.mjs", "/api/plugin-data.mjs",
+  ...lezer.keys(), "/api/python.mjs", "/api/python.mts",
+  "/api/index.mjs", "/api/index.mts", "/api/typescript.mjs", "/api/typescript.mts",
+  "/api/conversion.mjs", "/api/conversion.mts", "/api/builtin-adapter.mjs", "/api/builtin-adapter.mts",
+  "/api/language-registry.mjs", "/api/language-registry.mts", "/api/languages.mjs", "/api/languages.mts",
+  "/api/plugin.mjs", "/api/plugin.mts", "/api/plugin-host.mjs", "/api/plugin-host.mts",
+  "/api/plugin-contract.mjs", "/api/plugin-contract.mts", "/api/plugin-data.mjs", "/api/plugin-data.mts",
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css", "/playground/favicon.svg",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
-  "/playground/worker.mjs", "/playground/typescript.mjs", "/playground/mts-probe.mjs",
+  "/playground/worker.mjs", "/playground/typescript.mjs", "/playground/typescript.mts", "/playground/mts-probe.mjs",
   ...["index", "compiler", "platform", "equal", "import", "inspect", "value", "binding-leaves", "issues", "dsl", "python", "native-project", "native-type-literals", "module-spelling", "ts-syntax-kind", "ts-source-trivia", "ts-trivia-preserve", "native-projections", "ts-lexical-evidence", "ts-type-spelling", "ts-type-read-context", "project-map-admission"]
     .map(name => "/tools/bidirectional/" + name + ".mjs"),
   "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs", "/tools/project.mjs", "/tools/symbols.mjs",

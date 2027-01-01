@@ -5,7 +5,7 @@ function unhandled(expression) {
   throw Error("Unknown expression " + JSON.stringify(expression));
 }
 
-/** LIRA-118: one chain segment as written. @param {import("../../api/ir.mjs").ChainSegment} s @returns {string} */
+/** LIRA-118: one chain segment as written. @param {import("../../api/ir.mts").ChainSegment} s @returns {string} */
 export function segment(s) {
   const q = s.optional ? "?." : "";
   if (s.segment === "property") return (s.optional ? "?." : ".") + s.name;
@@ -14,16 +14,16 @@ export function segment(s) {
   return q + (s.typeArgs ? "<type arguments>" : "") + "(" + s.args.map(value).join(", ") + ")";
 }
 
-/** @param {{params: import("../../api/ir.mjs").Parameter[]}} n */
+/** @param {{params: import("../../api/ir.mts").Parameter[]}} n */
 export function params(n) {
   return "(" + n.params.map(p => p.kind === "ts.binding_parameter"
     ? bindingLeaves(p.pattern, "").map(l => l.name).join(", ")
     : "name" in p ? p.name : p.text).join(", ") + ")";
 }
 
-/** @param {import("../../api/ir.mjs").ArrayElement} e @returns {string} */
+/** @param {import("../../api/ir.mts").ArrayElement} e @returns {string} */
 export function value(e) {
-  /** @param {import("../../api/ir.mjs").ArrayElement[]} a */
+  /** @param {import("../../api/ir.mts").ArrayElement[]} a */
   const args = a => a.map(value).join(", ");
   switch (e.kind) {
     case "literal": return JSON.stringify(e.value);

@@ -1,13 +1,31 @@
-import type { Input as PortableInput, Options, Parsed, Result, Issue, Span, Link, IR } from "./index.mjs";
-export type * from "./index.mjs";
-export { validate, compile, symbolsOf } from "./index.mjs";
+import { createAPI } from "./conversion.mts";
+import { importTypeScript, importJSON, emit, roundTrip as trip } from "../tools/bidirectional/index.mjs";
+import { resolveProject as resolve } from "../tools/project.mjs";
+import { compareNativeImports as compareNative, suppliedBareOracle } from "../tools/bidirectional/native-project.mjs";
+import { symbolsOf as symbols } from "../tools/symbols.mjs";
+import { builtinAdapter } from "./builtin-adapter.mts";
+import type { IR, Options, Parsed, Project, Result, SymbolInfo, Span, Link, Issue } from "./index.mts";
+import type { Input as PortableInput } from "./index.mts";
+
+export type * from "./index.mts";
+
+const api = createAPI({ importTypeScript, importJSON, emit });
+export const parse = (input: Input): Parsed => api.parse(input) as Parsed;
+export const validate = (ir: unknown): Parsed => api.validate(ir as { module?: unknown }) as Parsed;
+export const convert = (input: Input, options: Options): Result => api.convert(input, options) as Result;
+export const compile = (ir: IR, options: Options): Result => api.compile(ir, options) as Result;
+export const roundTrip = (source: string, moduleName?: string, options?: { sourceTrivia?: "preserve" }) => trip(source, moduleName, options);
+export const resolveProject = (input: TypeScriptProjectInput): Project => resolve({ lira: parse, ts: parse, suppliedBareOracle }, input) as Project;
+export const compareNativeImports = (input: NativeImportsInput): NativeImports => compareNative(resolveProject, input) as NativeImports;
+export const symbolsOf = (ir: IR): SymbolInfo[] => symbols(ir) as SymbolInfo[];
+export const typescript = builtinAdapter("typescript", { parse: api.parse });
+
 /** Explicit opt-in for the bounded relative NodeNext declaration-file resolver. */
 export type DeclarationResolution = "NodeNext-declarations";
-export type TypeScriptProjectInput = import("./index.mjs").ProjectInput & {
+export type TypeScriptProjectInput = import("./index.mts").ProjectInput & {
   /** Supply package.json in files; the default no-option resolver remains legacy. */
   resolution?: DeclarationResolution;
 };
-export function resolveProject(input: TypeScriptProjectInput): import("./index.mjs").Project;
 
 /**
  * LIRA-117 (D116): explicit compiler options for compareNativeImports. module
@@ -64,7 +82,7 @@ export interface NativeEdge {
     | { status: "ambient"; declaration: NativeSpan }
     | { status: "missing" });
   /** The resolveProject edge of the same statement, or absent when it has none. */
-  virtual: { status: import("./index.mjs").ProjectEdge["status"] | "absent"; to: string | null; path: string | null; declarationOnly?: true; resolutionMode?: "esm" | "cjs"; reason?: import("./index.mjs").ProjectEdge["reason"]; packageRoot?:string; ambientModule?:import("./index.mjs").ProjectAmbientModule };
+  virtual: { status: import("./index.mts").ProjectEdge["status"] | "absent"; to: string | null; path: string | null; declarationOnly?: true; resolutionMode?: "esm" | "cjs"; reason?: import("./index.mts").ProjectEdge["reason"]; packageRoot?:string; ambientModule?:import("./index.mts").ProjectAmbientModule };
   status: NativeStatus;
   reason: null | "different-target" | "virtual-edge-unresolved" | "virtual-external" | "virtual-unsupported" | "virtual-absent"
     | "native-module-missing" | "native-ambient" | "virtual-resolution-unverified" | "different-resolution-mode";
@@ -88,7 +106,7 @@ export interface NativeBinding {
     to?: string; origin?: { file: string; declaration?: string; name: string };
     /** The proven declaration (origin when forwarded) with its source span, or null without one. */
     declaration?: { file: string; path: string; start: number; end: number } | null;
-    module?: string; issue?: string; declarationOnly?: true; ambientModule?:import("./index.mjs").ProjectAmbientModule; ambientMember?:import("./index.mjs").ProjectAmbientMember;
+    module?: string; issue?: string; declarationOnly?: true; ambientModule?:import("./index.mts").ProjectAmbientModule; ambientMember?:import("./index.mts").ProjectAmbientMember;
   };
   status: NativeStatus;
   reason: string | null;
@@ -116,23 +134,19 @@ export type NativeImports = NativeImportsBase & ({
   /** Native names with no virtual item (opaque or unmodeled statements). */
   nativeOnly: NativeBinding[];
   /** Virtual links from TypeScript files that match no native item. */
-  virtualOnly: { from: string; at: string; name: string; to: string; binding: import("./index.mjs").ProjectLink["binding"] }[];
+  virtualOnly: { from: string; at: string; name: string; to: string; binding: import("./index.mts").ProjectLink["binding"] }[];
   /** Specifiers the compiler could not resolve in the bounded map. No link is invented for them. */
   omissions: { from: string; specifier: string; start: number; end: number; diagnostics: number[] }[];
   counts: { edges: NativeCounts; bindings: NativeCounts; nativeOnly: number; virtualOnly: number; omissions: number; diagnostics: number };
   /** Legacy: resolveProject without package.json. Explicit mode: resolveProject on the supplied full map and resolution option. */
-  virtual: import("./index.mjs").Project;
+  virtual: import("./index.mts").Project;
 } | {
   status: "refused";
   compiler: null; files: []; diagnostics: []; edges: []; bindings: []; nativeOnly: []; virtualOnly: []; omissions: [];
   counts: null; virtual: null;
 });
-/** LIRA-117: compare the compiler's import targets and declarations with resolveProject. Opt-in; nothing else changes. */
-export function compareNativeImports(input: NativeImportsInput): NativeImports;
 /** externals (LIRA-85): record names TypeScript cannot find as module.externals instead of refusing them. */
 export type Input = PortableInput | { from: "ts"; source: string; moduleName?: string; externals?: boolean; sourceTrivia?: "preserve" };
-export function parse(input: Input): Parsed;
-export function convert(input: Input, options: Options): Result;
 interface SourceUnit {
   source: string;
   ir: IR | null;
@@ -141,11 +155,4 @@ interface SourceUnit {
   issues: Issue[];
   diagnostics: (Span & { code: number; message: string; text: string })[];
 }
-export function roundTrip(source: string, moduleName?: string, options?: {sourceTrivia?: "preserve"}): {
-  before: SourceUnit;
-  after?: SourceUnit;
-  issues: Issue[];
-  errors: unknown[];
-} & ({ ok: true; code: string } | { ok: false; code: null });
 
-export const typescript: import("./plugin.mjs").BuiltinReader<"typescript">;

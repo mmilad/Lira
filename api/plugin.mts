@@ -1,4 +1,4 @@
-import type { Issue, Span, Link, IR, Unit, File, SymbolInfo } from "./index.mjs";
+import type { Issue, Span, Link, IR, Unit, File, SymbolInfo } from "./index.mts";
 export type PortablePrimitiveV1 = "number" | "string" | "boolean";
 export type PortableBinaryOperatorV1 = "+" | "-" | "*" | "/" | "<" | ">" | "<=" | ">=" | "and" | "or";
 /** Published external writer contracts (LIRA-208). r2 is r1 plus if/else, r3 is
@@ -54,13 +54,9 @@ export interface PortableContractV1<R extends PortableRevisionV1 = R1> {
   readonly features: readonly PortableFeatureV1<R>[];
   readonly catalog: Readonly<Record<string, unknown>>;
 }
-export const portableV1: PortableContractV1;
 /** Successor of portableV1 that adds if/else. */
-export const portableV1R2: PortableContractV1<"lira.portable.v1.r2">;
 /** Successor of portableV1R2 that adds local variables, constants and assignment. */
-export const portableV1R3: PortableContractV1<"lira.portable.v1.r3">;
 /** Successor of portableV1R3 that adds calls between functions of the module. */
-export const portableV1R4: PortableContractV1<"lira.portable.v1.r4">;
 export interface PortableSnapshotV1<R extends PortableRevisionV1 = R1> {
   readonly contract: PortableContractV1<R>;
   readonly document: { readonly version: 1; readonly ir: PortableModuleV1<R> };
@@ -76,14 +72,7 @@ export type PortableAdmissionV1<R extends PortableRevisionV1 = R1> =
   | { readonly ok: true; readonly snapshot: PortableSnapshotV1<R>; readonly issues: readonly Readonly<Issue>[] }
   | { readonly ok: false; readonly snapshot: null; readonly issues: readonly Readonly<Issue>[] };
 /** Checked admission to one portable writer contract, r1 unless requested. */
-export function preparePortableV1(input: { from: "lira" | "json"; source: string }, options?: {
-  documentVersion?: 1; contractRevision?: R1;
-}): PortableAdmissionV1<R1>;
-export function preparePortableV1<R extends PortableRevisionV1>(input: { from: "lira" | "json"; source: string }, options: {
-  documentVersion?: 1; contractRevision: R;
-}): PortableAdmissionV1<R>;
 
-export const PLUGIN_API_VERSION: 1;
 export type JsonData = null | boolean | number | string | readonly JsonData[] | { readonly [key: string]: JsonData };
 export type PortableFeatureV1<R extends PortableRevisionV1 = R1> = "decl.function" | "mod.export" | "stmt.return" | `type.${PortablePrimitiveV1}` |
   `expr.literal.${PortablePrimitiveV1}` | "expr.ref" | `expr.binary.${PortableBinaryOperatorV1}` |
@@ -124,7 +113,6 @@ export interface WriterPlugin<Id extends string = string, R extends PortableRevi
   readonly apiVersion: 1;
 }
 /** Trusted synchronous local module writer; no automatic loading or sandbox. */
-export function defineWriter<const Id extends string, R extends PortableRevisionV1 = R1>(definition: WriterDefinition<Id, R>): WriterPlugin<Id, R>;
 /** A writer for any published contract. */
 export type AnyWriterPlugin = { [R in PortableRevisionV1]: WriterPlugin<string, R> }[PortableRevisionV1];
 /** Obtain only from the built-in optional parser entry points. */
@@ -150,6 +138,6 @@ export type ScopedFile = Omit<File, "target"> & { target: string; plugin?: strin
 export type ScopedResult = Omit<Unit, "issues"> & { issues: ScopedIssue[] } & (
   { ok: true; ir: IR; files: [ScopedFile, ...ScopedFile[]] } |
   { ok: false; ir: IR | null; files: ScopedFile[] });
-export function createLira(config?: { readonly plugins?: readonly (AnyWriterPlugin | BuiltinReader)[] }): {
-  convert(input: ScopedInput, options: ScopedOptions): ScopedResult;
-};
+
+export { portableV1, portableV1R2, portableV1R3, portableV1R4, preparePortableV1 } from "./plugin-contract.mts";
+export { defineWriter, createLira, PLUGIN_API_VERSION } from "./plugin-host.mts";

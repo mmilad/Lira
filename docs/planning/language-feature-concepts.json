@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.5",
+  "version": "concepts-1.6",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -695,8 +695,8 @@
       "domain": "CONTRACT",
       "description": "ir versioning",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
         "tools/bidirectional/equal.mjs",
         "test/api/sourcemap.test.mjs"
       ]
@@ -706,8 +706,8 @@
       "domain": "CONTRACT",
       "description": "source and symbol evidence",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
         "tools/bidirectional/equal.mjs",
         "test/api/sourcemap.test.mjs",
         "tools/bidirectional/native-projections.mjs",
@@ -720,8 +720,8 @@
       "domain": "CONTRACT",
       "description": "project resolution",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
         "tools/bidirectional/equal.mjs",
         "test/api/sourcemap.test.mjs"
       ]
@@ -731,8 +731,8 @@
       "domain": "CONTRACT",
       "description": "reproducibility",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
         "tools/bidirectional/equal.mjs",
         "test/api/sourcemap.test.mjs"
       ]
@@ -741,10 +741,10 @@
   "ownership": {
     "sharedFixtures": "test/lira_scripts/shared",
     "public": [
-      "api/index.mjs",
-      "api/typescript.mjs",
-      "api/python.mjs",
-      "api/ir.d.mts"
+      "api/index.mts",
+      "api/typescript.mts",
+      "api/python.mts",
+      "api/ir.mts"
     ],
     "core": [
       "tools/lira_parser.mjs",
@@ -760,7 +760,7 @@
       "tools/emitters.mjs",
       "tools/project.mjs",
       "tools/keywords.mjs",
-      "api/conversion.mjs",
+      "api/conversion.mts",
       "tools/bidirectional/project-map-admission.mjs"
     ],
     "typescript": [
@@ -804,10 +804,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.4",
-    "digest": "ee8fde99c6819f8af6a017bffc7269624f9912f6c5a19e56e1cab17f730618a2",
-    "commit": "5f1cada57b7b0f75a64ede00e1d23b7de8944e01",
-    "change": "ownership-only; approved neutral supplied-map admission facts shared by separate project resolvers, no variant or profile changes",
+    "version": "concepts-1.5",
+    "digest": "be4489fa6a8c9f874bc15b53924106b7c605625f233457eb24beff61f0054c4e",
+    "commit": "4fc1d1b8252a53095ad68e0365846ab3a5f83062",
+    "change": "ownership-only; public api modules renamed from .mjs/.d.mts to .mts, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }

@@ -1,4 +1,4 @@
-import { typescript } from "../api/typescript.mjs";
+import { typescript } from "../api/typescript.mts";
 import { converter, failure, render } from "./preview.mjs";
 
 const convert = converter(typescript);

@@ -8,8 +8,8 @@ export const pinnedCases=[
 ];
 export async function collectPinned(root,caches) {
   const load=path=>import(pathToFileURL(join(root,path)));
-  const {createLira}=await load("api/plugin.mjs");
-  const {typescript,convert,compareNativeImports,resolveProject}=await load("api/typescript.mjs");
+  const {createLira}=await load("api/plugin.mts");
+  const {typescript,convert,compareNativeImports,resolveProject}=await load("api/typescript.mts");
   const host=createLira({plugins:[typescript]});
   const groups=[];
   function group(id,files,config,entry,resolution){
