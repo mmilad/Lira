@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d298-4421-7a0f-9496-5f7c4e56acc4",
+  "ticketId": "01a2d28e-8821-7ac0-9eb1-e1a5bb4282ac",
+  "body": "Team handoff | review | Claude | pending lead review | next: lead reviews PR #493; do not merge.\nBranch lira-372/checkout-pack-guard at ca086bf813ff7c8a225efc88d33211811c6ec624. Checkout pack ships PACK.md; emit-package writes the real allowlist into .pack/package.json; npm run pack:package packs the staged tree. npm pack still includes the declared bin tools/lira.mjs. Checks: npm test exit 0; test:package pass; typecheck exit 0. PR https://github.com/mmilad/Lira/pull/493",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:52:04.001Z"
+}

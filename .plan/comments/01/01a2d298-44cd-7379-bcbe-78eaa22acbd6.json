@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d298-44cd-7379-bcbe-78eaa22acbd6",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Team handoff | implement | Claude | pending review | next: lead reviews pack-guard PR #493, then decides how the reader split starts while import.mjs is still authored JavaScript.\nLIRA-339 and LIRA-336 closed. Lead decisions 2027-01-01 recorded. LIRA-372 PR https://github.com/mmilad/Lira/pull/493 at ca086bf.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:52:04.173Z"
+}
