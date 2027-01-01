@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import ts from 'typescript';
 import {convert} from '@mmilad/lira/typescript';
 import {emit,importJSON,importTypeScript,roundTrip,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {symbolsOf} from '../../tools/symbols.mjs';

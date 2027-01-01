@@ -7,7 +7,7 @@ import {convert,compile,roundTrip} from '@mmilad/lira/typescript';
 import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
-import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {slice} from '../../tools/ts_real_closed_gate.mjs';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';

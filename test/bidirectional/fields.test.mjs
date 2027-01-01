@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { emitPython, emitTypeScript } from "../../tools/emitters.mjs";
+import { emitPython, emitTypeScript } from "../../tools/emitters.mts";
 import { compileUnit } from "../../tools/bidirectional/compiler.mjs";
 
 // Only execute the fixed, reviewed Account fixture.

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { compareNativeImports, convert, parse, roundTrip } from "@mmilad/lira/typescript";
-import { emitPython, emitTypeScript } from "../../tools/emitters.mjs";
+import { emitPython, emitTypeScript } from "../../tools/emitters.mts";
 
 const text = 'import "./init.mjs";';
 const app = text + "\nexport function read(){return 1;}";

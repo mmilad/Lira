@@ -5,7 +5,7 @@ import ts from "typescript";
 import { convert, parse, roundTrip } from "@mmilad/lira/typescript";
 import { compileUnit } from "../../tools/bidirectional/compiler.mjs";
 import { operations } from "../../tools/bidirectional/inspect.mjs";
-import { emitPython, emitTypeScript } from "../../tools/emitters.mjs";
+import { emitPython, emitTypeScript } from "../../tools/emitters.mts";
 
 const source = "export let hits=0;function bump(n:number){hits+=n;return n;}export function read(n:number){return void bump(n);}";
 const simple = text => "export function f(n:number){return " + text + ";}";

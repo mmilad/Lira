@@ -8,7 +8,7 @@ import {convert,compile,parse,validate,typescript,roundTrip} from '@mmilad/lira/
 import {convert as portableConvert,parse as portableParse} from '@mmilad/lira';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {compileUnit,librarySources,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';

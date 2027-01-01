@@ -5,7 +5,7 @@
   "title": "Split TypeScript and Python emitters from shared helpers",
   "kind": "task",
   "description": "# Before\nOne file emits both backends and shared expression/helper machinery.\n\n# After\nKeep shared semantics out of dialect files. Split TS vs Python vs helpers, or KEEP with rationale.\n\n# Why\nDot domain audit candidate.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -30,5 +30,10 @@
   ],
   "size": "l",
   "createdAt": "2027-01-01T15:19:11.235Z",
-  "updatedAt": "2027-01-01T15:19:11.235Z"
+  "updatedAt": "2027-01-01T23:43:45.201Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T23:43:44.961Z",
+    "expiresAt": "2027-01-02T00:43:44.961Z"
+  }
 }

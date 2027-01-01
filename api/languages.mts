@@ -8,7 +8,7 @@ import { strictExpressionCandidate, hasNativeRegex, hasNativeBigint, hasNativeCa
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
-import { emitTypeScript, traceEmission, hasNativeDeclarationProjection } from "../tools/emitters.mjs";
+import { emitTypeScript, traceEmission, hasNativeDeclarationProjection } from "../tools/emitters.mts";
 import { checkBindings } from "../tools/lira_semantics.mjs";
 
 const json = (value: unknown) => JSON.stringify(value, null, 2);

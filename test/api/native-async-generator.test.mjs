@@ -7,7 +7,7 @@ import ts from 'typescript';
 import {convert,compile,resolveProject,compareNativeImports,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {nativeAsyncGeneratorReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,assertExactSpan,executeAuthored} from '../helpers/ts-authored-oracle.mjs';

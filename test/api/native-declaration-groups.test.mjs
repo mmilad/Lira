@@ -7,7 +7,7 @@ import ts from 'typescript';
 import {convert,compareNativeImports,roundTrip,symbolsOf} from '@mmilad/lira/typescript';
 import {importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {expressionTypes} from "../../tools/bidirectional/inspect.mjs";
-import {emitTypeScript} from '../../tools/emitters.mjs';
+import {emitTypeScript} from '../../tools/emitters.mts';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {measureProject,checkManifest,loadSlice,measureSlice} from '../../tools/ts_project_gate.mjs';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
@@ -56,7 +56,7 @@ test('grouped exports bind exact native declarations and preserve raw cross-file
 });
 test('native projection JSON v2 and raw writer refuse stale metadata, text injection and portable targets',()=>{
   const t=same('export function f(){let a=1,b=a+1;function h(){return b}return h();}');const ir=t.before.ir;const saved=serializeIR(ir);assert.ok(saved.code);assert.equal(JSON.parse(saved.code).version,2);assert.deepEqual(importJSON(saved.code).ir,ir);assert.equal(importJSON(JSON.stringify({version:1,ir})).ir,null);
-  const standalone=spawnSync(process.execPath,['--input-type=module','-e',`import * as raw from './tools/emitters.mjs'; if('registerNativeProjectionVerifier' in raw) process.exitCode=4;const ir=${JSON.stringify(ir)};ir.body[0].body[0].text='throw 1;';try{raw.emitTypeScript(ir);process.exitCode=2}catch(e){if(!String(e).includes('requires compiler validation'))process.exitCode=3}`],{encoding:'utf8'});assert.equal(standalone.status,0,standalone.stderr);assert.throws(()=>emitTypeScript(ir),/requires compiler validation/);
+  const standalone=spawnSync(process.execPath,['--input-type=module','-e',`import * as raw from './tools/emitters.mts'; if('registerNativeProjectionVerifier' in raw) process.exitCode=4;const ir=${JSON.stringify(ir)};ir.body[0].body[0].text='throw 1;';try{raw.emitTypeScript(ir);process.exitCode=2}catch(e){if(!String(e).includes('requires compiler validation'))process.exitCode=3}`],{encoding:'utf8'});assert.equal(standalone.status,0,standalone.stderr);assert.throws(()=>emitTypeScript(ir),/requires compiler validation/);
   for(const mutate of [x=>x.body[0].body[0].declarations[0].name='other',x=>x.body[0].body[0].mode='const',x=>x.body[0].body[0].text+='; throw 1;',x=>x.body[0].body[1].body[0].value.name='other',x=>x.body[0].body[1].name='g',x=>x.body[0].body[1].text+='; throw 1;']){const bad=structuredClone(ir);mutate(bad);assert.throws(()=>emitTypeScript(bad));assert.equal(importJSON(JSON.stringify({version:2,ir:bad})).ir,null);assert.equal(serializeIR(bad).code,null);}
   const out=convert({from:'ts',source:t.before.source},{target:['ts','py','lira']});assert.deepEqual(out.files.map(f=>f.target),['ts']);assert.ok(out.issues.some(i=>i.keyword==='ts.variable_group'&&i.blocking));assert.ok(out.issues.some(i=>i.keyword==='ts.nested_function'&&i.blocking));
 });

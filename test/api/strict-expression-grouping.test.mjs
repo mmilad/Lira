@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import {convert,compile,roundTrip} from '@mmilad/lira/typescript';
 import {parse as portableParse} from '@mmilad/lira';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript} from '../../tools/emitters.mjs';
+import {emitTypeScript} from '../../tools/emitters.mts';
 import {strictOrdinaryExpressionArrowBodyReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
