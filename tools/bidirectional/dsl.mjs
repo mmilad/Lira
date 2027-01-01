@@ -1,4 +1,4 @@
-import {hasNativeCatchPattern} from "./native-projections.mjs";
+import {hasNativeCatchPattern,hasNativeBigint} from "./native-projections.mjs";
 import {portableModuleSources} from "./module-spelling.mjs";
 import { checkBindings } from "../lira_semantics.mjs";
 import { liraIssues } from "./issues.mjs";
@@ -170,6 +170,7 @@ function verifyDSL(ir) {
 }
 
 export function printDSL(ir) {
+  if(hasNativeBigint(ir))throw Error("Native bigint literal has no proven portable Lira lowering");
   if(hasNativeCatchPattern(ir))throw Error("Native catch pattern has no proven portable Lira lowering");
   if(Object.hasOwn(ir.module??{},"tsTrivia"))throw Error("Native source trivia has no proven portable Lira lowering");
   return verifyDSL(portableModuleSources(ir)).code;

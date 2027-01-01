@@ -211,7 +211,7 @@ export type Expression =
   | Invoke
   | { kind: "ts.template"; chunks: string[]; parts: Expression[]; text: string; rawTokens?: string[] }
   | NativeCallable | NativeIife | NativeIifeChain | NativeAwait | NativeGeneratorExpression | NativeYield
-  | NativeInstantiation | NativeSignedLiteral | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
+  | { kind: "ts.bigint_literal"; text: string; grouped?: true } | NativeInstantiation | NativeSignedLiteral | NativeGroupedExpression | NativeOperator | NativeChain | NativeTypeOf | NativeInstanceOf | NativeAssertion | NativeNonNull | NativeNew | NativeIn | NativeNullish | NativeObject
   | { kind: "template"; parts: Expression[] }
   | { kind: "record"; fields: { name: string; value: Expression; shorthand?: true }[] }
   | { kind: "list"; elements: ArrayElement[] }

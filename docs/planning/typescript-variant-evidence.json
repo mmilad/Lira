@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 56,
+  "schemaVersion": 57,
   "profile": "TS-Native-1",
   "baselineCommit": "5c8aecc272fba257a66cbf3d785cd5052b5b211d",
   "threshold": "partial-only",
@@ -226,8 +226,8 @@
         },
         {
           "path": "tools/bidirectional/index.mjs",
-          "blob": "c0748262d01fd5a0e7c8554c9810ef3f3d6052b5",
-          "originCommit": "13352f8afa0fc6896eb7ae00d3db4e823b646b1b"
+          "blob": "975a162011b822efa6f5c99b46db2511a6c4d06f",
+          "originCommit": "c7bf5ed494c41d558b9a076914aefde836bce5d6"
         }
       ],
       "outputDigest": "720ebf6ca0f4c3519b717d2741a6a560c7a93110d8670f6fb1b2e34d9527e2f7",
@@ -271,8 +271,8 @@
         },
         {
           "path": "tools/bidirectional/index.mjs",
-          "blob": "c0748262d01fd5a0e7c8554c9810ef3f3d6052b5",
-          "originCommit": "13352f8afa0fc6896eb7ae00d3db4e823b646b1b"
+          "blob": "975a162011b822efa6f5c99b46db2511a6c4d06f",
+          "originCommit": "c7bf5ed494c41d558b9a076914aefde836bce5d6"
         },
         {
           "path": "tools/emitters.mjs",
@@ -286,8 +286,8 @@
         },
         {
           "path": "tools/bidirectional/dsl.mjs",
-          "blob": "d430240255974800cfdd2e43c7534dbc5124a908",
-          "originCommit": "13352f8afa0fc6896eb7ae00d3db4e823b646b1b"
+          "blob": "a92d323fa4c90b9a2bcb5cff2a9e88e825f93dd1",
+          "originCommit": "c7bf5ed494c41d558b9a076914aefde836bce5d6"
         },
         {
           "path": "tools/ts_project_gate.mjs",
@@ -1588,6 +1588,34 @@
         "path": "tools/bidirectional/dsl.mjs",
         "blob": "e091044fdf6a347e8315a73801eb23739e8ec58f",
         "originCommit": "97a55aae3ec6003645e5e7c58bed5c5e625b9cf8"
+      }
+    ]
+  },
+  "previousSchema56": {
+    "schemaVersion": 56,
+    "registryCommit": "bd5d5fd32af1327225161824ac37781f5926518d",
+    "registryBlob": "3f960652fb0d45a620416621a94b2430c84079c1",
+    "policyDigest": "562637f179aef9fe6fbfba76c6483948782c025311337c23293d6b0cf83dd8ea",
+    "manifestVersion": 17,
+    "manifestDigest": "024b66910d21daaf289116ee41694c0ef97333556609c617b1a178e518201057",
+    "supersededPins": [
+      {
+        "proofId": "callable-self",
+        "path": "tools/bidirectional/index.mjs",
+        "blob": "c0748262d01fd5a0e7c8554c9810ef3f3d6052b5",
+        "originCommit": "13352f8afa0fc6896eb7ae00d3db4e823b646b1b"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/bidirectional/index.mjs",
+        "blob": "c0748262d01fd5a0e7c8554c9810ef3f3d6052b5",
+        "originCommit": "13352f8afa0fc6896eb7ae00d3db4e823b646b1b"
+      },
+      {
+        "proofId": "trivia-line-gap",
+        "path": "tools/bidirectional/dsl.mjs",
+        "blob": "d430240255974800cfdd2e43c7534dbc5124a908",
+        "originCommit": "13352f8afa0fc6896eb7ae00d3db4e823b646b1b"
       }
     ]
   }
