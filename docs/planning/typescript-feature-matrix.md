@@ -977,3 +977,16 @@ Exact independently reviewed product `cf966100907b258e9645d4c2ffba4c1eee8f3dba`,
 - **comma keeps historical opaque documents, strict grouping and distinct excluded syntax**: Original opaque and new structured v2/v3 exchange replay preserves IR, links and grouped spelling; new and old v3 source-free maps contain no originating source (no claim old v2 map is source-free). Bare ungrouped strict refusal unchanged, hostile extra/operand/text/operator/mixed/wrong-owner/v1/raw writer refused; missing callee original TS2304, comment/chained comma stays opaque. Argument lists, for-clause lists, simple grouping and other sites excluded. No broad grammar, AST or negative diagnostic parity claim.
 
 Exact independently reviewed product `5afde83c9874ad4e71483acb1801d68c361789fd`, fixture blob `f1082f488fb2bc9193bf1ca4700b5280e26d2613`. Declared cases 223 to 224/298, P0 unchanged 315/437 declared, missing122. All other 297 rows and Markdown history unchanged. Exact hosted gate pending; caseEvidenceReady=false, releaseReady=null.
+
+## LIRA-317: finite native P0 named and namespace re-export project evidence
+
+| Case | Additional required axes |
+| --- | --- |
+| MOD-03.namespace-reexport | nativeDiagnostics, nativeProjectResolution |
+| MOD-03.named-reexport | nativeDiagnostics |
+
+- **the compiler resolves each namespace binding to the same module, before and after reprinting**: Exact four supplied MAP files; two exact module bindings for runtime core and type-only types; nativeOnly empty, four equal edges and graphRoundTrip equal, literal original dx0 and canonical equal. Independent measurement no substituted files, generated dx0. Three qualified type nodes in use.ts remain opaque. No flattened member identities.
+- **the compiler resolves every modeled binding to the same declaration**: Exact four-file CHAIN, nine exact named bindings and seven equal edges; original diagnostics zero/raw and canonical equal. Existing named project resolution evidence unchanged.
+- **native reprints keep project diagnostics, including wrong-lane controls**: CHAIN plus wrong.ts value import of type-only Outline, every checked roundTrip and JSON-generated TS equality; nonempty canonical diagnostic array equal after generation; no wrong value link. Separate independent measurement TS1484 Outline [9,16)→[25,32), not literal source-range evidence.
+
+Exact earlier G133 candidate `6f6085a80f14645e18d4bbfe7e8b1bc61a22ce6b`, historical unchanged fixture blobs namespace `89bebdfaeaa1e9a02ba2edc9f7d525092b029c37`, named `51b558cf6c3d6b6342f269d2897b471fbc4d4b29`. Both files historically present in `978f1ccb68c9e524f13a67ec01b6d2b92a351c7f`, independently reproduced on actual merged baseline and unchanged published lease. Exact existing selectors 1+2, paired 30/30. TS5.9.3 synthetic package type module, ES2022 NodeNext strict noEmit skipLibCheck types[] lib.es2022.d.ts, allowJs false libReplacement false verbatimModuleSyntax true. P0 declared 315→318/437, missing122→119; declared cases 224/298 unchanged. No new tests or product, receipt/pin, runtime, AST, facts, lexicalLinks, portable or SDK claim; other296 rows and prior records unchanged. caseEvidenceReady=false, releaseReady=null, exact hosted G134 pending.
