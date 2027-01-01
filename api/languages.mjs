@@ -4,7 +4,7 @@
 import { defineLanguage } from "./language-registry.mjs";
 import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mjs";
 import { equalData } from "../tools/bidirectional/equal.mjs";
-import { strictExpressionCandidate, hasNativeBigint, hasNativeCatchPattern, checkedTypeScriptReaderOptions, hasNativeAsyncGenerator, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
+import { strictExpressionCandidate, hasNativeRegex, hasNativeBigint, hasNativeCatchPattern, checkedTypeScriptReaderOptions, hasNativeAsyncGenerator, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
@@ -69,7 +69,7 @@ const generatedMap = (generated, spans) => Object.entries(generated).map(([path,
 const checkedMapProfile = ir => hasNativeDeclarationProjection(ir)||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)||hasNativeCatchPattern(ir);
 function scopedNativeMap(context, code, generated, reconstructed) {
   const {ir,spans}=context;
-  if(Object.hasOwn(ir.module,"tsTrivia")||(!hasNativeAsyncGenerator(ir)&&!hasNativeCatchPattern(ir)&&!hasNativeBigint(ir)))return undefined;
+  if(Object.hasOwn(ir.module,"tsTrivia")||(!hasNativeAsyncGenerator(ir)&&!hasNativeCatchPattern(ir)&&!hasNativeBigint(ir)&&!hasNativeRegex(ir)))return undefined;
   const roots=new Set(),prior={...ir,body:ir.body.map((n,i)=>{
     const root="/body/"+i;
     if(Object.hasOwn(n,"nativeAsyncGeneratorText")){
@@ -80,9 +80,13 @@ function scopedNativeMap(context, code, generated, reconstructed) {
     // Use the already compiler-checked spelling for the trace without
     // turning the entire ordinary function into an opaque root (which
     // would change the emitter's inter-declaration spacing).
-    if(t?.value?.kind==="ts.bigint_literal"){
+    if(t?.value?.kind==="ts.bigint_literal"||t?.value?.kind==="ts.regex_literal"){
       roots.add(root);
       return {...n,body:[{...t,value:strictExpressionCandidate(t.value.grouped?"("+t.value.text+")":t.value.text)}]};
+    }
+    if(n.init?.kind==="ts.regex_literal"){
+      roots.add(root);
+      return {...n,init:strictExpressionCandidate(n.init.grouped?"("+n.init.text+")":n.init.text)};
     }
     if(!hasNativeCatchPattern(t))return n;
     const span=generated.spans[root+"/body/0"];
@@ -114,7 +118,7 @@ const typescriptWriter = { target: "ts", extension: "ts", code: true,
     if (checkedMapProfile(ir)) {
       const generated = native?.reimport(ir, code);
       if (!generated || !equalData(ir, generated.ir)) return null;
-      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)||hasNativeCatchPattern(ir)||hasNativeBigint(ir)||hasNativeSwitch(ir)||hasNativeForIn(ir)||hasNativeDoWhile(ir)||hasNativeForAwait(ir)||hasNativeDefaultFunction(ir)||hasNativeDefaultClass(ir)||hasNativeConstGeneric(ir)||hasNativeInstantiation(ir)||hasNativeDestructuringAssign(ir)||hasNativeAsyncGenerator(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
+      const reconstructed = (Object.hasOwn(ir.module, "tsTrivia")||hasNativeClassExtends(ir)||hasNativeClassImplements(ir)||hasNativeUnknownCatch(ir)||hasNativeAnyCatch(ir)||hasNativeCatchPattern(ir)||hasNativeBigint(ir)||hasNativeRegex(ir)||hasNativeSwitch(ir)||hasNativeForIn(ir)||hasNativeDoWhile(ir)||hasNativeForAwait(ir)||hasNativeDefaultFunction(ir)||hasNativeDefaultClass(ir)||hasNativeConstGeneric(ir)||hasNativeInstantiation(ir)||hasNativeDestructuringAssign(ir)||hasNativeAsyncGenerator(ir)) && unit.jsonSource !== undefined || signedFromJSON(context);
       const scoped=scopedNativeMap(context,code,generated,reconstructed);
       return scoped===undefined?generatedMap(generated.spans, reconstructed ? {} : spans):scoped;
     }

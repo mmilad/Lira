@@ -137,3 +137,5 @@ Schema55 versions only the index helper pins for callable-self and trivia-line-g
 Schema56 versions only the four measured helper pins: index for callable-self and trivia-line-gap, emitter and DSL for trivia-line-gap after LIRA-318; manifest17 and the six fixed selectors/digests are unchanged.
 
 Schema57 versions only the three measured helper pins: index for callable-self and trivia-line-gap, DSL for trivia-line-gap after LIRA-319; manifest17 and the six fixed selectors/digests are unchanged.
+
+Schema58 versions only the three measured helper pins: index for callable-self and trivia-line-gap, DSL for trivia-line-gap after LIRA-209; manifest17 and the six fixed selectors/digests are unchanged.

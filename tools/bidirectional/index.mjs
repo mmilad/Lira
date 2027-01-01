@@ -1,4 +1,4 @@
-import { bigintToken } from "./native-projections.mjs";
+import { bigintToken, regexToken } from "./native-projections.mjs";
 import { issue, jsonIssue, outputIssue } from "./issues.mjs";
 import { equalData } from "./equal.mjs";
 import { emitTypeScript, hasNativeDeclarationProjection } from "../emitters.mjs";
@@ -147,6 +147,11 @@ function nativeDeclarationCandidate(value,strict=false) {
   // initializer context, for both ordinary and strict source modes.
   if(value.kind==="ts.bigint_literal"){
     if(!bigintToken(value.text)||Object.keys(value).length!==(value.grouped===true?3:2)||Object.hasOwn(value,"grouped")&&value.grouped!==true)throw Error("Invalid native bigint literal");
+    return strictExpressionCandidate(value.grouped?"("+value.text+")":value.text);
+  }
+  if(value.kind==="ts.regex_literal"){
+    const parts=regexToken(value.text);
+    if(!parts||parts.pattern!==value.pattern||parts.flags!==value.flags||Object.keys(value).length!==(value.grouped===true?5:4)||Object.hasOwn(value,"grouped")&&value.grouped!==true)throw Error("Invalid native regex literal");
     return strictExpressionCandidate(value.grouped?"("+value.text+")":value.text);
   }
   if(value.kind==="ts.instantiation")return strictExpressionCandidate(value.text);

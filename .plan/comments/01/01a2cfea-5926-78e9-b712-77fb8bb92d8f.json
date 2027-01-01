@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cfea-5926-78e9-b712-77fb8bb92d8f",
+  "ticketId": "01a2af3e-91d3-7eba-9fc9-04a99711dbf6",
+  "body": "DOT: Exact independently verified G137 candidate completed; plan-only closure independent review and expected-head develop integration pending. The bounded regex subcase of #117 only, broader issue remains open; no main promotion.",
+  "author": "Dot",
+  "createdAt": "2027-01-01T06:22:51.686Z"
+}

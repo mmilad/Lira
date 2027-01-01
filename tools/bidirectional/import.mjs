@@ -2,7 +2,7 @@ import {needsModuleSpelling,moduleTokenValue} from "./module-spelling.mjs";
 import { validNativeTypeLiteral } from "./native-type-literals.mjs";
 import { typeScriptIssues } from "./issues.mjs";
 import { ts } from "./platform.mjs";
-import { typedReceiverReadMode, nativeVoidReadMode, sideEffectImportReadMode, nativeCommaReadMode, nativeCatchPatternReadMode, nativeBigintReadMode, bigintToken } from "./native-projections.mjs";
+import { typedReceiverReadMode, nativeVoidReadMode, sideEffectImportReadMode, nativeCommaReadMode, nativeCatchPatternReadMode, nativeBigintReadMode, bigintToken, nativeRegexReadMode, regexToken } from "./native-projections.mjs";
 import { compileUnit } from "./compiler.mjs";
 import { kindName } from "./ts-syntax-kind.mjs";
 import { directivePlan, moduleMarker, compilerComments } from "./ts-source-trivia.mjs";
@@ -396,7 +396,7 @@ function flags(n, allowed) {
 }
 
 export function importTypeScript(source, moduleName, options = {}) {
-  const unit = analyze(source, moduleName, options, options[typedReceiverReadMode] ?? true, options[nativeVoidReadMode] ?? true, options[nativeCommaReadMode] ?? true, options[nativeBigintReadMode] ?? true);
+  const unit = analyze(source, moduleName, options, options[typedReceiverReadMode] ?? true, options[nativeVoidReadMode] ?? true, options[nativeCommaReadMode] ?? true, options[nativeBigintReadMode] ?? true, options[nativeRegexReadMode] ?? true);
   return { ...unit, issues: typeScriptIssues(unit) };
 }
 
@@ -416,7 +416,7 @@ function externalNames(file, diagnostics) {
   return [...found].map(([name, kind]) => ({ kind, name }));
 }
 
-function analyze(source, moduleName, { externals = false, sourceTrivia, [sideEffectImportReadMode]: sideEffectImports = true, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictNestedCallbackBinderReadMode]: nestedCallbackBinderMode=sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictTopLevelBinaryInitializerReadMode]: topLevelBinaryInitializerMode=sourceTrivia==="preserve", [strictTopLevelConditionalInitializerReadMode]: topLevelConditionalInitializerMode=sourceTrivia==="preserve", [strictTopLevelUnaryInitializerReadMode]: topLevelUnaryInitializerMode=sourceTrivia==="preserve", [strictRawTemplateReadMode]: rawTemplateMode=sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [strictOverloadConditionReadMode]: overloadConditionMode = sourceTrivia==="preserve", [strictOverloadReturnReadMode]: overloadReturnMode = sourceTrivia==="preserve", [strictOverloadAssignmentReadMode]: overloadAssignmentMode = sourceTrivia==="preserve", [strictOverloadArrowArgumentReadMode]: overloadArrowArgumentMode = sourceTrivia==="preserve", [strictOverloadConditionSuffixReadMode]: overloadConditionSuffixMode = sourceTrivia==="preserve", [strictOverloadBareCallReadMode]: overloadBareCallMode = sourceTrivia==="preserve", [strictOverloadBareCallHeadReadMode]: overloadBareCallHeadMode = sourceTrivia==="preserve", [strictDirectElseIfReadMode]: directElseIfMode = sourceTrivia==="preserve", [strictDirectElseIfArmsReadMode]: directElseIfArmsMode = sourceTrivia==="preserve", [strictPredicateInstanceofReadMode]: predicateInstanceofMode = sourceTrivia==="preserve", [strictOverloadGuardReadMode]: overloadGuardMode = sourceTrivia==="preserve", [strictEachArrowReadMode]: eachArrowMode = sourceTrivia==="preserve", [strictBooleanGuardReadMode]: booleanGuardMode = sourceTrivia==="preserve", [strictCompoundBooleanReturnReadMode]: compoundBooleanReturnMode = sourceTrivia==="preserve", [strictBareBitwiseSelfAssignmentReadMode]: bareBitwiseSelfAssignmentMode=sourceTrivia==="preserve", [strictBareBitwiseInitializerReadMode]: bareBitwiseInitializerMode=sourceTrivia==="preserve", [strictInclusiveWhileReadMode]: inclusiveWhileMode=sourceTrivia==="preserve", [strictWhileConditionReadMode]: whileConditionMode = sourceTrivia==="preserve", [strictComparatorArrowReadMode]: comparatorArrowMode = sourceTrivia==="preserve", [strictObjectPredicateArrowReadMode]: objectPredicateArrowMode = sourceTrivia==="preserve", [strictObjectRecordArrowReadMode]: objectRecordArrowMode = sourceTrivia==="preserve", [strictGenericConditionalReturnReadMode]: genericConditionalReturnMode = sourceTrivia==="preserve", [strictRestValidatorArrowReadMode]: restValidatorArrowMode = sourceTrivia==="preserve", [strictTypedDefaultBlockArrowReadMode]: typedDefaultBlockArrowMode = sourceTrivia==="preserve", [strictConstructorAssertionArgumentReadMode]: constructorAssertionArgumentMode = sourceTrivia==="preserve", [strictBlockInstanceofInitializerReadMode]: blockInstanceofInitializerMode = sourceTrivia==="preserve", [strictBlockCompoundConditionReadMode]: blockCompoundConditionMode = sourceTrivia==="preserve", [strictGenericRestBlockArrowReadMode]: genericRestBlockArrowMode = sourceTrivia==="preserve", [strictGenericRestBlockUnaryOperandReadMode]: genericRestBlockUnaryOperandMode = sourceTrivia==="preserve", [strictGenericRestBlockCompoundConditionReadMode]: genericRestBlockCompoundConditionMode = sourceTrivia==="preserve", [strictDirectElseChildReadMode]: directElseChildMode=sourceTrivia==="preserve", [strictCleanComparatorChainReadMode]: cleanComparatorChainMode=sourceTrivia==="preserve", [strictReturnedListGroupingReadMode]: returnedListGroupingMode=sourceTrivia==="preserve", [strictArrayLengthElseReadMode]: arrayLengthElseMode=sourceTrivia==="preserve", [strictGenericForOfComparatorReadMode]: genericForOfComparatorMode=sourceTrivia==="preserve", [strictDirectElseComparatorReadMode]: directElseComparatorMode=sourceTrivia==="preserve", [strictDirectElseChainReadMode]: directElseChainMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowReadMode]: ordinaryExpressionArrowMode=sourceTrivia==="preserve", [strictLexicalBlockReadMode]: lexicalBlockMode=sourceTrivia==="preserve", [strictOrdinaryBlockArrowReadMode]: ordinaryBlockArrowMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowBodyReadMode]: ordinaryExpressionArrowBodyMode=sourceTrivia==="preserve", [runtimeDefaultImportReadMode]: runtimeDefaultImportMode=true, [mixedRuntimeDefaultImportReadMode]: mixedRuntimeDefaultImportMode=true, [nativeClassExtendsReadMode]: nativeClassExtendsMode=true, [nativeClassImplementsReadMode]: nativeClassImplementsMode=true, [nativeUnknownCatchReadMode]: nativeUnknownCatchMode=true, [nativeAnyCatchReadMode]: nativeAnyCatchMode=true, [nativeCatchPatternReadMode]: nativeCatchPatternMode=true, [nativeSwitchReadMode]: nativeSwitchMode=true, [nativeStringSwitchReadMode]: nativeStringSwitchMode=true, [nativeMemberSwitchReadMode]: nativeMemberSwitchMode=true, [nativeForInReadMode]: nativeForInMode=true, [nativeDoWhileReadMode]: nativeDoWhileMode=true, [nativeForAwaitReadMode]: nativeForAwaitMode=true, [nativeDefaultFunctionReadMode]: nativeDefaultFunctionMode=true, [nativeDefaultClassReadMode]: nativeDefaultClassMode=true, [nativeConstGenericReadMode]: nativeConstGenericMode=true, [nativeInstantiationReadMode]: nativeInstantiationMode=true, [nativeDestructuringAssignReadMode]: nativeDestructuringAssignMode=true, [nativeAsyncGeneratorReadMode]: nativeAsyncGeneratorMode=true, [signedLiteralReadMode]: signedMode=true, [signedClauseReadMode]: signedClauseMode=sourceTrivia===undefined } = {}, typedReceivers, nativeVoid, nativeComma, nativeBigint) {
+function analyze(source, moduleName, { externals = false, sourceTrivia, [sideEffectImportReadMode]: sideEffectImports = true, [strictBinderReadMode]: binderMode = sourceTrivia==="preserve", [strictConstructorBinderReadMode]: constructorBinderMode = sourceTrivia==="preserve", [strictNestedCallbackBinderReadMode]: nestedCallbackBinderMode=sourceTrivia==="preserve", [strictExpressionReadMode]: expressionMode = sourceTrivia==="preserve", [strictTopLevelBinaryInitializerReadMode]: topLevelBinaryInitializerMode=sourceTrivia==="preserve", [strictTopLevelConditionalInitializerReadMode]: topLevelConditionalInitializerMode=sourceTrivia==="preserve", [strictTopLevelUnaryInitializerReadMode]: topLevelUnaryInitializerMode=sourceTrivia==="preserve", [strictRawTemplateReadMode]: rawTemplateMode=sourceTrivia==="preserve", [strictDefaultExpressionReadMode]: defaultMode = sourceTrivia==="preserve", [strictBareReturnedArrowReadMode]: bareReturnMode = sourceTrivia==="preserve", [strictReturnedArrowConditionalReadMode]: returnedConditionalMode = sourceTrivia==="preserve", [strictUnbracedThenReadMode]: unbracedThenMode = sourceTrivia==="preserve", [strictOverloadConditionReadMode]: overloadConditionMode = sourceTrivia==="preserve", [strictOverloadReturnReadMode]: overloadReturnMode = sourceTrivia==="preserve", [strictOverloadAssignmentReadMode]: overloadAssignmentMode = sourceTrivia==="preserve", [strictOverloadArrowArgumentReadMode]: overloadArrowArgumentMode = sourceTrivia==="preserve", [strictOverloadConditionSuffixReadMode]: overloadConditionSuffixMode = sourceTrivia==="preserve", [strictOverloadBareCallReadMode]: overloadBareCallMode = sourceTrivia==="preserve", [strictOverloadBareCallHeadReadMode]: overloadBareCallHeadMode = sourceTrivia==="preserve", [strictDirectElseIfReadMode]: directElseIfMode = sourceTrivia==="preserve", [strictDirectElseIfArmsReadMode]: directElseIfArmsMode = sourceTrivia==="preserve", [strictPredicateInstanceofReadMode]: predicateInstanceofMode = sourceTrivia==="preserve", [strictOverloadGuardReadMode]: overloadGuardMode = sourceTrivia==="preserve", [strictEachArrowReadMode]: eachArrowMode = sourceTrivia==="preserve", [strictBooleanGuardReadMode]: booleanGuardMode = sourceTrivia==="preserve", [strictCompoundBooleanReturnReadMode]: compoundBooleanReturnMode = sourceTrivia==="preserve", [strictBareBitwiseSelfAssignmentReadMode]: bareBitwiseSelfAssignmentMode=sourceTrivia==="preserve", [strictBareBitwiseInitializerReadMode]: bareBitwiseInitializerMode=sourceTrivia==="preserve", [strictInclusiveWhileReadMode]: inclusiveWhileMode=sourceTrivia==="preserve", [strictWhileConditionReadMode]: whileConditionMode = sourceTrivia==="preserve", [strictComparatorArrowReadMode]: comparatorArrowMode = sourceTrivia==="preserve", [strictObjectPredicateArrowReadMode]: objectPredicateArrowMode = sourceTrivia==="preserve", [strictObjectRecordArrowReadMode]: objectRecordArrowMode = sourceTrivia==="preserve", [strictGenericConditionalReturnReadMode]: genericConditionalReturnMode = sourceTrivia==="preserve", [strictRestValidatorArrowReadMode]: restValidatorArrowMode = sourceTrivia==="preserve", [strictTypedDefaultBlockArrowReadMode]: typedDefaultBlockArrowMode = sourceTrivia==="preserve", [strictConstructorAssertionArgumentReadMode]: constructorAssertionArgumentMode = sourceTrivia==="preserve", [strictBlockInstanceofInitializerReadMode]: blockInstanceofInitializerMode = sourceTrivia==="preserve", [strictBlockCompoundConditionReadMode]: blockCompoundConditionMode = sourceTrivia==="preserve", [strictGenericRestBlockArrowReadMode]: genericRestBlockArrowMode = sourceTrivia==="preserve", [strictGenericRestBlockUnaryOperandReadMode]: genericRestBlockUnaryOperandMode = sourceTrivia==="preserve", [strictGenericRestBlockCompoundConditionReadMode]: genericRestBlockCompoundConditionMode = sourceTrivia==="preserve", [strictDirectElseChildReadMode]: directElseChildMode=sourceTrivia==="preserve", [strictCleanComparatorChainReadMode]: cleanComparatorChainMode=sourceTrivia==="preserve", [strictReturnedListGroupingReadMode]: returnedListGroupingMode=sourceTrivia==="preserve", [strictArrayLengthElseReadMode]: arrayLengthElseMode=sourceTrivia==="preserve", [strictGenericForOfComparatorReadMode]: genericForOfComparatorMode=sourceTrivia==="preserve", [strictDirectElseComparatorReadMode]: directElseComparatorMode=sourceTrivia==="preserve", [strictDirectElseChainReadMode]: directElseChainMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowReadMode]: ordinaryExpressionArrowMode=sourceTrivia==="preserve", [strictLexicalBlockReadMode]: lexicalBlockMode=sourceTrivia==="preserve", [strictOrdinaryBlockArrowReadMode]: ordinaryBlockArrowMode=sourceTrivia==="preserve", [strictOrdinaryExpressionArrowBodyReadMode]: ordinaryExpressionArrowBodyMode=sourceTrivia==="preserve", [runtimeDefaultImportReadMode]: runtimeDefaultImportMode=true, [mixedRuntimeDefaultImportReadMode]: mixedRuntimeDefaultImportMode=true, [nativeClassExtendsReadMode]: nativeClassExtendsMode=true, [nativeClassImplementsReadMode]: nativeClassImplementsMode=true, [nativeUnknownCatchReadMode]: nativeUnknownCatchMode=true, [nativeAnyCatchReadMode]: nativeAnyCatchMode=true, [nativeCatchPatternReadMode]: nativeCatchPatternMode=true, [nativeSwitchReadMode]: nativeSwitchMode=true, [nativeStringSwitchReadMode]: nativeStringSwitchMode=true, [nativeMemberSwitchReadMode]: nativeMemberSwitchMode=true, [nativeForInReadMode]: nativeForInMode=true, [nativeDoWhileReadMode]: nativeDoWhileMode=true, [nativeForAwaitReadMode]: nativeForAwaitMode=true, [nativeDefaultFunctionReadMode]: nativeDefaultFunctionMode=true, [nativeDefaultClassReadMode]: nativeDefaultClassMode=true, [nativeConstGenericReadMode]: nativeConstGenericMode=true, [nativeInstantiationReadMode]: nativeInstantiationMode=true, [nativeDestructuringAssignReadMode]: nativeDestructuringAssignMode=true, [nativeAsyncGeneratorReadMode]: nativeAsyncGeneratorMode=true, [signedLiteralReadMode]: signedMode=true, [signedClauseReadMode]: signedClauseMode=sourceTrivia===undefined } = {}, typedReceivers, nativeVoid, nativeComma, nativeBigint, nativeRegex) {
   if(sourceTrivia!==undefined&&sourceTrivia!=="preserve")throw new TypeError("sourceTrivia must be preserve");
   // Honor the exact first-line marker written by the TS backend. An explicit
   // caller-provided name always wins.
@@ -4414,27 +4414,54 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [sideEff
     }
   }
 
-  // LIRA-319: exact positive compiler bigint token in a surviving ordinary
-  // function. Preserve spelling and grouping without storing a JSON number.
-  function projectBigintReturns(body) {
+  // Exact native literal token in a surviving ordinary
+  // function. Separate literal modes share only the actual owner proof.
+  function projectLiteralReturns(body, select, shape) {
     for (const model of body) {
       if(model.op!=="define"||model.kind!=="function"||model.params?.length!==0||model.body?.length!==1||model.body[0].op!=="return"||model.returns!==null)continue;
       const fn=origins.get(model),ret=model.body[0],n=origins.get(ret.value);
       if(!fn||!ts.isFunctionDeclaration(fn)||fn.parent!==file||!fn.name||!strictIdentifier(fn.name)||fn.type||fn.typeParameters||fn.asteriskToken||
         fn.modifiers?.some(t=>t.kind!==K.ExportKeyword)||fn.parameters.length!==0||fn.body?.statements.length!==1||
-        containsOpaque({...model,body:[]})||!n||!ts.isBigIntLiteral(n)||ret.value.kind!=="opaque"||
+        containsOpaque({...model,body:[]})||!n||!select(n)||ret.value.kind!=="opaque"||
         diagnostics.some(d=>d.start<fn.end&&d.end>=fn.getStart(file))||file.parseDiagnostics?.length)continue;
       const symbol=checker.getSymbolAtLocation(fn.name),st=fn.body.statements[0],outer=st.expression;
       if(symbol?.declarations?.length!==1||symbol.valueDeclaration!==fn||scopeNames.get(fn)!==model||!ts.isReturnStatement(st)||origins.get(ret)!==st)continue;
       const grouped=outer!==n;
       const text=n.getText(file);
-      if(!bigintToken(text)||(!grouped&&n.parent!==st))continue;
+      const value=shape(text);
+      if(!value||(!grouped&&n.parent!==st))continue;
       if(grouped&&(!ts.isParenthesizedExpression(outer)||outer.expression!==n||n.parent!==outer||outer.parent!==st||
         outer.getText(file)!=="("+text+")"))continue;
       actualExpressionComments??=compilerComments(file);
       if(actualExpressionComments.some(c=>c.pos<fn.end&&fn.getStart(file)<c.end))continue;
       opaqueNodes.delete(n);
-      ret.value=mark(n,{kind:"ts.bigint_literal",text,...(grouped?{grouped:true}:{})});
+      ret.value=mark(n,{...value,text,...(grouped?{grouped:true}:{})});
+    }
+  }
+  function regexShape(text) {
+    const parts=regexToken(text);
+    return parts?{kind:"ts.regex_literal",...parts}:null;
+  }
+  // Existing #117: only one exported unannotated top-level const, with
+  // a direct compiler regexp token (or one exact authored group).
+  function projectRegexInitializers(body) {
+    for(const m of body){
+      if(m.op!=="define"||m.kind!=="constant"||m.type!==undefined||m.modifiers?.export!==true||m.init?.kind!=="opaque"||containsOpaque({...m,init:null}))continue;
+      const st=origins.get(m),n=origins.get(m.init);
+      if(!st||!ts.isVariableStatement(st)||st.parent!==file||st.modifiers?.length!==1||st.modifiers[0].kind!==K.ExportKeyword||
+        !(st.declarationList.flags&ts.NodeFlags.Const)||st.declarationList.declarations.length!==1||!n||!ts.isRegularExpressionLiteral(n)||
+        diagnostics.some(d=>d.start<st.end&&d.end>=st.getStart(file))||file.parseDiagnostics?.length)continue;
+      const d=st.declarationList.declarations[0],outer=d.initializer;
+      if(d.type||d.exclamationToken||!strictIdentifier(d.name)||scopeNames.get(d)!==m||!outer||outer.parent!==d)continue;
+      const symbol=checker.getSymbolAtLocation(d.name);
+      if(symbol?.declarations?.length!==1||symbol.valueDeclaration!==d)continue;
+      const text=n.getText(file),value=regexShape(text),grouped=outer!==n;
+      if(!value||(!grouped&&n.parent!==d))continue;
+      if(grouped&&(!ts.isParenthesizedExpression(outer)||outer.expression!==n||n.parent!==outer||outer.getText(file)!=="("+text+")"))continue;
+      actualExpressionComments??=compilerComments(file);
+      if(actualExpressionComments.some(c=>c.pos<st.end&&st.getStart(file)<c.end))continue;
+      opaqueNodes.delete(n);
+      m.init=mark(n,{...value,text,...(grouped?{grouped:true}:{})});
     }
   }
   // LIRA-316: exactly one explicitly grouped binary comma in a complete
@@ -5264,7 +5291,8 @@ function analyze(source, moduleName, { externals = false, sourceTrivia, [sideEff
     }
     if (nativeVoid) projectVoidReturns(ir.body);
     if (nativeComma) projectCommaReturns(ir.body);
-    if (nativeBigint) projectBigintReturns(ir.body);
+    if (nativeBigint) projectLiteralReturns(ir.body,ts.isBigIntLiteral,text=>bigintToken(text)?{kind:"ts.bigint_literal"}:null);
+    if (nativeRegex) {projectLiteralReturns(ir.body,ts.isRegularExpressionLiteral,regexShape);projectRegexInitializers(ir.body);}
     strictNestedCallbackBinderSites(ir);
     const primitiveBinarySites=strictPrimitiveExpressionSites(ir);
     let usedStrictBooleanGuards=false;
