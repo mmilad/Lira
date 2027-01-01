@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d0c7-7e0e-7008-83b4-5e0bce00b4bd",
+  "number": 328,
+  "title": "Prove stable symbol ranges and opaque declaration metadata (API-02)",
+  "kind": "task",
+  "description": "One targeted unanchored new fixture test/api/p0-authored-symbol-opaque-metadata.test.mjs with TWO literal tests only, on actual merged develop dc2d173891a2097ded3b6f24a28abc07cf220a0e, P0 376→379/437 missing58, declared227 unchanged, expected allRequired38. Root and independent preflight checked exact public native.convert strict sourceTrivia:preserve with CRLF and astral header; existing symbols fixture proves stable IDs/kinds/path but not compiler-associated moved ranges; existing sourcemap unrelated, opaque assignment not opaque declaration. Stable literal \"P0 stable symbol identities follow exact compiler ranges after unrelated insertion and JSON reopen\": authored area(w:number,h:number):number const a=w*h and class Box size:number=1, insert unrelated helper function before and pad local before a; exact six original symbol records IDs/kinds/name/container/path, exact new helper/pad and path moves, no others. For each symbol uniquely select actual compiler node by correct kind/name/owner (FunctionDeclaration, Parameter, VariableStatement not VariableDeclaration child, ClassDeclaration, PropertyDeclaration), getStart(sf)/end and source text exact; compare r.spans[path] and unique source/generated map entry against actual compiler node ranges in source and emitted TS, original and edited, explicitly moved ranges. Strict JSON reopen symbolsOf exact and same generated TS, every map entry generated-only with no source property, regenerated result.spans/facts.spans measured on generated source, not empty or original provenance. Opaque literal \"P0 opaque declaration spans and public facts never invent child binders\": strict CRLF+astral authored let [a,b]=[1,2]; export function f(){return a+b;} and diagnosed export let a=1; export let a=2,b=3; export const safe=4; export function read(){return a+safe+missing;}. Exact opaque VariableStatement IR text and range from actual compiler, original and emitted map; no descendant IR/span/map/type/op or symbol; exact full public facts operations order/scope, root opaque action and genuine later reads, exact links a/b opaque, safe /body/2 and missing unresolved, types {} or only safe init number, symbols only f or safe/read. Later reference paths exact compiler Identifier ranges and mapped original/generated, actual checker safe/absent if asserted; opaque classification is Lira not checker. Original/reprint facts operations/types/links exact, spans phase-specific, JSON reopened source-free generated maps no source and same facts semantics, regenerated coordinates measured. Actual compiler diagnostics zero positive and [2451,2451,2304] negative with exact token ranges and normalized code/message/check fingerprint original/reprint; offsets move, measure independently. Never execute either. TS5.9.3 compileUnit ES2022/ESNext Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; strict sourceTrivia preserve actual public conversion and compiler AST range oracle. Bounded sourceSpans stable and sourceSpans/facts opaque only, no broadened API or extra axes, no full mandatory variant/readiness claim. No product, old fixture/pin/manifest/package changes. Sole lease and independent plan review, sole author, independent exact focused test-only commit then publish actual historical origin and separate matrix-only two rows three axes retaining 296 other rows and old evidence; G146 full prior1411 title multiset plus precisely two new named tests 1413, actual Chrome/SDK/package/receipt and closure independent review, expected-head develop merge; main/preview untouched. If actual failure narrow fix requires separate review before expanding scope; never weaken assertions.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "The final three API-02 evidence gaps require exact symbol-associated source and generated ranges and conservative opaque declaration facts for Recognizer; existing coverage cannot prove those.",
+  "acceptance": [
+    {
+      "text": "Independent bounded plan and exclusive lease",
+      "met": false
+    },
+    {
+      "text": "Two authored focused tests prove genuine symbol-associated compiler ranges and conservative opaque declaration facts",
+      "met": false
+    },
+    {
+      "text": "Separate independent test review actual published historical origin and matrix-only three axes",
+      "met": false
+    },
+    {
+      "text": "Independent exact hosted G146 1413 prior1411 unchanged real Chrome SDK package and receipts",
+      "met": false
+    },
+    {
+      "text": "Reviewed plan-only closure Plantool valid/check0 and exact develop integration",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T10:24:24.589Z",
+  "updatedAt": "2027-01-01T10:24:24.589Z"
+}
