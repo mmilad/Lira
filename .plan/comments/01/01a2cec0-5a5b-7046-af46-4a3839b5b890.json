@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2cec0-5a5b-7046-af46-4a3839b5b890",
+  "ticketId": "01a2cebe-e7a9-7e2f-b4af-58f5573339e5",
+  "body": "DOT: Sole bounded product assignment to Codex on independently reviewed and merged plan PR398, exact develop c35239d446539fb86a47b55b079dc405d3f1ac3c. Actual strict v3 unparenthesized source return void bump(n); currently refuses (roundTrip false, code null, strict trivia AST-change error); explicitly grouped return (void bump(n)); succeeds. v2 unparenthesized checked roundtrip/JSON exact, v3 opaque JSON reopen succeeds and retains historical IR/links/emitted grouped spelling, even when strict source fails. Preserve actual prior outcomes. Do not start a parallel author or new SDK; product first, measured pin successor and matrix separately, no merge/CI dispatch.",
+  "author": "Dot",
+  "createdAt": "2027-01-01T00:57:22.267Z"
+}
