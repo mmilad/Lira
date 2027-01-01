@@ -5,13 +5,13 @@
   "title": "Add a strict tsconfig for authoring Lira",
   "kind": "task",
   "description": "# Before\nNo tsconfig.json. Types exist only as hand-written api/*.d.mts. Runtime is untyped .mjs.\n\n# After\nAuthored modules use .mts with explicit .mts specifiers. tsconfig is NodeNext, strict, ES2022, erasableSyntaxOnly, verbatimModuleSyntax, rewriteRelativeImportExtensions. First slice may use allowJs while files still exist; the campaign does not finish with allowJs or @ts-nocheck. Separate configs if playground DOM and Node tests conflict. Pin @types/node as a development dependency with verification-gate succession. This config never feeds compileUnit.\n\n# Why\nNative TypeScript authoring needs a single check. .mts source emits the current .mjs/.d.mts pack names. Mixing allowJs forever would preserve the old pattern.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:02.547Z",
-  "updatedAt": "2027-01-01T14:48:21.037Z",
+  "updatedAt": "2027-01-01T15:37:20.499Z",
   "why": "Without a repo typecheck, converting files to TypeScript cannot be proven and agents will keep untyped JavaScript.",
   "acceptance": [
     {
@@ -49,5 +49,10 @@
       "text": "remove it before LIRA-353",
       "met": false
     }
-  ]
+  ],
+  "assignee": {
+    "agent": "Cursor",
+    "claimedAt": "2027-01-01T15:37:20.100Z",
+    "expiresAt": "2027-01-01T16:37:20.100Z"
+  }
 }

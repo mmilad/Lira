@@ -5,13 +5,13 @@
   "title": "Campaign process, three-agent review and integration branch",
   "kind": "task",
   "description": "# Before\nActive work merges to develop. D050 is accepted: keep JavaScript runtime plus hand-written declarations. There is no integration branch and no three-agent plan gate for this rewrite.\n\n# After\nPlanning lives under LIRA-333. Implementation waits for milad. Then one branch (proposed name: ts-source) is cut from develop. Subtask PRs merge into that branch. develop gets a single campaign PR when npm test, package, playground and typecheck pass. D050 is superseded by a new decision that records TypeScript source, emit for pack and serve, and the isolated input compiler host.\n\n# Why\nOwner asked for a planned big-bang that is not immediately merged to develop, and for Cursor, Claude and Codex to agree before he reviews.",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:40:53.042Z",
-  "updatedAt": "2027-01-01T15:18:57.381Z",
+  "updatedAt": "2027-01-01T15:37:19.593Z",
   "why": "Without an explicit process the campaign will leak onto develop or start coding before the owner sees the plan.",
   "acceptance": [
     {

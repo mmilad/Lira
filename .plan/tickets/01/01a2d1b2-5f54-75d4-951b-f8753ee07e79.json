@@ -5,13 +5,13 @@
   "title": "Keep product invariants while changing authoring",
   "kind": "task",
   "description": "# Before\nForeign TypeScript is compiled in a virtual host (compiler.mjs / native-project.mjs). The parsed file's own tsconfig is not read. Conversion goldens and frozen receipts pin behavior.\n\n# After\nThe same isolated host remains. Lira gains its own tsconfig for checking Lira. Parsing a file from another repo still requires source text or an explicit map, not that repo's compiler settings. Behavior of convert/parse/compile is unchanged except where a child ticket documents a necessary packaging path change.\n\n# Why\nOwner asked whether parsing a project file needs that project's tsconfig. The product answer is no, unless a later language ticket (not this campaign) opts into caller-supplied compiler options.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:40:57.684Z",
-  "updatedAt": "2027-01-01T15:18:57.763Z",
+  "updatedAt": "2027-01-01T15:37:20.344Z",
   "why": "A source migration must not silently change Lira IR, diagnostics, or how foreign TypeScript is compiled.",
   "acceptance": [
     {
@@ -71,5 +71,10 @@
     "tools/bidirectional/compiler.mjs",
     "docs/planning/compiler-environment.md"
   ],
-  "size": "s"
+  "size": "s",
+  "assignee": {
+    "agent": "Cursor",
+    "claimedAt": "2027-01-01T15:37:19.879Z",
+    "expiresAt": "2027-01-01T16:37:19.879Z"
+  }
 }
