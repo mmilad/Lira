@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d350-5ce6-74ef-b60b-1d8d3275b55b",
+  "ticketId": "01a2d314-04fe-7675-8651-7ee0d55ccbd8",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-378 pull request. Do not merge until the branch check is green.\nBranch lira-378/strict-else-child-proofs at 8f88097ecdcf875c20f070f3c32de5cf3aa5c19e. Direct else-child, else-chain, and else-comparator proofs live in reader-strict-else-children.mts (367 lines). Returned list-grouping proofs live in reader-strict-list-grouping.mts (71 lines). reader-strict-proofs.mjs shrunk from 1067 to 709 lines. Goldens byte-identical. npm run typecheck exit 0. npm test exit 0 on 8f88097.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:13:08.966Z"
+}
