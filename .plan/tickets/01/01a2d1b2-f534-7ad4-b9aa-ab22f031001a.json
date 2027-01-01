@@ -5,13 +5,15 @@
   "title": "Extract declaration, import and export walking from the reader",
   "kind": "task",
   "description": "# Before\nDeclarations and module specifiers are mixed into analyze() with expression helpers.\n\n# After\nA declarations/modules module. importTypeScript still returns the same IR, links and issues.\n\n# Why\nMOD-* tickets should not require reading expression grouping code.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:36.052Z",
-  "updatedAt": "2027-01-01T20:08:37.203Z",
+  "updatedAt": "2027-01-01T20:19:45.207Z",
   "why": "Module shape is a different axis from intra-function IR.",
   "acceptance": [
     {
@@ -27,9 +29,13 @@
     "tools/bidirectional/import.mjs"
   ],
   "size": "m",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T20:08:37.040Z",
-    "expiresAt": "2027-01-01T21:08:37.040Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #501 at 3b139f8a22c506c95b8d31c6cea71aa8d6335cee. Declaration, import and export walkers live in reader-declarations.mts. Goldens byte-identical.",
+    "verifiedBy": "npm test exit 0 on a49b8ed; GitHub branch-name check passed on lira-345/reader-declarations at 050a03e",
+    "commits": [
+      "3b139f8a22c506c95b8d31c6cea71aa8d6335cee"
+    ]
+  },
+  "completedAt": "2027-01-01T20:19:44.857Z"
 }

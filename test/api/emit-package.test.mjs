@@ -107,5 +107,9 @@ test("repository pack emit stages public declarations and no authored .mts", () 
   assert.match(reader, /from ["']\.\/reader-declarations\.mjs["']/);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-declarations.mjs")), true);
   assert.equal(existsSync(join(stage, "tools/bidirectional/reader-declarations.mts")), false);
+  assert.match(reader, /from ["']\.\/reader-strict\.mjs["']/);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict.mjs")), true);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict.mts")), false);
+  assert.equal(existsSync(join(stage, "tools/bidirectional/reader-strict-proofs.mjs")), true);
   assert.equal(stage, join(repo, ".pack"));
 });
