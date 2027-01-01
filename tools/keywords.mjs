@@ -337,6 +337,7 @@ export function keywordsOf(ir) {
           statements(c.body,at+"/body");
         });
         return;
+      case "ts.side_effect_import":
       case "ts.switch_break":
         out.push({keyword:n.op,path});
         return;
@@ -451,6 +452,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.type.union", description: "A TypeScript union other than T | null, with its members in source order" },
   { id: "ts.type.readonly", description: "A TypeScript readonly array type (readonly T[])" },
   { id: "ts.type.paren", description: "Explicit parentheses inside a TypeScript-only type, such as (A | B) | C" },
+  { id: "ts.side_effect_import", description: "Load a TypeScript sibling module without binding any names" },
   { id: "ts.import.default", description: "A TypeScript default import (import type D from a module)" },
   { id: "ts.export.namespace", description: "A TypeScript namespace re-export (export * as ns from a module, or export type * as ns from)" },
   { id: "ts.type.undefined", description: "An explicit TypeScript undefined annotation" },
@@ -589,6 +591,7 @@ const HINTS = {
   "ts.type.union": "Lira's only union is T | null (a nullable type); other unions have no portable meaning yet (LIRA-107).",
   "ts.type.readonly": "Lira lists are mutable; a plain list would drop the readonly guarantee (LIRA-107).",
   "ts.type.paren": "These parentheses group part of a TypeScript-only type that Lira cannot express (LIRA-107).",
+  "ts.side_effect_import": "Loading a module for side effects requires native TypeScript module evaluation.",
   "ts.import.default": "Lira has no default imports yet (D013); a named import would bind a different export of the module (LIRA-106).",
   "ts.export.namespace": "Lira has no namespace re-export yet; a plain export would name a binding this module does not declare instead of the other module's namespace object (LIRA-105).",
   "ts.type.undefined": "Lira has no undefined type; null is a different value and void a missing result (LIRA-108).",

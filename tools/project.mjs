@@ -694,7 +694,8 @@ export function resolveProject(parsers, input) {
         });
         return;
       }
-      if (n.op !== "import") return;
+      const sideEffect = n.op === "ts.side_effect_import";
+      if (n.op !== "import" && !sideEffect) return;
       const r = resolveSource(m.file, n.source);
       // LIRA-102: `import type` is erased with its module load (a type edge).
       // An ordinary clause loads the module even when every item is a type.
@@ -703,7 +704,7 @@ export function resolveProject(parsers, input) {
       unresolvedProblem(m,path,r,n.source);
       if (r.status === "outside") issues.push(problem(m.file, "import-outside-project", `${n.source} leaves the project root.`, { path }));
       if (r.status === "missing") missingProblem(m,path,r,n.source);
-      if (r.status !== "resolved") return;
+      if (sideEffect || r.status !== "resolved") return;
       const target = modules.get(r.to);
       if (!target.unit.ir) return;
       if(r.ambientModule) {
