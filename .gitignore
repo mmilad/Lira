@@ -4,3 +4,5 @@ test/lira_output/py/*/__init__.py
 /mmilad-lira-*.tgz
 # Fetched third-party source for the frozen TypeScript slices (LIRA-100).
 /.cache/
+/.pack/
+

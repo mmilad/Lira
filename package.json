@@ -26,6 +26,7 @@
     "test:soundness": "node --test test/soundness.test.mjs",
     "test:keywords": "node --test test/keywords.test.mjs",
     "typecheck": "node ./node_modules/typescript/lib/tsc.js -p tsconfig.json --pretty false",
+    "emit:package": "node tools/emit-package.mjs",
     "report:keywords": "node tools/keyword_report.mjs --write",
     "verify:integration": "node tools/verification-gate.mjs"
   },

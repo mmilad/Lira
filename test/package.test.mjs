@@ -25,7 +25,8 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     return dir;
   };
   const out = temp();
-  const pack = (...args) => JSON.parse(node(root, npm, "pack", "--json", "--ignore-scripts",
+  node(root, "tools/emit-package.mjs");
+  const pack = (...args) => JSON.parse(node(join(root, ".pack"), npm, "pack", "--json", "--ignore-scripts",
     "--pack-destination", out, ...args))[0];
   const dry = pack("--dry-run");
   const actual = pack();
