@@ -133,3 +133,5 @@ Phase 2 of LIRA-164 remains open: design external authenticated independent revi
 Schema54 versions only the index helper pins for callable-self and trivia-line-gap after LIRA-315; manifest17 and the six fixed selectors/digests are unchanged.
 
 Schema55 versions only the index helper pins for callable-self and trivia-line-gap after LIRA-316; manifest17 and the six fixed selectors/digests are unchanged.
+
+Schema56 versions only the four measured helper pins: index for callable-self and trivia-line-gap, emitter and DSL for trivia-line-gap after LIRA-318; manifest17 and the six fixed selectors/digests are unchanged.
