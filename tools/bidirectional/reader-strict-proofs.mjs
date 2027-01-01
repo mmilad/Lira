@@ -11,6 +11,8 @@ import { bindStrictReturnedArrows } from "./reader-strict-returned-arrows.mts";
 import { bindStrictBlockArrows } from "./reader-strict-block-arrows.mts";
 import { bindStrictCallArrows } from "./reader-strict-call-arrows.mts";
 import { bindStrictCallbackArrows } from "./reader-strict-callback-arrows.mts";
+import { bindStrictGuards } from "./reader-strict-guards.mts";
+import { bindStrictLoops } from "./reader-strict-loops.mts";
 
 // Strict-profile proofs. Shared conversion state arrives on ctx.
 export function bindStrictProofs(ctx) {
@@ -279,75 +281,13 @@ export function bindStrictProofs(ctx) {
   // The compiler can recover duplicate lexical binders as separate symbols,
   // each with one declaration. Its duplicate-name diagnostics are authoritative
 
-  // LIRA-225: only actual direct unbraced then statements in the ordinary
-  // top-level function's real Block ancestry. The semantic branch lists and
-  // all references stay as modeled; the independent mode only saves shape.
-  function strictUnbracedThenSite(n,value){
-    if(!unbracedThenMode||n.elseStatement||ts.isBlock(n.thenStatement)||n.thenStatement.parent!==n||n.expression.parent!==n||value.then.length!==1||origins.get(value.condition)!==n.expression||origins.get(value.then[0])!==n.thenStatement||containsOpaque(value))return null;
-    const then=n.thenStatement,child=value.then[0],block=n.parent;
-    if(!ts.isBlock(block)||!block.statements.includes(n)||then.end!==n.end)return null;
-    // The ordinary printer adds groups around shared binary/conditional and
-    // several other expressions. If that changed the direct compiler root,
-    // checked reimport would lose this marker. Admit only stable direct
-    // expression forms, or the pre-existing independently checked exact
-    // grouped condition. Never widen expression grouping in this lane.
-    function stableDirect(node,model,grouped=false){
-      if(!node||!model||origins.get(model)!==node)return false;
-      if(grouped&&strictExpressions.has(model))return model.text===node.getText(file);
-      if(model.kind==="literal")return ts.isStringLiteral(node)||ts.isNumericLiteral(node)&&Number.isFinite(Number(node.text))||[K.TrueKeyword,K.FalseKeyword,K.NullKeyword].includes(node.kind);
-      if(model.kind==="ref")return (strictIdentifier(node)||node.kind===K.ThisKeyword)&&model.name===node.getText(file);
-      if(model.kind==="member")return ts.isPropertyAccessExpression(node)&&strictSimpleReceiver(node)&&model.parts.join(".")===node.getText(file);
-      if(model.kind==="call")return ts.isCallExpression(node)&&!node.questionDotToken&&!ts.isOptionalChain(node)&&!node.typeArguments&&["ref","member"].includes(model.callee?.kind)&&stableDirect(node.expression,model.callee)&&node.arguments.length===model.args.length&&node.arguments.every((arg,i) =>stableDirect(arg,model.args[i]));
-      if(model.kind==="index")return ts.isElementAccessExpression(node)&&!node.questionDotToken&&!ts.isOptionalChain(node)&&stableDirect(node.expression,model.target)&&stableDirect(node.argumentExpression,model.index);
-      return false;
-    }
-    if(!stableDirect(n.expression,value.condition,true))return null;
-    const blank=(text) =>/^\s*$/u.test(text),lineBreak=(text) =>/[\r\n\u2028\u2029]/u.test(text);
-    // The existing compiler tree, not a guessed semicolon, proves this
-    // original branch boundary. For ASI admit only an actual next variable
-    // statement or the enclosing Block's actual close brace.
-    const last=then.getLastToken(file);
-    if(last?.kind!==K.SemicolonToken||last.getText(file)!==";"||last.end!==then.end){
-      const next=block.statements[block.statements.indexOf(n)+1],close=block.getLastToken(file);
-      if(next?(!ts.isVariableStatement(next)||next.parent!==block):(!close||close.kind!==K.CloseBraceToken||close.getText(file)!=="}"||close.end!==block.end))return null;
-      const gap=source.slice(n.end,(next??close).getStart(file));if(!blank(gap)||!lineBreak(gap))return null;
-    }
-    const head=source.slice(n.expression.end,then.getStart(file));
-    if(!/^\s*\)\s*$/u.test(head))return null;
-    ctx.actualExpressionComments??=compilerComments(file);
-    if(ctx.actualExpressionComments.some((c) =>c.pos<then.getStart(file)&&n.getStart(file)<c.end))return null;
-    if(ts.isReturnStatement(then)){
-      const keyword=then.getFirstToken(file);
-      if(child.op!=="return"||!then.expression||then.expression.parent!==then||!stableDirect(then.expression,child.value)||keyword?.kind!==K.ReturnKeyword||!/^[ \t]*$/u.test(source.slice(keyword.end,then.expression.getStart(file)))||ctx.actualExpressionComments.some((c) =>c.pos<then.end&&then.getStart(file)<c.end))return null;
-    }else if(ts.isExpressionStatement(then)){
-      const e=then.expression;
-      if(child.op!=="set"||child.target?.kind!=="index"||child.value?.kind!=="record"||!ts.isBinaryExpression(e)||e.parent!==then||e.operatorToken.kind!==K.EqualsToken||!ts.isElementAccessExpression(e.left)||!ts.isObjectLiteralExpression(e.right)||e.left.parent!==e||e.right.parent!==e||!stableDirect(e.left,child.target)||origins.get(child.value)!==e.right||!e.right.properties.length||e.right.properties.length!==child.value.fields.length||!e.right.properties.every((p,i) =>ts.isPropertyAssignment(p)&&strictIdentifier(p.name)&&child.value.fields[i].name===(p.name).text&&stableDirect(p.initializer,child.value.fields[i].value))||ctx.actualExpressionComments.some((c) =>c.pos<e.right.getStart(file)&&then.getStart(file)<c.end))return null;
-    }else return null;
-    // Build the exact real Block ancestry now; verify that its corresponding
-    // modeled child lists still survive in lockstep after root modeling.
-    const trail=[];let current=n,list=block,fn;
-    for(;;){
-      if(!ts.isBlock(list)||current.parent!==list)return null;
-      const i=list.statements.indexOf(current),owner=list.parent;if(i<0||!owner)return null;
-      let field;
-      if(ts.isFunctionDeclaration(owner)&&owner.body===list&&owner.parent===file){
-        const symbol=owner.name&&checker.getSymbolAtLocation(owner.name);
-        if(!owner.name||!strictIdentifier(owner.name)||symbol?.declarations?.length!==1||symbol.declarations[0]!==owner||owner.asteriskToken||owner.modifiers?.some((t) =>t.kind!==K.ExportKeyword)||duplicateDiagnostics.some((d) =>d.start<owner.end&&owner.getStart(file)<d.end))return null;
-        field="body";fn=owner;
-      }else if(ts.isIfStatement(owner)&&ts.isBlock(owner.thenStatement)&&(!owner.elseStatement||ts.isBlock(owner.elseStatement))){
-        field=owner.thenStatement===list?"then":owner.elseStatement===list?"else":null;
-      }else if(ts.isForStatement(owner)&&owner.statement===list)field="body";
-      if(!field)return null;
-      trail.unshift({owner,field,list,i});if(fn)break;
-      current=owner;list=owner.parent;
-    }
-    // Compiler recovery can expose a single declaration for a duplicate
-    // referenced name. Do not select either recovered declaration here.
-    let ambiguous=false;
-    function inspect(t){if(ts.isIdentifier(t)){const sym=checker.getSymbolAtLocation(t);for(const d of sym?.declarations??[])for(const id of d.name?bindingNames(d.name):[])if(diagnosedName(id))ambiguous=true;}if(!ambiguous)ts.forEachChild(t,inspect);}
-    inspect(n);if(ambiguous)return null;
-    return {n,fn,trail};
-  }
+  const { strictUnbracedThenSite, strictBooleanGuardSites, strictCompoundBooleanReturnSite } = bindStrictGuards({
+    K, file, checker, diagnostics, source, origins, bindingNames, diagnosedName, duplicateDiagnostics,
+    containsOpaque, strictIdentifier, strictSimpleReceiver, structurallyDiagnosedHeader, strictExpressions,
+    unbracedThenMode, booleanGuardMode, compoundBooleanReturnMode,
+    get actualExpressionComments() { return ctx.actualExpressionComments; },
+    set actualExpressionComments(value) { ctx.actualExpressionComments = value; },
+  });
   // LIRA-226: exact already-proved direct overload condition plus sole
   // same-line return of its own implementation formal. No widening of the
   // earlier singleton then lane or general overload statements.
@@ -559,301 +499,6 @@ export function bindStrictProofs(ctx) {
     if(recoveredAmbiguousReference(n))return null;
     return {n,value,owner,declarations,earlier,guard,formal,bare,block,next,statement,stmt,root,invoke,receiver,receiverModel,arrow,lambda,param,pat,mp,body,bodyModel};
   }
-  // LIRA-236: deferred admission, after every actual top-level root
-  // (including the forward helper) has survived ordinary modeling.
-  // LIRA-237: deferred proof of three ordinary boolean guard shapes.
-  // Never reinterpret a pre-existing semicolon-marked unbraced then, nor
-  // general expression grouping or arbitrary ASI boundaries.
-  function strictBooleanGuardSites(ownerModel){
-    if(!booleanGuardMode||ownerModel?.op!=="define"||ownerModel.kind!=="function"||ownerModel.returns!=="boolean"||!Array.isArray(ownerModel.body))return [];
-    const owner=origins.get(ownerModel),out=[];
-    if(!owner||!ts.isFunctionDeclaration(owner)||owner.parent!==file||!owner.name||!strictIdentifier(owner.name)||owner.asteriskToken||owner.typeParameters||owner.type?.kind!==K.BooleanKeyword||owner.modifiers?.some((t) =>t.kind!==K.ExportKeyword)||owner.parameters.length!==1||owner.parameters.hasTrailingComma||!owner.body||owner.body.parent!==owner||ownerModel.body.length!==owner.body.statements.length||!ownerModel.body.every((m,i) =>origins.get(m)===owner.body.statements[i])||file.parseDiagnostics?.some((d) =>d.start<owner.end&&owner.getStart(file)<d.start+d.length)||structurallyDiagnosedHeader(owner)||duplicateDiagnostics.some((d) =>d.start<owner.end&&owner.getStart(file)<d.end))return out;
-    function selected(id,d){const s=checker.getSymbolAtLocation(id);return s?.declarations?.length===1&&s.declarations[0]===d&&d?.name&&strictIdentifier(d.name)&&!diagnosedName(d.name);}
-    const formal=owner.parameters[0];
-    if(!selected(owner.name,owner)||!strictIdentifier(formal.name)||!selected(formal.name,formal)||(formal.name).text==="this"||formal.type?.kind!==K.AnyKeyword||formal.modifiers?.length||formal.initializer||formal.questionToken||formal.dotDotDotToken||ownerModel.params?.length!==1||origins.get(ownerModel.params[0])!==formal||ownerModel.params[0].name!==(formal.name).text)return out;
-    const real=(t,k,text) =>t?.kind===k&&t.getText(file)===text;
-    function ref(m,a,d){return strictIdentifier(a)&&selected(a,d)&&m?.kind==="ref"&&m.name===a.text&&origins.get(m)===a;}
-    function unary(node,model){
-      if(!ts.isPrefixUnaryExpression(node)||node.operator!==K.ExclamationToken||node.operand.parent!==node||!ref(model?.expr,node.operand,formal)||origins.get(model)!==node)return null;
-      const t=node.getChildren(file);return t.length===2&&real(t[0],K.ExclamationToken,"!")&&t[1]===node.operand?t[0]:null;
-    }
-    function library(symbol,name,expected){
-      const ds=symbol?.declarations;return symbol?.name===name&&ds?.length===expected.length&&ds.every((d) =>d.getSourceFile().isDeclarationFile&&d.name?.text===name)&&expected.every(([f,k,start,end]) =>ds.some((d) =>d.getSourceFile().fileName===f&&d.kind===k&&d.getStart()===start&&d.end===end));
-    }
-    function diagnosedLibraryBinder(statements){
-      function bad(id){return id&&strictIdentifier(id)&&["Object","ObjectConstructor"].includes(id.text)&&diagnosedName(id);}
-      return statements.some((s) =>{if(ts.isVariableStatement(s))return s.declarationList.declarations.some((d) =>bindingNames(d.name).some(bad));if(ts.isImportDeclaration(s)){const c=s.importClause,b=c?.namedBindings;return bad(c?.name)||!!b&&(ts.isNamespaceImport(b)?bad(b.name):b.elements.some((e) =>bad(e.name)));}if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return diagnosedLibraryBinder(s.body.statements);return bad(s.name);});
-    }
-    for(const [i,n]of owner.body.statements.entries()){
-      const value=ownerModel.body[i],root=n.expression;
-      if(!ts.isIfStatement(n)||n.elseStatement||n.parent!==owner.body||value.op!=="if"||value.else!==null||value.then?.length!==1||containsOpaque(value)||value.unbracedThen||origins.get(value.condition)!==root||root.parent!==n)continue;
-      const bare=!ts.isBlock(n.thenStatement),statement=bare?n.thenStatement:n.thenStatement.statements[0],child=value.then[0],tokens=n.getChildren(file),ct=statement?.getChildren(file);
-      if(!statement||!ts.isReturnStatement(statement)||!statement.expression||statement.expression.parent!==statement||origins.get(child)!==statement||child.op!=="return"||child.value?.kind!=="literal"||child.value.type!=="boolean"||origins.get(child.value)!==statement.expression||!real(statement.expression,child.value.value?K.TrueKeyword:K.FalseKeyword,child.value.value?"true":"false")||tokens.length!==5||!real(tokens[0],K.IfKeyword,"if")||!real(tokens[1],K.OpenParenToken,"(")||tokens[2]!==root||!real(tokens[3],K.CloseParenToken,")")||tokens[4]!==n.thenStatement||!real(ct[0],K.ReturnKeyword,"return")||ct[1]!==statement.expression||!/^[ \t]*$/u.test(source.slice(ct[0].end,statement.expression.getStart(file))))continue;
-      if(bare){
-        const next=owner.body.statements[i+1],keyword=next?.getFirstToken(file),gap=next&&source.slice(statement.end,next.getStart(file));
-        if(statement.parent!==n||ct.length!==2||statement.end!==statement.expression.end||statement.end!==n.end||!next||next.parent!==owner.body||!(ts.isReturnStatement(next)&&real(keyword,K.ReturnKeyword,"return")||ts.isVariableStatement(next)&&real(keyword,K.ConstKeyword,"const")&&next.declarationList.declarations.length===1&&ownerModel.body[i+1]?.op==="define"&&ownerModel.body[i+1].kind==="constant"&&strictIdentifier(next.declarationList.declarations[0].name)&&ownerModel.body[i+1].name===next.declarationList.declarations[0].name.text)||!/^\s*$/u.test(gap)||!/[\r\n\u2028\u2029]/u.test(gap))continue;
-      }else{
-        const b=n.thenStatement,t=b.getChildren(file),l=t[1]?.getChildren(file);
-        if(b.parent!==n||statement.parent!==b||b.statements.length!==1||t.length!==3||!real(t[0],K.OpenBraceToken,"{")||t[1].kind!==K.SyntaxList||l.length!==1||l[0]!==statement||!real(t[2],K.CloseBraceToken,"}")||ct.length!==2&&ct.length!==3||ct.length===3&&!real(ct[2],K.SemicolonToken,";"))continue;
-      }
-      ctx.actualExpressionComments??=compilerComments(file);
-      if(ctx.actualExpressionComments.some((c) =>c.pos<n.end&&n.getStart(file)<c.end||bare&&c.pos<owner.body.statements[i+1].getStart(file)&&statement.end<=c.pos)||diagnostics.some((d) =>d.start<n.end&&n.getStart(file)<d.end))continue;
-      const model=value.condition;
-      if(bare&&model.kind==="ts.grouped_unary"&&model.operator==="!"&&strictExpressions.has(model)&&unary(root,model)){
-        out.push({value,bare,compound:false});continue;
-      }
-      if(ts.isBinaryExpression(root)&&root.operatorToken.getText(file)==="||"&&model.kind==="binary"&&model.op==="or"&&root.left.parent===root&&root.right.parent===root&&model.left?.kind==="unary"&&model.left.op==="not"&&unary(root.left,model.left)&&ts.isBinaryExpression(root.right)&&root.right.operatorToken.getText(file)==="!=="&&model.right?.kind==="binary"&&model.right.op==="!="&&origins.get(model.right)===root.right&&ts.isTypeOfExpression(root.right.left)&&model.right.left?.kind==="ts.typeof"&&origins.get(model.right.left)===root.right.left&&ref(model.right.left.expr,root.right.left.expression,formal)&&ts.isStringLiteral(root.right.right)&&root.right.right.text==="object"&&model.right.right?.kind==="literal"&&model.right.right.type==="string"&&model.right.right.value==="object"&&origins.get(model.right.right)===root.right.right){
-        const t=root.getChildren(file),rt=root.right.getChildren(file),tt=root.right.left.getChildren(file);
-        if(t.length!==3||t[0]!==root.left||t[1]!==root.operatorToken||t[2]!==root.right||rt.length!==3||rt[0]!==root.right.left||rt[1]!==root.right.operatorToken||rt[2]!==root.right.right||tt.length!==2||!real(tt[0],K.TypeOfKeyword,"typeof")||tt[1]!==root.right.left.expression)continue;
-        out.push({value,bare,compound:true,root,leaves:[[model,root.operatorToken,"||"],[model.left,unary(root.left,model.left),"!"],[model.right,root.right.operatorToken,"!=="],[model.right.left,tt[0],"typeof"]]});continue;
-      }
-      if(!bare||!ts.isBinaryExpression(root)||root.operatorToken.getText(file)!=="==="||model.kind!=="ts.grouped_binary"||model.operator!=="==="||!strictExpressions.has(model)||!strictIdentifier(root.left)||!strictIdentifier(root.right)||root.right.text!=="Object")continue;
-      const ls=checker.getSymbolAtLocation(root.left),local=ls?.valueDeclaration,list=local?.parent,decl=list?.parent,localIndex=owner.body.statements.indexOf(decl),lm=ownerModel.body[localIndex];
-      if(!local||!ts.isVariableDeclaration(local)||!selected(root.left,local)||!local.initializer||!ts.isVariableDeclarationList(list)||!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1||!ts.isVariableStatement(decl)||decl.parent!==owner.body||localIndex<0||localIndex>=i||lm?.op!=="define"||lm.kind!=="constant"||lm.name!==(local.name).text||origins.get(lm)!==decl||!lm.init||origins.get(lm.init)!==local.initializer||containsOpaque(lm)||!ref(model.left,root.left,local))continue;
-      const obj=checker.getSymbolAtLocation(root.right),vd=obj?.valueDeclaration,ctor=vd?.type&&ts.isTypeReferenceNode(vd.type)&&checker.getSymbolAtLocation(vd.type.typeName);
-      if(!library(obj,"Object",[["lib.es5.d.ts",K.InterfaceDeclaration,4043,5012],["lib.es5.d.ts",K.VariableDeclaration,9862,9887]])||!vd||!ts.isVariableDeclaration(vd)||vd.getStart()!==9862||vd.end!==9887||!library(ctor,"ObjectConstructor",[["lib.es5.d.ts",K.InterfaceDeclaration,5014,9780],["lib.es2015.core.d.ts",K.InterfaceDeclaration,10378,13064],["lib.es2017.object.d.ts",K.InterfaceDeclaration,853,2472],["lib.es2019.object.d.ts",K.InterfaceDeclaration,894,1472],["lib.es2022.object.d.ts",K.InterfaceDeclaration,853,1084]])||checker.resolveName("Object",owner.body,ts.SymbolFlags.Value,false)!==obj||checker.resolveName("Object",owner.body,ts.SymbolFlags.Type,false)!==obj||checker.resolveName("ObjectConstructor",owner.body,ts.SymbolFlags.Type,false)!==ctor||diagnosedLibraryBinder(file.statements)||model.right?.kind!=="ref"||model.right.name!=="Object"||origins.get(model.right)!==root.right)continue;
-      const ctors=checker.getSignaturesOfType(checker.getTypeAtLocation(root.right),ts.SignatureKind.Construct);
-      if(ctors.length!==1||ctors[0].declaration?.getSourceFile().fileName!=="lib.es5.d.ts"||ctors[0].declaration.kind!==K.ConstructSignature||ctors[0].declaration.getStart()!==5048||ctors[0].declaration.end!==5074)continue;
-      out.push({value,bare,compound:false});
-    }
-    return out;
-  }
-  // LIRA-238: the two actual final compound boolean returns. This is
-  // intentionally a finite grammar, with no generalized text projection,
-  // and executes only after the actual referenced top-level models survived.
-  function strictCompoundBooleanReturnSite(ir,ownerModel){
-    if(!compoundBooleanReturnMode||ownerModel?.op!=="define"||ownerModel.kind!=="function"||ownerModel.returns!=="boolean")return null;
-    const owner=origins.get(ownerModel),f=owner?.body,body=ownerModel.body;
-    function selected(id,d){const sym=checker.getSymbolAtLocation(id);return sym?.declarations?.length===1&&sym.declarations[0]===d&&d?.name&&strictIdentifier(d.name)&&!diagnosedName(d.name);}
-    function ordinary(fn,m,predicate=false){
-      if(!fn||!ts.isFunctionDeclaration(fn)||fn.parent!==file||!fn.name||!strictIdentifier(fn.name)||!selected(fn.name,fn)||fn.asteriskToken||fn.typeParameters||fn.modifiers?.some((t) =>t.kind!==K.ExportKeyword)||fn.parameters.length!==1||fn.parameters.hasTrailingComma||!fn.body||fn.body.parent!==fn||m?.op!=="define"||m.kind!=="function"||origins.get(m)!==fn||!Array.isArray(m.body)||m.body.length!==fn.body.statements.length||!m.body.every((v,i) =>origins.get(v)===fn.body.statements[i])||containsOpaque(m)||structurallyDiagnosedHeader(fn)||duplicateDiagnostics.some((d) =>d.start<fn.end&&fn.getStart(file)<d.end)||file.parseDiagnostics?.some((d) =>d.start<fn.end&&fn.getStart(file)<d.start+d.length))return false;
-      const p=fn.parameters[0];
-      return strictIdentifier(p.name)&&selected(p.name,p)&&(p.name).text!=="this"&&p.type?.kind===K.AnyKeyword&&!p.modifiers?.length&&!p.initializer&&!p.questionToken&&!p.dotDotDotToken&&m.params?.length===1&&origins.get(m.params[0])===p&&m.params[0].name===(p.name).text&&m.params[0].type?.kind==="ts.any"&&(predicate?!!fn.type&&ts.isTypePredicateNode(fn.type)&&m.returns?.kind==="ts.predicate":fn.type?.kind===K.BooleanKeyword&&m.returns==="boolean");
-    }
-    if(!ordinary(owner,ownerModel)||!["isDraftable","isPlainObject"].includes((owner.name).text))return null;
-    const formal=owner.parameters[0],value=body.at(-1),ret=f.statements.at(-1),group=ret?.expression,root=group?.expression,leaves=[];
-    const real=(t,k,text) =>t?.kind===k&&t.getText(file)===text;
-    if(!ret||!ts.isReturnStatement(ret)||ret.parent!==f||value.op!=="return"||!group||!ts.isParenthesizedExpression(group)||group.parent!==ret||!root||root.parent!==group||!ts.isBinaryExpression(root)||origins.get(value.value)!==root||value.value.kind!=="binary")return null;
-    const rt=ret.getChildren(file),gt=group.getChildren(file),bt=f.getChildren(file),bl=bt[1]?.getChildren(file);
-    if(rt.length!==2&&rt.length!==3||!real(rt[0],K.ReturnKeyword,"return")||rt[1]!==group||!/^[ \t]*$/u.test(source.slice(rt[0].end,group.getStart(file)))||gt.length!==3||!real(gt[0],K.OpenParenToken,"(")||gt[1]!==root||!real(gt[2],K.CloseParenToken,")")||gt[2].end!==group.end||bt.length!==3||!real(bt[0],K.OpenBraceToken,"{")||bt[1].kind!==K.SyntaxList||bl.length!==f.statements.length||!bl.every((n,i) =>n===f.statements[i])||!real(bt[2],K.CloseBraceToken,"}")||bt[2].end!==f.end||!/^\s*$/u.test(source.slice(ret.end,bt[2].getStart(file))))return null;
-    if(rt.length===3?!real(rt[2],K.SemicolonToken,";")||rt[2].end!==ret.end:ret.end!==group.end||!/[\r\n\u2028\u2029]/u.test(source.slice(ret.end,bt[2].getStart(file))))return null;
-    ctx.actualExpressionComments??=compilerComments(file);
-    if(ctx.actualExpressionComments.some((c) =>c.pos<f.end&&f.getStart(file)<c.end)||diagnostics.some((d) =>d.start<ret.end&&ret.getStart(file)<d.end))return null;
-    function ref(m,n,d){return strictIdentifier(n)&&selected(n,d)&&m?.kind==="ref"&&m.name===n.text&&origins.get(m)===n;}
-    function direct(n,m,k,spelling,op){
-      if(!ts.isBinaryExpression(n)||!real(n.operatorToken,k,spelling)||n.left.parent!==n||n.right.parent!==n||origins.get(m)!==n||!(m.kind==="binary"&&m.op===op||m.kind==="ts.binary_operator"&&m.operator===spelling))return false;
-      const t=n.getChildren(file);if(t.length!==3||t[0]!==n.left||t[1]!==n.operatorToken||t[2]!==n.right)return false;leaves.push([m,n.operatorToken,spelling]);return true;
-    }
-    function not(n,m){
-      if(!ts.isPrefixUnaryExpression(n)||n.operator!==K.ExclamationToken||n.operand.parent!==n||m?.kind!=="unary"||m.op!=="not"||origins.get(m)!==n)return false;
-      const t=n.getChildren(file);if(t.length!==2||!real(t[0],K.ExclamationToken,"!")||t[1]!==n.operand)return false;leaves.push([m,t[0],"!"]);return true;
-    }
-    function call(n,m,count){
-      if(!ts.isCallExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||n.typeArguments||n.arguments.length!==count||n.arguments.hasTrailingComma||n.arguments.some((a) =>a.parent!==n)||m?.kind!=="call"||origins.get(m)!==n||m.args.length!==count)return false;
-      const t=n.getChildren(file),a=t[2]?.getChildren(file);return t.length===4&&t[0]===n.expression&&real(t[1],K.OpenParenToken,"(")&&t[2].kind===K.SyntaxList&&a.length===Math.max(0,2*count-1)&&a.every((x,i) =>i%2?real(x,K.CommaToken,","):x===n.arguments[i/2])&&real(t[3],K.CloseParenToken,")");
-    }
-    function member(n,name){if(!ts.isPropertyAccessExpression(n)||n.questionDotToken||ts.isOptionalChain(n)||!strictIdentifier(n.name)||(n.name).text!==name||n.expression.parent!==n||n.name.parent!==n)return false;const t=n.getChildren(file);return t.length===3&&t[0]===n.expression&&real(t[1],K.DotToken,".")&&t[2]===n.name;}
-    function memberPath(n,m,names){
-      if(m?.kind!=="member"||m.parts.join(".")!==names.join(".")||origins.get(m)!==n)return null;
-      for(let i=names.length-1;i>0;i--){if(!member(n,names[i]))return null;n=n.expression;}
-      return strictIdentifier(n)&&n.text===names[0]?n:null;
-    }
-    const lib5="lib.es5.d.ts",core="lib.es2015.core.d.ts",iter="lib.es2015.iterable.d.ts",well="lib.es2015.symbol.wellknown.d.ts",I=K.InterfaceDeclaration,V=K.VariableDeclaration;
-    function library(sym,name,expected){
-      const ds=sym?.declarations;return sym?.name===name&&ds?.length===expected.length&&ds.every((d) =>d.getSourceFile().isDeclarationFile&&d.name?.text===name)&&expected.every(([f,k,start,end]) =>ds.some((d) =>d.getSourceFile().fileName===f&&d.kind===k&&d.getStart()===start&&d.end===end));
-    }
-    function libMember(n,name,start,end,kind=K.MethodSignature){return library(checker.getSymbolAtLocation(n),name,[[lib5,kind,start,end]]);}
-    function chosen(n,start,end){const d=checker.getResolvedSignature(n)?.declaration;return d?.getSourceFile().fileName===lib5&&d.kind===K.MethodSignature&&d.getStart()===start&&d.end===end;}
-    const libSpecs={
-      Array:[[[lib5,I,57628,70549],[lib5,V,70873,70896],[core,I,853,3518],[iter,I,2710,3130],[well,I,3117,3361],["lib.es2016.array.include.d.ts",I,853,1208],["lib.es2019.array.d.ts",I,2152,3162],["lib.es2022.array.d.ts",I,853,1105]],[[lib5,I,70551,70859],[core,I,3520,4271],[iter,I,3132,3728],[well,I,10684,10763]],[[70584,70618],[70623,70657],[70662,70690]],[70873,70896]],
-      Object:[[[lib5,I,4043,5012],[lib5,V,9862,9887]],[[lib5,I,5014,9780],[core,I,10378,13064],["lib.es2017.object.d.ts",I,853,2472],["lib.es2019.object.d.ts",I,894,1472],["lib.es2022.object.d.ts",I,853,1084]],[[5048,5074]],[9862,9887]],
-      Function:[[[lib5,I,9925,11315],[lib5,V,11580,11609],[core,I,4351,4510],[well,I,4781,5141]],[[lib5,I,11317,11566]],[[11461,11495]],[11580,11609]]
-    };
-    function diagnosedLibraryBinder(statements,name){
-      function bad(id){return id&&strictIdentifier(id)&&[name,name+"Constructor"].includes(id.text)&&diagnosedName(id);}
-      return statements.some((s) =>{if(ts.isVariableStatement(s))return s.declarationList.declarations.some((d) =>bindingNames(d.name).some(bad));if(ts.isImportDeclaration(s)){const c=s.importClause,b=c?.namedBindings;return bad(c?.name)||!!b&&(ts.isNamespaceImport(b)?bad(b.name):b.elements.some((e) =>bad(e.name)));}if(ts.isModuleDeclaration(s)&&(s.flags&ts.NodeFlags.GlobalAugmentation)&&s.body&&ts.isModuleBlock(s.body))return diagnosedLibraryBinder(s.body.statements,name);return bad(s.name);});
-    }
-    function libGlobal(n,name,scope=f){
-      if(!n||!strictIdentifier(n)||n.text!==name)return false;
-      const [ds,cs,sigs,range]=libSpecs[name],sym=checker.getSymbolAtLocation(n),vd=sym?.valueDeclaration,ctor=vd?.type&&ts.isTypeReferenceNode(vd.type)&&checker.getSymbolAtLocation(vd.type.typeName);
-      if(!library(sym,name,ds)||!vd||!ts.isVariableDeclaration(vd)||vd.getSourceFile().fileName!==lib5||vd.getStart()!==range[0]||vd.end!==range[1]||!library(ctor,name+"Constructor",cs)||checker.resolveName(name,scope,ts.SymbolFlags.Value,false)!==sym||checker.resolveName(name,scope,ts.SymbolFlags.Type,false)!==sym||checker.resolveName(name+"Constructor",scope,ts.SymbolFlags.Type,false)!==ctor||diagnosedLibraryBinder(file.statements,name))return false;
-      const actual=checker.getSignaturesOfType(checker.getTypeAtLocation(n),ts.SignatureKind.Construct);
-      return actual.length===sigs.length&&sigs.every(([start,end]) =>actual.some((x) =>x.declaration?.getSourceFile().fileName===lib5&&x.declaration.kind===K.ConstructSignature&&x.declaration.getStart()===start&&x.declaration.end===end));
-    }
-    function guard(i,truth,cond){
-      const n=f.statements[i],m=body[i];if(!ts.isIfStatement(n)||n.elseStatement||m.op!=="if"||m.else!==null||m.then.length!==1||origins.get(m.condition)!==n.expression||!cond(n.expression,m.condition))return false;
-      const b=ts.isBlock(n.thenStatement),r=b?n.thenStatement.statements[0]:n.thenStatement,c=m.then[0];return !!r&&ts.isReturnStatement(r)&&(!b||n.thenStatement.statements.length===1)&&origins.get(c)===r&&c.op==="return"&&c.value?.kind==="literal"&&c.value.type==="boolean"&&c.value.value===truth&&origins.get(c.value)===r.expression&&real(r.expression,truth?K.TrueKeyword:K.FalseKeyword,truth?"true":"false")&&(b||m.bareBooleanGuardThen===true||m.unbracedThen===true);
-    }
-    function modeledConst(d,scope,idx){
-      const list=d?.parent,decl=list?.parent,m=scope===file?ir.body.find((x) =>origins.get(x)===decl):body[scope.statements.indexOf(decl)];
-      return !!d&&ts.isVariableDeclaration(d)&&strictIdentifier(d.name)&&selected(d.name,d)&&d.initializer&&ts.isVariableDeclarationList(list)&&!!(list.flags&ts.NodeFlags.Const)&&list.declarations.length===1&&ts.isVariableStatement(decl)&&decl.parent===scope&&m?.op==="define"&&m.kind==="constant"&&m.name===(d.name).text&&origins.get(m)===decl&&origins.get(m.init)===d.initializer&&!containsOpaque(m)&&!diagnostics.some((x) =>x.start<decl.end&&decl.getStart(file)<x.end)&&(idx===undefined||scope.statements.indexOf(decl)===idx)?m:null;
-    }
-    if((owner.name).text==="isDraftable"){
-      if(body.length!==2||!guard(0,false,(n,m) =>ts.isPrefixUnaryExpression(n)&&n.operator===K.ExclamationToken&&m.kind==="ts.grouped_unary"&&m.operator==="!"&&ref(m.expr,n.operand,formal)))return null;
-      let n=root,m=value.value;const terms=[];
-      for(let i=0;i<5;i++){if(!direct(n,m,K.BarBarToken,"||","or"))return null;terms.unshift([n.right,m.right]);n=n.left;m=m.left;}terms.unshift([n,m]);
-      function helper(n,m,name,predicate=false){
-        if(!call(n,m,1)||!strictIdentifier(n.expression)||n.expression.text!==name||m.callee?.kind!=="ref"||m.callee.name!==name||origins.get(m.callee)!==n.expression||!ref(m.args[0],n.arguments[0],formal))return false;
-        const d=checker.getSymbolAtLocation(n.expression)?.valueDeclaration,hm=ir.body.find((x) =>origins.get(x)===d),sig=checker.getResolvedSignature(n);
-        if(!ordinary(d,hm,predicate)||d.getStart(file)<owner.end||!selected(n.expression,d)||sig?.declaration!==d||!(checker.getReturnTypeOfSignature(sig).flags&ts.TypeFlags.Boolean))return false;
-        if(!predicate)return true;
-        const pd=checker.getTypePredicateOfSignature(sig),r=hm.body[0]?.value;
-        return hm.body.length===1&&pd?.kind===ts.TypePredicateKind.Identifier&&pd.parameterIndex===0&&r?.barePredicateInstanceof===true&&r.right?.name===(name==="isMap"?"Map":"Set");
-      }
-      if(!helper(...terms[0],"isPlainObject")||!helper(...terms[4],"isMap",true)||!helper(...terms[5],"isSet",true))return null;
-      const [a,am]=terms[1],ar=call(a,am,1)&&memberPath(a.expression,am.callee,["Array","isArray"]);
-      if(!ar||!libGlobal(ar,"Array")||!libMember(a.expression.name,"isArray",70794,70826)||!chosen(a,70794,70826)||!ref(am.args[0],a.arguments[0],formal))return null;
-      let binding;
-      function imported(n,m){
-        if(!strictIdentifier(n)||n.text!=="DRAFTABLE")return false;
-        const d=checker.getSymbolAtLocation(n)?.declarations?.[0],clause=d?.parent?.parent,im=clause?.parent,from=im?.moduleSpecifier,prior=ir.body.find((x) =>origins.get(x)===im);
-        if(!d||!ts.isImportSpecifier(d)||d.isTypeOnly||!ts.isImportClause(clause)||clause.isTypeOnly||!ts.isImportDeclaration(im)||im.parent!==file||im.end>owner.getStart(file)||!from||!ts.isStringLiteral(from)||im.attributes||im.assertClause||prior?.op!=="import"||prior.style!=="named"||!prior.items?.some((x) =>origins.get(x)===d&&x.name===(d.propertyName??d.name).text&&x.alias===(d.propertyName?(d.name).text:null))||diagnostics.some((x) =>x.start<im.end&&im.getStart(file)<x.end&&!([2307,2792].includes(x.code)&&x.start===from.getStart(file)&&x.end===from.end))||!ref(m,n,d)||binding&&binding!==d)return false;
-        binding=d;return true;
-      }
-      for(const [j,[x,xm]]of terms.slice(2,4).entries()){
-        if(!not(x,xm)||!not(x.operand,xm.expr))return null;
-        const e=x.operand.operand,em=xm.expr.expr,t=e.getChildren(file);
-        if(!ts.isElementAccessExpression(e)||origins.get(em)!==e||e.argumentExpression.parent!==e||e.expression.parent!==e)return null;
-        if(!j){if(ts.isOptionalChain(e)||e.questionDotToken||em.kind!=="index"||t.length!==4||t[0]!==e.expression||!real(t[1],K.OpenBracketToken,"[")||t[2]!==e.argumentExpression||!real(t[3],K.CloseBracketToken,"]")||!ref(em.target,e.expression,formal)||!imported(e.argumentExpression,em.index))return null;}
-        else{const [prop,index]=em.segments??[],p=e.expression;if(em.kind!=="ts.chain"||em.segments.length!==2||!real(e.questionDotToken,K.QuestionDotToken,"?.")||!member(p,"constructor")||t.length!==5||t[0]!==p||t[1]!==e.questionDotToken||!real(t[2],K.OpenBracketToken,"[")||t[3]!==e.argumentExpression||!real(t[4],K.CloseBracketToken,"]")||origins.get(prop)!==p||prop.name!=="constructor"||prop.segment!=="property"||prop.optional!==false||origins.get(index)!==e||index.segment!=="element"||index.optional!==true||checker.getSymbolAtLocation(p.name)||checker.getTypeAtLocation(p).flags!==ts.TypeFlags.Any||!ref(em.base,p.expression,formal)||!imported(e.argumentExpression,index.index))return null;}
-      }
-    }else{
-      if(body.length!==6)return null;
-      if(!guard(0,false,(n,m) =>m.bareBooleanGuardCondition===true&&ts.isBinaryExpression(n)&&n.operatorToken.kind===K.BarBarToken))return null;
-      const v=value.value,a=root.left,b=root.right;
-      if(!direct(root,v,K.AmpersandAmpersandToken,"&&","and")||!direct(a,v.left,K.EqualsEqualsToken,"==","==")||!direct(b,v.right,K.EqualsEqualsEqualsToken,"===","==")||!ts.isTypeOfExpression(a.left)||v.left.left?.kind!=="ts.typeof"||origins.get(v.left.left)!==a.left||!ts.isStringLiteral(a.right)||a.right.text!=="function"||v.left.right?.kind!=="literal"||v.left.right.value!=="function"||origins.get(v.left.right)!==a.right)return null;
-      const tt=a.left.getChildren(file);if(tt.length!==2||!real(tt[0],K.TypeOfKeyword,"typeof")||tt[1]!==a.left.expression)return null;leaves.push([v.left.left,tt[0],"typeof"]);
-      const d=checker.getSymbolAtLocation(a.left.expression)?.valueDeclaration,cm=modeledConst(d,f,3);
-      if(!cm||!ref(v.left.left.expr,a.left.expression,d)||!guard(4,true,(n,m) =>ts.isBinaryExpression(n)&&n.operatorToken.kind===K.EqualsEqualsEqualsToken&&m.kind==="ts.grouped_binary"&&m.operator==="==="&&ref(m.left,n.left,d)&&m.right?.kind==="ref"&&origins.get(m.right)===n.right&&libGlobal(n.right,"Object")))return null;
-      const pp=f.statements[1]?.declarationList?.declarations?.[0],pm=modeledConst(pp,f,1);
-      if(!pm||!guard(2,true,(n,m) =>ts.isBinaryExpression(n)&&n.operatorToken.kind===K.EqualsEqualsEqualsToken&&m.kind==="ts.grouped_binary"&&m.operator==="==="&&ref(m.left,n.left,pp)&&n.right.kind===K.NullKeyword&&m.right?.kind==="literal"&&m.right.value===null&&origins.get(m.right)===n.right))return null;
-      const c=b.left,mc=v.right.left,fr=call(c,mc,1)&&memberPath(c.expression,mc.callee,["Function","toString","call"]);
-      if(!fr||!libGlobal(fr,"Function")||!libMember(c.expression.expression.name,"toString",11170,11189)||!libMember(c.expression.name,"call",12985,13074)||!chosen(c,12985,13074)||!ref(mc.args[0],c.arguments[0],d))return null;
-      const cd=checker.getSymbolAtLocation(b.right)?.valueDeclaration,prior=modeledConst(cd,file);
-      if(!prior||cd.end>owner.getStart(file)||!ref(v.right.right,b.right,cd))return null;
-      const ci=cd.initializer,mi=prior.init,obj=call(ci,mi,0)&&memberPath(ci.expression,mi.callee,["Object","prototype","constructor","toString"]);
-      if(!obj||!libGlobal(obj,"Object",file)||!libMember(ci.expression.name,"toString",11170,11189)||!libMember(ci.expression.expression.name,"constructor",4172,4194,K.PropertySignature)||!libMember(ci.expression.expression.expression.name,"prototype",5180,5207,K.PropertySignature)||!chosen(ci,11170,11189))return null;
-    }
-    return {value,group,open:gt[0],close:gt[2],leaves};
-  }
-  // LIRA-195: prove direct ordinary while comparisons after their actual
-  // owner and all sibling models survived. Never admit nested/other loop
-  // contexts, nor let an earlier grouped-expression profile enable this.
-  // LIRA-265: first direct scalar numeric formal self-assignment only.
-  // Existing assignment/value children survive; the authored bare bitwise
-  // RHS gets its own private exact candidate and genuine operator origin.
-  function strictBareBitwiseSelfAssignmentSite(model){
-    if(!bareBitwiseSelfAssignmentMode||model?.op!=="define"||model.kind!=="function")return null;
-    const owner=origins.get(model),body=owner?.body,st=body?.statements?.[0],m=model.body?.[0],assignment=st?.expression,v=m?.value,rhs=assignment?.right;
-    const real=(n,k,spell) =>n?.kind===k&&n.getText(file)===spell,mapped=(n,x) =>!!n&&!!x&&origins.get(x)===n;
-    const selected=(n,d,flags) =>!!n&&!!d&&strictIdentifier(n)&&!diagnosedName(n)&&checker.getSymbolAtLocation(n)?.declarations?.length===1&&checker.getSymbolAtLocation(n).declarations[0]===d&&checker.getSymbolAtLocation(d.name)===checker.getSymbolAtLocation(n)&&checker.resolveName(n.text,n,flags,false)===checker.getSymbolAtLocation(n);
-    const number=(n) =>!!n&&checker.getTypeAtLocation(n).flags===ts.TypeFlags.Number;
-    if(!owner||!ts.isFunctionDeclaration(owner)||owner.parent!==file||!owner.name||owner.name.parent!==owner||!selected(owner.name,owner,ts.SymbolFlags.Value)||owner.asteriskToken||owner.modifiers?.some((t) =>t.kind!==K.ExportKeyword)||!owner.getChildren(file).some((t) =>real(t,K.FunctionKeyword,"function"))||!body||body.parent!==owner||!exactElseChildBlock(body,model.body)||containsOpaque(model)||structurallyDiagnosedHeader(owner)||file.parseDiagnostics?.length||diagnostics.some((d) =>d.start<owner.end&&owner.getStart(file)<d.end)||owner.parameters.length!==model.params?.length||!owner.parameters.every((p,i) =>mapped(p,model.params[i]))||file.statements.some((x) =>x!==owner&&ts.isFunctionDeclaration(x)&&x.name?.text===(owner.name).text))return null;
-    if(owner.typeParameters?.length){const tp=owner.typeParameters[0];if(owner.typeParameters.length!==1||owner.typeParameters.hasTrailingComma||tp.constraint||tp.default||tp.modifiers?.length||!selected(tp.name,tp,ts.SymbolFlags.Type)||checker.getTypeAtLocation(tp.name).flags!==ts.TypeFlags.TypeParameter||model.typeParams?.length!==1||model.typeParams[0]!==(tp.name).text||model.typeBounds)return null;}
-    else if(model.typeParams?.length||model.typeBounds)return null;
-    if(!st||!ts.isExpressionStatement(st)||st.parent!==body||!mapped(st,m)||m.op!=="assign"||!assignment||!ts.isBinaryExpression(assignment)||assignment.parent!==st||!real(assignment.operatorToken,K.EqualsToken,"=")||!strictIdentifier(assignment.left)||assignment.left.parent!==assignment||!rhs||!ts.isBinaryExpression(rhs)||rhs.parent!==assignment||!real(rhs.operatorToken,K.BarToken,"|")||!strictIdentifier(rhs.left)||rhs.left.parent!==rhs||rhs.right.parent!==rhs||!real(rhs.right,K.NumericLiteral,"0")||!number(assignment.left)||!number(rhs.left)||!number(rhs)||!number(assignment)||checker.getTypeAtLocation(rhs.right).flags!==ts.TypeFlags.NumberLiteral||m.name!==assignment.left.text||!mapped(rhs,v)||v.kind!=="ts.binary_operator"||v.operator!=="|"||v.text!==rhs.getText(file)||!mapped(rhs.left,v.left)||v.left.kind!=="ref"||v.left.name!==m.name||!mapped(rhs.right,v.right)||v.right.kind!=="literal"||v.right.type!=="number"||v.right.value!==0)return null;
-    const formal=checker.getSymbolAtLocation(assignment.left)?.valueDeclaration,i=owner.parameters.indexOf(formal),fm=model.params[i];
-    if(i<0||formal.parent!==owner||!selected(assignment.left,formal,ts.SymbolFlags.Value)||!selected(rhs.left,formal,ts.SymbolFlags.Value)||!selected(formal.name,formal,ts.SymbolFlags.Value)||formal.dotDotDotToken||formal.questionToken||formal.initializer||formal.modifiers?.length||!real(formal.type,K.NumberKeyword,"number")||!mapped(formal,fm)||fm.name!==m.name||fm.type!=="number")return null;
-    ctx.actualExpressionComments??=compilerComments(file);if(ctx.actualExpressionComments.some((c) =>c.pos<st.end&&st.getStart(file)<c.end))return null;
-    const sc=st.getChildren(file),ac=assignment.getChildren(file),rc=rhs.getChildren(file),pc=formal.getChildren(file);
-    if(sc.length!==2||sc[0]!==assignment||!real(sc[1],K.SemicolonToken,";")||sc[1].end!==st.end||ac.length!==3||ac[0]!==assignment.left||ac[1]!==assignment.operatorToken||ac[2]!==rhs||rc.length!==3||rc[0]!==rhs.left||rc[1]!==rhs.operatorToken||rc[2]!==rhs.right||pc.length!==3||pc[0]!==formal.name||!real(pc[1],K.ColonToken,":")||pc[2]!==formal.type)return null;
-    return {value:v,node:rhs};
-  }
-  function strictWhileConditionSites(ownerModel){
-    const out=[];
-    if(!whileConditionMode&&!inclusiveWhileMode||ownerModel?.op!=="define"||ownerModel.kind!=="function"||!Array.isArray(ownerModel.body))return out;
-    const owner=origins.get(ownerModel),body=owner?.body;
-    const real=(n,k,spelling) =>n?.kind===k&&n.getText(file)===spelling;
-    function selected(id,d){const sym=checker.getSymbolAtLocation(id);return sym?.declarations?.length===1&&sym.declarations[0]===d&&d?.name&&strictIdentifier(d.name)&&!diagnosedName(d.name);}
-    function numeric(n){return !!n&&checker.getTypeAtLocation(n).flags===ts.TypeFlags.Number;}
-    function ref(m,n,d){return !!n&&strictIdentifier(n)&&selected(n,d)&&m?.kind==="ref"&&m.name===n.text&&origins.get(m)===n;}
-    function block(n,models){
-      if(!n||!ts.isBlock(n)||!Array.isArray(models)||n.statements.length!==models.length||!models.every((m,i) =>origins.get(m)===n.statements[i]&&n.statements[i].parent===n))return false;
-      const t=n.getChildren(file),l=t[1]?.getChildren(file);
-      return t.length===3&&real(t[0],K.OpenBraceToken,"{")&&t[0].end===n.statements.pos&&t[1].kind===K.SyntaxList&&t[1].pos===n.statements.pos&&t[1].end===n.statements.end&&l.length===models.length&&l.every((x,i) =>x===n.statements[i])&&real(t[2],K.CloseBraceToken,"}")&&t[2].end===n.end;
-    }
-    const diagnosed=(n) =>diagnostics.some((d) =>d.start<n.end&&n.getStart(file)<d.end);
-    if(!owner||!ts.isFunctionDeclaration(owner)||owner.parent!==file||!owner.name||!strictIdentifier(owner.name)||!selected(owner.name,owner)||owner.asteriskToken||owner.modifiers?.some((t) =>t.kind!==K.ExportKeyword)||!body||body.parent!==owner||!block(body,ownerModel.body)||containsOpaque({params:ownerModel.params,returns:ownerModel.returns,typeBounds:ownerModel.typeBounds})||structurallyDiagnosedHeader(owner)||duplicateDiagnostics.some((d) =>d.start<owner.end&&owner.getStart(file)<d.end)||file.parseDiagnostics?.some((d) =>d.start<owner.end&&owner.getStart(file)<d.start+d.length)||!Array.isArray(ownerModel.params)||ownerModel.params.length!==owner.parameters.length||!ownerModel.params.every((m,i) =>origins.get(m)===owner.parameters[i]))return out;
-    ctx.actualExpressionComments??=compilerComments(file);
-    const commented=(n) =>ctx.actualExpressionComments.some((c) =>c.pos<n.end&&n.getStart(file)<c.end);
-    function local(n,m,i){
-      if(!n||!strictIdentifier(n)||!numeric(n))return null;
-      const d=checker.getSymbolAtLocation(n)?.valueDeclaration,list=d?.parent,decl=list?.parent,j=body.statements.indexOf(decl),model=ownerModel.body[j];
-      if(!d||!ts.isVariableDeclaration(d)||!selected(n,d)||!ref(m,n,d)||!numeric(d.name)||!d.initializer||d.exclamationToken||d.type&&d.type.kind!==K.NumberKeyword||!ts.isVariableDeclarationList(list)||!(list.flags&ts.NodeFlags.Let)||list.declarations.length!==1||!ts.isVariableStatement(decl)||decl.modifiers?.length||decl.parent!==body||j<0||j>=i||model?.op!=="define"||model.kind!=="variable"||model.name!==(d.name).text||origins.get(model)!==decl||origins.get(model.init)!==d.initializer||containsOpaque(model)||diagnosed(decl)||commented(decl))return null;
-      const v=d.initializer,vm=model.init;
-      if(ts.isNumericLiteral(v)){
-        if(vm?.kind!=="literal"||vm.type!=="number"||typeof vm.value!=="number"||!Number.isFinite(vm.value))return null;
-      }else{
-        if(!strictIdentifier(v)||!numeric(v))return null;
-        const p=checker.getSymbolAtLocation(v)?.valueDeclaration,k=owner.parameters.indexOf(p),pm=ownerModel.params[k];
-        if(!p||k<0||!ts.isParameter(p)||p.parent!==owner||!strictIdentifier(p.name)||(p.name).text==="this"||p.modifiers?.length||p.dotDotDotToken||p.questionToken||!numeric(p.name)||!ref(vm,v,p)||origins.get(pm)!==p||pm.name!==(p.name).text||diagnosed(p)||containsOpaque(pm))return null;
-        // The modeled earlier parameter may have an exact ordinary default
-        // (including the genuine array.length default), not a guessed type.
-        if(p.initializer&&origins.get(pm.default)!==p.initializer)return null;
-      }
-      return d;
-    }
-    // LIRA-261: independent inclusive comparison only after one genuine
-    // immediately preceding ordered mutable let group. The old separate
-    // declaration proof and old < profile remain independent.
-    function inclusive(n,e,c,i){
-      if(!inclusiveWhileMode||!expressionMode||owner.typeParameters?.length||owner.name.parent!==owner||!owner.getChildren(file).some((t) =>real(t,K.FunctionKeyword,"function"))||diagnosed(owner)||checker.resolveName((owner.name).text,owner,ts.SymbolFlags.Value,false)!==checker.getSymbolAtLocation(owner.name)||file.statements.some((x) =>x!==owner&&ts.isFunctionDeclaration(x)&&x.name?.text===(owner.name).text))return false;
-      const st=body.statements[i-1],gm=ownerModel.body[i-1],list=st?.declarationList,ds=list?.declarations;
-      if(!st||!ts.isVariableStatement(st)||st.parent!==body||st.end>n.getStart(file)||st.modifiers?.length||!list||list.parent!==st||!(list.flags&ts.NodeFlags.Let)||ds.length!==2||ds.hasTrailingComma||gm?.op!=="ts.variable_group"||gm.mode!=="let"||gm.declarations?.length!==2||gm.text!==st.getText(file)||origins.get(gm)!==st||containsOpaque(gm)||diagnosed(st)||commented(st))return false;
-      const sc=st.getChildren(file),lc=list.getChildren(file),ls=lc[1]?.getChildren(file);
-      if(sc.length!==2||sc[0]!==list||!real(sc[1],K.SemicolonToken,";")||lc.length!==2||!real(lc[0],K.LetKeyword,"let")||lc[1].kind!==K.SyntaxList||ls.length!==3||ls[0]!==ds[0]||!real(ls[1],K.CommaToken,",")||ls[2]!==ds[1])return false;
-      const mapped=(t,m) =>!!t&&!!m&&origins.get(m)===t;
-      const unique=(t,d) =>selected(t,d)&&checker.getSymbolAtLocation(t)?.valueDeclaration===d&&checker.getSymbolAtLocation(t)===checker.getSymbolAtLocation(d.name)&&checker.resolveName(t.text,t,ts.SymbolFlags.Value,false)===checker.getSymbolAtLocation(t);
-      const ownRef=(m,t,d) =>ref(m,t,d)&&unique(t,d);
-      for(const [j,d] of ds.entries()){
-        const dm=gm.declarations[j],dc=d.getChildren(file),operand=j?e.right:e.left,cm=j?c.right:c.left;
-        if(d.parent!==list||!strictIdentifier(d.name)||d.type||d.exclamationToken||!d.initializer||!numeric(d.name)||!numeric(operand)||!ownRef(cm,operand,d)||dm?.op!=="define"||dm.kind!=="variable"||dm.name!==(d.name).text||!mapped(d,dm)||!mapped(d.initializer,dm.init)||dc.length!==3||dc[0]!==d.name||!real(dc[1],K.EqualsToken,"=")||dc[2]!==d.initializer||d.initializer.parent!==d)return false;
-      }
-      if(ds[0]===ds[1]||checker.getSymbolAtLocation(ds[0].name)===checker.getSymbolAtLocation(ds[1].name))return false;
-      const zero=ds[0].initializer,zm=gm.declarations[0].init,high=ds[1].initializer,hm=gm.declarations[1].init;
-      if(!real(zero,K.NumericLiteral,"0")||zm.kind!=="literal"||zm.type!=="number"||zm.value!==0||!ts.isBinaryExpression(high)||!real(high.operatorToken,K.MinusToken,"-")||!strictIdentifier(high.left)||!real(high.right,K.NumericLiteral,"1")||hm.kind!=="ts.grouped_binary"||hm.operator!=="-"||hm.text!==high.getText(file)||!strictExpressions.has(hm)||!mapped(high.right,hm.right)||hm.right.kind!=="literal"||hm.right.type!=="number"||hm.right.value!==1||high.left.parent!==high||high.right.parent!==high)return false;
-      const hc=high.getChildren(file),formal=checker.getSymbolAtLocation(high.left)?.valueDeclaration,j=owner.parameters.indexOf(formal),pm=ownerModel.params[j];
-      if(hc.length!==3||hc[0]!==high.left||hc[1]!==high.operatorToken||hc[2]!==high.right||j<0||!ts.isParameter(formal)||formal.parent!==owner||!strictIdentifier(formal.name)||(formal.name).text==="this"||formal.modifiers?.length||formal.dotDotDotToken||formal.questionToken||formal.initializer||!real(formal.type,K.NumberKeyword,"number")||!numeric(formal.name)||!numeric(high.left)||!numeric(high)||!ownRef(hm.left,high.left,formal)||!mapped(formal,pm)||pm.name!==(formal.name).text||pm.type!=="number")return false;
-      const names=new Set([ds[0].name.text,ds[1].name.text,(formal.name).text]);let shadow=false;
-      function visit(t){if(ts.isVariableDeclaration(t)||ts.isParameter(t)||ts.isFunctionDeclaration(t)||ts.isClassDeclaration(t))if(t.name&&bindingNames(t.name).some((id) =>names.has(id.text)))shadow=true;if(!shadow)ts.forEachChild(t,visit);}
-      visit(n.statement);return !shadow;
-    }
-    // LIRA-262: only the first direct bare midpoint const of an already
-    // proved inclusive while can receive the independent checked marker.
-    function midpoint(n,m,e){
-      if(!bareBitwiseInitializerMode)return null;
-      const st=n.statement.statements[0],sm=m.body[0],list=st?.declarationList,ds=list?.declarations,d=ds?.[0],init=d?.initializer,v=sm?.init;
-      const mapped=(t,x) =>!!t&&!!x&&origins.get(x)===t;
-      const unique=(t,b) =>!!t&&!!b&&strictIdentifier(t)&&selected(t,b)&&checker.getSymbolAtLocation(t)?.valueDeclaration===b&&checker.getSymbolAtLocation(t)===checker.getSymbolAtLocation(b.name)&&checker.resolveName(t.text,t,ts.SymbolFlags.Value,false)===checker.getSymbolAtLocation(t);
-      if(!st||!ts.isVariableStatement(st)||st.parent!==n.statement||st.modifiers?.length||!list||list.parent!==st||!(list.flags&ts.NodeFlags.Const)||ds.length!==1||ds.hasTrailingComma||!d||d.parent!==list||!strictIdentifier(d.name)||!unique(d.name,d)||d.type||d.exclamationToken||!numeric(d.name)||!init||init.parent!==d||!numeric(init)||!mapped(st,sm)||sm.op!=="define"||sm.kind!=="constant"||sm.name!==(d.name).text||sm.type!==undefined||!mapped(init,v)||v.kind!=="ts.binary_operator"||v.operator!=="|"||v.text!==init.getText(file)||containsOpaque(sm)||diagnosed(st)||commented(st))return null;
-      const sc=st.getChildren(file),lc=list.getChildren(file),dc=d.getChildren(file);
-      if(sc.length!==2||sc[0]!==list||!real(sc[1],K.SemicolonToken,";")||lc.length!==2||!real(lc[0],K.ConstKeyword,"const")||lc[1].kind!==K.SyntaxList||lc[1].getChildren(file).length!==1||lc[1].getChildren(file)[0]!==d||dc.length!==3||dc[0]!==d.name||!real(dc[1],K.EqualsToken,"=")||dc[2]!==init)return null;
-      function binary(t,k,spell){if(!t||!ts.isBinaryExpression(t)||!real(t.operatorToken,k,spell)||t.left.parent!==t||t.right.parent!==t||!numeric(t))return false;const c=t.getChildren(file);return c.length===3&&c[0]===t.left&&c[1]===t.operatorToken&&c[2]===t.right;}
-      function group(t){if(!t||!ts.isParenthesizedExpression(t)||!numeric(t))return null;const c=t.getChildren(file);return c.length===3&&real(c[0],K.OpenParenToken,"(")&&c[1]===t.expression&&t.expression.parent===t&&real(c[2],K.CloseParenToken,")")&&c[2].end===t.end?t.expression:null;}
-      const literal=(t,x,text,value) =>real(t,K.NumericLiteral,text)&&mapped(t,x)&&x.kind==="literal"&&x.type==="number"&&x.value===value;
-      if(!binary(init,K.BarToken,"|")||!literal(init.right,v.right,"0",0))return null;
-      const div=group(init.left),dm=v.left;
-      if(!binary(div,K.SlashToken,"/")||!mapped(div,dm)||dm.kind!=="binary"||dm.op!=="/"||!literal(div.right,dm.right,"2",2))return null;
-      const add=group(div.left),am=dm.left;
-      if(!binary(add,K.PlusToken,"+")||!mapped(add,am)||am.kind!=="binary"||am.op!=="+")return null;
-      const low=checker.getSymbolAtLocation(e.left)?.valueDeclaration,high=checker.getSymbolAtLocation(e.right)?.valueDeclaration;
-      if(!low||!high||low===high||!unique(add.left,low)||!numeric(add.left)||!ref(am.left,add.left,low)||!unique(add.right,high)||!numeric(add.right)||!ref(am.right,add.right,high))return null;
-      return {value:v,node:init};
-    }
-    for(const [i,n]of body.statements.entries()){
-      const m=ownerModel.body[i],e=ts.isWhileStatement(n)?n.expression:null,c=m?.condition;
-      if(!e||!ts.isBinaryExpression(e)||e.parent!==n||e.left.parent!==e||e.right.parent!==e||m.op!=="while"||origins.get(m)!==n||c?.kind!=="binary"||origins.get(c)!==e||!n.statement||n.statement.parent!==n||!block(n.statement,m.body)||containsOpaque(m)||diagnosed(n)||commented(n))continue;
-      const isLess=whileConditionMode&&real(e.operatorToken,K.LessThanToken,"<")&&c.op==="<",isInclusive=inclusiveWhileMode&&real(e.operatorToken,K.LessThanEqualsToken,"<=")&&c.op==="<=";
-      if(!isLess&&!isInclusive)continue;
-      const t=n.getChildren(file),b=e.getChildren(file);
-      if(t.length!==5||!real(t[0],K.WhileKeyword,"while")||!real(t[1],K.OpenParenToken,"(")||t[2]!==e||!real(t[3],K.CloseParenToken,")")||t[4]!==n.statement||b.length!==3||b[0]!==e.left||b[1]!==e.operatorToken||b[2]!==e.right)continue;
-      if(isInclusive){if(inclusive(n,e,c,i))out.push({condition:c,root:e,inclusive:true,midpoint:midpoint(n,m,e)});continue;}
-      const a=local(e.left,c.left,i),z=local(e.right,c.right,i);
-      if(!a||!z||a===z)continue;
-      out.push({condition:c,root:e});
-    }
-    return out;
-  }
   // LIRA-239: two independent grouping facets of a direct comparator
   // callback. The isolated compiler's unresolved import is explicitly
   // distinct from a genuinely selected local function type. No inferred
@@ -878,6 +523,13 @@ export function bindStrictProofs(ctx) {
     const c=n.getChildren(file),parts=c[1]?.getChildren(file);
     return c.length===3&&c[0].kind===K.OpenBraceToken&&c[0].getText(file)==="{"&&c[1].kind===K.SyntaxList&&parts.length===w.length&&c[2].kind===K.CloseBraceToken&&c[2].getText(file)==="}"&&c[2].end===n.end&&w.every((m,i) =>origins.get(m)===n.statements[i]&&parts[i]===n.statements[i]&&n.statements[i].parent===n);
   }
+  const { strictBareBitwiseSelfAssignmentSite, strictWhileConditionSites } = bindStrictLoops({
+    K, file, checker, diagnostics, origins, bindingNames, diagnosedName, duplicateDiagnostics,
+    containsOpaque, strictIdentifier, structurallyDiagnosedHeader, strictExpressions, exactElseChildBlock,
+    bareBitwiseSelfAssignmentMode, bareBitwiseInitializerMode, whileConditionMode, inclusiveWhileMode, expressionMode,
+    get actualExpressionComments() { return ctx.actualExpressionComments; },
+    set actualExpressionComments(value) { ctx.actualExpressionComments = value; },
+  });
   function exactElseChildSite(a,m){
       if(m?.op!=="if"||origins.get(m)!==a||origins.get(m.condition)!==a.expression||a.expression.parent!==a||a.thenStatement.parent!==a||!exactElseChildBlock(a.thenStatement,m.then)||!!a.elseStatement!==(m.else!==null))return false;
       const c=a.getChildren(file),real=(t,k,x) =>t?.kind===k&&t.getText(file)===x,blank=(x,y) =>x.end<=y.getStart(file)&&/^\s*$/u.test(source.slice(x.end,y.getStart(file)));

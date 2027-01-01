@@ -136,6 +136,8 @@ test("loopback server serves the application and only its static dependencies", 
   assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-block-arrows.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-call-arrows.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-callback-arrows.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-guards.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-loops.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-projections.mjs"));
   assert.equal((await fetch(base + "/tools/bidirectional/missing-reader.mjs")).status, 404);
   const servedImport = await (await fetch(base + "/tools/bidirectional/import.mjs")).text();
