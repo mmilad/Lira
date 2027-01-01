@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2b3-ee2b-75a2-9fd7-031e6486d002",
+  "ticketId": "01a2d1b2-dde4-7f53-828f-ec1bb7200cde",
+  "body": "Team handoff | review | Claude | pending lead review | next: lead reviews the type-modeling PR; do not merge. Stacked on LIRA-346 until #494 merges.\nBranch lira-342/reader-types at 83db8a804e1983491e26eab83d2ffa91e2594911. modeledType and native type kinds moved to reader-types.mts. Goldens byte-identical. npm test exit 0.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:22:17.004Z"
+}
