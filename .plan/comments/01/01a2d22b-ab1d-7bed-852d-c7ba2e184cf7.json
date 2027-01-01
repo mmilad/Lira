@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d22b-ab1d-7bed-852d-c7ba2e184cf7",
+  "ticketId": "01a2d1b2-baf2-73a3-bc76-a9ff5d2f04f0",
+  "body": "Unblocked from LIRA-336 after the .mts policy and @types/node slice. Remaining LIRA-336 work is allowJs removal before LIRA-353.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:53:26.941Z"
+}

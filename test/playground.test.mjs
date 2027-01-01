@@ -133,6 +133,12 @@ test("loopback server serves the application and only its static dependencies", 
   assert.deepEqual(browser.previewTypeScript(source), previewTypeScript(source));
   assert.equal((await fetch(base + "/package.json")).status, 404);
   assert.equal((await fetch(base, { method: "POST" })).status, 404);
+  const probe = await fetch(base + "/playground/mts-probe.mjs");
+  assert.equal(probe.status, 200);
+  assert.match(probe.headers.get("content-type"), /text\/javascript/);
+  const probeJs = await probe.text();
+  assert.match(probeJs, /export const n = 1/);
+  assert.equal(probeJs.includes(": number"), false);
 });
 
 test("TypeScript and both JSON profiles round-trip through real Lira words", () => {
