@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d313-9a0f-7b90-bbd4-5f5a29285538",
+  "number": 374,
+  "title": "Extract strict expression and primitive-site proofs",
+  "kind": "task",
+  "description": "# Before\nStrict expression, default, and primitive expression-site proofs remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order after shared helpers.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "Expression grouping and primitive initializer sites are one proof family.",
+  "acceptance": [
+    {
+      "text": "Expression and primitive-site proofs live outside reader-strict-proofs.mjs",
+      "met": false
+    },
+    {
+      "text": "no new module exceeds about 400 lines",
+      "met": false
+    },
+    {
+      "text": "existing strict tests pass and goldens stay byte-identical",
+      "met": false
+    }
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T21:06:46.927Z",
+  "updatedAt": "2027-01-01T21:07:39.005Z"
+}
