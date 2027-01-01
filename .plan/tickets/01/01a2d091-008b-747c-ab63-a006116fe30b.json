@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d091-008b-747c-ab63-a006116fe30b",
+  "number": 326,
+  "title": "Prove namespace import lexical identity, facts, raw AST and live ESM runtime (MOD-01)",
+  "kind": "task",
+  "description": "One targeted authored test only on merged develop 5ad728c63487f5b6370a543192a6feff27d7fc5c after G143. P0 365/437 missing72, declared227/298. Four remaining MOD-01.namespace-import axes lexicalLinks/facts/nativeAst/runtimeSemantics. No overlap, no product changes unless exact bounded test reveals real semantic bug (separate review before expanding). New unanchored test/api/p0-authored-namespace-import.test.mjs one literal top-level named test, root and independent preflight confirmed. Provider dep.mts: export let loads=0; function load(){loads++; return loads;} export const loaded=load(); export let count=0; export function bump(){count++;} interface Receiver {count:number} export function read(this:Receiver):number{return this.count;} App app.mts: import * as ns from \"./dep.mjs\"; import {bump as local,count as current,loaded as firstLoad} from \"./dep.mjs\"; export function step(){local(); return [ns.read(),current,ns.loaded,firstLoad,ns.loads];} export function shadow(ns:{count:number}){return ns.count;} Both full raw child kinds and leaf getText trees original/checked roundTrip reprint equal via real TS createSourceFile ES2022 ScriptKind.TS, empty parseDiagnostics, no normalization; provider only opaque Parameter this:Receiver is exact erased type annotation, no opaque executable code and no typed-this structural support credit. Every other provider/app root structure and executable child remains modeled; no new API. Actual importTypeScript local links: app root /body/0 span `* as ns` exact compiler NamespaceImport whole range, comparator name token `ns` separately; local→/body/1/items/0, ns.read callee and ns.loaded/loads reads→/body/0, current→items/1, firstLoad→items/2, shadow ns.count→/body/3/params/0. For every original/reprint compare actual compiler receiver identifier symbols to local NamespaceImport/parameter; exact full IR member spans map to real PropertyAccessExpression; actual call/read operations with correct path/scope, do not claim member declaration as lexical link. Assert compiler comparator two edges verified, four bindings verified, namespace relation module with empty native declarations/no fabricated member target; exact/contains named links and separate module target. Missing provider map app-only: two native TS2307 specifier ranges, two missing edges, four missing bindings native declarations empty, virtual links empty/two omissions; own local namespace receiver still true local lexical alias, no guessing member. Separate authored provider export const x=1 and namespace return ns.unknown yields TS2339 exact unknown token, verified namespace relation module, no invented member target despite native diagnostic. Neither negative executed. Original and checked reprint positive maps ONLY in isolated unique temp directory; TypeScript transpile explicit NodeNext/NodeNext ES2022 strict verbatim true, fresh Node child exact trace step twice [1,1,1,1,1] and [2,2,1,1,1], shadow 9, live binding/load-once and receiver-dependent read verified. Per-unit compileUnit ES2022/ESNext moduleDetection Legacy strict/noEmit/noResolve/skipLibCheck/types[]/lib.es2022.d.ts; project actual NodeNext-declarations explicit NodeNext/NodeNext ES2022 strict/noEmit/skipLibCheck/types[]/lib.es2022.d.ts allowJs=false/libReplacement=false/allowImportingTsExtensions=false, verbatim default false. New fixture independent exact review, publish actual test-only commit then matrix-only commit references real fixture commit and blob, 4 finite axes only, other297 rows and all earlier evidence/receipts/pins untouched, no package change, full prior1410 exact title multiset plus one new test 1411. P0 365→369/437 missing68, declared227/298 unchanged false/null, no readiness/attestation. Independent exact G144 full actual Chrome/SDK/package/receipt and closure expected-head develop merge; main/preview untouched. No random tests, no cross-scope changes.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a29f1b-8f32-72c4-871d-601b7034f272",
+  "why": "Recognizer needs evidence that namespace lexical receiver identity, facts and emitted runtime agree across real supplied modules, not just virtual project paths. One checklist-driven fixture fills four actual evidence gaps.",
+  "acceptance": [
+    {
+      "text": "Independently review bounded plan and exclusive lease",
+      "met": false
+    },
+    {
+      "text": "One authored fixture proves exact receiver and alias lexical links facts raw AST and live runtime plus negative controls",
+      "met": false
+    },
+    {
+      "text": "Independent exact test commit review and actual published historical origin then matrix-only four axes preserving other rows and old pins",
+      "met": false
+    },
+    {
+      "text": "Independent exact hosted G144 1411 tests with previous1410 intact actual Chrome SDK package and receipts",
+      "met": false
+    },
+    {
+      "text": "Reviewed plan-only closure Plantool valid/check0 and exact develop integration",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2027-01-01T09:24:53.515Z",
+  "updatedAt": "2027-01-01T09:24:53.515Z"
+}
