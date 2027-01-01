@@ -172,7 +172,7 @@ export type NativeOperator =
   | { kind: "ts.binary_operator"; operator: "==" | "!=" | "&" | "|" | "^" | "<<" | ">>" | ">>>" | "%" | "**"; left: Expression; right: Expression; text: string; bareBitwiseInitializer?: true; bareBitwiseSelfAssignmentRhs?: true }
   | { kind: "ts.assignment_expression"; operator: "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "&&=" | "||=" | "??="; target: Expression; right: Expression; text: string; bareAssignmentRhs?: true }
   | { kind: "ts.update_expression"; operator: "++" | "--"; prefix: boolean; target: Expression; text: string }
-  | { kind: "ts.delete" | "ts.bitwise_not" | "ts.unary_plus"; expr: Expression; text: string };
+  | { kind: "ts.delete" | "ts.bitwise_not" | "ts.unary_plus" | "ts.void"; expr: Expression; text: string };
 /** Exact native callable syntax; async arrows and ordinary function expressions. */
 export type NativeCallable = {kind:"ts.native_callable";params:Parameter[];returns:TypeRef|null;text:string} & (
   ({form:"arrow";receiver:"lexical";async:true;name?:never} & ({body:Statement[];expression?:never}|{expression:Expression;body?:never})) |

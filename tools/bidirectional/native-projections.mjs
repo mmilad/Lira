@@ -7,7 +7,7 @@ const objectNode = n => !!n && typeof n === "object";
 const callableExpressions = ["ts.native_callable", "ts.generator_expression", "ts.yield", "ts.iife", "ts.iife_chain", "ts.await"];
 const groupedDeclarations = ["ts.variable_group", "ts.nested_function"];
 const exactStatements = [...groupedDeclarations, "ts.native_expression_statement", "ts.namespace", "ts.lexical_block", "ts.switch", "ts.for_in", "ts.do_while", "ts.for_await_of", "ts.destructuring_assign"];
-const exactExpressions = ["ts.instantiation", "ts.template", "ts.unary_plus", ...callableExpressions];
+const exactExpressions = ["ts.instantiation", "ts.template", "ts.unary_plus", "ts.void", ...callableExpressions];
 const inferenceStatements = [...exactStatements, "ts.computed_member"];
 const constructorStatements = [...groupedDeclarations, "ts.native_expression_statement"];
 const nativeOperatorDefaults = ["ts.binary_operator", "ts.bitwise_not", "ts.unary_plus", "ts.template", "ts.assignment_expression", "ts.update_expression", "ts.delete"];
@@ -467,7 +467,7 @@ export const hasNativeDeclarationProjection = n => contains(n, checkedProjection
 // P: additional raw Python guards. The actual portable keyword policy and
 // imported-source refusal are separate; not every T node needs this guard.
 const asyncProjection = n => n.op === "ts.destructuring_assign" || n.op === "ts.for_await_of" || n.op === "ts.do_while" || n.op === "ts.for_in" || n.op === "ts.switch" || n.op === "ts.switch_break" || n.op === "ts.lexical_block" || n.op === "ts.native_expression_statement" || n.op === "ts.namespace" || generatorProjection(n) || defaultFunctionProjection(n) || defaultClassProjection(n) || constGenericProjection(n) || n.kind==="ts.instantiation" || callableExpressions.includes(n.kind);
-export const hasNativePythonProjection = ir => hasTypedReceiver(ir) || Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
+export const hasNativePythonProjection = ir => hasNativeVoid(ir) || hasTypedReceiver(ir) || Object.hasOwn(ir.module ?? {}, "tsTrivia") || contains(ir, computedProjection) || contains(ir, computedTypeProjection) || contains(ir, asyncProjection) || contains(ir, isStrictGroupedExpression) || hasNativeSignedLiteral(ir) || hasBareReturnedArrowMetadata(ir) || hasUnbracedThenMetadata(ir) || hasBareAssignmentRhsMetadata(ir) || hasBareArrowArgumentMetadata(ir) || hasDirectElseChildMetadata(ir) || hasDirectElseIfMetadata(ir) || hasDirectElseIfArmsMetadata(ir) || contains(ir,isBarePredicateInstanceofProjection) || contains(ir,isOverloadGuardProjection) || contains(ir,isEachArrowProjection) || contains(ir,isBooleanGuardProjection) || contains(ir,isCompoundBooleanReturnProjection) || contains(ir,isComparatorArrowProjection) || contains(ir,isObjectPredicateArrowProjection) || contains(ir,isOrdinaryBlockArrowProjection) || contains(ir,isOrdinaryExpressionArrowProjection) || contains(ir,isObjectRecordArrowProjection) || contains(ir,isGenericConditionalReturnProjection) || contains(ir,isRestValidatorArrowProjection) || contains(ir,isTypedDefaultBlockArrowProjection) || contains(ir,isConstructorAssertionArgumentProjection) || contains(ir,isBlockInstanceofInitializerProjection) || contains(ir,isBlockCompoundConditionProjection) || contains(ir,isGenericRestBlockArrowProjection) || contains(ir,isGenericRestBlockUnaryOperandProjection) || contains(ir,isGenericRestBlockCompoundConditionProjection);
 
 // A checked candidate is narrower than the broad malformed-field guards.
 // The checked index alone validates the text and reparses the entire result.
@@ -500,7 +500,7 @@ export function nativeCandidateDescriptor(n) {
     return { form: "op", field: "text", syntax: n.op === "ts.variable_group" ? "VariableStatement" : "FunctionDeclaration", error: "Missing native declaration spelling" };
   if (computedTypeProjection(n)) return {form:"kind",field:"text",syntax:"PropertySignature",error:"Missing native computed type member spelling"};
   if (isNativeExpressionProjection(n)) {
-    const syntax = n.kind === "ts.instantiation" ? "ExpressionWithTypeArguments" : n.kind === "ts.template" ? "TemplateExpression" : n.kind === "ts.unary_plus" ? "PrefixUnaryExpression"
+    const syntax = n.kind === "ts.void" ? "VoidExpression" : n.kind === "ts.instantiation" ? "ExpressionWithTypeArguments" : n.kind === "ts.template" ? "TemplateExpression" : n.kind === "ts.unary_plus" ? "PrefixUnaryExpression"
       : n.kind === "ts.native_callable" ? (n.form === "arrow" ? "ArrowFunction" : "FunctionExpression")
       : n.kind === "ts.await" ? "AwaitExpression" : n.kind === "ts.yield" ? "YieldExpression"
       : n.kind === "ts.generator_expression" ? "FunctionExpression" : ["ts.iife", "ts.iife_chain"].includes(n.kind) ? "CallExpression" : "BinaryExpression";
@@ -545,9 +545,14 @@ export const strictNestedCallbackBinderReadMode = Symbol("checked native nested 
 // Historical v2/v3 units kept the receiver opaque. Select one mode for
 // the whole document so a partially upgraded eligible unit fails equality.
 export const typedReceiverReadMode = Symbol("checked typed receiver reader");
+// Old v2/v3 units kept void opaque, even at otherwise eligible sites.
+// Replay one projection mode for the entire unit, never per edited child.
+export const nativeVoidReadMode = Symbol("checked native void reader");
+export const hasNativeVoid = ir => contains(ir, n => n.kind === "ts.void");
 export function checkedTypeScriptReaderOptions(ir,base=false) {
   const options={externals:!!ir.module.externals,[runtimeDefaultImportReadMode]:hasRuntimeDefaultImport(ir),[mixedRuntimeDefaultImportReadMode]:contains(ir,isMixedRuntimeDefaultImportShape),[nativeClassExtendsReadMode]:hasNativeClassExtends(ir),[nativeClassImplementsReadMode]:hasNativeClassImplements(ir),[nativeUnknownCatchReadMode]:hasNativeUnknownCatch(ir),[nativeAnyCatchReadMode]:hasNativeAnyCatch(ir),[nativeSwitchReadMode]:hasNativeNumericSwitch(ir),[nativeStringSwitchReadMode]:hasNativeStringSwitch(ir),[nativeMemberSwitchReadMode]:hasNativeMemberSwitch(ir),[nativeForInReadMode]:hasNativeForIn(ir),[nativeDoWhileReadMode]:hasNativeDoWhile(ir),[nativeForAwaitReadMode]:hasNativeForAwait(ir),[nativeDefaultFunctionReadMode]:hasNativeDefaultFunction(ir),[nativeDefaultClassReadMode]:hasNativeDefaultClass(ir),[nativeConstGenericReadMode]:hasNativeConstGeneric(ir),[nativeInstantiationReadMode]:hasNativeInstantiation(ir),[nativeDestructuringAssignReadMode]:hasNativeDestructuringAssign(ir),[nativeAsyncGeneratorReadMode]:hasNativeAsyncGenerator(ir),[signedLiteralReadMode]:hasNativeSignedLiteral(ir),[signedClauseReadMode]:!Object.hasOwn(ir.module,"tsTrivia")&&contains(ir,signedForClause)};
   options[typedReceiverReadMode] = hasTypedReceiver(ir);
+  options[nativeVoidReadMode] = hasNativeVoid(ir);
   if(Object.hasOwn(ir.module,"tsTrivia")){
     options[strictBinderReadMode]=ir.module.tsTrivia?.typeSyntax===strictBinderProfile;
     options[strictConstructorBinderReadMode]=ir.module.tsTrivia?.constructorBinderSyntax===strictConstructorBinderProfile;
