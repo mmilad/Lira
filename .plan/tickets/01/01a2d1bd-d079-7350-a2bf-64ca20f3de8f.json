@@ -5,7 +5,7 @@
   "title": "Extract remaining strict-profile proofs from analyze()",
   "kind": "task",
   "description": "# Before\nstrict Site proofs occupy a large contiguous nest inside analyze() (roughly lines 1602-3580) and import a long native-projections list.\n\n# After\nThey move with the typed context (LIRA-347 phase A) or a dedicated profiles module. Expression/statement extracts do not pretend to include them.\n\n# Why\nClaude review of LIRA-333: otherwise the god file remains after the planned splits.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -31,5 +31,10 @@
   ],
   "size": "l",
   "createdAt": "2027-01-01T14:53:27.545Z",
-  "updatedAt": "2027-01-01T14:53:27.545Z"
+  "updatedAt": "2027-01-01T20:19:45.816Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T20:19:45.626Z",
+    "expiresAt": "2027-01-01T21:19:45.626Z"
+  }
 }

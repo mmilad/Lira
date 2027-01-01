@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2e8-8ad6-7a37-9fd0-6047f6d1ca08",
+  "ticketId": "01a2d1b2-f534-7ad4-b9aa-ab22f031001a",
+  "body": "Merged in PR #501 at 3b139f8a22c506c95b8d31c6cea71aa8d6335cee. Declaration, import and export walkers live in reader-declarations.mts. Goldens byte-identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:19:44.982Z"
+}

@@ -127,6 +127,8 @@ test("loopback server serves the application and only its static dependencies", 
   assert.ok(seen.has(base + "/tools/bidirectional/reader-expressions.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-statements.mjs"));
   assert.ok(seen.has(base + "/tools/bidirectional/reader-declarations.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-proofs.mjs"));
   assert.equal((await fetch(base + "/tools/bidirectional/missing-reader.mjs")).status, 404);
   const servedImport = await (await fetch(base + "/tools/bidirectional/import.mjs")).text();
   assert.match(servedImport, /from ["']\.\/reader-helpers\.mjs["']/);
@@ -134,7 +136,8 @@ test("loopback server serves the application and only its static dependencies", 
   assert.match(servedImport, /from ["']\.\/reader-expressions\.mjs["']/);
   assert.match(servedImport, /from ["']\.\/reader-statements\.mjs["']/);
   assert.match(servedImport, /from ["']\.\/reader-declarations\.mjs["']/);
-  assert.doesNotMatch(servedImport, /reader-(helpers|types|expressions|statements|declarations)\.mts/);
+  assert.match(servedImport, /from ["']\.\/reader-strict\.mjs["']/);
+  assert.doesNotMatch(servedImport, /reader-(helpers|types|expressions|statements|declarations|strict)\.mts/);
   const servedHelpers = await (await fetch(base + "/tools/bidirectional/reader-helpers.mjs")).text();
   assert.match(servedHelpers, /export function syntaxOf/);
   assert.equal(servedHelpers.includes(": Node"), false);
