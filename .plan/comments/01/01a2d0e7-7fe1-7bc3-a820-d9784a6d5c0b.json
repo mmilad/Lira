@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d0e7-7fe1-7bc3-a820-d9784a6d5c0b",
+  "ticketId": "01a2d0e4-a2a8-7e66-a3bf-8e8faa5ecb0e",
+  "body": "DOT: Narrow scope from 15 to 11 before publication. Existing date-fns and Ky tests passed G146 but their conditional declarations fail the existing historical literal-test validator. Independent review found no equivalent eligible literals; defer those four axes to a focused follow-up, keep validator and historical fixtures unchanged. Lease unchanged, no criteria met yet.",
+  "author": "Dot",
+  "createdAt": "2027-01-01T10:59:22.209Z"
+}
