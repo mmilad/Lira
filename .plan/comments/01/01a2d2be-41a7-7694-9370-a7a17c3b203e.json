@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2be-41a7-7694-9370-a7a17c3b203e",
+  "ticketId": "01a2d1b2-fa8f-79dd-9685-bc88da34a055",
+  "body": "Team handoff | review | Claude | pending lead review | next: lead reviews phase A PR; do not merge from this agent.\nBranch lira-347/profile-dispatch at ace259083ffdcf0e90bd66197fe277d9f5dbd975. analyze() takes a resolved ReaderProfile. Serve allows existing bidirectional modules by directory. rewriteMtsSpecifiers aliases the JS rewrite. Goldens byte-identical. npm test exit 0. Phase B and strict-proof extraction remain.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:33:33.735Z"
+}
