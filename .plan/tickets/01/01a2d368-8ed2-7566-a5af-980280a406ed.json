@@ -5,10 +5,10 @@
   "title": "Convert the import.mjs residue to strict TypeScript",
   "kind": "task",
   "description": "# Before\ntools/bidirectional/import.mjs is the remaining 498-line JavaScript reader residue. It orchestrates importTypeScript and analyze(), and still owns binding, parameter, and duplicate-symbol helpers.\n\n# After\nThe residue is strict .mts. import.mts stays an orchestrator. Binding and parameter helpers live in a named module. No module is over about 400 lines. import.mjs is deleted. Serve and pack still expose the staged import.mjs sibling. Goldens stay byte-identical. LIRA-341 closes with this conversion.\n\n# Why\nLead decision 2027-01-01: convert the import.mjs residue as the last LIRA-341 child after reader-strict-proofs.mjs is gone.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [
-    "implement"
+    "batch-review-pending"
   ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
@@ -20,15 +20,15 @@
     },
     {
       "text": "Binding and parameter helpers live in a named strict .mts module",
-      "met": false
+      "met": true
     },
     {
       "text": "No converted reader module is over about 400 lines",
-      "met": false
+      "met": true
     },
     {
       "text": "existing reader tests pass and goldens stay byte-identical",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -38,10 +38,33 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T22:39:34.610Z",
-  "updatedAt": "2027-01-01T22:39:45.141Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T22:39:44.758Z",
-    "expiresAt": "2027-01-01T23:39:44.758Z"
-  }
+  "updatedAt": "2027-01-01T23:00:01.049Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Converted the reader orchestrator to import.mts (294 lines) and moved binding helpers to reader-bindings.mts (197 lines). import.mjs remains only as a compatibility re-export because pinned receipt gates still import that historical path. Goldens stayed byte-identical. concepts-1.7 records the ownership rename.",
+    "verifiedBy": "npm run typecheck exit 0; npm test exit 0 on cbb3536",
+    "changedFiles": [
+      ".plan/comments/01/01a2d368-7943-76f5-9db4-34e08dca7002.json",
+      ".plan/comments/01/01a2d368-7b5e-752d-a1a6-64324a2ff8ec.json",
+      ".plan/comments/01/01a2d368-b8fd-7484-92cc-e2cb115f5ce3.json",
+      ".plan/tickets/01/01a2d314-35bc-7304-97d9-101ae5b05935.json",
+      ".plan/tickets/01/01a2d368-8ed2-7566-a5af-980280a406ed.json",
+      "docs/planning/language-feature-concepts.json",
+      "docs/planning/language-feature-concepts.md",
+      "test/api/emit-package.test.mjs",
+      "test/api/language-feature-inventory.test.mjs",
+      "test/api/reader-orchestrator.test.mjs",
+      "test/api/source-trivia-refactor.test.mjs",
+      "test/playground.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/import.mts",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/reader-bindings.mts",
+      "tools/language-feature-inventory.mjs"
+    ],
+    "commits": [
+      "cbb35360545489d4ca54a0bea729eedab802e045"
+    ]
+  },
+  "completedAt": "2027-01-01T23:00:00.697Z"
 }
