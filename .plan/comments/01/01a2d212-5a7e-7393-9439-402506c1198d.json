@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d212-5a7e-7393-9439-402506c1198d",
+  "ticketId": "01a2d1b2-4d32-7929-b758-f12b9a8f748e",
+  "body": "Team handoff | review-requested | Cursor | pending review | next: review PR into ts-source. Branch lira-334/supersede-d050, commit 5a791818e304a8df8e18e6423fdcb6b0c35fd376. D050 is superseded by D130 after milad accepted LIRA-333 on 2027-01-01. D130 records TypeScript source, pack and serve emit, and the frozen input compiler host. Checks: npm run typecheck exit 0; authoring-host-isolation 2/2; verification-gate 8/8. Ticket stays in progress: campaign-end criteria 2, 5-9 and 13 remain open. Do not merge the campaign to develop.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:25:47.902Z"
+}
