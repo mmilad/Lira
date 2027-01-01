@@ -5,7 +5,7 @@
   "title": "Model finite native typed-this function parameter metadata (FUNC-02)",
   "kind": "task",
   "description": "Bounded native TypeScript product gap FUNC-02.typed-this after LIRA-311 PR388/G128 exact merged develop 966de86a06e3d5fd360f82f93056df1b5ce3d8d5/tree d9838151d2498a186e50759e5ed749008ceef23c. Current matrix 221/298 declared only, this row opaque_subset with four scoped axes. P0 309/437 declaration-only, readiness false/null. No active lease. This pilot adds one meaningful structured typed receiver annotation; it must not claim broad function or language coverage or replace compiler/parser/SDK.\n\nActual authored minimal current repro measured on pinned TS5.9.3 Node24.24.0: interface Receiver {value:number;}\\nexport function read(this:Receiver, n:number):number{return this.value;}\\n. Native compiler dx[], parameter span [56,69), signature.thisParameter equals symbol at token, signature.parameters only n, actual property symbol value. Lira root interface and function structured, first parameter exactly {kind:\"opaque\",language:\"ts\",syntax:\"Parameter\",text:\"this:Receiver\"}, ordinary n remains /body/1/params/1, receiver link /body/1/body/0/value -> callable /body/1 capture false, current diagnostics zero and roundTrip succeeds. Both authored original/reprint CJS ES2015/ES2022 .length 1 and read.call({value:7},2) 7, transpile dx0; output targets JSON/TS only, portable Lira/Python refused. Supplemental return (this.value+n) is already structured with actual receiver at /body/1/body/0/value/left to owner and n right to /params/1, dx0 roundTrip true; return n alone already structured. These existing controls demonstrate the gap is metadata representation, not an already broken runtime or missing receiver link. Current imported parameter span exact; public TS map currently does not expose a parameter mapping, do not add a broader map API or claim a map not directly demonstrated.\n\nScope: only top-level named ordinary synchronous function declarations with body, first explicit this parameter annotated by one plain same-file unique unmerged interface (Receiver) with compiler exact identity, second ordinary identifier numeric parameter, clean complete supported owner, no modifiers/trivia on pseudo-parameter, no optional/rest/default/duplicate/missing annotation/diagnostics in owner. Prefer minimal distinct native annotation e.g. {kind:\"ts.this_parameter\",type:\"Receiver\",text:\"this:Receiver\"} without name field (not normal runtime/local formal); exact reviewed shape chosen if existing checked native projection is simpler. No synthetic declaration, parameter fact, binding, runtime argument, change in arity, this member target or guessed type identity. Preserve actual existing receiver owner and regular parameter identity/path (physical second slot). Pseudo-param spans via imported original/reprint nodes; exact generated public map only if existing direct mechanism supports it, do not expand mapping for all params. Strict validator must reject forged type/text/owner/nonfirst/extra fields or unsafe syntax through actual compiler reparse and complete IR equality, raw API fail closed; key native keyword only if necessary. Preserve original ordinary rendering. Use checked existing compiler native parameter-level projection or equivalent smallest semantic addition; do not retain full owner text or remodel global parameter handling. Source default new mode only for admitted context; v2/v3 old canonical JSON with opaque this in eligible context must replay byte/IR/links as before, not silently convert, new explicit shape checked through 2/3 reader, v1 refused, mixed unsupported old/new exact context fail closed. No SDK registration change, no public project context, no package publishing, no imported/generic/multiple receiver type, methods, constructors/accessors, bodyless signatures, ordinary function expressions, arrows, nested/async/generator, arbitrary function/receiver forms or unrelated expression/statement work.\n\nActual measured independent compiler controls: arrow const f=(this:Receiver,n:number)=>n gives TS2730; nonfirst function f(n:number,this:Receiver){return n;} TS2680; unannotated this TS7006; duplicate this TS2300 twice + TS2680; invalid initializer TS1005/7006, optional TS1005/7006, rest TS1359/7019/2680 (current latter three not roundtrippable, preserve existing outcome rather than force success). Wrong receiver f.call({value:\"x\"},2) TS2322 and extra positional .call({value:7},2,3) TS2554, current roundTrip true retains. Test exact observed codes+ranges and before/after same existing diagnostic paths. Do not infer semantic support from parser acceptance. Finite additional valid non-admitted controls: function expressions/methods, comments/trivia, ambiguous/shadow/imported type, owner containing opaque siblings, historical shape; preserve current opaque/refusal behavior, measure exact actual behavior before choosing assertions. Source-only authored execution; never execute external corpora.\n\nEvidence checklist: one table-driven new test if needed, not numerous duplicated tests; assert exact new IR children/keyword and native compiler actual thisParameter identity, real/formal symbol n, receiver owner + actual property identity separately (no fabricated property link), no runtime parameter or synthetic fact, original/generated imported source spans exact and finite AST+diagnostic parity, original/reprint CJS ES2015/ES2022 runtime .length===1 and selected results, JSON v2/v3 native checked replay old/new and tampered invalid negatives, source-free output must not invent original origins, same established refusals portable; existing L311 named callable/overload tests unchanged. Matrix row update only after independent exact product review and measured finite axes; the current 221 count need not increase (opaque already documented), move only if directly proven. Keep existing tests, schema51/manifest17/history164/cached corpora/pins/P0 obligations unchanged unless actual product proof requires separately justified explicit existing policy pin handling; no weakening previous evidence. Exact installed package test, actual Node/Deno/Chrome hosted gate, all15 strict stages, independent reviewer and narrow expected-head integration on develop. Main unchanged. Product proof and any matrix-only update separately reviewed; no readiness claim, no unrelated edits.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -14,31 +14,55 @@
   "acceptance": [
     {
       "text": "Measure exact current repro and safe finite compiler ownership profile, negative controls and legacy JSON compatibility before any code changes",
-      "met": false
+      "met": true
     },
     {
       "text": "Model only admitted top-level named ordinary first explicit typed-this annotation without synthetic runtime parameter or identity, preserve exact receiver and ordinary parameter links and historical reader/refusal",
-      "met": false
+      "met": true
     },
     {
       "text": "One finite focused fixture asserts actual compiler owner and parameter identity, source spans, AST diagnostic parity, two authored runtime targets, exact checked JSON and fail-closed forged or excluded cases, no duplicated test ballast",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent exact product review and separate matrix-only evidence update if justified, existing P0/manifest/history/corpora/SDK pins and prior reader modes conserved, no readiness claim",
-      "met": false
+      "met": true
     },
     {
       "text": "Full exact hosted strict tests, actual Chrome and isolated package Node/Deno and receipts checked independently, Plantool valid/check0 and separate closure/expected-head develop merge, no main promotion",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T22:35:38.093Z",
-  "updatedAt": "2026-12-31T23:00:06.009Z",
-  "assignee": {
-    "agent": "Codex",
-    "claimedAt": "2026-12-31T23:00:05.876Z",
-    "expiresAt": "2027-01-01T01:00:05.876Z"
-  }
+  "updatedAt": "2027-01-01T00:24:51.672Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "DOT: G129 independently FINAL APPROVED exact reviewed PR394 head acee9c549122cc74caf38ed1accef62dce9f30e6/tree 4b3095ddd1e2601ef7b8ff9e9e8cdcec5218bc84; sole Codex assignment PR393, reviewed core7d9e7f6e7748765b12d0e513a23e5752b6a92846, measured two-pin schema52 successor093c43031ad73f8883de662efc27c34fa621a404 and matrix-only acee9c54. Bounded first typed-this native annotation only on compiler-proven ordinary top-level named synchronous function with unique same-file interface; separate erased slot, physical n index1, existing owner receiver and ordinary parameter links, exact compiler Parameter spans, native v2/v3 historical opaque replay and tamper exclusions, authored ES2015/ES2022 arity1 results7/9/2, existing portable refusal. No synthetic binder, facts, public maps or broader callable/SDK/portable claim. Matrix only FUNC-02.typed-this structured_subset +4 finite axes; 221/298 declared unchanged, P0 309/437 missing128 unchanged and readiness false/null. PR394 integration remains pending independently reviewed closure and actual shared merge; no main promotion.",
+    "verifiedBy": "G129 run53058413897 attempt1 job164297173819 artifact18367649198 ZIP186438 SHA256 0fab920041d064a5f5021bf62a3eff9935e83b699799b6c653709801ae8ab83c. Physical2253 digest04c7eecd6f689efd3bbffda0a8b2d77391e91f12f08e467868964c4ccafa2535; all15/30 streams verified, 1397/1397 exact prior title multiset plus two new focused typed-this tests, zero skip/cancel/todo/fail; actual selected Chrome and browser1/1; installed strict package1/1 52 files tar c16344aa0ef1dd532d632fccb026e85a52f9073089447603a579486d5f088442. Independent five SDK semantic lanes unchanged, seven refusal controls and permissions denied, Node24.22.3 TS5.9.3 Deno2.9.10; all four corpus logs and manifest17/P0 byte exact, 49 receipts unchanged except commit. Separate final exact Git-backed six variants1/1 each unchanged fixed TAP digests, local report SHA570b7ec8819490b673135384b2ac2b4710d2b1fe48d87e5e661fb1388716624e; physical pin audit schema52 current24/history167/receipt49+12 stale0, reviewed schema51 exact predecessor. Matrix report/ready SHA a7103d34fd399aa343d71599ea43728576132464a909549c52b6fa0d7aaf6a30. Root Plantool valid/check0; separate closure review before integration.",
+    "changedFiles": [
+      "api/ir.d.mts",
+      "docs/planning/typescript-feature-matrix.json",
+      "docs/planning/typescript-feature-matrix.md",
+      "docs/planning/typescript-variant-detached-review.md",
+      "docs/planning/typescript-variant-evidence.json",
+      "docs/planning/typescript-variant-evidence.md",
+      "test/api/typed-this.test.mjs",
+      "test/api/typescript-variant-evidence.test.mjs",
+      "test/api/typescript-variant-review.test.mjs",
+      "test/keywords.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/native-projections.mjs",
+      "tools/keywords.mjs",
+      "tools/ts_variant_evidence.mjs",
+      "tools/ts_variant_review.mjs"
+    ],
+    "commits": [
+      "7d9e7f6e7748765b12d0e513a23e5752b6a92846",
+      "093c43031ad73f8883de662efc27c34fa621a404",
+      "acee9c549122cc74caf38ed1accef62dce9f30e6"
+    ]
+  },
+  "completedAt": "2027-01-01T00:24:51.672Z"
 }

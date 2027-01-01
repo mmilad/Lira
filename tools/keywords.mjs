@@ -178,6 +178,7 @@ export function keywordsOf(ir) {
   }
   function param(p, path) {
     if (p.kind === "opaque") return out.push({ keyword: opaqueKeyword(p), path });
+    if (p.kind === "ts.this_parameter") return out.push({ keyword: "ts.param.this", path });
     // D115: a TypeScript parameter property (its modifiers are part of it).
     if (p.kind === "ts.parameter_property") out.push({ keyword: "ts.param.property", path });
     typeKeywords(p.type, path + "/type", out);
@@ -456,6 +457,7 @@ export const LANGUAGE_KEYWORDS = [
   { id: "ts.param.optional", description: "A TypeScript optional parameter (x?: T)" },
   { id: "ts.param.default", description: "A TypeScript parameter with a default value (x: T = value)" },
   { id: "ts.param.rest", description: "A TypeScript rest parameter (...xs: T[])" },
+  { id: "ts.param.this", description: "Erased TypeScript receiver annotation of a function declaration" },
   { id: "ts.param.property", description: "A TypeScript constructor parameter property (public, protected, private and/or readonly x: T)" },
   { id: "ts.type.const_parameter", description: "Native const generic type parameter retaining compiler inference" },
   { id: "ts.type_parameter", description: "A TypeScript type parameter of a class, a method or an arrow function" },
@@ -592,6 +594,7 @@ const HINTS = {
   "ts.param.optional": "Lira parameters are always passed; an optional parameter has no portable meaning yet (LIRA-108).",
   "ts.param.default": "Lira has no default parameter values yet; callers would have to pass every argument (LIRA-108).",
   "ts.param.rest": "Lira has no rest parameters yet; a list parameter would change how callers pass arguments (LIRA-108).",
+  "ts.param.this": "A typed TypeScript receiver is erased and cannot be passed as a portable argument.",
   "ts.param.property": "Lira has no parameter properties; declared fields and writes would change TypeScript's initialization order, own keys, diagnostics or property definitions. Write the fields and writes explicitly in the source (D115, D114).",
   "ts.type.const_parameter": "Native const generic type inference has no proven portable lowering.",
   "ts.type_parameter": "Lira type parameters belong to module functions only (D091); classes, methods and lambdas cannot declare them yet (LIRA-108, LIRA-115).",
