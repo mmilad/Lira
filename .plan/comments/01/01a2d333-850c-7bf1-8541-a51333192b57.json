@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d333-850c-7bf1-8541-a51333192b57",
+  "ticketId": "01a2d313-b530-71be-96fc-f2f6ae27d652",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-376 call-site arrows.\nMerged PR #506 into ts-source at c9d5037cfffe3b155bf93f9b2626375eed0a4063. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:41:38.700Z"
+}

@@ -5,7 +5,7 @@
   "title": "Extract call-site arrow proofs",
   "kind": "task",
   "description": "# Before\nOrdinary expression arrows, object record and predicate arrows, comparator arrows and each arrows remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -27,5 +27,10 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:07:00.795Z",
-  "updatedAt": "2027-01-01T21:07:39.587Z"
+  "updatedAt": "2027-01-01T21:41:39.005Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T21:41:38.828Z",
+    "expiresAt": "2027-01-01T22:41:38.828Z"
+  }
 }

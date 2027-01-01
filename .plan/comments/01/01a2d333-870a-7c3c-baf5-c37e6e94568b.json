@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d333-870a-7c3c-baf5-c37e6e94568b",
+  "ticketId": "01a2d313-d03b-717f-a622-930a917d6337",
+  "body": "Team handoff | implement | Claude | pending review | next: extract call-site arrow proofs to strict .mts modules. Do not merge until lead review.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:41:39.210Z"
+}

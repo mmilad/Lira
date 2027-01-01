@@ -5,9 +5,11 @@
   "title": "Extract returned and block arrow proofs",
   "kind": "task",
   "description": "# Before\nBare returned arrows, returned-arrow conditionals, block/rest arrows and generic conditional returns remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "why": "Returned arrows, block arrows and generic conditional returns share one owner-proof family.",
@@ -27,10 +29,14 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:06:53.872Z",
-  "updatedAt": "2027-01-01T21:39:34.714Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T21:29:06.238Z",
-    "expiresAt": "2027-01-01T22:29:06.238Z"
-  }
+  "updatedAt": "2027-01-01T21:41:38.423Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #506 at c9d5037cfffe3b155bf93f9b2626375eed0a4063. Returned-arrow proofs live in reader-strict-returned-arrows.mts. Block arrow proofs live in reader-strict-block-arrows.mts. reader-strict-proofs.mjs shrunk to 1770 lines. Goldens byte-identical. npm test exit 0 on 441abbc.",
+    "verifiedBy": "npm test exit 0 on 441abbc; GitHub branch-name check passed on lira-375/strict-arrow-proofs at e785fa1; lead merged #506 at c9d5037",
+    "commits": [
+      "c9d5037cfffe3b155bf93f9b2626375eed0a4063"
+    ]
+  },
+  "completedAt": "2027-01-01T21:41:38.049Z"
 }
