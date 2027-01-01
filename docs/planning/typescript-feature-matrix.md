@@ -1038,3 +1038,18 @@ Actual independently approved product `faef795728c446ab1c8448b950c819b6185bbc8e`
 - **MonotonousArray<T>: a static read binds to the class, instance writes to the method's receiver**: Ordinary public static assertInvariants boolean field in modeled ordered members, class receiver lexical binding to /body/0 and method this receiver binding. No guessed member identity; no field declaration span, facts or raw AST assertion for static field.
 
 Existing exact fixture origins/unchanged blobs: parameter-property-links d46b9cc452289571453707a4bb1fa30310031bb7 / f262d37a8e4c598733cfe7a37046df73d34577a6; parameter-property-structured 50434edf2657ca2f70cf41ca893f981c6f0f155f / 0dc8361e4308184ddd96fe562c8d0883eb78574f; generic-classes b5a09f13a1fcd0bc454bd2cc8f72989e423d1e78 / 74ef494bbf5851288ce99f00d4e5a11b1a8364e2. Independently exact three literal selectors passed, root 3/3; TS5.9.3 ES2022/ESNext strict/noEmit/noResolve compiler with generic NodeNext strict verbatim control. Static sourceSpans, facts and nativeAst remain uncredited. P0 declared 318→322/437, missing119→115; declared cases 227/298 unchanged. No new tests, product, receipts, pins, runtime, general field/member resolution, portable, SDK or readiness/attestation claim; other296 rows and earlier records unchanged. Exact hosted G138 pending; caseEvidenceReady=false, releaseReady=null.
+
+
+## LIRA-321: finite native P0 overload and return inference evidence
+
+| Case | Additional required axes |
+| --- | --- |
+| FUNC-01.overload | facts, runtimeSemantics |
+| FUNC-01.return-inference | runtimeSemantics |
+
+- **exact contiguous overload signature group and direct implementation conditions preserve compiler AST, source maps, checked JSON and typed consumer**: Exact strict checked exported pick with two signatures/one implementation, operations array equality, no explicit individual action paths.
+- **several bodies bind to 'signature' in every declaration order; one body is the implementation; plain functions are unchanged**: Exact zero operations on signature root for three diagnosed duplicate-body orders; no synthesized callable or runtime proof for invalid groups.
+- **direct overload condition grouping preserves short-circuit receiver and evaluation order, including nested proved operands**: One signature f(x:O):number and implementation; five authored calls yield [1,1,1,2,3], exact ordered a/b/c/d receiver-is-object trace, original/reprint short circuit.
+- **bare return preserves authored lexical capture, deferred invocation, inferred compiler type and diagnostics**: Four authored unannotated outer f with typed returned arrow, x/arguments/this captures and explicit annotation control yield 17/17/17/2; deferred callback [0,2,[2]]. Actual arrow expression compiler type parity, not a broader inferred signature guarantee.
+
+Existing exact fixture origins/unchanged blobs: strict-overload-condition 143998166473bc07ad3c493f3cd9642a9cff4793 / a30c8b4e5349648b2ef0a96ea76ba97f68697bd4; overload-signatures b6b3bec27c6ad255aeabe987e71b2aa3b42f3bdf / cdbe385a60aea76bd683e65ba1edb834f039efff; strict-bare-returned-arrow 588010b5dd204cc5723c70a08322d8c71baed4d8 / 4ef9e2b96e4027d8a2f9cb8a8c0787f459a98591. Independent and root exact four literal selectors 4/4. TS5.9.3 ES2022/ESNext strict/noEmit/noResolve; authored runtime ES2022/CommonJS strict omitted/default; typed consumer virtual CommonJS/Node10 strict with declaration+emitDeclarationOnly. P0 declared 322→325/437, missing115→112; declared cases 227/298 unchanged. No new tests, product, receipts, pins, generalized callable/runtime or SDK/readiness claim; other296 rows and earlier records unchanged. Exact hosted G139 pending; caseEvidenceReady=false, releaseReady=null.
