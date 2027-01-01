@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d279-b328-7d69-a84b-3a9300c76d1f",
+  "ticketId": "01a2d232-9213-7c40-9acb-8673c7faafa7",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-338 SDK pack path.\nMerged PR #490 into ts-source at 2cffdc344b873408b29ace78d14beca783474f2b. Acceptance: test:browser 1/1; wait replacement uses page.evaluate, not string eval; CSP unchanged. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:18:40.808Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d279-eabe-7fbd-ac06-ab8593dae21d",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Team handoff | implement | Claude | pending review | next: SDK conformance packs the staged .pack tree after emit:package; docs name that path; no prepack. Checkout npm pack is guarded by a test that the public api files are absent.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:18:55.038Z"
+}

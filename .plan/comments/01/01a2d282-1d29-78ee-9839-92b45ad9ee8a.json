@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d282-1d29-78ee-9839-92b45ad9ee8a",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Team handoff | implement | Claude | pending review | next: Lead review LIRA-338 SDK pack PR into ts-source. Branch lira-338/sdk-staged-pack at e805a5d. SDK conformance emits .pack and packs that tree; packed plugin.mjs and generated plugin.d.mts asserted. Checkout npm pack omits public api files; no prepack. SDK gate passed on Node 24.22.3 and Deno 2.9.10. npm test exit 0.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:27:52.233Z"
+}
