@@ -1,6 +1,6 @@
 import { ts } from "./platform.mjs";
 import { identifier, opaque, range, reject, Unsupported } from "./reader-helpers.mts";
-import { simpleTypeParameters, type } from "./reader-types.mts";
+import { primitive, simpleTypeParameters, type } from "./reader-types.mts";
 import { compilerComments, moduleMarker } from "./ts-source-trivia.mjs";
 import { TriviaRefusal, overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mjs";
 import { emitTsType } from "./ts-type-spelling.mjs";
