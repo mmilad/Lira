@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d352-3d58-7181-8e4a-45b32dc74cf4",
+  "ticketId": "01a2d314-1d37-7dd9-ba5f-ce778fc605d0",
+  "body": "Team handoff | implement | Claude | pending review | next: extract overload and predicate proofs to strict .mts modules. Do not merge until lead review.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:15:11.960Z"
+}

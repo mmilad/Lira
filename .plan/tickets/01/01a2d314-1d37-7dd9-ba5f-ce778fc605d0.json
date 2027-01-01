@@ -5,7 +5,7 @@
   "title": "Extract overload and predicate proofs",
   "kind": "task",
   "description": "# Before\nOverload groups, direct else-if, overload guards, returns, assignments, arrow arguments and predicate instanceof remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -27,5 +27,10 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:07:20.503Z",
-  "updatedAt": "2027-01-01T21:07:40.541Z"
+  "updatedAt": "2027-01-01T22:15:11.728Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T22:15:11.545Z",
+    "expiresAt": "2027-01-01T23:15:11.545Z"
+  }
 }
