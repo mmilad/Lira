@@ -90,7 +90,11 @@ test("loopback server serves the application and only its static dependencies", 
   const base = "http://127.0.0.1:" + server.address().port;
   const html = await fetch(base);
   assert.equal(html.status, 200);
-  assert.match(html.headers.get("content-security-policy"), /connect-src 'none'/);
+  const csp = html.headers.get("content-security-policy");
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /connect-src 'none'/);
+  assert.doesNotMatch(csp, /unsafe-eval/);
+  assert.doesNotMatch(fs.readFileSync(new URL("./browser/playground.browser.test.mjs", import.meta.url), "utf8"), /page\.waitForFunction/);
   const markup = await html.text();
   assert.equal(markup.match(/type="radio"/g).length, 4);
   assert.match(markup, /<textarea/);

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d277-ab1d-7c26-8de1-2a7c8856d477",
+  "ticketId": "01a2d232-9213-7c40-9acb-8673c7faafa7",
+  "body": "Team handoff | implement | Claude | pending review | next: Lead review LIRA-371 PR into ts-source. Branch lira-371/browser-csp-wait at b2e0a77. Browser waits now poll with page.evaluate; playground CSP stays default-src 'self' without unsafe-eval. Checks: npm test exit 0 including test:browser 1/1, test:playground 10/10, test:api 982 pass + 13 skip, test:review 21/21.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:16:27.677Z"
+}

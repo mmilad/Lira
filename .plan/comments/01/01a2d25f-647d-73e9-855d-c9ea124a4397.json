@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d25f-647d-73e9-855d-c9ea124a4397",
+  "ticketId": "01a2d1b2-baf2-73a3-bc76-a9ff5d2f04f0",
+  "body": "Team handoff | review | Claude | pending review | next: Lead review PR #489 on lira-340/convert-api at 1ca7568. Closed #488 because cursor/ branch name failed LIRA-366. test:api remains 995 tests = 982 pass + 13 skip, same as #487; no declaration tests were removed.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T17:49:56.733Z"
+}

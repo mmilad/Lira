@@ -5,7 +5,7 @@
   "title": "Fix playground browser waitForFunction against CSP",
   "kind": "bug",
   "description": "# Before\ntest/browser/playground.browser.test.mjs waits with page.waitForFunction, which evaluates a string. The playground CSP is default-src 'self' without unsafe-eval, so Chromium throws EvalError. This failed on ts-source 59d9844 before LIRA-337.\n\n# After\nThe browser suite waits without string eval (locator/function form that CSP allows) and npm run test:browser is green. Campaign merge requires this check.\n\n# Why\nPR #480 cannot merge until playground is green. The failure is pre-existing and independent of serve transpile.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -13,7 +13,7 @@
   "why": "Campaign merge requires a green playground browser suite.",
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T17:00:59.283Z",
-  "updatedAt": "2027-01-01T17:01:09.735Z",
+  "updatedAt": "2027-01-01T18:07:54.261Z",
   "acceptance": [
     {
       "text": "test:browser passes on Chromium with the current playground CSP",
@@ -31,5 +31,10 @@
     ],
     "expected": "Browser suite passes under playground CSP without unsafe-eval",
     "actual": "EvalError: Evaluating a string as JavaScript violates Content Security Policy directive"
+  },
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-01T18:07:53.743Z",
+    "expiresAt": "2027-01-01T19:07:53.743Z"
   }
 }
