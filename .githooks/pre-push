@@ -1,0 +1,15 @@
+#!/bin/sh
+# Optional local guard. Enable with: git config core.hooksPath .githooks
+set -eu
+root=$(git rev-parse --show-toplevel)
+while read -r local_ref local_sha remote_ref remote_sha
+do
+  case "$remote_ref" in
+    refs/heads/*)
+      case "$local_sha" in
+        0000000000000000000000000000000000000000) continue ;;
+      esac
+      node "$root/tools/branch-name.mjs" "${remote_ref#refs/heads/}"
+      ;;
+  esac
+done
