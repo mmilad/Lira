@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2dd-4703-7bf7-9520-89c9ac50b802",
+  "ticketId": "01a2d1b2-f27a-7801-ae9d-36d354480a35",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-344 pull request. Branch lira-344/reader-statements at 102791ab6941be016a790e4611126386f3b09711. Extracted statement and control-flow walkers into reader-statements.mts. Goldens byte-identical. npm test exit 0. Do not merge from this checkout.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:07:26.723Z"
+}
