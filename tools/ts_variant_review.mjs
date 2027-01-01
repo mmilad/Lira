@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 import {readVariantRegistry,validateVariantRegistry,variantDigest,runVariantProofs,variantHistoricalPins,assertVariantHistoryFacts} from './ts_variant_evidence.mjs';
 import {matrixSemanticProjection} from './ts_p0_obligations.mjs';
-import {manifest,manifest11,manifest12,manifest13,manifest14,manifest15,manifest16,MANIFEST_VERSION} from './ts_feature_receipts.mjs';
+import {manifest,manifest11,manifest12,manifest13,manifest14,manifest15,manifest16,manifest17,MANIFEST_VERSION} from './ts_feature_receipts.mjs';
 
 // Offline, owner-operated verification infrastructure. No repository role,
 // commit author string or procedural agent review is an external authority.
@@ -101,7 +101,7 @@ function expected(root,commit,ids){
   if(realpathSync(root)!==realpathSync(ROOT))fail('Verifier must execute from the exact candidate checkout');
   if(!historicalSha(commit)||!Array.isArray(ids)||!ids.length||ids.length>MAX_FILES||new Set(ids).size!==ids.length)fail('Expected exact commit and unique bounded fixed proof IDs');
   const input=readVariantRegistry(root),errors=validateVariantRegistry(input,{root});if(errors.length)fail(errors.join('\n'));
-  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||MANIFEST_VERSION!==17||registry.schemaVersion!==58||variantDigest(manifest)!==registry.previousSchema57.manifestDigest||variantDigest(manifest16)!==registry.previousSchema43.manifestDigest||variantDigest(manifest15)!==registry.previousSchema42.manifestDigest||variantDigest(manifest14)!==registry.previousSchema41.manifestDigest||variantDigest(manifest13)!==registry.previousSchema5.manifestDigest||variantDigest(manifest12)!==registry.previousSchema4.manifestDigest||variantDigest(manifest11)!==registry.previousSchema2.manifestDigest)fail('Unknown proof or unsupported review policy');
+  const {registry,matrix,p0,concepts,profile}=input,selected=registry.mappings.filter(m=>ids.includes(m.id));if(selected.length!==ids.length||manifest.length!==49||MANIFEST_VERSION!==18||registry.schemaVersion!==59||variantDigest(manifest17)!==registry.previousSchema58.manifestDigest||variantDigest(manifest16)!==registry.previousSchema43.manifestDigest||variantDigest(manifest15)!==registry.previousSchema42.manifestDigest||variantDigest(manifest14)!==registry.previousSchema41.manifestDigest||variantDigest(manifest13)!==registry.previousSchema5.manifestDigest||variantDigest(manifest12)!==registry.previousSchema4.manifestDigest||variantDigest(manifest11)!==registry.previousSchema2.manifestDigest)fail('Unknown proof or unsupported review policy');
   // Bind all selected exact inputs and all fifty historic registry policies, including
   // the superseded emitter, type leaf, runner and callable fixture, without envelope paths.
   const pins=pinsWithOrigins([...registry.sharedPins,...selected.flatMap(m=>[m.fixture,...m.helperPins])],registry.baselineCommit);
