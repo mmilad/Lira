@@ -6,7 +6,7 @@
     "moduleResolution": "NodeNext",
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true,
+    "skipLibCheck": false,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
@@ -16,6 +16,6 @@
     "types": [],
     "noUncheckedSideEffectImports": true
   },
-  "include": ["api/**/*.mjs", "api/**/*.d.mts", "tools/**/*.mjs", "playground/**/*.mjs"],
+  "include": ["api/**/*.mjs", "api/**/*.d.mts", "api/**/*.mts", "tools/**/*.mjs", "tools/**/*.mts", "playground/**/*.mjs", "playground/**/*.mts"],
   "exclude": ["node_modules", "test/lira_output"]
 }

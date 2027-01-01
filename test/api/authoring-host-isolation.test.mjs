@@ -31,6 +31,9 @@ test("compileUnit ignores a foreign tsconfig and on-disk decoy next to cwd", () 
     const node = compileUnit("export const n: number = process.pid;");
     assert.ok(node.diagnostics.some(d => d.code === 2591 && d.text === "process"),
       JSON.stringify(node.diagnostics));
+    const implicit = compileUnit("export function f(a) { return a; }");
+    assert.ok(implicit.diagnostics.some(d => d.code === 7006 && d.text === "a"),
+      JSON.stringify(implicit.diagnostics));
     const clean = compileUnit("export const n: number = 1;");
     assert.equal(clean.diagnostics.length, 0);
   } finally {
