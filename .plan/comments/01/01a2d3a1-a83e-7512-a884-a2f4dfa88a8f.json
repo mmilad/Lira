@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3a1-a83e-7512-a884-a2f4dfa88a8f",
+  "ticketId": "01a2d1d5-4dd4-7b93-a8cd-fa414ef4c030",
+  "body": "LIRA-357 implementation on lira-357/parser-split at 285dfe5. Tokenizer/expressions, types, declarations, attach, line handlers, review orchestration and spans are separate strict .mts modules, each under 400 lines. lira_parser.mts re-exports the existing entrypoints. Internals import owner modules directly. No new compatibility shim. Serve and pack stage the new modules. concepts-1.8 records the ownership change. npm run typecheck and npm test passed on 285dfe5.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:41:56.670Z"
+}

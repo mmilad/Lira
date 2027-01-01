@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3a1-a906-7e3e-b746-950de8d1eb84",
+  "ticketId": "01a2d1d5-4dd4-7b93-a8cd-fa414ef4c030",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-357 pull request. Do not merge until the branch check is green.\nCode HEAD 285dfe5. Parser split into strict .mts modules. No pinned-fixture shim.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:41:56.870Z"
+}

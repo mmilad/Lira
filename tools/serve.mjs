@@ -48,7 +48,7 @@ const paths = new Set([
   "/playground/index.html", "/playground/app.mjs", "/playground/style.css", "/playground/favicon.svg",
   "/playground/editor.mjs", "/playground/preview.mjs", "/playground/examples.mjs",
   "/playground/worker.mjs", "/playground/typescript.mjs", "/playground/typescript.mts", "/playground/mts-probe.mjs",
-  "/tools/lira_parser.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs", "/tools/project.mjs", "/tools/symbols.mjs",
+  "/tools/lira_parser.mjs", "/tools/parser-helpers.mjs", "/tools/parser-types.mjs", "/tools/parser-params.mjs", "/tools/parser-tokens.mjs", "/tools/parser-expressions.mjs", "/tools/parser-declarations.mjs", "/tools/parser-attach.mjs", "/tools/parser-flow-lines.mjs", "/tools/parser-stmt-lines.mjs", "/tools/parser-decl-lines.mjs", "/tools/parser-spans.mjs", "/tools/parser-review.mjs", "/tools/lira_semantics.mjs", "/tools/semantics/init_order.mjs", "/tools/semantics/flow.mjs", "/tools/emitters.mjs", "/tools/keywords.mjs", "/tools/project.mjs", "/tools/symbols.mjs",
   "/tools/lira_registry.mjs", "/tools/lira_registry_runtime.mjs",
 ]);
 const bidirectional = fileURLToPath(new URL("./bidirectional/", import.meta.url));

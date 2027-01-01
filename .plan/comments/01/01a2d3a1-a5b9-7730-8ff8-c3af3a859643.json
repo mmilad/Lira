@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3a1-a5b9-7730-8ff8-c3af3a859643",
+  "ticketId": "01a2d1d5-4dd4-7b93-a8cd-fa414ef4c030",
+  "body": "Split lira_parser.mjs into strict parser modules under 400 lines. lira_parser.mts re-exports reviewSource, normalizeIr and parseExpression. No compatibility shim: no pinned fixture imports the historical path. concepts-1.8 records the ownership split. Goldens byte-identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:41:56.025Z"
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.7",
+  "version": "concepts-1.8",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -180,7 +180,19 @@
       "description": "special literals",
       "currentOwners": [
         "tools/bidirectional/value.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/emitters.mjs"
       ]
     },
@@ -480,7 +492,19 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
       ]
@@ -492,7 +516,19 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
       ]
@@ -504,7 +540,19 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
       ]
@@ -516,7 +564,19 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
       ]
@@ -528,7 +588,19 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
       ]
@@ -540,7 +612,19 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
       ]
@@ -552,7 +636,19 @@
       "currentOwners": [
         "tools/bidirectional/native-type-literals.mjs",
         "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
       ]
@@ -750,7 +846,19 @@
       "api/ir.mts"
     ],
     "core": [
-      "tools/lira_parser.mjs",
+      "tools/lira_parser.mts",
+      "tools/parser-helpers.mts",
+      "tools/parser-types.mts",
+      "tools/parser-params.mts",
+      "tools/parser-tokens.mts",
+      "tools/parser-expressions.mts",
+      "tools/parser-declarations.mts",
+      "tools/parser-attach.mts",
+      "tools/parser-flow-lines.mts",
+      "tools/parser-stmt-lines.mts",
+      "tools/parser-decl-lines.mts",
+      "tools/parser-spans.mts",
+      "tools/parser-review.mts",
       "tools/lira_semantics.mjs",
       "tools/semantics/flow.mjs",
       "tools/semantics/init_order.mjs",
@@ -808,10 +916,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.6",
-    "digest": "9129c187b99f0aa561b1a421a8ba90a430fecb26a7bd13eb1da6300b413a77e3",
-    "commit": "3915ac7a6086117ea345a023da8b8868a8766156",
-    "change": "ownership-only; native reader orchestrator renamed from import.mjs to import.mts and binding helpers moved to reader-bindings.mts, no variant or profile changes",
+    "version": "concepts-1.7",
+    "digest": "cff2c42e4dd5fc93b249c8741a3054e64e54879404409cfa8d07654a8c2017ca",
+    "commit": "cbb35360545489d4ca54a0bea729eedab802e045",
+    "change": "ownership-only; lira_parser.mjs split into strict parser modules, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }

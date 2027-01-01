@@ -5,20 +5,22 @@
   "title": "Split or KEEP the Lira parser by tokenizer, types and declarations",
   "kind": "task",
   "description": "# Before\nOne parser file owns tokens, expression precedence, types, define headers, body attachment and span/normalize.\n\n# After\nResponsibility split along those seams, or KEEP if the audit shows they are one closed algorithm. No new language features.\n\n# Why\nDot domain audit candidate.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "lira_parser.mjs (~1716 lines) mixes tokenize/precedence expressions, type parsing, declaration parsing, line orchestration and spans.",
   "acceptance": [
     {
       "text": "Audit records split seams or KEEP with rationale before the file is left as a TypeScript monolith",
-      "met": false
+      "met": true
     },
     {
       "text": "If split: tokenizer/expressions, types, declarations, and line/span orchestration are named modules with no grammar change",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -26,5 +28,43 @@
   ],
   "size": "l",
   "createdAt": "2027-01-01T15:19:06.964Z",
-  "updatedAt": "2027-01-01T15:19:06.964Z"
+  "updatedAt": "2027-01-01T23:41:56.312Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Split lira_parser.mjs into strict parser modules under 400 lines. lira_parser.mts re-exports reviewSource, normalizeIr and parseExpression. No compatibility shim: no pinned fixture imports the historical path. concepts-1.8 records the ownership split. Goldens byte-identical.",
+    "verifiedBy": "npm run typecheck exit 0; npm test exit 0 on 285dfe5",
+    "changedFiles": [
+      ".plan/comments/01/01a2d397-5ef8-70c1-aef8-ec4a15f0fe93.json",
+      ".plan/comments/01/01a2d397-5fab-75fb-885b-62b319653093.json",
+      ".plan/tickets/01/01a2d1d5-4dd4-7b93-a8cd-fa414ef4c030.json",
+      "docs/planning/language-feature-concepts.json",
+      "docs/planning/language-feature-concepts.md",
+      "test/api/language-feature-inventory.test.mjs",
+      "test/compare-paths.mjs",
+      "test/package.test.mjs",
+      "tools/bidirectional/dsl-import.mts",
+      "tools/emit-package.mjs",
+      "tools/language-feature-inventory.mjs",
+      "tools/lira_keyword_dsl.mjs",
+      "tools/lira_parser.mjs",
+      "tools/lira_parser.mts",
+      "tools/parser-attach.mts",
+      "tools/parser-decl-lines.mts",
+      "tools/parser-declarations.mts",
+      "tools/parser-expressions.mts",
+      "tools/parser-flow-lines.mts",
+      "tools/parser-helpers.mts",
+      "tools/parser-params.mts",
+      "tools/parser-review.mts",
+      "tools/parser-spans.mts",
+      "tools/parser-stmt-lines.mts",
+      "tools/parser-tokens.mts",
+      "tools/parser-types.mts",
+      "tools/serve.mjs"
+    ],
+    "commits": [
+      "285dfe5"
+    ]
+  },
+  "completedAt": "2027-01-01T23:41:55.884Z"
 }
