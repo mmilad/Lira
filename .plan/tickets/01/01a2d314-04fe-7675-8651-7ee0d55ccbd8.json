@@ -5,9 +5,11 @@
   "title": "Extract else-child and list-grouping proofs",
   "kind": "task",
   "description": "# Before\nDirect else children, else chains, else comparators and returned list grouping remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "why": "Direct else children, chains, comparators and returned list grouping share one surviving-owner family.",
@@ -27,10 +29,14 @@
   ],
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T21:07:14.302Z",
-  "updatedAt": "2027-01-01T22:13:08.768Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-01T22:04:06.414Z",
-    "expiresAt": "2027-01-01T23:04:06.414Z"
-  }
+  "updatedAt": "2027-01-01T22:15:11.089Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #509 at 81e729452e2f250a32f4f5daa876a953243ef830. Else-child proofs live in reader-strict-else-children.mts. List-grouping proofs live in reader-strict-list-grouping.mts. reader-strict-proofs.mjs shrunk to 709 lines. Goldens byte-identical. npm test exit 0 on 8f88097.",
+    "verifiedBy": "npm test exit 0 on 8f88097; GitHub branch-name check passed on lira-378/strict-else-child-proofs at 2eca6e9; lead merged #509 at 81e7294",
+    "commits": [
+      "81e729452e2f250a32f4f5daa876a953243ef830"
+    ]
+  },
+  "completedAt": "2027-01-01T22:15:10.712Z"
 }
