@@ -3,6 +3,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {readHistoricalFacts,historicalSha,historicalPath} from './ts_matrix_git_facts.mjs';
+import {readFixturePathSuccessor} from './ts_fixture_path_successor.mts';
 import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -64,9 +65,11 @@ export function fixedCacheDeclaration(content,fixture,name,blob,caseId,receipt,c
   }catch{return false;}
 }
 const fixturePath = p => typeof p==='string' && /^test\/[\w./-]+\.test\.m[jt]s$/.test(p) && historicalPath(p);
-function historicalTest(id, fixture, name, facts, caseId,receipt) {
+function historicalTest(id, fixture, name, facts, caseId,receipt, successor) {
   if (!facts.exists(id) || !fixturePath(fixture) || !nonempty(name)) return false;
-  const data=facts.file(id,fixture);if(!data)return false;const {content,oid}=data;
+  const historical=successor.historicalPath(fixture);
+  if(!fixturePath(historical))return false;
+  const data=facts.file(id,historical);if(!data)return false;const {content,oid}=data;
   if (!/from\s+['"]node:test['"]/.test(content)) return false;
   // Deliberately limited to static, top-level literal declarations. The
   // catalog can identify such tests, but a future runner must attest execution.
@@ -74,14 +77,15 @@ function historicalTest(id, fixture, name, facts, caseId,receipt) {
   if(fixture!==DATE_FNS_FIXTURE||name!==DATE_FNS_NAME)return false;
   return fixedCacheDeclarationWithFacts(content,fixture,name,oid,caseId,receipt,id,facts);
 }
-function matrixFacts(m,root){
+function matrixFacts(m,root,successor){
   const ids=new Set(),paths=[];const add=id=>{if(historicalSha(id))ids.add(id);};
   add(m.profile?.baselineCommit);add(m.profile?.codeEvidenceCommit);
   for(const c of list(m.cases)){
     add(c?.exclusion?.approvedCommit);
     for(const e of list(c?.evidence)){
       add(e?.codeSha);
-      if(historicalSha(e?.codeSha)&&fixturePath(e?.fixture))paths.push({commit:e.codeSha,path:e.fixture});
+      const historical=fixturePath(e?.fixture)?successor.historicalPath(e.fixture):null;
+      if(historicalSha(e?.codeSha)&&historical&&fixturePath(historical))paths.push({commit:e.codeSha,path:historical});
       if(e?.fixture===DATE_FNS_FIXTURE&&e?.test===DATE_FNS_NAME){add(CACHE_HANDOFF);paths.push({commit:CACHE_HANDOFF,path:CACHE_HANDOFF_FILE});}
     }
   }
@@ -97,7 +101,8 @@ export function validateMatrix(m, { root = ROOT } = {}) {
   const errors = [];
   const check = (condition, label) => { if (!condition) errors.push(label); };
   if (!record(m)) return ['catalog must be an object'];
-  let facts;try{facts=matrixFacts(m,root);}catch(e){return [e.message];}
+  let successor;try{successor=readFixturePathSuccessor(root);}catch(e){return [e.message];}
+  let facts;try{facts=matrixFacts(m,root,successor);}catch(e){return [e.message];}
   const exists=facts.exists;
   check(m.schemaVersion === 1, 'unsupported schemaVersion');
   check(record(m.profile) && nonempty(m.profile.id) && exists(m.profile.baselineCommit) && exists(m.profile.codeEvidenceCommit) && nonempty(m.profile.typescript), 'invalid profile or baseline SHA');
@@ -139,7 +144,7 @@ export function validateMatrix(m, { root = ROOT } = {}) {
       check(Array.isArray(e.axes) && e.axes.length > 0 && unique(e.axes) && e.axes.every(a => AXES.includes(a) && axes[a] === e.status), `${label}: evidence axes/status conflict`);
       const content = evidenceFile(root, e.fixture);
       check(e.status !== 'not_applicable' || (nonempty(e.reason) && list(e.axes).length===1), `${label}: not_applicable requires an explanation`);
-      check(content !== null && historicalTest(e.codeSha,e.fixture,e.test,facts,c.id,e.executionReceipt), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
+      check(content !== null && historicalTest(e.codeSha,e.fixture,e.test,facts,c.id,e.executionReceipt,successor), `${label}: missing/unsafe fixture or named test ${e.fixture}`);
     }
     if (c.exclusion !== undefined) check(record(c.exclusion) && nonempty(c.exclusion.reason) && exists(c.exclusion.approvedCommit) && nonempty(c.exclusion.profile) && c.exclusion.profile === m.profile?.id, `${label}: invalid explicit profile exclusion`);
   }

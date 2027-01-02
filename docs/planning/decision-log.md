@@ -482,7 +482,17 @@ Extend checking in order to the operations visitor, statement emitters, source a
 - **Rationale**: Lead decision 2027-01-02 after LIRA-389. Receipts execute the current checkout, hash fixture and gate blobs, and refuse inherited loader options. A loader would run a different module graph from the bytes the receipt records. Re-pinning keeps historical commits readable and makes the current tree name the files it runs. The lead also found that `@ts-nocheck` had spread during the conversion, including in #526 and #530, while the campaign allows it only as a transition.
 - **Follow-up**: LIRA-390 lands the ratchet before LIRA-349. LIRA-391, split into LIRA-392, LIRA-393 and LIRA-394, removes the pragma before LIRA-353. The gate re-pin and the fixture successor stay under LIRA-351. Every campaign report lists the `@ts-nocheck` count next to the shim count.
 
+## D136 — Land the fixture-path successor before native API conversion
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-02
+- **Decision**: LIRA-400 pauses. LIRA-395 lands first, scoped to what test conversion needs: a fixture-path successor manifest lets matrix evidence resolve a historical code SHA through the path recorded for that SHA, so catalog and evidence paths can move from `.mjs` to `.mts`. Historical blobs stay unchanged. `test/bidirectional/closure.test.mjs` is removed, and matrix evidence plus concept navigation point at `test/bidirectional/closure.test.mts`. No temporary `.mjs` compatibility entry may exist only to keep a test literal findable. The gate re-pin and package pins stay in their own LIRA-351 ticket. After LIRA-395 merges, LIRA-400 converts all 42 native API tests with no compatibility entries.
+- **Rationale**: Lead decision 2027-01-02 after #538. Matrix validation reads the named test from the historical commit at the catalog path. A rename without a successor either breaks that lookup or forces a live compatibility file. The successor keeps historical evidence readable and lets later conversion slices move paths without those files.
+- **Follow-up**: LIRA-395 is the next pull request from `ts-source` `44845a0`. LIRA-400 resumes only after that merge. Pinned fixtures, playground shims, gate re-pin and package pins stay outside this successor slice.
+
 ## D135 — Split LIRA-350 test conversion into strict slices
+
 
 - **Status**: accepted
 - **Scope**: project

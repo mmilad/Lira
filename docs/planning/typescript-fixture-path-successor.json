@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "typescript-fixture-path-successor",
+  "mappings": [
+    {
+      "current": "test/bidirectional/closure.test.mts",
+      "historical": "test/bidirectional/closure.test.mjs"
+    }
+  ]
+}

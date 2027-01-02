@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d541-936a-7e4d-ba0f-bdac25fd1674",
+  "ticketId": "01a2d4b3-4431-7e65-80bc-2b77dfd07680",
+  "body": "Lead 2027-01-02 after #538: test/bidirectional/closure.test.mjs is a temporary compatibility entry and must be removed in this fixture-manifest successor. Matrix evidence and concept navigation must point at test/bidirectional/closure.test.mts. Historical SHA evidence is read from the manifest, not from a live file that exists only to keep a test literal findable. No further compatibility entries of that kind.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:16:14.314Z"
+}

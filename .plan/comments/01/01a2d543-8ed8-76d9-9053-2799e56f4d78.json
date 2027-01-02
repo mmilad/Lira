@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d543-8ed8-76d9-9053-2799e56f4d78",
+  "ticketId": "01a2d4b3-4431-7e65-80bc-2b77dfd07680",
+  "body": "Claim is blocked because ancestor LIRA-351 is still in planning. Implementation continues on lira-395/fixture-path-successor from 44845a0 under the lead reorder. The successor manifest maps current catalog paths to the historical .mjs path read at the evidence SHA.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:18:24.216Z"
+}
