@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d45d-e003-7486-a844-2661e12a3c78",
+  "ticketId": "01a2d1b3-2614-7299-9355-880dd94526ed",
+  "body": "Lead follow-up after LIRA-387: check whether engines already requires a Node that strips TypeScript types without flags, because pre-push and branch-name.mts now run .mts directly. Record the result on LIRA-352, not on LIRA-388.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T03:07:31.715Z"
+}

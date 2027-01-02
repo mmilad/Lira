@@ -34,5 +34,9 @@ test('workflow and optional hook reuse the checker instead of copying the patter
     assert.equal(text.includes(pattern),false,file);
     assert.equal(text.includes('lira-[0-9]'),false,file);
   }
+  const hook=readFileSync(join(root,'.githooks/pre-push'),'utf8');
+  assert.match(hook,/Node 24 or newer/);
+  assert.match(hook,/without flags/);
+  assert.match(hook,/node_major" -lt 24/);
   assert.deepEqual([...EXEMPT_BRANCH_NAMES],['main','develop','ts-source']);
 });

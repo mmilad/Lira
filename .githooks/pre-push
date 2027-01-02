@@ -1,7 +1,17 @@
 #!/bin/sh
 # Optional local guard. Enable with: git config core.hooksPath .githooks
+# tools/branch-name.mts is TypeScript. Node 24 or newer runs it with no flags and no build.
 set -eu
 root=$(git rev-parse --show-toplevel)
+if ! command -v node >/dev/null 2>&1; then
+  echo "Lira pre-push requires Node 24 or newer, which runs tools/branch-name.mts without flags. node was not found." >&2
+  exit 1
+fi
+node_major=$(node -p 'process.versions.node.split(".")[0]')
+if [ "$node_major" -lt 24 ]; then
+  echo "Lira pre-push requires Node 24 or newer, which runs tools/branch-name.mts without flags. This Node is $(node -p 'process.versions.node')." >&2
+  exit 1
+fi
 while read -r local_ref local_sha remote_ref remote_sha
 do
   case "$remote_ref" in
