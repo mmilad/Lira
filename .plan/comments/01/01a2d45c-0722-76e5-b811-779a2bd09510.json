@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d45c-0722-76e5-b811-779a2bd09510",
+  "ticketId": "01a2d430-8ca8-72c4-8d76-a33ea3f706e2",
+  "body": "Team handoff | review | Claude | lead | next: lead reviews PR #527. Do not merge.\nBranch lira-387/build-serve-cli-convert at b11716c926cfd4028469bceca39fd069aa3defe2. Build, serve and CLI tools converted to TypeScript. branch-name.mts runs in the workflow and pre-push with no build step. Shims remain for lira.mjs, lira_pipeline.mjs, language-feature-inventory.mjs and emit-package.mjs. Checks: typecheck exit 0; npm test exit 0; test:package exit 0; Branch name check succeeded on b11716c. PR https://github.com/mmilad/Lira/pull/527",
+  "author": "Claude",
+  "createdAt": "2027-01-02T03:05:30.659Z"
+}
