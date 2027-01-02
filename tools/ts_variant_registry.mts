@@ -1,0 +1,33 @@
+// Read, validate and report the current variant registry.
+import { validateObligations } from "./ts_p0_obligations.mjs";
+import { readInventory, validateInventory } from "./language-feature-inventory.mjs";
+import { selectMapping, manifest, manifest11, manifest12, manifest13, manifest14, manifest15, manifest16, manifest17, MANIFEST_VERSION } from "./ts_feature_receipts.mjs";
+import { ROOT, REGISTRY, P0, BASE, POLICY, SCHEMA4_HISTORY, SCHEMA5_HISTORY, SCHEMA41_HISTORY, SCHEMA42_HISTORY, SCHEMA43_HISTORY, SCHEMA52_HISTORY, SCHEMA53_HISTORY, SCHEMA54_HISTORY, SCHEMA55_HISTORY, SCHEMA56_HISTORY, SCHEMA57_HISTORY, SCHEMA58_HISTORY, SCHEMA2_HISTORY, variantDigest, read, previousPolicy } from "./ts_variant_history_pins.mts";
+import { reconstructedPrevious } from "./ts_variant_history_20_1.mts";
+
+export function readVariantRegistry(root: any=ROOT){return {registry:read(root,REGISTRY),p0:read(root,P0),...readInventory(root)};}
+export function validateVariantRegistry(input: any,{root=ROOT}={}){
+  try{
+    const {registry,p0,matrix,concepts,profile}=input;
+    if(variantDigest(registry)!==POLICY||registry.baselineCommit!==BASE)throw Error('Variant registry differs from fixed reviewed mapping policy');
+    reconstructedPrevious(registry);
+    if(MANIFEST_VERSION!==18||variantDigest(manifest16)!==SCHEMA43_HISTORY.manifestDigest||variantDigest(manifest15)!==SCHEMA42_HISTORY.manifestDigest||variantDigest(manifest14)!==SCHEMA41_HISTORY.manifestDigest||variantDigest(manifest13)!==SCHEMA5_HISTORY.manifestDigest||variantDigest(manifest11)!==SCHEMA2_HISTORY.manifestDigest||variantDigest(manifest12)!==SCHEMA4_HISTORY.manifestDigest||variantDigest(manifest17)!==SCHEMA52_HISTORY.manifestDigest||variantDigest(manifest17)!==SCHEMA53_HISTORY.manifestDigest||variantDigest(manifest17)!==SCHEMA54_HISTORY.manifestDigest||variantDigest(manifest17)!==SCHEMA55_HISTORY.manifestDigest||variantDigest(manifest17)!==SCHEMA56_HISTORY.manifestDigest||variantDigest(manifest17)!==SCHEMA57_HISTORY.manifestDigest||variantDigest(manifest17)!==SCHEMA58_HISTORY.manifestDigest||variantDigest(manifest)!=="08350a42f70f325f378d11e8e889927ed19b2bf70f114532e0be630492e5a624")throw Error('Fixed manifest-18 successor identity differs');
+    const errors=[...validateObligations(p0,matrix),...validateInventory({matrix,concepts,profile},{root})];
+    if(errors.length)return errors;
+    const p0Variants=p0.cases.flatMap((c: any) =>c.variants);
+    if(p0Variants.length!==registry.p0VariantCount||profile.variants.length!==registry.conceptVariantCount)throw Error('Inventory counts changed');
+    for(const m of registry.mappings){
+      const variant=(m.catalog==='p0'?p0Variants:profile.variants).find((v: any) =>v.id===m.variantId);
+      if(!variant||variantDigest(variant)!==m.oracleDigest||!variant.axes.includes(m.axis))throw Error('Orphan or incompatible oracle/axis: '+m.id);
+      if(m.oldReceiptCaseId!==null){const old=selectMapping(m.oldReceiptCaseId);if(old.fixture!==m.fixture.path||old.fixtureBlob!==m.fixture.blob||old.test!==m.test||!old.axes.includes(m.axis)||old.cacheMode||old.historyMode)throw Error('Legacy receipt link differs: '+m.id);}
+    }
+    return [];
+  }catch(e: any){return [e.message];}
+}
+export function checked(root: any){const input=readVariantRegistry(root),errors=validateVariantRegistry(input,{root});if(errors.length)throw Error(errors.join('\n'));return input;}
+export function reportVariantRegistry(input: any,{root=ROOT}={}){
+  const errors=validateVariantRegistry(input,{root});if(errors.length)throw Error(errors.join('\n'));
+  const {registry,p0,profile}=input;
+  const entries=(catalog: any,variants: any)=>variants.map((v: any) =>({id:v.id,assessment:'unassessed',declaredProofIds:registry.mappings.filter((m: any) =>m.catalog===catalog&&m.variantId===v.id).map((m: any) =>m.id)}));
+  return {kind:'variant_registry_declarations',registrySchemaVersion:registry.schemaVersion,previousPolicy:registry.previousPolicy,previousSchema2:registry.previousSchema2,previousSchema3:registry.previousSchema3,previousSchema4:registry.previousSchema4,previousSchema5:registry.previousSchema5,previousSchema6:registry.previousSchema6,previousSchema7:registry.previousSchema7,previousSchema8:registry.previousSchema8,previousSchema9:registry.previousSchema9,previousSchema10:registry.previousSchema10,previousSchema11:registry.previousSchema11,previousSchema12:registry.previousSchema12,previousSchema13:registry.previousSchema13,previousSchema14:registry.previousSchema14,previousSchema15:registry.previousSchema15,previousSchema16:registry.previousSchema16,previousSchema17:registry.previousSchema17,previousSchema18:registry.previousSchema18,previousSchema19:registry.previousSchema19,previousSchema20:registry.previousSchema20,previousSchema21:registry.previousSchema21,previousSchema22:registry.previousSchema22,previousSchema23:registry.previousSchema23,previousSchema24:registry.previousSchema24,previousSchema25:registry.previousSchema25,previousSchema26:registry.previousSchema26,previousSchema27:registry.previousSchema27,previousSchema28:registry.previousSchema28,previousSchema29:registry.previousSchema29,previousSchema30:registry.previousSchema30,previousSchema31:registry.previousSchema31,previousSchema32:registry.previousSchema32,previousSchema33:registry.previousSchema33,previousSchema34:registry.previousSchema34,previousSchema35:registry.previousSchema35,previousSchema36:registry.previousSchema36,previousSchema37:registry.previousSchema37,previousSchema38:registry.previousSchema38,previousSchema39:registry.previousSchema39,previousSchema40:registry.previousSchema40,previousSchema41:registry.previousSchema41,previousSchema42:registry.previousSchema42,previousSchema43:registry.previousSchema43,previousSchema44:registry.previousSchema44,previousSchema45:registry.previousSchema45,previousSchema46:registry.previousSchema46,previousSchema47:registry.previousSchema47,previousSchema48:registry.previousSchema48,previousSchema49:registry.previousSchema49,previousSchema50:registry.previousSchema50,previousSchema51:registry.previousSchema51,previousSchema52:registry.previousSchema52,previousSchema53:registry.previousSchema53,previousSchema54:registry.previousSchema54,previousSchema55:registry.previousSchema55,previousSchema56:registry.previousSchema56,previousSchema57:registry.previousSchema57,previousSchema58:registry.previousSchema58,policyDigest:POLICY,profile:registry.profile,threshold:'partial-only',p0:entries('p0',p0.cases.flatMap((c: any) =>c.variants)),concepts:entries('concept',profile.variants),mappedAssertions:registry.mappings.length,independentReview:null,caseEvidenceReady:false,releaseReady:null};
+}

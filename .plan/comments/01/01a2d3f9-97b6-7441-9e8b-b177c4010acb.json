@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3f9-97b6-7441-9e8b-b177c4010acb",
+  "ticketId": "01a2d1d5-a063-768b-91ca-e18040f0dffb",
+  "body": "LIRA-362 implementation on lira-362/variant-evidence-split at 4f59f75. Split into history pins, schema reconstruction modules, registry validation/reporting, and the proof runner. Historical reconstruction is unchanged. tools/ts_variant_evidence.mjs remains the CLI and compatibility re-export. Successor mapping stays in LIRA-351. npm run typecheck, npm test and npm run test:package passed on 4f59f75. Do not merge.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:17:59.606Z"
+}
