@@ -5,7 +5,7 @@
   "title": "Author Lira in TypeScript and split the native reader",
   "kind": "feature",
   "description": "# Before\nLira is authored as native ESM JavaScript (.mjs) with a parallel hand-written public type surface (api/*.d.mts). There is no repo tsconfig. D050 / LIRA-18 chose this so Node and the playground worker could execute source with no emit. Large modules grew past reviewable size (native reader, DSL, parser, emitters, semantics, project). Agents copy the .mjs pattern and the god-file pattern.\n\n# After\nRepository-wide TypeScript authoring plus responsibility-based splits of named god modules. Hand-written .d.mts files go away. A repo tsconfig typechecks the tree. Local playground transpiles in serve. Packed package is staged emit to .mjs/.d.mts. GitHub exact integration stays workflow_dispatch unless milad changes that. Campaign lands on an integration branch off develop. Isolated TypeScript input compiler host unchanged.\n\n# Why\nOwner direction 2027-01-01 plus Dot 2027-01-01: this is cleanup of authorship and module responsibility, not a rename-only of the native reader.\n\n# Out of scope\nNew native TypeScript language coverage or variant credit, plugin SDK features, publishing to npm, auto-promoting main, changing how foreign .ts is parsed, new blueprint/plugin/feature designs, global util barrels, forced classes.",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "high",
   "labels": [
     "campaign",
@@ -15,7 +15,7 @@
   "parentId": null,
   "size": "xl",
   "createdAt": "2027-01-01T14:39:54.974Z",
-  "updatedAt": "2027-01-01T15:18:57.202Z",
+  "updatedAt": "2027-01-01T15:37:19.456Z",
   "why": "Owner wants Lira authored in TypeScript, a split reader, and a planned campaign instead of more JavaScript growth under D050.",
   "acceptance": [
     {

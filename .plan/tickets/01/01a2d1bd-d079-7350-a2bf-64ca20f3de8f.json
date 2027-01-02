@@ -5,24 +5,26 @@
   "title": "Extract remaining strict-profile proofs from analyze()",
   "kind": "task",
   "description": "# Before\nstrict Site proofs occupy a large contiguous nest inside analyze() (roughly lines 1602-3580) and import a long native-projections list.\n\n# After\nThey move with the typed context (LIRA-347 phase A) or a dedicated profiles module. Expression/statement extracts do not pretend to include them.\n\n# Why\nClaude review of LIRA-333: otherwise the god file remains after the planned splits.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "why": "About 2000 lines of strict-profile site functions sit in analyze() and are owned by none of the type/expression/statement/declaration extracts.",
   "acceptance": [
     {
       "text": "Those proofs live in a named module or in the conversion context",
-      "met": false
+      "met": true
     },
     {
       "text": "existing strict-* tests pass",
-      "met": false
+      "met": true
     },
     {
       "text": "they are not left in the orchestrator",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -31,5 +33,14 @@
   ],
   "size": "l",
   "createdAt": "2027-01-01T14:53:27.545Z",
-  "updatedAt": "2027-01-01T14:53:27.545Z"
+  "updatedAt": "2027-01-01T20:44:02.309Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #502 at 2bf17ddbebcffb57267d9e24b794c5cdff042ff7. Strict-profile proofs live in reader-strict.mts and reader-strict-proofs.mjs. Goldens byte-identical. npm test exit 0 on 0273871.",
+    "verifiedBy": "npm test exit 0 on 0273871; GitHub branch-name check passed on lira-354/reader-strict at abc2d4c; lead merged #502 at 2bf17dd",
+    "commits": [
+      "2bf17ddbebcffb57267d9e24b794c5cdff042ff7"
+    ]
+  },
+  "completedAt": "2027-01-01T20:44:01.940Z"
 }

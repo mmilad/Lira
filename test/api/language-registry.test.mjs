@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createLira, defineWriter, portableV1 } from "../../api/plugin.mjs";
-import { typescript, convert as legacyTs } from "../../api/typescript.mjs";
-import { python, convert as legacyPy } from "../../api/python.mjs";
-import { convert as root } from "../../api/index.mjs";
-import { createAPI, createDispatcher } from "../../api/conversion.mjs";
-import { builtinAdapter } from "../../api/builtin-adapter.mjs";
-import { createRegistry, defineLanguage } from "../../api/language-registry.mjs";
-import { liraLanguage, typescriptLanguage, pythonLanguage } from "../../api/languages.mjs";
-import { importTypeScript, importJSON, emit } from "../../tools/bidirectional/index.mjs";
-import { importPython, emitPython } from "../../tools/bidirectional/python.mjs";
+import { createLira, defineWriter, portableV1 } from "../../api/plugin.mts";
+import { typescript, convert as legacyTs } from "../../api/typescript.mts";
+import { python, convert as legacyPy } from "../../api/python.mts";
+import { convert as root } from "../../api/index.mts";
+import { createAPI, createDispatcher } from "../../api/conversion.mts";
+import { builtinAdapter } from "../../api/builtin-adapter.mts";
+import { createRegistry, defineLanguage } from "../../api/language-registry.mts";
+import { liraLanguage, typescriptLanguage, pythonLanguage } from "../../api/languages.mts";
+import { importTypeScript, importJSON, emit } from "../../tools/bidirectional/index.mts";
+import { importPython, emitPython } from "../../tools/bidirectional/python.mts";
 
 const lira = { from: "lira", source: "module m\ndefine function twice(x: number) -> number\n  return x * 2" };
 const ts = { from: "ts", source: "function twice(x: number): number { return x * 2; }" };
@@ -93,7 +93,7 @@ test("a scope without optional parsers writes every target and names the missing
   assert.equal(bare.convert(py, { target: "py" }).issues[0].code, "requires-python");
   // A static import of an optional parser would break installs without it.
   for (const file of ["language-registry", "languages", "conversion", "builtin-adapter", "plugin-host"]) {
-    const code = readFileSync(new URL(`../../api/${file}.mjs`, import.meta.url), "utf8");
+    const code = readFileSync(new URL(`../../api/${file}.mts`, import.meta.url), "utf8");
     assert.doesNotMatch(code, /from "(typescript|@lezer|node:|[^"]*bidirectional\/(index|python|compiler|import)\.mjs)/, file);
   }
 });

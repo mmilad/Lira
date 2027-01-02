@@ -5,31 +5,42 @@
   "title": "Narrow analyze() to an orchestrator and hide strict-profile dispatch",
   "kind": "task",
   "description": "# Before\nimport.mjs imports a very long list from native-projections.mjs and threads each flag through analyze(). analyze() is one ~5200-line closure with shared mutable conversion state (references, opaqueOrder, rollback). About 2000 lines of strict-profile site proofs live in that nest and are not a type/expression/statement/declaration extract.\n\n# After\nPhase A (before walker extracts): a typed conversion context plus profile dispatch, including ownership of remaining strict-profile proofs so they are not orphaned. Phase B (after walkers move): analyze()/importTypeScript no longer enumerates every read-mode; no circular runtime imports; per-conversion state does not leak.\n\n# Why\nOtherwise the split is cosmetic or breaks rollback.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:37.422Z",
-  "updatedAt": "2027-01-01T14:53:26.241Z",
+  "updatedAt": "2027-01-01T21:04:54.439Z",
   "why": "The analyze() options bag already lists dozens of read-modes; splitting files without shrinking that bag leaves a virtual god function.",
   "acceptance": [
     {
       "text": "analyze() / importTypeScript does not enumerate every strict read-mode in its signature",
-      "met": false
+      "met": true
     },
     {
       "text": "native-projections remains behind a dispatch/context API",
-      "met": false
+      "met": true
     },
     {
       "text": "Default preserve versus proven-profile behavior is unchanged",
-      "met": false
+      "met": true
     }
   ],
   "files": [
     "tools/bidirectional/import.mjs",
     "tools/bidirectional/native-projections.mjs"
   ],
-  "size": "m"
+  "size": "m",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #503 at 000f9a6cfa16eaad4925035e7c508d687a1afbf5. analyze() takes a resolved ReaderProfile and no longer enumerates read-modes. native-projections stays behind reader-profile. Goldens byte-identical. npm test exit 0 on e136b43.",
+    "verifiedBy": "npm test exit 0 on e136b43; GitHub branch-name check passed on lira-347/orchestrator-phase-b at e6f0eaa; lead merged #503 at 000f9a6",
+    "commits": [
+      "000f9a6cfa16eaad4925035e7c508d687a1afbf5"
+    ]
+  },
+  "completedAt": "2027-01-01T21:04:54.090Z"
 }

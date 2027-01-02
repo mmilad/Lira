@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3f9-9706-7dd3-9b62-92cca4f40a66",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-362 keeps tools/ts_variant_evidence.mjs as the CLI and a logic-free re-export of ts_variant_evidence.mts. Callers tools/ts_variant_review.mjs, tools/ts_concept_navigation.mjs, test/api/typescript-variant-evidence.test.mjs and test/api/concept-navigation.test.mjs still import that path. The review file list still names tools/ts_variant_evidence.mjs. Successor mapping of the changed current blob stays in LIRA-351.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:17:59.430Z"
+}

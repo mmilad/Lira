@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { importDSL, emit, importTypeScript, importJSON } from "../../tools/bidirectional/index.mjs";
+import { importDSL, emit, importTypeScript, importJSON } from "../../tools/bidirectional/index.mts";
 import { preview, previewJSON } from "../../playground/preview.mjs";
 import { previewTypeScript } from "../../playground/typescript.mjs";
 import { examples } from "../../playground/examples.mjs";
-import { TARGETS } from "../../tools/emitters.mjs";
+import { TARGETS } from "../../tools/emitters.mts";
 
 const scripts = new URL("../lira_scripts/shared/", import.meta.url);
 

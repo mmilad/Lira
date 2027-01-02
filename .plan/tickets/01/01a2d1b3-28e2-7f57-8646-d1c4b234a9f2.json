@@ -11,7 +11,7 @@
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:49.282Z",
-  "updatedAt": "2027-01-01T14:53:27.361Z",
+  "updatedAt": "2027-01-01T23:01:35.676Z",
   "why": "A campaign that leaves stray .mjs will be copied from immediately.",
   "acceptance": [
     {
@@ -33,6 +33,10 @@
     {
       "text": "historical evidence paths may still mention .mjs",
       "met": false
+    },
+    {
+      "text": "allowJs is removed from the authoring tsconfig",
+      "met": false
     }
   ],
   "files": [
@@ -42,5 +46,11 @@
     "test",
     "package.json"
   ],
-  "size": "s"
+  "size": "s",
+  "todos": [
+    {
+      "text": "Remove allowJs from tsconfig after authored .mjs conversions",
+      "met": false
+    }
+  ]
 }

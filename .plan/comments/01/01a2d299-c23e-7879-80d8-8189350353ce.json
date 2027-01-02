@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d299-c23e-7879-80d8-8189350353ce",
+  "ticketId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "body": "Lead decision 2027-01-01: option 2. Extract helper and walker modules as strict .mts from the current import.mjs, typing only the new modules. The shrinking import.mjs residue is converted at the end of the split (last child or LIRA-348), not up front. Typing a 5602-line module before splitting yields one unreviewable PR; extracts give small typed units, and types come from their source of truth (api/ir.mts etc.), never redeclared. Precondition: the still-.mjs reader will import ./x.mts; serve, Node tests, typecheck and pack emit must handle a copied .mjs importing an .mts sibling, and packed output must only reference .mjs.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:53:41.822Z"
+}

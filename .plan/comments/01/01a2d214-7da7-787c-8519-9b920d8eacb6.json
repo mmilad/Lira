@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d214-7da7-787c-8519-9b920d8eacb6",
+  "ticketId": "01a2d1fe-fe23-7f30-b9d4-a14bc82849b9",
+  "body": "Team handoff | sync | Cursor | pending review | next: review PR into ts-source. Branch lira-366/sync-to-ts-source from ts-source 3814cbd. Cherry-picked the LIRA-366 checker, workflow, optional hook, docs and ticket records from develop 3bc7956/3618b51 without merging develop, so campaign plan records on ts-source stay intact. Checks: node tools/branch-name.mjs lira-366/sync-to-ts-source exit 0; node --test test/api/branch-name.test.mjs 3/3; node --test test/api/verification-gate.test.mjs 8/8.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:28:07.976Z"
+}

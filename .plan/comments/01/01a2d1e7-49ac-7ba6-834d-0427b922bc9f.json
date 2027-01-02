@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d1e7-49ac-7ba6-834d-0427b922bc9f",
+  "ticketId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "body": "Team handoff | implement | Claude | pending Codex batch | next: LIRA-337 playground serve transpile after 335/336 land. Branch and commit | ts-source 95c145e from origin/develop 91c1807 | first slice is repo tsconfig plus compileUnit isolation regression. Checks | focused isolation + typecheck + verification-gate tests pass. Blockers | none; campaign stays off develop until green.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T15:38:45.548Z"
+}

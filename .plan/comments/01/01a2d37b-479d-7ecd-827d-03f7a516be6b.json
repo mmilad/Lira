@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37b-479d-7ecd-827d-03f7a516be6b",
+  "ticketId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "body": "Reader split complete on ts-source through 6d86ac8 plus the import residue conversion on lira-381/import-residue-conversion at cbb3536. import.mts is the orchestrator. Helper and walker modules are named strict .mts files. Lead option 2 converted the residue after extraction, so the original before-extraction TypeScript commit criterion was superseded. import.mjs remains a compatibility re-export for pinned receipt gates.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:00:01.565Z"
+}

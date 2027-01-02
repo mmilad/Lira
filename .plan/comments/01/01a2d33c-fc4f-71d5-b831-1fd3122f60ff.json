@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d33c-fc4f-71d5-b831-1fd3122f60ff",
+  "ticketId": "01a2d313-d03b-717f-a622-930a917d6337",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-377 control-flow guards and loops.\nMerged PR #507 into ts-source at e2405ae09534a8ba7bb7ad62b4ede2e7ca86b52f. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:51:59.055Z"
+}

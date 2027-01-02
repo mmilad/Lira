@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2fb-60dd-7003-a655-7b30146edce5",
+  "ticketId": "01a2d1bd-d079-7350-a2bf-64ca20f3de8f",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-354 pull request. Branch lira-354/reader-strict at 0273871b3c2edf32af0d6121ef8a93d3645e9745. Strict-profile proofs moved out of analyze(). Goldens byte-identical. npm test exit 0. Do not merge from this checkout.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:40:19.421Z"
+}

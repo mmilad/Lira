@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2d2-43b8-7589-b7a3-b482d2248b20",
+  "ticketId": "01a2d1b2-efaa-792d-ace2-4bc65e13fbec",
+  "body": "PR #498 failed the repository branch-name check because its head was cursor/lira-343-reader-expressions-e53f. The same commits are on lira-343/reader-expressions at 4a6b85e13e51170c4b4f5118c30f6e7732834302. Review the pull request opened from that branch.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:55:24.984Z"
+}

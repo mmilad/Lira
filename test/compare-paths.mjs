@@ -1,9 +1,9 @@
 // Run from any checkout with "npm run compare:paths". This only generates text.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { reviewSource, normalizeIr } from "../tools/lira_parser.mjs";
-import { TARGETS } from "../tools/emitters.mjs";
-import { importDSL, importTypeScript, emit } from "../tools/bidirectional/index.mjs";
+import { reviewSource, normalizeIr } from "../tools/lira_parser.mts";
+import { TARGETS } from "../tools/emitters.mts";
+import { importDSL, importTypeScript, emit } from "../tools/bidirectional/index.mts";
 import { examples } from "../playground/examples.mjs";
 import { preview } from "../playground/preview.mjs";
 

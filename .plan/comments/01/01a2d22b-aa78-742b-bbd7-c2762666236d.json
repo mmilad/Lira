@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d22b-aa78-742b-bbd7-c2762666236d",
+  "ticketId": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "body": "Lead 2027-01-01: LIRA-336 stays open only for allowJs removal before LIRA-353. Policy, tsconfig, typecheck and @types/node are in. Removed the LIRA-336→LIRA-340 block so the first api conversion can follow that completed slice. Other LIRA-336 blocks on 341/348/350/355/356 stay until those tickets are next.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:53:26.776Z"
+}

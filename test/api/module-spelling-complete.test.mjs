@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {convert,roundTrip} from '@mmilad/lira/typescript';
-import {moduleTokenValue} from '../../tools/bidirectional/module-spelling.mjs';
-import {importTypeScript,serializeIR,importJSON,emit} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
-import {printDSL} from '../../tools/bidirectional/dsl.mjs';
+import {moduleTokenValue} from '../../tools/bidirectional/module-spelling.mts';
+import {importTypeScript,serializeIR,importJSON,emit} from '../../tools/bidirectional/index.mts';
+import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
+import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const spellings=[['./missing.js',"'./missing.js'"],['./foo.test',"'./foo.test'"],['pkg',"'pkg'"],['@scope/pkg',"'@scope/pkg'"],['pkg',"'p\\x6bg'"],['pkg','"p\\u006bg"'],['pkg',"'p\\u{6b}g'"],['pkg',"'p\\\r\nkg'"],['😀',"'\\u{1f600}'"],['😀',"'\\ud83d\\ude00'"],['a\'b',"'a\\'b'"],['a"b','"a\\\"b"'],['a\\b',"'a\\\\b'"],['a\t',"'a\\t'"],['ab',"'a\\b'".replace('\\b','\\\nb')]];
 // Native project diagnostics compare real compiler output; supplied files are

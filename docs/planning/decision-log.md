@@ -426,11 +426,52 @@ Accepted 2026-12-18 for LIRA-17. Use the [conversion contract](../conversion-api
 
 ## D050 — Check the runtime incrementally
 
-Accepted 2026-12-18 for LIRA-18. Maintain discriminated IR unions in api/ir.d.mts. Use strict TypeScript checking on selected JavaScript modules. The expression renderer uses an exhaustive switch. A test extends the union in memory and requires a compile error at the missing branch. No fixture output changes.
+- **Status**: superseded
+- **Scope**: project
+- **Date**: 2026-12-18
+- **Decision**: Accepted 2026-12-18 for LIRA-18. Maintain discriminated IR unions in api/ir.d.mts. Use strict TypeScript checking on selected JavaScript modules. The expression renderer uses an exhaustive switch. A test extends the union in memory and requires a compile error at the missing branch. No fixture output changes.
 
 Declaration files alone can drift away from runtime behavior. The pilot checks the real visitor while preserving direct ESM execution in Node and the browser worker. A full TypeScript source migration would require JS emission for browsers, generated package assets and either a build or a second authoring path. These costs can wait. Ship declarations next to the JS modules and verify the installed consumer.
 
 Extend checking in order to the operations visitor, statement emitters, source adapter and parser. Keep negative type controls alongside runtime goldens. Revisit emitting JS from TypeScript when several modules need the same annotations or the package needs a build for another reason.
+- **Rationale**: The incremental declaration-file path kept Node and the playground worker on authored ESM with no emit, at the cost of a second hand-written type surface.
+- **Follow-up**: Superseded by **D130** after milad accepted LIRA-333 on 2027-01-01. Keep the missing-variant compile-error control. Authoring, pack emit and playground serve now follow D130.
+
+## D130 — Author Lira in TypeScript and emit for pack and serve
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-01
+- **Decision**: Lira is authored as TypeScript. Source modules use `.mts` with explicit `.mts` specifiers. The repository `tsconfig.json` typechecks Lira and never feeds `compileUnit` or `resolveProject`. Packed artifacts are staged emit of `.mjs` plus generated `.d.mts` through an explicit pack script, with no prepack hook and no committed generated JavaScript. Local playground serve transpiles TypeScript in memory so a manual build is unnecessary. The isolated input compiler host stays frozen: user TypeScript is still compiled as virtual `input.ts` with the pinned ES2022 library only. Campaign work lands on `ts-source`; `develop` receives one campaign pull request after `npm test`, package, playground and typecheck pass. GitHub exact integration stays `workflow_dispatch` (LIRA-364). No npm publish during the campaign.
+- **Rationale**: milad accepted LIRA-333 on 2027-01-01. D050 deferred a TypeScript source migration because emit, pack and a second authoring path looked more expensive than hand-written declarations. Those declarations can drift from runtime, and the repository now needs one typed source of truth. On-the-fly serve emit and staged pack emit replace D050's no-emit constraint without changing how foreign TypeScript is parsed.
+- **Follow-up**: LIRA-336 still records the written `.mts` specifier policy and `@types/node` verification-gate succession. LIRA-337 owns serve transpile. LIRA-338 owns pack emit. LIRA-340 is the first public `.mts` conversion. LIRA-352 updates architecture and conversion docs. Keep `compiler.mjs` input-host options unchanged.
+
+## D131 — Reader residue stays temporary and blocks allowJs removal
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-01
+- **Decision**: `tools/bidirectional/import.mjs` and `tools/bidirectional/reader-strict-proofs.mjs` are temporary reader residue under LIRA-341 option 2. `reader-strict-proofs.mjs` is not a permanent JavaScript exception. LIRA-353 gets no allowlist entry for it. When the residue is converted, `reader-strict-proofs.mjs` becomes several strict `.mts` modules split by proof family, not one large file.
+- **Rationale**: Lead decision 2027-01-01 after LIRA-354. Keeping the 2500-line proof module as JavaScript unblocked the extract, but a permanent exception would leave authored JavaScript in the reader and break the small-files rule.
+- **Follow-up**: Convert the remaining `import.mjs` residue and split `reader-strict-proofs.mjs` by proof family before LIRA-353 removes `allowJs`. LIRA-348 remains the mechanical tools conversion and does not absorb this split.
+
+## D132 — The import.mjs re-export is temporary and blocks the authored-mjs ban
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-01
+- **Decision**: `tools/bidirectional/import.mjs` may remain for now as a compatibility re-export of `import.mts`. It contains no logic. Pinned receipt gates still import that historical path and must keep working. Like `reader-strict-proofs.mjs`, it is not a permanent exception. LIRA-353 gets no allowlist entry for it, and the re-export must not grow.
+- **Rationale**: Lead decision 2027-01-01 after #512. Deleting the historical path would break pinned gate blobs. Keeping logic in that file would recreate the reader residue.
+- **Follow-up**: Before the `.mjs` ban, the gates have to be resolved. Either they import the staged sibling or the generated output, or they get re-pinned with their own decision entry.
+
+## D133 — Modules over about 400 lines are split by responsibility
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-01
+- **Decision**: Every authored module over about 400 lines is split by responsibility. KEEP is allowed only with a concrete technical reason recorded here, such as a pinned or frozen gate blob that must stay byte-identical. Cohesive ownership, or the fact that two files already have separate owners, is not enough. Separate owners may still be split internally. `tools/semantics/flow.mjs` and `tools/semantics/init_order.mjs` stay KEEP because each is already under that limit and owns one helper. No audited module over about 400 lines is KEEP: none of those current files is a frozen gate blob. Historical receipt pins name old commits and do not freeze the current tree. `tools/ts_variant_review.mjs` checks the blob of the commit under review, so a later split can be re-pinned through LIRA-351.
+- **Rationale**: Lead review of #513 on 2027-01-01. The first LIRA-355 audit kept `lira_semantics.mjs`, `ts_variant_evidence.mjs`, `native-project.mjs` and `project.mjs`, and left out other oversized reader modules. That contradicted the small-file rule.
+- **Follow-up**: LIRA-356 through LIRA-362 and the new split tickets carry the revised audit. LIRA-348 converts remaining modules only after those splits, except a file the audit leaves as a plain conversion.
 
 ## D051 — Validate data at the public boundary
 

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d380-d2b1-74c3-a666-3289c74849ae",
+  "ticketId": "01a2d1d5-6f06-7d12-910e-7958fc648377",
+  "body": "Revised audit 2027-01-01 after lead review of #513. tools/semantics/flow.mjs (36) and init_order.mjs (104) are KEEP: each is under about 400 lines and owns one helper. lira_semantics.mjs (1578) is SPLIT. Seams: type algebra (mentions, substitute, mismatch, display, recursiveAlias, standard methods); binding and scope checks (declare, reserved, visit); expression typing (typeOf); statement checking inside checkPass. Public checkBindings and displayType stay. The checker stays out of emitters and the DSL printer.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:06:04.849Z"
+}

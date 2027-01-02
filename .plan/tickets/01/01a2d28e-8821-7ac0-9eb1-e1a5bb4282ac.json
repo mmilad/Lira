@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d28e-8821-7ac0-9eb1-e1a5bb4282ac",
+  "number": 372,
+  "title": "Guard checkout npm pack with PACK.md and staged pack:package",
+  "kind": "task",
+  "description": "# Before\nRoot package.json files lists api/*.mjs and tools/*.mjs. After the TypeScript conversion a checkout npm pack silently produces a tarball with no api/ files.\n\n# After\nRoot files contains only PACK.md, which points to npm run emit:package. emit-package writes the real allowlist into .pack/package.json. npm run pack:package emits then packs .pack. test:package fails if a checkout pack contains tools/*.mjs. No prepack or other npm lifecycle hooks. Pinned NPM_SCRIPTS stay unchanged.\n\n# Why\nLead decision 2027-01-01 accepted this non-hook guard.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "why": "A checkout npm pack still succeeds and ships tools without the public API. Without a prepack hook, the root files allowlist must make that tarball obviously incomplete.",
+  "acceptance": [
+    {
+      "text": "Checkout npm pack includes PACK.md and no tools/*.mjs",
+      "met": true
+    },
+    {
+      "text": "emit-package writes the real files allowlist into .pack/package.json",
+      "met": true
+    },
+    {
+      "text": "npm run pack:package emits and packs the staged tree",
+      "met": true
+    },
+    {
+      "text": "No prepack or other lifecycle hook",
+      "met": true
+    },
+    {
+      "text": "Pinned npm test scripts stay unchanged",
+      "met": true
+    }
+  ],
+  "files": [
+    "package.json",
+    "PACK.md",
+    "tools/emit-package.mjs",
+    "test/package.test.mjs",
+    "README.md",
+    "docs/conversion-api.md"
+  ],
+  "size": "s",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T18:41:26.049Z",
+  "updatedAt": "2027-01-01T18:53:41.231Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged PR #493 into ts-source at 5ff31ca. Checkout pack ships PACK.md. npm still adds the declared bin tools/lira.mjs. emit-package writes the real allowlist into .pack/package.json. npm run pack:package packs the staged tree. No lifecycle hook. Pinned npm test scripts unchanged.",
+    "commits": [
+      "5ff31cad3f960c02c6d47fdec2a71ccbac8de0e7"
+    ]
+  },
+  "completedAt": "2027-01-01T18:53:41.231Z"
+}

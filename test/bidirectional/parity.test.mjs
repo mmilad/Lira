@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import ts from "typescript";
-import { emit, importDSL } from "../../tools/bidirectional/index.mjs";
+import { emit, importDSL } from "../../tools/bidirectional/index.mts";
 
 // Only execute the fixed source and harnesses in this file. Never pass external
 // text to these helpers. JSON preserves the observable values across processes.

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2fe-c895-7017-957b-d3ac956d16ad",
+  "ticketId": "01a2d1bd-d079-7350-a2bf-64ca20f3de8f",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-347 phase B.\nMerged PR #502 into ts-source at 2bf17ddbebcffb57267d9e24b794c5cdff042ff7. Label batch-review-pending.\nLead decision 2027-01-01: reader-strict-proofs.mjs stays JavaScript for now and counts as reader residue under LIRA-341 option 2. It is not a permanent exception. It blocks LIRA-353, which gets no allowlist entry for it. When converted it becomes several strict .mts modules split by proof family, not one large file.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:44:02.581Z"
+}

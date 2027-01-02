@@ -3,13 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {convert} from '@mmilad/lira/typescript';
-import {importTypeScript,roundTrip,serializeIR,importJSON,emit,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,roundTrip,serializeIR,importJSON,emit,operations} from '../../tools/bidirectional/index.mts';
 import {nativeCatchPatternReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {emitPython,emitTypeScript} from '../../tools/emitters.mjs';
-import {printDSL} from '../../tools/bidirectional/dsl.mjs';
+import {emitPython,emitTypeScript} from '../../tools/emitters.mts';
+import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {compileUnit} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
+import {ts} from '../../tools/bidirectional/platform.mts';
 
 const source='export function run(value:any){try{throw value;}catch({message}:any){return message;}}';
 const strict={sourceTrivia:'preserve'},root='/body/0/body/0',p=root+'/catch/pattern',c=root+'/catch';

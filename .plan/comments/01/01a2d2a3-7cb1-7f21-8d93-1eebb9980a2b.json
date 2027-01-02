@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2a3-7cb1-7f21-8d93-1eebb9980a2b",
+  "ticketId": "01a2d1b2-dde4-7f53-828f-ec1bb7200cde",
+  "body": "Team handoff | implement | Claude | pending review | next: extract type modeling into a strict .mts module. Goldens must stay byte-identical. Stacked on LIRA-346 until that PR merges.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:04:19.377Z"
+}

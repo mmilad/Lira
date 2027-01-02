@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d28e-64be-769c-a4d2-472797d8fdab",
+  "ticketId": "01a2d1b2-7253-77fe-9954-149676e854ec",
+  "body": "Lead decision 2027-01-01: close LIRA-336 on its met tsconfig acceptance. allowJs removal moves to LIRA-353. Blocks on LIRA-341, LIRA-348 and LIRA-355 are removed so the reader split is unblocked.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:41:16.990Z"
+}

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d314-1d37-7dd9-ba5f-ce778fc605d0",
+  "number": 379,
+  "title": "Extract overload and predicate proofs",
+  "kind": "task",
+  "description": "# Before\nOverload groups, direct else-if, overload guards, returns, assignments, arrow arguments and predicate instanceof remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "Overload groups, guards, returns, assignments, arrow arguments and predicate instanceof share overload/predicate owners.",
+  "acceptance": [
+    {
+      "text": "Overload and predicate proofs live outside reader-strict-proofs.mjs",
+      "met": true
+    },
+    {
+      "text": "no new module exceeds about 400 lines",
+      "met": true
+    },
+    {
+      "text": "existing strict tests pass and goldens stay byte-identical",
+      "met": true
+    }
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T21:07:20.503Z",
+  "updatedAt": "2027-01-01T22:26:25.559Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #510 at 72e26de1831826621367285b26aa6ab98dc8a1e6. Overload proofs live in reader-strict-overloads.mts and reader-strict-overload-sites.mts. Predicate proofs live in reader-strict-predicates.mts. reader-strict-proofs.mjs shrunk to 314 lines. Goldens byte-identical. npm test exit 0 on f37193d.",
+    "verifiedBy": "npm test exit 0 on f37193d; GitHub branch-name check passed on lira-379/strict-overload-predicate-proofs at efd6002; lead merged #510 at 72e26de",
+    "commits": [
+      "72e26de1831826621367285b26aa6ab98dc8a1e6"
+    ]
+  },
+  "completedAt": "2027-01-01T22:26:25.217Z"
+}

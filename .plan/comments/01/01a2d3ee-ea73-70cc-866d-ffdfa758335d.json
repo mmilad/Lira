@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3ee-ea73-70cc-866d-ffdfa758335d",
+  "ticketId": "01a2d1d5-8fe5-7a83-949b-7dc52a749c03",
+  "body": "LIRA-361 implementation on lira-361/keywords-split at 7eeef78. keywords-walk.mts owns IR keyword traversal. keywords-policy.mts owns SHARED, LANGUAGE_KEYWORDS, WRITERS, PLUGINS, blockers, blockerIssues and keywordReport. keywords.mts is the public entry. keywords.mjs stays as a compatibility re-export. concepts-1.12. npm run typecheck, npm test and npm run test:package passed on 7eeef78. Do not merge.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:06:19.891Z"
+}

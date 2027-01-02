@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d28e-624c-71ee-bd7e-0598467fc813",
+  "ticketId": "01a2d1b2-a87f-783a-a1e3-30b408c83ece",
+  "body": "Merged PR #492 into ts-source at 8ab1d29. No authored api/*.d.mts. Staged pack emits generated public .d.mts. Installed consumers typecheck in test:package. IR exhaustiveness reads api/ir.mts.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:41:16.364Z"
+}

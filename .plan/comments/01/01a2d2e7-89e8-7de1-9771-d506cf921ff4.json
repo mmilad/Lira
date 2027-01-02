@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2e7-89e8-7de1-9771-d506cf921ff4",
+  "ticketId": "01a2d1b2-f534-7ad4-b9aa-ab22f031001a",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-345 pull request. Branch lira-345/reader-declarations at a49b8edc4e5175b9ee83866495ec7b6b3385ccfc. Extracted declaration, import and export walkers into reader-declarations.mts. Goldens byte-identical. npm test exit 0. Do not merge from this checkout.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T20:18:39.208Z"
+}

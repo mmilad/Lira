@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d33c-11ee-7ab6-84ce-7d9ee22a2ca4",
+  "ticketId": "01a2d313-d03b-717f-a622-930a917d6337",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-376 pull request. Do not merge until the branch check is green.\nBranch lira-376/strict-call-site-arrows at cdb947155b0bed50a06997d378ff409fd3a87151. Ordinary, object-record, and object-predicate arrow proofs live in reader-strict-call-arrows.mts (259 lines). Comparator and each arrow proofs live in reader-strict-callback-arrows.mts (190 lines). reader-strict-proofs.mjs shrunk from 1770 to 1415 lines. Goldens byte-identical. npm run typecheck exit 0. npm test exit 0 on cdb9471.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:50:59.054Z"
+}

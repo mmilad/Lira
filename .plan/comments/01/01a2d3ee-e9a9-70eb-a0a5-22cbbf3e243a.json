@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3ee-e9a9-70eb-a0a5-22cbbf3e243a",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-361 keeps tools/keywords.mjs as a logic-free re-export of keywords.mts. Pinned fixtures still import that path: test/api/for-loops.test.mjs, test/api/indexed-keyof.test.mjs, test/bidirectional/core.test.mjs, test/api/callable-signatures.test.mjs, test/api/overload-signatures.test.mjs, test/api/generic-classes.test.mjs, test/api/native-expressions.test.mjs. tools/ts_project_gate.mjs also imports keywords.mjs and was left unchanged.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:06:19.689Z"
+}

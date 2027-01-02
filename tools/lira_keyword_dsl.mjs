@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { reviewSource, normalizeIr, parseExpression } from "./lira_parser.mjs";
+import { reviewSource, normalizeIr, parseExpression } from "./lira_parser.mts";
 
 function readCaseLegalFlag(caseMdPath) {
   const text = fs.readFileSync(caseMdPath, "utf8");

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
-import { importTypeScript, importJSON, serializeIR, operations } from "../../tools/bidirectional/index.mjs";
+import { importTypeScript, importJSON, serializeIR, operations } from "../../tools/bidirectional/index.mts";
 import { fingerprint } from "../../tools/bidirectional/compiler.mjs";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 import { checkManifest, loadSlice, measureSlice } from "../../tools/ts_project_gate.mjs";

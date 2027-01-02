@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3bf-ab1f-7a52-95ef-891dc8262a04",
+  "ticketId": "01a2d1d5-5e83-7c3e-8f0f-2cfc5382d2dc",
+  "body": "LIRA-358 implementation on lira-358/emitters-split at c5a828a. TypeScript emission, Python emission, and shared helpers/tracing are separate strict .mts modules, each under 400 lines. Public emitTypeScript, emitPython, TARGETS and traceEmission names stay. emitters.mjs is a logic-free re-export because pinned fixtures still import that path; recorded on LIRA-353. concepts-1.9 records the ownership change. npm run typecheck and npm test passed on c5a828a.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T00:14:43.487Z"
+}

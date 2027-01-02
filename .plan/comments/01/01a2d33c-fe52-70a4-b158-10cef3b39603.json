@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d33c-fe52-70a4-b158-10cef3b39603",
+  "ticketId": "01a2d313-ebb1-7037-91dc-31b10073bef0",
+  "body": "Team handoff | implement | Claude | pending review | next: extract control-flow guard and loop proofs to strict .mts modules. Do not merge until lead review.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:51:59.570Z"
+}

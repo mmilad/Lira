@@ -90,7 +90,11 @@ test("loopback server serves the application and only its static dependencies", 
   const base = "http://127.0.0.1:" + server.address().port;
   const html = await fetch(base);
   assert.equal(html.status, 200);
-  assert.match(html.headers.get("content-security-policy"), /connect-src 'none'/);
+  const csp = html.headers.get("content-security-policy");
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /connect-src 'none'/);
+  assert.doesNotMatch(csp, /unsafe-eval/);
+  assert.doesNotMatch(fs.readFileSync(new URL("./browser/playground.browser.test.mjs", import.meta.url), "utf8"), /page\.waitForFunction/);
   const markup = await html.text();
   assert.equal(markup.match(/type="radio"/g).length, 4);
   assert.match(markup, /<textarea/);
@@ -110,16 +114,59 @@ test("loopback server serves the application and only its static dependencies", 
     const file = join(dir, new URL(url).pathname);
     fs.mkdirSync(dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
-    for (const [, ref] of text.matchAll(/(?:from |await import\()"([^"]+\.mjs)"/g)) {
+    for (const [, ref] of text.matchAll(/(?:from |await import\()"([^"]+\.m[jt]s)"/g)) {
       await check(new URL(ref, url).href);
     }
   }
   for (const [, ref] of markup.matchAll(/(?:href|src)="(\/playground\/[^"]+)"/g)) await check(base + ref);
   await check(base + "/playground/worker.mjs");
   assert.ok(seen.has(base + "/tools/lira_parser.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-helpers.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-types.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-profile.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-expressions.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-statements.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-declarations.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-finish.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-nested-binders.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-helpers.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-expressions.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-primitive-sites.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-returned-arrows.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-block-arrows.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-call-arrows.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-callback-arrows.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-guards.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-loops.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-else-children.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-list-grouping.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-overloads.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-predicates.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-strict-overload-sites.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-projections.mjs"));
+  assert.ok(seen.has(base + "/tools/bidirectional/reader-bindings.mjs"));
+  assert.equal((await fetch(base + "/tools/bidirectional/missing-reader.mjs")).status, 404);
+  const servedImport = await (await fetch(base + "/tools/bidirectional/import.mjs")).text();
+  assert.match(servedImport, /from ["']\.\/reader-helpers\.mjs["']/);
+  const servedBindings = await (await fetch(base + "/tools/bidirectional/reader-bindings.mjs")).text();
+  assert.match(servedBindings, /from ["']\.\/reader-types\.mjs["']/);
+  assert.equal(servedBindings.includes(": any"), false);
+  assert.match(servedImport, /from ["']\.\/reader-expressions\.mjs["']/);
+  assert.match(servedImport, /from ["']\.\/reader-statements\.mjs["']/);
+  assert.match(servedImport, /from ["']\.\/reader-declarations\.mjs["']/);
+  assert.match(servedImport, /from ["']\.\/reader-strict\.mjs["']/);
+  assert.match(servedImport, /from ["']\.\/reader-projections\.mjs["']/);
+  assert.match(servedImport, /from ["']\.\/reader-bindings\.mjs["']/);
+  assert.doesNotMatch(servedImport, /native-projections/);
+  assert.doesNotMatch(servedImport, /reader-(helpers|types|expressions|statements|declarations|strict|projections|bindings)\.mts/);
+  assert.equal(servedImport.includes(": string"), false);
+  const servedHelpers = await (await fetch(base + "/tools/bidirectional/reader-helpers.mjs")).text();
+  assert.match(servedHelpers, /export function syntaxOf/);
+  assert.equal(servedHelpers.includes(": Node"), false);
   // Execute the actual served modules in isolation from node_modules.
   const served = path => import(pathToFileURL(join(dir, path)));
-  const { convert: readPython } = await served("api/python.mjs");
+  const { convert: readPython } = await served("api/python.mts");
   const converted = readPython({ from: "py", source: "def ok(x: bool) -> bool: return x" }, { target: "ts" });
   assert.match(converted.files[0].code, /function ok/);
   const { compileUnit } = await served("tools/bidirectional/compiler.mjs");
@@ -133,6 +180,12 @@ test("loopback server serves the application and only its static dependencies", 
   assert.deepEqual(browser.previewTypeScript(source), previewTypeScript(source));
   assert.equal((await fetch(base + "/package.json")).status, 404);
   assert.equal((await fetch(base, { method: "POST" })).status, 404);
+  const probe = await fetch(base + "/playground/mts-probe.mjs");
+  assert.equal(probe.status, 200);
+  assert.match(probe.headers.get("content-type"), /text\/javascript/);
+  const probeJs = await probe.text();
+  assert.match(probeJs, /export const n = 1/);
+  assert.equal(probeJs.includes(": number"), false);
 });
 
 test("TypeScript and both JSON profiles round-trip through real Lira words", () => {
@@ -237,6 +290,6 @@ test("the page itself never loads an optional parser", () => {
     }
   })(new URL("../playground/app.mjs", import.meta.url));
   const loaded = name => [...seen].some(path => path.endsWith(name));
-  assert.ok(loaded("/api/plugin-host.mjs"));
-  for (const name of ["/api/typescript.mjs", "/api/python.mjs", "/bidirectional/import.mjs", "/bidirectional/python.mjs", "/bidirectional/platform.mjs"]) assert.equal(loaded(name), false, name);
+  assert.ok(loaded("/api/plugin-host.mts") || loaded("/api/plugin-host.mjs"));
+  for (const name of ["/api/typescript.mjs", "/api/python.mts", "/bidirectional/import.mjs", "/bidirectional/python.mts", "/bidirectional/platform.mts"]) assert.equal(loaded(name), false, name);
 });

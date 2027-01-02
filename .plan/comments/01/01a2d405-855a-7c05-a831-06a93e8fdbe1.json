@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d405-855a-7c05-a831-06a93e8fdbe1",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-382 keeps tools/bidirectional/native-projections.mjs as a logic-free re-export of native-projections.mts. The pinned fixture test/api/generic-classes.test.mjs blob 74ef494bbf5851288ce99f00d4e5a11b1a8364e2 and tools/ts_project_gate.mjs still import that historical path.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:31:01.338Z"
+}

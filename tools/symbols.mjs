@@ -1,4 +1,4 @@
-import { bindingLeaves } from "./bidirectional/binding-leaves.mjs";
+import { bindingLeaves } from "./bidirectional/binding-leaves.mts";
 
 // Stable symbol ids (LIRA-75). An IR path changes when anything is inserted
 // above a node; a symbol id changes only when the symbol or one of its

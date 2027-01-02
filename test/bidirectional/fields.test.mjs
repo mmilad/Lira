@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { emitPython, emitTypeScript } from "../../tools/emitters.mjs";
+import { emitPython, emitTypeScript } from "../../tools/emitters.mts";
 import { compileUnit } from "../../tools/bidirectional/compiler.mjs";
 
 // Only execute the fixed, reviewed Account fixture.
@@ -25,7 +25,7 @@ assert a.ping() == 'ok' and a.name == 'anon' and Account.version == 1
 });
 
 test("TS source omission retains its implicit-any diagnostic", async () => {
-  const { roundTrip } = await import("../../tools/bidirectional/index.mjs");
+  const { roundTrip } = await import("../../tools/bidirectional/index.mts");
   const result = roundTrip("class Account { private secret; }");
   assert.ok(result.ok);
   assert.match(result.code, /private secret;/);

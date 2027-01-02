@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d352-3b10-7cd7-aaa3-4e171bd9fee5",
+  "ticketId": "01a2d314-04fe-7675-8651-7ee0d55ccbd8",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: LIRA-379 overloads and predicates.\nMerged PR #509 into ts-source at 81e729452e2f250a32f4f5daa876a953243ef830. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:15:11.376Z"
+}

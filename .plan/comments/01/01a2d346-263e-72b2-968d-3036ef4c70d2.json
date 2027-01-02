@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d346-263e-72b2-968d-3036ef4c70d2",
+  "ticketId": "01a2d313-ebb1-7037-91dc-31b10073bef0",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-377 pull request. Do not merge until the branch check is green.\nBranch lira-377/strict-control-flow-proofs at 8bb289ab0b61fd55fd9499c80723e93b4771b4a8. Unbraced-then, boolean-guard, and compound boolean-return proofs live in reader-strict-guards.mts (276 lines). Bare bitwise and while-condition proofs live in reader-strict-loops.mts (156 lines). reader-strict-proofs.mjs shrunk from 1415 to 1067 lines. Goldens byte-identical. npm run typecheck exit 0. npm test exit 0 on 8bb289a.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:01:59.614Z"
+}

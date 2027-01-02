@@ -25,6 +25,9 @@
     "test:sdk-conformance": "node test/sdk-conformance.mjs",
     "test:soundness": "node --test test/soundness.test.mjs",
     "test:keywords": "node --test test/keywords.test.mjs",
+    "typecheck": "node ./node_modules/typescript/lib/tsc.js -p tsconfig.json --pretty false",
+    "emit:package": "node tools/emit-package.mjs",
+    "pack:package": "node tools/emit-package.mjs --pack",
     "report:keywords": "node tools/keyword_report.mjs --write",
     "verify:integration": "node tools/verification-gate.mjs"
   },
@@ -34,39 +37,27 @@
   },
   "exports": {
     ".": {
-      "types": "./api/index.d.mts",
-      "import": "./api/index.mjs"
+      "types": "./api/index.mts",
+      "import": "./api/index.mts"
     },
     "./plugin": {
-      "types": "./api/plugin.d.mts",
-      "import": "./api/plugin.mjs"
+      "types": "./api/plugin.mts",
+      "import": "./api/plugin.mts"
     },
     "./python": {
-      "types": "./api/python.d.mts",
-      "import": "./api/python.mjs"
+      "types": "./api/python.mts",
+      "import": "./api/python.mts"
     },
     "./typescript": {
-      "types": "./api/typescript.d.mts",
-      "import": "./api/typescript.mjs"
+      "types": "./api/typescript.mts",
+      "import": "./api/typescript.mts"
     }
   },
   "bin": {
     "lira": "./tools/lira.mjs"
   },
   "files": [
-    "api/*.mjs",
-    "api/*.d.mts",
-    "tools/lira.mjs",
-    "tools/emitters.mjs",
-    "tools/lira_parser.mjs",
-    "tools/lira_semantics.mjs",
-    "tools/semantics/*.mjs",
-    "tools/keywords.mjs",
-    "tools/project.mjs",
-    "tools/symbols.mjs",
-    "tools/bidirectional/*.mjs",
-    "docs/conversion-api.md",
-    "docs/ir-contract.md"
+    "PACK.md"
   ],
   "license": "MIT",
   "engines": {
@@ -75,5 +66,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mmilad/Lira.git"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5"
   }
 }

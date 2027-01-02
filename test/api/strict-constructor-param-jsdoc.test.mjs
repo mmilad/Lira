@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {convert,compile,roundTrip} from '@mmilad/lira/typescript';
-import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
+import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {compilerDocAttachments,sourceDirectives} from '../../tools/bidirectional/ts-source-trivia.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {compilerDocAttachments,sourceDirectives} from '../../tools/bidirectional/ts-source-trivia.mts';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
+import {ts} from '../../tools/bidirectional/platform.mts';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'},profile='parameter-property-nested-binders-v1',span=(n,file)=>({start:n.getStart(file),end:n.end}),owner=(i,j)=>`/body/${i}/members/${j}/params`;
 function keep(source){const r=roundTrip(source,undefined,strict);assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);assert.deepEqual(fingerprint(r.before.diagnostics),fingerprint(r.after.diagnostics));assert.deepEqual(triviaAstShape(compileUnit(source).file),triviaAstShape(compileUnit(r.code).file));return r;}

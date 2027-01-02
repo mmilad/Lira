@@ -12,7 +12,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
-import { importTypeScript } from "../../tools/bidirectional/index.mjs";
+import { importTypeScript } from "../../tools/bidirectional/index.mts";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 
 const read = source => {

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d313-ebb1-7037-91dc-31b10073bef0",
+  "number": 377,
+  "title": "Extract control-flow guard and loop proofs",
+  "kind": "task",
+  "description": "# Before\nBoolean guards, compound boolean returns, unbraced then, while conditions and bare bitwise sites remain inside reader-strict-proofs.mjs.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs shrinks. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: convert proof families in order.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "Boolean guards, compound returns, unbraced then, while conditions and bitwise sites are control-flow proofs.",
+  "acceptance": [
+    {
+      "text": "Control-flow guard and loop proofs live outside reader-strict-proofs.mjs",
+      "met": true
+    },
+    {
+      "text": "no new module exceeds about 400 lines",
+      "met": true
+    },
+    {
+      "text": "existing strict tests pass and goldens stay byte-identical",
+      "met": true
+    }
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T21:07:07.825Z",
+  "updatedAt": "2027-01-01T22:04:06.048Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #508 at f51f1032f202ffda5f9ac2867e42bec1394854de. Control-flow guard and loop proofs live in reader-strict-guards.mts and reader-strict-loops.mts. reader-strict-proofs.mjs shrunk to 1067 lines. Goldens byte-identical. npm test exit 0 on 8bb289a.",
+    "verifiedBy": "npm test exit 0 on 8bb289a; GitHub branch-name check passed on lira-377/strict-control-flow-proofs at bc8471f; lead merged #508 at f51f103",
+    "commits": [
+      "f51f1032f202ffda5f9ac2867e42bec1394854de"
+    ]
+  },
+  "completedAt": "2027-01-01T22:04:05.688Z"
+}

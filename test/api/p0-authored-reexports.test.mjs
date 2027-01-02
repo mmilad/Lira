@@ -11,7 +11,7 @@ import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {compareNativeImports,resolveProject} from '@mmilad/lira/typescript';
-import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit} from '../../tools/bidirectional/compiler.mjs';
 
 const compiler={module:'NodeNext',moduleResolution:'NodeNext',strict:true,target:'ES2022',verbatimModuleSyntax:true};

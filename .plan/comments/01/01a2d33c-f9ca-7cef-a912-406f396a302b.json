@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d33c-f9ca-7cef-a912-406f396a302b",
+  "ticketId": "01a2d313-d03b-717f-a622-930a917d6337",
+  "body": "Merged in PR #507 at e2405ae09534a8ba7bb7ad62b4ede2e7ca86b52f. Call-site arrow proofs live in reader-strict-call-arrows.mts and reader-strict-callback-arrows.mts. reader-strict-proofs.mjs shrunk to 1415 lines. Goldens byte-identical. npm test exit 0 on cdb9471.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:51:58.410Z"
+}

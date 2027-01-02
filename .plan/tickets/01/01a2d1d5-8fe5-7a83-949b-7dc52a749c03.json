@@ -5,9 +5,11 @@
   "title": "Split keyword traversal from registry and target blockers",
   "kind": "task",
   "description": "# Before\nOne module walks IR for keywords and computes per-target blockers.\n\n# After\nSplit walk from policy/report, or KEEP if they share one table by necessity.\n\n# Why\nDot domain audit candidate.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "keywords.mjs (~701) mixes IR keyword traversal with registry/capabilities and target blockers.",
@@ -26,5 +28,7 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:23.877Z",
-  "updatedAt": "2027-01-01T15:19:23.877Z"
+  "updatedAt": "2027-01-02T01:17:59.170Z",
+  "assignee": null,
+  "completedAt": "2027-01-02T01:17:58.844Z"
 }

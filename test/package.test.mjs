@@ -25,16 +25,24 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     return dir;
   };
   const out = temp();
-  const pack = (...args) => JSON.parse(node(root, npm, "pack", "--json", "--ignore-scripts",
+  node(root, "tools/emit-package.mjs");
+  const pack = (...args) => JSON.parse(node(join(root, ".pack"), npm, "pack", "--json", "--ignore-scripts",
     "--pack-destination", out, ...args))[0];
   const dry = pack("--dry-run");
   const actual = pack();
   const tarball = join(out, actual.filename);
   assert.deepEqual(actual.files, dry.files);
   for (const { path } of actual.files) {
-    assert.match(path, /^(LICENSE|README\.md|package\.json|api\/[\w-]+\.(mjs|d\.mts)|tools\/(bidirectional\/[\w-]+|semantics\/[\w-]+|emitters|keywords|lira|lira_parser|lira_semantics|project|symbols)\.mjs|docs\/(ir-contract|conversion-api)\.md)$/);
+    assert.match(path, /^(LICENSE|README\.md|package\.json|api\/[\w-]+\.(mjs|d\.mts)|tools\/(bidirectional\/[\w-]+|semantics\/[\w-]+|emitters|emitter-[\w-]+|keywords|keywords-[\w-]+|lira|lira_parser|parser-[\w-]+|lira_semantics|semantics-[\w-]+|project|project-[\w-]+|symbols)\.mjs|docs\/(ir-contract|conversion-api)\.md)$/);
   }
   t.diagnostic([process.version, actual.filename, actual.entryCount, actual.integrity].join(" "));
+  assert.ok(actual.files.some(file => file.path === "api/plugin.mjs"));
+  assert.ok(actual.files.some(file => file.path === "api/plugin.d.mts"));
+  const checkout = JSON.parse(node(root, npm, "pack", "--json", "--ignore-scripts", "--dry-run", "--pack-destination", out))[0];
+  assert.equal(checkout.files.some(file => file.path === "PACK.md"), true);
+  // npm pack always includes the declared bin. Other tools/*.mjs must stay out.
+  assert.deepEqual(checkout.files.map(file => file.path).filter(path => path.startsWith("tools/") && path.endsWith(".mjs")), ["tools/lira.mjs"]);
+  assert.equal(checkout.files.some(file => file.path.startsWith("api/") || file.path.endsWith(".mts")), false);
 
   const portable = temp();
   install(portable, tarball, "--omit=optional");

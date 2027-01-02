@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d299-c191-7703-9456-6583a0b389a6",
+  "ticketId": "01a2d28e-8821-7ac0-9eb1-e1a5bb4282ac",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: reader split LIRA-346.\nMerged PR #493 into ts-source at 5ff31cad3f960c02c6d47fdec2a71ccbac8de0e7. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:53:41.649Z"
+}

@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {roundTrip,emit,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
+import {roundTrip,emit,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
+import {ts} from '../../tools/bidirectional/platform.mts';
 
 const strict={sourceTrivia:'preserve'},registered=createLira({plugins:[typescript]});
 const f='/body/0',p=f+'/params/',st=f+'/body/0',v=st+'/value',s0=v+'/segments/0',s1=v+'/segments/1';

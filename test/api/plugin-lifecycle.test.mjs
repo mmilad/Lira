@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
-import {createLira,defineWriter,portableV1} from "../../api/plugin.mjs";
-import {typescript,convert as legacyTs,compareNativeImports} from "../../api/typescript.mjs";
-import {python} from "../../api/python.mjs";
-import {createAPI} from "../../api/conversion.mjs";
-import {builtinAdapter,builtinLifecycle} from "../../api/builtin-adapter.mjs";
-import {importTypeScript,importJSON,emit} from "../../tools/bidirectional/index.mjs";
+import {createLira,defineWriter,portableV1} from "../../api/plugin.mts";
+import {typescript,convert as legacyTs,compareNativeImports} from "../../api/typescript.mts";
+import {python} from "../../api/python.mts";
+import {createAPI} from "../../api/conversion.mts";
+import {builtinAdapter,builtinLifecycle} from "../../api/builtin-adapter.mts";
+import {importTypeScript,importJSON,emit} from "../../tools/bidirectional/index.mts";
 import ts from "typescript";
 
 // Entire Result digests captured from exact pre-change c1a4ac517a4e686d26d982b3ea5bf128a18d2037,

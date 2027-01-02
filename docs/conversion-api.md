@@ -421,10 +421,12 @@ optional language parsers are omitted. An external consumer can use an
 does not publish it to npm. From a checked Lira commit:
 
 ```sh
-npm pack --ignore-scripts
+npm run pack:package
 # In an independent consumer folder with package.json:
 npm install --ignore-scripts --omit=optional /absolute/path/mmilad-lira-0.1.0-alpha.0.tgz
 ```
+
+`npm run pack:package` emits `.pack` and packs that tree. A checkout `npm pack` ships only `PACK.md`. There is no prepack hook.
 
 Use ordinary package imports from `@mmilad/lira/plugin` (see the writer sample
 above), not files inside a vendored Lira checkout. A Deno consumer can use
@@ -453,7 +455,7 @@ npm run test:sdk-conformance -- /absolute/path/to/deno <exact-40-character-commi
 ```
 
 This separate task is **not** part of the default npm test and performs no
-implicit downloads. It packs the checkout, verifies tarball and installed
+implicit downloads. It emits the staged package, packs that `.pack` tree, verifies tarball and installed
 lockfile integrity, installs it offline into a fresh consumer with no
 optional compiler/parser, and installs the pinned TypeScript typechecker
 in a separate temporary directory. Node and Deno independently check and

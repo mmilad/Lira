@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d26f-ca53-7bd1-abd8-705452a027d0",
+  "ticketId": "01a2d1b2-baf2-73a3-bc76-a9ff5d2f04f0",
+  "body": "Merged PR #489 into ts-source at 4fd582b. Every authored api/ module is .mts; root/plugin/python/typescript runtime export names unchanged; npm run typecheck exit 0; test:api 995 tests, 982 pass, 0 fail, 13 skipped.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:07:51.379Z"
+}

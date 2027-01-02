@@ -4,8 +4,8 @@ import test from "node:test";
 import ts from "typescript";
 import { convert, parse, roundTrip } from "@mmilad/lira/typescript";
 import { compileUnit } from "../../tools/bidirectional/compiler.mjs";
-import { operations } from "../../tools/bidirectional/inspect.mjs";
-import { emitPython, emitTypeScript } from "../../tools/emitters.mjs";
+import { operations } from "../../tools/bidirectional/inspect.mts";
+import { emitPython, emitTypeScript } from "../../tools/emitters.mts";
 
 const source = "export let hits=0;function bump(n:number){hits+=n;return 0;}export function read(n:number){return (bump(n),n);}";
 const throwing = source.replace("return 0;", 'throw new Error("boom");');

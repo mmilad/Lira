@@ -5,37 +5,46 @@
   "title": "Audit remaining god modules and record split or KEEP",
   "kind": "feature",
   "description": "# Before\nLIRA-348 would TypeScript-convert tools/ in place. Only the native reader had explicit extract tickets.\n\n# After\nAfter LIRA-336 and before those files are treated as done, this audit lists parser, emitters, semantics, project/native-project, keywords, variant-evidence and DSL. Each gets a ticket. Splits follow domain seams (shared semantics vs dialect, printer vs exchange). Do not split solely by line count.\n\n# Why\nDot review of LIRA-333, owner clarification that this is repo-wide cleanup.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "why": "Owner and Dot require a repository-wide responsibility cleanup. Size alone is not a split reason; unnamed files would be converted as monoliths.",
   "acceptance": [
     {
       "text": "Every named candidate has a child ticket with owners, dependency arrows and either a split plan or a written KEEP rationale",
-      "met": false
+      "met": true
     },
     {
       "text": "native-projections.mjs and ts-trivia-preserve.mjs remain under LIRA-341 rather than this audit",
-      "met": false
+      "met": true
     },
     {
       "text": "No global utils barrel or new plugin/feature design comes out of the audit",
-      "met": false
+      "met": true
     }
   ],
   "files": [
     "tools/lira_parser.mjs",
     "tools/emitters.mjs",
     "tools/lira_semantics.mjs",
+    "tools/semantics",
     "tools/project.mjs",
     "tools/bidirectional/native-project.mjs",
     "tools/keywords.mjs",
     "tools/ts_variant_evidence.mjs",
-    "tools/bidirectional/dsl.mjs"
+    "tools/bidirectional/dsl.mjs",
+    "tools/bidirectional/native-projections.mjs",
+    "tools/bidirectional/ts-trivia-preserve.mjs",
+    "tools/bidirectional/reader-statements.mts",
+    "tools/bidirectional/reader-declarations.mts"
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:18:58.225Z",
-  "updatedAt": "2027-01-01T15:19:32.371Z"
+  "updatedAt": "2027-01-02T02:16:36.045Z",
+  "assignee": null,
+  "completedAt": "2027-01-02T02:16:35.696Z"
 }

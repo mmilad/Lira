@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3ce-197c-7645-a125-e68a4ffb146c",
+  "ticketId": "01a2d1d5-6f06-7d12-910e-7958fc648377",
+  "body": "LIRA-359 implementation on lira-359/semantics-split at 52463e3. lira_semantics.mjs is split into strict checker modules under 400 lines: type algebra, bindings/scope, member paths, calls, expression typing, statement checking, visit and pass orchestration. tools/semantics/flow.mjs and init_order.mjs stay KEEP. Public checkBindings and displayType stay. No pinned fixture imported the historical path, so no compatibility shim. concepts-1.10 records the ownership change. npm run typecheck and npm test passed on 52463e3.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T00:30:29.244Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d431-1876-7e22-8011-82f5e1d06c8a",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Frozen exception, separate from the shim list. tools/bidirectional/compiler.mjs is the compileUnit input host and stays frozen under D130. Do not convert it in LIRA-348. D130 keeps the isolated input compiler host frozen and says to keep compiler.mjs input-host options unchanged. This is not a compatibility shim.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:18:37.046Z"
+}

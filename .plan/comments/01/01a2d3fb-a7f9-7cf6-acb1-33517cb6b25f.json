@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3fb-a7f9-7cf6-acb1-33517cb6b25f",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Lead note after LIRA-362: tools/ts_variant_evidence.mjs also carries the CLI entry point. In the general shim solution, point CLI callers and the review file list at the .mts entry or at the staged output, so this file can go as well.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:20:14.841Z"
+}

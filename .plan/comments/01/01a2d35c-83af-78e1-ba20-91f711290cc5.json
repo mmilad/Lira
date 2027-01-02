@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d35c-83af-78e1-ba20-91f711290cc5",
+  "ticketId": "01a2d314-1d37-7dd9-ba5f-ce778fc605d0",
+  "body": "Merged in PR #510 at 72e26de1831826621367285b26aa6ab98dc8a1e6. Overload proofs live in reader-strict-overloads.mts and reader-strict-overload-sites.mts. Predicate proofs live in reader-strict-predicates.mts. reader-strict-proofs.mjs shrunk to 314 lines. Goldens byte-identical. npm test exit 0 on f37193d.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:26:25.327Z"
+}

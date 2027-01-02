@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d352-38fa-7b75-bcef-9fe51a6c57b7",
+  "ticketId": "01a2d314-04fe-7675-8651-7ee0d55ccbd8",
+  "body": "Merged in PR #509 at 81e729452e2f250a32f4f5daa876a953243ef830. Else-child proofs live in reader-strict-else-children.mts. List-grouping proofs live in reader-strict-list-grouping.mts. reader-strict-proofs.mjs shrunk to 709 lines. Goldens byte-identical. npm test exit 0 on 8f88097.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:15:10.842Z"
+}

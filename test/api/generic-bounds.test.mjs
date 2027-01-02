@@ -8,7 +8,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
-import { importJSON, importTypeScript, serializeIR } from "../../tools/bidirectional/index.mjs";
+import { importJSON, importTypeScript, serializeIR } from "../../tools/bidirectional/index.mts";
 import { keywordsOf } from "../../tools/keywords.mjs";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 

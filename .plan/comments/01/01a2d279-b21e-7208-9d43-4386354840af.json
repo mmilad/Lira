@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d279-b21e-7208-9d43-4386354840af",
+  "ticketId": "01a2d232-9213-7c40-9acb-8673c7faafa7",
+  "body": "Merged PR #490 into ts-source at 2cffdc3. test:browser 1/1 on Chromium with playground CSP default-src 'self' and no unsafe-eval. Browser waits poll with page.evaluate; no waitForFunction.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:18:40.542Z"
+}

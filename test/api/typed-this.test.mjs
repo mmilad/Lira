@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import ts from "typescript";
 import { convert, parse, roundTrip, symbolsOf } from "@mmilad/lira/typescript";
 import { compileUnit } from "../../tools/bidirectional/compiler.mjs";
-import { emitTypeScript, emitPython } from "../../tools/emitters.mjs";
+import { emitTypeScript, emitPython } from "../../tools/emitters.mts";
 
 const header = "interface Receiver {value:number;}\n";
 const fn = "export function read(this:Receiver, n:number):number{return this.value;}\n";

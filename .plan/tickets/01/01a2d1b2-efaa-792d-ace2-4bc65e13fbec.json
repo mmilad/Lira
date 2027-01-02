@@ -5,13 +5,15 @@
   "title": "Extract expression and call walking from the reader",
   "kind": "task",
   "description": "# Before\nNested functions such as call, chain, argument, arrayLiteral, nativeOperator, and many strict expression sites sit inside analyze().\n\n# After\nAn expressions module (possibly with a small calls submodule if size still blows up). Profile flags arrive as a context object, not as an ever-growing analyze() parameter list.\n\n# Why\nThis is where Codex added most lines. A named module makes the next construct a local edit.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:34.634Z",
-  "updatedAt": "2027-01-01T14:53:26.429Z",
+  "updatedAt": "2027-01-01T19:56:56.646Z",
   "why": "Calls, chains, literals and operators are most of the nested analyze() surface and the source of grouping tickets.",
   "acceptance": [
     {
@@ -26,5 +28,14 @@
   "files": [
     "tools/bidirectional/import.mjs"
   ],
-  "size": "l"
+  "size": "l",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #499 at af10fd84e9df126339d833db80fad69098f07978. Expression and call walkers live in reader-expressions.mts. Goldens byte-identical.",
+    "verifiedBy": "npm test exit 0 on a57edef; GitHub branch-name check passed on lira-343/reader-expressions at c35fe4b",
+    "commits": [
+      "af10fd84e9df126339d833db80fad69098f07978"
+    ]
+  },
+  "completedAt": "2027-01-01T19:56:56.313Z"
 }

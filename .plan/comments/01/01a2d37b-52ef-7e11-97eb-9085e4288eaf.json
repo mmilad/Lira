@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37b-52ef-7e11-97eb-9085e4288eaf",
+  "ticketId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "body": "Team handoff | done | Claude | Codex batch review later | next: lead reviews the LIRA-381 pull request. Do not merge until the branch check is green.\nBranch lira-381/import-residue-conversion at cbb35360545489d4ca54a0bea729eedab802e045. Reader residue conversion is in that pull request. Label batch-review-pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:00:04.463Z"
+}

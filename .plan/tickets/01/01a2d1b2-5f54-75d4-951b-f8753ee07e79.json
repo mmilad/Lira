@@ -5,71 +5,78 @@
   "title": "Keep product invariants while changing authoring",
   "kind": "task",
   "description": "# Before\nForeign TypeScript is compiled in a virtual host (compiler.mjs / native-project.mjs). The parsed file's own tsconfig is not read. Conversion goldens and frozen receipts pin behavior.\n\n# After\nThe same isolated host remains. Lira gains its own tsconfig for checking Lira. Parsing a file from another repo still requires source text or an explicit map, not that repo's compiler settings. Behavior of convert/parse/compile is unchanged except where a child ticket documents a necessary packaging path change.\n\n# Why\nOwner asked whether parsing a project file needs that project's tsconfig. The product answer is no, unless a later language ticket (not this campaign) opts into caller-supplied compiler options.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:40:57.684Z",
-  "updatedAt": "2027-01-01T15:18:57.763Z",
+  "updatedAt": "2027-01-01T16:49:28.540Z",
   "why": "A source migration must not silently change Lira IR, diagnostics, or how foreign TypeScript is compiled.",
   "acceptance": [
     {
       "text": "Single-file compileUnit options stay frozen (TS 5.9.3, ES2022, strict, noResolve, lib.es2022 only)",
-      "met": false
+      "met": true
     },
     {
       "text": "resolveProject still takes an explicit file map",
-      "met": false
+      "met": true
     },
     {
       "text": "no disk walk and no foreign tsconfig.json",
-      "met": false
+      "met": true
     },
     {
       "text": "Campaign PRs require unchanged golden/frozen fixtures unless a ticket proves an intentional exception",
-      "met": false
+      "met": true
     },
     {
       "text": "Docs state that Lira's tsconfig is for authoring Lira, not for parsing user projects",
-      "met": false
+      "met": true
     },
     {
       "text": "A regression proves a conflicting repo or foreign tsconfig does not change user-input compileUnit options",
-      "met": false
+      "met": true
     },
     {
       "text": "playground platform module stays substitutable",
-      "met": false
+      "met": true
     },
     {
       "text": "Public package exports, CLI/SDK contracts, golden IR/source/diagnostics/spans/refusals, raw compiler AST and lexical graph stay identical unless a separate bug ticket says otherwise",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing v1/v2/v3 documents and unversioned inputs keep working",
-      "met": false
+      "met": true
     },
     {
       "text": "tests may move paths but not drop behaviors",
-      "met": false
+      "met": true
     },
     {
       "text": "G150 title baseline, P0 axes 414/437, declared cases 227/298 and historical receipts are preserved with successor mapping",
-      "met": false
+      "met": true
     },
     {
       "text": "no new readiness or variant credit",
-      "met": false
+      "met": true
     },
     {
       "text": "Mechanical extraction commits stay separate from behavioral fixes",
-      "met": false
+      "met": true
     }
   ],
   "files": [
     "tools/bidirectional/compiler.mjs",
     "docs/planning/compiler-environment.md"
   ],
-  "size": "s"
+  "size": "s",
+  "assignee": null,
+  "outcome": {
+    "summary": "Isolation holds and conversion goldens passed on ts-source 3814cbd. compileUnit stays frozen; resolveProject uses the supplied map only; foreign tsconfig is ignored. npm test exit 0 with 13 frozen-cache skips and 1 browser skip (playwright absent). Later campaign PRs must keep goldens, exports and receipts unchanged unless a ticket proves an exception."
+  },
+  "completedAt": "2027-01-01T16:49:25.888Z"
 }

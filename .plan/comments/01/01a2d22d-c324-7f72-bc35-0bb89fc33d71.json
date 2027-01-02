@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d22d-c324-7f72-bc35-0bb89fc33d71",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Explicit emit:package stages .mjs plus .d.mts into gitignored .pack and test:package packs that tree. No prepack. SDK conformance remains pending on the pinned Node/Deno pair.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:55:44.164Z"
+}

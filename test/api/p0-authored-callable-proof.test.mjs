@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
-import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mts';
 import {convert} from '@mmilad/lira/typescript';
 
 const options={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,moduleDetection:ts.ModuleDetectionKind.Legacy,strict:true,noEmit:true,noResolve:true,skipLibCheck:true,types:[],lib:['lib.es2022.d.ts']};

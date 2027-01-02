@@ -5,18 +5,18 @@
   "title": "Campaign process, three-agent review and integration branch",
   "kind": "task",
   "description": "# Before\nActive work merges to develop. D050 is accepted: keep JavaScript runtime plus hand-written declarations. There is no integration branch and no three-agent plan gate for this rewrite.\n\n# After\nPlanning lives under LIRA-333. Implementation waits for milad. Then one branch (proposed name: ts-source) is cut from develop. Subtask PRs merge into that branch. develop gets a single campaign PR when npm test, package, playground and typecheck pass. D050 is superseded by a new decision that records TypeScript source, emit for pack and serve, and the isolated input compiler host.\n\n# Why\nOwner asked for a planned big-bang that is not immediately merged to develop, and for Cursor, Claude and Codex to agree before he reviews.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:40:53.042Z",
-  "updatedAt": "2027-01-01T15:18:57.381Z",
+  "updatedAt": "2027-01-01T16:25:40.379Z",
   "why": "Without an explicit process the campaign will leak onto develop or start coding before the owner sees the plan.",
   "acceptance": [
     {
       "text": "Work stays on an integration branch created from develop after owner acceptance",
-      "met": false
+      "met": true
     },
     {
       "text": "Child PRs merge only to that branch until the campaign is complete",
@@ -24,11 +24,11 @@
     },
     {
       "text": "D050 is superseded in the decision log only after owner acceptance",
-      "met": false
+      "met": true
     },
     {
       "text": "Plantool comments record Cursor, Claude and Codex agreement or named disagreements",
-      "met": false
+      "met": true
     },
     {
       "text": "During the reader split, freeze import.mjs, native-projections.mjs and ts-trivia-preserve.mjs on develop except emergency fixes",
@@ -52,15 +52,15 @@
     },
     {
       "text": "GitHub exact-integration remains workflow_dispatch",
-      "met": false
+      "met": true
     },
     {
       "text": "do not add push-to-main emit without milad",
-      "met": false
+      "met": true
     },
     {
       "text": "Plan-only PR to develop after amended three-agent consensus and owner approval",
-      "met": false
+      "met": true
     },
     {
       "text": "integration branch is not the shared plan source of truth",
@@ -71,5 +71,10 @@
     ".plan",
     "docs/planning/decision-log.md"
   ],
-  "size": "s"
+  "size": "s",
+  "assignee": {
+    "agent": "Cursor",
+    "claimedAt": "2027-01-01T16:25:28.364Z",
+    "expiresAt": "2027-01-01T18:25:28.364Z"
+  }
 }

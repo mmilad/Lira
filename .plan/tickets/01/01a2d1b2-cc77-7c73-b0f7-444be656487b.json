@@ -5,34 +5,36 @@
   "title": "Split the native TypeScript reader by responsibility",
   "kind": "feature",
   "description": "# Before\ntools/bidirectional/import.mjs owns syntaxOf/reject, the whole native type model, importTypeScript, and a huge nested analyze() that also threads dozens of strict read-modes from native-projections.mjs. Other bidirectional files are already split (compiler, trivia, type spelling, lexical evidence) but the reader core was not.\n\n# After\nA thin importTypeScript/analyze entry imports: opaque/unsupported helpers; type modeling; declarations, imports and exports; expressions and calls; statements and control flow; a narrow profile/dispatch API in front of native-projections. New syntax lands in the matching module. The split happens on the integration branch as TypeScript, not as a second JavaScript rewrite.\n\n# Why\nOwner named import.mjs as the size problem and asked for a meaningful split so old patterns are not copied.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:25.623Z",
-  "updatedAt": "2027-01-01T14:53:25.966Z",
+  "updatedAt": "2027-01-01T23:00:01.818Z",
   "why": "A 5600-line analyze() plus type model cannot be reviewed or extended without copying the god-file pattern.",
   "acceptance": [
     {
       "text": "import.mjs (or its TypeScript successor) is an orchestrator, not a dump of all walkers",
-      "met": false
+      "met": true
     },
     {
       "text": "Type, expression, statement, declaration and opaque helpers live in named modules",
-      "met": false
+      "met": true
     },
     {
       "text": "Strict-profile dispatch does not re-list every read-mode in the orchestrator signature",
-      "met": false
+      "met": true
     },
     {
       "text": "No conversion behavior change",
-      "met": false
+      "met": true
     },
     {
       "text": "existing reader tests remain the gate",
-      "met": false
+      "met": true
     },
     {
       "text": "Convert import.mjs to TypeScript as its own commit before extraction",
@@ -40,12 +42,40 @@
     },
     {
       "text": "each split module is added to serve allowlist the same PR",
-      "met": false
+      "met": true
     }
   ],
   "files": [
     "tools/bidirectional/import.mjs",
     "tools/bidirectional/native-projections.mjs"
   ],
-  "size": "xl"
+  "size": "xl",
+  "assignee": null,
+  "outcome": {
+    "summary": "Reader split complete on ts-source through 6d86ac8 plus the import residue conversion on lira-381/import-residue-conversion at cbb3536. import.mts is the orchestrator. Helper and walker modules are named strict .mts files. Lead option 2 converted the residue after extraction, so the original before-extraction TypeScript commit criterion was superseded. import.mjs remains a compatibility re-export for pinned receipt gates.",
+    "verifiedBy": "npm run typecheck exit 0; npm test exit 0 on cbb3536",
+    "changedFiles": [
+      ".plan/comments/01/01a2d368-7943-76f5-9db4-34e08dca7002.json",
+      ".plan/comments/01/01a2d368-7b5e-752d-a1a6-64324a2ff8ec.json",
+      ".plan/comments/01/01a2d368-b8fd-7484-92cc-e2cb115f5ce3.json",
+      ".plan/tickets/01/01a2d314-35bc-7304-97d9-101ae5b05935.json",
+      ".plan/tickets/01/01a2d368-8ed2-7566-a5af-980280a406ed.json",
+      "docs/planning/language-feature-concepts.json",
+      "docs/planning/language-feature-concepts.md",
+      "test/api/emit-package.test.mjs",
+      "test/api/language-feature-inventory.test.mjs",
+      "test/api/reader-orchestrator.test.mjs",
+      "test/api/source-trivia-refactor.test.mjs",
+      "test/playground.test.mjs",
+      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/import.mts",
+      "tools/bidirectional/index.mjs",
+      "tools/bidirectional/reader-bindings.mts",
+      "tools/language-feature-inventory.mjs"
+    ],
+    "commits": [
+      "cbb35360545489d4ca54a0bea729eedab802e045"
+    ]
+  },
+  "completedAt": "2027-01-01T23:00:01.432Z"
 }

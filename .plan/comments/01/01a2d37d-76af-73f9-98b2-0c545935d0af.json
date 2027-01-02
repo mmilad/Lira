@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-76af-73f9-98b2-0c545935d0af",
+  "ticketId": "01a2d1d5-5e83-7c3e-8f0f-2cfc5382d2dc",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Owner: tools/emitters.mjs (1591 lines).\nDependency arrows: emitters.mjs -> lira_semantics.mjs checkBindings, ts-type-spelling.mjs, native-projections.mjs, module-spelling.mjs. Callers: bidirectional/index.mjs, api/languages.mts, dsl.mjs, pipeline. The reader also imports TS_HELPERS from emitters.mjs.\nDecision: SPLIT. TypeScript emission (emitTs*), Python emission (emitPy*), and shared helpers/tracing (TS_HELPERS, PY_HELPERS, traceEmission, TARGETS) are different owners in one file. Keep public emitTypeScript, emitPython, TARGETS and traceEmission names. Do not invent target mappings. Shared checker stays in lira_semantics.mjs.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:24.687Z"
+}

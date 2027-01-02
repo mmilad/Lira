@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d2b6-0003-78fb-81b1-e7b712e6569f",
+  "ticketId": "01a2d1b2-f7e4-7412-a7f7-d5d029cd801a",
+  "body": "Merged PR #494 into ts-source at 34f021e. syntaxOf, reject, Unsupported and opaque live in reader-helpers.mts. Refusal issue shapes unchanged. npm test passed on the reviewed tree.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T19:24:32.643Z"
+}

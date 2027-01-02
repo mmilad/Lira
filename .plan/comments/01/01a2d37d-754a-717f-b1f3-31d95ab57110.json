@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d37d-754a-717f-b1f3-31d95ab57110",
+  "ticketId": "01a2d1d5-3cec-71b1-86e6-c31be1575569",
+  "body": "Audit 2027-01-01 on ts-source 230ad8e. Owner: tools/bidirectional/dsl.mjs (296 lines).\nDependency arrows: dsl.mjs -> lira_parser.mjs, lira_semantics.mjs, emitters.mjs TARGETS, native-projections.mjs, module-spelling.mjs, issues.mjs, equal.mjs. Callers: bidirectional/index.mjs, api/languages.mts, api/conversion.mts, api/plugin-contract.mts.\nDecision: SPLIT. The file is under 400 lines, but it mixes four responsibilities: textual printing (type/expression/header/statement), DSL import and reparse validation (importDSL, verifyDSL, validateDSL, emitDSL), and JSON exchange (IR_VERSION, hasOpaque, hasEquality, hasTsTypes, exchangeVersion, readJSON). Split along those seams after converting dsl.mjs to TypeScript. Re-export the existing names. No grammar, version, or refusal change. Do not wait on LIRA-348. No utils barrel.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T23:02:24.331Z"
+}

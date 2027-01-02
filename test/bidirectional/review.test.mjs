@@ -3,7 +3,7 @@
 // test/review/lira-review.test.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convert } from "../../api/typescript.mjs";
+import { convert } from "../../api/typescript.mts";
 
 const blockers = (r, target) => r.issues.filter(i => i.blocking && i.target === target).map(i => i.keyword ?? i.code);
 const out = (r, target) => r.files.find(f => f.target === target)?.code ?? null;

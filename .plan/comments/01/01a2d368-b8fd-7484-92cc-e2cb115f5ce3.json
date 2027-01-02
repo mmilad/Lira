@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d368-b8fd-7484-92cc-e2cb115f5ce3",
+  "ticketId": "01a2d368-8ed2-7566-a5af-980280a406ed",
+  "body": "Team handoff | implement | Claude | pending review | next: convert the import.mjs residue to strict .mts, keep modules at about 400 lines, and close LIRA-341 in the same pull request. Do not merge until lead review.\nBranch will be lira-381/import-residue-conversion from ts-source at 6d86ac8. LIRA-380 closed after the #511 merge.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:39:45.405Z"
+}

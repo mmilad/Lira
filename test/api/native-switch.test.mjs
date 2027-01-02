@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import ts from 'typescript';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeSwitchReadMode,nativeUnknownCatchReadMode,nativeAnyCatchReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
 const fall="export function run(x:number,hit:(n:number)=>void):number {switch(x){case 0:hit(0);case 1:hit(1);break;default:hit(9);}return x;}\n";

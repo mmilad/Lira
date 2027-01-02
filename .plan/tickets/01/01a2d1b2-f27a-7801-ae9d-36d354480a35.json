@@ -5,13 +5,15 @@
   "title": "Extract statement and control-flow walking from the reader",
   "kind": "task",
   "description": "# Before\nDirect else-if, unbraced then, while, for, switch and related strict sites are inlined in analyze().\n\n# After\nA statements module. Ownership and ASI/trivia rules stay with the walkers that need them, not in the import TypeScript entry.\n\n# Why\nSTMT-* work repeatedly extended the same nest.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
   "createdAt": "2027-01-01T14:41:35.354Z",
-  "updatedAt": "2027-01-01T14:53:26.680Z",
+  "updatedAt": "2027-01-01T20:08:36.374Z",
   "why": "if/else, loops, return and similar owners should not share a file with type literals.",
   "acceptance": [
     {
@@ -26,5 +28,14 @@
   "files": [
     "tools/bidirectional/import.mjs"
   ],
-  "size": "m"
+  "size": "m",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #500 at 9f95d02ca033620512df4580eb56f4328146e47a. Statement and control-flow walkers live in reader-statements.mts. Goldens byte-identical.",
+    "verifiedBy": "npm test exit 0 on 102791a; GitHub branch-name check passed on lira-344/reader-statements at 4ee417f",
+    "commits": [
+      "9f95d02ca033620512df4580eb56f4328146e47a"
+    ]
+  },
+  "completedAt": "2027-01-01T20:08:36.017Z"
 }

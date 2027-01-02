@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d284-71fc-7629-97c8-149fa9613902",
+  "ticketId": "01a2d1b2-9670-78b2-8b6e-37cae462e9c9",
+  "body": "Merged PR #491 into ts-source at 636d3c0. Staged pack exports are .mjs plus generated .d.mts. test:package passed. SDK conformance passed on Node 24.22.3 and Deno 2.9.10 including --omit=optional, CLI path via installed package, strict TS consumer, Node and Deno. No prepack. Generated JS uncommitted.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:30:25.020Z"
+}

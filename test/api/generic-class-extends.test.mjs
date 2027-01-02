@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import ts from 'typescript';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mts';
 import {nativeClassExtendsReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,assertReceiverOwner,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
 const source='export class Base<T> { value(x:T):T{return x;} }\nexport class Child<T> extends Base<T> { more(x:T):T{return this.value(x);} }\n';

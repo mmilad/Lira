@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d311-e1c3-7f00-b140-578415f26b05",
+  "ticketId": "01a2d1b2-fa8f-79dd-9685-bc88da34a055",
+  "body": "Merged in PR #503 at 000f9a6cfa16eaad4925035e7c508d687a1afbf5. analyze() takes a resolved ReaderProfile and no longer enumerates read-modes. native-projections stays behind reader-profile. Goldens byte-identical. npm test exit 0 on e136b43.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T21:04:54.212Z"
+}

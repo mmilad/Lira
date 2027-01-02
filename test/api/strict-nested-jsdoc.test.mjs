@@ -2,11 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {convert,compile,resolveProject,roundTrip} from '@mmilad/lira/typescript';
-import {emit,importJSON,serializeIR,importTypeScript} from '../../tools/bidirectional/index.mjs';
+import {emit,importJSON,serializeIR,importTypeScript} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {compilerDocAttachments} from '../../tools/bidirectional/ts-source-trivia.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {compilerDocAttachments} from '../../tools/bidirectional/ts-source-trivia.mts';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
+import {ts} from '../../tools/bidirectional/platform.mts';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'};
 const gaps=r=>r.ir.module.tsTrivia.gaps;

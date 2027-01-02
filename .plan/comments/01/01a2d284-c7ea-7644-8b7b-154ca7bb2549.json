@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d284-c7ea-7644-8b7b-154ca7bb2549",
+  "ticketId": "01a2d1b2-a87f-783a-a1e3-30b408c83ece",
+  "body": "Team handoff | implement | Claude | pending review | next: lock generated public declarations. ts-source 636d3c0 already has no authored api/*.d.mts; staged pack emits generated .d.mts; package consumers typecheck; exhaustive IR control reads api/ir.mts. This slice adds a checkout assertion that authored public .d.mts stay gone.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:30:47.018Z"
+}

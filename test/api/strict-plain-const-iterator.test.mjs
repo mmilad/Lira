@@ -4,10 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { convert, compile, roundTrip, typescript } from "@mmilad/lira/typescript";
 import { createLira } from "@mmilad/lira/plugin";
-import { importJSON, serializeIR } from "../../tools/bidirectional/index.mjs";
-import { operations } from "../../tools/bidirectional/inspect.mjs";
+import { importJSON, serializeIR } from "../../tools/bidirectional/index.mts";
+import { operations } from "../../tools/bidirectional/inspect.mts";
 import { compileUnit, fingerprint } from "../../tools/bidirectional/compiler.mjs";
-import { triviaAstShape } from "../../tools/bidirectional/ts-trivia-preserve.mjs";
+import { triviaAstShape } from "../../tools/bidirectional/ts-trivia-preserve.mts";
 
 const ts = (await import("typescript")).default;
 // Same authored execution mode as the historical load helper, without

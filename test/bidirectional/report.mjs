@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { describe, emit, operations, roundTrip } from "../../tools/bidirectional/index.mjs";
+import { describe, emit, operations, roundTrip } from "../../tools/bidirectional/index.mts";
 import { keywordsOf, isOpaqueKeyword } from "../../tools/keywords.mjs";
 import cases from "./cases.json" with { type: "json" };
 import baseline from "./diagnostics.json" with { type: "json" };

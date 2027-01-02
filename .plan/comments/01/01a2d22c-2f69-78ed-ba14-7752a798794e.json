@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d22c-2f69-78ed-ba14-7752a798794e",
+  "ticketId": "01a2d1b2-8449-7a13-9640-6843e3773fc9",
+  "body": "Team handoff | implement | Cursor | pending review | serve transpiles authored .mts in memory with TypeScript 5.9.3 and serves the result as text/javascript. /playground/mts-probe.mjs is the allowlisted probe. Existing .mjs playground files still serve unchanged. CSP, platform substitution and Lezer rewrites stay. Checks: npm run typecheck exit 0; test/playground.test.mjs 10/10; verification-gate 8/8. Browser suite not run: playwright package absent.",
+  "author": "Cursor",
+  "createdAt": "2027-01-01T16:54:00.809Z"
+}

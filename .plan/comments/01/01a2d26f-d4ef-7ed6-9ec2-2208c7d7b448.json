@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d26f-d4ef-7ed6-9ec2-2208c7d7b448",
+  "ticketId": "01a2d232-9213-7c40-9acb-8673c7faafa7",
+  "body": "Team handoff | implement | Claude | pending review | next: replace waitForFunction polling with CSP-safe page.evaluate waits. Keep playground CSP without unsafe-eval. Reproduced on ts-source 4fd582b: waitForFunction succeeds only when the first predicate is already true; polling uses globalThis.eval and throws EvalError.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T18:07:54.095Z"
+}

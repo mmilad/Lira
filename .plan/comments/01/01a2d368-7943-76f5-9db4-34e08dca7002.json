@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d368-7943-76f5-9db4-34e08dca7002",
+  "ticketId": "01a2d314-35bc-7304-97d9-101ae5b05935",
+  "body": "Merged in PR #511 at 6d86ac82147dc569320224aaf016145521a0efa4. Nested callback and constructor binder proofs live in reader-strict-nested-binders.mts. The proof orchestrator lives in reader-strict.mts and post-model site application lives in reader-strict-finish.mts. reader-strict-proofs.mjs is deleted. Goldens stayed byte-identical.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:39:29.091Z"
+}

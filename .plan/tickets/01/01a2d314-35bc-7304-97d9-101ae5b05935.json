@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d314-35bc-7304-97d9-101ae5b05935",
+  "number": 380,
+  "title": "Extract nested binder proofs and delete reader-strict-proofs.mjs",
+  "kind": "task",
+  "description": "# Before\nNested callback binder and constructor binder proofs remain in reader-strict-proofs.mjs, and that JavaScript module still exists.\n\n# After\nThose proofs live in strict .mts modules, each about 400 lines or less. reader-strict-proofs.mjs is deleted. Goldens stay byte-identical.\n\n# Why\nLead decision 2027-01-01: the last proof-family PR deletes the JavaScript proof residue.",
+  "status": "done",
+  "priority": "high",
+  "labels": [
+    "batch-review-pending"
+  ],
+  "properties": {},
+  "parentId": "01a2d1b2-cc77-7c73-b0f7-444be656487b",
+  "why": "Nested callback and constructor binders are the last proof family; the JavaScript proof module must disappear here.",
+  "acceptance": [
+    {
+      "text": "Nested binder proofs live outside reader-strict-proofs.mjs",
+      "met": true
+    },
+    {
+      "text": "reader-strict-proofs.mjs is deleted",
+      "met": true
+    },
+    {
+      "text": "existing strict tests pass and goldens stay byte-identical",
+      "met": true
+    }
+  ],
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-01T21:07:26.780Z",
+  "updatedAt": "2027-01-01T22:39:29.341Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged in PR #511 at 6d86ac82147dc569320224aaf016145521a0efa4. Nested callback and constructor binder proofs live in reader-strict-nested-binders.mts. The proof orchestrator lives in reader-strict.mts and post-model site application lives in reader-strict-finish.mts. reader-strict-proofs.mjs is deleted. Goldens stayed byte-identical.",
+    "verifiedBy": "npm run typecheck exit 0; npm test exit 0 on 14f467c; GitHub branch check passed on lira-380/strict-nested-binders at efa4abb; lead merged #511 at 6d86ac8",
+    "commits": [
+      "6d86ac82147dc569320224aaf016145521a0efa4"
+    ]
+  },
+  "completedAt": "2027-01-01T22:39:28.976Z"
+}

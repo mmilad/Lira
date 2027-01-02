@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d35a-a61b-740d-beb9-2cfbe5053544",
+  "ticketId": "01a2d314-1d37-7dd9-ba5f-ce778fc605d0",
+  "body": "Team handoff | review | Claude | lead | next: review the LIRA-379 pull request. Do not merge until the branch check is green.\nBranch lira-379/strict-overload-predicate-proofs at f37193d682bb74524a47ba40f958ff324f5f2260. Overload group, condition, and direct else-if proofs live in reader-strict-overloads.mts (184 lines). Predicate instanceof proofs live in reader-strict-predicates.mts (93 lines). Overload guard, return, assignment, and arrow-argument proofs live in reader-strict-overload-sites.mts (259 lines). reader-strict-proofs.mjs shrunk from 709 to 314 lines. Goldens byte-identical. npm run typecheck exit 0. npm test exit 0 on f37193d.",
+  "author": "Claude",
+  "createdAt": "2027-01-01T22:24:23.067Z"
+}

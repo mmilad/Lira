@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.5",
+  "version": "concepts-1.15",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -167,9 +167,12 @@
       "domain": "SOURCE",
       "description": "tokens and ranges",
       "currentOwners": [
-        "tools/bidirectional/ts-syntax-kind.mjs",
-        "tools/bidirectional/import.mjs",
-        "tools/bidirectional/python.mjs",
+        "tools/bidirectional/ts-syntax-kind.mts",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/python.mts",
+        "tools/bidirectional/python-checks.mts",
+        "tools/bidirectional/python-import.mts",
+        "tools/bidirectional/python-emit.mts",
         "test/api/directives.test.mjs",
         "test/api/sourcemap.test.mjs"
       ]
@@ -179,9 +182,32 @@
       "domain": "VALUE",
       "description": "special literals",
       "currentOwners": [
-        "tools/bidirectional/value.mjs",
-        "tools/lira_parser.mjs",
-        "tools/emitters.mjs"
+        "tools/bidirectional/value.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts"
       ]
     },
     {
@@ -189,15 +215,27 @@
       "domain": "SOURCE",
       "description": "trivia and directives",
       "currentOwners": [
-        "tools/bidirectional/ts-source-trivia.mjs",
-        "tools/bidirectional/ts-syntax-kind.mjs",
-        "tools/bidirectional/import.mjs",
-        "tools/bidirectional/python.mjs",
+        "tools/bidirectional/ts-source-trivia.mts",
+        "tools/bidirectional/ts-syntax-kind.mts",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/python.mts",
+        "tools/bidirectional/python-checks.mts",
+        "tools/bidirectional/python-import.mts",
+        "tools/bidirectional/python-emit.mts",
         "test/api/directives.test.mjs",
         "test/api/sourcemap.test.mjs",
         "test/api/source-trivia-refactor.test.mjs",
-        "tools/bidirectional/ts-trivia-preserve.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/ts-trivia-preserve.mts",
+        "tools/bidirectional/ts-trivia-owners.mts",
+        "tools/bidirectional/ts-trivia-gaps.mts",
+        "tools/bidirectional/ts-trivia-collect.mts",
+        "tools/bidirectional/ts-trivia-validate.mts",
+        "tools/bidirectional/ts-trivia-insert.mts",
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -205,9 +243,16 @@
       "domain": "MODULE",
       "description": "import binding",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
-        "tools/bidirectional/module-spelling.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
+        "tools/bidirectional/module-spelling.mts",
         "test/api/native-module-cycles.test.mjs"
       ]
     },
@@ -216,9 +261,16 @@
       "domain": "MODULE",
       "description": "type value lanes",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
-        "tools/bidirectional/module-spelling.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
+        "tools/bidirectional/module-spelling.mts",
         "test/api/native-module-cycles.test.mjs"
       ]
     },
@@ -227,9 +279,16 @@
       "domain": "MODULE",
       "description": "export resolution",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
-        "tools/bidirectional/module-spelling.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
+        "tools/bidirectional/module-spelling.mts",
         "test/api/native-module-cycles.test.mjs"
       ]
     },
@@ -238,11 +297,18 @@
       "domain": "MODULE",
       "description": "module boundaries",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
-        "tools/bidirectional/module-spelling.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
+        "tools/bidirectional/module-spelling.mts",
         "test/api/native-module-cycles.test.mjs",
-        "tools/bidirectional/project-map-admission.mjs"
+        "tools/bidirectional/project-map-admission.mts"
       ]
     },
     {
@@ -250,9 +316,16 @@
       "domain": "MODULE",
       "description": "dynamic loading",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
-        "tools/bidirectional/module-spelling.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
+        "tools/bidirectional/module-spelling.mts",
         "test/api/native-module-cycles.test.mjs"
       ]
     },
@@ -261,11 +334,18 @@
       "domain": "MODULE",
       "description": "package resolution",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
-        "tools/bidirectional/module-spelling.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
+        "tools/bidirectional/module-spelling.mts",
         "test/api/native-module-cycles.test.mjs",
-        "tools/bidirectional/project-map-admission.mjs"
+        "tools/bidirectional/project-map-admission.mts"
       ]
     },
     {
@@ -273,11 +353,18 @@
       "domain": "MODULE",
       "description": "project configuration",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
-        "tools/bidirectional/module-spelling.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
+        "tools/bidirectional/module-spelling.mts",
         "test/api/native-module-cycles.test.mjs",
-        "tools/bidirectional/project-map-admission.mjs"
+        "tools/bidirectional/project-map-admission.mts"
       ]
     },
     {
@@ -285,10 +372,19 @@
       "domain": "BINDING",
       "description": "declarations and scope",
       "currentOwners": [
-        "tools/bidirectional/binding-leaves.mjs",
-        "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/binding-leaves.mts",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/reader-bindings.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts"
       ]
     },
     {
@@ -296,10 +392,19 @@
       "domain": "BINDING",
       "description": "patterns",
       "currentOwners": [
-        "tools/bidirectional/binding-leaves.mjs",
-        "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/binding-leaves.mts",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/reader-bindings.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts"
       ]
     },
     {
@@ -307,10 +412,19 @@
       "domain": "BINDING",
       "description": "assignment and lifetime",
       "currentOwners": [
-        "tools/bidirectional/binding-leaves.mjs",
-        "tools/lira_semantics.mjs",
-        "tools/bidirectional/import.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/binding-leaves.mts",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
+        "tools/bidirectional/import.mts",
+        "tools/bidirectional/reader-bindings.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts"
       ]
     },
     {
@@ -318,8 +432,19 @@
       "domain": "CALLABLE",
       "description": "definition and signature",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
         "test/api/native-async-callables.test.mjs",
@@ -327,10 +452,14 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -338,8 +467,19 @@
       "domain": "CALLABLE",
       "description": "parameter forms",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
         "test/api/native-async-callables.test.mjs",
@@ -347,10 +487,14 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -358,8 +502,19 @@
       "domain": "CALLABLE",
       "description": "expression and capture",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
         "test/api/native-async-callables.test.mjs",
@@ -367,8 +522,12 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts"
       ]
     },
     {
@@ -376,8 +535,19 @@
       "domain": "CALLABLE",
       "description": "generic parameters",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
         "test/api/native-async-callables.test.mjs",
@@ -385,8 +555,8 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -394,8 +564,19 @@
       "domain": "CALLABLE",
       "description": "async execution",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
         "test/api/native-async-callables.test.mjs",
@@ -403,8 +584,12 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts"
       ]
     },
     {
@@ -412,8 +597,19 @@
       "domain": "CALLABLE",
       "description": "generator execution",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
         "test/api/callable-signatures.test.mjs",
         "test/api/lambdas.test.mjs",
         "test/api/native-async-callables.test.mjs",
@@ -421,8 +617,12 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts"
       ]
     },
     {
@@ -430,11 +630,23 @@
       "domain": "OBJECT",
       "description": "class members",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/lira_semantics.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs"
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts"
       ]
     },
     {
@@ -442,10 +654,18 @@
       "domain": "OBJECT",
       "description": "inheritance and generics",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/lira_semantics.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs"
+        "tools/bidirectional/ts-type-spelling.mts"
       ]
     },
     {
@@ -453,10 +673,22 @@
       "domain": "OBJECT",
       "description": "declaration forms",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/lira_semantics.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -464,10 +696,22 @@
       "domain": "OBJECT",
       "description": "decorators and initialization",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/lira_semantics.mjs",
+        "tools/bidirectional/import.mts",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -475,11 +719,34 @@
       "domain": "TYPE",
       "description": "basic and composed",
       "currentOwners": [
-        "tools/bidirectional/native-type-literals.mjs",
-        "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-type-literals.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -487,11 +754,34 @@
       "domain": "TYPE",
       "description": "sequence and intersection",
       "currentOwners": [
-        "tools/bidirectional/native-type-literals.mjs",
-        "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-type-literals.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -499,11 +789,34 @@
       "domain": "TYPE",
       "description": "alias and recursion",
       "currentOwners": [
-        "tools/bidirectional/native-type-literals.mjs",
-        "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-type-literals.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -511,11 +824,34 @@
       "domain": "TYPE",
       "description": "structured members",
       "currentOwners": [
-        "tools/bidirectional/native-type-literals.mjs",
-        "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-type-literals.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -523,11 +859,34 @@
       "domain": "TYPE",
       "description": "callable signature",
       "currentOwners": [
-        "tools/bidirectional/native-type-literals.mjs",
-        "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-type-literals.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -535,11 +894,34 @@
       "domain": "TYPE",
       "description": "computation and projection",
       "currentOwners": [
-        "tools/bidirectional/native-type-literals.mjs",
-        "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-type-literals.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -547,11 +929,34 @@
       "domain": "TYPE",
       "description": "assertion and variance",
       "currentOwners": [
-        "tools/bidirectional/native-type-literals.mjs",
-        "tools/emitters.mjs",
-        "tools/lira_parser.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs",
-        "tools/bidirectional/ts-type-read-context.mjs"
+        "tools/bidirectional/native-type-literals.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/lira_parser.mts",
+        "tools/parser-helpers.mts",
+        "tools/parser-types.mts",
+        "tools/parser-params.mts",
+        "tools/parser-tokens.mts",
+        "tools/parser-expressions.mts",
+        "tools/parser-declarations.mts",
+        "tools/parser-attach.mts",
+        "tools/parser-flow-lines.mts",
+        "tools/parser-stmt-lines.mts",
+        "tools/parser-decl-lines.mts",
+        "tools/parser-spans.mts",
+        "tools/parser-review.mts",
+        "tools/bidirectional/ts-type-spelling.mts",
+        "tools/bidirectional/ts-type-read-context.mts"
       ]
     },
     {
@@ -559,10 +964,25 @@
       "domain": "EXPRESSION",
       "description": "basic operations",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/bidirectional/value.mts",
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -570,11 +990,26 @@
       "domain": "EXPRESSION",
       "description": "access and call",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs"
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/bidirectional/value.mts",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-type-spelling.mts"
       ]
     },
     {
@@ -582,9 +1017,20 @@
       "domain": "EXPRESSION",
       "description": "runtime type tests",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs"
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/bidirectional/value.mts"
       ]
     },
     {
@@ -592,11 +1038,26 @@
       "domain": "EXPRESSION",
       "description": "arguments and composition",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-type-spelling.mjs"
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/bidirectional/value.mts",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-type-spelling.mts"
       ]
     },
     {
@@ -604,10 +1065,25 @@
       "domain": "EXPRESSION",
       "description": "advanced operations",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/bidirectional/value.mts",
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -615,10 +1091,25 @@
       "domain": "EXPRESSION",
       "description": "special context",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/emitters.mjs",
-        "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/import.mts",
+        "tools/emitters.mts",
+        "tools/emitter-state.mts",
+        "tools/emitter-spelling.mts",
+        "tools/emitter-trace.mts",
+        "tools/emitter-ts-helpers.mts",
+        "tools/emitter-py-helpers.mts",
+        "tools/emitter-shared.mts",
+        "tools/emitter-ts-expr.mts",
+        "tools/emitter-ts-body.mts",
+        "tools/emitter-ts.mts",
+        "tools/emitter-py-expr.mts",
+        "tools/emitter-py.mts",
+        "tools/bidirectional/value.mts",
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -628,7 +1119,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -638,7 +1137,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -648,7 +1155,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -658,7 +1173,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -668,7 +1191,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -676,9 +1207,17 @@
       "domain": "DECLARATION",
       "description": "named containers",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
-        "tools/project.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/import.mts",
+        "tools/project.mts",
+      "tools/project-paths.mts",
+      "tools/project-declarations.mts",
+      "tools/project-exports.mts",
+      "tools/project-links.mts",
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -686,7 +1225,7 @@
       "domain": "SYNTAX",
       "description": "embedded markup",
       "currentOwners": [
-        "tools/bidirectional/import.mjs",
+        "tools/bidirectional/import.mts",
         "tools/bidirectional/compiler.mjs"
       ]
     },
@@ -695,9 +1234,9 @@
       "domain": "CONTRACT",
       "description": "ir versioning",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
-        "tools/bidirectional/equal.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
+        "tools/bidirectional/equal.mts",
         "test/api/sourcemap.test.mjs"
       ]
     },
@@ -706,12 +1245,16 @@
       "domain": "CONTRACT",
       "description": "source and symbol evidence",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
-        "tools/bidirectional/equal.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
+        "tools/bidirectional/equal.mts",
         "test/api/sourcemap.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
-        "tools/bidirectional/ts-lexical-evidence.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+        "tools/bidirectional/ts-lexical-evidence.mts",
         "test/api/native-projection-capabilities.test.mjs"
       ]
     },
@@ -720,9 +1263,9 @@
       "domain": "CONTRACT",
       "description": "project resolution",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
-        "tools/bidirectional/equal.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
+        "tools/bidirectional/equal.mts",
         "test/api/sourcemap.test.mjs"
       ]
     },
@@ -731,9 +1274,9 @@
       "domain": "CONTRACT",
       "description": "reproducibility",
       "currentOwners": [
-        "api/ir.d.mts",
-        "api/conversion.mjs",
-        "tools/bidirectional/equal.mjs",
+        "api/ir.mts",
+        "api/conversion.mts",
+        "tools/bidirectional/equal.mts",
         "test/api/sourcemap.test.mjs"
       ]
     }
@@ -741,44 +1284,100 @@
   "ownership": {
     "sharedFixtures": "test/lira_scripts/shared",
     "public": [
-      "api/index.mjs",
-      "api/typescript.mjs",
-      "api/python.mjs",
-      "api/ir.d.mts"
+      "api/index.mts",
+      "api/typescript.mts",
+      "api/python.mts",
+      "api/ir.mts"
     ],
     "core": [
-      "tools/lira_parser.mjs",
-      "tools/lira_semantics.mjs",
+      "tools/lira_parser.mts",
+      "tools/parser-helpers.mts",
+      "tools/parser-types.mts",
+      "tools/parser-params.mts",
+      "tools/parser-tokens.mts",
+      "tools/parser-expressions.mts",
+      "tools/parser-declarations.mts",
+      "tools/parser-attach.mts",
+      "tools/parser-flow-lines.mts",
+      "tools/parser-stmt-lines.mts",
+      "tools/parser-decl-lines.mts",
+      "tools/parser-spans.mts",
+      "tools/parser-review.mts",
+      "tools/lira_semantics.mts",
+      "tools/semantics-types.mts",
+      "tools/semantics-bindings.mts",
+      "tools/semantics-members.mts",
+      "tools/semantics-calls.mts",
+      "tools/semantics-expr.mts",
+      "tools/semantics-stmt.mts",
+      "tools/semantics-visit.mts",
+      "tools/semantics-pass.mts",
       "tools/semantics/flow.mjs",
       "tools/semantics/init_order.mjs",
-      "tools/bidirectional/equal.mjs",
-      "tools/bidirectional/inspect.mjs",
-      "tools/bidirectional/binding-leaves.mjs",
-      "tools/bidirectional/value.mjs"
+      "tools/bidirectional/equal.mts",
+      "tools/bidirectional/inspect.mts",
+      "tools/bidirectional/inspect-operations.mts",
+      "tools/bidirectional/inspect-describe.mts",
+      "tools/bidirectional/inspect-types.mts",
+      "tools/bidirectional/binding-leaves.mts",
+      "tools/bidirectional/value.mts"
     ],
     "mixed": [
-      "tools/emitters.mjs",
-      "tools/project.mjs",
-      "tools/keywords.mjs",
-      "api/conversion.mjs",
-      "tools/bidirectional/project-map-admission.mjs"
+      "tools/emitters.mts",
+      "tools/emitter-state.mts",
+      "tools/emitter-spelling.mts",
+      "tools/emitter-trace.mts",
+      "tools/emitter-ts-helpers.mts",
+      "tools/emitter-py-helpers.mts",
+      "tools/emitter-shared.mts",
+      "tools/emitter-ts-expr.mts",
+      "tools/emitter-ts-body.mts",
+      "tools/emitter-ts.mts",
+      "tools/emitter-py-expr.mts",
+      "tools/emitter-py.mts",
+      "tools/project.mts",
+      "tools/project-paths.mts",
+      "tools/project-declarations.mts",
+      "tools/project-exports.mts",
+      "tools/project-links.mts",
+      "tools/keywords.mts",
+      "tools/keywords-walk.mts",
+      "tools/keywords-policy.mts",
+      "api/conversion.mts",
+      "tools/bidirectional/project-map-admission.mts"
     ],
     "typescript": [
-      "tools/bidirectional/import.mjs",
+      "tools/bidirectional/import.mts",
+      "tools/bidirectional/reader-bindings.mts",
       "tools/bidirectional/compiler.mjs",
-      "tools/bidirectional/native-project.mjs",
-      "tools/bidirectional/native-type-literals.mjs",
-      "tools/bidirectional/module-spelling.mjs",
-      "tools/bidirectional/ts-source-trivia.mjs",
-      "tools/bidirectional/ts-syntax-kind.mjs",
-      "tools/bidirectional/ts-trivia-preserve.mjs",
-      "tools/bidirectional/native-projections.mjs",
-      "tools/bidirectional/ts-lexical-evidence.mjs",
-      "tools/bidirectional/ts-type-spelling.mjs",
-      "tools/bidirectional/ts-type-read-context.mjs"
+      "tools/bidirectional/native-project.mts",
+      "tools/bidirectional/native-project-host.mts",
+      "tools/bidirectional/native-project-compare.mts",
+      "tools/bidirectional/native-project-proof.mts",
+      "tools/bidirectional/native-type-literals.mts",
+      "tools/bidirectional/module-spelling.mts",
+      "tools/bidirectional/ts-source-trivia.mts",
+      "tools/bidirectional/ts-syntax-kind.mts",
+      "tools/bidirectional/ts-trivia-preserve.mts",
+      "tools/bidirectional/ts-trivia-owners.mts",
+      "tools/bidirectional/ts-trivia-gaps.mts",
+      "tools/bidirectional/ts-trivia-collect.mts",
+      "tools/bidirectional/ts-trivia-validate.mts",
+      "tools/bidirectional/ts-trivia-insert.mts",
+      "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
+      "tools/bidirectional/ts-lexical-evidence.mts",
+      "tools/bidirectional/ts-type-spelling.mts",
+      "tools/bidirectional/ts-type-read-context.mts"
     ],
     "python": [
-      "tools/bidirectional/python.mjs"
+      "tools/bidirectional/python.mts",
+        "tools/bidirectional/python-checks.mts",
+        "tools/bidirectional/python-import.mts",
+        "tools/bidirectional/python-emit.mts"
     ],
     "sharedFixtureExamples": [
       "test/lira_scripts/shared/features/f1_return/greet.lira",
@@ -804,10 +1403,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.4",
-    "digest": "ee8fde99c6819f8af6a017bffc7269624f9912f6c5a19e56e1cab17f730618a2",
-    "commit": "5f1cada57b7b0f75a64ede00e1d23b7de8944e01",
-    "change": "ownership-only; approved neutral supplied-map admission facts shared by separate project resolvers, no variant or profile changes",
+    "version": "concepts-1.14",
+    "digest": "f71d052bad2412ebbeb079e3f5fbf74555e9e3c2bd07a40c915097a7f0f310a3",
+    "commit": "e1162dd33e10a99ffdec2d4eaddb8f3079ca02d8",
+    "change": "ownership-only; remaining tools/bidirectional modules converted to TypeScript, inspect and python split, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }
