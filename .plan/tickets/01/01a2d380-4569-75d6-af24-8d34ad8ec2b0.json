@@ -5,9 +5,11 @@
   "title": "Split trivia preservation by owners, collection, validation and insertion",
   "kind": "task",
   "description": "# Before\ntools/bidirectional/ts-trivia-preserve.mjs is 875 lines. It owns trivia owner lookup, gap collection, validation, and insertion.\n\n# After\nSplit owner lookup, collectSourceTrivia, validateSourceTrivia, and insertSourceTrivia into named modules under about 400 lines. No trivia behavior change.\n\n# Why\nLead review of #513: every module over about 400 lines is split by responsibility. This file was omitted from the first audit.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "ts-trivia-preserve.mjs mixes owner lookup, collection, validation and insertion in one oversized module.",
@@ -31,10 +33,7 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T23:05:28.681Z",
-  "updatedAt": "2027-01-02T01:33:11.193Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T01:33:11.039Z",
-    "expiresAt": "2027-01-02T02:33:11.039Z"
-  }
+  "updatedAt": "2027-01-02T01:47:33.828Z",
+  "assignee": null,
+  "completedAt": "2027-01-02T01:47:33.532Z"
 }

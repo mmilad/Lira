@@ -5,7 +5,7 @@
   "title": "Split reader statement walking from native control-flow forms",
   "kind": "task",
   "description": "# Before\ntools/bidirectional/reader-statements.mts is 802 lines. It owns ordinary statement walking and native control-flow forms: switch, for-in, do-while, for-await and destructuring assignment.\n\n# After\nSplit ordinary statement walking from the native control-flow forms. Keep bindStatementWalkers as the entry. Each resulting module is about 400 lines or less. No reader behavior change.\n\n# Why\nLead review of #513: the reader split left reader-statements.mts over the small-file limit.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -31,5 +31,10 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T23:05:36.825Z",
-  "updatedAt": "2027-01-01T23:05:36.825Z"
+  "updatedAt": "2027-01-02T01:47:33.242Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-02T01:47:33.052Z",
+    "expiresAt": "2027-01-02T02:47:33.052Z"
+  }
 }
