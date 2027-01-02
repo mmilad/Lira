@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d541-940f-7e46-b2d6-756737376c6a",
+  "ticketId": "01a2d4c1-fb8f-77f1-98c6-3b8b7ae28c4b",
+  "body": "Blocked before conversion. 39 of 42 native-* API tests are feature-matrix case-evidence fixtures. Matrix validation reads the named test from the historical code SHA at the catalog path. Renaming those files to .mts and updating the catalog path fails that historical lookup. Keeping a live .mjs entry only so the literal stays findable is the compatibility pattern the lead just forbade without asking. The three native tests that are not matrix evidence are native-computed-type-property, native-projection-capabilities and native-signed-literal. Pinned native fixtures remain native-imports, native-expressions and native-module-cycles. Waiting for a lead decision before converting.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:16:14.479Z"
+}

@@ -69,3 +69,21 @@ test('matrix validation accepts a .test.mts fixture with the same path, traversa
   for(const path of ['test/../a.test.mts','../a.test.mts','/test/a.test.mts','test/missing.test.mts']){const invalid=structuredClone(source);invalid.cases[0].evidence[0].fixture=path;invalid.cases[0].evidence[0].command='node --test '+path;assert.match(validateMatrix(invalid,{root:dir}).join('\n'),/missing\/unsafe fixture/);}
   rmSync(join(dir,fixture));assert.match(validateMatrix(source,{root:dir}).join('\n'),/missing\/unsafe fixture/);
 }));
+
+test('matrix validation reads a renamed fixture through the path successor at the historical SHA',()=>withRepo((dir,git)=>{
+  const historical='test/a.test.mjs',current='test/a.test.mts';
+  const content='import test from "node:test";\ntest("literal",()=>{});\n';
+  writeFileSync(join(dir,historical),content);git('add',historical);git('commit','-qm','historical');const commit=git('rev-parse','HEAD');
+  writeFileSync(join(dir,current),content);git('rm','-q',historical);git('add',current);git('commit','-qm','successor');
+  mkdirSync(join(dir,'docs','planning'),{recursive:true});
+  const source=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));
+  const c=source.cases.find(x=>x.evidence.length),f=source.families.find(x=>x.id===c.family),e=c.evidence[0];
+  f.caseIds=[c.id];f.evidenceRefs=[];delete f.relatedCaseIds;c.axes={parseValidation:'verified'};c.evidence=[{...e,axes:['parseValidation'],status:'verified',codeSha:commit,fixture:current,test:'literal',command:'node --test '+current}];source.cases=[c];source.families=[f];source.profile.baselineCommit=commit;source.profile.codeEvidenceCommit=commit;
+  assert.match(validateMatrix(source,{root:dir}).join('\n'),/missing\/unsafe fixture or named test/);
+  writeFileSync(join(dir,'docs','planning','typescript-fixture-path-successor.json'),JSON.stringify({schemaVersion:1,kind:'typescript-fixture-path-successor',mappings:[{current,historical}]}));
+  assert.deepEqual(validateMatrix(source,{root:dir}),[]);
+  const missing=structuredClone(source);missing.cases[0].evidence[0].test='absent literal';
+  assert.match(validateMatrix(missing,{root:dir}).join('\n'),/named test/);
+  writeFileSync(join(dir,'docs','planning','typescript-fixture-path-successor.json'),JSON.stringify({schemaVersion:1,kind:'typescript-fixture-path-successor',mappings:[{current,historical:'test/../a.test.mjs'}]}));
+  assert.match(validateMatrix(source,{root:dir}).join('\n'),/unsafe/);
+}));

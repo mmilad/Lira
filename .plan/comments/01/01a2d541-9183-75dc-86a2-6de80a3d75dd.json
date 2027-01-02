@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d541-9183-75dc-86a2-6de80a3d75dd",
+  "ticketId": "01a2d4c1-df3a-7ff0-bda0-6e4397f0f2f0",
+  "body": "Merged to ts-source as 44845a0 via PR #538. Unpinned bidirectional tests converted to strict .mts. core, returns and version stayed pinned .mjs. Tests workflow run 53263526038 succeeded.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:16:13.827Z"
+}

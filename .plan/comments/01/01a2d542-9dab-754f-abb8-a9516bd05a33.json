@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d542-9dab-754f-abb8-a9516bd05a33",
+  "ticketId": "01a2d4b3-4431-7e65-80bc-2b77dfd07680",
+  "body": "Team handoff | implement | Claude | pending review | next: land fixture-path successor\nBranch lira-395/fixture-path-successor from ts-source 44845a0 | D136: successor before native API conversion; remove closure.test.mjs compat entry | checks pending | gate re-pin and package pins stay out of this slice",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:17:22.475Z"
+}

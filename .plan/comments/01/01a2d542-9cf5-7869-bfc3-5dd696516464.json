@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d542-9cf5-7869-bfc3-5dd696516464",
+  "ticketId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
+  "body": "D136 reorder 2027-01-02: pause LIRA-400. LIRA-395 lands first as a fixture-path successor so matrix evidence can read historical SHA blobs after catalog paths move to .mts. No temporary .mjs compatibility entries. Gate re-pin and package pins stay in their own LIRA-351 ticket. After LIRA-395 merges, LIRA-400 converts all 42 native API tests.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:17:22.293Z"
+}
