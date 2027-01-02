@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
 import { convert as portableConvert } from "@mmilad/lira";
 import { importJSON, importTypeScript, serializeIR, operations, describe } from "../../tools/bidirectional/index.mjs";
-import { emitTypeScript } from "../../tools/emitters.mts";
+import { emitTypeScript } from "../../tools/emitters.mjs";
 import { symbolsOf } from "../../tools/symbols.mjs";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 
