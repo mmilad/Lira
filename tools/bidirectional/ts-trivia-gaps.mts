@@ -1,6 +1,6 @@
 // Nested trivia lists and documentation gap owners.
-import { ts } from "./platform.mjs";
-import { moduleMarker } from "./ts-source-trivia.mjs";
+import { ts } from "./platform.mts";
+import { moduleMarker } from "./ts-source-trivia.mts";
 import { retainedNativeText } from "./native-projections.mts";
 import { own, whitespace, span, pathIndex, pathNode, listFields, arrowField, memberDocKinds, docMemberModel, classMemberOwner, methodBodyOwner, propertyDocModel, signatureDocModel, propertyMemberOwner, parameterDocModel, functionTypeParamOwner, returnedArrowBodyOwner, constructorParamModel, constructorParamOwner, recordFieldOwner, ownerList } from "./ts-trivia-owners.mts";
 

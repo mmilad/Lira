@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import ts from 'typescript';
 import {parse,convert,roundTrip} from '@mmilad/lira/typescript';
-import {importTypeScript,importJSON,serializeIR,emit} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,serializeIR,emit} from '../../tools/bidirectional/index.mts';
 import {CHECK_MODE,RUNTIME_MODES,compileAuthored,assertRawAstEqual,assertDiagnosticIdentity,assertPhaseDiagnostics,exactNodeAt,assertExactSpan,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
 const strict={sourceTrivia:'preserve'};
 const table=r=>r.ir.module.tsTrivia;

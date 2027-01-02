@@ -1,4 +1,4 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 
 // Shared strict-proof helpers. Per-conversion compiler state arrives on ctx.
 type NodeLike = any;

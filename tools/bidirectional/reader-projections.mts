@@ -1,7 +1,7 @@
 import type { ReaderProfile } from "./reader-profile.mts";
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { bigintToken, regexToken, isNativeInstantiationShape } from "./native-projections.mjs";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Native post-model projections and the bounded const instantiation site.
 // Shared conversion state arrives on ctx. Read-mode flags stay on ctx.profile.

@@ -1,6 +1,6 @@
 // Source trivia insertion and AST shape helpers.
-import { ts } from "./platform.mjs";
-import { compilerComments, moduleMarker } from "./ts-source-trivia.mjs";
+import { ts } from "./platform.mts";
+import { compilerComments, moduleMarker } from "./ts-source-trivia.mts";
 import { own, whitespace, roots, suffixWhitespace, conditionSuffixOwners, bareHeadWhitespace, bareCallHeadOwners } from "./ts-trivia-owners.mts";
 import { nestedLists, unsafeNestedASI } from "./ts-trivia-gaps.mts";
 import { gapRange, functionTypeParamGap, recordFieldGap } from "./ts-trivia-gaps.mts";

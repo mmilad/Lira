@@ -4,11 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
+import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mts';
 import {strictDirectElseChildReadMode,strictDirectElseChainReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {ts} from '../../tools/bidirectional/platform.mts';
 
 const strict={sourceTrivia:'preserve'},old={...strict,[strictDirectElseChildReadMode]:false},profile='direct-else-child-v1',registered=createLira({plugins:[typescript]});
 const header='export function pick(a:()=>boolean,b:()=>boolean,yes:()=>number,no:()=>number,last:()=>number){';

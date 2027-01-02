@@ -21,7 +21,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
-import { importTypeScript, serializeIR, operations } from "../../tools/bidirectional/index.mjs";
+import { importTypeScript, serializeIR, operations } from "../../tools/bidirectional/index.mts";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 import { compileProject } from "../../tools/ts_project_gate.mjs";
 

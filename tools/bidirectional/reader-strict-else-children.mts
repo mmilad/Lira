@@ -1,5 +1,5 @@
-import { ts } from "./platform.mjs";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { ts } from "./platform.mts";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Direct else-child, else-chain, and else-comparator proofs.
 type NodeLike = any;

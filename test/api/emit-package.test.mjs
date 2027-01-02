@@ -88,7 +88,7 @@ test("repository pack emit stages public declarations and no authored .mts", () 
     assert.equal(existsSync(join(stage, "api/" + name + ".d.mts")), true, name);
     assert.equal(existsSync(join(stage, "api/" + name + ".mjs")), true, name);
   }
-  const packed = readFileSync(join(stage, "api/index.mjs"), "utf8");
+  const packed = readFileSync(join(stage, "api/index.mts"), "utf8");
   assert.doesNotMatch(packed, /from ["']\.\/[^"']+\.mts["']/);
   const reader = readFileSync(join(stage, "tools/bidirectional/import.mjs"), "utf8");
   assert.match(reader, /from ["']\.\/reader-helpers\.mjs["']/);

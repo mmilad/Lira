@@ -1,10 +1,10 @@
 import type { Node, SourceFile, TypeChecker } from "typescript";
 import type { TypeReadContext } from "./reader-types.mts";
 import type { ReaderProfile } from "./reader-profile.mts";
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { identifier, reject, Unsupported } from "./reader-helpers.mts";
 import { flags, returnType, type } from "./reader-types.mts";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 import { TriviaRefusal } from "./ts-trivia-preserve.mts";
 import { bindNativeStatementBlocks } from "./reader-statement-native-blocks.mts";
 import { bindNativeStatementLoops } from "./reader-statement-native-loops.mts";

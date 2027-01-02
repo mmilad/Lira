@@ -1,5 +1,5 @@
 // NodeNext declaration resolution for the virtual project map.
-import { isPackagePath as packageFile, suppliedPathProblem, directoryPrefixes, foldedFileGroups, packageObject, supportedPackageType } from "./bidirectional/project-map-admission.mjs";
+import { isPackagePath as packageFile, suppliedPathProblem, directoryPrefixes, foldedFileGroups, packageObject, supportedPackageType } from "./bidirectional/project-map-admission.mts";
 import { declarationFile, dirname, normalize, problem } from "./project-paths.mts";
 
 export function prepareDeclarationResolution(files: any,names: any,issues: any): any {

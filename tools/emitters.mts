@@ -1,5 +1,5 @@
 // Public emitter entry. Internals import the owner modules directly.
-export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mjs";
+export { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./bidirectional/ts-type-spelling.mts";
 export { hasNativeDeclarationProjection, isNativeExpressionProjection } from "./bidirectional/native-projections.mjs";
 export { nativeSpreadSpelling } from "./emitter-ts-expr.mts";
 export { TS_HELPERS } from "./emitter-ts-helpers.mts";

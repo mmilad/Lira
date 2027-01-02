@@ -1,5 +1,5 @@
 // Compiler comparison of virtual project import links.
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { DECLARATION_RESOLUTION } from "../project.mts";
 import { ROOT, LIB, key, INPUT_KEYS, refusal, kindOf, checkFiles, checkCompiler, projectCompiler, projectDiagnostics, formatName, countBy } from "./native-project-host.mts";
 

@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import * as api from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {proveInternalRowCandidate,proveInternalRowDependency} from '../../tools/bidirectional/native-project.mjs';
-import {roundTrip,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mjs';
+import {roundTrip,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 const a='import type { Row } from "./dep.mjs";\nexport function f(row:Row):number { function helper(x:number):number { return row.start+x; } return helper(1); }';

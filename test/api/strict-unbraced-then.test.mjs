@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {convert,compile,roundTrip,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
+import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {ts} from '../../tools/bidirectional/platform.mts';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'},profile='unbraced-then-v1',span=(n,file)=>({start:n.getStart(file),end:n.end}),at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
 function keep(source){const r=roundTrip(source,undefined,strict);assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);assert.deepEqual(fingerprint(r.before.diagnostics),fingerprint(r.after.diagnostics));assert.deepEqual(triviaAstShape(compileUnit(source).file),triviaAstShape(compileUnit(r.code).file));return r;}

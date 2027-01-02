@@ -1,5 +1,5 @@
-import { ts } from "./platform.mjs";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { ts } from "./platform.mts";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Bare bitwise and while-condition proofs. Shared conversion state arrives on ctx.
 type NodeLike = any;

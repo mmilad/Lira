@@ -1,6 +1,6 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { simpleTypeParameters } from "./reader-types.mts";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Overload group, condition, and direct else-if proofs.
 type NodeLike = any;

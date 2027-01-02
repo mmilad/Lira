@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d430-8ca8-72c4-8d76-a33ea3f706e2",
+  "number": 387,
+  "title": "348b Convert build, serve and CLI tools to TypeScript",
+  "kind": "task",
+  "description": "# Before\nBuild, serve and CLI tools are still authored .mjs.\n\n# After\nConvert serve, emit-declarations, emit-mts, emit-package, lira, lira_pipeline, branch-name, corpus_report, keyword_report and language-feature-inventory to TypeScript. Keep workflow, pre-push, pack:package and npm script entry points working.\n\n# Why\nLead split of LIRA-348 on 2027-01-02.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
+  "why": "Build, serve and CLI entry points need their own conversion pull request.",
+  "acceptance": [
+    {
+      "text": "serve, emit scripts, lira, lira_pipeline, branch-name, corpus_report, keyword_report and language-feature-inventory are TypeScript",
+      "met": false
+    },
+    {
+      "text": "CI, git hook and npm entry points still run",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/serve.mjs",
+    "tools/emit-declarations.mjs",
+    "tools/emit-mts.mjs",
+    "tools/emit-package.mjs",
+    "tools/lira.mjs",
+    "tools/lira_pipeline.mjs",
+    "tools/branch-name.mjs",
+    "tools/corpus_report.mjs",
+    "tools/keyword_report.mjs",
+    "tools/language-feature-inventory.mjs"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T02:18:01.256Z",
+  "updatedAt": "2027-01-02T02:18:01.256Z"
+}

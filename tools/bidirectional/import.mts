@@ -1,6 +1,6 @@
-import {needsModuleSpelling,moduleTokenValue} from "./module-spelling.mjs";
-import { typeScriptIssues } from "./issues.mjs";
-import { ts } from "./platform.mjs";
+import {needsModuleSpelling,moduleTokenValue} from "./module-spelling.mts";
+import { typeScriptIssues } from "./issues.mts";
+import { ts } from "./platform.mts";
 import { resolveReaderProfile } from "./reader-profile.mts";
 import { bindExpressionWalkers } from "./reader-expressions.mts";
 import { bindStatementWalkers } from "./reader-statements.mts";
@@ -10,11 +10,11 @@ import { bindNativeProjections } from "./reader-projections.mts";
 import { compileUnit } from "./compiler.mjs";
 import { opaque, reject, Unsupported } from "./reader-helpers.mts";
 import { bindReaderBindings } from "./reader-bindings.mts";
-import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
+import { directivePlan, moduleMarker } from "./ts-source-trivia.mts";
 import { TriviaRefusal } from "./ts-trivia-preserve.mts";
-import { createTypeReadContext } from "./ts-type-read-context.mjs";
-import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
-export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
+import { createTypeReadContext } from "./ts-type-read-context.mts";
+import { finalizeLexicalLinks } from "./ts-lexical-evidence.mts";
+export { sourceDirectives, directivePlan } from "./ts-source-trivia.mts";
 import { TS_HELPERS } from "../emitters.mts";
 
 const K = ts.SyntaxKind;

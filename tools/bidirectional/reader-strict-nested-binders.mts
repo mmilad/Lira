@@ -1,6 +1,6 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { primitive, type } from "./reader-types.mts";
-import { emitTsType } from "./ts-type-spelling.mjs";
+import { emitTsType } from "./ts-type-spelling.mts";
 
 // Nested callback and constructor binder proofs. Shared conversion state arrives on ctx.
 type NodeLike = any;

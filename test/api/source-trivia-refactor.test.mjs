@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as importer from '../../tools/bidirectional/import.mts';
-import { sourceDirectives, directivePlan } from '../../tools/bidirectional/ts-source-trivia.mjs';
+import { sourceDirectives, directivePlan } from '../../tools/bidirectional/ts-source-trivia.mts';
 import { compileUnit } from '../../tools/bidirectional/compiler.mjs';
-import { kindName } from '../../tools/bidirectional/ts-syntax-kind.mjs';
-import { ts } from '../../tools/bidirectional/platform.mjs';
+import { kindName } from '../../tools/bidirectional/ts-syntax-kind.mts';
+import { ts } from '../../tools/bidirectional/platform.mts';
 
 test('source trivia extraction preserves legacy reexports and exact UTF-16 directive ranges and owners',()=>{
   assert.deepEqual(Object.keys(importer),['directivePlan','importTypeScript','sourceDirectives']);

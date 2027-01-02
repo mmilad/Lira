@@ -1,4 +1,4 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { identifier, reject, Unsupported } from "./reader-helpers.mts";
 import { flags, modeledType, nativeInterfaceHeritage, nativeTypeMember, nativeTypeParameters, needsNativeInterface, plainRecord, simpleTypeParameters, type } from "./reader-types.mts";
 import { provedMixedRuntimeDefaultImport, provedRuntimeDefaultImport } from "./native-projections.mts";

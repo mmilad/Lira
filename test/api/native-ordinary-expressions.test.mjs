@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 import {convert,roundTrip} from '@mmilad/lira/typescript';
-import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mts';
 import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';

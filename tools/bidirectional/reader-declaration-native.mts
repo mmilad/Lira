@@ -1,8 +1,8 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { identifier, reject } from "./reader-helpers.mts";
 import { flags, simpleTypeParameters } from "./reader-types.mts";
 import { isNativeConstGenericShape, isNativeDefaultClassShape } from "./native-projections.mts";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Native declaration projections. Ordinary walkers are supplied by bindDeclarationWalkers.
 export function bindNativeDeclarationProjections(ctx: any, walk: any) {

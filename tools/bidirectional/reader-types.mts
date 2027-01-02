@@ -1,10 +1,10 @@
 import type { Node, TypeNode } from "typescript";
 import type { NativeFunctionParameter, NativeInterfaceHeritage, NativeTupleElement, NativeTypeMember, NativeTypeParameter, TypeRef } from "../../api/ir.mts";
-import { ts } from "./platform.mjs";
-import { kindName } from "./ts-syntax-kind.mjs";
+import { ts } from "./platform.mts";
+import { kindName } from "./ts-syntax-kind.mts";
 import { identifier, opaque, reject, Unsupported } from "./reader-helpers.mts";
-import { validNativeTypeLiteral } from "./native-type-literals.mjs";
-import { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./ts-type-spelling.mjs";
+import { validNativeTypeLiteral } from "./native-type-literals.mts";
+import { emitTsType, emitNativeTypeMember, emitNativeHeritageEntry } from "./ts-type-spelling.mts";
 
 const K = ts.SyntaxKind;
 export const primitive = new Map<number, TypeRef>([

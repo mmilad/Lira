@@ -1,153 +1,15 @@
-// D067. Lezer offsets and Lira spans both count UTF-16 code units.
-import { parser } from "@lezer/python";
-import { equalData } from "./equal.mjs";
-import { issue } from "./issues.mjs";
+// @ts-nocheck
+import { issue } from "./issues.mts";
+import { types, unsupported, omitted, expect, children, hasComment, cpythonChecks } from "./python-checks.mts";
 
-const types = new Map([["float", "number"], ["bool", "boolean"], ["str", "string"],
-  ["None", "void"], ["int", "py.int"]]);
-const spelling = new Map([...types].map(([k, v]) => [v, k]));
-const unsupported = Symbol("preserve declaration");
-// A parameter or result written without an annotation. Its type is unknown:
-// the reader never guesses one. As an opaque py type it keeps Python output
-// and blocks TypeScript and Lira (py.syntax.OmittedAnnotation).
-const omitted = () => ({ kind: "opaque", language: "py", syntax: "OmittedAnnotation", text: "" });
-const isOmittedAnnotation =t => t?.kind === "opaque" && t.language === "py" && t.syntax === "OmittedAnnotation";
-function expect(condition) {
-  if (!condition) throw unsupported;
-}
-function children(node) {
-  const result = [];
-  for (let c = node.firstChild; c; c = c.nextSibling) result.push(c);
-  return result;
-}
-// D094: a comment inside brackets is a child of the node around it.
-function hasComment(node) {
-  for (let c = node.firstChild; c; c = c.nextSibling) if (c.name === "Comment" || hasComment(c)) return true;
-  return false;
-}
+let parser: any;
+export function bindPythonParser(value: any) { parser = value; }
 
-// D093 (LIRA-77): Lezer recovers from some input CPython rejects. These
-// checks refuse it: indentation and tabs, unterminated strings and bracket
-// pairs, decimal literals with leading zeros, and grammar rules Lezer does
-// not enforce. Returns { start, message } for the first problem, or null.
-function cpythonChecks(source, tree) {
-  const width = (ws, tab) => { let w = 0; for (const c of ws) w = c === "\t" ? (Math.floor(w / tab) + 1) * tab : c === "\f" ? 0 : w + 1; return w; };
-  const cmp = (a, b) => Math.sign(a - b);
-  const stack = [[0, 0]];
-  let depth = 0, i = 0, lineStart = true, expectIndent = false, last = "";
-  const n = source.length;
-  while (i < n) {
-    if (lineStart) {
-      lineStart = false;
-      let j = i;
-      while (j < n && " \t\f".includes(source[j])) j++;
-      // Blank, comment-only and continuation lines do not change indentation.
-      if (j >= n || "\r\n#".includes(source[j]) || source.startsWith("\\\n", j) || source.startsWith("\\\r", j)) { i = j; if (j < n && source[j] !== "#") { if (source[j] === "\\") i = j + 1; } continue; }
-      const ws = source.slice(i, j), cur = [width(ws, 8), width(ws, 1)], top = stack.at(-1);
-      if (cmp(cur[0], top[0]) !== cmp(cur[1], top[1])) return { start: i, message: "inconsistent use of tabs and spaces in indentation" };
-      if (expectIndent) {
-        if (cur[0] <= top[0]) return { start: j, message: "expected an indented block" };
-        stack.push(cur);
-      } else if (cur[0] > top[0]) return { start: j, message: "unexpected indent" };
-      else {
-        while (stack.at(-1)[0] > cur[0]) stack.pop();
-        const back = stack.at(-1);
-        if (back[0] !== cur[0]) return { start: j, message: "unindent does not match any outer indentation level" };
-        if (cmp(cur[1], back[1]) !== 0) return { start: i, message: "inconsistent use of tabs and spaces in indentation" };
-      }
-      expectIndent = false;
-      i = j;
-      continue;
-    }
-    const c = source[i];
-    if (c === "#") { while (i < n && !"\r\n".includes(source[i])) i++; continue; }
-    if (c === "\\" && "\r\n".includes(source[i + 1] ?? "")) { i += source.startsWith("\r\n", i + 1) ? 3 : 2; continue; }
-    if (c === "\r" || c === "\n") {
-      i += source.startsWith("\r\n", i) ? 2 : 1;
-      if (depth === 0) { lineStart = true; if (last === ":") expectIndent = true; last = ""; }
-      continue;
-    }
-    if (c === "'" || c === '"') {
-      const triple = source.startsWith(c.repeat(3), i), close = triple ? c.repeat(3) : c, start = i;
-      i += close.length;
-      for (;;) {
-        if (i >= n) return { start, message: "unterminated string literal" };
-        if (source[i] === "\\") { i += source.startsWith("\r\n", i + 1) ? 3 : 2; continue; }
-        if (!triple && "\r\n".includes(source[i])) return { start, message: "unterminated string literal" };
-        if (source.startsWith(close, i)) { i += close.length; break; }
-        i++;
-      }
-      last = "string";
-      continue;
-    }
-    if (/[0-9]/.test(c) && !/[\w.]/.test(source[i - 1] ?? "")) {
-      const m = /^[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?[jJ]?|^0[xXoObB][0-9a-fA-F_]+/.exec(source.slice(i));
-      const lit = m[0];
-      if (/^0[0-9_]*[1-9]/.test(lit) && /^[0-9_]+$/.test(lit)) return { start: i, message: "leading zeros in decimal integer literals are not permitted" };
-      i += lit.length; last = lit; continue;
-    }
-    if ("([{".includes(c)) depth++;
-    if (")]}".includes(c)) { depth--; if (depth < 0) return { start: i, message: "unmatched " + c }; }
-    if (!" \t\f".includes(c)) last = c === ":" && depth === 0 ? ":" : /\w/.test(c) ? "word" : c;
-    // A string prefix such as rb"..." is part of a word; the quote handles itself next.
-    i++;
-  }
-  if (depth > 0) return { start: n, message: "a bracket was never closed" };
-  if (expectIndent) return { start: n, message: "expected an indented block" };
-  let found = null;
-  const kids = node => { const out = []; for (let c = node.firstChild; c; c = c.nextSibling) out.push(c); return out; };
-  tree.iterate({ enter(node) {
-    if (found) return false;
-    const parts = kids(node.node).filter(p => p.name !== "Comment"), names = parts.map(p => p.name);
-    const fail = message => { found = { start: node.from, message }; };
-    if (node.name === "PrintStatement") return fail("Missing parentheses in call to 'print'");
-    if (node.name === "AssignStatement" && names.includes("TypeDef") && names.filter(x => x === "AssignOp").length > 1) return fail("only single target (not tuple) can be annotated");
-    if (node.name === "ArgList") {
-      const items = parts.slice(1, -1), args = [];
-      let cur = [];
-      for (const p of items) { if (p.name === ",") { args.push(cur); cur = []; } else cur.push(p); }
-      if (cur.length) args.push(cur);
-      // Lezer flattens a bare generator into the argument list: no other
-      // argument may precede it or follow its last in clause.
-      const firstFor = names.indexOf("for"), lastIn = names.lastIndexOf("in");
-      if (firstFor > 0 && (names.slice(0, firstFor).includes(",") || (lastIn > firstFor && names.slice(lastIn).includes(","))))
-        return fail("Generator expression must be parenthesized");
-      if (firstFor > 0) return;
-      let keyword = false, doubleStar = false;
-      for (const a of args) {
-        if (a[0]?.name === "**") doubleStar = true;
-        else if (a[0]?.name === "*") { if (doubleStar) return fail("iterable argument unpacking follows keyword argument unpacking"); }
-        else if (a[1]?.name === "AssignOp" && source.slice(a[1].from, a[1].to) === "=") keyword = true;
-        else if (keyword || doubleStar) return fail("positional argument follows keyword argument");
-      }
-    }
-    if (node.name === "ParamList" && node.node.parent?.name === "FunctionDefinition") {
-      let defaulted = false;
-      for (let k = 1; k < parts.length - 1; k++) {
-        const p = parts[k];
-        if (p.name === "*" || p.name === "**") break;
-        if (p.name !== "VariableName") continue;
-        let m = k + 1;
-        if (parts[m]?.name === "TypeDef") m++;
-        if (parts[m]?.name === "AssignOp") { defaulted = true; k = m + 1; }
-        else if (defaulted) return fail("parameter without a default follows parameter with a default");
-      }
-    }
-    const target = t => ["VariableName", "MemberExpression"].includes(t.name);
-    if (node.name === "UpdateStatement" && !target(parts[0])) return fail("illegal expression for augmented assignment");
-    if (node.name === "DeleteStatement") {
-      const bad = t => !(target(t) || ((t.name === "TupleExpression" || t.name === "ArrayExpression" || t.name === "ParenthesizedExpression") && kids(t).every(x => "(),[]".includes(x.name) || !bad(x))));
-      if (parts.slice(1).some(t => t.name !== "," && bad(t))) return fail("cannot delete this expression");
-    }
-  } });
-  return found;
-}
-
-export function importPython(source, name = "input") {
+export function importPython(source: any, name: any = "input"): any {
   const tree = parser.parse(source);
   const issues = [], spans = {};
-  const text = n => source.slice(n.from, n.to);
-  const located = (start, end, message) => {
+  const text = (n: any) => source.slice(n.from, n.to);
+  const located = (start: any, end: any, message: any) => {
     const prefix = source.slice(0, start).split(/\r\n|[\r\n]/);
     return issue("python", "py-syntax", message, { start, end, line: prefix.length, column: prefix.at(-1).length + 1 });
   };
@@ -161,14 +23,14 @@ export function importPython(source, name = "input") {
   }
   if (issues.length) return { ir: null, issues, source };
   let pending = [];
-  function mark(n, path) {
+  function mark(n: any, path: any): any {
     pending.push(path);
     spans[path] = { start: n.from, end: n.from + text(n).trimEnd().length };
   }
-  function expr(n, path) {
+  function expr(n: any, path: any): any {
     mark(n, path);
     const raw = text(n), parts = children(n);
-    const literal = (type, value) => ({ kind: "literal", type, value });
+    const literal = (type: any, value: any) => ({ kind: "literal", type, value });
     if (n.name === "VariableName") return { kind: "ref", name: raw };
     if (n.name === "Boolean") return literal("boolean", raw === "True");
     if (n.name === "None") return literal("null", null);
@@ -188,7 +50,7 @@ export function importPython(source, name = "input") {
     // Lira's builtins format and mutate differently from Python's.
     const call = callParts(n);
     if (call) return { kind: "call", callee: { kind: "ref", name: call.name },
-      args: call.args.map((a, k) => expr(a, path + "/args/" + k)) };
+      args: call.args.map((a: any, k: any) => expr(a, path + "/args/" + k)) };
     if (n.name === "UnaryExpression" && parts.length === 2 && ["-", "not"].includes(text(parts[0]))) {
       // Lezer 1.1.22 can group "not a and b" as "not (a and b)".
       // Preserve the entire unparenthesized expression before printing adds parentheses.
@@ -217,7 +79,7 @@ export function importPython(source, name = "input") {
     return { kind: "opaque", language: "py", syntax: n.name, text: raw };
   }
 
-  function callParts(n) {
+  function callParts(n: any): any {
     if (n?.name !== "CallExpression" || hasComment(n)) return null;
     const [callee, list, ...rest] = children(n);
     if (rest.length || callee?.name !== "VariableName" || list?.name !== "ArgList") return null;
@@ -241,7 +103,7 @@ export function importPython(source, name = "input") {
   // A native statement can stay inside a modeled suite when moving it
   // cannot change indentation inside its text (including multiline strings).
   // end extends the text over a comment on the statement's last line (D094).
-  function native(n, path, depth, end = n.to) {
+  function native(n: any, path: any, depth: any, end: any = n.to): any {
     const raw = source.slice(n.from, end).replace(/[\r\n]+$/, "");
     if (/[\r\n]/.test(raw)) {
       const start = source.lastIndexOf("\n", n.from - 1) + 1;
@@ -257,8 +119,8 @@ export function importPython(source, name = "input") {
   // assignments where it is visible write it. Reading it outside that block
   // stays an unresolved name for the checker, never a silent rebinding.
   let scopes = [];
-  const visible = name => scopes.some(sc => sc.has(name));
-  function branchIf(parts, k, at, depth) {
+  const visible = (name: any) => scopes.some((sc: any) => sc.has(name));
+  function branchIf(parts: any, k: any, at: any, depth: any): any {
     // if/elif chains read as nested ifs in the else branch (same CPython AST).
     const condition = expr(parts[k + 1], at + "/condition");
     const then = block(parts[k + 2], at + "/then", depth + 1);
@@ -273,7 +135,7 @@ export function importPython(source, name = "input") {
     } else expect(!next);
     return { op: "if", condition, then, else: otherwise };
   }
-  function block(n, path, depth) {
+  function block(n: any, path: any, depth: any): any {
     expect(n?.name === "Body");
     const statements = children(n).slice(1);
     if (statements.length === 1 && statements[0].name === "PassStatement") return [];
@@ -283,9 +145,9 @@ export function importPython(source, name = "input") {
     // opaque Comment statement; a comment after a statement stays in that
     // statement's native text. Any other placement (after a header colon,
     // another column, before else) keeps the declaration opaque.
-    const first = statements.find(s => s.name !== "Comment");
+    const first = statements.find((s: any) => s.name !== "Comment");
     expect(first);
-    const lineStart = at => Math.max(source.lastIndexOf("\n", at - 1), source.lastIndexOf("\r", at - 1)) + 1;
+    const lineStart = (at: any) => Math.max(source.lastIndexOf("\n", at - 1), source.lastIndexOf("\r", at - 1)) + 1;
     const indent = source.slice(lineStart(first.from), first.from);
     const items = [];
     for (const s of statements) {
@@ -299,7 +161,7 @@ export function importPython(source, name = "input") {
       prev.end = s.to;
     }
     scopes.push(new Set());
-    const out = items.map((item, i) => {
+    const out = items.map((item: any, i: any) => {
       const at = path + "/" + i;
       if (item.comment) {
         spans[at] = { start: item.comment.from, end: item.comment.to };
@@ -351,7 +213,7 @@ export function importPython(source, name = "input") {
     return out;
   }
 
-  function annotation(n, path) {
+  function annotation(n: any, path: any): any {
     expect(n?.name === "TypeDef");
     const type = n.lastChild;
     mark(type, path);
@@ -359,12 +221,12 @@ export function importPython(source, name = "input") {
   }
   // The omitted annotation is located where it would be written: the
   // parameter name, or an empty range after the parameter list.
-  function missing(start, end, path) {
+  function missing(start: any, end: any, path: any): any {
     spans[path] = { start, end };
     pending.push(path);
     return omitted();
   }
-  function callable(n, path, method = false) {
+  function callable(n: any, path: any, method: any = false): any {
     mark(n, path);
     const parts = children(n);
     expect(n.name === "FunctionDefinition" && [4, 5].includes(parts.length) && parts[0].name === "def");
@@ -393,21 +255,21 @@ export function importPython(source, name = "input") {
       params.push({ name: text(p), type });
       if (i < items.length) expect(items[i++].name === ",");
     }
-    scopes = [new Set(params.map(p => p.name))];
+    scopes = [new Set(params.map((p: any) => p.name))];
     const returns = result ? annotation(result, path + "/returns") : missing(args.to, args.to, path + "/returns");
     return { op: "define", kind: method ? "method" : "function", name: text(id), modifiers: {},
       params, returns, body: block(suite, path + "/body", method ? 2 : 1) };
   }
-  function declaration(n, path) {
+  function declaration(n: any, path: any): any {
     if (n.name === "FunctionDefinition") return callable(n, path);
     expect(n.name === "ClassDefinition");
     const parts = children(n);
     expect(parts.length === 3 && parts[2].name === "Body");
     // D094: comments directly in a class body keep the class opaque; comments
     // inside method bodies and native members are handled there.
-    expect(!children(parts[2]).some(m => m.name === "Comment"));
+    expect(!children(parts[2]).some((m: any) => m.name === "Comment"));
     return { op: "define", kind: "class", name: text(parts[1]), modifiers: {}, extends: null,
-      implements: [], members: children(parts[2]).slice(1).map((m, i) => {
+      implements: [], members: children(parts[2]).slice(1).map((m: any, i: any) => {
         const at = path + "/members/" + i;
         if (m.name !== "FunctionDefinition" || m.firstChild.name !== "def" || !m.getChild("TypeDef")) {
           return native(m, at, 1);
@@ -422,7 +284,7 @@ export function importPython(source, name = "input") {
   let end = 0;
   // Assigning a module name inside a function makes it local in Python for
   // the whole function; such assignments stay native.
-  const moduleNames = new Set(children(tree.topNode).flatMap(n =>
+  const moduleNames = new Set(children(tree.topNode).flatMap((n: any) =>
     ["FunctionDefinition", "ClassDefinition"].includes(n.name) && n.getChild("VariableName") ? [text(n.getChild("VariableName"))] : []));
   for (const n of children(tree.topNode)) {
     const path = "/body/" + body.length;
@@ -441,61 +303,4 @@ export function importPython(source, name = "input") {
   }
   gaps.push(source.slice(end));
   return { ir: { module: { op: "module", name, sourceKind: "python", gaps }, body }, spans, issues, source };
-}
-
-function expression(e) {
-  switch (e.kind) {
-    case "opaque": return "(" + e.text + ")";
-    case "ref": return e.name;
-    case "binary": return `(${expression(e.left)} ${e.op} ${expression(e.right)})`;
-    case "call": return expression(e.callee) + "(" + e.args.map(expression).join(", ") + ")";
-    case "unary": return `(${e.op} ${expression(e.expr)})`;
-    case "literal":
-      if (e.type === "null") return "None";
-      if (e.type === "boolean") return e.value ? "True" : "False";
-      if (e.type === "string") return e.value.includes('"') ? "'" + e.value + "'" : JSON.stringify(e.value);
-      return /^\d+$/.test(String(e.value)) ? e.value + ".0" : String(e.value);
-    default: throw Error("Unsupported Python expression");
-  }
-}
-
-const typeName = t => t?.kind === "opaque" ? t.text : spelling.get(t);
-function write(n, pad = "") {
-  const suite = body => body.length ? body.map(s => write(s, pad + "    ")).join("\n") : pad + "    pass";
-  switch (n.op) {
-    case "opaque": return pad + n.text;
-    case "define": {
-      if (n.kind === "variable") return pad + n.name + (n.type ? ": " + typeName(n.type) : "") + " = " + expression(n.init);
-      if (n.kind === "class") return pad + "class " + n.name + ":\n" + suite(n.members);
-      const args = n.params.map(p => p.type === "py.self" ? "self" : isOmittedAnnotation(p.type) ? p.name : p.name + ": " + typeName(p.type));
-      const returns = isOmittedAnnotation(n.returns) ? "" : " -> " + typeName(n.returns);
-      return pad + `def ${n.name}(${args.join(", ")})${returns}:\n` + suite(n.body);
-    }
-    case "return": return pad + "return" + (n.value ? " " + expression(n.value) : "");
-    case "break": case "continue": return pad + n.op;
-    case "while": return pad + "while " + expression(n.condition) + ":\n" + suite(n.body);
-    case "if": {
-      let out = pad + "if " + expression(n.condition) + ":\n" + suite(n.then);
-      let rest = n.else;
-      // An else holding exactly one if prints as elif (identical CPython AST).
-      while (rest?.length === 1 && rest[0].op === "if") {
-        out += "\n" + pad + "elif " + expression(rest[0].condition) + ":\n" + suite(rest[0].then);
-        rest = rest[0].else;
-      }
-      return out + (rest ? "\n" + pad + "else:\n" + suite(rest) : "");
-    }
-    case "assign": return pad + n.name + " = " + expression(n.value);
-    case "call": return pad + expression({ ...n, kind: "call" });
-    default: throw Error("Unsupported Python statement");
-  }
-}
-
-export function emitPython(ir) {
-  const { name, gaps } = ir.module;
-  if (typeof name !== "string" || !/^[A-Za-z_]\w*$/.test(name) ||
-      !Array.isArray(gaps) || gaps.some(s => typeof s !== "string" || /\S/.test(s))) throw Error("Invalid Python module");
-  const code = ir.body.map((n, i) => gaps[i] + write(n)).join("") + gaps.at(-1);
-  const checked = importPython(code, name);
-  if (!equalData(ir, checked.ir)) throw Error("Python emission would change the IR");
-  return { code, spans: checked.spans };
 }

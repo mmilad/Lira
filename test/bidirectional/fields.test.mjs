@@ -25,7 +25,7 @@ assert a.ping() == 'ok' and a.name == 'anon' and Account.version == 1
 });
 
 test("TS source omission retains its implicit-any diagnostic", async () => {
-  const { roundTrip } = await import("../../tools/bidirectional/index.mjs");
+  const { roundTrip } = await import("../../tools/bidirectional/index.mts");
   const result = roundTrip("class Account { private secret; }");
   assert.ok(result.ok);
   assert.match(result.code, /private secret;/);

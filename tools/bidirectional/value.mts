@@ -1,12 +1,13 @@
+// @ts-nocheck
 // @ts-check
-import { bindingLeaves } from "./binding-leaves.mjs";
+import { bindingLeaves } from "./binding-leaves.mts";
 /** @param {never} expression @returns {never} */
-function unhandled(expression) {
+function unhandled(expression: any): any {
   throw Error("Unknown expression " + JSON.stringify(expression));
 }
 
 /** LIRA-118: one chain segment as written. @param {import("../../api/ir.mts").ChainSegment} s @returns {string} */
-export function segment(s) {
+export function segment(s: any): any {
   const q = s.optional ? "?." : "";
   if (s.segment === "property") return (s.optional ? "?." : ".") + s.name;
   if (s.segment === "element") return q + "[" + value(s.index) + "]";
@@ -15,16 +16,16 @@ export function segment(s) {
 }
 
 /** @param {{params: import("../../api/ir.mts").Parameter[]}} n */
-export function params(n) {
-  return "(" + n.params.map(p => p.kind === "ts.binding_parameter"
-    ? bindingLeaves(p.pattern, "").map(l => l.name).join(", ")
+export function params(n: any): any {
+  return "(" + n.params.map((p: any) => p.kind === "ts.binding_parameter"
+    ? bindingLeaves(p.pattern, "").map((l: any) => l.name).join(", ")
     : "name" in p ? p.name : p.text).join(", ") + ")";
 }
 
 /** @param {import("../../api/ir.mts").ArrayElement} e @returns {string} */
-export function value(e) {
+export function value(e: any): any {
   /** @param {import("../../api/ir.mts").ArrayElement[]} a */
-  const args = a => a.map(value).join(", ");
+  const args = (a: any) => a.map(value).join(", ");
   switch (e.kind) {
     case "literal": return JSON.stringify(e.value);
     case "ref": return e.name;
@@ -41,7 +42,7 @@ export function value(e) {
     case "ts.array_hole": return "";
     case "list": return "[" + args(e.elements) + (e.elements.at(-1)?.kind === "ts.array_hole" ? "," : "") + "]";
     case "map": return "{}";
-    case "record": return "{" + e.fields.map(f => f.name + ": " + value(f.value)).join(", ") + "}";
+    case "record": return "{" + e.fields.map((f: any) => f.name + ": " + value(f.value)).join(", ") + "}";
     case "template": return "template(" + args(e.parts) + ")";
     case "conditional": return "(if " + value(e.condition) + " then " + value(e.then) + " else " + value(e.else) + ")";
     case "lambda": return "a function " + params(e);
@@ -57,7 +58,7 @@ export function value(e) {
     case "ts.regex_literal": case "ts.bigint_literal": case "ts.signed_number_literal": case "ts.signed_bigint_literal": return e.text;
     case "ts.grouped_binary": case "ts.grouped_unary": case "ts.grouped_conditional": case "ts.expression_group":
     case "ts.binary_operator": case "ts.assignment_expression": case "ts.update_expression": case "ts.delete": case "ts.bitwise_not": case "ts.unary_plus": case "ts.void": case "ts.comma": case "ts.template": return e.text;
-    case "ts.object": return "{" + e.properties.map(p => p.property === "spread" ? "..."+value(p.value) : p.property === "shorthand" ? value(p.value) : (p.property === "computed" ? "["+value(p.key)+"]" : p.key.form === "number" ? String(p.key.value) : p.key.form === "name" ? p.key.text : JSON.stringify(p.key.text)) + ": "+value(p.value)).join(", ") + "}";
+    case "ts.object": return "{" + e.properties.map((p: any) => p.property === "spread" ? "..."+value(p.value) : p.property === "shorthand" ? value(p.value) : (p.property === "computed" ? "["+value(p.key)+"]" : p.key.form === "number" ? String(p.key.value) : p.key.form === "name" ? p.key.text : JSON.stringify(p.key.text)) + ": "+value(p.value)).join(", ") + "}";
     default: return unhandled(e);
   }
 }

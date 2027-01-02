@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileUnit} from '../../tools/bidirectional/compiler.mjs';
-import {createTypeReadContext} from '../../tools/bidirectional/ts-type-read-context.mjs';
-import {importTypeScript,roundTrip} from '../../tools/bidirectional/index.mjs';
+import {createTypeReadContext} from '../../tools/bidirectional/ts-type-read-context.mts';
+import {importTypeScript,roundTrip} from '../../tools/bidirectional/index.mts';
 import {convert} from '@mmilad/lira/typescript';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 

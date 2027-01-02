@@ -1,5 +1,5 @@
 // Module specifier spelling and portable print/append callees.
-import { checkedModuleSpelling } from "./bidirectional/module-spelling.mjs";
+import { checkedModuleSpelling } from "./bidirectional/module-spelling.mts";
 
 // Lira `./a/b` → `.a.b`, `../a` → `..a`, `pkg/sub` → `pkg.sub`. Refuse any
 // specifier that has no valid Python module spelling instead of emitting it raw.

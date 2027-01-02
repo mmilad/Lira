@@ -1,7 +1,7 @@
 import type { Node, SourceFile, TypeChecker } from "typescript";
 import type { TypeReadContext } from "./reader-types.mts";
 import type { ReaderProfile } from "./reader-profile.mts";
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { identifier, opaque, reject, Unsupported } from "./reader-helpers.mts";
 import { flags, modeledType, nativeInterfaceHeritage, nativeTypeMember, nativeTypeParameters, needsNativeInterface, plainRecord, returnType, simpleTypeParameters, type } from "./reader-types.mts";
 import { hasNativeConstructorOperatorDefault, hasNativeConstructorProjection } from "./native-projections.mjs";

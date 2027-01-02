@@ -1,6 +1,6 @@
-import { ts } from "./platform.mjs";
-import { compilerComments } from "./ts-source-trivia.mjs";
-import { emitTsType } from "./ts-type-spelling.mjs";
+import { ts } from "./platform.mts";
+import { compilerComments } from "./ts-source-trivia.mts";
+import { emitTsType } from "./ts-type-spelling.mts";
 
 // Call-site ordinary, object-record, and object-predicate arrow proofs.
 type NodeLike = any;

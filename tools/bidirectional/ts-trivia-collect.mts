@@ -1,6 +1,6 @@
 // Source trivia collection and refusal.
-import { ts } from "./platform.mjs";
-import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from "./ts-source-trivia.mjs";
+import { ts } from "./platform.mts";
+import { compilerComments, compilerDocAttachments, moduleMarker, sourceDirectives } from "./ts-source-trivia.mts";
 import { strictLexicalBlockProfile, hasLexicalBlockMetadata, strictOverloadConditionProfile, strictOverloadConditionSuffixProfile, strictOverloadBareCallHeadProfile } from "./native-projections.mts";
 import { whitespace, span, contains, coverKind, exactOwners, roots, conditionSuffixOwners, bareCallHeadOwners } from "./ts-trivia-owners.mts";
 import { nestedLists, nestedPair, unsafeNestedASI, gapAnchorIndex, docAttachment, firstNamedModuleRoot, specialModuleHeaderComment, firstNamedModuleDoc, gapDocOwner, neighbors, gapRange, functionTypeParamGap, recordFieldGap, consecutive, firstBoundary } from "./ts-trivia-gaps.mts";

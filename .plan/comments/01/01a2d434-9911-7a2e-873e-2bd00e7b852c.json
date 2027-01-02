@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d434-9911-7a2e-873e-2bd00e7b852c",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-386 / 348a compatibility shims, logic-free, recorded because pinned fixtures or the frozen compiler host still import the historical path:\n8. tools/bidirectional/index.mjs — re-export of index.mts. Pinned fixtures include test/bidirectional/core.test.mjs, test/bidirectional/returns.test.mjs, test/api/generic-classes.test.mjs and others.\n9. tools/bidirectional/inspect.mjs — re-export of inspect.mts. Pinned fixtures include test/api/for-loops.test.mjs, test/api/indexed-keyof.test.mjs, test/api/overload-signatures.test.mjs and test/api/native-expressions.test.mjs.\n10. tools/bidirectional/platform.mjs — re-export of platform.mts. Pinned fixtures test/api/native-imports.test.mjs and test/api/conversion.test.mjs, plus tools/ts_directive_gate.mjs and tools/ts_project_gate.mjs.\n11. tools/bidirectional/equal.mjs — re-export of equal.mts. The frozen compiler host tools/bidirectional/compiler.mjs still imports this path, and that host stays unchanged under D130.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:22:26.578Z"
+}

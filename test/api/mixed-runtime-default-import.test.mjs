@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {convert,compile,resolveProject,compareNativeImports,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mts';
 import {mixedRuntimeDefaultImportReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const oldDocs=[

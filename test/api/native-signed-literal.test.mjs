@@ -7,11 +7,11 @@ import {spawnSync} from 'node:child_process';
 import {convert,compile,parse,validate,typescript,roundTrip} from '@mmilad/lira/typescript';
 import {convert as portableConvert,parse as portableParse} from '@mmilad/lira';
 import {createLira} from '@mmilad/lira/plugin';
-import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mts';
 import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {compileUnit,librarySources,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {ts} from '../../tools/bidirectional/platform.mts';
 const numberKind='ts.signed_number_literal',bigintKind='ts.signed_bigint_literal',strict={sourceTrivia:'preserve'};
 const native=createLira({plugins:[typescript]});
 function virtualProgram(files,emitDecl=false){

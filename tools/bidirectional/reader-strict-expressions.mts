@@ -1,6 +1,6 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { reject, Unsupported } from "./reader-helpers.mts";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Strict expression and default-site proofs. Shared conversion state arrives on ctx.
 type NodeLike = any;
