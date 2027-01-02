@@ -44,7 +44,7 @@ export async function collectPinned(root,caches) {
     groups.push(group("date-fns",files,{lib:slice.compiler.lib,verbatimModuleSyntax:false},slice.entry));
   }
   if(caches["type-fest"]){
-    const {loadTypeFestMap,slice}=await load("tools/ts_type_fest_gate.mjs");
+    const {loadTypeFestMap,slice}=await load("tools/ts_type_fest_gate.mts");
     const files=loadTypeFestMap(p=>readFileSync(join(caches["type-fest"],p)));
     groups.push(group("type-fest",files,{lib:slice.compiler.lib,verbatimModuleSyntax:false},slice.entry,"NodeNext-declarations"));
   }

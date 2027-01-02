@@ -4,7 +4,7 @@ import {generateKeyPairSync,sign,createHash} from 'node:crypto';
 import {mkdtempSync,writeFileSync,mkdirSync,symlinkSync,linkSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
-import {canonicalReviewBytes,parseCanonicalReview,reviewSigningBytes,checkReviewSignature,readExternalReviewFile,main} from '../../tools/ts_variant_review.mjs';
+import {canonicalReviewBytes,parseCanonicalReview,reviewSigningBytes,checkReviewSignature,readExternalReviewFile,main} from '../../tools/ts_variant_review.mts';
 
 // Synthetic in-memory keys only. No real reviewer, credential or authority.
 const {publicKey,privateKey}=generateKeyPairSync('ed25519'),der=publicKey.export({format:'der',type:'spki'});

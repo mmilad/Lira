@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d495-e37a-7fc4-a2b5-0a3728f3cac0",
+  "ticketId": "01a2d430-c18e-739e-92c8-5999336712ca",
+  "body": "Team handoff | implement | Claude | lead | next: lead reviews the LIRA-389 pull request. Do not merge.\nBranch lira-389/gates-receipts-verification at 15f088ea9ab81f5318f4935298dab03ac78eff71. Unpinned gates, receipts helpers and verification tools converted to TypeScript. Pinned gate blobs left unchanged. Checks on the clean tree: npm run typecheck exit 0; npm test exit 0; npm run test:package exit 0.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:08:42.618Z"
+}

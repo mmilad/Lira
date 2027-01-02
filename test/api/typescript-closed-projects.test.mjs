@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { roundTrip } from '@mmilad/lira/typescript';
-import { measureClosedProjects, closedProjectFailures } from '../../tools/ts_closed_project_gate.mjs';
+import { measureClosedProjects, closedProjectFailures } from '../../tools/ts_closed_project_gate.mts';
 import { closedProjects } from '../fixtures/typescript-closed-projects.mjs';
 
 const report=measureClosedProjects();
@@ -97,7 +97,7 @@ test('deliberately missing and decoy controls refuse false links; wrong generic 
 });
 test('report CLI outputs deterministic authored maps, with no external fetch or fabricated readiness',()=>{
   const root=fileURLToPath(new URL('../../',import.meta.url));
-  const r=spawnSync(process.execPath,['tools/ts_closed_project_gate.mjs'],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
+  const r=spawnSync(process.execPath,['tools/ts_closed_project_gate.mts'],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
   assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),JSON.parse(JSON.stringify({...report,failures:[]})));
   const modified=structuredClone(report);modified.positive[0].nativeClosure.original=false;
   assert.match(closedProjectFailures(modified).join('\n'),/native closure differs/);

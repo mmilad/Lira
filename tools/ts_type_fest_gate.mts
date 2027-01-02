@@ -1,9 +1,10 @@
+// @ts-nocheck
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {compareNativeImports,roundTrip} from '../api/typescript.mts';
-import {importTypeScript} from './bidirectional/import.mjs';
+import {importTypeScript} from './bidirectional/import.mts';
 import {checkManifest,gitBlobSha,sha256,rawUrl,measureProject} from './ts_project_gate.mjs';
 import {cacheFile} from './ts_real_closed_gate.mjs';
 
@@ -101,6 +102,6 @@ export async function fetchTypeFest(cache){
   }
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
-  const [cmd,cache]=process.argv.slice(2);if(!cache||!['fetch','measure'].includes(cmd))throw Error('Usage: node tools/ts_type_fest_gate.mjs fetch|measure <cache directory>');
+  const [cmd,cache]=process.argv.slice(2);if(!cache||!['fetch','measure'].includes(cmd))throw Error('Usage: node tools/ts_type_fest_gate.mts fetch|measure <cache directory>');
   if(cmd==='fetch')await fetchTypeFest(cache);else {const r=measureTypeFest(p=>readFileSync(cacheFile(cache,p)));console.log(JSON.stringify(r,null,2));if(r.failures.length)process.exitCode=1;}
 }

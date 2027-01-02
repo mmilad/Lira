@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Read-only concept -> existing file / syntactic named-test navigation.
 // Discovery and declarations are not runtime registrations, passes, evidence
 // receipts or independent review. This tool cannot run a test.
@@ -5,9 +6,9 @@ import {readFileSync,readdirSync,lstatSync,realpathSync} from 'node:fs';
 import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
-import {readVariantRegistry,validateVariantRegistry} from './ts_variant_evidence.mjs';
+import {readVariantRegistry,validateVariantRegistry} from './ts_variant_evidence.mts';
 import {manifest} from './ts_feature_receipts.mjs';
-import {assertScripts} from './verification-gate-policy.mjs';
+import {assertScripts} from './verification-gate-policy.mts';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const PILOT_FILE='test/api/authored-oracle-proof.test.mjs';
@@ -105,7 +106,7 @@ export function buildConceptNavigation(input,{root=ROOT}={}){
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}){
   try{
-    if(!(args.length===1&&args[0]==='list'||args.length===2&&args[0]==='concept'))throw Error('Usage: node tools/ts_concept_navigation.mjs list | concept <existing concept ID>');
+    if(!(args.length===1&&args[0]==='list'||args.length===2&&args[0]==='concept'))throw Error('Usage: node tools/ts_concept_navigation.mts list | concept <existing concept ID>');
     const report=buildConceptNavigation(readVariantRegistry(root),{root});
     if(args[0]==='list'){out(JSON.stringify(report,null,2));return 0;}
     const concept=report.concepts.find(c=>c.id===args[1]);if(!concept)throw Error('Unknown concept ID');

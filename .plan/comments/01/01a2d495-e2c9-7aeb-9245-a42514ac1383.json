@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d495-e2c9-7aeb-9245-a42514ac1383",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-389 left these current gate blobs pinned, so they stay authored .mjs and keep importing the historical shim paths. They are not new shims.\n- tools/ts_project_gate.mjs blob f6ca7ab80e9e1f3b6ae2ffb3d835b6adb90f7c6a, 488 lines, imports platform.mjs, native-projections.mjs and keywords.mjs. Also imports frozen compiler.mjs.\n- tools/ts_feature_receipts.mjs blob 94306ff7101e57cd3591777b2314d9a128311e6a, 434 lines.\n- tools/ts_directive_gate.mjs blob 8ab266afb01d3770d4643a883f27a2842f1922b4, imports platform.mjs and import.mjs. Also imports frozen compiler.mjs.\n- tools/ts_real_closed_gate.mjs blob fe32a296acd061516ed3f775652435fe8c60828c, imports import.mjs.\n- tools/ts_receipt_cache.mjs blob 3661836bb171905bc38924a87c9eb7bd32af1ca3.\n- tools/ts_receipt_history.mjs blob fa9b0f8174da93373435847961784a1f49f737e6, imports bidirectional/index.mjs.\n- tools/ts_matrix_git_facts.mjs blob 7e99a3c294820695176d25b447bcb37587ff03ed.\nConverted callers no longer need the language-feature-inventory.mjs or ts_variant_evidence.mjs shims for the current gate and review list. Those shims stay until the general solution. compiler.mjs remains the D130 exception.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:08:42.441Z"
+}

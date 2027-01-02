@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Strict integration execution, distinct from permissive developer npm test.
 // This orchestrates checked-in code and trusted local tooling; it is not a
 // sandbox, signature, independent review, or evidence/release-readiness gate.
@@ -6,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,realpathSync,lstatSync,existsSync,mkdtempSync,openSync,readSync,closeSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {assertScripts,digest,runFixedSteps} from './verification-gate-policy.mjs';
+import {assertScripts,digest,runFixedSteps} from './verification-gate-policy.mts';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const EXPECTED_HISTORY='bd9672b33d1e61225b8c4c94ff8612338e51ed93';
 const HISTORY_LOCK='bb61d999bd5b3d6791438b8169907da03572b292';

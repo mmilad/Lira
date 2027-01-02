@@ -1,5 +1,5 @@
 // Read, validate and report the current variant registry.
-import { validateObligations } from "./ts_p0_obligations.mjs";
+import { validateObligations } from "./ts_p0_obligations.mts";
 import { readInventory, validateInventory } from "./language-feature-inventory.mts";
 import { selectMapping, manifest, manifest11, manifest12, manifest13, manifest14, manifest15, manifest16, manifest17, MANIFEST_VERSION } from "./ts_feature_receipts.mjs";
 import { ROOT, REGISTRY, P0, BASE, POLICY, SCHEMA4_HISTORY, SCHEMA5_HISTORY, SCHEMA41_HISTORY, SCHEMA42_HISTORY, SCHEMA43_HISTORY, SCHEMA52_HISTORY, SCHEMA53_HISTORY, SCHEMA54_HISTORY, SCHEMA55_HISTORY, SCHEMA56_HISTORY, SCHEMA57_HISTORY, SCHEMA58_HISTORY, SCHEMA2_HISTORY, variantDigest, read, previousPolicy } from "./ts_variant_history_pins.mts";

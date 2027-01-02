@@ -19,8 +19,8 @@ The fourth named test rejects wrong raw AST (including parentheses, later siblin
 ## Navigate without execution
 
 ```sh
-node tools/ts_concept_navigation.mjs list
-node tools/ts_concept_navigation.mjs concept CALLABLE.parameter-forms
+node tools/ts_concept_navigation.mts list
+node tools/ts_concept_navigation.mts concept CALLABLE.parameter-forms
 ```
 
 Reads the current fixed catalog/registry declarations, current owner paths, matrix declaration rows, previous fixed receipt selectors, six registry mapping rows and the three pilot declarations. The indexed filesystem test paths are classified according to the existing npm scripts: ordinary `npm test` test-file patterns, the separate installed-package test, or not selected by those patterns (historical reader selected separately by its fixed receipt). A syntactic literal call candidate is not an observed test registration: conditional/loop and dynamic call sites are distinguished, function bodies and runtime-generated names are not evaluated. This tool cannot run tests. It does not import proof files or synthesize missing names. Every row is unassessed irrespective of matrix-declared `verified` axes, and independent attestation/readiness remain zero/false/null. Current literal names are checked in focused tests; a future historical selector absent from today's physical fixture is a visible absence, not a verified runtime result.
