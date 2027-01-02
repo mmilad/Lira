@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d561-364b-7e11-bcc4-1b8ca1f64597",
+  "ticketId": "01a2d4c1-fb8f-77f1-98c6-3b8b7ae28c4b",
+  "body": "LIRA-400 is split. 39 unpinned native tests is under the 40-file line, but one strict conversion of all 39 is not one reviewable PR. First slice converts native-generators, native-types, native-comma-return and native-side-effect-import. The other 35 unpinned tests and the three blob-pinned fixtures stay for the next slice. No compat .mjs entries.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:50:47.627Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d54c-7237-7c90-8ba7-da6c4401ce43",
+  "ticketId": "01a2d4b3-4431-7e65-80bc-2b77dfd07680",
+  "body": "Claimed after LIRA-351 moved to in_progress. Plan records for this status change stay local until the LIRA-400 pull request, per the lead note on #539.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:28:06.711Z"
+}

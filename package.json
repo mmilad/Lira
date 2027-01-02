@@ -18,7 +18,7 @@
     "demo": "node tools/lira.mts describe examples/bidirectional/box.ts && node tools/lira.mts ts examples/bidirectional/math_demo.lira && node tools/lira.mts dsl examples/bidirectional/math_demo.ts math_demo && node tools/lira.mts py examples/bidirectional/math_demo.ts math_demo",
     "serve": "node tools/serve.mts",
     "test:playground": "node --test test/playground.test.mts",
-    "test:api": "node --test test/api/*.test.mjs",
+    "test:api": "node --test test/api/*.test.mjs test/api/*.test.mts",
     "test:review": "node --test test/review/*.test.mts",
     "test:browser": "node --test test/browser/*.test.mts",
     "test:package": "node --test test/package.test.mts",

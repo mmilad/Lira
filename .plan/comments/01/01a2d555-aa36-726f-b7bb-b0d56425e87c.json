@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d555-aa36-726f-b7bb-b0d56425e87c",
+  "ticketId": "01a2d4c1-fb8f-77f1-98c6-3b8b7ae28c4b",
+  "body": "Team handoff | implement | Claude | pending review | next: convert unpinned native API tests\nBranch lira-400/native-api-tests from ts-source eacf63c | 39 unpinned native tests convert; native-imports, native-expressions and native-module-cycles stay blob-pinned .mjs | checks pending | no compat .mjs entries",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:38:10.870Z"
+}

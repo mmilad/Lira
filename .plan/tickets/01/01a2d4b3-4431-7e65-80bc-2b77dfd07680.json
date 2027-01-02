@@ -5,7 +5,7 @@
   "title": "351 fixture-manifest successor",
   "kind": "task",
   "description": "# Before\nPinned fixtures still import historical .mjs paths, including the new playground shims playground/preview.mjs and playground/typescript.mjs.\n\n# After\nA receipt-manifest successor records updated fixtures that import .mts, with new blobs. Previous mappings remain historical. playground/preview.mjs and playground/typescript.mjs are on this slice with the other pinned-fixture shims.\n\n# Why\nLead 2027-01-02 after LIRA-349: those two playground files are pinned-fixture shims and belong to this successor, not to an earlier rewrite of the pinned fixtures.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
   "labels": [
     "implement"
@@ -26,5 +26,10 @@
   "size": "l",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T04:40:47.921Z",
-  "updatedAt": "2027-01-02T07:17:22.024Z"
+  "updatedAt": "2027-01-02T07:28:06.332Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-02T07:28:06.168Z",
+    "expiresAt": "2027-01-02T08:28:06.168Z"
+  }
 }

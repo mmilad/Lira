@@ -16,7 +16,8 @@
     "test/consumers/**/*.mts",
     "test/fixtures/**/*.mts",
     "test/fixtures/**/*.d.mts",
-    "test/bidirectional/**/*.mts"
+    "test/bidirectional/**/*.mts",
+    "test/api/**/*.mts"
   ],
   "exclude": ["node_modules", "test/lira_output"]
 }

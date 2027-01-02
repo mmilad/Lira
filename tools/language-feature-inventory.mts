@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 // Companion inventory only. These pins protect stable IDs, scope and mandatory
 // variant obligations against accidental deletion; they do not attest tests.
 const INVENTORY='292f3abe62733f75c7d11474bcbe4395d6757cc06283882999b92ecdeedb9783';
-const CONTRACT='b99ad183b6a6da49472f75a78cc5f77877f3ff1b2c51e137d4f6cc1463d1686d';
+const CONTRACT='08603aa75928ea875e115cb510639bef2d15ddb3f2640557fe18586179c28623';
 const PREVIOUS_CONTRACT='79865e7468da220b2c1742c07553110b0476e2f331703cdf583402621ee5fdc9';
 const PROFILE_CONTRACT='b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc';
 const BASE='0c3aa51680bee70554cd63a107855fe41a5359b8';
