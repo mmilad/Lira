@@ -1,11 +1,12 @@
+// @ts-nocheck
 import {readFileSync,realpathSync,lstatSync,openSync,fstatSync,closeSync,readSync} from 'node:fs';
 import {resolve,dirname,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash,createPublicKey,verify} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
-import {readVariantRegistry,validateVariantRegistry,variantDigest,runVariantProofs,variantHistoricalPins,assertVariantHistoryFacts} from './ts_variant_evidence.mjs';
-import {matrixSemanticProjection} from './ts_p0_obligations.mjs';
+import {readVariantRegistry,validateVariantRegistry,variantDigest,runVariantProofs,variantHistoricalPins,assertVariantHistoryFacts} from './ts_variant_evidence.mts';
+import {matrixSemanticProjection} from './ts_p0_obligations.mts';
 import {manifest,manifest11,manifest12,manifest13,manifest14,manifest15,manifest16,manifest17,MANIFEST_VERSION} from './ts_feature_receipts.mjs';
 
 // Offline, owner-operated verification infrastructure. No repository role,
@@ -18,9 +19,9 @@ const MAX=256*1024,MAX_FILES=6,MAX_REVIEW_MS=7*24*60*60*1000;
 const FILES=Object.freeze([
   'docs/planning/typescript-feature-matrix.json','docs/planning/typescript-p0-obligations.json',
   'docs/planning/language-feature-concepts.json','docs/planning/language-profiles/typescript-native-1.json',
-  'docs/planning/typescript-variant-evidence.json','tools/ts_variant_review.mjs','tools/ts_variant_evidence.mjs',
-  'tools/ts_p0_obligations.mjs','tools/ts_p0_obligation_policy.mjs','tools/language-feature-inventory.mjs',
-  'tools/ts_feature_matrix.mjs','tools/ts_feature_receipts.mjs','tools/ts_matrix_git_facts.mjs',
+  'docs/planning/typescript-variant-evidence.json','tools/ts_variant_review.mts','tools/ts_variant_evidence.mts',
+  'tools/ts_p0_obligations.mts','tools/ts_p0_obligation_policy.mts','tools/language-feature-inventory.mts',
+  'tools/ts_feature_matrix.mts','tools/ts_feature_receipts.mjs','tools/ts_matrix_git_facts.mjs',
   'tools/ts_receipt_cache.mjs','tools/ts_receipt_history.mjs','package.json','package-lock.json'
 ]);
 const sha256=x=>createHash('sha256').update(x).digest('hex');
@@ -118,7 +119,7 @@ function expected(root,commit,ids){
   // Common contract list independent of requested subset, so one proof
   // signed alone verifies in a multi-proof batch as well.
   const contractFiles=FILES.map(path=>files.find(f=>f.path===path));
-  const verifierDigest=contractFiles.find(f=>f.path==='tools/ts_variant_review.mjs').sha256;
+  const verifierDigest=contractFiles.find(f=>f.path==='tools/ts_variant_review.mts').sha256;
   if(sha256(readFileSync(fileURLToPath(import.meta.url)))!==verifierDigest)fail('Running verifier differs from tracked blob');
   const context={repository:REPO,commit,tree,verifierDigest,toolchainDigest:variantDigest(contractFiles.filter(f=>f.path.startsWith('tools/'))),profile:registry.profile,registrySchemaVersion:registry.schemaVersion,registryPolicy:variantDigest(registry),registryHistory:history,matrixSemanticDigest:variantDigest(matrixSemanticProjection(matrix)),p0Digest:variantDigest(p0),conceptsDigest:variantDigest(concepts),profileDigest:variantDigest(profile),legacyManifestVersion:MANIFEST_VERSION,legacyManifestDigest:variantDigest(manifest),previousManifest:{version:11,digest:variantDigest(manifest11)},previousManifest12:{version:12,digest:variantDigest(manifest12)},previousManifest13:{version:13,digest:variantDigest(manifest13)},previousManifest14:{version:14,digest:variantDigest(manifest14)},previousManifest15:{version:15,digest:variantDigest(manifest15)},previousManifest16:{version:16,digest:variantDigest(manifest16)},contractFiles,compilerVersion:'5.9.3',node:process.version,platform:process.platform,arch:process.arch,threshold:'partial-only',limitations:'Exact tracked candidate and named local test; trusted local Node, dependencies, reviewer custody and verifier. Compiler package version is not byte integrity. No complete variant, NA or raw-difference waiver.'};
   const subjects=selected.map(m=>{
@@ -154,7 +155,7 @@ export function verifyDetachedReviews(commit,trustPath,pairs,{root=ROOT}={}){
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}){
   try{if(args[0]==='observe'&&args.length===3){out(canonicalReviewBytes(observeReviewSubject(args[1],args[2],{root})).toString('utf8'));return 0;}
     if(args[0]==='verify'&&args.length>=5&&(args.length-3)%2===0){const pairs=[];for(let i=3;i<args.length;i+=2)pairs.push(args.slice(i,i+2));const r=verifyDetachedReviews(args[1],args[2],pairs,{root});out(JSON.stringify(r,null,2));return r.reviews.some(x=>x.assessment==='failed')?1:0;}
-    err('Usage: node tools/ts_variant_review.mjs observe <exact SHA> <fixed proof ID> | verify <exact SHA> <external trust> <external payload> <detached signature> ...');return 2;
+    err('Usage: node tools/ts_variant_review.mts observe <exact SHA> <fixed proof ID> | verify <exact SHA> <external trust> <external payload> <detached signature> ...');return 2;
   }catch(e){err(e.message);out(JSON.stringify({kind:'variant_review_unverified',variantCompletion:'unassessed',caseEvidenceReady:false,releaseReady:null}));return 1;}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=main();

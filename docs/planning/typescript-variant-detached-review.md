@@ -11,13 +11,13 @@ No CLI generates a private key, signs an attestation, imports a caller-authored 
 From the exact clean candidate, the independent reviewer runs:
 
 ```sh
-node tools/ts_variant_review.mjs observe <exact SHA> <fixed proof ID>
+node tools/ts_variant_review.mts observe <exact SHA> <fixed proof ID>
 ```
 
 This prints an unsigned subject after the actual fixed named test runs, with no readiness or review credit. The reviewer independently inspects the exact oracle/selected assertion, scope and limitations and records a verdict. The reviewer uses their separately trusted signing environment, not this repo, to prepare the canonical payload and detach the Ed25519 signature. The operator verifies one or up to six distinct proof IDs:
 
 ```sh
-node tools/ts_variant_review.mjs verify <exact SHA> <absolute external trust file> <absolute external payload file> <absolute external signature file> ...
+node tools/ts_variant_review.mts verify <exact SHA> <absolute external trust file> <absolute external payload file> <absolute external signature file> ...
 ```
 
 Each input is a bounded regular external file. No envelope-provided path, command or arbitrary test selector executes; only known schema-6 proof IDs select the existing fixed local runner. Verification requires a fresh local named execution matching the signed expected subject and output, plus exact raw current/history pins, clean index/HEAD, and rechecks of external input bytes and expiration after execution. Local failure or invalid trust returns nonzero and unassessed false/null. An authenticated semantic rejection (`failed`) signs a successfully executed fixed test but explicitly disagrees with the selected semantic assertion; it returns nonzero. A failed/missing/skipped test itself cannot become an authenticated passing observation. No automated full variant completion path exists.

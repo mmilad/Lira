@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validateMatrix, evaluateMatrix, fixedCacheDeclaration } from '../../tools/ts_feature_matrix.mjs';
+import { validateMatrix, evaluateMatrix, fixedCacheDeclaration } from '../../tools/ts_feature_matrix.mts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const matrix = JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json', import.meta.url), 'utf8'));
 const clone = () => structuredClone(matrix);
@@ -47,7 +47,7 @@ test('case claims require exact per-axis evidence, compiler, SHA, safe fixture a
   invalid(m=>m.cases[0].exclusion={reason:'x'},/invalid explicit profile exclusion/);
 });
 test('CLI lint passes, report is deterministic, readiness gate fails on missing evidence',()=>{
-  const run = arg=>spawnSync(process.execPath,['tools/ts_feature_matrix.mjs',arg],{cwd:root,encoding:'utf8'});
+  const run = arg=>spawnSync(process.execPath,['tools/ts_feature_matrix.mts',arg],{cwd:root,encoding:'utf8'});
   const lint=run('lint'); assert.equal(lint.status,0,lint.stderr);
   const report=run('report'); assert.equal(report.status,0,report.stderr);
   assert.equal(run('report').stdout,report.stdout);

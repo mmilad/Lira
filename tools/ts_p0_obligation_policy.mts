@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Immutable proposed-case policy pins. Any change to case scope, rationale or
 // mandatory assertion requires explicit reviewed policy revision. Lint guard
 // only; not an attestation, signature or readiness authority.

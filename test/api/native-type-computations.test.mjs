@@ -10,7 +10,7 @@ import {gate} from '../../tools/ts_directive_gate.mjs';
 import {keywordsOf} from '../../tools/keywords.mjs';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 import {loadRealMap,cacheFile as realCacheFile} from '../../tools/ts_real_closed_gate.mjs';
-import {loadTypeFestMap} from '../../tools/ts_type_fest_gate.mjs';
+import {loadTypeFestMap} from '../../tools/ts_type_fest_gate.mts';
 
 const at=(x,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],x);
 const text=(src,r,p)=>src.slice(r.spans[p].start,r.spans[p].end);

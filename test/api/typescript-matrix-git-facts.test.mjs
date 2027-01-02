@@ -6,7 +6,7 @@ import {join,relative,isAbsolute,sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readHistoricalFacts,parseHistoricalChecks,parseHistoricalBlobs} from '../../tools/ts_matrix_git_facts.mjs';
-import {validateMatrix,evaluateMatrix} from '../../tools/ts_feature_matrix.mjs';
+import {validateMatrix,evaluateMatrix} from '../../tools/ts_feature_matrix.mts';
 const blobId=bytes=>createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 const frame=bytes=>Buffer.concat([Buffer.from(`${blobId(bytes)} blob ${bytes.length}\n`),bytes,Buffer.from('\n')]);
 const expected=bytes=>({oid:blobId(bytes),type:'blob',size:bytes.length});

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateObligations,reportObligations,main} from '../../tools/ts_p0_obligations.mjs';
-import {CASE_POLICY} from '../../tools/ts_p0_obligation_policy.mjs';
+import {validateObligations,reportObligations,main} from '../../tools/ts_p0_obligations.mts';
+import {CASE_POLICY} from '../../tools/ts_p0_obligation_policy.mts';
 const read=name=>JSON.parse(readFileSync(new URL('../../docs/planning/'+name,import.meta.url),'utf8'));
 const catalog=read('typescript-p0-obligations.json'),matrix=read('typescript-feature-matrix.json');
 const copy=structuredClone;

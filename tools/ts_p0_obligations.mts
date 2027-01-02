@@ -1,10 +1,11 @@
+// @ts-nocheck
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
-import {CASE_POLICY,REASON_POLICY_DIGEST,MATRIX_SEMANTIC_DIGEST} from './ts_p0_obligation_policy.mjs';
-import {validateMatrix} from './ts_feature_matrix.mjs';
+import {CASE_POLICY,REASON_POLICY_DIGEST,MATRIX_SEMANTIC_DIGEST} from './ts_p0_obligation_policy.mts';
+import {validateMatrix} from './ts_feature_matrix.mts';
 
 // A read-only proposal lint/report, NOT the release evaluator. No commands,
 // fixtures, or caller-provided paths from the catalog are ever executed.
@@ -133,7 +134,7 @@ export function reportObligations(proposal,matrix){
   return {schemaVersion:1,profile:proposal.profile,priority:0,proposalStatus:'review_proposal',evidenceStatus:'declared_only',counts,byOutcome,cases,caseEvidenceReady:false,releaseReady:null,limitations:'Proposal counts only. Proposed N/A are not approved exclusions. Matrix axis declarations are not mapped to mandatory variants or independently attested exact candidate execution. Complete/attested stay zero until those separate mechanisms exist. Existing TS-Native-1 readiness evaluator unchanged.'};
 }
 export function main(args=process.argv.slice(2),{root=ROOT,out=console.log,err=console.error}={}){
-  if(args.length!==1||!['lint','report'].includes(args[0])){err('Usage: node tools/ts_p0_obligations.mjs lint | report');return 2;}
+  if(args.length!==1||!['lint','report'].includes(args[0])){err('Usage: node tools/ts_p0_obligations.mts lint | report');return 2;}
   try{
     const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH|LANG|LC_ALL|LC_CTYPE|TZ)$/i.test(k)));
     const ancestry=spawnSync('git',['merge-base','--is-ancestor',BASE,'HEAD'],{cwd:root,env:{...env,GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0',GIT_NO_LAZY_FETCH:'1'},windowsHide:true,timeout:30000});

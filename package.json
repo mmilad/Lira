@@ -29,7 +29,7 @@
     "emit:package": "node tools/emit-package.mts",
     "pack:package": "node tools/emit-package.mts --pack",
     "report:keywords": "node tools/keyword_report.mts --write",
-    "verify:integration": "node tools/verification-gate.mjs"
+    "verify:integration": "node tools/verification-gate.mts"
   },
   "optionalDependencies": {
     "@lezer/python": "1.1.22",

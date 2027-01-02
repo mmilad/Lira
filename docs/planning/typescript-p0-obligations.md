@@ -21,8 +21,8 @@ All runtime controls execute only authored code with explicit compiler flags and
 ## Read-only report
 
 ```sh
-node tools/ts_p0_obligations.mjs lint
-node tools/ts_p0_obligations.mjs report
+node tools/ts_p0_obligations.mts lint
+node tools/ts_p0_obligations.mts report
 node --test test/api/typescript-p0-obligations.test.mjs
 ```
 

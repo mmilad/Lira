@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readVariantRegistry} from '../../tools/ts_variant_evidence.mjs';
 import {manifest} from '../../tools/ts_feature_receipts.mjs';
-import {inspectTestSource,buildConceptNavigation,main} from '../../tools/ts_concept_navigation.mjs';
+import {inspectTestSource,buildConceptNavigation,main} from '../../tools/ts_concept_navigation.mts';
 
 test('navigation maps all concepts and known test declarations to actual discovered paths without assessments',()=>{
   const input=readVariantRegistry(),r=buildConceptNavigation(input);

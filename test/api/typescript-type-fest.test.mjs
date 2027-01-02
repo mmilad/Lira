@@ -4,7 +4,7 @@ import {readFileSync,mkdtempSync,mkdirSync,symlinkSync,readdirSync,unlinkSync,rm
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {cacheFile} from '../../tools/ts_real_closed_gate.mjs';
-import {slice,validateTypeFestManifest,loadTypeFestMap,measureTypeFest,fetchTypeFest} from '../../tools/ts_type_fest_gate.mjs';
+import {slice,validateTypeFestManifest,loadTypeFestMap,measureTypeFest,fetchTypeFest} from '../../tools/ts_type_fest_gate.mts';
 
 test('type-fest pinned source and both licenses are immutable and validated',()=>{
   const clone=()=>({version:1,slices:[structuredClone(slice)]});
