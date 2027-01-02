@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4e1-9a23-784a-9be7-887395c2a4f2",
+  "ticketId": "01a2d4e1-571d-7f57-b89d-4ea4a9bfceb7",
+  "body": "Team handoff | implementation | Claude | lead review | next: wait for the Tests workflow, do not merge\nBranch lira-404/pr-test-workflow from ts-source 33e08f5. Adds a pull_request workflow for ts-source and develop: npm ci, typecheck, npm test, test:package. test:browser is not given its own step: npm test already invokes it, and it skips unless Playwright is installed. Playwright is not in the lockfile, and Chromium is not provisioned by npm ci. The exact integration workflow installs Playwright separately.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:31:24.579Z"
+}

@@ -5,9 +5,11 @@
   "title": "350b Convert test helpers to TypeScript",
   "kind": "task",
   "description": "# Before\ntest/helpers modules are authored .mjs.\n\n# After\nConvert unpinned helper modules to strict .mts, using the shared types from 350a. Split any file over about 400 lines. Do not touch blob-pinned fixtures.\n\n# Why\nD135 slice after infrastructure.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
   "why": "D135: convert tests by directory in strict-clean slices.",
@@ -39,10 +41,10 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T04:56:30.617Z",
-  "updatedAt": "2027-01-02T05:18:00.262Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T05:18:00.066Z",
-    "expiresAt": "2027-01-02T06:18:00.066Z"
-  }
+  "updatedAt": "2027-01-02T05:31:21.149Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as 33e08f5 via PR #534. Test helpers are strict .mts. typecheck, npm test and test:package passed on 104f173."
+  },
+  "completedAt": "2027-01-02T05:31:20.757Z"
 }
