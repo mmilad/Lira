@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d52b-5238-7c0e-8822-454501af486c",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-399 shim reconciliation on lira-399/bidirectional-tests.\nLive shim files on disk: 21.\nLIRA-353 list entries: 23, of which 19 tools/lira_registry.mjs and 20 tools/lira_registry_runtime.mjs are deleted.\nThe earlier '20 live' count omitted playground/preview.mjs and playground/typescript.mjs, which are list entries 21 and 22 and are still on disk. The earlier '22 recorded' count was the list length, including those two playground entries and the two deleted registry entries.\nLIRA-399 adds list entry 23: test/bidirectional/closure.test.mjs, a compatibility entry for feature-matrix evidence that still names that historical path at earlier code SHAs. Authored source is test/bidirectional/closure.test.mts. The suite runs the .mts file.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T06:51:55.832Z"
+}

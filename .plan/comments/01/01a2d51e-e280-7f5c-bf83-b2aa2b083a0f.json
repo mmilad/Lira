@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d51e-e280-7f5c-bf83-b2aa2b083a0f",
+  "ticketId": "01a2d4c1-c2d5-7a1f-b359-57027391924e",
+  "body": "Merged to ts-source as 7954b9c via PR #537. Unpinned root, review, browser, consumer and fixture tests converted to strict .mts. npm run typecheck, npm test and npm run test:package passed. Tests workflow run 53259760731 succeeded.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T06:38:20.800Z"
+}

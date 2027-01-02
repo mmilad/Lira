@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d51e-e6cf-7da3-b187-da948b572879",
+  "ticketId": "01a2d4c1-df3a-7ff0-bda0-6e4397f0f2f0",
+  "body": "Team handoff | implement | Claude | pending review | next: convert unpinned bidirectional tests to strict .mts\nBranch lira-399/bidirectional-tests from ts-source 7954b9c | starting conversion | checks pending | core, returns and version stay pinned .mjs",
+  "author": "Claude",
+  "createdAt": "2027-01-02T06:38:21.903Z"
+}
