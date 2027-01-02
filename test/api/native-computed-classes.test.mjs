@@ -7,7 +7,7 @@ import {emit,importJSON,importTypeScript,roundTrip,serializeIR,operations} from 
 import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {symbolsOf} from '../../tools/symbols.mjs';
+import {symbolsOf} from '../../tools/symbols.mts';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
 const text=(s,r,p)=>s.slice(r.spans[p].start,r.spans[p].end);

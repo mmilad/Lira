@@ -18,9 +18,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { reviewSource, normalizeIr } from "./lira_keyword_dsl.mjs";
+import { reviewSource, normalizeIr } from "./lira_keyword_dsl.mts";
 import { TARGETS } from "./emitters.mts";
-import { testRunnableApps } from "./lira_runtime.mjs";
+import { testRunnableApps } from "./lira_runtime.mts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");

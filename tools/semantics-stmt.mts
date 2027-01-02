@@ -1,6 +1,6 @@
 // Statement checking for the Lira checker.
 import { display, mismatch, known, isNullable, family, isAccessor, recursiveAlias } from "./semantics-types.mts";
-import { exits, widenLoopWrites } from "./semantics/flow.mjs";
+import { exits, widenLoopWrites } from "./semantics/flow.mts";
 
 export function checkStatement(ctx: any, frame: any): any {
   const { error, lookup, bindingType, memberPath, expression, path, node, fn, members, owner, scopes, resolve, current, i, nodes, inConstructor, awaitCall, condition } = frame;

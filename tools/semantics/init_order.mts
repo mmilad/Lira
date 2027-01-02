@@ -14,13 +14,13 @@
 // scopes are lexical: a declaration hides its outer namesake in its own block
 // only (a later read outside the block still reaches the module name), and a
 // loop variable only in its loop body.
-const bound = (scopes, name) => scopes.some(s => s.has(name));
-function expressionNames(e, out, scopes) {
+const bound = (scopes: any, name: any) => scopes.some((s: any) => s.has(name));
+function expressionNames(e: any, out: any, scopes: any) {
   if (!e || typeof e !== "object") return;
   if (Array.isArray(e)) { for (const x of e) expressionNames(x, out, scopes); return; }
   if (e.kind === "opaque" || e.op === "opaque") return;
   if (e.kind === "lambda") {
-    const inner = [...scopes, new Set((e.params ?? []).map(p => p.name))];
+    const inner = [...scopes, new Set((e.params ?? []).map((p: any) => p.name))];
     if (e.expression) expressionNames(e.expression, out, inner);
     else blockNames(e.body, out, inner);
     return;
@@ -30,8 +30,8 @@ function expressionNames(e, out, scopes) {
   if (e.kind === "construct") out.add(e.type);
   for (const [k, v] of Object.entries(e)) if (k !== "type" && k !== "returns") expressionNames(v, out, scopes);
 }
-function blockNames(statements, out, scopes) {
-  const here = new Set((statements ?? []).filter(s => s.op === "define" && s.name).map(s => s.name));
+function blockNames(statements: any, out: any, scopes: any) {
+  const here = new Set((statements ?? []).filter((s: any) => s.op === "define" && s.name).map((s: any) => s.name));
   const inner = [...scopes, here];
   for (const s of statements ?? []) {
     if (s.op === "opaque") continue;
@@ -48,18 +48,18 @@ function blockNames(statements, out, scopes) {
     }
   }
 }
-function callableNames(callable, out) {
-  blockNames(callable.body, out, [new Set((callable.params ?? []).map(p => p.name))]);
+function callableNames(callable: any, out: any) {
+  blockNames(callable.body, out, [new Set((callable.params ?? []).map((p: any) => p.name))]);
 }
 
-export function checkInitOrder(body, report) {
+export function checkInitOrder(body: any, report: any) {
   const index = new Map();
-  body.forEach((n, i) => { if (n.op === "define" && n.name && !index.has(n.name)) index.set(n.name, i); });
-  const decl = name => body[index.get(name)];
-  const typeName = t => typeof t === "string" ? t : t?.kind === "nullable" ? typeName(t.inner) : null;
+  body.forEach((n: any, i: number) => { if (n.op === "define" && n.name && !index.has(n.name)) index.set(n.name, i); });
+  const decl = (name: any) => body[index.get(name)];
+  const typeName = (t: any): any => typeof t === "string" ? t : t?.kind === "nullable" ? typeName(t.inner) : null;
 
   // Every module name that evaluating `roots` may read, following calls.
-  function reach(roots) {
+  function reach(roots: any) {
     const seen = new Set(), queue = [...roots];
     while (queue.length) {
       const name = queue.pop();
@@ -80,7 +80,7 @@ export function checkInitOrder(body, report) {
     return seen;
   }
 
-  body.forEach((n, i) => {
+  body.forEach((n: any, i: number) => {
     const path = "/body/" + i;
     const roots = new Set();
     if (n.op === "define" && (n.kind === "variable" || n.kind === "constant") && n.init) expressionNames(n.init, roots, []);
