@@ -6,24 +6,33 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { convert, parse } from "@mmilad/lira/typescript";
-import { keywordsOf, isOpaqueKeyword, SHARED, LANGUAGE_KEYWORDS, WRITERS } from "../tools/keywords.mjs";
-import cases from "./bidirectional/cases.json" with { type: "json" };
+import { keywordsOf, isOpaqueKeyword, SHARED, LANGUAGE_KEYWORDS, WRITERS, PLUGINS, blockers } from "../tools/keywords.mts";
+import { parse as parsePython, convert as convertPython } from "@mmilad/lira/python";
+import { parseJson } from "./helpers/test-types.mts";
+import type { IR } from "../api/index.mts";
+import casesJson from "./bidirectional/cases.json" with { type: "json" };
+
+const cases = casesJson as { id: string; source: string }[];
 
 const known = new Set([...SHARED, ...LANGUAGE_KEYWORDS.map(k => k.id)]);
 const root = fileURLToPath(new URL("./", import.meta.url));
+const parsedIr = (result: { ir: IR | null }, label: string): IR => {
+  assert.ok(result.ir, label);
+  return result.ir;
+};
 
 test("every node of every fixture and TS corpus row has a declared keyword", () => {
-  const units = [];
+  const units: IR[] = [];
   for (const dir of ["lira_scripts/shared", "soundness/accept"]) {
-    for (const f of readdirSync(path.join(root, dir), { recursive: true }).filter(f => String(f).endsWith(".lira"))) {
-      units.push(parse({ from: "lira", source: readFileSync(path.join(root, dir, String(f)), "utf8") }).ir);
+    for (const f of readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" }).filter(f => f.endsWith(".lira"))) {
+      units.push(parsedIr(parse({ from: "lira", source: readFileSync(path.join(root, dir, f), "utf8") }), f));
     }
   }
   // D059: every corpus row now imports; unmodeled syntax is opaque.
-  for (const c of cases) units.push(parse({ from: "ts", source: c.source }).ir);
-  assert.ok(units.length >= 55 && units.every(Boolean));
+  for (const c of cases) units.push(parsedIr(parse({ from: "ts", source: c.source }), c.id ?? c.source));
+  assert.ok(units.length >= 55);
   for (const ir of units) {
-    for (const { keyword, path: at } of keywordsOf(ir)) {
+    for (const { keyword, path: at } of keywordsOf(ir) as { keyword: string; path: string }[]) {
       assert.ok(known.has(keyword) || keyword.startsWith("ts.syntax.") && isOpaqueKeyword(keyword), `${keyword} at ${at}`);
     }
   }
@@ -48,11 +57,12 @@ test("a target lists every blocking keyword with its IR path", () => {
     for (const issue of blocked.filter(i => i.target === target)) {
       assert.equal(issue.code, "unsupported-output");
       // The node itself or its nearest enclosing node has a source range.
-      const owner = Object.keys(result.spans).filter(p => issue.path.startsWith(p)).sort((a, b) => b.length - a.length)[0];
+      assert.ok(issue.path);
+      const owner = Object.keys(result.spans).filter(p => issue.path!.startsWith(p)).sort((a, b) => b.length - a.length)[0];
       assert.ok(owner && owner.length > "/body/0".length, issue.path);
     }
   }
-  const report = JSON.parse(result.files[1].code);
+  const report = parseJson(result.files[1].code) as { keywords: string[]; targets: { ts: unknown[]; py: unknown[] } };
   assert.ok(report.keywords.includes("ts.lambda") && report.keywords.includes("decl.class") && report.keywords.includes("decl.getter"));
   assert.deepEqual(report.targets.ts, []);
   assert.equal(report.targets.py.length, 2);
@@ -60,7 +70,7 @@ test("a target lists every blocking keyword with its IR path", () => {
 
 test("a portable program blocks no target and Python alone refuses namespace imports", () => {
   const ok = convert({ from: "lira", source: "module m\ndefine function f(x: number) -> number\n  return x + 1" }, { target: "keywords" });
-  assert.deepEqual(JSON.parse(ok.files[0].code).targets, { ts: [], py: [], lira: [] });
+  assert.deepEqual((parseJson(ok.files[0].code) as { targets: unknown }).targets, { ts: [], py: [], lira: [] });
   const ns = convert({ from: "lira", source: 'module m\nimport all from "./x" as X' }, { target: ["ts", "py", "lira"] });
   assert.deepEqual(ns.files.map(f => f.target), ["ts", "lira"]);
   assert.equal(ns.issues[0].keyword, "decl.import.namespace");
@@ -71,7 +81,7 @@ test("native nullish TypeScript is written only by the TypeScript writer", () =>
   const result = convert({ from: "ts", source }, { target: ["ts", "py", "lira", "keywords"] });
   assert.deepEqual(result.files.map(f => f.target), ["ts", "keywords"]);
   assert.match(result.files[0].code, /xs\.reduce.*\?\? 0/);
-  const report = JSON.parse(result.files[1].code);
+  const report = parseJson(result.files[1].code) as { targets: { ts: unknown[] } };
   assert.deepEqual(report.targets.ts, []);
   for (const target of ["py", "lira"]) {
     const [issue] = result.issues.filter(i => i.target === target);
@@ -82,10 +92,7 @@ test("native nullish TypeScript is written only by the TypeScript writer", () =>
   assert.equal(isOpaqueKeyword("ts.lambda"), false);
 });
 
-// LIRA-52: the plugin contract in tools/keywords.mjs (PLUGINS).
-import { PLUGINS, blockers } from "../tools/keywords.mjs";
-import { parse as parsePython, convert as convertPython } from "@mmilad/lira/python";
-
+// LIRA-52: the plugin contract in tools/keywords.mts (PLUGINS).
 test("plugin contract: each plugin owns its prefix, declares its keywords and writes only shared or own keywords", () => {
   const ids = Object.keys(PLUGINS);
   assert.deepEqual(ids.sort(), Object.keys(WRITERS).sort());
@@ -95,23 +102,23 @@ test("plugin contract: each plugin owns its prefix, declares its keywords and wr
     assert.ok(ids.includes(k.id.split(".")[0]), `${k.id} belongs to a plugin`);
     assert.ok(k.description?.length > 10, `${k.id} has a description`);
   }
-  for (const [id, plugin] of Object.entries(PLUGINS)) {
+  for (const [id, plugin] of Object.entries(PLUGINS) as [string, { id: string; version: string; keywords: { id: string }[]; writes: Set<string> }][]) {
     assert.equal(plugin.id, id);
     assert.match(plugin.version, /^\d+$/);
     assert.ok(plugin.keywords.every(k => k.id.startsWith(id + ".")), id);
-    assert.equal(plugin.writes, WRITERS[id].supports);
+    assert.equal(plugin.writes, WRITERS[id as keyof typeof WRITERS].supports);
     for (const k of plugin.writes) assert.ok(SHARED.has(k) || k.startsWith(id + "."), `${id} writes ${k}`);
   }
 });
 
 test("plugin contract: Python sources read into shared, py.* or opaque py.syntax keywords only", () => {
   const dir = path.join(root, "lira_output/py");
-  const files = readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith(".py"));
+  const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter(f => f.endsWith(".py"));
   assert.ok(files.length >= 28);
   for (const f of files) {
     const r = parsePython({ from: "py", source: readFileSync(path.join(dir, f), "utf8"), moduleName: "m" });
     assert.ok(r.ir, f);
-    for (const { keyword, path: at } of keywordsOf(r.ir)) {
+    for (const { keyword, path: at } of keywordsOf(r.ir) as { keyword: string; path: string }[]) {
       assert.ok(SHARED.has(keyword) || keyword.startsWith("py.") && (known.has(keyword) || isOpaqueKeyword(keyword)), `${f}: ${keyword} at ${at}`);
     }
   }
@@ -122,7 +129,7 @@ test("plugin contract: every refusal of a language keyword states a reason", () 
     // py.str.order is found by the type checker, see test/api/string-order.test.mjs.
     if (id === "py.str.order") continue;
     const owner = id.split(".")[0];
-    for (const target of Object.keys(WRITERS).filter(t => t !== owner && !WRITERS[t].supports.has(id))) {
+    for (const target of Object.keys(WRITERS).filter(t => t !== owner && !WRITERS[t as keyof typeof WRITERS].supports.has(id))) {
       for (const b of blockersFor(id, target)) {
         assert.match(b.message, new RegExp(`^${target} cannot express ${id.replaceAll(".", "\\.")}\\. \\S`), b.message);
       }
@@ -137,14 +144,14 @@ test("the keywords report is shape-only: checker refusals such as py.str.order a
   const r = convertPython({ from: "py", source, moduleName: "m" }, { target: ["ts", "lira", "keywords"] });
   assert.deepEqual(r.files.map(f => f.target), ["keywords"]);
   assert.deepEqual(r.issues.filter(i => i.keyword === "py.str.order").map(i => i.target), ["ts", "lira"]);
-  const report = JSON.parse(r.files[0].code);
+  const report = parseJson(r.files[0].code) as { keywords: string[]; targets: { ts: unknown[]; lira: unknown[] } };
   assert.ok(!report.keywords.includes("py.str.order"));
   assert.deepEqual([report.targets.ts, report.targets.lira], [[], []]);
 });
 
-function blockersFor(keyword, target) {
+function blockersFor(keyword: string, target: string) {
   // Smallest IR that uses each language keyword.
-  const fn = (params, returns) => ({ op: "define", kind: "function", name: "f", modifiers: {}, params, returns, body: [] });
+  const fn = (params: unknown[], returns: unknown) => ({ op: "define", kind: "function", name: "f", modifiers: {}, params, returns, body: [] });
   const structural = () => ({module:{op:"module",name:"m",sourceKind:"script"},body:[{op:"ts.interface",name:"I",modifiers:{},heritage:[{name:"Base",args:["number"]}],members:[
     {kind:"ts.property_signature",name:"x",type:"number",readonly:true,optional:true},
     {kind:"ts.method_signature",name:"m",params:[],returns:"number"},
@@ -297,15 +304,17 @@ function blockersFor(keyword, target) {
       body: [{ op: "return", value: { kind: "ts.instanceof", left: { kind: "ref", name: "x" }, right: { kind: "ref", name: "Map" } } }] }] }),
   }[keyword];
   assert.ok(ir, `add a minimal IR for ${keyword}`);
-  const found = blockers(ir(), target).filter(b => b.keyword === keyword);
+  const sample = ir();
+  assert.ok(sample, `add a minimal IR for ${keyword}`);
+  const found = (blockers(sample, target) as { keyword: string; message: string }[]).filter(b => b.keyword === keyword);
   if(keyword==="ts.generator"){
-    const async=parse({from:"ts",source:"export async function* values(n:number):AsyncGenerator<number,void,unknown>{yield n;}"}).ir;
-    assert.ok(async.body[0].nativeAsyncGeneratorText);
-    assert.ok(blockers(async,target).some(b=>b.keyword===keyword));
+    const asyncIr=parsedIr(parse({from:"ts",source:"export async function* values(n:number):AsyncGenerator<number,void,unknown>{yield n;}"}), "async generator");
+    assert.ok("nativeAsyncGeneratorText" in asyncIr.body[0] && asyncIr.body[0].nativeAsyncGeneratorText);
+    assert.ok((blockers(asyncIr,target) as { keyword: string }[]).some(b=>b.keyword===keyword));
   }
   if(keyword==="ts.export.default"){
-    const cls=parse({from:"ts",source:"export default class Service {value:number;constructor(x:number){this.value=x;}read():number{return this.value;}}"}).ir;
-    assert.ok(blockers(cls,target).some(b=>b.keyword===keyword));
+    const cls=parsedIr(parse({from:"ts",source:"export default class Service {value:number;constructor(x:number){this.value=x;}read():number{return this.value;}}"}), "default class");
+    assert.ok((blockers(cls,target) as { keyword: string }[]).some(b=>b.keyword===keyword));
   }
   assert.ok(found.length, `${keyword} is blocked for ${target}`);
   return found;
@@ -313,7 +322,7 @@ function blockersFor(keyword, target) {
 
 test("corpus report reads directories without executing code and hides paths unless asked", async () => {
   const { spawnSync } = await import("node:child_process");
-  const run = (...args) => spawnSync(process.execPath, ["tools/corpus_report.mts", ...args], { cwd: path.join(root, ".."), encoding: "utf8" });
+  const run = (...args: string[]) => spawnSync(process.execPath, ["tools/corpus_report.mts", ...args], { cwd: path.join(root, ".."), encoding: "utf8" });
   const dir = path.join(root, "lira_output/py/notes_app");
   const hidden = run(dir);
   assert.equal(hidden.status, 0, hidden.stderr);

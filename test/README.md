@@ -35,7 +35,7 @@ Portable feature slices live under `test/lira_scripts/shared/features/`. Languag
 
 ## Generated output checks
 
-Run `npm run test:outputs` independently or as part of `npm test`. The [output tests](outputs.test.mjs) type-check the generated TypeScript together under strict ES2022/CommonJS settings with no ambient packages. This gives the runnable apps local sibling resolution. The [source importer](../docs/planning/compiler-environment.md) continues to use its isolated ES2022 environment.
+Run `npm run test:outputs` independently or as part of `npm test`. The [output tests](outputs.test.mts) type-check the generated TypeScript together under strict ES2022/CommonJS settings with no ambient packages. This gives the runnable apps local sibling resolution. The [source importer](../docs/planning/compiler-environment.md) continues to use its isolated ES2022 environment.
 
 Exactly three context gaps are expected in the generated TypeScript. Diagnostics are matched by relative file, code and exact token, including duplicates. Added and missing diagnostics fail the suite.
 
@@ -49,4 +49,4 @@ Every generated Python file is compiled without importing it. This checks syntax
 
 ## Soundness corpus
 
-`npm run test:soundness` runs [soundness.test.mjs](soundness.test.mjs) (D053). Each file in `soundness/accept/` must convert to TypeScript and Python without issues, compile in strict TypeScript with no diagnostics and print the same output in Node and Python. Each file in `soundness/reject/` starts with `# expect: <code>` and must fail with that blocking issue and a line number. Add a reject case for every new validation rule, and an accept case for every new portable construct.
+`npm run test:soundness` runs [soundness.test.mts](soundness.test.mts) (D053). Each file in `soundness/accept/` must convert to TypeScript and Python without issues, compile in strict TypeScript with no diagnostics and print the same output in Node and Python. Each file in `soundness/reject/` starts with `# expect: <code>` and must fail with that blocking issue and a line number. Add a reject case for every new validation rule, and an accept case for every new portable construct.

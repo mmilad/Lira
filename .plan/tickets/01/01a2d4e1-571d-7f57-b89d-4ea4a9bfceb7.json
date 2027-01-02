@@ -5,9 +5,11 @@
   "title": "Add pull-request test workflow",
   "kind": "task",
   "description": "# Before\nPull requests only run the branch-name check. A green check does not run typecheck or tests.\n\n# After\nA small GitHub Actions workflow runs on pull_request to ts-source and develop with Node 24: npm ci, npm run typecheck, npm test, and npm run test:package. test:browser stays excluded unless it can run headless in CI without flakiness.\n\n# Why\nLead decision 2027-01-02 before LIRA-398.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "why": "Lead 2027-01-02: the only GitHub check is the branch-name job, so CI green does not prove tests ran.",
@@ -39,10 +41,10 @@
   "size": "s",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T05:31:07.421Z",
-  "updatedAt": "2027-01-02T05:31:21.806Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T05:31:21.624Z",
-    "expiresAt": "2027-01-02T06:31:21.624Z"
-  }
+  "updatedAt": "2027-01-02T05:57:17.511Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as a32c3c9 via PR #535. GitHub Actions Tests workflow runs npm ci, typecheck, npm test and test:package on pull requests to ts-source and develop. Offline package-test cache specs are derived from package-lock.json."
+  },
+  "completedAt": "2027-01-02T05:57:17.147Z"
 }

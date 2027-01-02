@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4f9-49aa-763b-a9cd-3d867e987e30",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Lead record 2027-01-02: npm run test:browser silently skips in CI when the Playwright package is absent. Before the final campaign ban, either install Chromium in CI or make that skip explicit in the workflow summary. No silent skips at campaign end.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:57:16.842Z"
+}

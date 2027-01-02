@@ -4,7 +4,7 @@ This test-only tranche checks route parity, not language completeness or indepen
 
 ## Reproducible exact comparison
 
-The authored crosswalk is `test/fixtures/lira-189-matrix-cases.mjs`. Its complete-result and project graph digests were captured from the pre-lifecycle exact published baseline `c1a4ac517a4e686d26d982b3ea5bf128a18d2037` using TypeScript 5.9.3. Reproduce in a separate checked-out or archived old tree with the same locked parser dependencies; from the current test checkout:
+The authored crosswalk is `test/fixtures/lira-189-matrix-cases.mts`. Its complete-result and project graph digests were captured from the pre-lifecycle exact published baseline `c1a4ac517a4e686d26d982b3ea5bf128a18d2037` using TypeScript 5.9.3. Reproduce in a separate checked-out or archived old tree with the same locked parser dependencies; from the current test checkout:
 
 ~~~sh
 node --input-type=module -e 'import {collectMatrix,receipts} from "./test/helpers/lira-189-matrix.mts"; const r=await collectMatrix("/absolute/path/to/exact-old-tree"); console.log(JSON.stringify({baseline:"c1a4ac517a4e686d26d982b3ea5bf128a18d2037",...receipts(r)},null,2))'

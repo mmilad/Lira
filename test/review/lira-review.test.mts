@@ -1,7 +1,7 @@
 // Independent review of mmilad/Lira 351ff36 versus 113996c (Codex, branch
 // codex/lira-review-tests). Kept unchanged as a regression suite (LIRA-56).
 // From the repository root, after npm ci, run with Node 24 and Python 3:
-//   node --test /path/to/lira-review.test.mjs
+//   node --test /path/to/lira-review.test.mts
 // No checkout changes. Only the fixed examples below are executed.
 // A blocking diagnostic is acceptable in the negative tests. The alternative
 // is a successful conversion that preserves the observable contract.
@@ -11,13 +11,18 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import type { convert as Convert, roundTrip as RoundTrip } from "../../api/typescript.mts";
+import type { AuthoredDiagnostic } from "../helpers/test-types.mts";
+import type ts from "typescript";
 
-const url = file => pathToFileURL(resolve(file)).href;
-const { convert, roundTrip } = await import(url("api/typescript.mts"));
-const { compileUnit } = await import(url("tools/bidirectional/compiler.mjs"));
-const ts = createRequire(url("package.json"))("typescript");
+const url = (file: string) => pathToFileURL(resolve(file)).href;
+const { convert, roundTrip } = await import(url("api/typescript.mts")) as { convert: typeof Convert; roundTrip: typeof RoundTrip };
+const { compileUnit } = await import(url("tools/bidirectional/compiler.mjs")) as {
+  compileUnit: (source: string) => { diagnostics: AuthoredDiagnostic[]; syntax: AuthoredDiagnostic[] };
+};
+const compiler = createRequire(url("package.json"))("typescript") as typeof ts;
 
-function file(from, source, target, entry = false) {
+function file(from: "lira" | "ts" | "json", source: string, target: "ts" | "py" | "lira", entry = false): string | null {
   const r = convert({ from, source }, { target, entry });
   if (!r.ok) {
     assert.ok(r.issues.some(i => i.blocking), "a refusal must report the reason");
@@ -27,19 +32,19 @@ function file(from, source, target, entry = false) {
   assert.equal(r.files.length, 1);
   return r.files[0].code;
 }
-function js(source) {
-  return ts.transpile(source, { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, verbatimModuleSyntax: true });
+function js(source: string): string {
+  return compiler.transpile(source, { target: compiler.ScriptTarget.ESNext, module: compiler.ModuleKind.ESNext, verbatimModuleSyntax: true });
 }
-function execute(bin, args) {
+function execute(bin: string, args: string[]): string {
   const r = spawnSync(bin, args, { timeout: 5000, encoding: "utf8" });
   assert.equal(r.status, 0, String(r.stderr));
   // Python's text stdout writes CRLF on Windows (LIRA-72).
   return r.stdout.replaceAll("\r\n", "\n").trimEnd();
 }
-const node = code => execute(process.execPath, ["--input-type=module", "-e", js(code)]);
-function pair(body, expected, requireBoth = false) {
+const node = (code: string) => execute(process.execPath, ["--input-type=module", "-e", js(code)]);
+function pair(body: string, expected: string, requireBoth = false): void {
   const source = "module review\n" + body;
-  for (const target of ["ts", "py"]) {
+  for (const target of ["ts", "py"] as const) {
     const code = file("lira", source, target, true);
     if (code === null && !requireBoth) continue;
     assert.ok(code, target);
@@ -58,7 +63,7 @@ test("control: omitted TS result stays inferred in Lira", () => {
 test("control: unknown syntax is retained and refuses Python", () => {
   const source = "function f(x: number) { return x ** 2 }";
   assert.ok(roundTrip(source).ok);
-  assert.match(file("ts", source, "ts"), /\*\*/);
+  assert.match(file("ts", source, "ts") ?? "", /\*\*/);
   assert.equal(file("ts", source, "py"), null);
 });
 

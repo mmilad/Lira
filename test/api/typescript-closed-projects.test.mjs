@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { roundTrip } from '@mmilad/lira/typescript';
 import { measureClosedProjects, closedProjectFailures } from '../../tools/ts_closed_project_gate.mts';
-import { closedProjects } from '../fixtures/typescript-closed-projects.mjs';
+import { closedProjects } from '../fixtures/typescript-closed-projects.mts';
 
 const report=measureClosedProjects();
 const project = id=>[...report.positive,...report.negative].find(p=>p.id===id);

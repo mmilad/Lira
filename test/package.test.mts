@@ -6,18 +6,25 @@ import { tmpdir } from "node:os";
 import { join, dirname, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { parseJson } from "./helpers/test-types.mts";
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 const npm = process.env.npm_execpath;
 const env = { ...process.env, NODE_PATH: "", npm_config_offline: "true",
   PATH: dirname(process.execPath) + delimiter + process.env.PATH };
-const run = (cwd, command, args, input) => execFileSync(command, args,
+const run = (cwd: string, command: string, args: string[], input?: string) => execFileSync(command, args,
   { cwd, env, encoding: "utf8", input, stdio: ["pipe", "pipe", "pipe"], timeout: 60000 });
-const node = (cwd, ...args) => run(cwd, process.execPath, args);
-const install = (cwd, tarball, ...flags) => node(cwd, npm, "install", "--offline",
-  "--ignore-scripts", "--no-audit", "--no-fund", ...flags, tarball);
+const node = (cwd: string, ...args: string[]) => run(cwd, process.execPath, args);
+const install = (cwd: string, tarball: string, ...flags: string[]) => {
+  assert.ok(npm, "Use npm run test:package");
+  return node(cwd, npm, "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", ...flags, tarball);
+};
+interface PackFile { path: string }
+interface PackResult { filename: string; files: PackFile[]; entryCount: number; integrity: string }
 
 test("offline package contents, portable JS, installed CLI and strict TS consumer", t => {
   assert.ok(npm, "Use npm run test:package");
+  const npmCli = npm;
   const temp = () => {
     const dir = mkdtempSync(join(tmpdir(), "lira-external-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -26,8 +33,8 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   };
   const out = temp();
   node(root, "tools/emit-package.mts");
-  const pack = (...args) => JSON.parse(node(join(root, ".pack"), npm, "pack", "--json", "--ignore-scripts",
-    "--pack-destination", out, ...args))[0];
+  const pack = (...args: string[]) => (parseJson(node(join(root, ".pack"), npmCli, "pack", "--json", "--ignore-scripts",
+    "--pack-destination", out, ...args)) as PackResult[])[0];
   const dry = pack("--dry-run");
   const actual = pack();
   const tarball = join(out, actual.filename);
@@ -38,7 +45,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
   t.diagnostic([process.version, actual.filename, actual.entryCount, actual.integrity].join(" "));
   assert.ok(actual.files.some(file => file.path === "api/plugin.mjs"));
   assert.ok(actual.files.some(file => file.path === "api/plugin.d.mts"));
-  const checkout = JSON.parse(node(root, npm, "pack", "--json", "--ignore-scripts", "--dry-run", "--pack-destination", out))[0];
+  const checkout = (parseJson(node(root, npmCli, "pack", "--json", "--ignore-scripts", "--dry-run", "--pack-destination", out)) as PackResult[])[0];
   assert.equal(checkout.files.some(file => file.path === "PACK.md"), true);
   // npm pack always includes the declared bin. Other tools/*.mjs must stay out.
   assert.deepEqual(checkout.files.map(file => file.path).filter(path => path.startsWith("tools/") && path.endsWith(".mjs")), ["tools/lira.mjs"]);
@@ -73,14 +80,14 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'console.log(JSON.stringify({files:result.files, issues:invalid.issues}));',
   ].join("\n");
   writeFileSync(join(portable, "example.mjs"), client.replace(" as const", ""));
-  const expected = JSON.parse(node(portable, "example.mjs"));
+  const expected = parseJson(node(portable, "example.mjs")) as { files: { target: string; code: string; name: string }[]; issues: { code: string }[] };
   assert.equal(expected.issues[0].code, "unresolved-name");
 
   const full = temp();
   install(full, tarball);
   const compiler = join(full, "node_modules/typescript/bin/tsc");
   assert.ok(existsSync(compiler), "Prime the npm cache with npm cache add typescript@5.9.3");
-  const tsc = (...files) => node(full, compiler, "--strict", "--module", "NodeNext", "--target", "ES2022", ...files);
+  const tsc = (...files: string[]) => node(full, compiler, "--strict", "--module", "NodeNext", "--target", "ES2022", ...files);
   assert.match(node(full, compiler, "--version"), /5\.9\.3/);
   writeFileSync(join(full, "writer.mts"), writerClient);
   writeFileSync(join(full, "writer.mjs"), writerClient);
@@ -95,7 +102,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'if (!checked.ok || !checked.links.length || !roundTrip(ts).ok) throw Error("TS analysis failed");',
   ].join("\n"));
   tsc("example.mts");
-  assert.deepEqual(JSON.parse(node(full, "example.mjs")), expected);
+  assert.deepEqual(parseJson(node(full, "example.mjs")), expected);
 
   // LIRA-71: a strict, read-only consumer (such as Pointer or Recognizer) of
   // the public TS and Python ESM entries. It only reads results; nothing it
@@ -132,7 +139,10 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     "}));",
   ].join("\n"));
   tsc("consumer.mts");
-  const consumer = JSON.parse(node(full, "consumer.mjs"));
+  const consumer = parseJson(node(full, "consumer.mjs")) as Record<string, {
+    ok: boolean; source: string; targets: string[]; code: string; opaque: unknown; native: unknown;
+    refusal: unknown; span: { start: number; end: number }; links: { at: string; binding?: string }[];
+  }>;
   const contract = {
     ts: { source: tsSource, path: "/body/1/body/0/value", line: 2, text: "x % 2",
       native: true, refused: "py" },
@@ -140,7 +150,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     py: { source: pySource, path: "/body/1/body/0", line: 5, text: "tag = x.strip()",
       syntax: "AssignStatement", refused: "ts" },
   };
-  for (const [key, c] of Object.entries(contract)) {
+  for (const [key, c] of Object.entries(contract) as [string, { source: string; path: string; line: number; text: string; refused: string; native?: boolean; language?: string; syntax?: string }][]) {
     const language=c.language??key, r = consumer[key];
     // Same-language output is still returned; the other target is refused.
     assert.equal(r.ok, false, language);
@@ -181,7 +191,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     "  bindings: r.bindings.map(row), counts: r.counts.edges, virtual: r.virtual.links.length, refused: refused.status }));",
   ].join("\n"));
   tsc("native.mts");
-  assert.deepEqual(JSON.parse(node(full, "native.mjs")), {
+  assert.deepEqual(parseJson(node(full, "native.mjs")), {
     edges: [["./dep.js", "verified", "resolved", []], ["./dep", "mismatch", "missing", [2835]]],
     bindings: [["id", "verified", null, "exact", "resolved", "linked"], ["other", "mismatch", "native-module-missing", null, "module-missing", "linked"]],
     counts: { verified: 1, mismatch: 1, missing: 0, unverified: 0 }, virtual: 2, refused: "refused",
@@ -316,7 +326,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     'if (!("name" in baseType) || baseType.name!=="Base" || signature.kind!=="ts.index_signature" || signature.parameter.name!=="key" || face.members[1].kind!=="ts.call_signature" || face.members[1].params[0].name!=="v") throw Error("Native structural member binder missing");',
   ].join("\n"));
   tsc("expressions.mts");
-  assert.deepEqual(JSON.parse(node(full, "expressions.mjs")), {
+  assert.deepEqual(parseJson(node(full, "expressions.mjs")), {
     found: ["o?.a[literal]", "typeof ref", "ref instanceof ref"], version: 2, targets: ["json"],
     refused: ["ts.chain", "ts.typeof", "ts.instanceof"],
   });
@@ -332,7 +342,7 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     assert.ok(existsSync(bin + (windows ? ".cmd" : "")));
     const binary = windows ? process.execPath : bin;
     const prefix = windows ? [join(cwd, "node_modules/@mmilad/lira/tools/lira.mjs")] : [];
-    const args = target => [...prefix, "convert", "-", "--from", "lira", "--target", target];
+    const args = (target: string) => [...prefix, "convert", "-", "--from", "lira", "--target", target];
     for (const { target, code, name } of expected.files) {
       assert.equal(run(cwd, binary, args(target), source), code);
       writeFileSync(join(full, name), code);
@@ -340,15 +350,15 @@ test("offline package contents, portable JS, installed CLI and strict TS consume
     const error = spawnSync(binary, args("py"), { cwd, env, input: bad, encoding: "utf8" });
     assert.equal(error.status, 1);
     assert.equal(error.stdout, "");
-    assert.deepEqual(JSON.parse(error.stderr), expected.issues);
+    assert.deepEqual(parseJson(error.stderr ?? ""), expected.issues);
   }
   // LIRA-208: the later writer contracts, strictly typed from the installed package.
   const consumers = ["branch-consumer.mts", "locals-consumer.mts", "calls-consumer.mts"];
   for (const name of consumers) writeFileSync(join(full, name), readFileSync(new URL("./sdk-conformance/" + name, import.meta.url)));
   tsc("--noEmit", ...consumers);
-  assert.equal(JSON.parse(node(full, "locals-consumer.mts")).contract, "lira.portable.v1.r3");
-  assert.equal(JSON.parse(node(full, "calls-consumer.mts")).contract, "lira.portable.v1.r4");
-  assert.deepEqual(JSON.parse(node(full, "branch-consumer.mts")).contracts, ["lira.portable.v1.r1", "lira.portable.v1.r2"]);
+  assert.equal((parseJson(node(full, "locals-consumer.mts")) as { contract: string }).contract, "lira.portable.v1.r3");
+  assert.equal((parseJson(node(full, "calls-consumer.mts")) as { contract: string }).contract, "lira.portable.v1.r4");
+  assert.deepEqual((parseJson(node(full, "branch-consumer.mts")) as { contracts: string[] }).contracts, ["lira.portable.v1.r1", "lira.portable.v1.r2"]);
   // Execute only the fixed, trusted function above.
   tsc("math.ts");
   assert.equal(node(full, "--input-type=module", "-e", 'import {twice} from "./math.js"; console.log(twice(21))').trim(), "42");

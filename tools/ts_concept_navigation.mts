@@ -20,14 +20,14 @@ const PILOTS=Object.freeze([
 const inside=(base,file)=>{const r=relative(base,file);return r!==''&&!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep);};
 // Mirrors the fixed existing npm scripts, without shell expansion/execution.
 function selectedBy(path){
-  for(const name of ['api','bidirectional','review','browser'])if(new RegExp('^test/'+name+'/[^/]+\\.test\\.mjs$').test(path))return name==='bidirectional'?'npm-test:test:source':'npm-test:test:'+name;
-  if(path==='test/package.test.mjs')return 'separate:test:package';
-  const base=/^test\/(outputs|soundness|keywords|playground)\.test\.mjs$/.exec(path)?.[1];
+  for(const name of ['api','bidirectional','review','browser'])if(new RegExp('^test/'+name+'/[^/]+\\.test\\.m[jt]s$').test(path))return name==='bidirectional'?'npm-test:test:source':'npm-test:test:'+name;
+  if(path==='test/package.test.mjs'||path==='test/package.test.mts')return 'separate:test:package';
+  const base=/^test\/(outputs|soundness|keywords|playground)\.test\.m[jt]s$/.exec(path)?.[1];
   return base?'npm-test:test:'+base:null;
 }
 export function inspectTestSource(source){
   if(ts.version!=='5.9.3')throw Error('Navigation requires pinned TypeScript 5.9.3');
-  const ast=ts.createSourceFile('navigation.mjs',source,ts.ScriptTarget.ES2022,true,ts.ScriptKind.JS);
+  const ast=ts.createSourceFile('navigation.ts',source,ts.ScriptTarget.ES2022,true,ts.ScriptKind.TS);
   if(ast.parseDiagnostics.length)throw Error('Unparseable test source');
   const names=new Set();
   for(const n of ast.statements)if(ts.isImportDeclaration(n)&&ts.isStringLiteral(n.moduleSpecifier)&&n.moduleSpecifier.text==='node:test'){
@@ -58,7 +58,7 @@ function testFiles(root){
       const path=resolve(dir,entry.name);
       if(entry.isSymbolicLink())throw Error('Linked test discovery entry refused');
       if(entry.isDirectory())walk(path);
-      else if(entry.name.endsWith('.test.mjs')){
+      else if(entry.name.endsWith('.test.mjs')||entry.name.endsWith('.test.mts')){
         const st=lstatSync(path);if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||st.size>2*1024*1024||!inside(base,path)||realpathSync(path)!==path)throw Error('Unsafe test discovery file');
         const rel=relative(base,path).split(sep).join('/');
         rows.push({path:rel,selectedBy:selectedBy(rel),...inspectTestSource(new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(path)))});

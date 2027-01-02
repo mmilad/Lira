@@ -16,7 +16,7 @@ test('navigation maps all concepts and known test declarations to actual discove
   for(const row of rows){assert.equal(row.assessment,'unassessed');assert.ok(paths.has(row.path));assert.ok(row.literalCandidates.some(t=>t.name===row.test));}
   assert.equal(paths.get('test/api/authored-oracle-proof.test.mjs').selectedBy,'npm-test:test:api');
   assert.equal(paths.get('test/api/concept-navigation.test.mjs').selectedBy,'npm-test:test:api');
-  assert.equal(paths.get('test/package.test.mjs').selectedBy,'separate:test:package');
+  assert.equal(paths.get('test/package.test.mts').selectedBy,'separate:test:package');
   assert.equal(paths.get('test/historical/typescript-previous-reader.test.mjs').selectedBy,null);
   assert.ok(rows.some(t=>t.kind==='legacy-fixed-selector'&&t.path==='test/historical/typescript-previous-reader.test.mjs'));
   assert.ok(rows.some(t=>t.literalCandidates.some(c=>c.registration==='conditional')));

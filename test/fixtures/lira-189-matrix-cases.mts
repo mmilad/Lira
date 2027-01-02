@@ -1,7 +1,41 @@
 // Authored bounded routing fixtures. Case IDs are inventory references, not
 // evidence/attestation rows. Each example exercises only this explicit form.
-const f=(id,cases,source,kinds,extra={})=>({id,cases:cases?cases.split(" "):[],source,kinds:kinds.split(" "),...extra});
-export const cases=[
+import type { NativeCompilerOptions } from "../../api/typescript.mts";
+
+export interface MatrixCase {
+  id: string;
+  cases: string[];
+  source: string;
+  kinds: string[];
+  sourceTrivia?: "preserve";
+  opaque?: boolean;
+}
+
+export interface MatrixProject {
+  id: string;
+  cases: string[];
+  entry: string;
+  sources: Record<string, string>;
+  metadata?: Record<string, string>;
+  compiler?: Partial<NativeCompilerOptions>;
+  resolution?: "NodeNext-declarations";
+  diagnostics: number[];
+  bindings: Record<string, unknown>[];
+}
+
+export interface MatrixJsonCase {
+  id: string;
+  cases: string[];
+  text?: string;
+  nativeSource?: string;
+  version?: number;
+  code?: string;
+  refused?: boolean;
+}
+
+const f = (id: string, cases: string, source: string, kinds: string, extra: { sourceTrivia?: "preserve"; opaque?: boolean } = {}): MatrixCase =>
+  ({ id, cases: cases ? cases.split(" ") : [], source, kinds: kinds.split(" "), ...extra });
+export const cases: MatrixCase[] = [
  f("lexical", "LEX-01.identifier-unicode LEX-01.unicode-range LEX-01.crlf-range LEX-01.string-literal LEX-01.numeric-literal LEX-01.boolean-null API-02.utf16-spans", "const café = \"😀\";\r\nconst flag=true;\r\nconst n=4;\r\nconst empty=null;\r\n", "StringLiteral Identifier"),
  f("nested-doc", "LEX-03.comments LEX-03.jsdoc","export function f(){\n // note\n /** docs */\n function nested(){return 1}\n return nested()\n}","FunctionDeclaration",{sourceTrivia:"preserve"}),
  f("ordinary-binding","BIND-01.const BIND-01.let BIND-01.assignment BIND-01.multi-declarator BIND-01.capture BIND-01.var BIND-01.lexical-shadowing","export function f(){var v=1; const left=1,right=2; let n=left; n=right; {let n=3; v=n;} return ()=>n+v;}","VariableDeclaration ArrowFunction BinaryExpression"),
@@ -45,7 +79,7 @@ export const cases=[
 
 
 ];
-export const projects=[
+export const projects: MatrixProject[] = [
  {id:"resolved-named-type",cases:["MOD-01.named-import-alias","MOD-01.emitted-js-mjs","MOD-02.type-only-clause","MOD-02.type-only-item","MOD-03.local-export-alias","MOD-03.named-reexport","API-03.exact-native-declaration","API-03.type-value-lanes","MOD-02.type-value-lanes"],entry:"use.mts",sources:{
   "source.ts":"export function id(x:number){return x;} export interface T {x:number;} export {id as local};",
   "middle.ts":"export {id as run,type T} from './source.js';",
@@ -92,7 +126,7 @@ export const projects=[
 const oldEquality={version:1,ir:{module:{op:"module",name:"input",sourceKind:"script"},body:[
  {op:"define",kind:"function",name:"check",modifiers:{},params:[{name:"x",type:"Number"}],returns:null,
   body:[{op:"return",value:{kind:"binary",op:"==",left:{kind:"ref",name:"x"},right:{kind:"literal",type:"number",value:0}}}]}]}};
-export const jsonCases=[
+export const jsonCases: MatrixJsonCase[] = [
  {id:"malformed-json",cases:["API-01.malformed-json"],text:"{broken",refused:true},
  {id:"unknown-version",cases:["API-01.versioned-schema"],text:JSON.stringify({version:99,ir:oldEquality.ir}),code:"unsupported-ir-version",refused:true},
  {id:"legacy-equality",cases:["API-01.legacy-v1"],text:JSON.stringify(oldEquality),code:"legacy-equality",refused:true},

@@ -7,16 +7,16 @@ import path from "node:path";
 import ts from "typescript";
 
 const root = fileURLToPath(new URL("./lira_output/", import.meta.url));
-function outputs(language) {
+function outputs(language: string): string[] {
   const dir = path.join(root, language);
-  return readdirSync(dir, { recursive: true })
+  return readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter(f => f.endsWith("." + language) && path.basename(f) !== "__init__.py")
     .map(f => f.replaceAll("\\", "/")).sort();
 }
 
 // These examples intentionally omit their context. Compare the entire multiset,
 // so a new error in an incomplete module or a vanished expectation also fails.
-const incomplete = [
+const incomplete: [string, number, string][] = [
   ["features/f4_call_construct/calls.ts", 2307, '"./user"'],
   ["imports/mixed_alias.ts", 2307, '"pkg"'],
   ["user_service.ts", 2307, '"./models"'],
@@ -32,12 +32,12 @@ test("all generated TS modules type-check except the three documented missing mo
   });
   const errors = ts.getPreEmitDiagnostics(program).map(d => [
     d.file ? path.relative(dir, d.file.fileName).replaceAll("\\", "/") : "<compiler>",
-    d.code, d.file?.text.slice(d.start, d.start + d.length) ?? d.messageText,
+    d.code, d.file && d.start !== undefined && d.length !== undefined ? d.file.text.slice(d.start, d.start + d.length) : d.messageText,
   ]);
   assert.deepEqual(errors.sort(), incomplete);
 });
 
-function python(script, args = []) {
+function python(script: string, args: string[] = []): void {
   const run = spawnSync("python3", ["-I", "-B", "-c", script, ...args], {
     cwd: path.join(root, "py"), encoding: "utf8", timeout: 10000,
   });

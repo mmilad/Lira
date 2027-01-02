@@ -14,7 +14,7 @@ import {createLira} from "../../api/plugin.mts";
 import {runHistoricalReader} from "../../tools/ts_receipt_history.mjs";
 import {collectPinned,pinnedReceipts,pinnedCases} from "../helpers/lira-189-matrix-pinned.mts";
 import {collectMatrix,receipts} from "../helpers/lira-189-matrix.mts";
-import {cases,projects,jsonCases} from "../fixtures/lira-189-matrix-cases.mjs";
+import {cases,projects,jsonCases} from "../fixtures/lira-189-matrix-cases.mts";
 const root=fileURLToPath(new URL("../../",import.meta.url));
 const json=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),"utf8"));
 const baseline=json("../fixtures/lira-189-matrix-baseline.json");
