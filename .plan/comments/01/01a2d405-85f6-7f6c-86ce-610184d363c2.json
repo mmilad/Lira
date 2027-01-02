@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d405-85f6-7f6c-86ce-610184d363c2",
+  "ticketId": "01a2d380-288d-776c-92fa-029128183194",
+  "body": "LIRA-382 implementation on lira-382/native-projections-split at 9b08d8d. Shape predicates, metadata predicates and strict candidate admission are separate strict modules under 400 lines. native-projections.mjs stays as a compatibility re-export. Export names and refusal behavior are unchanged. concepts-1.13. npm run typecheck, npm test and npm run test:package passed on 9b08d8d. Do not merge.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:31:01.494Z"
+}
