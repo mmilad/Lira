@@ -1,13 +1,13 @@
-// @ts-nocheck
 // @ts-check
 import { bindingLeaves } from "./binding-leaves.mts";
+import type { ArrayElement } from "../../api/ir.mts";
 /** @param {never} expression @returns {never} */
-function unhandled(expression: any): any {
+function unhandled(expression: never): never {
   throw Error("Unknown expression " + JSON.stringify(expression));
 }
 
 /** LIRA-118: one chain segment as written. @param {import("../../api/ir.mts").ChainSegment} s @returns {string} */
-export function segment(s: any): any {
+export function segment(s: any): string {
   const q = s.optional ? "?." : "";
   if (s.segment === "property") return (s.optional ? "?." : ".") + s.name;
   if (s.segment === "element") return q + "[" + value(s.index) + "]";
@@ -16,14 +16,14 @@ export function segment(s: any): any {
 }
 
 /** @param {{params: import("../../api/ir.mts").Parameter[]}} n */
-export function params(n: any): any {
+export function params(n: any): string {
   return "(" + n.params.map((p: any) => p.kind === "ts.binding_parameter"
     ? bindingLeaves(p.pattern, "").map((l: any) => l.name).join(", ")
     : "name" in p ? p.name : p.text).join(", ") + ")";
 }
 
 /** @param {import("../../api/ir.mts").ArrayElement} e @returns {string} */
-export function value(e: any): any {
+export function value(e: ArrayElement): string {
   /** @param {import("../../api/ir.mts").ArrayElement[]} a */
   const args = (a: any) => a.map(value).join(", ");
   switch (e.kind) {

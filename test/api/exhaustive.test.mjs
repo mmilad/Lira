@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const visitor = fileURLToPath(new URL("../../tools/bidirectional/value.mts", import.meta.url));
 const options = { strict: true, noEmit: true, allowJs: true, checkJs: true,
-  module: ts.ModuleKind.NodeNext, types: [], skipLibCheck: true };
+  allowImportingTsExtensions: true, module: ts.ModuleKind.NodeNext, types: [], skipLibCheck: true };
 function check(mutate) {
   const host = ts.createCompilerHost(options);
   const read = host.readFile.bind(host);
