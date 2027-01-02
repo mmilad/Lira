@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d52b-52db-7cd1-b413-e2604ddf5b9e",
+  "ticketId": "01a2d4c1-df3a-7ff0-bda0-6e4397f0f2f0",
+  "body": "Team handoff | review | Claude | pending lead review | next: review LIRA-399\nBranch lira-399/bidirectional-tests | unpinned bidirectional tests converted to strict .mts; core, returns and version stay pinned .mjs; closure.test.mjs remains a matrix compatibility entry | typecheck, test:source, matrix and concept-navigation passed locally; full npm test and package tests follow the commit | do not merge",
+  "author": "Claude",
+  "createdAt": "2027-01-02T06:51:55.995Z"
+}

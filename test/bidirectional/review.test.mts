@@ -1,12 +1,13 @@
 // Regression cases from the independent review of December 2026 (LIRA-56),
 // widened to the class of each finding. The reviewer's own file runs as
-// test/review/lira-review.test.mjs.
+// test/review/lira-review.test.mts.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convert } from "../../api/typescript.mts";
+import type { Result } from "../../api/index.mts";
 
-const blockers = (r, target) => r.issues.filter(i => i.blocking && i.target === target).map(i => i.keyword ?? i.code);
-const out = (r, target) => r.files.find(f => f.target === target)?.code ?? null;
+const blockers = (r: Result, target: string) => r.issues.filter(i => i.blocking && i.target === target).map(i => i.keyword ?? i.code);
+const out = (r: Result, target: string) => r.files.find(f => f.target === target)?.code ?? null;
 
 test("unsupported portable type-only and deferred module syntax never becomes a runtime import or export", () => {
   for (const source of [
@@ -26,7 +27,8 @@ test("unsupported portable type-only and deferred module syntax never becomes a 
     assert.ok(blockers(r, "py").some(k => /^ts\.syntax\.(Export|Import)Declaration$|^ts\.(import|export)\.type$/.test(k)), source);
     // TypeScript output keeps the exact text.
     const ts = out(r, "ts");
-    assert.ok(ts.includes(source.split("\n").find(l => /^(import|export) /.test(l) && !/function/.test(l))), source);
+    const line = source.split("\n").find(l => /^(import|export) /.test(l) && !/function/.test(l));
+    assert.ok(ts && line && ts.includes(line), source);
   }
 });
 
@@ -36,6 +38,7 @@ test("Python imports used only in annotations are deferred, runtime uses stay ea
     "define function g() -> U\n  return construct U()\n";
   const r = convert({ from: "lira", source }, { target: ["py"] });
   const py = out(r, "py");
+  assert.ok(py);
   assert.match(py, /^from typing import TYPE_CHECKING$/m);
   assert.match(py, /^if TYPE_CHECKING:\n    from \.t import T$/m);
   assert.match(py, /^from \.u import U$/m);
@@ -51,17 +54,23 @@ test("optional receivers are never lowered to the print and append builtins", ()
   ]) {
     const r = convert({ from: "ts", source }, { target: ["ts", "py"] });
     assert.equal(out(r, "py"), null, source);
-    assert.match(out(r, "ts"), /\?\./, source);
+    const ts = out(r, "ts");
+    assert.ok(ts);
+    assert.match(ts, /\?\./, source);
   }
   // The plain spellings still lower.
   const plain = convert({ from: "ts", source: "export function f(xs: number[]): void { xs.push(5); console.log(xs[0]) }" }, { target: ["py"] });
-  assert.match(out(plain, "py"), /xs\.append\(5\.0\)/);
-  assert.match(out(plain, "py"), /print\(/);
+  const plainPy = out(plain, "py");
+  assert.ok(plainPy);
+  assert.match(plainPy, /xs\.append\(5\.0\)/);
+  assert.match(plainPy, /print\(/);
 });
 
 test("an async main runs under asyncio and generated helper names stay reserved", () => {
   const r = convert({ from: "lira", source: 'module m\ndefine export async function main()\n  call print("hi")' }, { target: ["py"], entry: true });
-  assert.match(out(r, "py"), /_lira_asyncio\.run\(main\(\)\)/);
+  const py = out(r, "py");
+  assert.ok(py);
+  assert.match(py, /_lira_asyncio\.run\(main\(\)\)/);
   for (const name of ["_lira_str", "_lira_div", "_lira_future", "TYPE_CHECKING"]) {
     const bad = convert({ from: "lira", source: `module m\ndefine function ${name}() -> number\n  return 1` }, { target: ["ts"] });
     assert.ok(bad.issues.some(i => i.code === "reserved-name"), name);
@@ -71,6 +80,9 @@ test("an async main runs under asyncio and generated helper names stay reserved"
 test("TypeScript writes nullable element types with parentheses and reads them back", () => {
   const source = "module m\ndefine function f(xs: list[list[string?]?]) -> list[number?]\n  return list(null)";
   const ts = out(convert({ from: "lira", source }, { target: ["ts"] }), "ts");
+  assert.ok(ts);
   assert.match(ts, /xs: \(\(string \| null\)\[\] \| null\)\[\]\): \(number \| null\)\[\]/);
-  assert.equal(out(convert({ from: "ts", source: ts }, { target: ["lira"] }), "lira").trim(), source);
+  const back = out(convert({ from: "ts", source: ts }, { target: ["lira"] }), "lira");
+  assert.ok(back);
+  assert.equal(back.trim(), source);
 });

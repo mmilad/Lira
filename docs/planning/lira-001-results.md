@@ -1,6 +1,6 @@
 # LIRA-001 evaluation
 
-This report covers [28 frozen inputs](../../test/bidirectional/cases.json) under the [pinned compiler settings](compiler-environment.md). The [tests](../../test/bidirectional/corpus.test.mjs) also check independent first-parse expectations. Refresh with `npm run report -- --write` after reviewing any change. Offsets are half-open UTF-16 ranges.
+This report covers [28 frozen inputs](../../test/bidirectional/cases.json) under the [pinned compiler settings](compiler-environment.md). The [tests](../../test/bidirectional/corpus.test.mts) also check independent first-parse expectations. Refresh with `npm run report -- --write` after reviewing any change. Offsets are half-open UTF-16 ranges.
 
 **28 of 28** TypeScript inputs round-trip with the same IR, binding edges and diagnostic fingerprints. The remaining 0 retain the original input and report the first unsupported construct without emitting code. This deliberately selected sample does not estimate whole-language coverage.
 

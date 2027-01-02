@@ -5,9 +5,11 @@
   "title": "350d Convert bidirectional tests to TypeScript",
   "kind": "task",
   "description": "# Before\nBidirectional tests and helpers are .mjs. core, returns and version are blob-pinned.\n\n# After\nConvert unpinned bidirectional modules to strict .mts and update test:source. Leave pinned fixtures byte-identical.\n\n# Why\nD135 slice after infrastructure.",
-  "status": "todo",
+  "status": "in_progress",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "review"
+  ],
   "properties": {},
   "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
   "why": "D135: convert tests by directory in strict-clean slices.",
@@ -35,5 +37,10 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T04:56:45.114Z",
-  "updatedAt": "2027-01-02T04:56:45.114Z"
+  "updatedAt": "2027-01-02T06:51:55.578Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-02T06:38:21.221Z",
+    "expiresAt": "2027-01-02T07:38:21.221Z"
+  }
 }

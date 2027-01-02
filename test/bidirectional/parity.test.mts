@@ -6,17 +6,17 @@ import { emit, importDSL } from "../../tools/bidirectional/index.mts";
 
 // Only execute the fixed source and harnesses in this file. Never pass external
 // text to these helpers. JSON preserves the observable values across processes.
-function execute(bin, args) {
+function execute(bin: string, args: string[]) {
   const run = spawnSync(bin, args, { encoding: "utf8", timeout: 10000 });
   assert.equal(run.status, 0, run.stderr);
-  return JSON.parse(run.stdout);
+  return JSON.parse(run.stdout) as unknown;
 }
 
-function observe(source, js, python) {
-  const unit = importDSL(source);
+function observe(source: string, js: string, python: string) {
+  const unit = importDSL(source) as { errors: unknown[]; ir: unknown };
   assert.deepEqual(unit.errors, []);
   const outputs = ["ts", "py"].map(target => {
-    const result = emit(unit.ir, target);
+    const result = emit(unit.ir, target) as { errors: unknown[]; code: string };
     assert.deepEqual(result.errors, []);
     return result.code;
   });
@@ -27,7 +27,7 @@ function observe(source, js, python) {
   };
 }
 
-function parity(result, expected) {
+function parity(result: { ts: unknown; py: unknown }, expected: unknown) {
   assert.deepEqual(result.ts, expected);
   assert.deepEqual(result.py, expected);
 }
@@ -113,22 +113,22 @@ print(json.dumps([division, str(large())]))
   // These used to generate code whose behavior differed (D053). They are now rejected.
   const equal = importDSL(`module limits
 define function equal(xs: list[number], ys: list[number]) -> boolean
-  return xs == ys`);
+  return xs == ys`) as { ir: unknown; errors: { code: string }[] };
   assert.equal(equal.ir, null);
   assert.equal(equal.errors[0].code, "comparison-type-mismatch");
   const truth = importDSL(`module limits
 define function truth(xs: list[number]) -> boolean
   if xs
     return true
-  return false`);
+  return false`) as { ir: unknown; errors: { code: string }[] };
   assert.equal(truth.ir, null);
   assert.equal(truth.errors[0].code, "condition-type-mismatch");
   // NaN is falsy in TypeScript and truthy in Python (D064).
   for (const body of ["  if x\n    return true\n  return false", "  return not x", "  return x and true"]) {
-    const nan = importDSL(`module limits\ndefine function f(x: number) -> boolean\n${body}`);
+    const nan = importDSL(`module limits\ndefine function f(x: number) -> boolean\n${body}`) as { errors: { code: string }[] };
     assert.equal(nan.errors[0].code, "condition-type-mismatch", body);
   }
-  const remainder = importDSL("module limits\ndefine function remainder() -> number\n  return -5 % 3");
+  const remainder = importDSL("module limits\ndefine function remainder() -> number\n  return -5 % 3") as { ir: unknown; errors: { error: string }[] };
   assert.equal(remainder.ir, null);
   assert.match(remainder.errors[0].error, /%/);
 });
@@ -160,8 +160,8 @@ define constant label = "global"
 define class Box
   define property name = label
   define constructor(label: string)
-    return`);
+    return`) as { ir: unknown; errors: unknown[] };
   assert.deepEqual(errors, []);
-  assert.ok(emit(ir, "ts").code);
-  assert.match(emit(ir, "py").errors[0].message, /capture local label/);
+  assert.ok((emit(ir, "ts") as { code: string | null }).code);
+  assert.match((emit(ir, "py") as { errors: { message: string }[] }).errors[0].message, /capture local label/);
 });

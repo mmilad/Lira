@@ -40,7 +40,7 @@ for (const target of ["ts", "dsl", "py"]) {
 }
 ```
 
-The [execution control](../test/bidirectional/core.test.mjs) verifies that sum(8, 3) changes from 11 to 5. The [text controls](../test/bidirectional/text.test.mjs) verify the original typed example in Python and compare both frontends. Only trusted, fixed test programs run. Analysis never executes submitted source.
+The [execution control](../test/bidirectional/core.test.mjs) verifies that sum(8, 3) changes from 11 to 5. The [text controls](../test/bidirectional/text.test.mts) verify the original typed example in Python and compare both frontends. Only trusted, fixed test programs run. Analysis never executes submitted source.
 
 ## API and supported forms
 

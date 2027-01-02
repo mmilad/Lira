@@ -86,7 +86,7 @@
       "evidenceRefs": [
         "test/api/sourcemap.test.mjs",
         "test/api/diagnostic-identity.test.mjs",
-        "test/bidirectional/issues.test.mjs"
+        "test/bidirectional/issues.test.mts"
       ],
       "caseIds": [
         "LEX-01.identifier-unicode",
@@ -312,8 +312,8 @@
         "test/api/facts.test.mjs",
         "test/api/symbols.test.mjs",
         "test/api/sourcemap.test.mjs",
-        "test/bidirectional/fields.test.mjs",
-        "test/bidirectional/scope.test.mjs"
+        "test/bidirectional/fields.test.mts",
+        "test/bidirectional/scope.test.mts"
       ],
       "caseIds": [
         "BIND-01.const",
@@ -787,7 +787,7 @@
         "test/api/templates.test.mjs",
         "test/api/string-order.test.mjs",
         "test/bidirectional/core.test.mjs",
-        "test/bidirectional/corpus.test.mjs"
+        "test/bidirectional/corpus.test.mts"
       ],
       "caseIds": [
         "EXPR-01.arithmetic",

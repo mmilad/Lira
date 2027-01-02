@@ -1,17 +1,24 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { describe, emit, operations, roundTrip } from "../../tools/bidirectional/index.mts";
-import { keywordsOf, isOpaqueKeyword } from "../../tools/keywords.mjs";
-import cases from "./cases.json" with { type: "json" };
-import baseline from "./diagnostics.json" with { type: "json" };
+import { keywordsOf, isOpaqueKeyword } from "../../tools/keywords.mts";
+import casesJson from "./cases.json" with { type: "json" };
+import baselineJson from "./diagnostics.json" with { type: "json" };
+import type { AuthoredDiagnostic } from "../helpers/test-types.mts";
 
-const rows = [];
+const cases = casesJson as { id: string; source: string }[];
+const baseline = baselineJson as Record<string, AuthoredDiagnostic[]>;
+const rows: string[] = [];
 let passed = 0, portable = 0;
 for (const { id, source } of cases) {
-  const { ok, before, errors } = roundTrip(source);
+  const { ok, before, errors } = roundTrip(source, undefined) as {
+    ok: boolean;
+    before: { diagnostics: AuthoredDiagnostic[]; ir: unknown; links: unknown };
+    errors: { code: string; kind: string; start: number; end: number }[];
+  };
   assert.deepEqual(before.diagnostics, baseline[id]);
   const codes = baseline[id].map(d => "TS" + d.code).join(", ") || "clean";
-  let outcome, text = "—", dsl = "—", py = "—", kept = "—";
+  let outcome: string, text = "—", dsl = "—", py = "—", kept = "—";
   if (ok) {
     passed++;
     outcome = "pass";
@@ -19,7 +26,7 @@ for (const { id, source } of cases) {
     dsl = emit(before.ir, "dsl").code ? "yes" : "blocked";
     py = emit(before.ir, "py").code ? "yes" : "blocked";
     if (dsl === "yes" && py === "yes" && rows.length < 20) portable++;
-    kept = keywordsOf(before.ir).filter(k => isOpaqueKeyword(k.keyword)).map(k => k.keyword.slice("ts.syntax.".length)).join(", ") || "—";
+    kept = (keywordsOf(before.ir) as { keyword: string }[]).filter(k => isOpaqueKeyword(k.keyword)).map(k => k.keyword.slice("ts.syntax.".length)).join(", ") || "—";
   } else {
     const e = errors[0];
     assert.equal(e.code, "unsupported");
@@ -29,7 +36,7 @@ for (const { id, source } of cases) {
 }
 const report = `# LIRA-001 evaluation
 
-This report covers [28 frozen inputs](../../test/bidirectional/cases.json) under the [pinned compiler settings](compiler-environment.md). The [tests](../../test/bidirectional/corpus.test.mjs) also check independent first-parse expectations. Refresh with \`npm run report -- --write\` after reviewing any change. Offsets are half-open UTF-16 ranges.
+This report covers [28 frozen inputs](../../test/bidirectional/cases.json) under the [pinned compiler settings](compiler-environment.md). The [tests](../../test/bidirectional/corpus.test.mts) also check independent first-parse expectations. Refresh with \`npm run report -- --write\` after reviewing any change. Offsets are half-open UTF-16 ranges.
 
 **${passed} of ${cases.length}** TypeScript inputs round-trip with the same IR, binding edges and diagnostic fingerprints. The remaining ${cases.length - passed} retain the original input and report the first unsupported construct without emitting code. This deliberately selected sample does not estimate whole-language coverage.
 

@@ -167,7 +167,7 @@ These rules apply only to the source subset. Each output checks its own capabili
 
 ## Behavior measured by LIRA-16
 
-The [trusted controls](../../test/bidirectional/parity.test.mjs) compare numeric and text results, errors, mutation and independent object instances. The language currently preserves the following native differences. Avoid relying on these behaviors in portable programs.
+The [trusted controls](../../test/bidirectional/parity.test.mts) compare numeric and text results, errors, mutation and independent object instances. The language currently preserves the following native differences. Avoid relying on these behaviors in portable programs.
 
 | Case | TypeScript runtime | Python runtime | Lira today |
 |---|---|---|---|
