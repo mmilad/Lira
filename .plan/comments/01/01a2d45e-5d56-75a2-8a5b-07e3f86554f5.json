@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d45e-5d56-75a2-8a5b-07e3f86554f5",
+  "ticketId": "01a2d1b3-2614-7299-9355-880dd94526ed",
+  "body": "engines already requires Node 24.x. Every Node 24 release strips TypeScript types without flags, so package.json does not need a new minimum. npm engine-strict is false, and pre-push runs node directly, so an older local Node previously failed inside branch-name.mts. The hook now exits with a clear Node 24.x error. AGENTS.md and README.md record that requirement. Node 22.24.0 can run branch-name.mts, but the project engine remains 24.x.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T03:08:03.798Z"
+}

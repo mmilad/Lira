@@ -53,7 +53,10 @@ Reply to the user in their language.
   pull-request check in `.github/workflows/branch-name.yml` enforces
   this with `tools/branch-name.mts`. Optionally run
   `git config core.hooksPath .githooks` so `pre-push` catches a bad
-  name before it is pushed.
+  name before it is pushed. The hook runs that `.mts` file directly.
+  Use Node 24.x, the version in `package.json` `engines`. Node 24
+  strips TypeScript types without flags. An older local Node makes
+  the hook exit with that requirement instead of a syntax error.
 - Keep `main` stable. Promote `develop` to `main` only periodically, as a
   verified batch: `npm test` passing on the exact `develop` commit and any
   requested Codex batch review completed.
