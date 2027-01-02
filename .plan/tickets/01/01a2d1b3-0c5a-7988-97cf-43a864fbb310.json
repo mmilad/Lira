@@ -5,13 +5,13 @@
   "title": "Convert remaining tools/ modules to TypeScript",
   "kind": "task",
   "description": "# Before\nAbout 59 tool modules are .mjs. Conversion as written would rename them in place, including god files.\n\n# After\nMechanical TypeScript conversion of tools/ that the domain audit (LIRA-355) marked KEEP, plus files already split. Named split tickets run as TypeScript extracts, not as a second JavaScript rewrite. Gates and CLIs keep npm script names. Evidence tools follow the KEEP-or-extract ticket.\n\n# Why\nDot: converting the same modules is not a responsibility refactor.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:41.978Z",
-  "updatedAt": "2027-01-01T15:19:32.628Z",
+  "updatedAt": "2027-01-02T02:18:37.405Z",
   "why": "Leaving the compiler, emitters and gates in .mjs would keep the old pattern next to the new reader.",
   "acceptance": [
     {

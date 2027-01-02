@@ -7,9 +7,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { roundTrip } from "@mmilad/lira/typescript";
-import { importTypeScript } from "../../tools/bidirectional/index.mjs";
+import { importTypeScript } from "../../tools/bidirectional/index.mts";
 import { canonicalFingerprint, diagnosticIdentity, fingerprint } from "../../tools/bidirectional/compiler.mjs";
-import { ts } from "../../tools/bidirectional/platform.mjs";
+import { ts } from "../../tools/bidirectional/platform.mts";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 
 const SINGLE = "import { id } from './is.js'\nexport function run(x: number): number {\n  return id(x)\n}\n";

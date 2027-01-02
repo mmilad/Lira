@@ -1,21 +1,22 @@
+// @ts-nocheck
 // Finalize surviving compiler-recorded references after the importer assigns
 // IR paths. Tokens and symbols were selected by that unit's own checker,
 // including the value symbol of a shorthand; never resolve by spelling here.
 // The caller owns recorder checkpoints, IR addresses, and trivia sequencing.
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 const K = ts.SyntaxKind;
 
 export function finalizeLexicalLinks({
   references, paths, scopeNames, opaqueNodes, signatureNodes,
   nativeTypeDeclarationNodes, ambiguousNativeSymbols, nestedNativeNodes,
   computedNativeNodes, nativeCallableNodes,
-}) {
-  const insideOpaque = n => !!n && !!ts.findAncestor(n, a => opaqueNodes.has(a));
+}): any {
+  const insideOpaque = (n: any) => !!n && !!ts.findAncestor(n, (a: any) => opaqueNodes.has(a));
   return references.filter(({value})=>paths.has(value)).map(({ value, token, symbol }) => {
     const receiver = token.kind === K.ThisKeyword;
-    const owner = ts.findAncestor(token, n => ts.isFunctionLike(n) || ts.isClassLike(n));
+    const owner = ts.findAncestor(token, (n: any) => ts.isFunctionLike(n) || ts.isClassLike(n));
     const argumentsName=token.getText()==="arguments";
-    const argumentsOwner=argumentsName?ts.findAncestor(token,n=>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)):undefined;
+    const argumentsOwner=argumentsName?ts.findAncestor(token,(n: any) =>ts.isFunctionLike(n)&&!ts.isArrowFunction(n)):undefined;
     // A shared arrow nested under a native callable can still reference the
     // actual outer ordinary arguments pseudo-symbol. It has no declaration
     // span; consult every callable ancestor up to the ordinary owner, not
@@ -33,7 +34,7 @@ export function finalizeLexicalLinks({
       symbol.flags===(ts.SymbolFlags.Property|ts.SymbolFlags.Transient)&&
       !symbol.valueDeclaration&&!symbol.declarations?.length);
     let origin = receiver
-      ? ts.findAncestor(token, n => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
+      ? ts.findAncestor(token, (n: any) => (ts.isFunctionLike(n) && !ts.isArrowFunction(n)) || ts.isClassLike(n))
       : symbol?.valueDeclaration ?? symbol?.declarations?.[0];
     // LIRA-113 (D111): a function with overloads binds to its one
     // implementation (the compiler symbol's only declaration with a body),
@@ -42,8 +43,8 @@ export function finalizeLexicalLinks({
     // This holds whenever the symbol has a modeled signature, whichever
     // declaration comes first (a body before its signatures included).
     let unresolvedOverload = false;
-    if (!receiver && symbol?.declarations?.some(d => signatureNodes.has(d))) {
-      const bodies = symbol.declarations.filter(d => ts.isFunctionDeclaration(d) && d.body);
+    if (!receiver && symbol?.declarations?.some((d: any) => signatureNodes.has(d))) {
+      const bodies = symbol.declarations.filter((d: any) => ts.isFunctionDeclaration(d) && d.body);
       if (bodies.length === 1) origin = bodies[0];
       else unresolvedOverload = true;
     }

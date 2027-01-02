@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {convert,compile,roundTrip,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
+import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mts';
 import {strictDirectElseChildReadMode,strictGenericRestBlockArrowReadMode,strictGenericRestBlockUnaryOperandReadMode,strictGenericRestBlockCompoundConditionReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {ts} from '../../tools/bidirectional/platform.mts';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve',[strictDirectElseChildReadMode]:false},old={...strict,[strictGenericRestBlockArrowReadMode]:false},profile='direct-generic-rest-block-arrow-v1',flag='bareGenericRestBlockArrowInitializer',registry=createLira({plugins:[typescript]});
 const authored=`export function isRecord(x:unknown):x is Record<string,any>{return typeof x==="object"&&x!==null;}

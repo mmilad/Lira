@@ -1,6 +1,6 @@
 // TypeScript declaration emission and the public emitTypeScript entry.
-import { checkModuleSpellings } from "./bidirectional/module-spelling.mjs";
-import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
+import { checkModuleSpellings } from "./bidirectional/module-spelling.mts";
+import { emitTsType, emitNativeTypeParameters, emitNativeTypeMembers, emitNativeInterfaceHeritage, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mts";
 import { checkBindings } from "./lira_semantics.mts";
 import { isNativeClassImplementsShape, isNativeClassExtendsShape, isMixedRuntimeDefaultImportShape, hasNativeDeclarationProjection, hasNativeCatchPattern } from "./bidirectional/native-projections.mjs";
 import { mod, setTsContext, tsContext, trace } from "./emitter-state.mts";

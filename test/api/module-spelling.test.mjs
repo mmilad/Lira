@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {convert,roundTrip,compareNativeImports} from '@mmilad/lira/typescript';
-import {importTypeScript,importJSON,serializeIR} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,serializeIR} from '../../tools/bidirectional/index.mts';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const dep='export type T=number; export interface I{}; export declare const n:number; export default I;';
 const compiler={packageType:'module'};

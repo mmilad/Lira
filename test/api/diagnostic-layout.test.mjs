@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 import {roundTrip,convert} from '@mmilad/lira/typescript';
-import {importTypeScript,emit,semanticView} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,emit,semanticView} from '../../tools/bidirectional/index.mts';
 import {compileUnit,canonicalFingerprint,fingerprint,equivalentRoundTripDiagnosticLayout as proof} from '../../tools/bidirectional/compiler.mjs';
 import {gate} from '../../tools/ts_directive_gate.mjs';
 const reported='declare function g(): void;\nexport const f = () => {\n      g({\n        a: 1 });\n};';

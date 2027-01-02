@@ -1,5 +1,5 @@
 // TypeScript expression emission.
-import { emitTsType, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mjs";
+import { emitTsType, emitNativeTypeArgs, emitTsTypeParams, nativeNameSpelling } from "./bidirectional/ts-type-spelling.mts";
 import { isStrictExpressionCandidate, isStrictBareReturnedArrowCandidate, isStrictOrdinaryExpressionArrowCandidate, isStrictOrdinaryBlockArrowCandidate, isStrictTypedDefaultBlockArrowCandidate, isStrictGenericRestBlockArrowCandidate, isStrictGenericRestBlockUnaryOperandCandidate, isStrictGenericRestBlockAndConditionCandidate, isStrictGenericRestBlockInOperandCandidate, isStrictConstructorAssertionArgumentCandidate, isStrictBlockInstanceofInitializerCandidate, isStrictBlockCompoundConditionCandidate } from "./bidirectional/native-projections.mjs";
 import { tsContext } from "./emitter-state.mts";
 import { emitModuleSpelling, isPrintCallee, isAppendCallee } from "./emitter-spelling.mts";

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { importDSL, importJSON, importTypeScript, emit, roundTrip } from "../../tools/bidirectional/index.mjs";
+import { importDSL, importJSON, importTypeScript, emit, roundTrip } from "../../tools/bidirectional/index.mts";
 import { preview, previewJSON } from "../../playground/preview.mjs";
 import { previewTypeScript } from "../../playground/typescript.mjs";
 import cases from "./cases.json" with { type: "json" };

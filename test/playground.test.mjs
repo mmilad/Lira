@@ -291,5 +291,5 @@ test("the page itself never loads an optional parser", () => {
   })(new URL("../playground/app.mjs", import.meta.url));
   const loaded = name => [...seen].some(path => path.endsWith(name));
   assert.ok(loaded("/api/plugin-host.mts") || loaded("/api/plugin-host.mjs"));
-  for (const name of ["/api/typescript.mjs", "/api/python.mjs", "/bidirectional/import.mjs", "/bidirectional/python.mjs", "/bidirectional/platform.mjs"]) assert.equal(loaded(name), false, name);
+  for (const name of ["/api/typescript.mjs", "/api/python.mts", "/bidirectional/import.mjs", "/bidirectional/python.mts", "/bidirectional/platform.mts"]) assert.equal(loaded(name), false, name);
 });

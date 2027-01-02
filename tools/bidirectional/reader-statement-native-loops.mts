@@ -1,6 +1,6 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { identifier, reject } from "./reader-helpers.mts";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Native for-in, do-while, for-await and destructuring assignment. modelStatement is supplied by the statement walker.
 export function bindNativeStatementLoops(ctx: any, modelStatement: (n: any) => any) {

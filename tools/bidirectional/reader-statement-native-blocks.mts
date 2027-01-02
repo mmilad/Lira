@@ -1,6 +1,6 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { reject } from "./reader-helpers.mts";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 
 // Native lexical blocks and switch forms. modelStatement is supplied by the statement walker.
 export function bindNativeStatementBlocks(ctx: any, modelStatement: (n: any) => any) {

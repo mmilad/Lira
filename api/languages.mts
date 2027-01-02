@@ -3,10 +3,10 @@
 // and pass in, so this module has no import edge to a compiler or parser.
 import { defineLanguage } from "./language-registry.mts";
 import { emitDSL, importDSL, printDSL, exchangeVersion } from "../tools/bidirectional/dsl.mts";
-import { equalData } from "../tools/bidirectional/equal.mjs";
+import { equalData } from "../tools/bidirectional/equal.mts";
 import { strictExpressionCandidate, hasNativeRegex, hasNativeBigint, hasNativeCatchPattern, checkedTypeScriptReaderOptions, hasNativeAsyncGenerator, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
-import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
-import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
+import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mts";
+import { issue, outputIssue } from "../tools/bidirectional/issues.mts";
 import { keywordReport } from "../tools/keywords.mts";
 import { emitTypeScript, traceEmission, hasNativeDeclarationProjection } from "../tools/emitters.mts";
 import { checkBindings } from "../tools/lira_semantics.mts";

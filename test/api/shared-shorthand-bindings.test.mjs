@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
-import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 const only=a=>{assert.equal(a.length,1);return a[0];};
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);

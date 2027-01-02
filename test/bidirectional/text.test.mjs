@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import cases from "./cases.json" with { type: "json" };
-import { describe, operations, importDSL, importTypeScript, emit } from "../../tools/bidirectional/index.mjs";
+import { describe, operations, importDSL, importTypeScript, emit } from "../../tools/bidirectional/index.mts";
 
 const sample = id => importTypeScript(cases.find(c => c.id === id).source);
 const text = id => {

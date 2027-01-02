@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d430-a6ec-7f87-b017-c4bfffa77f01",
+  "number": 388,
+  "title": "348c Convert registry, runtime and vocabulary tools to TypeScript",
+  "kind": "task",
+  "description": "# Before\nRegistry, runtime, vocabulary and semantics helpers are still authored .mjs. lira_registry.mjs is over 400 lines.\n\n# After\nConvert lira_registry, lira_registry_check, lira_registry_runtime, lira_runtime, lira_vocabulary, lira_keyword_dsl, symbols and tools/semantics to TypeScript. Split lira_registry to about 400 lines.\n\n# Why\nLead split of LIRA-348 on 2027-01-02.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
+  "why": "Registry, runtime and vocabulary conversion is a separate pull request.",
+  "acceptance": [
+    {
+      "text": "lira_registry modules, lira_runtime, lira_vocabulary, lira_keyword_dsl, symbols and tools/semantics are TypeScript",
+      "met": false
+    },
+    {
+      "text": "lira_registry is split to about 400 lines",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/lira_registry.mjs",
+    "tools/lira_registry_check.mjs",
+    "tools/lira_registry_runtime.mjs",
+    "tools/lira_runtime.mjs",
+    "tools/lira_vocabulary.mjs",
+    "tools/lira_keyword_dsl.mjs",
+    "tools/symbols.mjs",
+    "tools/semantics"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T02:18:07.979Z",
+  "updatedAt": "2027-01-02T02:18:07.979Z"
+}

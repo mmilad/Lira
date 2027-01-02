@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { importDSL, importTypeScript, emit } from "../../tools/bidirectional/index.mjs";
+import { importDSL, importTypeScript, emit } from "../../tools/bidirectional/index.mts";
 import { preview } from "../../playground/preview.mjs";
 
 const program = body => "module sample\ndefine function f(a: number) -> number\n  " + body.replaceAll("\n", "\n  ");

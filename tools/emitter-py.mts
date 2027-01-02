@@ -1,5 +1,5 @@
 // Python statement, declaration and module emission.
-import { checkModuleSpellings } from "./bidirectional/module-spelling.mjs";
+import { checkModuleSpellings } from "./bidirectional/module-spelling.mts";
 import { checkBindings } from "./lira_semantics.mts";
 import { hasNativePythonProjection } from "./bidirectional/native-projections.mjs";
 import { mod, pyContext, setPyContext, trace } from "./emitter-state.mts";

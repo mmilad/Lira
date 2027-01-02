@@ -1,8 +1,8 @@
 import { hasNativeCatchPattern, hasNativeBigint, hasNativeRegex } from "./native-projections.mjs";
-import { portableModuleSources } from "./module-spelling.mjs";
-import { liraIssues } from "./issues.mjs";
+import { portableModuleSources } from "./module-spelling.mts";
+import { liraIssues } from "./issues.mts";
 import { TARGETS } from "../emitters.mts";
-import { equalData } from "./equal.mjs";
+import { equalData } from "./equal.mts";
 import { normalizeIr, reviewSource } from "../lira_parser.mts";
 import { statement } from "./dsl-printer.mts";
 

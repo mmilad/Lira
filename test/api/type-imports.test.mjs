@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { convert, resolveProject, roundTrip } from "@mmilad/lira/typescript";
-import { importTypeScript } from "../../tools/bidirectional/index.mjs";
+import { importTypeScript } from "../../tools/bidirectional/index.mts";
 import { compileProject } from "../../tools/ts_project_gate.mjs";
 
 const slice = (source, span) => source.slice(span.start, span.end);

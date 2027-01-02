@@ -7,10 +7,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {convert,compile,parse,roundTrip} from '@mmilad/lira/typescript';
 import {parse as portableParse} from '@mmilad/lira';
-import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
-import {ts} from '../../tools/bidirectional/platform.mjs';
+import {ts} from '../../tools/bidirectional/platform.mts';
 const strict={sourceTrivia:'preserve'},profile='function-binders-v1';
 function keep(s){const r=roundTrip(s,undefined,strict);assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);assert.deepEqual(fingerprint(r.before.diagnostics),fingerprint(r.after.diagnostics));assert.deepEqual(triviaAstShape(compileUnit(s).file),triviaAstShape(compileUnit(r.code).file));return r;}
 function unwrap(t){let n=0;while(t?.kind==='ts.paren'){n++;t=t.type;}return {n,t};}

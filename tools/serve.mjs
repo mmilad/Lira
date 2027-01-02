@@ -32,8 +32,10 @@ function transpileMts(file, source) {
 const lezer = new Map(["python", "common", "lr", "highlight"].map(name =>
   ["/lezer/" + name + ".mjs", "@lezer/" + name]));
 async function pythonModule(file) {
-  const url = lezer.has(file) ? import.meta.resolve(lezer.get(file)) : new URL(".." + file, import.meta.url);
-  const code = await readFile(new URL(url), "utf8");
+  const authored = file === "/tools/bidirectional/python.mjs" && existsSync(fileURLToPath(new URL("../tools/bidirectional/python.mts", import.meta.url)));
+  const url = lezer.has(file) ? import.meta.resolve(lezer.get(file)) : new URL(authored ? "../tools/bidirectional/python.mts" : ".." + file, import.meta.url);
+  const source = await readFile(new URL(url), "utf8");
+  const code = authored ? transpileMts("tools/bidirectional/python.mts", source) : source;
   const prefix = lezer.has(file) ? "./" : "../../lezer/";
   return code.replace(/from (['"])@lezer\/(python|common|highlight|lr)\1/g, `from "${prefix}$2.mjs"`);
 }

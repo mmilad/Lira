@@ -1,5 +1,5 @@
 // Virtual project resolution entry.
-import { isPackagePath as packageFile } from "./bidirectional/project-map-admission.mjs";
+import { isPackagePath as packageFile } from "./bidirectional/project-map-admission.mts";
 import { DECLARATION_RESOLUTION, declarationFile, dirname, languageOf, normalize, problem } from "./project-paths.mts";
 import { prepareDeclarationResolution, resolveDeclarationSource } from "./project-declarations.mts";
 import { collide, exportsOf, implicitDeclarationExports, mayProvide, opaqueExportsOf, opaqueLocalsOf, serves } from "./project-exports.mts";

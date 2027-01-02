@@ -7,7 +7,7 @@ import {typescript,convert as legacyTs,compareNativeImports} from "../../api/typ
 import {python} from "../../api/python.mts";
 import {createAPI} from "../../api/conversion.mts";
 import {builtinAdapter,builtinLifecycle} from "../../api/builtin-adapter.mts";
-import {importTypeScript,importJSON,emit} from "../../tools/bidirectional/index.mjs";
+import {importTypeScript,importJSON,emit} from "../../tools/bidirectional/index.mts";
 import ts from "typescript";
 
 // Entire Result digests captured from exact pre-change c1a4ac517a4e686d26d982b3ea5bf128a18d2037,

@@ -1,7 +1,7 @@
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { identifier, reject } from "./reader-helpers.mts";
 import { flags, primitive, type } from "./reader-types.mts";
-import { emitTsType } from "./ts-type-spelling.mjs";
+import { emitTsType } from "./ts-type-spelling.mts";
 
 // Parameter, binding-pattern, and duplicate-symbol helpers. Shared conversion state arrives on ctx.
 export function bindReaderBindings(ctx: any) {

@@ -1,11 +1,11 @@
 import type { Node, CallExpression, Expression, SourceFile, TypeChecker, Diagnostic, TypeNode, Identifier, PropertyAssignment, ShorthandPropertyAssignment, ObjectLiteralElementLike, ArrayLiteralExpression, FunctionDeclaration, FunctionExpression, ArrowFunction, YieldExpression, AwaitExpression, PrefixUnaryExpression, PostfixUnaryExpression, BinaryExpression, ParameterDeclaration, TypeReferenceNode, Symbol as TsSymbol, Type } from "typescript";
 import type { TypeReadContext } from "./reader-types.mts";
 import type { ReaderProfile } from "./reader-profile.mts";
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { identifier, reject, Unsupported } from "./reader-helpers.mts";
 import { returnType, simpleTypeParameters, type, flags } from "./reader-types.mts";
 import { nativeSpreadSpelling } from "../emitters.mts";
-import { compilerComments } from "./ts-source-trivia.mjs";
+import { compilerComments } from "./ts-source-trivia.mts";
 import { isNativeAsyncGeneratorShape } from "./native-projections.mjs";
 
 // Expression and call walkers. Shared conversion state arrives on ctx.

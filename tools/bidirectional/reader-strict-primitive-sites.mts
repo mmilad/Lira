@@ -1,5 +1,5 @@
-import { ts } from "./platform.mjs";
-import { compilerComments, moduleMarker } from "./ts-source-trivia.mjs";
+import { ts } from "./platform.mts";
+import { compilerComments, moduleMarker } from "./ts-source-trivia.mts";
 import { TriviaRefusal } from "./ts-trivia-preserve.mts";
 
 // Strict primitive expression-site proofs. Shared conversion state arrives on ctx.

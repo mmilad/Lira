@@ -1,7 +1,8 @@
+// @ts-nocheck
 // Exact module-string provenance is not executable syntax. Decode one token
 // without the optional compiler, eval, or a general JS parser. Raw newlines,
 // legacy numeric escapes and invalid Unicode/hex escapes are not accepted.
-export function moduleTokenValue(text) {
+export function moduleTokenValue(text: any): any {
   if (typeof text !== "string" || text.length < 2 || !["'", '"'].includes(text[0]) || text.at(-1) !== text[0]) throw Error("Invalid module string token");
   const end=text.length-1, quote=text[0]; let result="";
   for(let i=1;i<end;i++){
@@ -28,17 +29,17 @@ export function moduleTokenValue(text) {
   }
   return result;
 }
-export function needsModuleSpelling(source,text){return typeof source==='string'&&typeof text==='string'&&text!==JSON.stringify(source);}
-export function checkedModuleSpelling(node,imported){
+export function needsModuleSpelling(source: any,text: any): any{return typeof source==='string'&&typeof text==='string'&&text!==JSON.stringify(source);}
+export function checkedModuleSpelling(node: any,imported: any): any{
   const spelling=node.sourceSpelling;
   if(!imported||!['import','export'].includes(node.op)||!spelling||spelling.kind!=='ts.module_spelling'||Object.keys(spelling).length!==2||!needsModuleSpelling(node.source,spelling.text)||moduleTokenValue(spelling.text)!==node.source)throw Error('Invalid module specifier spelling');
   return spelling.text;
 }
 // A spelling field may appear only on a native top-level static module
 // declaration. Raw writers must not silently ignore unexpected metadata.
-export function checkModuleSpellings(ir, allowNative) {
+export function checkModuleSpellings(ir: any, allowNative: any): any {
   let found=false;
-  function visit(n,top=false){
+  function visit(n: any,top: any=false): any{
     if(!n||typeof n!=="object")return;
     if(Object.hasOwn(n,"sourceSpelling")){
       if(!allowNative||!top)throw Error("Unexpected module specifier spelling");
@@ -55,9 +56,9 @@ export function checkModuleSpellings(ir, allowNative) {
 }
 // Portable semantic IR uses the cooked source; provenance is checked before
 // removal, and every remaining field must pass the existing DSL round trip.
-export function portableModuleSources(ir){
+export function portableModuleSources(ir: any): any{
   if(!checkModuleSpellings(ir,true))return ir;
-  return {...ir,body:ir.body.map(n=>{
+  return {...ir,body:ir.body.map((n: any) =>{
     if(!Object.hasOwn(n,'sourceSpelling'))return n;
     const {sourceSpelling,...semantic}=n;return semantic;
   })};

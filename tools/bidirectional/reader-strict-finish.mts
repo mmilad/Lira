@@ -1,6 +1,6 @@
 // Post-model strict site application and trivia stamping.
 import type { ReaderProfile } from "./reader-profile.mts";
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { range } from "./reader-helpers.mts";
 import { collectSourceTrivia, TriviaRefusal } from "./ts-trivia-preserve.mts";
 import {

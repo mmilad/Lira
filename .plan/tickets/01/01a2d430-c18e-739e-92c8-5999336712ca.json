@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d430-c18e-739e-92c8-5999336712ca",
+  "number": 389,
+  "title": "348d Convert gates, receipts and verification tools to TypeScript",
+  "kind": "task",
+  "description": "# Before\nGate, receipt and verification tools are still authored .mjs. ts_project_gate.mjs and ts_feature_receipts.mjs are over 400 lines.\n\n# After\nConvert the ts_* gates and receipts and verification-gate modules to TypeScript. Split ts_project_gate and ts_feature_receipts to about 400 lines. If a pinned gate cannot move, record it on LIRA-353 instead of working around the pin.\n\n# Why\nLead split of LIRA-348 on 2027-01-02.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
+  "why": "Gates and receipts conversion is a separate pull request and must not break pinned blobs.",
+  "acceptance": [
+    {
+      "text": "ts gates, receipts and verification-gate modules are TypeScript",
+      "met": false
+    },
+    {
+      "text": "ts_project_gate and ts_feature_receipts are split to about 400 lines",
+      "met": false
+    },
+    {
+      "text": "a pinned gate that cannot move is recorded on LIRA-353",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/ts_closed_project_gate.mjs",
+    "tools/ts_concept_navigation.mjs",
+    "tools/ts_directive_gate.mjs",
+    "tools/ts_feature_matrix.mjs",
+    "tools/ts_feature_receipts.mjs",
+    "tools/ts_matrix_git_facts.mjs",
+    "tools/ts_p0_obligation_policy.mjs",
+    "tools/ts_p0_obligations.mjs",
+    "tools/ts_project_gate.mjs",
+    "tools/ts_real_closed_gate.mjs",
+    "tools/ts_receipt_cache.mjs",
+    "tools/ts_receipt_history.mjs",
+    "tools/ts_type_fest_gate.mjs",
+    "tools/ts_variant_review.mjs",
+    "tools/verification-gate-policy.mjs",
+    "tools/verification-gate.mjs"
+  ],
+  "size": "l",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T02:18:14.798Z",
+  "updatedAt": "2027-01-02T02:18:14.798Z"
+}

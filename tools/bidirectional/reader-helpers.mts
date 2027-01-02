@@ -1,8 +1,8 @@
 import type { Node } from "typescript";
 import type { Span } from "../../api/index.mts";
 import type { OpaqueExpression, OpaqueStatement, OpaqueType } from "../../api/ir.mts";
-import { ts } from "./platform.mjs";
-import { kindName } from "./ts-syntax-kind.mjs";
+import { ts } from "./platform.mts";
+import { kindName } from "./ts-syntax-kind.mts";
 
 // D059: the syntax of an opaque node names its kind, refined by the operator
 // where one kind covers many constructs, so refusal reports stay precise.

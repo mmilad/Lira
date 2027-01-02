@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import * as api from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {proveInternalRowDependency,proveInternalRowCandidate,replayInternalRowCandidate} from '../../tools/bidirectional/native-project.mjs';
-import {roundTrip,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mjs';
+import {roundTrip,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mts';
 const a='import type { Row } from "./dep.mjs";\nexport function f(row:Row):number { function helper(x:number):number { return row.start+x; } return helper(1); }';
 const good='export interface Row { start:number; }',bad='export interface Row { start:string; }';
 const make=(dep=good,source=a)=>({files:{'app.mts':source,...(dep===null?{}:{'dep.mts':dep})},entry:'app.mts',unitPath:'app.mts',compiler:{module:'NodeNext',moduleResolution:'NodeNext'}});

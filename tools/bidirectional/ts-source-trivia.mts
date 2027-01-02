@@ -1,5 +1,6 @@
-import { ts } from "./platform.mjs";
-import { kindName } from "./ts-syntax-kind.mjs";
+// @ts-nocheck
+import { ts } from "./platform.mts";
+import { kindName } from "./ts-syntax-kind.mts";
 
 const K = ts.SyntaxKind;
 // LIRA-97: source directives as the compiler itself finds them, never by
@@ -13,10 +14,10 @@ const K = ts.SyntaxKind;
 // file for tools; they are found among real comment tokens only.
 const SOURCE_MAP_COMMENT = /^\/[/*][#@][ \t]*source(?:Mapping)?URL=/;
 const EXPECT_ERROR = ts.CommentDirectiveType?.ExpectError ?? 0;
-function commentsOf(file) {
+function commentsOf(file: any): any {
   const text = file.text, found = new Map();
-  const add = list => list?.forEach(c => found.set(c.pos, c));
-  (function visit(n) {
+  const add = (list: any) => list?.forEach((c: any) => found.set(c.pos, c));
+  (function visit(n: any): any {
     if (n.kind >= K.FirstJSDocNode && n.kind <= K.LastJSDocNode) return;
     if (n.kind <= K.LastToken) { add(ts.getLeadingCommentRanges(text, n.pos)); add(ts.getTrailingCommentRanges(text, n.end)); return; }
     for (const c of n.getChildren(file)) visit(c);
@@ -24,20 +25,20 @@ function commentsOf(file) {
   return [...found.values()];
 }
 // Sorted real compiler comment tokens for the strict native trivia profile.
-export const compilerComments = file => commentsOf(file).sort((a,b)=>a.pos-b.pos||a.end-b.end);
+export const compilerComments = (file: any): any[] => commentsOf(file).sort((a: any, b: any) =>a.pos-b.pos||a.end-b.end);
 // The pinned compiler alone decides whether a block comment is JSDoc and
 // which syntax node receives each ordered documentation token. EOF and nested
 // owners are returned as real compiler nodes, not guessed declaration paths.
-export function compilerDocAttachments(file) {
+export function compilerDocAttachments(file: any): any {
   const found=[];
-  function walk(n){for(const [ordinal,d] of (n.jsDoc??[]).entries())found.push({start:d.getStart(file),end:d.end,node:n,ordinal});ts.forEachChild(n,walk);}
+  function walk(n: any): any{for(const [ordinal,d] of (n.jsDoc??[]).entries())found.push({start:d.getStart(file),end:d.end,node:n,ordinal});ts.forEachChild(n,walk);}
   walk(file);return found;
 }
 
 // The existing first-line module marker is reserved writer metadata.
-export const moduleMarker = source => /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source);
-const commentKind = (text, start) => text.startsWith("//", start) ? "SingleLineCommentTrivia" : "MultiLineCommentTrivia";
-export function sourceDirectives(file) {
+export const moduleMarker = (source: any) => /^\/\/ module ([A-Za-z_]\w*)[ \t]*(?:\r?\n|$)/.exec(source);
+const commentKind = (text: any, start: any) => text.startsWith("//", start) ? "SingleLineCommentTrivia" : "MultiLineCommentTrivia";
+export function sourceDirectives(file: any): any {
   const text = file.text, out = [];
   const shebang = ts.getShebang(text);
   if (shebang) out.push({ directive: "shebang", kind: "ShebangTrivia", start: 0, end: shebang.length });
@@ -50,14 +51,14 @@ export function sourceDirectives(file) {
   for (const c of commentsOf(file)) {
     if (SOURCE_MAP_COMMENT.test(text.slice(c.pos, c.end))) out.push({ directive: "source-map", kind: kindName(c.kind), start: c.pos, end: c.end });
   }
-  return out.sort((a, b) => a.start - b.start || a.end - b.end);
+  return out.sort((a: any, b: any) => a.start - b.start || a.end - b.end);
 }
 
 // The checker applies @ts-ignore and @ts-expect-error to the first later line
 // that is neither blank nor a // comment line, counting from the line where
 // the directive ends (checker markPrecedingCommentDirectiveLine). Returns the
 // end of that line's content, or the directive's end when no line follows.
-function governedEnd(file, end) {
+function governedEnd(file: any, end: any): any {
   const starts = file.getLineStarts(), text = file.text;
   for (let line = file.getLineAndCharacterOfPosition(end).line + 1; line < starts.length; line++) {
     const raw = text.slice(starts[line], starts[line + 1] ?? text.length);
@@ -74,12 +75,12 @@ function governedEnd(file, end) {
 // a shebang, source map comments, a directive in leading trivia or one that
 // governs code outside its statement) cannot be kept and is refused at its
 // own range. Returns the statements to keep opaque and the refusals.
-export function directivePlan(file) {
-  const keep = new Set(), refused = [], accepted = [];
+export function directivePlan(file: any): { keep: Set<any>; accepted: any[]; refused: any[] } {
+  const keep = new Set(), refused: any[] = [], accepted: any[] = [];
   for (const d of sourceDirectives(file)) {
     if (d.directive === "ts-ignore" || d.directive === "ts-expect-error") {
       const governs = governedEnd(file, d.end);
-      const owner = file.statements.find(n => n.getStart() <= d.start && governs <= n.end);
+      const owner = file.statements.find((n: any) => n.getStart() <= d.start && governs <= n.end);
       if (owner) { keep.add(owner); accepted.push({ ...d, statement: file.statements.indexOf(owner) }); continue; }
       refused.push({ ...d, message: `// @${d.directive} must lie, with the line it governs, inside one top-level statement to be kept` });
       continue;

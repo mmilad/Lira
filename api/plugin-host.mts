@@ -6,8 +6,8 @@ import { builtinLanguage } from "./builtin-adapter.mts";
 import { createDispatcher } from "./conversion.mts";
 import { liraLanguage, typescriptLanguage, pythonLanguage } from "./languages.mts";
 import { record, dense, jsonData, freeze, position, text, pathKey, atPath } from "./plugin-data.mts";
-import { equalData } from "../tools/bidirectional/equal.mjs";
-import { issue } from "../tools/bidirectional/issues.mjs";
+import { equalData } from "../tools/bidirectional/equal.mts";
+import { issue } from "../tools/bidirectional/issues.mts";
 import type { AnyWriterPlugin, BuiltinReader, PortableRevisionV1, ScopedInput, ScopedOptions, ScopedResult, WriterDefinition, WriterPlugin } from "./plugin.mts";
 
 export const PLUGIN_API_VERSION = 1;

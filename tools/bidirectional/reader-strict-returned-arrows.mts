@@ -1,6 +1,6 @@
-import { ts } from "./platform.mjs";
-import { compilerComments } from "./ts-source-trivia.mjs";
-import { emitTsType } from "./ts-type-spelling.mjs";
+import { ts } from "./platform.mts";
+import { compilerComments } from "./ts-source-trivia.mts";
+import { emitTsType } from "./ts-type-spelling.mts";
 
 // Returned block-arrow proofs. Shared conversion state arrives on ctx.
 type NodeLike = any;

@@ -8,9 +8,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convert, roundTrip } from "@mmilad/lira/typescript";
-import { importJSON, importTypeScript, serializeIR } from "../../tools/bidirectional/index.mjs";
+import { importJSON, importTypeScript, serializeIR } from "../../tools/bidirectional/index.mts";
 import { keywordsOf } from "../../tools/keywords.mjs";
-import { operations } from "../../tools/bidirectional/inspect.mjs";
+import { operations } from "../../tools/bidirectional/inspect.mts";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 
 const slice = (source, span) => source.slice(span.start, span.end);

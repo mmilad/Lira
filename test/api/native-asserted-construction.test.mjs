@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 import {convert,roundTrip} from '@mmilad/lira/typescript';
-import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mts';
 import {slice,loadRealMap,measureRealClosed,cacheFile} from '../../tools/ts_real_closed_gate.mjs';
 import {CHECK_MODE,RUNTIME_MODES,compileAuthored,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertPhaseDiagnostics,exactNodeAt,assertExactSpan,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);

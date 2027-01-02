@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import {convert,roundTrip,resolveProject,compareNativeImports,symbolsOf} from '@mmilad/lira/typescript';
-import {importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mts';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {gate} from '../../tools/ts_directive_gate.mjs';
 import {keywordsOf} from '../../tools/keywords.mjs';

@@ -9,8 +9,8 @@ import { createAPI, createDispatcher } from "../../api/conversion.mts";
 import { builtinAdapter } from "../../api/builtin-adapter.mts";
 import { createRegistry, defineLanguage } from "../../api/language-registry.mts";
 import { liraLanguage, typescriptLanguage, pythonLanguage } from "../../api/languages.mts";
-import { importTypeScript, importJSON, emit } from "../../tools/bidirectional/index.mjs";
-import { importPython, emitPython } from "../../tools/bidirectional/python.mjs";
+import { importTypeScript, importJSON, emit } from "../../tools/bidirectional/index.mts";
+import { importPython, emitPython } from "../../tools/bidirectional/python.mts";
 
 const lira = { from: "lira", source: "module m\ndefine function twice(x: number) -> number\n  return x * 2" };
 const ts = { from: "ts", source: "function twice(x: number): number { return x * 2; }" };

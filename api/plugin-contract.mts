@@ -3,9 +3,9 @@
 // a published revision never changes; more constructs need a successor.
 import { parse } from "./index.mts";
 import type { PortableAdmissionV1, PortableContractV1, PortableRevisionV1 } from "./plugin.mts";
-import { equalData } from "../tools/bidirectional/equal.mjs";
+import { equalData } from "../tools/bidirectional/equal.mts";
 import { exchangeVersion } from "../tools/bidirectional/dsl.mts";
-import { issue } from "../tools/bidirectional/issues.mjs";
+import { issue } from "../tools/bidirectional/issues.mts";
 import { keywordsOf } from "../tools/keywords.mts";
 import { freeze, position } from "./plugin-data.mts";
 

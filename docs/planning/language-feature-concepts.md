@@ -1,4 +1,4 @@
-# Language feature concepts and implementation ownership (concepts-1.14)
+# Language feature concepts and implementation ownership (concepts-1.15)
 
 This companion is an inventory, not a second release gate. It maps all 47 existing TypeScript feature families and 298 case IDs to stable concept IDs. It does not replace `typescript-feature-matrix.json`, the P0 obligation companion, or the release criteria. The versioned profile describes 44 new required probe variants in seven callable/source families; other mapped families have not yet been refined. Existing matrix evidence does not satisfy a new variant automatically.
 

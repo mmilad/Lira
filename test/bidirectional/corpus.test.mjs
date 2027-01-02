@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { roundTrip, emit } from "../../tools/bidirectional/index.mjs";
+import { roundTrip, emit } from "../../tools/bidirectional/index.mts";
 import { fingerprint } from "../../tools/bidirectional/compiler.mjs";
 import cases from "./cases.json" with { type: "json" };
 import baseline from "./diagnostics.json" with { type: "json" };

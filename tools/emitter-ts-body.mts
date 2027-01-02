@@ -1,5 +1,5 @@
 // TypeScript parameters, statements and callable bodies.
-import { emitTsType, emitTsTypeParams } from "./bidirectional/ts-type-spelling.mjs";
+import { emitTsType, emitTsTypeParams } from "./bidirectional/ts-type-spelling.mts";
 import { isNativeCatchPatternShape, isNativeAnyCatchShape, isNativeUnknownCatchShape, isStrictBareReturnedArrowCandidate, isStrictUnbracedThenCandidate, isStrictDirectElseIfCandidate, isStrictBareElseIfThenCandidate, isStrictBareElseIfFinalElseCandidate } from "./bidirectional/native-projections.mjs";
 import { mod, tsContext } from "./emitter-state.mts";
 import { traced } from "./emitter-trace.mts";

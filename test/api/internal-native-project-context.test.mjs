@@ -6,7 +6,7 @@ import * as api from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {proveInternalRowDependency} from '../../tools/bidirectional/native-project.mjs';
 import {librarySources,compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {roundTrip,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mjs';
+import {roundTrip,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mts';
 import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 const app='import type { Row } from "./dep.mjs";\nexport function f(row:Row):number { function helper(x:number):number { return row.start+x; } return helper(1); }';
 const good='export interface Row { start:number; }',bad='export interface Row { start:string; }';

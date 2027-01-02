@@ -1,7 +1,7 @@
 // Virtual compiler host, input checks and supplied-package oracle.
-import { ts } from "./platform.mjs";
+import { ts } from "./platform.mts";
 import { diagnostic, librarySources } from "./compiler.mjs";
-import { isPackagePath, suppliedPathProblem, directoryPrefixes, foldedFileGroups, packageObject, supportedPackageType } from "./project-map-admission.mjs";
+import { isPackagePath, suppliedPathProblem, directoryPrefixes, foldedFileGroups, packageObject, supportedPackageType } from "./project-map-admission.mts";
 
 export const ROOT = "/project/", LIB = "/typescript-lib/";
 export const key = (name: any) => name.startsWith(ROOT) ? name.slice(ROOT.length) : null;

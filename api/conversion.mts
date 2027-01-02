@@ -2,8 +2,8 @@ import { registerLifecycle } from "./builtin-adapter.mts";
 import { createRegistry } from "./language-registry.mts";
 import { liraLanguage, typescriptLanguage, pythonLanguage, profileOf } from "./languages.mts";
 import { readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mts";
-import { equalData } from "../tools/bidirectional/equal.mjs";
-import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
+import { equalData } from "../tools/bidirectional/equal.mts";
+import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mts";
 import { blockerIssues } from "../tools/keywords.mts";
 
 const invalid = (message: string) => issue("api", "invalid-request", message);

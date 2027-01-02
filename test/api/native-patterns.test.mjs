@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { convert, roundTrip, symbolsOf } from "@mmilad/lira/typescript";
-import { importJSON, importTypeScript, serializeIR, operations, describe } from "../../tools/bidirectional/index.mjs";
+import { importJSON, importTypeScript, serializeIR, operations, describe } from "../../tools/bidirectional/index.mts";
 import { gate } from "../../tools/ts_directive_gate.mjs";
 
 function check(source) {

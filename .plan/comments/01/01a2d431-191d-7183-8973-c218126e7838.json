@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d431-191d-7183-8973-c218126e7838",
+  "ticketId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
+  "body": "Lead 2027-01-02 split LIRA-348 into child tickets: LIRA-386 (348a bidirectional), LIRA-387 (348b build/serve/CLI), LIRA-388 (348c registry/runtime/vocabulary), LIRA-389 (348d gates/receipts). compiler.mjs stays frozen under D130 and is recorded on LIRA-353.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:18:37.213Z"
+}

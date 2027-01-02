@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
-import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mts';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 const only=a=>{assert.equal(a.length,1);return a[0];};
 function raw(n,file){const c=[];ts.forEachChild(n,x=>{c.push(raw(x,file));});return c.length?[n.kind,c]:[n.kind,n.getText(file)];}

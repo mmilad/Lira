@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import ts from 'typescript';
 import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
-import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mjs';
+import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mts';
 import {nativeUnknownCatchReadMode,nativeAnyCatchReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
 const source="function fetch(x:number):number{return x;}\nfunction recover(e:unknown):number{return 0;}\nfunction cleanup():void{}\nexport function run(x:number):number {try{return fetch(x);}catch(e:any){return recover(e);}finally{cleanup();}}\n";
