@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d427-4776-7868-b847-0211defe31e0",
+  "ticketId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
+  "body": "Team handoff | close | Claude | lead | LIRA-385 pull request includes this closure. After merge, next is the remaining tools inventory before LIRA-348.\nNamed audit splits are on ts-source or in the LIRA-385 branch. Checks for the declaration split are recorded on LIRA-385.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:07:53.718Z"
+}
