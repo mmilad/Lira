@@ -18,10 +18,10 @@ test('all existing TS families and cases map exactly once; refined variants are 
   assert.ok(trivia.some(v=>v.traits.form==='line')&&trivia.some(v=>v.traits.form==='block')&&trivia.some(v=>v.nativeKinds.includes('JSDocComment')));
   assert.ok(trivia.some(v=>v.kind==='negative'&&v.nativeKinds.includes('RegularExpressionLiteral')));
   assert.equal(x.concepts.ownership.sharedFixtures,'test/lira_scripts/shared');
-  assert.equal(r.version,'concepts-1.10');
-  assert.equal(x.concepts.previousContract.version,'concepts-1.9');
-  assert.equal(x.concepts.previousContract.digest,'63cdc67ad862453688186a26f358ab510bcc87c161c684efec4700c70871b790');
-  assert.equal(x.concepts.previousContract.commit,'4eaf7b8ee739a27dc8c1c45ddaf4add2c6df3846');
+  assert.equal(r.version,'concepts-1.11');
+  assert.equal(x.concepts.previousContract.version,'concepts-1.10');
+  assert.equal(x.concepts.previousContract.digest,'3556538981b218cf1946d006c9b4513fed898302b27344fabc6c70f3e5025edf');
+  assert.equal(x.concepts.previousContract.commit,'52463e327d1fe828be81d18a38ac48d1314a26d6');
   const source=x.concepts.concepts.find(c=>c.id==='SOURCE.trivia-and-directives');
   assert.ok(source.currentOwners.includes('tools/bidirectional/ts-source-trivia.mjs')&&source.currentOwners.includes('tools/bidirectional/ts-syntax-kind.mjs')&&source.currentOwners.includes('tools/bidirectional/import.mts')&&source.currentOwners.includes('tools/bidirectional/ts-trivia-preserve.mjs')&&source.currentOwners.includes('tools/bidirectional/native-projections.mjs'));
   const bindings=x.concepts.concepts.find(c=>c.id==='BINDING.declarations-and-scope');assert.ok(bindings.currentOwners.includes('tools/bidirectional/import.mts')&&bindings.currentOwners.includes('tools/bidirectional/reader-bindings.mts')&&bindings.currentOwners.includes('tools/bidirectional/ts-lexical-evidence.mjs'));

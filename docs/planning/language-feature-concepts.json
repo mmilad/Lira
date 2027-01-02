@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.10",
+  "version": "concepts-1.11",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -228,8 +228,15 @@
       "domain": "MODULE",
       "description": "import binding",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
         "tools/bidirectional/module-spelling.mjs",
         "test/api/native-module-cycles.test.mjs"
       ]
@@ -239,8 +246,15 @@
       "domain": "MODULE",
       "description": "type value lanes",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
         "tools/bidirectional/module-spelling.mjs",
         "test/api/native-module-cycles.test.mjs"
       ]
@@ -250,8 +264,15 @@
       "domain": "MODULE",
       "description": "export resolution",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
         "tools/bidirectional/module-spelling.mjs",
         "test/api/native-module-cycles.test.mjs"
       ]
@@ -261,8 +282,15 @@
       "domain": "MODULE",
       "description": "module boundaries",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
         "tools/bidirectional/module-spelling.mjs",
         "test/api/native-module-cycles.test.mjs",
         "tools/bidirectional/project-map-admission.mjs"
@@ -273,8 +301,15 @@
       "domain": "MODULE",
       "description": "dynamic loading",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
         "tools/bidirectional/module-spelling.mjs",
         "test/api/native-module-cycles.test.mjs"
       ]
@@ -284,8 +319,15 @@
       "domain": "MODULE",
       "description": "package resolution",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
         "tools/bidirectional/module-spelling.mjs",
         "test/api/native-module-cycles.test.mjs",
         "tools/bidirectional/project-map-admission.mjs"
@@ -296,8 +338,15 @@
       "domain": "MODULE",
       "description": "project configuration",
       "currentOwners": [
-        "tools/project.mjs",
-        "tools/bidirectional/native-project.mjs",
+        "tools/project.mts",
+        "tools/project-paths.mts",
+        "tools/project-declarations.mts",
+        "tools/project-exports.mts",
+        "tools/project-links.mts",
+        "tools/bidirectional/native-project.mts",
+        "tools/bidirectional/native-project-host.mts",
+        "tools/bidirectional/native-project-compare.mts",
+        "tools/bidirectional/native-project-proof.mts",
         "tools/bidirectional/module-spelling.mjs",
         "test/api/native-module-cycles.test.mjs",
         "tools/bidirectional/project-map-admission.mjs"
@@ -1092,7 +1141,11 @@
       "description": "named containers",
       "currentOwners": [
         "tools/bidirectional/import.mts",
-        "tools/project.mjs",
+        "tools/project.mts",
+      "tools/project-paths.mts",
+      "tools/project-declarations.mts",
+      "tools/project-exports.mts",
+      "tools/project-links.mts",
         "tools/bidirectional/native-projections.mjs"
       ]
     },
@@ -1204,7 +1257,11 @@
       "tools/emitter-ts.mts",
       "tools/emitter-py-expr.mts",
       "tools/emitter-py.mts",
-      "tools/project.mjs",
+      "tools/project.mts",
+      "tools/project-paths.mts",
+      "tools/project-declarations.mts",
+      "tools/project-exports.mts",
+      "tools/project-links.mts",
       "tools/keywords.mjs",
       "api/conversion.mts",
       "tools/bidirectional/project-map-admission.mjs"
@@ -1213,7 +1270,10 @@
       "tools/bidirectional/import.mts",
       "tools/bidirectional/reader-bindings.mts",
       "tools/bidirectional/compiler.mjs",
-      "tools/bidirectional/native-project.mjs",
+      "tools/bidirectional/native-project.mts",
+      "tools/bidirectional/native-project-host.mts",
+      "tools/bidirectional/native-project-compare.mts",
+      "tools/bidirectional/native-project-proof.mts",
       "tools/bidirectional/native-type-literals.mjs",
       "tools/bidirectional/module-spelling.mjs",
       "tools/bidirectional/ts-source-trivia.mjs",
@@ -1251,10 +1311,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.9",
-    "digest": "63cdc67ad862453688186a26f358ab510bcc87c161c684efec4700c70871b790",
-    "commit": "4eaf7b8ee739a27dc8c1c45ddaf4add2c6df3846",
-    "change": "ownership-only; lira_semantics.mjs split into strict checker modules, tools/semantics/ unchanged, no variant or profile changes",
+    "version": "concepts-1.10",
+    "digest": "3556538981b218cf1946d006c9b4513fed898302b27344fabc6c70f3e5025edf",
+    "commit": "52463e327d1fe828be81d18a38ac48d1314a26d6",
+    "change": "ownership-only; project.mjs and native-project.mjs split internally into strict modules, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }
