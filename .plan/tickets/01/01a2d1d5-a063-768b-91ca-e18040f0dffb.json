@@ -5,9 +5,11 @@
   "title": "KEEP or extract variant-evidence history and gate verification",
   "kind": "task",
   "description": "# Before\ntools/ts_variant_evidence.mjs is 1388 lines of schema-history reconstruction, registry validation, and fixed proof runs.\n\n# After\nSPLIT by responsibility: schema-history reconstruction, registry validation and reporting, and the proof runner. Historical pins stay valid. Successor mapping of any changed current blob lives in LIRA-351. The review tool pins the commit under review, not a frozen current blob, so KEEP is not justified.\n\n# Why\nLead review of #513: KEEP requires a concrete technical reason such as a frozen gate blob. This file is not frozen.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "ts_variant_evidence.mjs (~1364) is history and gate verification, not product conversion. Rewriting it is out of scope.",
@@ -30,10 +32,7 @@
   ],
   "size": "s",
   "createdAt": "2027-01-01T15:19:28.099Z",
-  "updatedAt": "2027-01-02T01:07:59.736Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T01:07:59.565Z",
-    "expiresAt": "2027-01-02T02:07:59.565Z"
-  }
+  "updatedAt": "2027-01-02T01:20:15.417Z",
+  "assignee": null,
+  "completedAt": "2027-01-02T01:20:15.113Z"
 }

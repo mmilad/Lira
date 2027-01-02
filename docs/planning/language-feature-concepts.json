@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.12",
+  "version": "concepts-1.13",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -220,7 +220,11 @@
         "test/api/sourcemap.test.mjs",
         "test/api/source-trivia-refactor.test.mjs",
         "tools/bidirectional/ts-trivia-preserve.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -437,7 +441,11 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
@@ -468,7 +476,11 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs",
         "tools/bidirectional/ts-type-spelling.mjs",
         "tools/bidirectional/ts-type-read-context.mjs"
@@ -499,7 +511,11 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
@@ -557,7 +573,11 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
@@ -586,7 +606,11 @@
         "test/api/overload-signatures.test.mjs",
         "test/api/generic-functions.test.mjs",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
@@ -606,7 +630,11 @@
         "tools/semantics-visit.mts",
         "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
       ]
     },
@@ -645,7 +673,11 @@
         "tools/semantics-visit.mts",
         "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -664,7 +696,11 @@
         "tools/semantics-visit.mts",
         "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -931,7 +967,11 @@
         "tools/emitter-py-expr.mts",
         "tools/emitter-py.mts",
         "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -953,7 +993,11 @@
         "tools/emitter-py-expr.mts",
         "tools/emitter-py.mts",
         "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
@@ -997,7 +1041,11 @@
         "tools/emitter-py-expr.mts",
         "tools/emitter-py.mts",
         "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-type-spelling.mjs"
       ]
     },
@@ -1020,7 +1068,11 @@
         "tools/emitter-py-expr.mts",
         "tools/emitter-py.mts",
         "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -1042,7 +1094,11 @@
         "tools/emitter-py-expr.mts",
         "tools/emitter-py.mts",
         "tools/bidirectional/value.mjs",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -1146,7 +1202,11 @@
       "tools/project-declarations.mts",
       "tools/project-exports.mts",
       "tools/project-links.mts",
-        "tools/bidirectional/native-projections.mjs"
+        "tools/bidirectional/native-projections.mts",
+        "tools/bidirectional/native-projection-shapes.mts",
+        "tools/bidirectional/native-projection-metadata.mts",
+        "tools/bidirectional/native-projection-strict-early.mts",
+        "tools/bidirectional/native-projection-strict-late.mts"
       ]
     },
     {
@@ -1178,7 +1238,11 @@
         "api/conversion.mts",
         "tools/bidirectional/equal.mjs",
         "test/api/sourcemap.test.mjs",
-        "tools/bidirectional/native-projections.mjs",
+        "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs",
         "test/api/native-projection-capabilities.test.mjs"
       ]
@@ -1281,7 +1345,11 @@
       "tools/bidirectional/ts-source-trivia.mjs",
       "tools/bidirectional/ts-syntax-kind.mjs",
       "tools/bidirectional/ts-trivia-preserve.mjs",
-      "tools/bidirectional/native-projections.mjs",
+      "tools/bidirectional/native-projections.mts",
+      "tools/bidirectional/native-projection-shapes.mts",
+      "tools/bidirectional/native-projection-metadata.mts",
+      "tools/bidirectional/native-projection-strict-early.mts",
+      "tools/bidirectional/native-projection-strict-late.mts",
       "tools/bidirectional/ts-lexical-evidence.mjs",
       "tools/bidirectional/ts-type-spelling.mjs",
       "tools/bidirectional/ts-type-read-context.mjs"
@@ -1313,10 +1381,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.11",
-    "digest": "f0733132174e73ec4110360c818830ee11eb70e242a978f6ca74e9399ec58bf6",
-    "commit": "7a72a17034251c27594d70038b8e27822dad0cdd",
-    "change": "ownership-only; keywords.mjs split into IR traversal and target-blocker policy, no variant or profile changes",
+    "version": "concepts-1.12",
+    "digest": "7559067689b0e24446119d0f8414f9e4ea0ffd04be11a84e46831f9124eed28d",
+    "commit": "7eeef78629e2ad89994845f3ed4e9ed615b98364",
+    "change": "ownership-only; native-projections.mjs split into shape, metadata and strict-candidate modules, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }
