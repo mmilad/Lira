@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-809b-76b3-a5bf-83e5bd697c24",
+  "number": 391,
+  "title": "Remove @ts-nocheck",
+  "kind": "task",
+  "description": "# Before\n29 authored modules carry // @ts-nocheck: 20 bidirectional modules and 9 gate modules from LIRA-389.\n\n# After\nThose modules typecheck without @ts-nocheck. Work is split by area into pull requests of about 10 files. LIRA-349 and LIRA-350 may not add a new @ts-nocheck. If a module cannot be typed, stop and report.\n\n# Why\nThe TypeScript campaign allows @ts-nocheck only as a transition. LIRA-353 forbids it on the final tree.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "why": "Lead decision 2027-01-02: 353 forbids @ts-nocheck, so removal is planned before the leftover sweep.",
+  "acceptance": [
+    {
+      "text": "no authored file carries @ts-nocheck",
+      "met": false
+    },
+    {
+      "text": "each removal pull request lowers the ratchet count",
+      "met": false
+    }
+  ],
+  "size": "l",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:12:39.451Z",
+  "updatedAt": "2027-01-02T04:13:15.264Z"
+}

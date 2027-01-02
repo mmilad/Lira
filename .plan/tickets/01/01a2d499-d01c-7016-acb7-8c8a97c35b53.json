@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-d01c-7016-acb7-8c8a97c35b53",
+  "number": 393,
+  "title": "Remove @ts-nocheck from remaining bidirectional modules",
+  "kind": "task",
+  "description": "# Before\nTen remaining bidirectional modules carry // @ts-nocheck, including platform.mts and equal.mts.\n\n# After\nThose ten modules typecheck with the pragma removed. The ratchet count falls by 10 in the same pull request. compiler.mjs stays the D130 exception and is not edited.\n\n# Why\nLead split of nocheck removal into pull requests of about 10 files.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d499-809b-76b3-a5bf-83e5bd697c24",
+  "acceptance": [
+    {
+      "text": "these 10 modules typecheck without @ts-nocheck",
+      "met": false
+    },
+    {
+      "text": "the ratchet count falls by 10",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/module-spelling.mts",
+    "tools/bidirectional/native-type-literals.mts",
+    "tools/bidirectional/platform.mts",
+    "tools/bidirectional/project-map-admission.mts",
+    "tools/bidirectional/python-checks.mts",
+    "tools/bidirectional/python-emit.mts",
+    "tools/bidirectional/python-import.mts",
+    "tools/bidirectional/python.mts",
+    "tools/bidirectional/equal.mts",
+    "tools/bidirectional/index.mts"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:12:59.804Z",
+  "updatedAt": "2027-01-02T04:13:21.246Z",
+  "why": "Lead split of nocheck removal into pull requests of about 10 files."
+}

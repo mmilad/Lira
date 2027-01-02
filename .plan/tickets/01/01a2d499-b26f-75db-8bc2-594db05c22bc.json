@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-b26f-75db-8bc2-594db05c22bc",
+  "number": 392,
+  "title": "Remove @ts-nocheck from bidirectional reader helpers",
+  "kind": "task",
+  "description": "# Before\nTen bidirectional reader helper modules carry // @ts-nocheck.\n\n# After\nThose ten modules typecheck with the pragma removed. The ratchet count falls by 10 in the same pull request.\n\n# Why\nLead split of nocheck removal into pull requests of about 10 files.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d499-809b-76b3-a5bf-83e5bd697c24",
+  "acceptance": [
+    {
+      "text": "these 10 modules typecheck without @ts-nocheck",
+      "met": false
+    },
+    {
+      "text": "the ratchet count falls by 10",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/bidirectional/ts-lexical-evidence.mts",
+    "tools/bidirectional/ts-source-trivia.mts",
+    "tools/bidirectional/ts-syntax-kind.mts",
+    "tools/bidirectional/ts-type-read-context.mts",
+    "tools/bidirectional/ts-type-spelling.mts",
+    "tools/bidirectional/inspect-operations.mts",
+    "tools/bidirectional/inspect-types.mts",
+    "tools/bidirectional/inspect.mts",
+    "tools/bidirectional/inspect-describe.mts",
+    "tools/bidirectional/issues.mts"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:12:52.207Z",
+  "updatedAt": "2027-01-02T04:13:21.024Z",
+  "why": "Lead split of nocheck removal into pull requests of about 10 files."
+}

@@ -462,7 +462,7 @@ Extend checking in order to the operations visitor, statement emitters, source a
 - **Date**: 2027-01-01
 - **Decision**: `tools/bidirectional/import.mjs` may remain for now as a compatibility re-export of `import.mts`. It contains no logic. Pinned receipt gates still import that historical path and must keep working. Like `reader-strict-proofs.mjs`, it is not a permanent exception. LIRA-353 gets no allowlist entry for it, and the re-export must not grow.
 - **Rationale**: Lead decision 2027-01-01 after #512. Deleting the historical path would break pinned gate blobs. Keeping logic in that file would recreate the reader residue.
-- **Follow-up**: Before the `.mjs` ban, the gates have to be resolved. Either they import the staged sibling or the generated output, or they get re-pinned with their own decision entry.
+- **Follow-up**: Before the `.mjs` ban, the gates have to be resolved. Either they import the staged sibling or the generated output, or they get re-pinned with their own decision entry. D134 selects re-pinning with a decision entry.
 
 ## D133 — Modules over about 400 lines are split by responsibility
 
@@ -472,6 +472,15 @@ Extend checking in order to the operations visitor, statement emitters, source a
 - **Decision**: Every authored module over about 400 lines is split by responsibility. KEEP is allowed only with a concrete technical reason recorded here, such as a pinned or frozen gate blob that must stay byte-identical. Cohesive ownership, or the fact that two files already have separate owners, is not enough. Separate owners may still be split internally. `tools/semantics/flow.mjs` and `tools/semantics/init_order.mjs` stay KEEP because each is already under that limit and owns one helper. No audited module over about 400 lines is KEEP: none of those current files is a frozen gate blob. Historical receipt pins name old commits and do not freeze the current tree. `tools/ts_variant_review.mjs` checks the blob of the commit under review, so a later split can be re-pinned through LIRA-351.
 - **Rationale**: Lead review of #513 on 2027-01-01. The first LIRA-355 audit kept `lira_semantics.mjs`, `ts_variant_evidence.mjs`, `native-project.mjs` and `project.mjs`, and left out other oversized reader modules. That contradicted the small-file rule.
 - **Follow-up**: LIRA-356 through LIRA-362 and the new split tickets carry the revised audit. LIRA-348 converts remaining modules only after those splits, except a file the audit leaves as a plain conversion.
+
+## D134 — Re-pin compatibility shims and ratchet `@ts-nocheck`
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-02
+- **Decision**: Compatibility shims are retired by re-pinning with a decision entry. A loader and an import map are rejected. Staged pack output stays the package story and is not the checkout receipt tree. Unpinned callers move to `.mts` first, in LIRA-349, LIRA-350, or a small LIRA-351 slice; a shim with no remaining unpinned caller is deleted in that same pull request. The seven current gate pins are re-pinned in one LIRA-351 ticket, and that same change converts and splits `tools/ts_project_gate.mjs` and `tools/ts_feature_receipts.mjs` to about 400 lines and refreshes the current `package.json` and lockfile pins. Historical pins stay unchanged, and evidence history is not rewritten. Pinned fixtures move later, in their own LIRA-351 ticket, through a receipt-manifest successor. D130 is not amended. `tools/bidirectional/compiler.mjs`, `tools/bidirectional/platform.mjs` and `tools/bidirectional/equal.mjs` stay the documented exceptions because of D130. The `tools/lira.mjs` bin stays until the bin path changes, and that is recorded as an exception too. LIRA-353 ends with exactly this list. `@ts-nocheck` is a transition only. LIRA-390 adds a ratchet so the file count may not increase and every removal pull request must lower it. LIRA-391 removes the pragma, split by area into pull requests of about 10 files. LIRA-349 and LIRA-350 may not add a new `@ts-nocheck`. If a module cannot be typed, work stops and the lead is told.
+- **Rationale**: Lead decision 2027-01-02 after LIRA-389. Receipts execute the current checkout, hash fixture and gate blobs, and refuse inherited loader options. A loader would run a different module graph from the bytes the receipt records. Re-pinning keeps historical commits readable and makes the current tree name the files it runs. The lead also found that `@ts-nocheck` had spread during the conversion, including in #526 and #530, while the campaign allows it only as a transition.
+- **Follow-up**: LIRA-390 lands the ratchet before LIRA-349. LIRA-391, split into LIRA-392, LIRA-393 and LIRA-394, removes the pragma before LIRA-353. The gate re-pin and the fixture successor stay under LIRA-351. Every campaign report lists the `@ts-nocheck` count next to the shim count.
 
 ## D051 — Validate data at the public boundary
 

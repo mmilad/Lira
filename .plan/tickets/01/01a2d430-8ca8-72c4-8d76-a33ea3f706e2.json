@@ -5,9 +5,11 @@
   "title": "348b Convert build, serve and CLI tools to TypeScript",
   "kind": "task",
   "description": "# Before\nBuild, serve and CLI tools are still authored .mjs.\n\n# After\nConvert serve, emit-declarations, emit-mts, emit-package, lira, lira_pipeline, branch-name, corpus_report, keyword_report and language-feature-inventory to TypeScript. Keep workflow, pre-push, pack:package and npm script entry points working.\n\n# Why\nLead split of LIRA-348 on 2027-01-02.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
   "why": "Build, serve and CLI entry points need their own conversion pull request.",
@@ -36,10 +38,13 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T02:18:01.256Z",
-  "updatedAt": "2027-01-02T02:43:13.593Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T02:43:13.413Z",
-    "expiresAt": "2027-01-02T03:43:13.413Z"
-  }
+  "updatedAt": "2027-01-02T04:12:25.090Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as fccc146 via PR #527. Build, serve and CLI tools converted to TypeScript. branch-name.mts runs with no build step.",
+    "commits": [
+      "fccc146"
+    ]
+  },
+  "completedAt": "2027-01-02T04:12:24.642Z"
 }

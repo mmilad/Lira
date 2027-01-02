@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d49a-259b-7a34-bb0f-a2527c23cb96",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Lead decision 2027-01-02, recorded as D134. Re-pin with a decision entry. No loader, no import map. Staged output stays the package story only.\n1. Unpinned callers move first, in LIRA-349, LIRA-350, or a small LIRA-351 slice. If a shim no longer has an unpinned caller, delete it in the same pull request.\n2. Re-pin the seven current gate pins in one LIRA-351 ticket. In the same change, convert and split ts_project_gate and ts_feature_receipts to about 400 lines. Refresh the current package.json and lockfile pins. Historical pins stay unchanged.\n3. Pinned fixtures move through a receipt-manifest successor in its own LIRA-351 ticket, after the gate re-pin.\n4. No D130 amendment. compiler.mjs, platform.mjs and equal.mjs stay the documented exceptions because of D130. The lira.mjs bin stays until the bin path changes, and that is recorded as an exception too. LIRA-353 ends with exactly this list.\n@ts-nocheck: LIRA-390 adds the ratchet. LIRA-391 removes the pragma, split as LIRA-392, LIRA-393 and LIRA-394. LIRA-349 and LIRA-350 may not add a new @ts-nocheck.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:13:21.691Z"
+}
