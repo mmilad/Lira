@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d453-2764-7c49-a3a9-03b2ff650bae",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-387 / 348b compatibility shims, logic-free, recorded because a pinned gate or pinned fixture still names the historical path:\n12. tools/lira.mjs — imports tools/lira.mts. The declared package bin and the checkout pack guard still name this path. Pack emit stages tools/lira.mts to tools/lira.mjs, so the published tree does not contain this shim.\n13. tools/lira_pipeline.mjs — imports tools/lira_pipeline.mts. The verification-gate npm manifest still pins `node tools/lira_pipeline.mjs test`.\n14. tools/language-feature-inventory.mjs — re-export and CLI of tools/language-feature-inventory.mts. The verification gate still runs `tools/language-feature-inventory.mjs lint|report`, and the variant review file list still names that path.\n15. tools/emit-package.mjs — re-export of tools/emit-package.mts. Pinned fixture test/api/conversion.test.mjs blob b814ce74076eba7a9de4e69d851188fb4bbd59e2 still imports this path. The current committed fixture is blob 4812d8773b96d996a453ec31dd92582a0059e3e3 and still imports emit-package.mjs.\ntools/branch-name.mts needs no shim. Node 24.22.3 runs that file with no flags and no build step, including from a directory with no node_modules. The workflow and .githooks/pre-push now call tools/branch-name.mts.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:55:49.093Z"
+}

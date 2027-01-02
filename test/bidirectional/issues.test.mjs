@@ -101,7 +101,7 @@ test("each compiler diagnostic retains its code and range independently of block
 test("CLI failures produce a single JSON issue list on stderr and no partial source", t => {
   const dir = mkdtempSync(join(tmpdir(), "lira-issues-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const cli = fileURLToPath(new URL("../../tools/lira.mjs", import.meta.url));
+  const cli = fileURLToPath(new URL("../../tools/lira.mts", import.meta.url));
   for (const [name, source, codes] of [
     ["input.json", "{", ["invalid-json"]],
     ["input.ts", "// @ts-nocheck\nfunction f(){ return x }", ["unsupported-typescript"]],

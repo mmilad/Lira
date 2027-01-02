@@ -52,7 +52,7 @@ test('private canonical Row candidate is the exact authenticated unit substituti
  assert.equal(accesses,0);assert.equal('proveInternalRowCandidate' in api,false);
  assert.deepEqual(roundTrip(a,undefined,strict),legacy);assert.deepEqual(roundTrip(a),legacyDefault);assert.deepEqual(importJSON(doc),replay);assert.deepEqual(api.convert(req,{target:'ts',sourceMap:true}),sourcebacked);assert.deepEqual(api.compile(legacy.before.ir,{target:'ts',sourceMap:true}),sourcefree);assert.deepEqual(project(input),projectBefore);assert.deepEqual(project(make(good,canonical)),projectCandidate);
  if(process.env.LIRA_CHROMIUM){
-  const {createRequire}=await import('node:module'),{once}=await import('node:events'),{playgroundServer}=await import('../../tools/serve.mjs');
+  const {createRequire}=await import('node:module'),{once}=await import('node:events'),{playgroundServer}=await import('../../tools/serve.mts');
   const {chromium}=createRequire(import.meta.url)('playwright');const browser=await chromium.launch({executablePath:process.env.LIRA_CHROMIUM});t.after(()=>browser.close());
   const server=playgroundServer().listen(0,'127.0.0.1');t.after(()=>server.close());await once(server,'listening');
   const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);

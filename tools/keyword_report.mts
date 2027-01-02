@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Keyword coverage report (D056). Usage: node tools/keyword_report.mjs [--write]
+// Keyword coverage report (D056). Usage: node tools/keyword_report.mts [--write]
 // Counts, per target, which keywords block conversion of the TypeScript corpus,
 // and which TypeScript constructs the reader cannot represent yet.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parse } from "@mmilad/lira/typescript";
 import { convert as python } from "@mmilad/lira/python";
-import { keywordsOf, blockers, WRITERS } from "./keywords.mjs";
+import { keywordsOf, blockers, WRITERS } from "./keywords.mts";
 
 const cases = JSON.parse(readFileSync(new URL("../test/bidirectional/cases.json", import.meta.url), "utf8"));
-const unread = new Map();
-const blocked = Object.fromEntries(Object.keys(WRITERS).map(t => [t, new Map()]));
+const unread = new Map<string, string[]>();
+const blocked: Record<string, Map<string, string[]>> = Object.fromEntries(Object.keys(WRITERS).map(t => [t, new Map<string, string[]>()]));
 let read = 0;
 for (const c of cases) {
   const r = parse({ from: "ts", source: c.source });
@@ -21,16 +21,16 @@ for (const c of cases) {
   read++;
   for (const t of Object.keys(WRITERS)) {
     for (const k of new Set(blockers(r.ir, t).map(b => b.keyword))) {
-      blocked[t].set(k, [...(blocked[t].get(k) ?? []), c.id]);
+      blocked[t]!.set(k, [...(blocked[t]!.get(k) ?? []), c.id]);
     }
   }
 }
-const rows = map => [...map].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+const rows = (map: Map<string, string[]>) => [...map].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
   .map(([k, ids]) => `| ${k} | ${ids.length} | ${ids.join(", ")} |`).join("\n") || "| — | 0 | |";
 const corpus = new URL("../test/lira_output/py/", import.meta.url);
-const pythonFiles = readdirSync(corpus, { recursive: true }).filter(f => f.endsWith(".py")).sort();
+const pythonFiles = readdirSync(corpus, { recursive: true }).map(String).filter(f => f.endsWith(".py")).sort();
 let modeled = 0, opaque = 0, checked = 0;
-const native = new Map();
+const native = new Map<string, string[]>();
 for (const name of pythonFiles) {
   const source = readFileSync(new URL(name, corpus), "utf8");
   const result = python({ from: "py", source }, { target: "py" });

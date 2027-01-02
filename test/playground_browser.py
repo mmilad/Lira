@@ -84,7 +84,7 @@ def exercise(browser, url):
 if __name__ == "__main__":
     server = subprocess.Popen(
         ["node", "--input-type=module", "-e",
-         'import {playgroundServer} from "./tools/serve.mjs";'
+         'import {playgroundServer} from "./tools/serve.mts";'
          'const server=playgroundServer().listen(0,"127.0.0.1",()=>console.log(server.address().port));'],
         cwd=Path(__file__).resolve().parents[1], stdout=subprocess.PIPE, text=True)
     try:

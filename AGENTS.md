@@ -51,7 +51,7 @@ Reply to the user in their language.
   Long-lived branches `main` and `develop` are exempt. The campaign
   branch `ts-source` is also exempt while draft PR #480 is open. The
   pull-request check in `.github/workflows/branch-name.yml` enforces
-  this with `tools/branch-name.mjs`. Optionally run
+  this with `tools/branch-name.mts`. Optionally run
   `git config core.hooksPath .githooks` so `pre-push` catches a bad
   name before it is pushed.
 - Keep `main` stable. Promote `develop` to `main` only periodically, as a

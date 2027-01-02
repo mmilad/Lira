@@ -7,7 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createRequire } from "node:module";
-import { playgroundServer } from "../../tools/serve.mjs";
+import { playgroundServer } from "../../tools/serve.mts";
 
 let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch {}

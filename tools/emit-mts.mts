@@ -3,7 +3,7 @@ import ts from "typescript";
 
 if (ts.version !== "5.9.3") throw Error("Lira pack emit requires TypeScript 5.9.3");
 
-export function transpileMts(file, source) {
+export function transpileMts(file: string, source: string) {
   return ts.transpileModule(source, {
     fileName: file,
     compilerOptions: {
@@ -15,8 +15,8 @@ export function transpileMts(file, source) {
   }).outputText;
 }
 
-export function rewriteMtsSpecifiers(text) {
-  return text.replace(/(['"])(\.\.?\/[^'"]+)\1/g, (match, quote, spec) => {
+export function rewriteMtsSpecifiers(text: string) {
+  return text.replace(/(['"])(\.\.?\/[^'"]+)\1/g, (match: string, quote: string, spec: string) => {
     if (spec.endsWith(".d.mts") || !spec.endsWith(".mts")) return match;
     return quote + spec.slice(0, -4) + ".mjs" + quote;
   });
@@ -24,6 +24,6 @@ export function rewriteMtsSpecifiers(text) {
 
 export const rewriteDeclarationSpecifiers = rewriteMtsSpecifiers;
 
-export function relativeMtsSpecifier(text) {
+export function relativeMtsSpecifier(text: string) {
   return [...text.matchAll(/(?:from\s+|import\s+)(['"])(\.\.?\/[^'"]+)\1/g)].some(([, , spec]) => spec.endsWith(".mts") && !spec.endsWith(".d.mts"));
 }

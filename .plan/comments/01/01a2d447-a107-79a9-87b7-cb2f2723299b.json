@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d447-a107-79a9-87b7-cb2f2723299b",
+  "ticketId": "01a2d430-8ca8-72c4-8d76-a33ea3f706e2",
+  "body": "Team handoff | implement | Claude | pending lead review | next: convert 348b build, serve and CLI tools.\\nBranch from ts-source bc1d5aa. Checking whether Node 24.22.3 can run branch-name without a build step.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:43:13.799Z"
+}

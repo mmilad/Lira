@@ -13,7 +13,7 @@ import cases from "./bidirectional/cases.json" with { type: "json" };
 import baseline from "./bidirectional/diagnostics.json" with { type: "json" };
 import { previewTypeScript } from "../playground/typescript.mjs";
 import { preview, previewJSON } from "../playground/preview.mjs";
-import { playgroundServer } from "../tools/serve.mjs";
+import { playgroundServer } from "../tools/serve.mts";
 
 test("every example can be typed and generates all four outputs", () => {
   for (const [name, source] of Object.entries(examples)) {
@@ -257,7 +257,7 @@ test("playground summaries, generated files and target issues match CLI output",
   for (const [from, input, target] of cases) {
     const ui = from === "ts" ? previewTypeScript(input)
       : from === "json" ? previewJSON(input, previewTypeScript) : preview(input);
-    const run = spawnSync(process.execPath, ["tools/lira.mjs", "convert", "-", "--from", from, "--target", target.slice(0, 2) === "py" ? "py" : target],
+    const run = spawnSync(process.execPath, ["tools/lira.mts", "convert", "-", "--from", from, "--target", target.slice(0, 2) === "py" ? "py" : target],
       { input, encoding: "utf8" });
     if (target === "py-ok") {
       assert.equal(run.status, 0, run.stderr);

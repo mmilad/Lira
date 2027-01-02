@@ -52,7 +52,7 @@ test("JSON edits cannot insert unknown semantics or disable imported checks", ()
 });
 
 test("CLI agrees on Lira and JSON and only bootstraps on explicit request", () => {
-  const cli = fileURLToPath(new URL("../../tools/lira.mjs", import.meta.url));
+  const cli = fileURLToPath(new URL("../../tools/lira.mts", import.meta.url));
   const lira = new URL("notes_app/main.lira", scripts);
   const json = new URL("../lira_dsl/notes_app/main.json", import.meta.url);
   const { ir } = importDSL(readFileSync(lira, "utf8"));

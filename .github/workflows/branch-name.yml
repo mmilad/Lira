@@ -19,4 +19,4 @@ jobs:
       - name: Reject a wrongly named head branch
         env:
           HEAD_REF: ${{ github.head_ref }}
-        run: node tools/branch-name.mjs "$HEAD_REF"
+        run: node tools/branch-name.mts "$HEAD_REF"

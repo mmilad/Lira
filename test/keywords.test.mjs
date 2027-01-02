@@ -313,7 +313,7 @@ function blockersFor(keyword, target) {
 
 test("corpus report reads directories without executing code and hides paths unless asked", async () => {
   const { spawnSync } = await import("node:child_process");
-  const run = (...args) => spawnSync(process.execPath, ["tools/corpus_report.mjs", ...args], { cwd: path.join(root, ".."), encoding: "utf8" });
+  const run = (...args) => spawnSync(process.execPath, ["tools/corpus_report.mts", ...args], { cwd: path.join(root, ".."), encoding: "utf8" });
   const dir = path.join(root, "lira_output/py/notes_app");
   const hidden = run(dir);
   assert.equal(hidden.status, 0, hidden.stderr);

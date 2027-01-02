@@ -8,11 +8,11 @@ import {pathToFileURL} from 'node:url';
 export const BRANCH_NAME_PATTERN=/^lira-[0-9]+\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const EXEMPT_BRANCH_NAMES=Object.freeze(['main','develop','ts-source']);
 
-export function isAllowedBranchName(name){
-  return typeof name==='string'&&(EXEMPT_BRANCH_NAMES.includes(name)||BRANCH_NAME_PATTERN.test(name));
+export function isAllowedBranchName(name: unknown){
+  return typeof name==='string'&&((EXEMPT_BRANCH_NAMES as readonly string[]).includes(name)||BRANCH_NAME_PATTERN.test(name));
 }
 
-export function branchNameError(name){
+export function branchNameError(name: unknown){
   if(isAllowedBranchName(name))return null;
   const shown=typeof name==='string'&&name?JSON.stringify(name):'(empty)';
   return `Branch name ${shown} is not allowed. Use lira-<ticket>/<short-kebab-case-description>, for example lira-336/typecheck-coverage. Exempt: ${EXEMPT_BRANCH_NAMES.join(', ')}.`;
@@ -33,5 +33,5 @@ export function checkBranchName(name=currentBranchName()){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   try{process.exit(checkBranchName(process.argv[2]));}
-  catch(error){console.error(error.message||error);process.exit(1);}
+  catch(error){console.error(error instanceof Error?error.message:error);process.exit(1);}
 }
