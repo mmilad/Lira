@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4d3-155f-7037-a5e0-3d976606628b",
+  "ticketId": "01a2d4c1-5d1f-78f0-8e6b-ff1d6b77f06a",
+  "body": "Opened PR #533 from lira-396/test-infrastructure at ec37ede171c0fb351ec89b416bfb2c03c423acaf against ts-source. Local typecheck, npm test and test:package passed. Waiting for CI. Do not merge.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:15:33.087Z"
+}
