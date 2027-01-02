@@ -5,9 +5,11 @@
   "title": "Split reader declaration walking from native declaration projections",
   "kind": "task",
   "description": "# Before\ntools/bidirectional/reader-declarations.mts is 709 lines. It owns ordinary declaration, member and signature walking, and native declaration projections such as namespaces, default functions, default classes, const generics and heritage.\n\n# After\nSplit ordinary declaration walking from the native declaration projections. Keep bindDeclarationWalkers as the entry. Each resulting module is about 400 lines or less. No reader behavior change.\n\n# Why\nLead review of #513: the reader split left reader-declarations.mts over the small-file limit.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "reader-declarations.mts still combines ordinary declarations with native declaration projections.",
@@ -31,10 +33,7 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-01T23:05:45.160Z",
-  "updatedAt": "2027-01-02T02:06:44.454Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T02:06:44.259Z",
-    "expiresAt": "2027-01-02T03:06:44.259Z"
-  }
+  "updatedAt": "2027-01-02T02:16:35.324Z",
+  "assignee": null,
+  "completedAt": "2027-01-02T02:16:34.991Z"
 }

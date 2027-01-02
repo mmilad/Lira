@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d42f-40d2-71c8-a2f5-48a5786706e8",
+  "ticketId": "01a2d380-85c8-7de3-91f2-c35e6527fbcd",
+  "body": "Team handoff | implement | Claude | lead | wait for CI on the LIRA-385 pull request, do not merge\nBranch lira-385/reader-declarations-split at 50a28ad520a0a348028f720430eb6d6491135dae | split native declaration projections from ordinary declaration walking; bindDeclarationWalkers stays the entry; LIRA-355 closed in this branch | npm run typecheck, npm test and npm run test:package passed locally | CI pending",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:16:36.306Z"
+}
