@@ -5,6 +5,22 @@
     {
       "current": "test/bidirectional/closure.test.mts",
       "historical": "test/bidirectional/closure.test.mjs"
+    },
+    {
+      "current": "test/api/native-generators.test.mts",
+      "historical": "test/api/native-generators.test.mjs"
+    },
+    {
+      "current": "test/api/native-types.test.mts",
+      "historical": "test/api/native-types.test.mjs"
+    },
+    {
+      "current": "test/api/native-comma-return.test.mts",
+      "historical": "test/api/native-comma-return.test.mjs"
+    },
+    {
+      "current": "test/api/native-side-effect-import.test.mts",
+      "historical": "test/api/native-side-effect-import.test.mjs"
     }
   ]
 }

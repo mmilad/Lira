@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d555-a726-7e49-8c4f-5386630c5d6b",
+  "ticketId": "01a2d4b3-4431-7e65-80bc-2b77dfd07680",
+  "body": "LIRA-395 stays open after #539. The fixture-path successor landed, but playground/preview.mjs and playground/typescript.mjs are still this ticket's pinned-fixture shims. No other LIRA-351 ticket covers those two files.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:38:10.086Z"
+}

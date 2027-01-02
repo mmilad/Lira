@@ -12,17 +12,18 @@ const text = 'import "./init.mjs";';
 const app = text + "\nexport function read(){return 1;}";
 const root = {op:"ts.side_effect_import", source:"./init.mjs", text};
 const opaque = {op:"opaque", language:"ts", syntax:"ImportDeclaration", text};
-const compiler = {module:"NodeNext", moduleResolution:"NodeNext", target:"ES2022", strict:true};
-const json = (version, ir) => ({from:"json", source:JSON.stringify({version,ir})});
+const compiler = {module:"NodeNext", moduleResolution:"NodeNext", target:"ES2022", strict:true} as const;
+const json = (version: number, ir: unknown) => ({from:"json" as const, source:JSON.stringify({version,ir})});
 
 test("bare sibling imports have one runtime edge and no bindings, even when missing", () => {
-  for (const [statement, supplied, status] of [
+  const cases: [string, boolean, string][] = [
     [text, true, "verified"], [text, false, "missing"],
     ['import "./init.mjs" with { type: "json" };', true, "unverified"],
     ['import "init";', true, "unverified"],
     ['import "./sub/init.mjs";', true, "unverified"],
     ['import {} from "./init.mjs";', true, "unverified"],
-  ]) {
+  ];
+  for (const [statement, supplied, status] of cases) {
     const trip = roundTrip(app.replace(text, statement));
     assert.ok(trip.ok, statement);
     const unsupported = status === "unverified";
@@ -31,7 +32,7 @@ test("bare sibling imports have one runtime edge and no bindings, even when miss
       const start = source.indexOf(statement), end = start + statement.length;
       assert.ok(start >= 0);
       assert.deepEqual(spans["/body/0"], {start,end});
-      const files = {"app.mts":source};
+      const files: Record<string, string> = {"app.mts":source};
       if (supplied) files["init.mts"] = "export const ready=1;";
       const result = compareNativeImports({files, entry:"app.mts", compiler});
       assert.equal(result.status, "measured");
@@ -71,10 +72,11 @@ test("bare imports require checked TypeScript replay and preserve historical opa
       ir.body[0] = node;
       const replay = convert(json(version,ir), {target:["ts","json"], sourceMap:node === root});
       assert.ok(replay.ok);
-      assert.equal(replay.files[0].code, trip.code);
+      assert.equal(replay.files[0]?.code, trip.code);
+      assert.ok(replay.files[1]);
       assert.deepEqual(JSON.parse(replay.files[1].code), {version,ir});
       assert.deepEqual(replay.links, trip.before.links);
-      if (node === root) assert.ok(!replay.files[0].map.some(m => m.source));
+      if (node === root) assert.ok(!replay.files[0]?.map?.some(m => m.source));
       assert.equal(parse(json(1,ir)).ok, false);
     }
     for (const patch of [{items:[]}, {source:"./other.mjs"}, {text:'import "init";'},

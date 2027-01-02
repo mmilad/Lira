@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d54c-718d-78fc-96ee-2f322a20c2ed",
+  "ticketId": "01a2d1b3-149a-74ce-990d-0337c9915dbe",
+  "body": "D136: LIRA-351 is active. LIRA-395 is the fixture-path successor slice and is in progress. Gate re-pin and package pins stay in their own later LIRA-351 work. These plan records stay local until the LIRA-400 pull request; they are not an extra commit on #539.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T07:28:06.541Z"
+}
