@@ -9,7 +9,7 @@ import { describe, operations, expressionTypes } from "../tools/bidirectional/in
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
 import { keywordReport } from "../tools/keywords.mjs";
 import { emitTypeScript, traceEmission, hasNativeDeclarationProjection } from "../tools/emitters.mts";
-import { checkBindings } from "../tools/lira_semantics.mjs";
+import { checkBindings } from "../tools/lira_semantics.mts";
 
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 

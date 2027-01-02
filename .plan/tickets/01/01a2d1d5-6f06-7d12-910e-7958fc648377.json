@@ -5,9 +5,11 @@
   "title": "Keep shared Lira semantics separate from dialect code",
   "kind": "task",
   "description": "# Before\nCore checker in lira_semantics.mjs (1578 lines) plus tools/semantics/flow.mjs (36) and init_order.mjs (104).\n\n# After\nKEEP tools/semantics/: both helpers are under about 400 lines and each owns one helper. SPLIT lira_semantics.mjs by responsibility: type algebra, binding and scope checks, expression typing, and statement checking. Do not fold the checker into emitters or the DSL printer.\n\n# Why\nLead review of #513: KEEP applies to tools/semantics/, not to the 1578-line checker.",
-  "status": "in_planning",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "lira_semantics.mjs (~1578 lines) is type algebra, bindings and flow with an already explicit semantics/ split.",
@@ -27,5 +29,7 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:15.462Z",
-  "updatedAt": "2027-01-01T23:05:58.068Z"
+  "updatedAt": "2027-01-02T00:30:29.929Z",
+  "assignee": null,
+  "completedAt": "2027-01-02T00:30:29.551Z"
 }
