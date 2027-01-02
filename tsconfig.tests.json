@@ -2,12 +2,19 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "strict": true,
-    "types": ["node"]
+    "types": ["node"],
+    "lib": ["ES2022", "DOM"]
   },
   "include": [
+    "test/*.mts",
+    "test/sdk-conformance.mts",
     "test/sdk-conformance/**/*.mts",
     "test/helpers/**/*.mts",
     "test/helpers/**/*.d.mts",
+    "test/review/**/*.mts",
+    "test/browser/**/*.mts",
+    "test/consumers/**/*.mts",
+    "test/fixtures/**/*.mts",
     "test/fixtures/**/*.d.mts"
   ],
   "exclude": ["node_modules", "test/lira_output"]

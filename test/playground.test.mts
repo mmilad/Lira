@@ -9,11 +9,20 @@ import { wordIssues, rejectedEdit, usedKeywords } from "../playground/editor.mts
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
-import cases from "./bidirectional/cases.json" with { type: "json" };
-import baseline from "./bidirectional/diagnostics.json" with { type: "json" };
+import casesJson from "./bidirectional/cases.json" with { type: "json" };
+import baselineJson from "./bidirectional/diagnostics.json" with { type: "json" };
 import { previewTypeScript } from "../playground/typescript.mts";
-import { preview, previewJSON } from "../playground/preview.mts";
+import { preview, previewJSON, type PreviewState } from "../playground/preview.mts";
 import { playgroundServer } from "../tools/serve.mts";
+import { parseJson } from "./helpers/test-types.mts";
+import type { AddressInfo } from "node:net";
+
+const cases = casesJson as { id: string; source: string }[];
+const baseline = baselineJson as Record<string, unknown>;
+const outputsOf = (state: PreviewState) => {
+  assert.ok(state.outputs);
+  return state.outputs;
+};
 
 test("every example can be typed and generates all four outputs", () => {
   for (const [name, source] of Object.entries(examples)) {
@@ -23,11 +32,13 @@ test("every example can be typed and generates all four outputs", () => {
     }
     const { outputs, issues } = preview(source);
     assert.deepEqual(issues, [], name);
-    assert.ok(JSON.parse(outputs.json.code).module.name);
+    assert.ok(outputs?.json.code && outputs.lira.code && outputs.ts.code);
+    assert.ok((parseJson(outputs.json.code) as { module: { name: string } }).module.name);
     assert.deepEqual(preview(outputs.lira.code).outputs, outputs, name);
     assert.deepEqual(previewJSON(outputs.json.code, previewTypeScript).outputs, outputs, name);
     const parsed = ts.createSourceFile("example.ts", outputs.ts.code, ts.ScriptTarget.ES2022, true);
-    assert.deepEqual(parsed.parseDiagnostics, []);
+    assert.deepEqual((parsed as ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }).parseDiagnostics, []);
+    assert.ok(outputs.py.code);
     const py = spawnSync("python3", ["-c", 'import ast,sys; ast.parse(sys.stdin.read())'],
       { input: outputs.py.code, encoding: "utf8" });
     assert.equal(py.status, 0, py.stderr);
@@ -59,22 +70,25 @@ test("syntax and unsupported target errors are distinct", () => {
   assert.equal(invalid.issues[0].line, 2);
   assert.equal(invalid.outputs, undefined);
   const namespace = preview('module example\nimport all from "./models" as M');
-  assert.match(namespace.outputs.py.error, /namespace/);
-  assert.match(namespace.outputs.ts.code, /import \* as M/);
-  assert.equal(JSON.parse(namespace.outputs.json.code).body[0].alias, "M");
+  const namespaceOut = outputsOf(namespace);
+  assert.ok(namespaceOut.py.error && namespaceOut.ts.code && namespaceOut.json.code);
+  assert.match(namespaceOut.py.error, /namespace/);
+  assert.match(namespaceOut.ts.code, /import \* as M/);
+  assert.equal((parseJson(namespaceOut.json.code) as { body: { alias: string }[] }).body[0].alias, "M");
 });
 
 test("all DSL examples match the normalized JSON and backend goldens", () => {
   const scripts = new URL("./lira_scripts/shared/", import.meta.url);
-  const files = fs.readdirSync(scripts, {recursive:true}).filter(file => file.endsWith(".lira"));
+  const files = fs.readdirSync(scripts, {recursive:true, encoding:"utf8"}).filter(file => file.endsWith(".lira"));
   assert.equal(files.length, 28);
   for (const file of files) {
     const path = file.replaceAll("\\", "/").slice(0, -5);
     const { issues, outputs } = preview(fs.readFileSync(new URL(file, scripts), "utf8"));
     assert.deepEqual(issues, [], file);
-    const expected = rel => fs.readFileSync(new URL(rel, import.meta.url), "utf8").trimEnd();
+    assert.ok(outputs?.json.code);
+    const expected = (rel: string) => fs.readFileSync(new URL(rel, import.meta.url), "utf8").trimEnd();
     assert.equal(outputs.json.code, expected("./lira_dsl/" + path + ".json"));
-    for (const lang of ["ts", "py"]) {
+    for (const lang of ["ts", "py"] as const) {
       // Only the app harness bootstraps modules named main.
       const golden = expected("./lira_output/" + lang + "/" + path + "." + lang);
       const body = path.endsWith("/main") ? golden.replace(/\n(?:main\(\);|if __name__ == "__main__":\n    main\(\))$/, "").trimEnd() : golden;
@@ -87,16 +101,17 @@ test("loopback server serves the application and only its static dependencies", 
   const server = playgroundServer().listen(0, "127.0.0.1");
   t.after(() => server.close());
   await once(server, "listening");
-  const base = "http://127.0.0.1:" + server.address().port;
+  const address = server.address() as AddressInfo;
+  const base = "http://127.0.0.1:" + address.port;
   const html = await fetch(base);
   assert.equal(html.status, 200);
-  const csp = html.headers.get("content-security-policy");
+  const csp = html.headers.get("content-security-policy") ?? "";
   assert.match(csp, /default-src 'self'/);
   assert.match(csp, /connect-src 'none'/);
   assert.doesNotMatch(csp, /unsafe-eval/);
-  assert.doesNotMatch(fs.readFileSync(new URL("./browser/playground.browser.test.mjs", import.meta.url), "utf8"), /page\.waitForFunction/);
+  assert.doesNotMatch(fs.readFileSync(new URL("./browser/playground.browser.test.mts", import.meta.url), "utf8"), /page\.waitForFunction/);
   const markup = await html.text();
-  assert.equal(markup.match(/type="radio"/g).length, 4);
+  assert.equal(markup.match(/type="radio"/g)?.length, 4);
   assert.match(markup, /<textarea/);
   const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
@@ -105,7 +120,7 @@ test("loopback server serves the application and only its static dependencies", 
   const dir = fs.mkdtempSync(join(tmpdir(), "lira-worker-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const seen = new Set();
-  async function check(url) {
+  async function check(url: string): Promise<void> {
     if (seen.has(url)) return;
     seen.add(url);
     const res = await fetch(url);
@@ -165,24 +180,28 @@ test("loopback server serves the application and only its static dependencies", 
   assert.match(servedHelpers, /export function syntaxOf/);
   assert.equal(servedHelpers.includes(": Node"), false);
   // Execute the actual served modules in isolation from node_modules.
-  const served = path => import(pathToFileURL(join(dir, path)));
-  const { convert: readPython } = await served("api/python.mjs");
+  const served = (path: string) => import(pathToFileURL(join(dir, path)).href);
+  const { convert: readPython } = await served("api/python.mjs") as { convert: typeof import("../api/python.mts").convert };
   const converted = readPython({ from: "py", source: "def ok(x: bool) -> bool: return x" }, { target: "ts" });
   assert.match(converted.files[0].code, /function ok/);
-  const { compileUnit } = await served("tools/bidirectional/compiler.mjs");
+  const { compileUnit } = await served("tools/bidirectional/compiler.mjs") as {
+    compileUnit: (source: string) => { diagnostics: unknown; syntax: unknown };
+  };
   for (const { id, source } of cases) {
     const { diagnostics, syntax } = compileUnit(source);
     assert.deepEqual(syntax, [], id);
     assert.deepEqual(diagnostics, baseline[id], id);
   }
-  const browser = await served("playground/typescript.mjs");
-  const source = preview(examples["Shipping rates"]).outputs.ts.code;
+  const browser = await served("playground/typescript.mjs") as { previewTypeScript: typeof previewTypeScript };
+  const shipping = outputsOf(preview(examples["Shipping rates"]));
+  assert.ok(shipping.ts.code);
+  const source = shipping.ts.code;
   assert.deepEqual(browser.previewTypeScript(source), previewTypeScript(source));
   assert.equal((await fetch(base + "/package.json")).status, 404);
   assert.equal((await fetch(base, { method: "POST" })).status, 404);
   const probe = await fetch(base + "/playground/mts-probe.mjs");
   assert.equal(probe.status, 200);
-  assert.match(probe.headers.get("content-type"), /text\/javascript/);
+  assert.match(probe.headers.get("content-type") ?? "", /text\/javascript/);
   const probeJs = await probe.text();
   assert.match(probeJs, /export const n = 1/);
   assert.equal(probeJs.includes(": number"), false);
@@ -191,14 +210,19 @@ test("loopback server serves the application and only its static dependencies", 
 test("TypeScript and both JSON profiles round-trip through real Lira words", () => {
   const typed = previewTypeScript("function sum(x: number, y: number): number { return x + y }");
   assert.deepEqual(typed.issues, []);
-  assert.match(typed.outputs.lira.code, /define function sum.*\n  return \(x \+ y\)/);
-  assert.match(typed.outputs.py.code, /def sum/);
-  const legacy = preview(typed.outputs.lira.code);
-  assert.equal(legacy.outputs.ts.code, typed.outputs.ts.code);
+  const typedOut = outputsOf(typed);
+  assert.ok(typedOut.lira.code && typedOut.py.code && typedOut.ts.code && typedOut.json.code);
+  assert.match(typedOut.lira.code, /define function sum.*\n  return \(x \+ y\)/);
+  assert.match(typedOut.py.code, /def sum/);
+  const legacy = preview(typedOut.lira.code);
+  const legacyOut = outputsOf(legacy);
+  assert.equal(legacyOut.ts.code, typedOut.ts.code);
   for (const result of [typed, legacy]) {
-    const json = result.outputs.json.code;
+    const resultOut = outputsOf(result);
+    assert.ok(resultOut.json.code);
+    const json = resultOut.json.code;
     assert.deepEqual(previewJSON(json, previewTypeScript).outputs, result.outputs);
-    const ir = JSON.parse(json);
+    const ir = parseJson(json) as { body: Record<string, unknown>[] };
     ir.body[0].extra = true;
     assert.ok(previewJSON(JSON.stringify(ir), previewTypeScript).issues.length);
   }
@@ -208,31 +232,43 @@ test("TypeScript and both JSON profiles round-trip through real Lira words", () 
 });
 
 test("input diagnostics and independent target limits are visible", () => {
-  const shipping = preview(examples["Shipping rates"]);
-  const imported = previewTypeScript(shipping.outputs.ts.code);
-  assert.equal(imported.outputs.lira.code, shipping.outputs.lira.code);
-  assert.match(imported.outputs.lira.code, /call shippingCost/);
+  const shipping = outputsOf(preview(examples["Shipping rates"]));
+  assert.ok(shipping.ts.code && shipping.lira.code && shipping.py.code);
+  const imported = previewTypeScript(shipping.ts.code);
+  const importedOut = outputsOf(imported);
+  assert.equal(importedOut.lira.code, shipping.lira.code);
+  assert.ok(importedOut.lira.code);
+  assert.match(importedOut.lira.code, /call shippingCost/);
   // Shipping rates is typed Lira, so its TS also reaches Python via Lira (LIRA-51).
-  assert.equal(imported.outputs.py.code, shipping.outputs.py.code);
+  assert.equal(importedOut.py.code, shipping.py.code);
   const incomplete = previewTypeScript("function f() { return missing }");
+  assert.ok(incomplete.diagnostics?.[0]);
   assert.match(incomplete.diagnostics[0].message, /TS2304/);
-  assert.match(incomplete.outputs.lira.error, /Undeclared name missing/);
-  assert.match(previewTypeScript("function f(x) { return x }").outputs.lira.error, /explicit parameter and field types/);
-  assert.ok(incomplete.outputs.ts.code);
-  assert.ok(incomplete.outputs.json.code);
+  const incompleteOut = outputsOf(incomplete);
+  assert.ok(incompleteOut.lira.error);
+  assert.match(incompleteOut.lira.error, /Undeclared name missing/);
+  const untyped = outputsOf(previewTypeScript("function f(x) { return x }"));
+  assert.ok(untyped.lira.error);
+  assert.match(untyped.lira.error, /explicit parameter and field types/);
+  assert.ok(incompleteOut.ts.code);
+  assert.ok(incompleteOut.json.code);
   assert.match(previewTypeScript("function {").issues[0].message, /TS\d+/);
   // LIRA-51: the TS backend's own for-of and throw now read back as the same Lira.
-  for (const name of ["List total", "Input validation"]) {
-    const lira = preview(examples[name]).outputs;
-    assert.equal(previewTypeScript(lira.ts.code).outputs.lira.code, lira.lira.code);
+  for (const name of ["List total", "Input validation"] as const) {
+    const lira = outputsOf(preview(examples[name]));
+    assert.ok(lira.ts.code && lira.lira.code);
+    assert.equal(outputsOf(previewTypeScript(lira.ts.code)).lira.code, lira.lira.code);
   }
   const unsupported = previewTypeScript("function f(xs: number[]): number {\n  let total = 0\n  do total = total + 1; while (total < 3)\n  return total\n}");
   // D059: the loop stays opaque. TypeScript keeps it; Lira and Python are
   // refused at the loop's own source range.
   assert.deepEqual(unsupported.issues, []);
-  assert.match(unsupported.outputs.ts.code, /\n  do total = total \+ 1; while \(total < 3\)\n/);
-  for (const target of ["lira", "py"]) {
-    const refusal = unsupported.outputs[target].issues.find(i => i.keyword === "ts.syntax.DoStatement");
+  const unsupportedOut = outputsOf(unsupported);
+  assert.ok(unsupportedOut.ts.code);
+  assert.match(unsupportedOut.ts.code, /\n  do total = total \+ 1; while \(total < 3\)\n/);
+  for (const target of ["lira", "py"] as const) {
+    const refusal = unsupportedOut[target].issues?.find(i => "keyword" in i && i.keyword === "ts.syntax.DoStatement") as { line?: number; column?: number; path?: string } | undefined;
+    assert.ok(refusal);
     assert.equal(refusal.line, 3);
     assert.equal(refusal.column, 3);
     assert.equal(refusal.path, "/body/0/body/1");
@@ -243,53 +279,61 @@ test("input diagnostics and independent target limits are visible", () => {
 test("the vocabulary strip lists distinct Lira words in reading order", () => {
   const text = 'module demo\n# throw\ndefine function greet() -> string\n  return "if else return"';
   assert.deepEqual(usedKeywords(text), ["module", "define", "function", "string", "return"]);
-  assert.ok(usedKeywords(preview(examples["Shipping rates"]).outputs.lira.code).includes("call"));
+  const shippingLira = outputsOf(preview(examples["Shipping rates"])).lira.code;
+  assert.ok(shippingLira);
+  assert.ok(usedKeywords(shippingLira).includes("call"));
 });
 
 test("playground summaries, generated files and target issues match CLI output", () => {
-  const cases = [
+  const additionJson = outputsOf(preview(examples.Addition)).json.code;
+  assert.ok(additionJson);
+  const rows: [string, string, string][] = [
     ["lira", examples.Addition, "ts"],
     ["ts", "function greet(s) {return s}", "py"],
     ["ts", "function greet(s: string): string {return s}", "py-ok"],
     ["ts", "function greet(s: string) {return s}", "py-ok"],
-    ["json", preview(examples.Addition).outputs.json.code, "description"],
+    ["json", additionJson, "description"],
   ];
-  for (const [from, input, target] of cases) {
+  for (const [from, input, target] of rows) {
     const ui = from === "ts" ? previewTypeScript(input)
       : from === "json" ? previewJSON(input, previewTypeScript) : preview(input);
+    const uiOut = outputsOf(ui);
     const run = spawnSync(process.execPath, ["tools/lira.mts", "convert", "-", "--from", from, "--target", target.slice(0, 2) === "py" ? "py" : target],
       { input, encoding: "utf8" });
     if (target === "py-ok") {
       assert.equal(run.status, 0, run.stderr);
-      assert.equal(run.stdout.trimEnd(), ui.outputs.py.code.trimEnd());
+      assert.ok(uiOut.py.code);
+      assert.equal(run.stdout.trimEnd(), uiOut.py.code.trimEnd());
     } else if (target === "py") {
       assert.equal(run.status, 1);
-      const reported = JSON.parse(run.stderr);
-      assert.deepEqual(reported.filter(i => i.blocking), ui.outputs.py.issues);
+      const reported = parseJson(run.stderr) as { blocking: boolean; tsCode?: number }[];
+      assert.deepEqual(reported.filter(i => i.blocking), uiOut.py.issues);
       assert.deepEqual(reported.filter(i => !i.blocking).map(i => i.tsCode), [7006]);
       assert.equal(run.stdout, "");
     } else {
       assert.equal(run.status, 0, run.stderr);
-      assert.equal(run.stdout.trimEnd(), target === "description" ? ui.description : ui.outputs[target].code);
+      assert.equal(run.stdout.trimEnd(), target === "description" ? ui.description : uiOut[target].code);
     }
   }
 });
 
 test("the page itself never loads an optional parser", () => {
-  const seen = new Set();
-  (function visit(url) {
+  const seen = new Set<string>();
+  (function visit(url: URL) {
     if (seen.has(url.pathname)) return;
     seen.add(url.pathname);
     // Static imports only: the worker loads its parser with import().
     const { statements } = ts.createSourceFile(url.pathname, fs.readFileSync(url, "utf8"), ts.ScriptTarget.Latest);
-    for (const { moduleSpecifier } of statements) {
-      if (!moduleSpecifier) continue;
+    for (const statement of statements) {
+      if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
+      const moduleSpecifier = statement.moduleSpecifier;
+      if (!moduleSpecifier || !ts.isStringLiteral(moduleSpecifier)) continue;
       const ref = moduleSpecifier.text;
       assert.match(ref, /^\.{1,2}\//, url.pathname + " imports " + ref);
       visit(new URL(ref, url));
     }
   })(new URL("../playground/app.mts", import.meta.url));
-  const loaded = name => [...seen].some(path => path.endsWith(name));
+  const loaded = (name: string) => [...seen].some(path => path.endsWith(name));
   assert.ok(loaded("/api/plugin-host.mts") || loaded("/api/plugin-host.mjs"));
   for (const name of ["/api/typescript.mjs", "/api/python.mts", "/bidirectional/import.mjs", "/bidirectional/python.mts", "/bidirectional/platform.mts"]) assert.equal(loaded(name), false, name);
 });

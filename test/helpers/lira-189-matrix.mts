@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { cases, projects, jsonCases } from "../fixtures/lira-189-matrix-cases.mjs";
+import { cases, projects, jsonCases } from "../fixtures/lira-189-matrix-cases.mts";
 import type { Input, NativeCompilerOptions, NativeImports, Project, Result } from "../../api/typescript.mts";
 import type { ScopedResult } from "../../api/plugin.mts";
 
@@ -50,7 +50,7 @@ export async function collectMatrix(root: string) {
       legacy: graph(legacyGenerated), virtual: virtual(generated) };
   });
   const jsons = jsonCases.map(c => {
-    let text = c.text;
+    let text = c.text ?? "";
     if (c.nativeSource) {
       const f = convert({ from: "ts", source: c.nativeSource }, { target: "json" }).files[0];
       if (!f) throw Error("Missing versioned migration control");

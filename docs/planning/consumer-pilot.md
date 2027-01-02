@@ -63,7 +63,7 @@ Files convertible to lira: 0/7
 
 ## Recognizer catalog per release (LIRA-76)
 
-The catalog in `test/consumers/recognizer-catalog.json` (156 snippets from Recognizer's feature asks) is measured with `node test/consumers/recognizer-coverage.mjs`. "Strict" counts snippets that convert to Lira without blocking issues; "externals" assumes names defined elsewhere (LIRA-85). "Opaque" counts IR nodes the TypeScript reader keeps as source text.
+The catalog in `test/consumers/recognizer-catalog.json` (156 snippets from Recognizer's feature asks) is measured with `node test/consumers/recognizer-coverage.mts`. "Strict" counts snippets that convert to Lira without blocking issues; "externals" assumes names defined elsewhere (LIRA-85). "Opaque" counts IR nodes the TypeScript reader keeps as source text.
 
 | State | Strict | With externals | Snippets with opaque nodes | Opaque nodes |
 |---|---|---|---|---|

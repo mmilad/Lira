@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { roundTrip, compareNativeImports } from '../api/typescript.mts';
 import { importTypeScript } from './bidirectional/import.mts';
 import { measureProject } from './ts_project_gate.mjs';
-import { closedProjects, negativeProjects } from '../test/fixtures/typescript-closed-projects.mjs';
+import { closedProjects, negativeProjects } from '../test/fixtures/typescript-closed-projects.mts';
 
 // Native evidence is run on the literal explicit map, independently of
 // measureProject's virtual graph identity and canonical diagnostics verdict.

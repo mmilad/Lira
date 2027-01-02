@@ -15,7 +15,7 @@ npm pack --dry-run
 npm pack
 ```
 
-The [package check](../../test/package.test.mjs) creates fresh directories outside the project. It compares dry-run and actual manifests and runs the installed CLI from those directories. The JS consumer omits optional dependencies. The strict TypeScript consumer uses the full installation. Both compare generated code and diagnostics for the same valid and invalid Lira inputs. Only the fixed test program runs. For interactive checks see the [browser instructions](../../README.md#local-playground).
+The [package check](../../test/package.test.mts) creates fresh directories outside the project. It compares dry-run and actual manifests and runs the installed CLI from those directories. The JS consumer omits optional dependencies. The strict TypeScript consumer uses the full installation. Both compare generated code and diagnostics for the same valid and invalid Lira inputs. Only the fixed test program runs. For interactive checks see the [browser instructions](../../README.md#local-playground).
 
 ## Evidence
 

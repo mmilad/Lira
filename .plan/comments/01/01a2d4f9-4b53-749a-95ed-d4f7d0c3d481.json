@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4f9-4b53-749a-95ed-d4f7d0c3d481",
+  "ticketId": "01a2d4e1-571d-7f57-b89d-4ea4a9bfceb7",
+  "body": "Merged to ts-source as a32c3c9 via PR #535. GitHub Actions Tests workflow runs npm ci, typecheck, npm test and test:package on pull requests to ts-source and develop. Offline package-test cache specs are derived from package-lock.json.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:57:17.267Z"
+}

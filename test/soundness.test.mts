@@ -13,9 +13,9 @@ import ts from "typescript";
 import { convert } from "@mmilad/lira";
 
 const root = fileURLToPath(new URL("./soundness/", import.meta.url));
-const files = dir => readdirSync(path.join(root, dir)).filter(f => f.endsWith(".lira")).sort();
+const files = (dir: string) => readdirSync(path.join(root, dir)).filter(f => f.endsWith(".lira")).sort();
 
-function run(bin, args) {
+function run(bin: string, args: string[]): string {
   const result = spawnSync(bin, args, { encoding: "utf8", timeout: 10000 });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout;
@@ -65,7 +65,7 @@ for (const name of files("reject")) {
     const codes = result.issues.filter(i => i.blocking).map(i => i.code);
     assert.ok(codes.includes(expected), `expected ${expected}, got ${codes.join(", ")}`);
     for (const issue of result.issues) {
-      assert.ok(issue.line >= 1, `issue ${issue.code} should carry a line`);
+      assert.ok(issue.line !== undefined && issue.line >= 1, `issue ${issue.code} should carry a line`);
     }
   });
 }

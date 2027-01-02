@@ -6,9 +6,10 @@ import { dirname, basename, join, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { emitPackage } from "../tools/emit-package.mts";
+import { parseJson } from "./helpers/test-types.mts";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
-const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
+const sha=(bytes: NodeJS.ArrayBufferView | string)=>createHash("sha256").update(bytes).digest("hex");
 const exactNode="v24.22.3", exactDeno="2.9.10", exactCompiler="5.9.3";
 const npm=process.env.npm_execpath;
 const requestedDeno=process.argv[2], expectedCommit=process.argv[3];
@@ -16,7 +17,7 @@ assert.equal(process.argv.length,4,"Supply an explicit absolute path to the offi
 assert.match(expectedCommit,/^[a-f0-9]{40}$/,"Expected exact Git commit SHA.");
 assert.equal(process.version,exactNode,"Use the pinned Node runtime for this conformance run.");
 assert.ok(npm&&isAbsolute(npm)&&statSync(npm).isFile(),"Use npm run test:sdk-conformance.");
-assert.ok(isAbsolute(requestedDeno)&&/^(deno|deno\.exe)$/i.test(basename(requestedDeno)),"Expected explicit Deno executable path.");
+assert.ok(requestedDeno && isAbsolute(requestedDeno)&&/^(deno|deno\.exe)$/i.test(basename(requestedDeno)),"Expected explicit Deno executable path.");
 const deno=realpathSync(requestedDeno);
 assert.ok(statSync(deno).isFile(),"Missing actual Deno executable; conformance is pending, not passed.");
 const denoBinarySHA256=sha(readFileSync(deno));
@@ -27,19 +28,19 @@ if(process.platform==="win32"&&process.arch==="x64")assert.equal(denoBinarySHA25
 const base=realpathSync(tmpdir()), work=mkdtempSync(join(base,"lira-sdk-conformance-"));
 const fixtures=join(root,"test","sdk-conformance");
 const consumer=join(work,"consumer"), compiler=join(work,"compiler"), emptyPath=join(work,"empty-path"), denoCache=join(work,"deno-cache");
-const npmEnv={...process.env,NODE_PATH:"",npm_config_offline:"true",npm_config_ignore_scripts:"true",npm_config_audit:"false",npm_config_fund:"false"};
+const npmEnv: NodeJS.ProcessEnv={...process.env,NODE_PATH:"",npm_config_offline:"true",npm_config_ignore_scripts:"true",npm_config_audit:"false",npm_config_fund:"false"};
 delete npmEnv.NODE_OPTIONS;
-const denoEnv={PATH:emptyPath,DENO_DIR:denoCache,DENO_NO_UPDATE_CHECK:"1",NO_COLOR:"1",TMP:work,TEMP:work,TMPDIR:work};
+const denoEnv: NodeJS.ProcessEnv={PATH:emptyPath,DENO_DIR:denoCache,DENO_NO_UPDATE_CHECK:"1",NO_COLOR:"1",TMP:work,TEMP:work,TMPDIR:work};
 for(const name of ["SystemRoot","SYSTEMROOT","WINDIR","USERPROFILE","HOME","APPDATA","LOCALAPPDATA"])if(process.env[name])denoEnv[name]=process.env[name];
-const run=(exe,args,cwd,env)=>{
+const run=(exe: string,args: string[],cwd: string,env: NodeJS.ProcessEnv)=>{
   const r=spawnSync(exe,args,{cwd,env,encoding:"utf8",windowsHide:true,timeout:120000,maxBuffer:4*1024*1024});
   if(r.error||r.status!==0||r.signal)throw Error(`Command failed: ${basename(exe)} ${args[0]} (status ${r.status}): ${r.error?.message??""}\n${r.stdout??""}\n${r.stderr??""}`);
   return r.stdout.trim();
 };
-const npmRun=(cwd,...args)=>run(process.execPath,[npm,...args],cwd,npmEnv);
-const denoRun=(...args)=>run(deno,args,consumer,denoEnv);
-const readJson=path=>JSON.parse(readFileSync(path,"utf8"));
-const git=(...args)=>run("git",args,root,npmEnv);
+const npmRun=(cwd: string,...args: string[])=>run(process.execPath,[npm,...args],cwd,npmEnv);
+const denoRun=(...args: string[])=>run(deno,args,consumer,denoEnv);
+const readJson=(path: string)=>parseJson(readFileSync(path,"utf8"));
+const git=(...args: string[])=>run("git",args,root,npmEnv);
 function checkedTree(){
   assert.equal(git("rev-parse","HEAD"),expectedCommit,"HEAD moved or wrong candidate.");
   assert.equal(git("status","--porcelain=v1","--untracked-files=all"),"","Expected a clean checkout.");
@@ -54,7 +55,7 @@ try {
   assert.match(version,new RegExp("^deno "+exactDeno.replaceAll(".","\\.")+"(?: |$)","m"));
   assert.match(version,/^typescript 6\.0\.3$/m);
   const stage=emitPackage();
-  const pkg=JSON.parse(npmRun(stage,"pack","--json","--ignore-scripts","--pack-destination",work))[0];
+  const pkg=(parseJson(npmRun(stage,"pack","--json","--ignore-scripts","--pack-destination",work)) as { filename: string; files: { path: string }[]; entryCount: number; integrity: string; version: string }[])[0];
   const tarball=join(work,pkg.filename);
   assert.equal(dirname(tarball),work);
   const bytes=readFileSync(tarball);
@@ -68,12 +69,12 @@ try {
   npmRun(consumer,"install","--offline","--ignore-scripts","--no-audit","--no-fund","--omit=optional",tarball);
   npmRun(compiler,"install","--offline","--ignore-scripts","--no-audit","--no-fund","--save-exact","typescript@"+exactCompiler);
   const installed=join(consumer,"node_modules","@mmilad","lira");
-  const metadata=readJson(join(installed,"package.json"));
+  const metadata=readJson(join(installed,"package.json")) as { name: string; version: string; exports: Record<string, { import: string; types: string }> };
   assert.equal(metadata.name,"@mmilad/lira");assert.equal(metadata.version,pkg.version);
   assert.equal(metadata.exports["./plugin"].import,"./api/plugin.mjs");
   assert.equal(metadata.exports["./plugin"].types,"./api/plugin.d.mts");
   for(const name of ["typescript","@lezer/python"])assert(!existsSync(join(consumer,"node_modules",name)),"Portable install loaded an optional parser");
-  assert.equal(readJson(join(consumer,"package-lock.json")).packages["node_modules/@mmilad/lira"].integrity,integrity,"Installed tarball integrity differs");
+  assert.equal((readJson(join(consumer,"package-lock.json")) as { packages: Record<string, { integrity: string }> }).packages["node_modules/@mmilad/lira"].integrity,integrity,"Installed tarball integrity differs");
   for(const name of ["writer.mts","consumer.mts","permissions.mts","branch-consumer.mts","locals-consumer.mts","calls-consumer.mts"]) copyFileSync(join(fixtures,name),join(consumer,name));
   writeFileSync(join(consumer,"deno.json"),JSON.stringify({nodeModulesDir:"manual",compilerOptions:{strict:true}}));
   const tsc=join(compiler,"node_modules","typescript","bin","tsc");
@@ -83,7 +84,7 @@ try {
   const imports=["--cached-only","--no-remote","--node-modules-dir=manual","--config","deno.json"];
   denoRun("check",...imports,"consumer.mts","branch-consumer.mts","locals-consumer.mts","calls-consumer.mts","permissions.mts");
   const denied=["--no-prompt","--deny-run","--deny-net","--deny-write","--deny-read","--deny-env","--deny-ffi","--deny-sys"];
-  const permissions=JSON.parse(denoRun("run",...imports,...denied,"permissions.mts"));
+  const permissions=parseJson(denoRun("run",...imports,...denied,"permissions.mts")) as { deno: string; permissions: Record<string, string> };
   assert.equal(permissions.deno,exactDeno);
   assert.deepEqual(permissions.permissions,{run:"denied",net:"denied",write:"denied",read:"denied",env:"denied",ffi:"denied",sys:"denied"});
   const denoOut=denoRun("run",...imports,...denied,"consumer.mts");
@@ -91,16 +92,16 @@ try {
   // LIRA-208: the second contract revision, with its own output and digest.
   const branchOut=run(process.execPath,["branch-consumer.mts"],consumer,npmEnv);
   assert.equal(denoRun("run",...imports,...denied,"branch-consumer.mts"),branchOut,"Actual Node and Deno branch consumer outputs differ");
-  assert.deepEqual(JSON.parse(branchOut).contracts,["lira.portable.v1.r1","lira.portable.v1.r2"]);
+  assert.deepEqual((parseJson(branchOut) as { contracts: string[] }).contracts,["lira.portable.v1.r1","lira.portable.v1.r2"]);
   const localsOut=run(process.execPath,["locals-consumer.mts"],consumer,npmEnv);
   assert.equal(denoRun("run",...imports,...denied,"locals-consumer.mts"),localsOut,"Actual Node and Deno locals consumer outputs differ");
-  assert.equal(JSON.parse(localsOut).contract,"lira.portable.v1.r3");
+  assert.equal((parseJson(localsOut) as { contract: string }).contract,"lira.portable.v1.r3");
   const callsOut=run(process.execPath,["calls-consumer.mts"],consumer,npmEnv);
   assert.equal(denoRun("run",...imports,...denied,"calls-consumer.mts"),callsOut,"Actual Node and Deno calls consumer outputs differ");
-  assert.equal(JSON.parse(callsOut).contract,"lira.portable.v1.r4");
+  assert.equal((parseJson(callsOut) as { contract: string }).contract,"lira.portable.v1.r4");
   for(const name of ["typescript","@lezer/python"])assert(!existsSync(join(consumer,"node_modules",name)),"Deno installed an optional parser");
   assert.equal(checkedTree(),tree,"Repository tree changed during conformance.");
-  const result=JSON.parse(nodeOut);
+  const result=parseJson(nodeOut) as { contract: string; hooks: { checks: number; emits: number } };
   assert.equal(result.contract,"lira.portable.v1.r1");assert.deepEqual(result.hooks,{checks:3,emits:2});
   // LIRA-189 supplemental native consumer, separate install and permission
   // boundary. The original portable install, seven denials, output bytes
@@ -111,13 +112,13 @@ try {
   npmRun(native,"install","--offline","--ignore-scripts","--no-audit","--no-fund","--omit=optional","--save-exact",tarball,"typescript@"+exactCompiler);
   assert.ok(existsSync(join(native,"node_modules","typescript","lib","typescript.js")));
   assert(!existsSync(join(native,"node_modules","@lezer/python")),"Native TS consumer loaded Python parser");
-  assert.equal(readJson(join(native,"package-lock.json")).packages["node_modules/@mmilad/lira"].integrity,integrity);
+  assert.equal((readJson(join(native,"package-lock.json")) as { packages: Record<string, { integrity: string }> }).packages["node_modules/@mmilad/lira"].integrity,integrity);
   for(const name of ["native-consumer.mts","native-permissions.mts"]) copyFileSync(join(fixtures,name),join(native,name));
   writeFileSync(join(native,"deno.json"),JSON.stringify({nodeModulesDir:"manual",compilerOptions:{strict:true}}));
   run(process.execPath,[tsc,"--strict","--noEmit","--module","NodeNext","--target","ES2022","native-consumer.mts"],native,npmEnv);
   const nativeNodeOut=run(process.execPath,["native-consumer.mts"],native,npmEnv);
   const nativeEnv={...denoEnv,DENO_DIR:nativeCache};
-  const nativeDeno=(...args)=>run(deno,args,native,nativeEnv);
+  const nativeDeno=(...args: string[])=>run(deno,args,native,nativeEnv);
   nativeDeno("check",...imports,"native-consumer.mts","native-permissions.mts");
   const lib=join(native,"node_modules","typescript","lib");
   // TypeScript 5.9.3 reads these watch/debug environment names on import.
@@ -127,14 +128,17 @@ try {
     ...["POLLINGINTERVAL","POLLINGCHUNKSIZE","UNCHANGEDPOLLTHRESHOLDS"].flatMap(key=>["LOW","MEDIUM","HIGH"].map(level=>`TSC_WATCH_${key}_${level}`))];
   assert.ok(compilerEnv.every(key=>!Object.hasOwn(nativeEnv,key)));
   const nativeRestrictions=["--no-prompt","--deny-run","--deny-net","--deny-write","--allow-read="+lib,"--allow-env="+compilerEnv.join(","),"--deny-ffi","--deny-sys"];
-  const nativePermissions=JSON.parse(nativeDeno("run",...imports,...nativeRestrictions,"native-permissions.mts",lib,...compilerEnv));
+  const nativePermissions=parseJson(nativeDeno("run",...imports,...nativeRestrictions,"native-permissions.mts",lib,...compilerEnv)) as {
+    compilerRead: string; denied: Record<string, string>; compilerEnv: { variable: string; state: string; unset: boolean }[];
+    outsideRead: boolean; outsideEnv: boolean;
+  };
   assert.equal(nativePermissions.compilerRead,"granted");
   assert.deepEqual(nativePermissions.denied,{run:"denied",net:"denied",write:"denied",ffi:"denied",sys:"denied"});
   assert.deepEqual(nativePermissions.compilerEnv,compilerEnv.map(variable=>({variable,state:"granted",unset:true})));
   assert.equal(nativePermissions.outsideRead,false);assert.equal(nativePermissions.outsideEnv,false);
   const nativeDenoOut=nativeDeno("run",...imports,...nativeRestrictions,"native-consumer.mts");
   assert.equal(nativeDenoOut,nativeNodeOut,"Actual Node and Deno native SDK results differ");
-  assert.equal(JSON.parse(nativeNodeOut).hooks,0);
+  assert.equal((parseJson(nativeNodeOut) as { hooks: number }).hooks,0);
   assert.equal(checkedTree(),tree);
   console.log(JSON.stringify({kind:"local-installed-sdk-conformance",status:"passed",commit:expectedCommit,tree,node:process.version,tsc:exactCompiler,deno:version,
     denoBinarySHA256, package:{name:metadata.name,version:metadata.version,files:pkg.entryCount,integrity,tarballSHA256:sha(bytes),optionalParsersInstalled:false},
@@ -149,7 +153,7 @@ try {
 } finally {
   // Only remove the fresh verified temporary directory created by this run.
   const actual=realpathSync(work);
-  const comparable=p=>process.platform==="win32"?p.toLowerCase():p;
+  const comparable=(p: string)=>process.platform==="win32"?p.toLowerCase():p;
   assert.equal(comparable(dirname(actual)),comparable(base));
   assert.ok(basename(actual).startsWith("lira-sdk-conformance-"));
   assert.equal(comparable(resolve(work)),comparable(actual));

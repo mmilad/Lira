@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4fd-389a-7486-8f9b-494472598411",
+  "ticketId": "01a2d4c1-c2d5-7a1f-b359-57027391924e",
+  "body": "Converted unpinned root, review, browser, consumer and fixture tests to strict .mts. Scripts and concept navigation now select the new extensions. Pinned fixtures remain .mjs. Typecheck is green; full suite pending.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T06:01:34.618Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4f9-4fbd-7ad7-b79a-248354d2730c",
+  "ticketId": "01a2d4c1-c2d5-7a1f-b359-57027391924e",
+  "body": "Team handoff | implement | Claude | pending review | next: convert unpinned root, review, browser, consumer and fixture tests to strict .mts\nBranch lira-398/root-review-browser-tests from ts-source a32c3c9 | starting conversion | checks pending | pinned fixtures stay .mjs",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:57:18.397Z"
+}
