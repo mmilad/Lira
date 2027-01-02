@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4e1-571d-7f57-b89d-4ea4a9bfceb7",
+  "number": 404,
+  "title": "Add pull-request test workflow",
+  "kind": "task",
+  "description": "# Before\nPull requests only run the branch-name check. A green check does not run typecheck or tests.\n\n# After\nA small GitHub Actions workflow runs on pull_request to ts-source and develop with Node 24: npm ci, npm run typecheck, npm test, and npm run test:package. test:browser stays excluded unless it can run headless in CI without flakiness.\n\n# Why\nLead decision 2027-01-02 before LIRA-398.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "why": "Lead 2027-01-02: the only GitHub check is the branch-name job, so CI green does not prove tests ran.",
+  "acceptance": [
+    {
+      "text": "workflow runs on pull_request to ts-source and develop",
+      "met": false
+    },
+    {
+      "text": "Node 24",
+      "met": false
+    },
+    {
+      "text": "npm ci, typecheck, npm test, test:package",
+      "met": false
+    },
+    {
+      "text": "no test behavior change",
+      "met": false
+    },
+    {
+      "text": "browser exclusion documented if not run",
+      "met": false
+    }
+  ],
+  "files": [
+    ".github/workflows"
+  ],
+  "size": "s",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T05:31:07.421Z",
+  "updatedAt": "2027-01-02T05:31:21.806Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-02T05:31:21.624Z",
+    "expiresAt": "2027-01-02T06:31:21.624Z"
+  }
+}

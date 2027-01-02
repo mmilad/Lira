@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4e1-8bbe-7195-b0b1-db63d4729cd5",
+  "ticketId": "01a2d4c1-a699-7394-82f8-f6f3d644fb91",
+  "body": "Merged to ts-source as 33e08f5 via PR #534. Test helpers are strict .mts. typecheck, npm test and test:package passed on 104f173.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:31:20.894Z"
+}
