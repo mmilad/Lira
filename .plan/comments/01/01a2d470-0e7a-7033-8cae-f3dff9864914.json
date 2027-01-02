@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d470-0e7a-7033-8cae-f3dff9864914",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-388 / 348c compatibility shims, logic-free:\n16. tools/symbols.mjs — re-export of symbols.mts. Pinned fixture test/api/parameter-property-structured.test.mjs blob 0dc8361e4308184ddd96fe562c8d0883eb78574f still imports this path.\n17. tools/lira_keyword_dsl.mjs — CLI and re-export of lira_keyword_dsl.mts. The verification manifest pins `node tools/lira_keyword_dsl.mjs check`, and pinned fixture test/bidirectional/core.test.mjs still imports this path.\n18. tools/lira_registry_check.mjs — CLI of lira_registry_check.mts. The verification manifest pins `node tools/lira_registry_check.mjs`.\n19. tools/lira_registry.mjs — re-export of lira_registry.mts. playground/editor.mjs still imports this path, and test/playground.test.mjs loads that editor under Node.\n20. tools/lira_registry_runtime.mjs — re-export of lira_registry_runtime.mts. playground/editor.mjs still imports this path.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T03:27:23.258Z"
+}
