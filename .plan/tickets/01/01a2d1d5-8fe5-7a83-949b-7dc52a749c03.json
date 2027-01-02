@@ -5,7 +5,7 @@
   "title": "Split keyword traversal from registry and target blockers",
   "kind": "task",
   "description": "# Before\nOne module walks IR for keywords and computes per-target blockers.\n\n# After\nSplit walk from policy/report, or KEEP if they share one table by necessity.\n\n# Why\nDot domain audit candidate.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -26,5 +26,10 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:23.877Z",
-  "updatedAt": "2027-01-01T15:19:23.877Z"
+  "updatedAt": "2027-01-02T00:56:53.393Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-02T00:56:53.183Z",
+    "expiresAt": "2027-01-02T01:56:53.183Z"
+  }
 }

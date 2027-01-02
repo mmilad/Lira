@@ -7,7 +7,7 @@ import { equalData } from "../tools/bidirectional/equal.mjs";
 import { strictExpressionCandidate, hasNativeRegex, hasNativeBigint, hasNativeCatchPattern, checkedTypeScriptReaderOptions, hasNativeAsyncGenerator, hasNativeDestructuringAssign, hasNativeInstantiation, hasNativeConstGeneric, hasNativeDefaultClass, hasNativeDefaultFunction, hasNativeForAwait, hasNativeDoWhile, hasNativeForIn, hasNativeSwitch, hasNativeAnyCatch, hasNativeUnknownCatch, hasNativeClassExtends, hasNativeClassImplements, hasNativeSignedLiteral, lowerNativeSignedNumbers } from "../tools/bidirectional/native-projections.mjs";
 import { describe, operations, expressionTypes } from "../tools/bidirectional/inspect.mjs";
 import { issue, outputIssue } from "../tools/bidirectional/issues.mjs";
-import { keywordReport } from "../tools/keywords.mjs";
+import { keywordReport } from "../tools/keywords.mts";
 import { emitTypeScript, traceEmission, hasNativeDeclarationProjection } from "../tools/emitters.mts";
 import { checkBindings } from "../tools/lira_semantics.mts";
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.11",
+  "version": "concepts-1.12",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -1262,7 +1262,9 @@
       "tools/project-declarations.mts",
       "tools/project-exports.mts",
       "tools/project-links.mts",
-      "tools/keywords.mjs",
+      "tools/keywords.mts",
+      "tools/keywords-walk.mts",
+      "tools/keywords-policy.mts",
       "api/conversion.mts",
       "tools/bidirectional/project-map-admission.mjs"
     ],
@@ -1311,10 +1313,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.10",
-    "digest": "3556538981b218cf1946d006c9b4513fed898302b27344fabc6c70f3e5025edf",
-    "commit": "52463e327d1fe828be81d18a38ac48d1314a26d6",
-    "change": "ownership-only; project.mjs and native-project.mjs split internally into strict modules, no variant or profile changes",
+    "version": "concepts-1.11",
+    "digest": "f0733132174e73ec4110360c818830ee11eb70e242a978f6ca74e9399ec58bf6",
+    "commit": "7a72a17034251c27594d70038b8e27822dad0cdd",
+    "change": "ownership-only; keywords.mjs split into IR traversal and target-blocker policy, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }

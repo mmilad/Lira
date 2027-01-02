@@ -5,9 +5,11 @@
   "title": "Keep virtual project resolution separate from native compiler comparison",
   "kind": "task",
   "description": "# Before\nproject.mjs (803) is virtual resolution. native-project.mjs (873) is compiler comparison and proof replay.\n\n# After\nKEEP the pair as separate owners. SPLIT each file internally. project.mjs: declaration resolution, export scanning including the opaque tokenizer, and resolveProject orchestration. native-project.mjs: virtual compiler host and input checks, compareNativeImports, and internal row proof/replay. Each resulting module is about 400 lines or less.\n\n# Why\nLead review of #513: separate owners can still be split internally. Neither file is a frozen gate blob.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1d5-2bb1-75ec-8809-0f2bee195391",
   "why": "project.mjs (~803) is virtual resolution/graph; native-project.mjs (~873) is compiler comparison and proof replay.",
@@ -27,10 +29,7 @@
   ],
   "size": "m",
   "createdAt": "2027-01-01T15:19:19.644Z",
-  "updatedAt": "2027-01-02T00:32:35.383Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T00:32:35.187Z",
-    "expiresAt": "2027-01-02T01:32:35.187Z"
-  }
+  "updatedAt": "2027-01-02T01:06:34.475Z",
+  "assignee": null,
+  "completedAt": "2027-01-02T01:06:19.365Z"
 }
