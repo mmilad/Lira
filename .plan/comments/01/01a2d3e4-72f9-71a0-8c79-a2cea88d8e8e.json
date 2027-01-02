@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3e4-72f9-71a0-8c79-a2cea88d8e8e",
+  "ticketId": "01a2d1d5-7f5c-712c-bb87-5946f7ed6f6b",
+  "body": "LIRA-360 implementation on lira-360/project-split at a5a3520, PR #519 against ts-source. project.mts keeps virtual resolveProject. native-project.mts keeps compiler comparison and proof replay. Each owner is split into strict modules under 400 lines. native-project.mjs stays as a compatibility re-export for the pinned native-imports fixture. concepts-1.11. npm run typecheck, npm test and npm run test:package passed on 7a72a17. Do not merge.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T00:54:53.945Z"
+}
