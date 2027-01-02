@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.9",
+  "version": "concepts-1.10",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -309,7 +309,15 @@
       "description": "declarations and scope",
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
-        "tools/lira_semantics.mjs",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "tools/bidirectional/import.mts",
         "tools/bidirectional/reader-bindings.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
@@ -321,7 +329,15 @@
       "description": "patterns",
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
-        "tools/lira_semantics.mjs",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "tools/bidirectional/import.mts",
         "tools/bidirectional/reader-bindings.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
@@ -333,7 +349,15 @@
       "description": "assignment and lifetime",
       "currentOwners": [
         "tools/bidirectional/binding-leaves.mjs",
-        "tools/lira_semantics.mjs",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "tools/bidirectional/import.mts",
         "tools/bidirectional/reader-bindings.mts",
         "tools/bidirectional/ts-lexical-evidence.mjs"
@@ -523,7 +547,15 @@
       "description": "class members",
       "currentOwners": [
         "tools/bidirectional/import.mts",
-        "tools/lira_semantics.mjs",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs",
         "tools/bidirectional/ts-lexical-evidence.mjs"
@@ -535,7 +567,15 @@
       "description": "inheritance and generics",
       "currentOwners": [
         "tools/bidirectional/import.mts",
-        "tools/lira_semantics.mjs",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/ts-type-spelling.mjs"
       ]
@@ -546,7 +586,15 @@
       "description": "declaration forms",
       "currentOwners": [
         "tools/bidirectional/import.mts",
-        "tools/lira_semantics.mjs",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs"
       ]
@@ -557,7 +605,15 @@
       "description": "decorators and initialization",
       "currentOwners": [
         "tools/bidirectional/import.mts",
-        "tools/lira_semantics.mjs",
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts",
         "test/api/accessors.test.mjs",
         "tools/bidirectional/native-projections.mjs"
       ]
@@ -947,7 +1003,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -957,7 +1021,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -967,7 +1039,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -977,7 +1057,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -987,7 +1075,15 @@
       "currentOwners": [
         "tools/semantics/flow.mjs",
         "tools/semantics/init_order.mjs",
-        "tools/lira_semantics.mjs"
+        "tools/lira_semantics.mts",
+        "tools/semantics-types.mts",
+        "tools/semantics-bindings.mts",
+        "tools/semantics-members.mts",
+        "tools/semantics-calls.mts",
+        "tools/semantics-expr.mts",
+        "tools/semantics-stmt.mts",
+        "tools/semantics-visit.mts",
+        "tools/semantics-pass.mts"
       ]
     },
     {
@@ -1079,7 +1175,15 @@
       "tools/parser-decl-lines.mts",
       "tools/parser-spans.mts",
       "tools/parser-review.mts",
-      "tools/lira_semantics.mjs",
+      "tools/lira_semantics.mts",
+      "tools/semantics-types.mts",
+      "tools/semantics-bindings.mts",
+      "tools/semantics-members.mts",
+      "tools/semantics-calls.mts",
+      "tools/semantics-expr.mts",
+      "tools/semantics-stmt.mts",
+      "tools/semantics-visit.mts",
+      "tools/semantics-pass.mts",
       "tools/semantics/flow.mjs",
       "tools/semantics/init_order.mjs",
       "tools/bidirectional/equal.mjs",
@@ -1147,10 +1251,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.8",
-    "digest": "c8af0093f1f6a8ff6fecf80e6bb493b4d3a77bc99aa257ec473567142f411195",
-    "commit": "285dfe592c81387b5193f9278e8d21758e2aebb6",
-    "change": "ownership-only; emitters.mjs split into strict TypeScript and Python emitter modules, no variant or profile changes",
+    "version": "concepts-1.9",
+    "digest": "63cdc67ad862453688186a26f358ab510bcc87c161c684efec4700c70871b790",
+    "commit": "4eaf7b8ee739a27dc8c1c45ddaf4add2c6df3846",
+    "change": "ownership-only; lira_semantics.mjs split into strict checker modules, tools/semantics/ unchanged, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }

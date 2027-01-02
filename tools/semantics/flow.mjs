@@ -1,5 +1,5 @@
 // LIRA-70: statement-level control-flow facts used by the checker in
-// lira_semantics.mjs. Both helpers only read the IR statement shape; the
+// lira_semantics.mts. Both helpers only read the IR statement shape; the
 // second also updates the checker's scope chain in place.
 
 // A statement list exits when control can never fall off its end. break and

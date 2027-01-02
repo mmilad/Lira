@@ -1,4 +1,4 @@
-import { checkBindings } from "../lira_semantics.mjs";
+import { checkBindings } from "../lira_semantics.mts";
 import { validateDSL } from "./dsl-import.mts";
 
 export const IR_VERSION = 1;

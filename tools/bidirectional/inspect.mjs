@@ -1,6 +1,6 @@
 import { bindingLeaves } from "./binding-leaves.mjs";
 import { params, value, segment } from "./value.mjs";
-import { checkBindings, displayType } from "../lira_semantics.mjs";
+import { checkBindings, displayType } from "../lira_semantics.mts";
 import { hasNativeInferenceProjection, isStrictGroupedExpression, strictDefaultExpressionProfile } from "./native-projections.mjs";
 
 // Facts describe syntax and lexical ownership, never a guess about a role.

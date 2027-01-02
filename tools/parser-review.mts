@@ -1,5 +1,5 @@
 // Line orchestration for authored Lira: indent tree, diagnostics, spans.
-import { checkBindings } from "./lira_semantics.mjs";
+import { checkBindings } from "./lira_semantics.mts";
 import { issue, indentWidth } from "./parser-helpers.mts";
 import { reviewFlowLine } from "./parser-flow-lines.mts";
 import { reviewStatementLine } from "./parser-stmt-lines.mts";
