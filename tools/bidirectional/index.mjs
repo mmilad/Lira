@@ -6,7 +6,7 @@ import { isBareBitwiseSelfAssignmentRhsMetadata, isBareBitwiseInitializerMetadat
 import { hasTypedReceiver, hasNativeVoid, hasSideEffectImport, hasNativeComma, hasNativeCatchPattern } from "./native-projections.mjs";
 import { importTypeScript } from "./import.mts";
 import { canonicalFingerprint, fingerprint, compileUnit, equivalentRoundTripDiagnosticLayout } from "./compiler.mjs";
-import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mjs";
+import { validateSourceTrivia, insertSourceTrivia, triviaAstShape, triviaAstWithoutInsertedDocs } from "./ts-trivia-preserve.mts";
 import { blockerIssues } from "../keywords.mjs";
 
 import { emitDSL, importDSL, printDSL, readJSON, IR_VERSION, exchangeVersion } from "./dsl.mts";

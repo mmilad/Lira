@@ -9,7 +9,7 @@ import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../too
 import {emitTypeScript} from '../../tools/emitters.mts';
 import {strictOrdinaryExpressionArrowBodyReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},profile='authored-groups-v1';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);

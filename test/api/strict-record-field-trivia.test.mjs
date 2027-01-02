@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {compilerComments,compilerDocAttachments,sourceDirectives} from '../../tools/bidirectional/ts-source-trivia.mjs';
-import {collectSourceTrivia,triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {collectSourceTrivia,triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'},profile='unbraced-then-v1',owner='/body/0/body/0/then/0/value/fields',span=(n,file)=>({start:n.getStart(file),end:n.end}),at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);

@@ -11,7 +11,7 @@ import { compileUnit } from "./compiler.mjs";
 import { opaque, reject, Unsupported } from "./reader-helpers.mts";
 import { bindReaderBindings } from "./reader-bindings.mts";
 import { directivePlan, moduleMarker } from "./ts-source-trivia.mjs";
-import { TriviaRefusal } from "./ts-trivia-preserve.mjs";
+import { TriviaRefusal } from "./ts-trivia-preserve.mts";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";

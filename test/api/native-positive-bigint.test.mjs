@@ -8,7 +8,7 @@ import {nativeBigintReadMode} from '../../tools/bidirectional/native-projections
 import {emitPython,emitTypeScript} from '../../tools/emitters.mts';
 import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {compileUnit} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 
 const strict={sourceTrivia:'preserve'},path='/body/0/body/0/value';

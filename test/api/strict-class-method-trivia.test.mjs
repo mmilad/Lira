@@ -8,7 +8,7 @@ import {convert,compile,resolveProject,roundTrip} from '@mmilad/lira/typescript'
 import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {compilerComments,compilerDocAttachments} from '../../tools/bidirectional/ts-source-trivia.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'};

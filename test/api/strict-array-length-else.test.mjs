@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictBareBitwiseSelfAssignmentReadMode,strictArrayLengthElseReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},old={...strict,[strictArrayLengthElseReadMode]:false},profile='direct-else-generic-array-length-v1',registered=createLira({plugins:[typescript]});
 const a='export function f<T>(nth:number,a:T,b:T):number { const lower:T[]=[];const pivots:T[]=[];lower.push(a);pivots.push(b);if(nth<lower.length){return 1;}else if(nth<lower.length+pivots.length){return 2;}else{return 3;}}',b='export function f<T>(nth:number,data:T[],tick:(x:T)=>void):number { const lower:T[]=[];const higher:T[]=[];const pivots:T[]=[];for(const value of data){tick(value);if(lower.length===0){lower.push(value);}else{pivots.push(value);}}if(nth<lower.length){return 1;}else if(nth<lower.length+pivots.length){return 2;}else{return 3;}}';

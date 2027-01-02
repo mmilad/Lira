@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictInclusiveWhileReadMode,strictBareBitwiseInitializerReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},old={...strict,[strictInclusiveWhileReadMode]:false},profile='direct-inclusive-grouped-let-while-v1',registered=createLira({plugins:[typescript]});
 const base='export function f(length:number){let low=0,high=length-1;while(low<=high){low=low+1;}return low;}',tick=base.replace('length:number','length:number,tick:(i:number)=>void').replace('{low=low+1;}','{tick(low);low=low+1;}'),high=base.replace('low=low+1','high=high-1').replace('return low','return high'),grouped=base.replace('while(low<=high)','while((low<=high))'),less='export function other(n:number){let low=0;let high=n;while(low<high){low=low+1;}return low;}';

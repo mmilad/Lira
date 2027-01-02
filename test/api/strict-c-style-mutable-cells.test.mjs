@@ -6,7 +6,7 @@ import {convert,compile,roundTrip,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 
 const mutable='export function closures(){const fs: (() => number)[]=[];for(let i=0,j=3;i<j;i++){const f=(()=>{i+=1;return i;});fs.push(f);}return fs;}';

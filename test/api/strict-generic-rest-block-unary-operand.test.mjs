@@ -8,7 +8,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
 import {strictDirectElseChildReadMode,strictGenericRestBlockArrowReadMode,strictGenericRestBlockUnaryOperandReadMode,strictGenericRestBlockCompoundConditionReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve',[strictDirectElseChildReadMode]:false},old={...strict,[strictGenericRestBlockUnaryOperandReadMode]:false,[strictGenericRestBlockCompoundConditionReadMode]:false},base={...old,[strictGenericRestBlockArrowReadMode]:false},profile='direct-generic-rest-block-unary-operand-v1',flag='bareGenericRestBlockUnaryOperand',registry=createLira({plugins:[typescript]});

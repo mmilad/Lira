@@ -8,7 +8,7 @@ import {nativeRegexReadMode} from '../../tools/bidirectional/native-projections.
 import {emitPython,emitTypeScript} from '../../tools/emitters.mts';
 import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {compileUnit} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},fn=(t)=>'export function read(){return '+t+';}',cn=t=>'export const r='+t+';';
 const digest=s=>createHash('sha256').update(s).digest('hex');

@@ -7,7 +7,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {parse as portableParse} from '@mmilad/lira';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 const host=createLira({plugins:[native.typescript]});
 const strict={sourceTrivia:'preserve'};
 const cases=[
