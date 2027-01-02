@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c3-62d9-73a5-9f4d-ca0fcd00bbad",
+  "ticketId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
+  "body": "D135: LIRA-350 is split into LIRA-396 (350a infrastructure) and conversion slices LIRA-397 through LIRA-403. One PR at a time. 27 blob-pinned fixtures stay .mjs until LIRA-395.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:58:24.345Z"
+}

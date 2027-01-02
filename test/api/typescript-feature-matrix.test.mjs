@@ -42,6 +42,8 @@ test('case claims require exact per-axis evidence, compiler, SHA, safe fixture a
   invalid(m=>m.cases.find(c=>c.evidence.length).evidence[0].codeSha='bad',/invalid evidence SHA/);
   invalid(m=>m.cases.find(c=>c.evidence.length).evidence[0].mode='',/invalid evidence SHA/);
   invalid(m=>m.cases.find(c=>c.evidence.length).evidence[0].fixture='../package.json',/missing\/unsafe fixture/);
+  invalid(m=>m.cases.find(c=>c.evidence.length).evidence[0].fixture='test/../api/await.test.mts',/missing\/unsafe fixture/);
+  invalid(m=>m.cases.find(c=>c.evidence.length).evidence[0].fixture='test/api/missing.test.mts',/missing\/unsafe fixture/);
   invalid(m=>m.cases.find(c=>c.evidence.length).evidence[0].test='nonexistent fixture name',/named test/);
   invalid(m=>m.cases.find(c=>c.evidence.length).evidence[0].axes.push('portableConversion'),/axes\/status conflict/);
   invalid(m=>m.cases[0].exclusion={reason:'x'},/invalid explicit profile exclusion/);

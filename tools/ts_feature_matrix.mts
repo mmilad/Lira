@@ -63,7 +63,7 @@ export function fixedCacheDeclaration(content,fixture,name,blob,caseId,receipt,c
     const answer=fixedCacheDeclarationWithFacts(content,fixture,name,blob,caseId,receipt,codeSha,facts);facts.assertUnchanged();return answer;
   }catch{return false;}
 }
-const fixturePath = p => typeof p==='string' && /^test\/[\w./-]+\.test\.mjs$/.test(p) && historicalPath(p);
+const fixturePath = p => typeof p==='string' && /^test\/[\w./-]+\.test\.m[jt]s$/.test(p) && historicalPath(p);
 function historicalTest(id, fixture, name, facts, caseId,receipt) {
   if (!facts.exists(id) || !fixturePath(fixture) || !nonempty(name)) return false;
   const data=facts.file(id,fixture);if(!data)return false;const {content,oid}=data;

@@ -5,13 +5,13 @@
   "title": "Convert tests to TypeScript",
   "kind": "task",
   "description": "# Before\nAbout 243 test .mjs files plus a few .mts SDK consumers. Many tests hard-code .mjs specifiers as fixture source, which is product data about Node resolution, not Lira authoring.\n\n# After\nLira's own tests are TypeScript. Fixture strings that represent user programs may still contain .mjs/.js specifiers when that is the language under test. Goldens and frozen JSON are not converted to TypeScript.\n\n# Why\nOwner asked for repo-wide conversion so patterns are not carried forward. Fixture programs are not Lira source.",
-  "status": "in_planning",
+  "status": "in_progress",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:43.387Z",
-  "updatedAt": "2027-01-01T14:42:45.880Z",
+  "updatedAt": "2027-01-02T04:58:16.555Z",
   "why": "If tests stay .mjs, new tests and fixtures will keep the old pattern.",
   "acceptance": [
     {

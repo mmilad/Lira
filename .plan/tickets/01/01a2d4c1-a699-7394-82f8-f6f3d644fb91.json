@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c1-a699-7394-82f8-f6f3d644fb91",
+  "number": 397,
+  "title": "350b Convert test helpers to TypeScript",
+  "kind": "task",
+  "description": "# Before\ntest/helpers modules are authored .mjs.\n\n# After\nConvert unpinned helper modules to strict .mts, using the shared types from 350a. Split any file over about 400 lines. Do not touch blob-pinned fixtures.\n\n# Why\nD135 slice after infrastructure.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
+  "why": "D135: convert tests by directory in strict-clean slices.",
+  "acceptance": [
+    {
+      "text": "helpers are strict .mts under 400 lines",
+      "met": false
+    },
+    {
+      "text": "shared helper types remain the source of derived types",
+      "met": false
+    },
+    {
+      "text": "pinned fixtures untouched",
+      "met": false
+    },
+    {
+      "text": "zero tsconfig.tests.json errors",
+      "met": false
+    },
+    {
+      "text": "no @ts-nocheck",
+      "met": false
+    }
+  ],
+  "files": [
+    "test/helpers"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:56:30.617Z",
+  "updatedAt": "2027-01-02T04:56:30.617Z"
+}

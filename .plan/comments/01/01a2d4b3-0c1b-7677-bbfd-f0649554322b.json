@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4b3-0c1b-7677-bbfd-f0649554322b",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-349 added two pinned-fixture shims. Record them on the shim list.\n21. playground/preview.mjs — logic-free re-export of playground/preview.mts. Pinned fixtures test/bidirectional/returns.test.mjs blob fa223f8ae3dc2b1c59af1c58c973b4a42c7ef91f and test/bidirectional/version.test.mjs blob ce11327be558b5f3f7803878bd377b66f480265f still import this path.\n22. playground/typescript.mjs — logic-free re-export of playground/typescript.mts. Pinned fixture test/bidirectional/version.test.mjs blob ce11327be558b5f3f7803878bd377b66f480265f still imports this path.\nThese two belong to the LIRA-351 fixture-manifest successor slice.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:40:33.563Z"
+}

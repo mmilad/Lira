@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c2-357c-796a-8cb9-a9cb7225d819",
+  "number": 402,
+  "title": "350g Convert remaining ordinary API tests to TypeScript",
+  "kind": "task",
+  "description": "# Before\nOrdinary unpinned test/api modules that are not native-*, strict-*, plugin-*, typescript-* or p0-* remain .mjs. Several of those ordinary fixtures are blob-pinned.\n\n# After\nConvert the remaining ordinary unpinned API tests to strict .mts. Split files over about 400 lines. Leave blob-pinned fixtures as .mjs. If the concept contract digest changes only because catalog paths move from .mjs to .mts, update the stable contract in the same PR and show the path-only diff.\n\n# Why\nD135: API tests are too many for one strict-clean PR.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
+  "why": "D135: convert tests by directory in strict-clean slices.",
+  "acceptance": [
+    {
+      "text": "remaining unpinned API tests are strict .mts",
+      "met": false
+    },
+    {
+      "text": "pinned API fixtures stay .mjs",
+      "met": false
+    },
+    {
+      "text": "files over about 400 lines are split",
+      "met": false
+    },
+    {
+      "text": "zero strict errors",
+      "met": false
+    },
+    {
+      "text": "no @ts-nocheck",
+      "met": false
+    },
+    {
+      "text": "concept contract path-only updates allowed",
+      "met": false
+    }
+  ],
+  "files": [
+    "test/api"
+  ],
+  "size": "l",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:57:07.196Z",
+  "updatedAt": "2027-01-02T04:57:20.610Z"
+}

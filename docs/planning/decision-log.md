@@ -482,6 +482,15 @@ Extend checking in order to the operations visitor, statement emitters, source a
 - **Rationale**: Lead decision 2027-01-02 after LIRA-389. Receipts execute the current checkout, hash fixture and gate blobs, and refuse inherited loader options. A loader would run a different module graph from the bytes the receipt records. Re-pinning keeps historical commits readable and makes the current tree name the files it runs. The lead also found that `@ts-nocheck` had spread during the conversion, including in #526 and #530, while the campaign allows it only as a transition.
 - **Follow-up**: LIRA-390 lands the ratchet before LIRA-349. LIRA-391, split into LIRA-392, LIRA-393 and LIRA-394, removes the pragma before LIRA-353. The gate re-pin and the fixture successor stay under LIRA-351. Every campaign report lists the `@ts-nocheck` count next to the shim count.
 
+## D135 — Split LIRA-350 test conversion into strict slices
+
+- **Status**: accepted
+- **Scope**: project
+- **Date**: 2027-01-02
+- **Decision**: LIRA-350 does not land the 221-file test rename in one pull request. LIRA-396 (350a) lands infrastructure only: `tools/ts_feature_matrix.mts` accepts both `.test.mjs` and `.test.mts` fixture paths with the same safety checks, blob-pinned fixtures stay `.mjs`, shared test helper types live at their source, and `tsconfig.tests.json` covers already-converted test `.mts` files under strict checking with zero errors. Later slices convert tests by directory: LIRA-397 helpers, LIRA-398 root/review/browser/consumers/fixtures, LIRA-399 bidirectional, LIRA-400 native API, LIRA-401 strict API, LIRA-402 remaining ordinary API, LIRA-403 plugin/typescript/p0 API. Each conversion slice stays strict-clean, adds no `@ts-nocheck`, uses no blanket `any` casts, and keeps files near 400 lines. The 27 blob-pinned fixtures stay untouched until LIRA-395. If the concept-contract digest changes only because catalog paths move from `.mjs` to `.mts`, that path-only change may update the stable contract in the same pull request. Any other contract change stops the slice.
+- **Rationale**: Lead decision 2027-01-02. A single rename produced thousands of strict errors, a fixture-extension refusal, and a concept-contract digest change. Slices keep each pull request reviewable and strict-clean. Path-only catalog updates are mechanical consequences of the rename, not semantic inventory changes.
+- **Follow-up**: LIRA-396 lands first. Conversion slices follow one pull request at a time. LIRA-395 still owns the pinned-fixture successor, including `playground/preview.mjs` and `playground/typescript.mjs`.
+
 ## D051 — Validate data at the public boundary
 
 Accepted 2026-12-18 for LIRA-19. Use one synchronous conversion implementation with an optional checked source adapter. TypeScript 5.9.3 is an exact optional package dependency. The source entry checks its version so an unrelated compiler cannot silently change the baseline. The portable entry accepts only authored Lira and portable JSON.

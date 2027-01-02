@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c3-6217-7907-9b20-39281b4d02a3",
+  "ticketId": "01a2d4c1-5d1f-78f0-8e6b-ff1d6b77f06a",
+  "body": "Team handoff | implementation | Claude | lead review | next: wait for green CI, do not merge\nBranch lira-396/test-infrastructure from ts-source d558b03. Infrastructure only: matrix accepts .test.mjs and .test.mts, shared test helper types, tsconfig.tests.json wired into typecheck. D135 recorded. No bulk rename.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:58:24.151Z"
+}

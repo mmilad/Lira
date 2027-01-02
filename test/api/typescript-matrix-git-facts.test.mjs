@@ -55,7 +55,17 @@ test('matrix validation keeps physical fixture safety and refuses unreachable or
   f.caseIds=[c.id];f.evidenceRefs=[];delete f.relatedCaseIds;c.axes={parseValidation:'verified'};c.evidence=[{...e,axes:['parseValidation'],status:'verified',codeSha:commit,fixture,test:'literal',command:'node --test '+fixture}];source.cases=[c];source.families=[f];source.profile.baselineCommit=commit;source.profile.codeEvidenceCommit=commit;
   assert.deepEqual(validateMatrix(source,{root:dir}),[]);assert.equal(evaluateMatrix(source,{root:dir}).caseEvidenceReady,false);
   const bad=structuredClone(source);bad.cases[0].evidence[0].codeSha=unattached;assert.match(validateMatrix(bad,{root:dir}).join('\n'),/invalid evidence SHA/);
-  for(const path of ['test/a.test.mjs\nHEAD','test/../a.test.mjs']){const invalid=structuredClone(source);invalid.cases[0].evidence[0].fixture=path;invalid.cases[0].evidence[0].command='node --test '+path;assert.match(validateMatrix(invalid,{root:dir}).join('\n'),/missing\/unsafe fixture/);}
+  for(const path of ['test/a.test.mjs\nHEAD','test/../a.test.mjs','test/../a.test.mts','test/a.test.ts']){const invalid=structuredClone(source);invalid.cases[0].evidence[0].fixture=path;invalid.cases[0].evidence[0].command='node --test '+path;assert.match(validateMatrix(invalid,{root:dir}).join('\n'),/missing\/unsafe fixture/);}
   // Current physical fixture must still exist even though Git history is valid.
   rmSync(join(dir,fixture));assert.match(validateMatrix(source,{root:dir}).join('\n'),/missing\/unsafe fixture/);assert.throws(()=>evaluateMatrix(source,{root:dir}));
+}));
+
+test('matrix validation accepts a .test.mts fixture with the same path, traversal and existence checks',()=>withRepo((dir,git)=>{
+  const fixture='test/a.test.mts';const content='import test from "node:test";\ntest("literal",()=>{});\n';writeFileSync(join(dir,fixture),content);git('add',fixture);git('commit','-qm','literal-mts');const commit=git('rev-parse','HEAD');
+  const source=JSON.parse(readFileSync(new URL('../../docs/planning/typescript-feature-matrix.json',import.meta.url),'utf8'));
+  const c=source.cases.find(x=>x.evidence.length),f=source.families.find(x=>x.id===c.family),e=c.evidence[0];
+  f.caseIds=[c.id];f.evidenceRefs=[];delete f.relatedCaseIds;c.axes={parseValidation:'verified'};c.evidence=[{...e,axes:['parseValidation'],status:'verified',codeSha:commit,fixture,test:'literal',command:'node --test '+fixture}];source.cases=[c];source.families=[f];source.profile.baselineCommit=commit;source.profile.codeEvidenceCommit=commit;
+  assert.deepEqual(validateMatrix(source,{root:dir}),[]);
+  for(const path of ['test/../a.test.mts','../a.test.mts','/test/a.test.mts','test/missing.test.mts']){const invalid=structuredClone(source);invalid.cases[0].evidence[0].fixture=path;invalid.cases[0].evidence[0].command='node --test '+path;assert.match(validateMatrix(invalid,{root:dir}).join('\n'),/missing\/unsafe fixture/);}
+  rmSync(join(dir,fixture));assert.match(validateMatrix(source,{root:dir}).join('\n'),/missing\/unsafe fixture/);
 }));
