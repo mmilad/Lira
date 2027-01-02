@@ -6,8 +6,8 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { importDSL, importJSON, importTypeScript, emit, roundTrip } from "../../tools/bidirectional/index.mts";
-import { preview, previewJSON } from "../../playground/preview.mjs";
-import { previewTypeScript } from "../../playground/typescript.mjs";
+import { preview, previewJSON } from "../../playground/preview.mts";
+import { previewTypeScript } from "../../playground/typescript.mts";
 import cases from "./cases.json" with { type: "json" };
 import baseline from "./diagnostics.json" with { type: "json" };
 

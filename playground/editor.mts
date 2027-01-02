@@ -1,5 +1,5 @@
-import { KIND_WORDS, MODIFIER_WORDS } from "../tools/lira_registry_runtime.mjs";
-import { entriesByRole } from "../tools/lira_registry.mjs";
+import { KIND_WORDS, MODIFIER_WORDS } from "../tools/lira_registry_runtime.mts";
+import { entriesByRole } from "../tools/lira_registry.mts";
 
 // During typing, allow the word under the caret to be a prefix. A complete
 // document must still pass the real DSL parser before it can be previewed.
@@ -12,16 +12,16 @@ const types = ["string", "number", "boolean", "null", "list", "map"];
 export const keywords = new Set([...starts, ...descriptors, ...values, ...types,
   "as", "from", "all", "extends", "implements", "in", "inferred"]);
 
-function tokens(line) {
+function tokens(line: string): [string, number][] {
   if (line.trimStart().startsWith("#")) return [];
-  return [...line.matchAll(/"(?:[^"\\]|\\.)*"?|[A-Za-z_]\w*|\d+(?:\.\d+)?|->|!=|==|>=|<=|\S/g)];
+  return [...line.matchAll(/"(?:[^"\\]|\\.)*"?|[A-Za-z_]\w*|\d+(?:\.\d+)?|->|!=|==|>=|<=|\S/g)].map(match => [match[0], match.index ?? 0]);
 }
 
-function collectNames(rows) {
-  const names = new Set();
+function collectNames(rows: [string, number][][]) {
+  const names = new Set<string>();
   for (const row of rows) {
     const words = row.map(t => t[0]);
-    const add = name => { if (/^[A-Za-z_]\w*$/.test(name ?? "")) names.add(name); };
+    const add = (name: string | undefined) => { if (name && /^[A-Za-z_]\w*$/.test(name)) names.add(name); };
     if (words[0] === "for") add(words[1]);
     if (words[0] === "import") {
       for (let i = 1; i < words.length; i++) {
@@ -39,7 +39,7 @@ function collectNames(rows) {
   return names;
 }
 
-function allowed(words, i, names) {
+function allowed(words: string[], i: number, names: Set<string>) {
   const [op] = words;
   const prev = words[i - 1];
   if (!i) return starts;
@@ -68,17 +68,17 @@ function allowed(words, i, names) {
   return [...values, ...names];
 }
 
-export function wordIssues(source, caret = -1) {
+export function wordIssues(source: string, caret = -1) {
   const lines = source.split("\n");
   const rows = lines.map(tokens);
   const names = collectNames(rows);
-  const issues = [];
+  const issues: {line: number, start: number, word: string, message: string}[] = [];
   let offset = 0;
   for (const [index, row] of rows.entries()) {
     const words = row.map(t => t[0]);
     for (const [i, token] of row.entries()) {
       const word = token[0];
-      const start = offset + token.index;
+      const start = offset + token[1];
       const isWord = /^[A-Za-z_]/.test(word);
       if (isWord) {
         const choices = allowed(words, i, names);
@@ -99,7 +99,7 @@ export function wordIssues(source, caret = -1) {
 
 // Check new tokens only. Renaming a declaration may temporarily leave
 // unresolved uses elsewhere. Keep those editable and block generation.
-export function rejectedEdit(previous, next, caret, partial = false) {
+export function rejectedEdit(previous: string, next: string, caret: number, partial = false) {
   if (next.length > 20000) return { message: "The playground accepts up to 20,000 characters." };
   let start = 0;
   while (start < previous.length && previous[start] === next[start]) start++;
@@ -114,8 +114,8 @@ export function rejectedEdit(previous, next, caret, partial = false) {
 }
 
 // Keep quoted text and comments out of the vocabulary strip.
-export function usedKeywords(source) {
-  const words = new Set();
+export function usedKeywords(source: string) {
+  const words = new Set<string>();
   for (const line of source.split("\n")) {
     for (const [word] of tokens(line)) if (keywords.has(word)) words.add(word);
   }

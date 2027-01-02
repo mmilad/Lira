@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4a4-99f0-786a-9ddf-cf470607a451",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "Lead notes 2027-01-02 after #531, for LIRA-353 and not for the current slice.\n1. tools/ts-nocheck-ratchet.mts baseCount hard-wires origin/ts-source and skips the comparison when that ref is missing. Once the campaign is on develop and ts-source is gone, the comparison must run against the actual pull-request base, GITHUB_BASE_REF, with develop as the fallback. A missing base ref must fail. It must not skip silently.\n2. In LIRA-353 the ratchet becomes a hard ban at count 0.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:24:46.832Z"
+}

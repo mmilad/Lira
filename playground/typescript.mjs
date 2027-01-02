@@ -1,10 +1,3 @@
-import { typescript } from "../api/typescript.mts";
-import { converter, failure, render } from "./preview.mjs";
-
-const convert = converter(typescript);
-
-export function previewTypeScript(source) {
-  if (typeof source === "string" && source.length > 20000) return failure("TypeScript exceeds 20,000 characters.");
-  const input = typeof source === "string" ? { from: "ts", source } : source;
-  return render(convert(input));
-}
+// Compatibility re-export. A pinned fixture still imports this historical path.
+// Authored source is playground/typescript.mts.
+export { previewTypeScript } from "./typescript.mts";

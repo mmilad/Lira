@@ -16,6 +16,6 @@
     "types": ["node"],
     "noUncheckedSideEffectImports": true
   },
-  "include": ["api/**/*.mjs", "api/**/*.d.mts", "api/**/*.mts", "tools/**/*.mjs", "tools/**/*.mts", "playground/**/*.mjs", "playground/**/*.mts"],
+  "include": ["api/**/*.mjs", "api/**/*.d.mts", "api/**/*.mts", "tools/**/*.mjs", "tools/**/*.mts"],
   "exclude": ["node_modules", "test/lira_output"]
 }

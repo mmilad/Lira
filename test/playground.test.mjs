@@ -4,15 +4,15 @@ import fs from "node:fs";
 import { once } from "node:events";
 import ts from "typescript";
 import { spawnSync } from "node:child_process";
-import { examples } from "../playground/examples.mjs";
-import { wordIssues, rejectedEdit, usedKeywords } from "../playground/editor.mjs";
+import { examples } from "../playground/examples.mts";
+import { wordIssues, rejectedEdit, usedKeywords } from "../playground/editor.mts";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import cases from "./bidirectional/cases.json" with { type: "json" };
 import baseline from "./bidirectional/diagnostics.json" with { type: "json" };
-import { previewTypeScript } from "../playground/typescript.mjs";
-import { preview, previewJSON } from "../playground/preview.mjs";
+import { previewTypeScript } from "../playground/typescript.mts";
+import { preview, previewJSON } from "../playground/preview.mts";
 import { playgroundServer } from "../tools/serve.mts";
 
 test("every example can be typed and generates all four outputs", () => {
@@ -166,7 +166,7 @@ test("loopback server serves the application and only its static dependencies", 
   assert.equal(servedHelpers.includes(": Node"), false);
   // Execute the actual served modules in isolation from node_modules.
   const served = path => import(pathToFileURL(join(dir, path)));
-  const { convert: readPython } = await served("api/python.mts");
+  const { convert: readPython } = await served("api/python.mjs");
   const converted = readPython({ from: "py", source: "def ok(x: bool) -> bool: return x" }, { target: "ts" });
   assert.match(converted.files[0].code, /function ok/);
   const { compileUnit } = await served("tools/bidirectional/compiler.mjs");
@@ -288,7 +288,7 @@ test("the page itself never loads an optional parser", () => {
       assert.match(ref, /^\.{1,2}\//, url.pathname + " imports " + ref);
       visit(new URL(ref, url));
     }
-  })(new URL("../playground/app.mjs", import.meta.url));
+  })(new URL("../playground/app.mts", import.meta.url));
   const loaded = name => [...seen].some(path => path.endsWith(name));
   assert.ok(loaded("/api/plugin-host.mts") || loaded("/api/plugin-host.mjs"));
   for (const name of ["/api/typescript.mjs", "/api/python.mts", "/bidirectional/import.mjs", "/bidirectional/python.mts", "/bidirectional/platform.mts"]) assert.equal(loaded(name), false, name);

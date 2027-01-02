@@ -4,8 +4,8 @@ import fs from "node:fs";
 import { reviewSource, normalizeIr } from "../tools/lira_parser.mts";
 import { TARGETS } from "../tools/emitters.mts";
 import { importDSL, importTypeScript, emit } from "../tools/bidirectional/index.mts";
-import { examples } from "../playground/examples.mjs";
-import { preview } from "../playground/preview.mjs";
+import { examples } from "../playground/examples.mts";
+import { preview } from "../playground/preview.mts";
 
 function firstDifference(a, b, path = "") {
   if (Object.is(a, b)) return;
