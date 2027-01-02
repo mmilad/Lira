@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictCleanComparatorChainReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const a='export function f<T>(before:ReadonlyArray<T>,after:ReadonlyArray<T>,compare:(a:T,b:T)=>number):number {let i=0;let j=0;while(true){const x=before[i];const y=after[j];const n=compare(x,y);if(n===0){i+=1;j+=1;}else if(n<0){i+=1;}else if(n>0){j+=1;}break;}return i+j;}';
 const b=a.replace('if(n===0){','if(n===0){\n// equal\n').replace('if(n<0){','if(n<0){\n// left\n').replace('if(n>0){','if(n>0){\n// right\n');

@@ -8,7 +8,7 @@ import * as native from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,serializeIR} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,librarySources,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {strictOrdinaryBlockArrowReadMode} from '../../tools/bidirectional/native-projections.mjs';
 
 const bare=createLira(), registered=createLira({plugins:[native.typescript]});

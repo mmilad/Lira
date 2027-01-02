@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.13",
+  "version": "concepts-1.14",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -219,7 +219,12 @@
         "test/api/directives.test.mjs",
         "test/api/sourcemap.test.mjs",
         "test/api/source-trivia-refactor.test.mjs",
-        "tools/bidirectional/ts-trivia-preserve.mjs",
+        "tools/bidirectional/ts-trivia-preserve.mts",
+        "tools/bidirectional/ts-trivia-owners.mts",
+        "tools/bidirectional/ts-trivia-gaps.mts",
+        "tools/bidirectional/ts-trivia-collect.mts",
+        "tools/bidirectional/ts-trivia-validate.mts",
+        "tools/bidirectional/ts-trivia-insert.mts",
         "tools/bidirectional/native-projections.mts",
         "tools/bidirectional/native-projection-shapes.mts",
         "tools/bidirectional/native-projection-metadata.mts",
@@ -1344,7 +1349,12 @@
       "tools/bidirectional/module-spelling.mjs",
       "tools/bidirectional/ts-source-trivia.mjs",
       "tools/bidirectional/ts-syntax-kind.mjs",
-      "tools/bidirectional/ts-trivia-preserve.mjs",
+      "tools/bidirectional/ts-trivia-preserve.mts",
+      "tools/bidirectional/ts-trivia-owners.mts",
+      "tools/bidirectional/ts-trivia-gaps.mts",
+      "tools/bidirectional/ts-trivia-collect.mts",
+      "tools/bidirectional/ts-trivia-validate.mts",
+      "tools/bidirectional/ts-trivia-insert.mts",
       "tools/bidirectional/native-projections.mts",
       "tools/bidirectional/native-projection-shapes.mts",
       "tools/bidirectional/native-projection-metadata.mts",
@@ -1381,10 +1391,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.12",
-    "digest": "7559067689b0e24446119d0f8414f9e4ea0ffd04be11a84e46831f9124eed28d",
-    "commit": "7eeef78629e2ad89994845f3ed4e9ed615b98364",
-    "change": "ownership-only; native-projections.mjs split into shape, metadata and strict-candidate modules, no variant or profile changes",
+    "version": "concepts-1.13",
+    "digest": "b318fa1f6f61392241b216a6de55c01865c1cbabb1f49e5ae5ff83d948f35cd6",
+    "commit": "9b08d8d860787eb1918a3f80d22599d3397a03b2",
+    "change": "ownership-only; ts-trivia-preserve.mjs split into owner, gap, collection, validation and insertion modules, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }

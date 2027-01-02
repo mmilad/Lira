@@ -8,7 +8,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictOrdinaryExpressionArrowBodyReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,librarySources,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},old={...strict,[strictOrdinaryExpressionArrowBodyReadMode]:false},profile='ordinary-expression-arrow-binary-body-v1',registered=createLira({plugins:[typescript]});
 const raw=s=>triviaAstShape(compileUnit(s).file);

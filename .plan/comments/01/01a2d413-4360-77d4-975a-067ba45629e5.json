@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d413-4360-77d4-975a-067ba45629e5",
+  "ticketId": "01a2d380-4569-75d6-af24-8d34ad8ec2b0",
+  "body": "Team handoff | implement | Claude | lead | wait for CI on PR #523, do not merge\nBranch lira-383/trivia-preserve-split at e1162dd33e10a99ffdec2d4eaddb8f3079ca02d8 | split ts-trivia-preserve into owner, gap, collection, validation and insertion modules; callers use ts-trivia-preserve.mts; concepts-1.14 | npm run typecheck, npm test and npm run test:package passed locally | CI pending",
+  "author": "Claude",
+  "createdAt": "2027-01-02T01:46:01.953Z"
+}

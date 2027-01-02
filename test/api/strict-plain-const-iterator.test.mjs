@@ -7,7 +7,7 @@ import { createLira } from "@mmilad/lira/plugin";
 import { importJSON, serializeIR } from "../../tools/bidirectional/index.mjs";
 import { operations } from "../../tools/bidirectional/inspect.mjs";
 import { compileUnit, fingerprint } from "../../tools/bidirectional/compiler.mjs";
-import { triviaAstShape } from "../../tools/bidirectional/ts-trivia-preserve.mjs";
+import { triviaAstShape } from "../../tools/bidirectional/ts-trivia-preserve.mts";
 
 const ts = (await import("typescript")).default;
 // Same authored execution mode as the historical load helper, without

@@ -6,7 +6,7 @@ import {emit,importJSON,serializeIR,importTypeScript} from '../../tools/bidirect
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {compilerDocAttachments} from '../../tools/bidirectional/ts-source-trivia.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'};
 const input=source=>({from:'ts',source,...strict});

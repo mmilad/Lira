@@ -7,7 +7,7 @@ import {convert,compile,roundTrip} from '@mmilad/lira/typescript';
 import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {compilerDocAttachments,sourceDirectives} from '../../tools/bidirectional/ts-source-trivia.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'},profile='parameter-property-nested-binders-v1',span=(n,file)=>({start:n.getStart(file),end:n.end}),owner=(i,j)=>`/body/${i}/members/${j}/params`;

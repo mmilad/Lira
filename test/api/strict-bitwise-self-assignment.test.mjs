@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictBareBitwiseSelfAssignmentReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},old={...strict,[strictBareBitwiseSelfAssignmentReadMode]:false},profile='direct-scalar-bitwise-self-assignment-v1',registered=createLira({plugins:[typescript]});
 const a='export function f(nth:number){nth=nth|0;return nth;}',b='export function f<T>(nth:number,value:T,tick:(n:number,x:T)=>void):number {nth=nth|0;tick(nth,value);return nth;}';

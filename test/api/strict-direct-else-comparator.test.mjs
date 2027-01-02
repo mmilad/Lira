@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictDirectElseComparatorReadMode,strictInclusiveWhileReadMode,strictBareBitwiseInitializerReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 
 const strict={sourceTrivia:'preserve'},old={...strict,[strictDirectElseComparatorReadMode]:false},profile='direct-else-own-numeric-comparator-v1';

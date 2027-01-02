@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictBareBitwiseSelfAssignmentReadMode,strictArrayLengthElseReadMode,strictGenericForOfComparatorReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},old={...strict,[strictGenericForOfComparatorReadMode]:false},profile='direct-else-generic-for-of-comparator-v1',registered=createLira({plugins:[typescript]});
 const base='type Compare<T> = (a: T, b: T) => number; export function f<T>(data:T[],compare:Compare<T>):number { const pivot=data[0];for(const value of data){const val=compare(value,pivot);if(val<0){return 1;}else if(val>0){return 2;}else{return 3;}}return 0;}',indexed=base.replace('data:T[],compare','data:T[],at:number,compare').replace('data[0]','data[at]');

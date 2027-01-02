@@ -8,7 +8,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {emit,importJSON,serializeIR,importTypeScript,operations} from '../../tools/bidirectional/index.mjs';
 import {strictRestValidatorArrowReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint,librarySources} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 import {gitBlobSha,sha256} from '../../tools/ts_project_gate.mjs';
 const strict={sourceTrivia:'preserve'},profile='direct-rest-validator-arrow-v1',registered=createLira({plugins:[typescript]});

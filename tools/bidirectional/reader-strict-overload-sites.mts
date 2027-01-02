@@ -1,7 +1,7 @@
 import { ts } from "./platform.mjs";
 import { simpleTypeParameters } from "./reader-types.mts";
 import { compilerComments } from "./ts-source-trivia.mjs";
-import { overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mjs";
+import { overloadConditionSuffixGap, overloadBareCallHeadGap } from "./ts-trivia-preserve.mts";
 
 // Overload guard, return, assignment, and arrow-argument proofs.
 type NodeLike = any;

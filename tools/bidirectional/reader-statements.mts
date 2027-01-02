@@ -5,7 +5,7 @@ import { ts } from "./platform.mjs";
 import { identifier, reject, Unsupported } from "./reader-helpers.mts";
 import { flags, returnType, type } from "./reader-types.mts";
 import { compilerComments } from "./ts-source-trivia.mjs";
-import { TriviaRefusal } from "./ts-trivia-preserve.mjs";
+import { TriviaRefusal } from "./ts-trivia-preserve.mts";
 
 // Statement and control-flow walkers. Shared conversion state arrives on ctx.
 type Modeled = any;

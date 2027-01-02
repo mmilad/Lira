@@ -7,7 +7,7 @@ import {convert,compile,roundTrip} from '@mmilad/lira/typescript';
 import {parse as portableParse} from '@mmilad/lira';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},profile='authored-groups-defaults-v2';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);

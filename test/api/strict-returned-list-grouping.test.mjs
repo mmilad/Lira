@@ -9,7 +9,7 @@ import {createLira} from '@mmilad/lira/plugin';
 import {roundTrip,emit,importTypeScript,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
 import {strictReturnedListGroupingReadMode} from '../../tools/bidirectional/native-projections.mjs';
 import {compileUnit,fingerprint} from '../../tools/bidirectional/compiler.mjs';
-import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mjs';
+import {triviaAstShape} from '../../tools/bidirectional/ts-trivia-preserve.mts';
 import {ts} from '../../tools/bidirectional/platform.mjs';
 const strict={sourceTrivia:'preserve'},old={...strict,[strictReturnedListGroupingReadMode]:false},profile='returned-list-slice-index-groups-v1',registered=createLira({plugins:[typescript]});
 const a='export function f<T>(arr:T[]):[T[],T] {return [arr.slice(0,arr.length-1),arr[arr.length-1]];}',b=a.replace('return [','if(arr.length===0){throw new Error("empty");}return [');
