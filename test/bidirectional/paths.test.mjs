@@ -7,7 +7,7 @@ import { importDSL, emit, importTypeScript, importJSON } from "../../tools/bidir
 import { preview, previewJSON } from "../../playground/preview.mjs";
 import { previewTypeScript } from "../../playground/typescript.mjs";
 import { examples } from "../../playground/examples.mjs";
-import { TARGETS } from "../../tools/emitters.mjs";
+import { TARGETS } from "../../tools/emitters.mts";
 
 const scripts = new URL("../lira_scripts/shared/", import.meta.url);
 

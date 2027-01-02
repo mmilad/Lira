@@ -4,7 +4,7 @@ import ts from 'typescript';
 import {convert,roundTrip,compareNativeImports,symbolsOf} from '@mmilad/lira/typescript';
 import {preparePortableV1} from '@mmilad/lira/plugin';
 import {importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript,emitPython} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython} from '../../tools/emitters.mts';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {gate} from '../../tools/ts_directive_gate.mjs';
 import {keywordsOf} from '../../tools/keywords.mjs';

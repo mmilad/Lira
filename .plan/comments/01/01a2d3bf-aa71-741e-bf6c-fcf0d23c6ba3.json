@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3bf-aa71-741e-bf6c-fcf0d23c6ba3",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "3. tools/emitters.mjs — logic-free re-export of emitters.mts. Pinning fixtures: test/bidirectional/core.test.mjs blob c7b9a29e9248abf2292dc519c2956eead99f1858 (core receipts, including FUNC-01.function) and test/api/parameter-property-structured.test.mjs blob 0dc8361e4308184ddd96fe562c8d0883eb78574f (FUNC-02.parameter-property). Created on lira-358/emitters-split. Same rule as import.mjs and dsl.mjs: no allowlist entry, do not let it grow, resolve the pinned fixtures before the .mjs ban.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T00:14:43.314Z"
+}

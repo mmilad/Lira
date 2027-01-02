@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {convert} from '@mmilad/lira/typescript';
 import {importTypeScript,roundTrip,emit,importJSON,serializeIR,operations} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript,emitPython,hasNativeDeclarationProjection as oldT,isNativeExpressionProjection as oldExpression} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython,hasNativeDeclarationProjection as oldT,isNativeExpressionProjection as oldExpression} from '../../tools/emitters.mts';
 import {expressionTypes} from '../../tools/bidirectional/inspect.mjs';
 import {fingerprint} from '../../tools/bidirectional/compiler.mjs';
 import {keywordReport} from '../../tools/keywords.mjs';

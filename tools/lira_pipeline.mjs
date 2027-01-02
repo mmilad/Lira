@@ -19,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { reviewSource, normalizeIr } from "./lira_keyword_dsl.mjs";
-import { TARGETS } from "./emitters.mjs";
+import { TARGETS } from "./emitters.mts";
 import { testRunnableApps } from "./lira_runtime.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));

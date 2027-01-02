@@ -15,7 +15,7 @@ import { TriviaRefusal } from "./ts-trivia-preserve.mjs";
 import { createTypeReadContext } from "./ts-type-read-context.mjs";
 import { finalizeLexicalLinks } from "./ts-lexical-evidence.mjs";
 export { sourceDirectives, directivePlan } from "./ts-source-trivia.mjs";
-import { TS_HELPERS } from "../emitters.mjs";
+import { TS_HELPERS } from "../emitters.mts";
 
 const K = ts.SyntaxKind;
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {parse,convert,compile,resolveProject,roundTrip} from '@mmilad/lira/typescript';
 import {parse as portableParse} from '@mmilad/lira';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mjs';
-import {emitTypeScript,emitPython,TS_HELPERS} from '../../tools/emitters.mjs';
+import {emitTypeScript,emitPython,TS_HELPERS} from '../../tools/emitters.mts';
 import {printDSL} from '../../tools/bidirectional/dsl.mts';
 import {measureProject} from '../../tools/ts_project_gate.mjs';
 import {ts} from '../../tools/bidirectional/platform.mjs';

@@ -4,7 +4,7 @@ import type { ReaderProfile } from "./reader-profile.mts";
 import { ts } from "./platform.mjs";
 import { identifier, reject, Unsupported } from "./reader-helpers.mts";
 import { returnType, simpleTypeParameters, type, flags } from "./reader-types.mts";
-import { nativeSpreadSpelling } from "../emitters.mjs";
+import { nativeSpreadSpelling } from "../emitters.mts";
 import { compilerComments } from "./ts-source-trivia.mjs";
 import { isNativeAsyncGeneratorShape } from "./native-projections.mjs";
 

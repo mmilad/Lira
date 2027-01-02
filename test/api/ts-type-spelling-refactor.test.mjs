@@ -2,7 +2,7 @@
 // Extraction only; compiler-origin uncertainty and diagnostic decisions remain separate.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emitTsType as compatType,emitNativeTypeMember as compatMember,emitNativeHeritageEntry as compatHeritage} from '../../tools/emitters.mjs';
+import {emitTsType as compatType,emitNativeTypeMember as compatMember,emitNativeHeritageEntry as compatHeritage} from '../../tools/emitters.mts';
 import {emitTsType,emitNativeTypeMember,emitNativeHeritageEntry,emitNativeTypeParameters,emitNativeTypeMembers,emitNativeInterfaceHeritage,emitNativeTypeArgs,emitTsTypeParams,nativeNameSpelling} from '../../tools/bidirectional/ts-type-spelling.mjs';
 import {convert,roundTrip} from '@mmilad/lira/typescript';
 import {importTypeScript,serializeIR,importJSON,operations} from '../../tools/bidirectional/index.mjs';
