@@ -1,10 +1,9 @@
-import type { StatementWalkerContext, Modeled } from "./reader-statements.mts";
 import { ts } from "./platform.mjs";
 import { reject } from "./reader-helpers.mts";
 import { compilerComments } from "./ts-source-trivia.mjs";
 
 // Native lexical blocks and switch forms. modelStatement is supplied by the statement walker.
-export function bindNativeStatementBlocks(ctx: StatementWalkerContext, modelStatement: (n: any) => Modeled) {
+export function bindNativeStatementBlocks(ctx: any, modelStatement: (n: any) => any) {
   const {
     K, file, checker, diagnostics, mark, declare, checkpoint, rollback, expr, call,
     scopeNames, origins, strictIdentifier, structurallyDiagnosedHeader, containsOpaque,

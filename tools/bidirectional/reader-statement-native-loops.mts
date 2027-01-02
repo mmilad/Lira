@@ -1,17 +1,16 @@
-import type { StatementWalkerContext, Modeled } from "./reader-statements.mts";
 import { ts } from "./platform.mjs";
 import { identifier, reject } from "./reader-helpers.mts";
 import { compilerComments } from "./ts-source-trivia.mjs";
 
 // Native for-in, do-while, for-await and destructuring assignment. modelStatement is supplied by the statement walker.
-export function bindNativeStatementLoops(ctx: StatementWalkerContext, modelStatement: (n: any) => Modeled) {
+export function bindNativeStatementLoops(ctx: any, modelStatement: (n: any) => any) {
   const {
     K, file, checker, diagnostics, mark, declare, ref, checkpoint, rollback, expr, call,
     scopeNames, origins, strictIdentifier, structurallyDiagnosedHeader, containsOpaque,
   } = ctx;
   const { nativeMemberSwitchMode, nativeStringSwitchMode, nativeSwitchMode } = ctx.profile;
 
-  function nativeForIn(n: any): Modeled{
+  function nativeForIn(n: any): any{
     const block=n.parent,owner=block?.parent,list=n.initializer,d=ts.isVariableDeclarationList(list)?list.declarations[0]:undefined;
     const token=(t: any,k: any,text: any) =>t?.kind===k&&t.getText(file)===text;
     const plain=(id: any) =>!!id&&ts.isIdentifier(id)&&/^[A-Za-z_$][\w$]*$/.test(id.text)&&id.getText(file)===id.text;
