@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d3e4-1ae1-71b2-9ff0-780a24f0012d",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-360 keeps tools/bidirectional/native-project.mjs as a logic-free re-export of native-project.mts. The pinned fixture test/api/native-imports.test.mjs blob 11155745cedba65aa4068318a17e824f955c5453 imports that historical path. tools/project.mjs had no pinned importer and was deleted; authored source is tools/project.mts.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T00:54:31.393Z"
+}
