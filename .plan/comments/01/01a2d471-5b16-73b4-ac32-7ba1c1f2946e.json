@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d471-5b16-73b4-ac32-7ba1c1f2946e",
+  "ticketId": "01a2d1b3-2614-7299-9355-880dd94526ed",
+  "body": "Lead review of #528: the hook now rejects only Node older than 24 (`major -lt 24`). The hook, AGENTS.md, README and the branch-name test say Node 24 or newer. engines was pinned to 24.x, so it is now >=24 in package.json and package-lock.json.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T03:28:48.406Z"
+}

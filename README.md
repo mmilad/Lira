@@ -63,7 +63,7 @@ npm run demo
 npm test
 ```
 
-Use Node 24 and Python 3. See the [usage guide](docs/bidirectional.md), [fixture results](docs/planning/lira-001-results.md) and [compiler settings](docs/planning/compiler-environment.md). The DSL is the structured text input. TypeScript, Python and DSL outputs have independent support limits. The optional `pre-push` hook runs `tools/branch-name.mts` directly. Node 24 strips those types without flags.
+Use Node 24 and Python 3. See the [usage guide](docs/bidirectional.md), [fixture results](docs/planning/lira-001-results.md) and [compiler settings](docs/planning/compiler-environment.md). The DSL is the structured text input. TypeScript, Python and DSL outputs have independent support limits. The optional `pre-push` hook runs `tools/branch-name.mts` directly. Node 24 or newer strips those types without flags.
 
 Feature branches are named `lira-<ticket>/<short-kebab-case-description>` (see [AGENTS.md](AGENTS.md)). `main`, `develop` and the campaign branch `ts-source` are exempt.
 
