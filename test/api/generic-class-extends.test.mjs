@@ -8,7 +8,7 @@ import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mts';
 import {nativeClassExtendsReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,assertReceiverOwner,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,assertReceiverOwner,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const source='export class Base<T> { value(x:T):T{return x;} }\nexport class Child<T> extends Base<T> { more(x:T):T{return this.value(x);} }\n';
 const canonical='// module input\nexport class Base<T> {\n  value(x: T): T {\n    return x;\n  }\n}\n\nexport class Child<T> extends Base<T> {\n  more(x: T): T {\n    return this.value(x);\n  }\n}\n';
 const plain='export class Plain {}\nexport class Ordinary<T> extends Plain {}\n';

@@ -6,7 +6,7 @@ import ts from 'typescript';
 import {convert,roundTrip} from '@mmilad/lira/typescript';
 import {importTypeScript,importJSON,serializeIR,emit,operations} from '../../tools/bidirectional/index.mts';
 import {slice,loadRealMap,measureRealClosed,cacheFile} from '../../tools/ts_real_closed_gate.mjs';
-import {CHECK_MODE,RUNTIME_MODES,compileAuthored,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertPhaseDiagnostics,exactNodeAt,assertExactSpan,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {CHECK_MODE,RUNTIME_MODES,compileAuthored,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertPhaseDiagnostics,exactNodeAt,assertExactSpan,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
 function same(source){
  const r=roundTrip(source);assert.ok(r.ok,JSON.stringify(r.errors));assert.deepEqual(r.before.ir,r.after.ir);assert.deepEqual(r.before.links,r.after.links);

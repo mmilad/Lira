@@ -7,7 +7,7 @@ import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeDestructuringAssignReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "A": "export function swap(a:number,b:number):number[]{let x=a;let y=b;[x,y]=[y,x];return [x,y];}\n",
   "A2": "export function swap(a:number,b:number):number[]{let x=a;let y=b;[x,y]=[x,y];return [x,y];}\n",

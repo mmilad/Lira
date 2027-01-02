@@ -7,7 +7,7 @@ import {convert,compile,resolveProject,compareNativeImports,typescript} from '@m
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeInstantiationReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "A": "function id<T>(x:T):T{return x;}\nexport const numberId=id<number>;\nexport function use(x:number):number{return numberId(x);}\n",
   "B": "export function id<T>(x:T):T{return x;}\nexport const stringId=id<string>;\nexport function use(x:string):string{return stringId(x);}\n",

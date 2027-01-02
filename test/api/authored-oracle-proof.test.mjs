@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import ts from 'typescript';
 import {importTypeScript,roundTrip,operations} from '../../tools/bidirectional/index.mts';
 import {convert} from '@mmilad/lira/typescript';
-import {CHECK_MODE,RUNTIME_MODES,compileAuthored,assertRawAstEqual,assertPhaseDiagnostics,assertDiagnosticIdentity,exactNodeAt,assertExactSpan,assertDeclaration,assertReceiverOwner,executeAuthored,assertRuntimeTrace} from '../helpers/ts-authored-oracle.mjs';
+import {CHECK_MODE,RUNTIME_MODES,compileAuthored,assertRawAstEqual,assertPhaseDiagnostics,assertDiagnosticIdentity,exactNodeAt,assertExactSpan,assertDeclaration,assertReceiverOwner,executeAuthored,assertRuntimeTrace} from '../helpers/ts-authored-oracle.mts';
 
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);
 function both(source){

@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import ts from 'typescript';
 import {parse,convert,roundTrip} from '@mmilad/lira/typescript';
 import {importTypeScript,importJSON,serializeIR,emit} from '../../tools/bidirectional/index.mts';
-import {CHECK_MODE,RUNTIME_MODES,compileAuthored,assertRawAstEqual,assertDiagnosticIdentity,assertPhaseDiagnostics,exactNodeAt,assertExactSpan,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {CHECK_MODE,RUNTIME_MODES,compileAuthored,assertRawAstEqual,assertDiagnosticIdentity,assertPhaseDiagnostics,exactNodeAt,assertExactSpan,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const strict={sourceTrivia:'preserve'};
 const table=r=>r.ir.module.tsTrivia;
 const at=(r,p)=>p.split('/').slice(1).reduce((v,k)=>v?.[k],r);

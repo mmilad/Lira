@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4d7-1e2b-79a8-bec8-96166f7cb840",
+  "ticketId": "01a2d4c1-a699-7394-82f8-f6f3d644fb91",
+  "body": "Team handoff | implementation | Claude | lead review | next: wait for green CI, do not merge\nBranch lira-397/helpers-typescript from ts-source e53dfd4. Convert test helpers to strict .mts, update unpinned callers, delete helper .mjs files with no remaining callers.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:19:57.483Z"
+}

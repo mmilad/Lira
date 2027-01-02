@@ -8,7 +8,7 @@ import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mts';
 import {nativeUnknownCatchReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const source="function fetch(x:number):number{return x;}\nfunction recover(e:unknown):number{return 0;}\nfunction cleanup():void{}\nexport function run(x:number):number {try{return fetch(x);}catch(e:unknown){return recover(e);}finally{cleanup();}}\n";
 const untyped=source.replace("catch(e:unknown)","catch(e)");
 const combined=source+"export function untyped(x:number):number {try{return fetch(x);}catch(e){return recover(e);}finally{cleanup();}}\n";
