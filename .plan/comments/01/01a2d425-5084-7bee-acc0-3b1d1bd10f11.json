@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d425-5084-7bee-acc0-3b1d1bd10f11",
+  "ticketId": "01a2d380-6539-7c79-b6b8-7c446a5e956f",
+  "body": "Team handoff | implement | Claude | lead | wait for CI on the LIRA-384 pull request, do not merge\nBranch lira-384/reader-statements-split at 48aba67ada787f22b0c3ae8aa16f56299412c459 | split native control-flow forms from ordinary statement walking; bindStatementWalkers stays the entry | npm run typecheck, npm test and npm run test:package passed locally | CI pending",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:05:44.964Z"
+}
