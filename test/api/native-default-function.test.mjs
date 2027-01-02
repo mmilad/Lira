@@ -8,7 +8,7 @@ import {convert,compile,resolveProject,compareNativeImports,typescript,symbolsOf
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeDefaultFunctionReadMode,runtimeDefaultImportReadMode,nativeDoWhileReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "D": "function normalize(x:number):number{return x;}\nexport default function run(x:number):number {return normalize(x);}\nexport function local(x:number):number{return run(x);}\n",
   "E": "function normalize(x:number):number{return x;}\nexport default function run(x:number):number {return normalize(x);}\nexport function local(x:number):number{return run(x);}\nexport { run };\n",

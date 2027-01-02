@@ -80,7 +80,7 @@ test("native admission is branded, profile and document version scoped",()=>{
 });
 
 test("authored and opted-in exact upstream corpus match pre-change scoped output receipts",async()=>{
-  const {collectCorpus}=await import("../helpers/lira-189-corpus.mjs");
+  const {collectCorpus}=await import("../helpers/lira-189-corpus.mts");
   const {fileURLToPath}=await import("node:url");
   const root=fileURLToPath(new URL("../../",import.meta.url));
   const caches={frozen:process.env.LIRA_FROZEN_CACHE,

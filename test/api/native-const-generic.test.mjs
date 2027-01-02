@@ -7,7 +7,7 @@ import {convert,compile,resolveProject,compareNativeImports,typescript} from '@m
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeConstGenericReadMode,nativeDefaultClassReadMode,nativeDefaultFunctionReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "A": "function normalize<T>(x:T):T{return x;}\nexport function keep<const T>(x:T):T{return normalize(x);}\nexport function local(x:number):number{return keep(x);}\n",
   "B": "export function keep<const T extends readonly string[]>(x:T):T{return x;}\nexport const tags=keep([\"a\",\"b\"]);\n",

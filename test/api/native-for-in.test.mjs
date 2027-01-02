@@ -8,7 +8,7 @@ import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeForInReadMode,nativeMemberSwitchReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "base": "export function run(obj:{[key:string]:number},hit:(key:string,value:number)=>void):number {for(const key in obj){hit(key,obj[key]);}return 42;}\n",
   "record": "export function run(obj:Record<string,number>,hit:(key:string,value:number)=>void):number {for(const key in obj){hit(key,obj[key]);}return 42;}\n",

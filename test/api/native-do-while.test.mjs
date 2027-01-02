@@ -8,7 +8,7 @@ import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeDoWhileReadMode,nativeForInReadMode,nativeMemberSwitchReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "callback": "export function run(work:()=>void,again:()=>boolean):number {do{work();}while(again());return 42;}\n",
   "bool": "export function run(flag:boolean,work:()=>void):number {do{work();}while(flag);return 42;}\n",

@@ -8,7 +8,7 @@ import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeForAwaitReadMode,nativeForInReadMode,nativeDoWhileReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "base": "type Sink=(n:number)=>void;\nexport async function run(items:AsyncIterable<number>,hit:Sink):Promise<number> {for await(const n of items){hit(n);}return 42;}\n",
   "awaited": "type Sink=(n:number)=>Promise<void>;\nexport async function run(items:AsyncIterable<number>,hit:Sink):Promise<void> {for await(const n of items){await hit(n);}}\n",

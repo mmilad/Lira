@@ -5,9 +5,11 @@
   "title": "350a Test conversion infrastructure",
   "kind": "task",
   "description": "# Before\nUnpinned tests are still .mjs. The feature-matrix fixture check accepts only .test.mjs. There is no tests tsconfig, and converted tests would have to invent types ad hoc.\n\n# After\nInfrastructure only: matrix fixture paths accept .test.mjs and .test.mts with the same safety checks; blob-pinned fixtures stay .mjs. Shared test helper types live at their source. tsconfig.tests.json covers already-converted test .mts files, is wired into npm run typecheck, and is strict with zero errors. D135, the LIRA-353 shim list update, and the LIRA-395 record land on ts-source. No bulk rename.\n\n# Why\nLead decision 2027-01-02, recorded as D135.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
   "why": "Lead 2027-01-02: do not land the 221-file test rename in one PR. Infrastructure must land first.",
@@ -43,10 +45,10 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T04:56:11.807Z",
-  "updatedAt": "2027-01-02T04:58:17.021Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T04:58:16.870Z",
-    "expiresAt": "2027-01-02T05:58:16.870Z"
-  }
+  "updatedAt": "2027-01-02T05:17:59.887Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as e53dfd4 via PR #533. Infrastructure only: matrix accepts .test.mjs and .test.mts, shared helper types, tsconfig.tests.json with 0 strict errors. typecheck, npm test and test:package passed on 7762f66."
+  },
+  "completedAt": "2027-01-02T05:17:59.542Z"
 }

@@ -8,7 +8,7 @@ import {convert,compile,typescript} from '@mmilad/lira/typescript';
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit,serializeIR} from '../../tools/bidirectional/index.mts';
 import {nativeSwitchReadMode,nativeStringSwitchReadMode,nativeMemberSwitchReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,rawAst,assertRawAstEqual,assertDiagnosticIdentity,assertDeclaration,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const sources={
   "member": "export function run(action:{kind:string},hit:(n:number)=>void):number {switch(action.kind){case \"start\":hit(0);case 'ready':hit(1);break;default:hit(9);}return 42;}\n",
   "middle": "export function run(action:{kind:string},hit:(n:number)=>void):number {switch(action.kind){case \"start\":hit(0);default:hit(9);case 'ready':hit(1);break;}return 42;}\n",

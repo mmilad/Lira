@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4d5-51ed-7ac0-8a51-d08bba4db7ae",
+  "ticketId": "01a2d4c1-5d1f-78f0-8e6b-ff1d6b77f06a",
+  "body": "Merged to ts-source as e53dfd4 via PR #533. Infrastructure only: matrix accepts .test.mjs and .test.mts, shared helper types, tsconfig.tests.json with 0 strict errors. typecheck, npm test and test:package passed on 7762f66.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T05:17:59.661Z"
+}

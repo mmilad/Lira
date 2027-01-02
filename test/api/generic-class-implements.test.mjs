@@ -8,7 +8,7 @@ import {convert,compile,compareNativeImports,typescript} from '@mmilad/lira/type
 import {createLira} from '@mmilad/lira/plugin';
 import {importTypeScript,importJSON,roundTrip,emit} from '../../tools/bidirectional/index.mts';
 import {nativeClassImplementsReadMode} from '../../tools/bidirectional/native-projections.mjs';
-import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,assertReceiverOwner,executeAuthored} from '../helpers/ts-authored-oracle.mjs';
+import {compileAuthored,CHECK_MODE,RUNTIME_MODES,assertRawAstEqual,assertDiagnosticIdentity,exactNodeAt,assertDeclaration,assertReceiverOwner,executeAuthored} from '../helpers/ts-authored-oracle.mts';
 const face='export interface Face<T> { read(x:T):T; }\n';
 const impl='export class Impl<T> implements Face<T> { read(x:T):T{return this.keep(x);} keep(x:T):T{return x;} }\n';
 const source=face+impl;
