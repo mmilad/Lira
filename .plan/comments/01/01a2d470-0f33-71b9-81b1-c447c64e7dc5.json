@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d470-0f33-71b9-81b1-c447c64e7dc5",
+  "ticketId": "01a2d430-a6ec-7f87-b017-c4bfffa77f01",
+  "body": "Team handoff | review | Claude | lead | next: lead reviews the LIRA-388 pull request. Do not merge.\nBranch lira-388/registry-runtime-vocabulary at 6fc5a7718ddab8bfb1bcd3245059f7f2437ecd77. Registry split into vocabulary, modifiers and lookup. Runtime, vocabulary, keyword DSL, symbols and semantics helpers converted to TypeScript. concepts-1.16. Checks: typecheck exit 0; npm test exit 0; test:package exit 0.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T03:27:23.443Z"
+}

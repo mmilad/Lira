@@ -1,6 +1,6 @@
 import { createAPI } from "./conversion.mts";
 import { resolveProject as resolve } from "../tools/project.mts";
-import { symbolsOf as symbols } from "../tools/symbols.mjs";
+import { symbolsOf as symbols } from "../tools/symbols.mts";
 import type { IR } from "./ir.mts";
 
 export type { IR } from "./ir.mts";

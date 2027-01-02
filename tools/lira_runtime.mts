@@ -16,7 +16,7 @@ const OUTPUT = path.join(repo, "test", "lira_output");
 /** Apps with a main.lira entry module */
 export const RUNNABLE_APPS = ["notes_app", "api_service"];
 
-function runPythonApp(appName) {
+function runPythonApp(appName: string) {
   const parent = path.join(OUTPUT, "py");
   const result = spawnSync("python3", ["-B", "-m", `${appName}.main`], {
     cwd: parent,
@@ -30,7 +30,7 @@ function runPythonApp(appName) {
   };
 }
 
-function runTypeScriptApp(appName) {
+function runTypeScriptApp(appName: string) {
   const appDir = path.join(OUTPUT, "ts", appName);
   const main = path.join(appDir, "main.ts");
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "lira-"));
@@ -50,11 +50,11 @@ function runTypeScriptApp(appName) {
   }
 }
 
-function normalizeStdout(text) {
+function normalizeStdout(text: string) {
   return text.replace(/\r\n/g, "\n").replace(/\n+$/, "\n");
 }
 
-export function runAppParity(appName) {
+export function runAppParity(appName: string) {
   const py = runPythonApp(appName);
   const ts = runTypeScriptApp(appName);
   const pyOut = normalizeStdout(py.stdout);
@@ -78,8 +78,8 @@ export function testRunnableApps(apps = RUNNABLE_APPS) {
       }
       if (result.py.status === 0 && result.ts.status === 0 && result.pyOut !== result.tsOut) {
         console.log("  expected matching stdout:");
-        console.log(result.tsOut.split("\n").map((l) => `    ts: ${l}`).join("\n"));
-        console.log(result.pyOut.split("\n").map((l) => `    py: ${l}`).join("\n"));
+        console.log(result.tsOut.split("\n").map((l: string) => `    ts: ${l}`).join("\n"));
+        console.log(result.pyOut.split("\n").map((l: string) => `    py: ${l}`).join("\n"));
       }
     } else {
       console.log(`ok   runtime ${app} (${result.pyOut.split("\n").filter(Boolean).length} lines)`);

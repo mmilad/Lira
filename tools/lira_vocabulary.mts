@@ -8,25 +8,25 @@ import {
   TARGET_SUPPORT,
   entriesByRole,
   resolveVocabularyWord,
-} from "./lira_registry.mjs";
+} from "./lira_registry.mts";
 
-function supportedForTarget(entry, target) {
+function supportedForTarget(entry: any, target: string | null) {
   if (!target) return true;
   const support = entry.targets?.[target];
   return Boolean(support && support !== TARGET_SUPPORT.UNSUPPORTED && support !== TARGET_SUPPORT.DEFERRED);
 }
 
-function scopeAllows(entry, scope) {
+function scopeAllows(entry: any, scope: string | null) {
   return !scope || !entry.scopes || entry.scopes.includes(scope);
 }
 
-function kindEntry(kind) {
+function kindEntry(kind: string | null) {
   if (!kind) return null;
   const entry = resolveVocabularyWord(kind);
   return entry?.role === "kind" ? entry : null;
 }
 
-function modifierFitsKind(entry, kind) {
+function modifierFitsKind(entry: any, kind: string | null) {
   if (entry.role !== "modifier" || !kind) return true;
   const targetKind = kindEntry(kind);
   if (!targetKind) return false;
@@ -45,7 +45,7 @@ function modifierFitsKind(entry, kind) {
  *   usedModifiers?: string[],
  * }} context
  */
-export function getVocabulary(context = {}) {
+export function getVocabulary(context: { target?: string | null, scope?: string | null, role?: string | null, kind?: string | null, usedModifiers?: string[] } = {}) {
   const {
     target = null,
     scope = null,
@@ -58,14 +58,14 @@ export function getVocabulary(context = {}) {
     usedModifiers
       .map((word) => resolveVocabularyWord(word))
       .filter((entry) => entry?.role === "modifier")
-      .map((entry) => entry.semantic),
+      .map((entry) => entry!.semantic),
   );
 
   const groupsInUse = new Set(
     usedModifiers
       .map((word) => resolveVocabularyWord(word))
       .filter((entry) => entry?.role === "modifier" && entry.group)
-      .map((entry) => entry.group),
+      .map((entry) => entry!.group),
   );
 
   const entries = entriesByRole(role || "kind")
@@ -78,7 +78,7 @@ export function getVocabulary(context = {}) {
   return entries.map((entry) => entry.preferred);
 }
 
-export function getVocabularyByRole(context = {}) {
+export function getVocabularyByRole(context: { target?: string | null, scope?: string | null, role?: string | null, kind?: string | null, usedModifiers?: string[] } = {}) {
   const roles = ["operation", "modifier", "kind", "relation"];
   return Object.fromEntries(
     roles.map((role) => [role, getVocabulary({ ...context, role })]),

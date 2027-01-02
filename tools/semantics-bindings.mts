@@ -1,6 +1,6 @@
 // Binding, scope and class-structure checks for the Lira checker.
 import { primitive, display, known, isAccessor, mentions, sameType, complete, UNKNOWN, isNullable, aliases, RESERVED, RESERVED_MEMBER } from "./semantics-types.mts";
-import { exits } from "./semantics/flow.mjs";
+import { exits } from "./semantics/flow.mts";
 
 export function declare(ctx: any, scope: any, name: any, binding: any, node: any, path: any): any {
     if (scope.has(name)) ctx.report(node, path, "duplicate-name", "Duplicate declaration of " + name, name);

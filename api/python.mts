@@ -1,6 +1,6 @@
 import { createAPI } from "./conversion.mts";
 import { importPython, emitPython } from "../tools/bidirectional/python.mts";
-import { symbolsOf as symbols } from "../tools/symbols.mjs";
+import { symbolsOf as symbols } from "../tools/symbols.mts";
 import type { IR, Options, Parsed, Result, SymbolInfo } from "./index.mts";
 import type { Input as PortableInput } from "./index.mts";
 

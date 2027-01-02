@@ -1,5 +1,5 @@
 // Public checker entry. Internals import the owner modules directly.
-import { checkInitOrder } from "./semantics/init_order.mjs";
+import { checkInitOrder } from "./semantics/init_order.mts";
 import { checkPass } from "./semantics-pass.mts";
 import { display } from "./semantics-types.mts";
 

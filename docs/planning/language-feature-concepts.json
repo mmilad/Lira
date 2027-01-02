@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "concepts-1.15",
+  "version": "concepts-1.16",
   "purpose": "Language-neutral ownership and coverage inventory; no implementation or release assertion.",
   "domains": {
     "SOURCE": "Source representation",
@@ -1117,8 +1117,8 @@
       "domain": "CONTROL",
       "description": "statement and return",
       "currentOwners": [
-        "tools/semantics/flow.mjs",
-        "tools/semantics/init_order.mjs",
+        "tools/semantics/flow.mts",
+        "tools/semantics/init_order.mts",
         "tools/lira_semantics.mts",
         "tools/semantics-types.mts",
         "tools/semantics-bindings.mts",
@@ -1135,8 +1135,8 @@
       "domain": "CONTROL",
       "description": "conditional and loop",
       "currentOwners": [
-        "tools/semantics/flow.mjs",
-        "tools/semantics/init_order.mjs",
+        "tools/semantics/flow.mts",
+        "tools/semantics/init_order.mts",
         "tools/lira_semantics.mts",
         "tools/semantics-types.mts",
         "tools/semantics-bindings.mts",
@@ -1153,8 +1153,8 @@
       "domain": "CONTROL",
       "description": "extended branch and loop",
       "currentOwners": [
-        "tools/semantics/flow.mjs",
-        "tools/semantics/init_order.mjs",
+        "tools/semantics/flow.mts",
+        "tools/semantics/init_order.mts",
         "tools/lira_semantics.mts",
         "tools/semantics-types.mts",
         "tools/semantics-bindings.mts",
@@ -1171,8 +1171,8 @@
       "domain": "CONTROL",
       "description": "exceptions and empty",
       "currentOwners": [
-        "tools/semantics/flow.mjs",
-        "tools/semantics/init_order.mjs",
+        "tools/semantics/flow.mts",
+        "tools/semantics/init_order.mts",
         "tools/lira_semantics.mts",
         "tools/semantics-types.mts",
         "tools/semantics-bindings.mts",
@@ -1189,8 +1189,8 @@
       "domain": "CONTROL",
       "description": "resource lifetime",
       "currentOwners": [
-        "tools/semantics/flow.mjs",
-        "tools/semantics/init_order.mjs",
+        "tools/semantics/flow.mts",
+        "tools/semantics/init_order.mts",
         "tools/lira_semantics.mts",
         "tools/semantics-types.mts",
         "tools/semantics-bindings.mts",
@@ -1312,8 +1312,8 @@
       "tools/semantics-stmt.mts",
       "tools/semantics-visit.mts",
       "tools/semantics-pass.mts",
-      "tools/semantics/flow.mjs",
-      "tools/semantics/init_order.mjs",
+      "tools/semantics/flow.mts",
+      "tools/semantics/init_order.mts",
       "tools/bidirectional/equal.mts",
       "tools/bidirectional/inspect.mts",
       "tools/bidirectional/inspect-operations.mts",
@@ -1403,10 +1403,10 @@
     "readiness": "never_inferred"
   },
   "previousContract": {
-    "version": "concepts-1.14",
-    "digest": "f71d052bad2412ebbeb079e3f5fbf74555e9e3c2bd07a40c915097a7f0f310a3",
-    "commit": "e1162dd33e10a99ffdec2d4eaddb8f3079ca02d8",
-    "change": "ownership-only; remaining tools/bidirectional modules converted to TypeScript, inspect and python split, no variant or profile changes",
+    "version": "concepts-1.15",
+    "digest": "79865e7468da220b2c1742c07553110b0476e2f331703cdf583402621ee5fdc9",
+    "commit": "8f1633dd017c1d8e22fec28067f190d8b3fbaff4",
+    "change": "ownership-only; registry split and runtime, vocabulary, symbols and semantics helpers converted to TypeScript, no variant or profile changes",
     "unchangedProfileDigest": "b0fffa069ef2bff3d79ed7cb492bbb9dd1fd3873689ea2d94d35d2a632d1dcdc"
   }
 }

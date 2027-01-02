@@ -2,7 +2,7 @@ import { createAPI } from "./conversion.mts";
 import { importTypeScript, importJSON, emit, roundTrip as trip } from "../tools/bidirectional/index.mts";
 import { resolveProject as resolve } from "../tools/project.mts";
 import { compareNativeImports as compareNative, suppliedBareOracle } from "../tools/bidirectional/native-project.mts";
-import { symbolsOf as symbols } from "../tools/symbols.mjs";
+import { symbolsOf as symbols } from "../tools/symbols.mts";
 import { builtinAdapter } from "./builtin-adapter.mts";
 import type { IR, Options, Parsed, Project, Result, SymbolInfo, Span, Link, Issue } from "./index.mts";
 import type { Input as PortableInput } from "./index.mts";
