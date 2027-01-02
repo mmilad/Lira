@@ -95,7 +95,7 @@ test('internal immutable supplied-map identity and same-program finite Row captu
  // location. Require actual browser proof in that environment, not a skip
  // or an assumption from Node/Deno SDK conformance.
  if(process.env.LIRA_CHROMIUM){
-  const {createRequire}=await import('node:module'),{once}=await import('node:events'),{playgroundServer}=await import('../../tools/serve.mjs');
+  const {createRequire}=await import('node:module'),{once}=await import('node:events'),{playgroundServer}=await import('../../tools/serve.mts');
   const {chromium}=createRequire(import.meta.url)('playwright');
   const browser=await chromium.launch({executablePath:process.env.LIRA_CHROMIUM});t.after(()=>browser.close());
   const server=playgroundServer().listen(0,'127.0.0.1');t.after(()=>server.close());await once(server,'listening');

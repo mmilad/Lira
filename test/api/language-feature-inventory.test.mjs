@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readInventory, validateInventory, reportInventory, main } from '../../tools/language-feature-inventory.mjs';
+import { readInventory, validateInventory, reportInventory, main } from '../../tools/language-feature-inventory.mts';
 const fresh=()=>structuredClone(readInventory());
 const rejects=(mutate,match)=>{const copy=fresh();mutate(copy);assert.match(validateInventory(copy).join('\n'),match);assert.throws(()=>reportInventory(copy));};
 

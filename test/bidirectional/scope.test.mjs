@@ -69,7 +69,7 @@ test("duplicate names, member writes and imported aliases respect declaration sc
 
 test("CLI and preview both stop at the out-of-scope reference", () => {
   const file = fileURLToPath(new URL("../../examples/v0/illegal/undeclared-binding/source.lira", import.meta.url));
-  const cli = fileURLToPath(new URL("../../tools/lira.mjs", import.meta.url));
+  const cli = fileURLToPath(new URL("../../tools/lira.mts", import.meta.url));
   const source = readFileSync(file, "utf8");
   const { issues } = importDSL(source);
   const [details] = issues;

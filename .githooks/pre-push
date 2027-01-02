@@ -9,7 +9,7 @@ do
       case "$local_sha" in
         0000000000000000000000000000000000000000) continue ;;
       esac
-      node "$root/tools/branch-name.mjs" "${remote_ref#refs/heads/}"
+      node "$root/tools/branch-name.mts" "${remote_ref#refs/heads/}"
       ;;
   esac
 done

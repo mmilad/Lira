@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, basename, join, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-import { emitPackage } from "../tools/emit-package.mjs";
+import { emitPackage } from "../tools/emit-package.mts";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const sha=bytes=>createHash("sha256").update(bytes).digest("hex");

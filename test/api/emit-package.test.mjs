@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { emitPackage } from "../../tools/emit-package.mjs";
+import { emitPackage } from "../../tools/emit-package.mts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 

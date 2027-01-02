@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d453-2820-70bd-a40f-7e2136129bd9",
+  "ticketId": "01a2d430-8ca8-72c4-8d76-a33ea3f706e2",
+  "body": "Team handoff | implement | Claude | pending lead review | next: open the LIRA-387 pull request after npm test on a clean tree.\nBranch lira-387/build-serve-cli-convert from ts-source bc1d5aa. Build, serve and CLI tools converted to TypeScript. branch-name runs as .mts with no build. Shims remain for the package bin, the pinned pipeline script, the inventory gate path, and the pinned conversion fixture.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T02:55:49.280Z"
+}

@@ -4,13 +4,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { rewriteDeclarationSpecifiers } from "./emit-mts.mjs";
+import { rewriteDeclarationSpecifiers } from "./emit-mts.mts";
 
 if (ts.version !== "5.9.3") throw Error("Lira pack emit requires TypeScript 5.9.3");
 
 const TYPE_ROOT = join(fileURLToPath(new URL("../", import.meta.url)), "node_modules/@types");
 
-export function emitDeclarations(root, stage, files) {
+export function emitDeclarations(root: string, stage: string, files: string[]) {
   if (!files.length) return [];
   const options = {
     target: ts.ScriptTarget.ES2022,
@@ -30,7 +30,7 @@ export function emitDeclarations(root, stage, files) {
     outDir: stage,
     rootDir: root,
   };
-  const written = [];
+  const written: string[] = [];
   const host = ts.createCompilerHost(options);
   host.writeFile = (fileName, text) => {
     const rel = relative(stage, fileName).replaceAll("\\", "/");

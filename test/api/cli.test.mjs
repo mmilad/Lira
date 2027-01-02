@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { convert } from "@mmilad/lira/typescript";
 import { convert as python } from "@mmilad/lira/python";
 
-const cli = fileURLToPath(new URL("../../tools/lira.mjs", import.meta.url));
+const cli = fileURLToPath(new URL("../../tools/lira.mts", import.meta.url));
 const run = (input, ...args) => spawnSync(process.execPath, [cli, ...args], { input, encoding: "utf8" });
 const source = "module totals\ndefine function twice(x: number) -> number\n  return x * 2";
 

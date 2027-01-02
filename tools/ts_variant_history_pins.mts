@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {validateObligations} from './ts_p0_obligations.mjs';
-import {readInventory,validateInventory} from './language-feature-inventory.mjs';
+import {readInventory,validateInventory} from './language-feature-inventory.mts';
 import {selectMapping,parseRun,manifest,manifest11,manifest12,manifest13,manifest14,manifest15,manifest16,manifest17,MANIFEST_VERSION} from './ts_feature_receipts.mjs';
 import {readHistoricalFacts,historicalSha} from './ts_matrix_git_facts.mjs';
 

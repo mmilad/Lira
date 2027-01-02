@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {BRANCH_NAME_PATTERN,EXEMPT_BRANCH_NAMES,isAllowedBranchName} from '../../tools/branch-name.mjs';
+import {BRANCH_NAME_PATTERN,EXEMPT_BRANCH_NAMES,isAllowedBranchName} from '../../tools/branch-name.mts';
 
 const root=join(dirname(fileURLToPath(import.meta.url)),'../..');
-const checker=join(root,'tools/branch-name.mjs');
+const checker=join(root,'tools/branch-name.mts');
 const run=name=>spawnSync(process.execPath,[checker,name],{encoding:'utf8'});
 
 test('allowed branch names match the ticket convention or an explicit exemption',()=>{
@@ -30,7 +30,7 @@ test('workflow and optional hook reuse the checker instead of copying the patter
   const pattern=String(BRANCH_NAME_PATTERN);
   for(const file of ['.github/workflows/branch-name.yml','.githooks/pre-push']){
     const text=readFileSync(join(root,file),'utf8');
-    assert.match(text,/tools\/branch-name\.mjs/);
+    assert.match(text,/tools\/branch-name\.mts/);
     assert.equal(text.includes(pattern),false,file);
     assert.equal(text.includes('lira-[0-9]'),false,file);
   }
