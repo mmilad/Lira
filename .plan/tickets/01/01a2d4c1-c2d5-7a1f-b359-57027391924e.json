@@ -8,7 +8,7 @@
   "status": "in_progress",
   "priority": "high",
   "labels": [
-    "implement"
+    "review"
   ],
   "properties": {},
   "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
@@ -41,7 +41,7 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T04:56:37.845Z",
-  "updatedAt": "2027-01-02T05:57:18.124Z",
+  "updatedAt": "2027-01-02T06:23:37.600Z",
   "assignee": {
     "agent": "Claude",
     "claimedAt": "2027-01-02T05:57:17.738Z",
