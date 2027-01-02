@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-edde-7f0b-8447-195730240bac",
+  "number": 394,
+  "title": "Remove @ts-nocheck from converted gate modules",
+  "kind": "task",
+  "description": "# Before\nNine gate and verification modules converted in LIRA-389 carry // @ts-nocheck.\n\n# After\nThose nine modules typecheck with the pragma removed. The ratchet count falls by 9 in the same pull request. Pinned .mjs gates stay unchanged.\n\n# Why\nLead split of nocheck removal into pull requests of about 10 files.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d499-809b-76b3-a5bf-83e5bd697c24",
+  "acceptance": [
+    {
+      "text": "these 9 modules typecheck without @ts-nocheck",
+      "met": false
+    },
+    {
+      "text": "the ratchet count falls by 9",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/ts_closed_project_gate.mts",
+    "tools/ts_concept_navigation.mts",
+    "tools/ts_feature_matrix.mts",
+    "tools/ts_p0_obligation_policy.mts",
+    "tools/ts_p0_obligations.mts",
+    "tools/ts_type_fest_gate.mts",
+    "tools/ts_variant_review.mts",
+    "tools/verification-gate-policy.mts",
+    "tools/verification-gate.mts"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:13:07.422Z",
+  "updatedAt": "2027-01-02T04:13:21.478Z",
+  "why": "Lead split of nocheck removal into pull requests of about 10 files."
+}

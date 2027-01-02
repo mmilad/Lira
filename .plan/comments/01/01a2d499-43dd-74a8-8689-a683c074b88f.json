@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-43dd-74a8-8689-a683c074b88f",
+  "ticketId": "01a2d430-71af-7c9c-a621-138d8795dcd7",
+  "body": "Merged to ts-source as bc1d5aa via PR #526. Bidirectional modules converted to TypeScript. Remaining .mjs paths are compatibility shims recorded on LIRA-353.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:12:23.901Z"
+}

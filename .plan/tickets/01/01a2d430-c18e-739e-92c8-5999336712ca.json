@@ -5,9 +5,11 @@
   "title": "348d Convert gates, receipts and verification tools to TypeScript",
   "kind": "task",
   "description": "# Before\nGate, receipt and verification tools are still authored .mjs. ts_project_gate.mjs and ts_feature_receipts.mjs are over 400 lines.\n\n# After\nConvert the ts_* gates and receipts and verification-gate modules to TypeScript. Split ts_project_gate and ts_feature_receipts to about 400 lines. If a pinned gate cannot move, record it on LIRA-353 instead of working around the pin.\n\n# Why\nLead split of LIRA-348 on 2027-01-02.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
   "why": "Gates and receipts conversion is a separate pull request and must not break pinned blobs.",
@@ -46,10 +48,13 @@
   "size": "l",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T02:18:14.798Z",
-  "updatedAt": "2027-01-02T03:48:17.720Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T03:48:17.536Z",
-    "expiresAt": "2027-01-02T04:48:17.536Z"
-  }
+  "updatedAt": "2027-01-02T04:12:26.728Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as 437b396 via PR #530. Unpinned gates converted to TypeScript. Seven pinned gate blobs stayed byte-identical and are recorded on LIRA-353. npm test, typecheck and test:package passed on 1cdc317.",
+    "commits": [
+      "437b396"
+    ]
+  },
+  "completedAt": "2027-01-02T04:12:26.324Z"
 }

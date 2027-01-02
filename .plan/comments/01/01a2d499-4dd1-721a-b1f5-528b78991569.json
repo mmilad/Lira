@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-4dd1-721a-b1f5-528b78991569",
+  "ticketId": "01a2d430-c18e-739e-92c8-5999336712ca",
+  "body": "Merged to ts-source as 437b396 via PR #530. Unpinned gates converted to TypeScript. Seven pinned gate blobs stayed byte-identical and are recorded on LIRA-353. npm test, typecheck and test:package passed on 1cdc317.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:12:26.449Z"
+}

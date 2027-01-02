@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-4aaf-72ff-a88e-5cfd921c182e",
+  "ticketId": "01a2d430-a6ec-7f87-b017-c4bfffa77f01",
+  "body": "Merged to ts-source as 60c208e via PR #529. Registry, runtime, vocabulary and semantics helpers converted to TypeScript.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:12:25.647Z"
+}

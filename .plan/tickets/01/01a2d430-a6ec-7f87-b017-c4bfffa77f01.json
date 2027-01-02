@@ -5,9 +5,11 @@
   "title": "348c Convert registry, runtime and vocabulary tools to TypeScript",
   "kind": "task",
   "description": "# Before\nRegistry, runtime, vocabulary and semantics helpers are still authored .mjs. lira_registry.mjs is over 400 lines.\n\n# After\nConvert lira_registry, lira_registry_check, lira_registry_runtime, lira_runtime, lira_vocabulary, lira_keyword_dsl, symbols and tools/semantics to TypeScript. Split lira_registry to about 400 lines.\n\n# Why\nLead split of LIRA-348 on 2027-01-02.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
   "why": "Registry, runtime and vocabulary conversion is a separate pull request.",
@@ -34,10 +36,13 @@
   "size": "m",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T02:18:07.979Z",
-  "updatedAt": "2027-01-02T03:16:26.322Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T03:16:26.162Z",
-    "expiresAt": "2027-01-02T04:16:26.162Z"
-  }
+  "updatedAt": "2027-01-02T04:12:25.905Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as 60c208e via PR #529. Registry, runtime, vocabulary and semantics helpers converted to TypeScript.",
+    "commits": [
+      "60c208e"
+    ]
+  },
+  "completedAt": "2027-01-02T04:12:25.507Z"
 }

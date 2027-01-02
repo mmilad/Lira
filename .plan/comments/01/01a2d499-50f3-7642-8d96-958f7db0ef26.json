@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-50f3-7642-8d96-958f7db0ef26",
+  "ticketId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
+  "body": "348a through 348d are merged on ts-source through 437b396. Remaining tools/*.mjs files are the recorded compatibility shims, the seven pinned gates, and the D130 compiler.mjs host. Those leftovers are owned by LIRA-353, not by further 348 conversion.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:12:27.251Z"
+}

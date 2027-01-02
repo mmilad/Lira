@@ -5,9 +5,11 @@
   "title": "348a Convert remaining tools/bidirectional modules to TypeScript",
   "kind": "task",
   "description": "# Before\ntools/bidirectional still has authored .mjs modules, including inspect.mjs and python.mjs over 400 lines.\n\n# After\nConvert the remaining authored tools/bidirectional modules to strict .mts. Split inspect and python by responsibility to about 400 lines. Leave compiler.mjs frozen under D130. Leave recorded compatibility shims for LIRA-353.\n\n# Why\nLead split of LIRA-348 on 2027-01-02.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b3-0c5a-7988-97cf-43a864fbb310",
   "why": "LIRA-348 is too large as one ticket. The lead split bidirectional conversion into its own pull request.",
@@ -31,10 +33,13 @@
   "size": "l",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T02:17:54.351Z",
-  "updatedAt": "2027-01-02T02:18:37.925Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T02:18:37.551Z",
-    "expiresAt": "2027-01-02T03:18:37.551Z"
-  }
+  "updatedAt": "2027-01-02T04:12:24.183Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as bc1d5aa via PR #526. Bidirectional modules converted to TypeScript. Remaining .mjs paths are compatibility shims recorded on LIRA-353.",
+    "commits": [
+      "bc1d5aa"
+    ]
+  },
+  "completedAt": "2027-01-02T04:12:23.763Z"
 }

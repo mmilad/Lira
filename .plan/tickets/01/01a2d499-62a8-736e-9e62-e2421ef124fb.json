@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-62a8-736e-9e62-e2421ef124fb",
+  "number": 390,
+  "title": "Add a @ts-nocheck ratchet",
+  "kind": "task",
+  "description": "# Before\n29 authored modules carry // @ts-nocheck. Nothing fails if that count grows.\n\n# After\nA check in npm test records the current file list and count. The count may not increase. A pull request that removes the pragma must lower the recorded count in the same change.\n\n# Why\nLead 2027-01-02: @ts-nocheck is only a transition, and LIRA-353 forbids it. The ratchet has to exist before LIRA-349.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
+  "why": "Lead decision 2027-01-02: the nocheck count must not rise, and every removal PR must lower it.",
+  "acceptance": [
+    {
+      "text": "npm test fails if the @ts-nocheck file count rises",
+      "met": false
+    },
+    {
+      "text": "a removal that does not lower the recorded count fails",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/ts-nocheck-ratchet.mts",
+    "docs/planning/ts-nocheck-baseline.json",
+    "test/api/ts-nocheck-ratchet.test.mjs"
+  ],
+  "size": "s",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:12:31.784Z",
+  "updatedAt": "2027-01-02T04:13:31.665Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-02T04:13:31.468Z",
+    "expiresAt": "2027-01-02T05:13:31.468Z"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d499-4758-7183-bdcb-0fdc375ed2be",
+  "ticketId": "01a2d430-8ca8-72c4-8d76-a33ea3f706e2",
+  "body": "Merged to ts-source as fccc146 via PR #527. Build, serve and CLI tools converted to TypeScript. branch-name.mts runs with no build step.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:12:24.792Z"
+}
