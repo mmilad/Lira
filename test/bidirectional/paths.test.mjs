@@ -4,9 +4,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { importDSL, emit, importTypeScript, importJSON } from "../../tools/bidirectional/index.mts";
-import { preview, previewJSON } from "../../playground/preview.mjs";
-import { previewTypeScript } from "../../playground/typescript.mjs";
-import { examples } from "../../playground/examples.mjs";
+import { preview, previewJSON } from "../../playground/preview.mts";
+import { previewTypeScript } from "../../playground/typescript.mts";
+import { examples } from "../../playground/examples.mts";
 import { TARGETS } from "../../tools/emitters.mts";
 
 const scripts = new URL("../lira_scripts/shared/", import.meta.url);

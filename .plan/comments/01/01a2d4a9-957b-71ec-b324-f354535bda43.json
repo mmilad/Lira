@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4a9-957b-71ec-b324-f354535bda43",
+  "ticketId": "01a2d1b3-28e2-7f57-8646-d1c4b234a9f2",
+  "body": "LIRA-349 deleted tools/lira_registry.mjs and tools/lira_registry_runtime.mjs after playground/editor.mts became their only caller and moved to the .mts paths. Two playground shims remain for pinned fixtures: playground/preview.mjs and playground/typescript.mjs.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:30:13.371Z"
+}

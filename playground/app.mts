@@ -1,30 +1,34 @@
-import { examples } from "./examples.mjs";
-import { keywords, rejectedEdit, usedKeywords, wordIssues } from "./editor.mjs";
-import { preview, previewJSON, failure } from "./preview.mjs";
+import { examples } from "./examples.mts";
+import { keywords, rejectedEdit, usedKeywords, wordIssues } from "./editor.mts";
+import { preview, previewJSON, failure, type PreviewState } from "./preview.mts";
 
-const $ = selector => document.querySelector(selector);
-const editor = $("#source");
-const language = $("#language");
-const swap = $("#swapButton");
-const names = { lira: "Lira", ts: "TypeScript", py: "Python", json: "JSON DSL" };
-const hints = {
-  lira: $("#hint").textContent,
+const $ = (selector: string) => {
+  const node = document.querySelector(selector);
+  if (!(node instanceof HTMLElement) && !(node instanceof SVGElement)) throw Error("Missing playground element " + selector);
+  return node as HTMLElement;
+};
+const editor = $("#source") as HTMLTextAreaElement;
+const language = $("#language") as HTMLSelectElement;
+const swap = $("#swapButton") as HTMLButtonElement;
+const names: Record<string, string> = { lira: "Lira", ts: "TypeScript", py: "Python", json: "JSON DSL" };
+const hints: Record<string, string> = {
+  lira: $("#hint").textContent ?? "",
   py: "Try a typed function with float, str or bool. Python-only syntax stays in Python.",
   ts: "Use typed functions for Lira output. Source stays in this tab.",
   json: "Edit the module and body of a Lira JSON document.",
 };
-const drafts = new Map();
-let mode = "lira", revision = 0, worker, waiting, explicitRequest;
-const sample = $("#example");
-const manual = $("#manual");
-const result = $("#generated");
-const copy = $("#copyButton");
-const status = $("#validation");
-const target = () => $('input[name="target"]:checked').value;
-let last = "", selection = [0, 0], unit, timeout, noticeTimer;
+const drafts = new Map<string, string>();
+let mode = "lira", revision = 0, worker: Worker | null = null, waiting = 0, explicitRequest = false;
+const sample = $("#example") as HTMLSelectElement;
+const manual = $("#manual") as HTMLDialogElement;
+const result = $("#generated") as HTMLElement;
+const copy = $("#copyButton") as HTMLButtonElement;
+const status = $("#validation") as HTMLElement;
+const target = () => ($('input[name="target"]:checked') as HTMLInputElement).value;
+let last = "", selection: [number, number] = [0, 0], unit: PreviewState | null = null, timeout: ReturnType<typeof setTimeout> | 0 = 0, noticeTimer: ReturnType<typeof setTimeout> | 0 = 0;
 const otherKeywords = new Set("let const new def from import as None True False pass self".split(" "));
 
-function notify(message) {
+function notify(message: string) {
   const box = $("#notice");
   clearTimeout(noticeTimer);
   box.textContent = message;
@@ -32,7 +36,7 @@ function notify(message) {
   noticeTimer = setTimeout(() => { box.hidden = true; }, 2500);
 }
 
-function paint(node, text, lang) {
+function paint(node: Element, text: string, lang: string) {
   const fragment = document.createDocumentFragment();
   const pattern = /"(?:[^"\\]|\\.)*"?|\/\/[^\n]*|#[^\n]*|[A-Za-z_]\w*|\d+(?:\.\d+)?/g;
   let end = 0;
@@ -57,7 +61,7 @@ function paint(node, text, lang) {
   fragment.append(text.slice(end));
   node.replaceChildren(fragment);
   const count = text.split("\n").length;
-  node.parentNode.querySelector(".gutter").textContent =
+  node.parentNode!.querySelector(".gutter")!.textContent =
     Array.from({ length: count }, (_, i) => i + 1).join("\n");
   return count;
 }
@@ -69,10 +73,10 @@ function syncScroll() {
 
 function position() {
   const lines = editor.value.slice(0, editor.selectionEnd).split("\n");
-  $("#position").textContent = "Ln " + lines.length + ", Col " + (lines.at(-1).length + 1);
+  $("#position").textContent = "Ln " + lines.length + ", Col " + ((lines.at(-1) ?? "").length + 1);
 }
 
-function diagnosticText(problem) {
+function diagnosticText(problem: {line?: number; column?: number; message?: string; origin?: string} | undefined) {
   if (!problem?.line) return problem?.message;
   const source = mode === "json" && problem.origin === "typescript" ? "Generated TS line " : "Line ";
   const column = problem.column ? ", column " + problem.column : "";
@@ -100,7 +104,7 @@ function showOutput() {
     return tag;
   }));
   copy.disabled = !code;
-  $("#preview").scrollTo(0, 0);
+  ($("#preview") as HTMLElement).scrollTo(0, 0);
   result.classList.toggle("message", !code);
   if (code) {
     const count = paint(result, code, lang);
@@ -110,24 +114,24 @@ function showOutput() {
     result.textContent = message || "Updating preview…";
     $("#lines").textContent = "";
   }
-  $("#filename").textContent = code ? unit.name + "." + lang : message ? "Preview unavailable" : "Editing";
+  $("#filename").textContent = code ? (unit?.name ?? "") + "." + lang : message ? "Preview unavailable" : "Editing";
   status.classList.toggle("error", !!problem);
   status.classList.toggle("warning", !!warning);
-  status.querySelector("use").setAttribute("href", problem || warning ? "#alert" : "#check");
-  status.querySelector("span").textContent = diagnostic || warningText || (unit ? "Valid " + names[mode] : "Checking…");
+  status.querySelector("use")!.setAttribute("href", problem || warning ? "#alert" : "#check");
+  status.querySelector("span")!.textContent = diagnostic || warningText || (unit ? "Valid " + (names[mode] ?? mode) : "Checking…");
   status.title = diagnostic || unit?.diagnostics?.map(d => d.message).join("\n") || "";
   editor.setAttribute("aria-invalid", String(!!problem));
 }
 
 // Load TypeScript only for imported units. Ignore replies for older edits.
-function compile(input, id) {
+function compile(input: string | { from: string; source: string; reader?: string }, id: number) {
   if (!worker) {
     worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
     worker.onmessage = ({ data }) => {
       if (data.id === revision) finish(data.result);
     };
     worker.onerror = () => {
-      worker.terminate();
+      worker?.terminate();
       worker = null;
       if (waiting === revision) finish(failure("Cannot load the source reader. Run npm ci and restart the playground."));
     };
@@ -151,7 +155,7 @@ function generate(explicit = false) {
   }
 }
 
-function finish(value) {
+function finish(value: PreviewState) {
   unit = value;
   const explicit = explicitRequest;
   showOutput();
@@ -159,7 +163,7 @@ function finish(value) {
     // Select the first input problem, else the construct the target refused.
     const error = unit.issues[0] ?? unit.outputs?.[target()]?.issues?.[0] ?? unit.outputs?.[target()]?.error;
     if (error) {
-      notify(error.message || error);
+      notify(typeof error === "string" ? error : error.message);
       if (error.start != null && error.end != null && mode !== "json") {
         editor.focus();
         editor.setSelectionRange(error.start, error.end);
@@ -167,7 +171,7 @@ function finish(value) {
         const lines = editor.value.split("\n");
         const offset = lines.slice(0, error.line - 1).reduce((n, l) => n + l.length + 1, 0);
         editor.focus();
-        editor.setSelectionRange(offset, offset + lines[error.line - 1].length);
+        editor.setSelectionRange(offset, offset + (lines[error.line - 1]?.length ?? 0));
       }
     } else {
       notify("Preview generated");
@@ -183,10 +187,10 @@ function redraw() {
   position();
 }
 
-function openDraft(text) {
+function openDraft(text: string) {
   $("#notice").hidden = true;
   $("#quickInsert").hidden = mode !== "lira";
-  $("#hint").textContent = hints[mode];
+  $("#hint").textContent = hints[mode] ?? "";
   editor.setAttribute("aria-label", names[mode] + " source");
   editor.value = text;
   editor.setSelectionRange(0, 0);
@@ -195,9 +199,9 @@ function openDraft(text) {
   generate();
 }
 
-function exampleFor(lang) {
-  const source = examples[sample.value];
-  return lang === "lira" ? source : preview(source).outputs[lang].code;
+function exampleFor(lang: string) {
+  const source = examples[sample.value as keyof typeof examples] ?? "";
+  return lang === "lira" ? source : preview(source).outputs?.[lang]?.code ?? "";
 }
 
 function load() {
@@ -205,7 +209,7 @@ function load() {
   openDraft(exampleFor(mode));
 }
 
-function switchTo(next, useOutput = false) {
+function switchTo(next: string, useOutput = false) {
   const previous = mode;
   const converted = unit?.outputs?.[next]?.code;
   const saved = drafts.get(next);
@@ -220,20 +224,20 @@ function switchTo(next, useOutput = false) {
     return;
   }
   if (useOutput && saved !== undefined && saved !== converted && saved !== exampleFor(next) &&
-      !confirm("Replace your saved " + names[next] + " draft with this output?")) return;
+      !confirm("Replace your saved " + (names[next] ?? next) + " draft with this output?")) return;
   drafts.set(previous, editor.value);
   mode = language.value = next;
   const reverse = useOutput ? previous : next === "lira" ? "ts" : "lira";
-  $('input[name="target"][value="' + reverse + '"]').checked = true;
+  ($('input[name="target"][value="' + reverse + '"]') as HTMLInputElement).checked = true;
   openDraft(text ?? exampleFor(next));
   if (text === undefined) notify("Conversion unavailable. Opened the example and kept your draft.");
-  else if (restoring && saved !== converted) notify("Restored your " + names[next] + " draft.");
+  else if (restoring && saved !== converted) notify("Restored your " + (names[next] ?? next) + " draft.");
 }
 
 language.addEventListener("change", () => switchTo(language.value));
 swap.addEventListener("click", () => switchTo(target(), true));
 
-function accept(partial) {
+function accept(partial: boolean) {
   const rejected = mode === "lira" && rejectedEdit(last, editor.value, editor.selectionStart, partial);
   if (rejected) {
     editor.value = last;
@@ -251,14 +255,15 @@ function accept(partial) {
   timeout = setTimeout(generate, 220);
 }
 
-function replace(text, start = editor.selectionStart, end = editor.selectionEnd) {
+function replace(text: string, start = editor.selectionStart, end = editor.selectionEnd) {
   editor.focus();
   selection = [editor.selectionStart, editor.selectionEnd];
   editor.setRangeText(text, start, end, "end");
   accept(false);
 }
 
-editor.addEventListener("beforeinput", e => {
+editor.addEventListener("beforeinput", event => {
+  const e = event as InputEvent;
   if (e.isComposing || mode !== "lira") return;
   selection = [editor.selectionStart, editor.selectionEnd];
   if (!e.cancelable || e.inputType !== "insertText" || !e.data) return;
@@ -270,13 +275,15 @@ editor.addEventListener("beforeinput", e => {
     notify(bad.message);
   }
 });
-editor.addEventListener("input", e => {
+editor.addEventListener("input", event => {
+  const e = event as InputEvent;
   if (!e.isComposing) accept(e.inputType === "insertText" && e.data?.length === 1);
 });
 editor.addEventListener("compositionend", () => accept(false));
-editor.addEventListener("paste", e => {
+editor.addEventListener("paste", event => {
+  const e = event as ClipboardEvent;
   if (mode !== "lira") return;
-  const text = e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n");
+  const text = (e.clipboardData?.getData("text/plain") ?? "").replace(/\r\n?/g, "\n");
   const a = editor.selectionStart, b = editor.selectionEnd;
   const bad = rejectedEdit(last, last.slice(0, a) + text + last.slice(b), a + text.length);
   if (bad) {
@@ -292,8 +299,8 @@ editor.addEventListener("keydown", e => {
     e.preventDefault();
     generate(true);
   } else if (e.key === "Enter" && mode === "lira") {
-    const line = editor.value.slice(0, editor.selectionStart).split("\n").at(-1);
-    const indent = line.match(/^ */)[0];
+    const line = editor.value.slice(0, editor.selectionStart).split("\n").at(-1) ?? "";
+    const indent = line.match(/^ */)?.[0] ?? "";
     const opens = /^(if |for |else$|define (?:\w+ )*(?:function|method|class|interface|constructor)\b)/.test(line.trim());
     e.preventDefault();
     replace("\n" + indent + (opens ? "  " : ""));
@@ -318,9 +325,9 @@ for (const [label, snippet] of Object.entries(snippets)) {
   button.title = snippet;
   button.addEventListener("click", () => {
     const a = editor.selectionStart;
-    const prefix = last.slice(0, a).split("\n").at(-1);
+    const prefix = last.slice(0, a).split("\n").at(-1) ?? "";
     const isBody = !["function", "constant", "variable"].includes(label);
-    const indent = label === "function" ? "" : prefix.match(/^ */)[0] || (isBody ? "  " : "");
+    const indent = label === "function" ? "" : prefix.match(/^ */)?.[0] || (isBody ? "  " : "");
     const body = snippet.replaceAll("\n", "\n" + indent);
     if (!last.trim()) return replace("module example\n\n" + indent + body);
     if (a === 0 && !editor.selectionEnd) {
@@ -340,13 +347,13 @@ document.querySelectorAll("input[name=target]").forEach(radio =>
   radio.addEventListener("change", showOutput));
 copy.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(result.textContent);
+    await navigator.clipboard.writeText(result.textContent ?? "");
     notify("Copied to clipboard");
   } catch {
     const range = document.createRange();
     range.selectNodeContents(result);
-    getSelection().removeAllRanges();
-    getSelection().addRange(range);
+    getSelection()?.removeAllRanges();
+    getSelection()?.addRange(range);
     notify("Output selected. Use your keyboard to copy.");
   }
 });

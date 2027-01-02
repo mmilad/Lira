@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4a9-94d3-72e4-974b-0d497aaf9ca8",
+  "ticketId": "01a2d1b3-0f25-7b3e-8b20-46ddb62e55cb",
+  "body": "Playground modules are TypeScript and serve transpiles them. preview.mjs and typescript.mjs stay as logic-free shims because pinned fixtures test/bidirectional/returns.test.mjs and test/bidirectional/version.test.mjs still import those paths. tools/lira_registry.mjs and tools/lira_registry_runtime.mjs were deleted because the converted editor was their only caller. No new @ts-nocheck. Current counts: 29 @ts-nocheck files, 20 compatibility shims.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:30:13.203Z"
+}

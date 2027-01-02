@@ -5,9 +5,11 @@
   "title": "Add a @ts-nocheck ratchet",
   "kind": "task",
   "description": "# Before\n29 authored modules carry // @ts-nocheck. Nothing fails if that count grows.\n\n# After\nA check in npm test records the current file list and count. The count may not increase. A pull request that removes the pragma must lower the recorded count in the same change.\n\n# Why\nLead 2027-01-02: @ts-nocheck is only a transition, and LIRA-353 forbids it. The ratchet has to exist before LIRA-349.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "why": "Lead decision 2027-01-02: the nocheck count must not rise, and every removal PR must lower it.",
@@ -29,10 +31,13 @@
   "size": "s",
   "createdBy": "Cursor",
   "createdAt": "2027-01-02T04:12:31.784Z",
-  "updatedAt": "2027-01-02T04:13:31.665Z",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T04:13:31.468Z",
-    "expiresAt": "2027-01-02T05:13:31.468Z"
-  }
+  "updatedAt": "2027-01-02T04:24:47.407Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as 3da6be9 via PR #531. npm test records 29 @ts-nocheck files and fails if the count rises or a removal leaves the recorded count unchanged. typecheck, npm test and test:package passed on a13a9d6.",
+    "commits": [
+      "3da6be9"
+    ]
+  },
+  "completedAt": "2027-01-02T04:24:47.084Z"
 }
