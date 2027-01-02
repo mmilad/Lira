@@ -22,6 +22,8 @@ jobs:
           node-version: '24.22.3'
       - name: Install locked dependencies
         run: npm ci
+      - name: Prime the offline package-test cache
+        run: npm cache add typescript@5.9.3
       - name: Typecheck
         run: npm run typecheck
       - name: Test
