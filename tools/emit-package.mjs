@@ -49,6 +49,8 @@ export const PACK_FILES = [
   "tools/semantics-pass.mjs",
   "tools/semantics/*.mjs",
   "tools/keywords.mjs",
+  "tools/keywords-walk.mjs",
+  "tools/keywords-policy.mjs",
   "tools/project.mjs",
   "tools/project-paths.mjs",
   "tools/project-declarations.mjs",

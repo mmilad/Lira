@@ -4,7 +4,7 @@ import { liraLanguage, typescriptLanguage, pythonLanguage, profileOf } from "./l
 import { readJSON, exchangeVersion } from "../tools/bidirectional/dsl.mts";
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { issue, jsonIssue, outputIssue } from "../tools/bidirectional/issues.mjs";
-import { blockerIssues } from "../tools/keywords.mjs";
+import { blockerIssues } from "../tools/keywords.mts";
 
 const invalid = (message: string) => issue("api", "invalid-request", message);
 const failed = (problem: unknown, context: Record<string, unknown> = {}) => ({ ...context, ok: false, ir: null, issues: [problem], links: [], spans: {} });

@@ -6,7 +6,7 @@ import type { PortableAdmissionV1, PortableContractV1, PortableRevisionV1 } from
 import { equalData } from "../tools/bidirectional/equal.mjs";
 import { exchangeVersion } from "../tools/bidirectional/dsl.mts";
 import { issue } from "../tools/bidirectional/issues.mjs";
-import { keywordsOf } from "../tools/keywords.mjs";
+import { keywordsOf } from "../tools/keywords.mts";
 import { freeze, position } from "./plugin-data.mts";
 
 // Each catalog entry is a contextual variant. Every object rejects additional
