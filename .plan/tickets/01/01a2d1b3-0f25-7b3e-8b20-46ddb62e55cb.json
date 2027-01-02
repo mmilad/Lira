@@ -5,13 +5,15 @@
   "title": "Convert playground modules to TypeScript",
   "kind": "task",
   "description": "# Before\nplayground/*.mjs (app, editor, preview, worker, examples, typescript).\n\n# After\nTypeScript sources consumed via serve transpile.\n\n# Why\nComplete the user-visible authoring surface.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
-  "labels": [],
+  "labels": [
+    "batch-review-pending"
+  ],
   "properties": {},
   "parentId": "01a2d1b1-6a5e-76e0-b17e-60597a5751f8",
   "createdAt": "2027-01-01T14:41:42.693Z",
-  "updatedAt": "2027-01-02T04:24:48.009Z",
+  "updatedAt": "2027-01-02T04:58:25.700Z",
   "why": "The playground is user-facing ESM loaded by serve; it must follow the same authoring rule.",
   "acceptance": [
     {
@@ -27,9 +29,9 @@
     "playground"
   ],
   "size": "s",
-  "assignee": {
-    "agent": "Claude",
-    "claimedAt": "2027-01-02T04:24:47.845Z",
-    "expiresAt": "2027-01-02T05:24:47.845Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged to ts-source as d558b03 via PR #532. Playground modules are TypeScript. preview.mjs and typescript.mjs remain pinned-fixture shims for LIRA-395. typecheck, npm test, test:package and Chromium passed on 47c27d9."
+  },
+  "completedAt": "2027-01-02T04:58:25.188Z"
 }

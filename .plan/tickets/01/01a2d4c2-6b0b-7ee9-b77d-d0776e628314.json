@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c2-6b0b-7ee9-b77d-d0776e628314",
+  "number": 403,
+  "title": "350h Convert plugin, typescript and p0 API tests",
+  "kind": "task",
+  "description": "# Before\ntest/api/plugin-*, typescript-* and p0-* tests remain JavaScript. typescript-real-closed and two p0 authored proofs are blob-pinned.\n\n# After\nConvert the unpinned plugin, typescript and p0 API tests to strict .mts. Split files over about 400 lines. Leave pinned fixtures untouched.\n\n# Why\nD135 last API conversion slice.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
+  "why": "D135: API tests are too many for one strict-clean PR.",
+  "acceptance": [
+    {
+      "text": "unpinned plugin, typescript and p0 API tests are strict .mts",
+      "met": false
+    },
+    {
+      "text": "pinned fixtures stay .mjs",
+      "met": false
+    },
+    {
+      "text": "oversized files are split",
+      "met": false
+    },
+    {
+      "text": "zero strict errors",
+      "met": false
+    },
+    {
+      "text": "no @ts-nocheck",
+      "met": false
+    }
+  ],
+  "files": [
+    "test/api"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:57:20.907Z",
+  "updatedAt": "2027-01-02T04:57:20.907Z"
+}

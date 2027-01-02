@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c3-6491-7006-b4f5-e482953202c3",
+  "ticketId": "01a2d4b3-4431-7e65-80bc-2b77dfd07680",
+  "body": "LIRA-396 lands this ticket record on ts-source. playground/preview.mjs and playground/typescript.mjs stay on this successor slice with the other pinned-fixture shims.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:58:24.785Z"
+}

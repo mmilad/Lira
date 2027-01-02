@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c1-5d1f-78f0-8e6b-ff1d6b77f06a",
+  "number": 396,
+  "title": "350a Test conversion infrastructure",
+  "kind": "task",
+  "description": "# Before\nUnpinned tests are still .mjs. The feature-matrix fixture check accepts only .test.mjs. There is no tests tsconfig, and converted tests would have to invent types ad hoc.\n\n# After\nInfrastructure only: matrix fixture paths accept .test.mjs and .test.mts with the same safety checks; blob-pinned fixtures stay .mjs. Shared test helper types live at their source. tsconfig.tests.json covers already-converted test .mts files, is wired into npm run typecheck, and is strict with zero errors. D135, the LIRA-353 shim list update, and the LIRA-395 record land on ts-source. No bulk rename.\n\n# Why\nLead decision 2027-01-02, recorded as D135.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
+  "why": "Lead 2027-01-02: do not land the 221-file test rename in one PR. Infrastructure must land first.",
+  "acceptance": [
+    {
+      "text": "ts_feature_matrix accepts .test.mjs and .test.mts fixture paths with the same safety checks",
+      "met": false
+    },
+    {
+      "text": "tsconfig.tests.json covers already-converted test .mts files with zero strict errors",
+      "met": false
+    },
+    {
+      "text": "shared test helper types exist at their source",
+      "met": false
+    },
+    {
+      "text": "LIRA-353 shim list and LIRA-395 records are on ts-source",
+      "met": false
+    },
+    {
+      "text": "no bulk test rename",
+      "met": false
+    }
+  ],
+  "files": [
+    "tools/ts_feature_matrix.mts",
+    "tsconfig.tests.json",
+    "test/helpers",
+    "package.json",
+    "docs/planning/decision-log.md"
+  ],
+  "size": "m",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:56:11.807Z",
+  "updatedAt": "2027-01-02T04:58:17.021Z",
+  "assignee": {
+    "agent": "Claude",
+    "claimedAt": "2027-01-02T04:58:16.870Z",
+    "expiresAt": "2027-01-02T05:58:16.870Z"
+  }
+}

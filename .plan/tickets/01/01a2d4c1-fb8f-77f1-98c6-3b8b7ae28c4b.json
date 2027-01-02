@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4c1-fb8f-77f1-98c6-3b8b7ae28c4b",
+  "number": 400,
+  "title": "350e Convert native API tests to TypeScript",
+  "kind": "task",
+  "description": "# Before\ntest/api/native-*.test.mjs remain JavaScript. Some native fixtures are blob-pinned.\n\n# After\nConvert unpinned native API tests to strict .mts. Split files over about 400 lines. Leave pinned fixtures untouched.\n\n# Why\nD135: API tests are too many for one strict-clean PR.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2d1b3-11db-7ae4-996a-d84c8a2415f6",
+  "why": "D135: convert tests by directory in strict-clean slices.",
+  "acceptance": [
+    {
+      "text": "unpinned native-* API tests are strict .mts",
+      "met": false
+    },
+    {
+      "text": "pinned native fixtures stay .mjs",
+      "met": false
+    },
+    {
+      "text": "files over about 400 lines are split",
+      "met": false
+    },
+    {
+      "text": "zero strict errors",
+      "met": false
+    },
+    {
+      "text": "no @ts-nocheck",
+      "met": false
+    }
+  ],
+  "files": [
+    "test/api"
+  ],
+  "size": "l",
+  "createdBy": "Cursor",
+  "createdAt": "2027-01-02T04:56:52.367Z",
+  "updatedAt": "2027-01-02T04:56:52.367Z"
+}

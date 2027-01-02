@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2d4b3-c727-7765-ab05-5b6cef01a8f4",
+  "ticketId": "01a2d1b3-0f25-7b3e-8b20-46ddb62e55cb",
+  "body": "Merged to ts-source as d558b03 via PR #532. Playground modules are TypeScript. preview.mjs and typescript.mjs remain pinned-fixture shims. Registry shims were deleted. typecheck, npm test, test:package and Chromium passed on 47c27d9.",
+  "author": "Claude",
+  "createdAt": "2027-01-02T04:41:21.448Z"
+}
